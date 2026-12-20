@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- social-ties.md
 English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a person tied to someone (*Azozon's friend*). For a thing, put `om` after the noun and then the user, which says who uses the thing, not who owns it. For a person, `om` would say that someone uses that person, which is not what a tie means. You write the root for the tie as an adjective, with the other person right after it.
 
 ### Whose (`om`) {#genitive}
-<!-- Agent summary: thing + `om` + the user in a `bl-` word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} isn't a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-` word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither. A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B. *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
+<!-- Agent summary: thing + `om` + the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} isn't a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither. A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B. *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #genitive | rows 38cf9ef05029 | prose 9f769ca61099 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
@@ -50,7 +50,7 @@ row genitiveHost | placement | allowed | rejects genitiveHost
   reject: zodozel veruvol om blazozon. (genitiveHost)
 -->
 
-English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `bl-` word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
+English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it, walks it, feeds it. Put **`om`** right after the noun, then the user as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (call that person B). `om` says that B uses the thing or has access to it, and it says nothing about who owns it. (cue: with `ol`, *for B*, what the act brings is meant to reach B; `om` says it already reached B and is in B's use)
 
 `om` is the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} isn't a looser version of its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} relation ([extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m)): it has a job of its own, *B's*, and its own rules for where it goes, which the rest of this section gives.
 
@@ -66,7 +66,7 @@ English *Azozon's dog* often means the dog is in Azozon's *use*: Azozon keeps it
 >
 > "Azozon sees Alazun's house." (the house Alazun lives in)
 
-For *my* and *your*, the user is the [speaker or listener](pronouns.md#special-pronouns), `uwen` *I* or `awan` *you*, in a `bl-` word: `om bluwen` is *my*, `om blawan` is *your*.
+For *my* and *your*, the user is the [speaker or listener](pronouns.md#special-pronouns), `uwen` *I* or `awan` *you*, in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `om bluwen` is *my*, `om blawan` is *your*.
 
 > `zodozel om bluwen vezuvel.`
 >
@@ -82,7 +82,7 @@ To describe the thing, put its `/ɡ/` word *between* the noun and `om`. The adje
 >
 > "My big dog sleeps."
 
-A `/ɡ/` word *after* the `bl-` word describes B instead. Here is one sentence with *big* in each place:
+A `/ɡ/` word *after* the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word describes B instead. Here is one sentence with *big* in each place:
 
 > `zodozel gelazem om blazozon vezuvel.`
 >
@@ -123,10 +123,10 @@ Other kinds of *'s* each have their own word:
 
 | English *'s* | Use |
 |--------------|-----|
-| legal ownership (*the dog Azozon owns*) | `gegunum` + a `bl-` word |
+| legal ownership (*the dog Azozon owns*) | `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word |
 | something B made (*the book Azozon wrote*) | a [role compound](roles.md#role-compounds) |
 
-For ownership, B goes in a `bl-` word right after `gegunum`, the same pair as `gewem` *like* and its model ([likeness](relations.md#likeness)). `zodozel om blazozon` is the dog Azozon keeps, whoever owns it. This one is the dog that is legally Azozon's:
+For ownership, B goes in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `gegunum`, the same pair as `gewem` *like* and its model ([likeness](relations.md#likeness)). `zodozel om blazozon` is the dog Azozon keeps, whoever owns it. This one is the dog that is legally Azozon's:
 
 > `zodozel gegunum blazozon veruvol.`
 >
@@ -142,7 +142,7 @@ For something B made, use a role compound, a word built on an event's root that 
 >
 > "Alazun builds. Azozon sees what Alazun built."
 
-`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all. In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the way two sentences do the work of an English *who* clause:
+`om` always needs a noun on its left: it belongs to the nearest noun before it (after that noun's `/ɡ/` words). After a verb or at the start of a sentence there is no thing for B to use, so `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} can't go there: what you get is not a sentence at all. In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence. For someone's act (*Azozon's walk*), say the act as its own sentence, then [point back to it](pronouns.md#resume-r) with the verb's own stem and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the way two sentences do the work of an English *who* clause:
 
 > `zazozon vowurol. zalazun dowuror vayebel.`
 >
@@ -154,7 +154,7 @@ After a person, `om` says what it says after a thing: `zazozon om blalazun vowur
 
 After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayebel.` is *Azozon sees the fear that is in Alazun's use.* That is odd too, because B has a feeling or trait rather than uses it. For B's own trait, write a `/ɡ/` word on B, as in `zazozon gelazem.` *Azozon is big.*
 
-**Compare with:** *for Azozon* is `ol`. `ol` and its `bl-` word go with the act and name who the act is meant to benefit, while `om` and its `bl-` word go with a noun. Watch which hook each sentence has and where it sits:
+**Compare with:** *for Azozon* is `ol`. `ol` and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word go with the act and name who the act is meant to benefit, while `om` and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word go with a noun. Watch which hook each sentence has and where it sits:
 
 > `zazozon dogobal om blalazun vuruyel.`
 >
@@ -171,9 +171,9 @@ After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayeb
 A [sake](sakes.md) word on `/ɡ/` also marks the noun as yours, together with how it serves you: `zanal guwatham.` is *My book serves competence.*
 
 ### Social relations (*Azozon's friend*, *boss*) {#social-relations}
-<!-- Agent summary: a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive). Tie root on `/ɡ/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (abstract sense) + the other person in a `bl-` word right after it, the same pair as `gewem` + its model; `/b/` = the person the tie points to, the one English puts before *'s* (`zalazun gamayam blazozon.` = Alazun is Azozon's friend). On a noun in a longer sentence: `zazozon dalazun gegobom blazozon vayebel.` Swap the names → the tie runs the other way (`zalazun gegobom blazozon.` vs `zazozon gegobom blalazun.`). Joined subject and no `bl-` word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`). Roots: `gamayam` *friend of*, `gegobom` *boss of* (`/b/` answers to the person described), `gohuyam` *partner of*, `gabolem` *in the care of* (`/b/` looks after the person described: responsibility, not ownership or use; `zalazun gabolem blazozon.`); any root whose abstract sense is a tie (`gawem` *bound to*). Other side of the tie without repeating anyone → role compound with part consonant `b`{data-form=form.roleLetter.extraNoun} (`zwubamayar`). Plain *'s* on a thing = `om`; ownership = `gegunum`. -->
+<!-- Agent summary: a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive). Tie root on `/ɡ/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (abstract sense) + the other person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same pair as `gewem` + its model; `/b/` = the person the tie points to, the one English puts before *'s* (`zalazun gamayam blazozon.` = Alazun is Azozon's friend). On a noun in a longer sentence: `zazozon dalazun gegobom blazozon vayebel.` Swap the names → the tie runs the other way (`zalazun gegobom blazozon.` vs `zazozon gegobom blalazun.`). Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`). Roots: `gamayam` *friend of*, `gegobom` *boss of* (`/b/` answers to the person described), `gohuyam` *partner of*, `gabolem` *in the care of* (`/b/` looks after the person described: responsibility, not ownership or use; `zalazun gabolem blazozon.`); any root whose abstract sense is a tie (`gawem` *bound to*). Other side of the tie without repeating anyone → role compound with part consonant `b`{data-form=form.roleLetter.extraNoun} (`zwubamayar`). Plain *'s* on a thing = `om`; ownership = `gegunum`. -->
 
-English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and `om` doesn't say that: after a person it says the person is in [someone's use](#genitive). Put the root for the tie on `/ɡ/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (the abstract sense), and put the other person in a `bl-` word right after it. That's the pair you know from `gewem` *like* and its model ([likeness](relations.md#likeness)): a relation word, then a `bl-` word. `/b/` is the person the tie points to, the one English puts before *'s*.
+English *'s* also names a social tie (*Azozon's friend*, *Azozon's boss*), and `om` doesn't say that: after a person it says the person is in [someone's use](#genitive). Put the root for the tie on `/ɡ/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (the abstract sense), and put the other person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it. That's the pair you know from `gewem` *like* and its model ([likeness](relations.md#likeness)): a relation word, then a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. `/b/` is the person the tie points to, the one English puts before *'s*.
 
 > `zalazun gamayam blazozon.`
 >
@@ -189,7 +189,7 @@ The tie word is an adjective, so it can also describe a noun inside a longer sen
 >
 > "Azozon sees Alazun, Azozon's boss."
 
-The `bl-` word says whose boss it is. Swap the two names and the other person is the boss:
+The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word says whose boss it is. Swap the two names and the other person is the boss:
 
 > `zalazun gegobom blazozon.`
 >
@@ -203,7 +203,7 @@ The `bl-` word says whose boss it is. Swap the two names and the other person is
 >
 > "Azozon is Alazun's boss."
 
-With no `bl-` word after a joined subject, the tie points at the other members, as with `gewem` ([likeness](relations.md#likeness)), where the same shape means *alike*.
+With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a joined subject, the tie points at the other members, as with `gewem` ([likeness](relations.md#likeness)), where the same shape means *alike*.
 
 > `zazozon zalazun zal gamayam.`
 >
@@ -216,12 +216,12 @@ Any root whose abstract sense is a tie works this way (`gohuyam` *partner of*, `
 <!-- cheat-sheet: linking-clauses -->
 | Ageben | Use | English | Same root as |
 |--------|-----|---------|--------------|
-| **`gamayam`** + a `bl-` word | companion of `/b/` | *friend of* | `amayal` *Mrs Claus* |
-| **`gegobom`** + a `bl-` word | the one `/b/` answers to | *boss of* | `egobol` *crown* |
-| **`gohuyam`** + a `bl-` word | partner of `/b/` | *partner of* | `ohuyal` *holding hands* |
-| **`gabolem`** + a `bl-` word | the one `/b/` looks after | *in the care of* (*Azozon's patient*, *team*) | `abolel` *house plant* |
+| **`gamayam`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | companion of `/b/` | *friend of* | `amayal` *Mrs Claus* |
+| **`gegobom`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | the one `/b/` answers to | *boss of* | `egobol` *crown* |
+| **`gohuyam`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | partner of `/b/` | *partner of* | `ohuyal` *holding hands* |
+| **`gabolem`** + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word | the one `/b/` looks after | *in the care of* (*Azozon's patient*, *team*) | `abolel` *house plant* |
 
-Here is `gohuyam` with a joined subject and no `bl-` word:
+Here is `gohuyam` with a joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word:
 
 > `zazozon zalazun zal gohuyam.`
 >
@@ -347,7 +347,7 @@ z-Ahelan | [d-coat | [used-by | bl-Alazun]] | v-see
 
 [z-Alazun | z-Ahelan | z-and | g-companionship]
 
-With no `bl-` word, the tie points at the other members of the join; **`gamayam blahelan`** would say only Alazun is Ahelan's friend.
+With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the tie points at the other members of the join; **`gamayam blahelan`** would say only Alazun is Ahelan's friend.
 :::
 
 #### Fix it {#beginner-fix-it}
@@ -369,6 +369,6 @@ A social tie takes the tie root on `/ɡ/` with **/b/**; **`om`** is *in Azozon's
 
 [z-umbrella | g-big | [used-by | bl-Azozon]]
 
-Put the umbrella's `/ɡ/` word before **`om`**; after the `bl-` word it describes Azozon.
+Put the umbrella's `/ɡ/` word before **`om`**; after the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word it describes Azozon.
 :::
 

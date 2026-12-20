@@ -7,7 +7,7 @@ checkpoint:
   introduces: >-
     Classification `z… g…` vs kind *noun* `zodozel`; identity **`gorel` + `/b/`**
   notes: >-
-    No general *to-be* `/v/`. Prefer house names + **IDENTITY**; page-example roots (`azawdavraga` / `uzuda`) OK if
+    No general *to-be* `/v/`. Prefer house names + **IDENTITY**; page-example roots (`azawdavraga`{data-form=none} / `uzuda`) OK if
     already taught in this stage
 movedFrom:
   - from: /predication.html#beginner
@@ -225,7 +225,7 @@ With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resume
 **Compare with:** `zodozel vowurol.` says what the dog does. `zazozon godozel.` puts Azozon in a kind.
 
 ### Identity {#identity}
-<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-` label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-` word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
+<!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity | rows f50829bfdd8b | prose a2ca4446ed67 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
@@ -252,7 +252,7 @@ row reserved.identityEnding | word | closed
 
 When two names pick out the same person or thing (*Alazun is Azozon*), you aren't putting Alazun in a kind: you're saying the two labels match, and they are one individual. This is called **identity**.
 
-Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`), then the other label as an [extra noun](clause.md#extra-nouns) on `bl-`. A `bl-` word goes right after the word it completes, so keep it next to `gorel`. (cue: same root as `orel` *coin*: a coin has two faces and is one thing)
+Write the first label, then the special adjective `gorel` (English name **IDENTITY**, root `ore`), then the other label as an [extra noun](clause.md#extra-nouns) on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word goes right after the word it completes, so keep it next to `gorel`. (cue: same root as `orel` *coin*: a coin has two faces and is one thing)
 
 > `zalazun gorel blazozon.`
 >
@@ -266,7 +266,7 @@ Write the first label, then the special adjective `gorel` (English name **IDENTI
 >
 > "The guard is Azozon."
 
-The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-` on the second label: with `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
+The second label goes on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} whatever it is: a common noun or a pronoun works as well as a name. Keep the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} on the second label: with `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} in its place, the word is a second subject or an object and not a label, and what you wrote is not a sentence.
 
 > `zagayul gorel blebayol.`
 >
@@ -288,7 +288,7 @@ Where the word for *police* goes decides between identity and [kind / role](#cla
 >
 > "Azozon is a police officer."
 
-On `bl-` after `gorel`, Azozon and the officer are one person:
+On `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after `gorel`, Azozon and the officer are one person:
 
 > `zazozon gorel blebayol.`
 >
@@ -296,7 +296,7 @@ On `bl-` after `gorel`, Azozon and the officer are one person:
 >
 > "Azozon is the police officer."
 
-With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the noun.
+With *no* `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it, `gorel` points back to the one already mentioned: *the same one again*. Put `gorel` after the noun.
 
 > `zalazun danal gorel varuyol.`
 >

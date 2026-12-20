@@ -189,7 +189,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 **Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
-<!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-` extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
+<!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hinges | rows c255481b897b | prose 7723166ab877 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
@@ -326,7 +326,7 @@ Words like *because* and *although* attach a dependent clause as a reason, a con
 >
 > "Azozon sings because Alazun walks."
 
-Why `bl`? A hinge is a relation word, like `hewem` *like*: it needs a second piece to complete it, and that piece is a `bl-` [extra noun](clause.md#extra-nouns) right after it. In `hewem blazozon` *like Azozon*, the piece is a person. For a hinge it's a whole clause, so the `bl-` word is a stand-in.
+Why `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}? A hinge is a relation word, like `hewem` *like*: it needs a second piece to complete it, and that piece is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} [extra noun](clause.md#extra-nouns) right after it. In `hewem blazozon` *like Azozon*, the piece is a person. For a hinge it's a whole clause, so the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is a stand-in.
 
 The hinge's first letter says what kind of link it is. *Because* is your [stance](clause.md#stance-th) on why the claim holds, *so that* is your own aim for the event, and *although* is your expectation that the other event would normally have stopped this one, so they take `/th/`, the letter for how you stand toward a claim. *While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`.
 
@@ -369,7 +369,7 @@ A hinge takes its place in the order from the sentence it links, and that senten
 >
 > "I doubt that Azozon sings because Alazun walks." (your doubt covers the *because* as well as the singing)
 
-English *despite* takes a noun instead of a clause (*despite Alazun*). Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go.
+English *despite* takes a noun instead of a clause (*despite Alazun*). Use the same `thezem` hinge and put that noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word where `blarl` would go.
 
 > `zazozon vowurol thezem blalazun.`
 >
@@ -404,9 +404,9 @@ The sentence after `blarl` has to name an event or a thing, so it needs a noun o
 **Compare with:** *however* and *therefore* start a new sentence after a finished claim, so they aren't *although*. A hinge attaches a clause to the sentence it's in.
 
 ### Times (*while*, *before*, *after*, *until*, *by*) {#time-hinges}
-<!-- Agent summary: time hinges take a noun like *despite*: event or period in a `bl-` word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed. `harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner. *As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be. *Since* meaning *because* = `thahum blarl`. Verbs have no past or future form; these hinges place the event in time relative to the `bl-` noun or the next sentence. -->
+<!-- Agent summary: time hinges take a noun like *despite*: event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed. `harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner. *As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be. *Since* meaning *because* = `thahum blarl`. Verbs have no past or future form; these hinges place the event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or the next sentence. -->
 
-English *during*, *before*, *after*, and *until* can take a noun instead of a clause (*after the thunderstorm*). The time hinges take a noun the same way as *despite*: put the event or period in a `bl-` word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*. You can then place an event in time without writing a second sentence.
+English *during*, *before*, *after*, and *until* can take a noun instead of a clause (*after the thunderstorm*). The time hinges take a noun the same way as *despite*: put the event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*. You can then place an event in time without writing a second sentence.
 
 > `zazozon vowurol herom blozulul.`
 >
@@ -462,7 +462,7 @@ For *as soon as* / *once*, keep `halam` *after* and put the haste word **`waduro
 
 English *since* is sometimes a time word and sometimes means *because*. When it means *because*, it's `thahum blarl`. The time sense has a word of its own, which comes later, with the hooks.
 
-Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence.
+Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or, with `blarl`, to the next sentence.
 
 ### So that (*in order to*) {#so-that}
 <!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
@@ -674,7 +674,7 @@ z-Alazun | v-see | d-whether-clause | z-Azozon | v-run
 
 z-Alazun | v-peek | [th-although | bl-guard]
 
-*Despite* takes a noun: put the guard in a `bl-` word right after **`thezem`**. A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own.
+*Despite* takes a noun: put the guard in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after **`thezem`**. A hinge's stand-in is `blarl`, never plain `barl`, and with `blarl`, `zagayul` becomes a whole sentence of its own.
 
 `zalazun vebumol thezem blarl zagayul veruvol.`
 

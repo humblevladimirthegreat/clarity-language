@@ -33,7 +33,7 @@ Use a number word when English would say *how many* of something (*three cats*) 
 
 
 ### Counts {#counts}
-<!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g`{data-form=form.roleLetter.adjective} + count marker `ra`{data-form=form.numberMarker.plus} + one syllable per digit + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four} `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re` `lu`{data-form=form.digit.eight} `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}. Consonants: `b`{data-form=form.roleLetter.extraNoun} `d`{data-form=form.roleLetter.object} `g`{data-form=form.roleLetter.adjective} (stops, each further back), `h`{data-form=form.roleLetter.adverb} `z`{data-form=form.roleLetter.subject} `v`{data-form=form.roleLetter.verb} (breathy, each further forward), `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (word endings). Vowels repeat `a`{data-form=form.forceVowel.and} `o`{data-form=form.forceVowel.rankMore} `e`{data-form=form.forceVowel.orExactlyOne} `u`{data-form=form.forceVowel.not}. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
+<!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g`{data-form=form.roleLetter.adjective} + count marker `ra`{data-form=form.numberMarker.plus} + one syllable per digit + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four} `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re`{data-form=form.digit.seven} `lu`{data-form=form.digit.eight} `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}. Consonants: `b`{data-form=form.roleLetter.extraNoun} `d`{data-form=form.roleLetter.object} `g`{data-form=form.roleLetter.adjective} (stops, each further back), `h`{data-form=form.roleLetter.adverb} `z`{data-form=form.roleLetter.subject} `v`{data-form=form.roleLetter.verb} (breathy, each further forward), `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (word endings). Vowels repeat `a`{data-form=form.forceVowel.and} `o`{data-form=form.forceVowel.rankMore} `e`{data-form=form.forceVowel.orExactlyOne} `u`{data-form=form.forceVowel.not}. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #counts | rows 2ffcdca0438e | prose db0aa16680a8 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
@@ -84,7 +84,7 @@ Digits are spoken and written as these syllables:
 The table follows two patterns, and you can learn it by them:
 
 - **Consonant:** the digits come in three groups. 1–3 take the stops `b`{data-form=form.roleLetter.extraNoun}, `d`{data-form=form.roleLetter.object}, `g`{data-form=form.roleLetter.adjective}, each further back in the mouth. 4–6 take the breathy sounds `h`{data-form=form.roleLetter.adverb}, `z`{data-form=form.roleLetter.subject}, `v`{data-form=form.roleLetter.verb}, each further forward. 7–0 take `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the four letters that end a word ([word endings](word-endings.md)).
-- **Vowel:** count through the vowels in the order `a`{data-form=form.forceVowel.and}, `o`{data-form=form.forceVowel.rankMore}, `e`{data-form=form.forceVowel.orExactlyOne}, `u`{data-form=form.forceVowel.not}, and start again after `u`{data-form=form.forceVowel.not}: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four}, then `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re` `lu`{data-form=form.digit.eight}, then `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}. In that order the [pitch](phonology.md#vowel-pitch) of the vowels rises, from low `a`{data-form=form.forceVowel.and} to high `u`{data-form=form.forceVowel.not}, so that's how the count sounds. The digits are not built from pitch.
+- **Vowel:** count through the vowels in the order `a`{data-form=form.forceVowel.and}, `o`{data-form=form.forceVowel.rankMore}, `e`{data-form=form.forceVowel.orExactlyOne}, `u`{data-form=form.forceVowel.not}, and start again after `u`{data-form=form.forceVowel.not}: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four}, then `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re`{data-form=form.digit.seven} `lu`{data-form=form.digit.eight}, then `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}. In that order the [pitch](phonology.md#vowel-pitch) of the vowels rises, from low `a`{data-form=form.forceVowel.and} to high `u`{data-form=form.forceVowel.not}, so that's how the count sounds. The digits are not built from pitch.
 
 The two patterns don't start again at the same digit: 4 is the first digit of the breathy group, but its vowel is `u`{data-form=form.forceVowel.not}, the last of the first round.
 
@@ -96,7 +96,7 @@ Three cues help with the group 7–0:
 | 8 | The digit is a loop (*l* for *loop*). |
 | 0 | The lips close and nothing comes out (*mmm*). |
 
-Neighbouring consonants in a group are the ones easiest to mishear for each other, and they always have different vowels. If you mishear one consonant, the syllable you get is not a digit, so you notice. Hear `da` where the speaker said `ba`{data-form=form.digit.one}, for example, and no digit matches, because `d`{data-form=form.roleLetter.object} only goes with `o`{data-form=form.forceVowel.rankMore}.
+Neighbouring consonants in a group are the ones easiest to mishear for each other, and they always have different vowels. If you mishear one consonant, the syllable you get is not a digit, so you notice. Hear `da`{data-form=none} where the speaker said `ba`{data-form=form.digit.one}, for example, and no digit matches, because `d`{data-form=form.roleLetter.object} only goes with `o`{data-form=form.forceVowel.rankMore}.
 
 To change the count, change the digit syllable. With `ge`{data-form=form.digit.three} Azozon sees three books, and with `za`{data-form=form.digit.five} five:
 
@@ -122,7 +122,7 @@ On its own, outside a sentence (in a list, or as a reply), a number drops its ro
 > "Three."
 
 ### Ordinals {#ordinals}
-<!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro` in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} right after the role letter = a number word; no other word has a consonant there. Cues: `a`{data-form=form.forceVowel.and} ≈ add (count), `o`{data-form=form.forceVowel.rankMore} ≈ rank. -->
+<!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro`{data-form=form.numberMarker.rank} in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} right after the role letter = a number word; no other word has a consonant there. Cues: `a`{data-form=form.forceVowel.and} ≈ add (count), `o`{data-form=form.forceVowel.rankMore} ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ordinals | rows 94511acf64ea | prose c78ae8a19a91 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/core.ts)
@@ -134,14 +134,14 @@ row number.marker.ordinalFwd | word | allowed
   teach: zanal grodol vuzuvem.
 -->
 
-To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra`{data-form=form.numberMarker.plus} for the **rank marker** **`ro`**. The digits stay the same, so one changed vowel turns a count into a place. `grobal` is *the first*, `grodol` is *the second*, and `grogel` is *the third*.
+To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra`{data-form=form.numberMarker.plus} for the **rank marker** **`ro`{data-form=form.numberMarker.rank}**. The digits stay the same, so one changed vowel turns a count into a place. `grobal` is *the first*, `grodol` is *the second*, and `grogel` is *the third*.
 
 > `zanal grodol vuzuvem.`
 > [z-book | g-2nd] | v-exist
 >
 > "There is a second book."
 
-In the next pair, watch the vowel after the `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With `ra`{data-form=form.numberMarker.plus} the word says how many books Alazun writes, and with `ro` it says which one:
+In the next pair, watch the vowel after the `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With `ra`{data-form=form.numberMarker.plus} the word says how many books Alazun writes, and with `ro`{data-form=form.numberMarker.rank} it says which one:
 
 > `zalazun danalx gragel varuyol.`
 > z-Alazun | [d-book-x | g-three] | v-write
@@ -158,7 +158,7 @@ The noun changes too. Three books are a group, so `danalx` has [`-x`{data-form=f
 | Marker | Use | English | Cue |
 |--------|--------|---------|-----|
 | `ra`{data-form=form.numberMarker.plus} | count | *how many* | `a`{data-form=form.forceVowel.and} ≈ add |
-| `ro` | rank | *which place* | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
+| `ro`{data-form=form.numberMarker.rank} | rank | *which place* | `o`{data-form=form.forceVowel.rankMore} ≈ rank |
 
 When `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} comes right after the role letter, the word is a number: no other word has a consonant there.
 
@@ -325,7 +325,7 @@ z-Ahelan | [d-croissant-x | g-20.spelled] | v-find
 
 z-Azozon | [d-baguette | g-2nd] | v-see
 
-Rank marker **`ro`** gives the place in a series; **`ra`{data-form=form.numberMarker.plus}** would count two.
+Rank marker **`ro`{data-form=form.numberMarker.rank}** gives the place in a series; **`ra`{data-form=form.numberMarker.plus}** would count two.
 :::
 
 **2.** *There are three doughnuts.* `zededelx gragel vuzuvem.` or `zededelx gral vuzuvem.`

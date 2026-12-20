@@ -83,8 +83,8 @@ The tail vowel has the same four jobs as on a root:
 | Tail vowel | The thing the word names | Seen in |
 |------------|--------------------------|---------|
 | `a`{data-form=form.forceVowel.and} | holds something, or is a group | *bedroom* (holds a bed), *flock* (birds together), `zahavayal` *crew* (*ship* plus `ya`{data-form=form.numberWord.exponentEnd}: the people a ship brings together) |
-| `o`{data-form=form.forceVowel.rankMore} | follows an order or a path | `zorahohol` *corridor*, which is *road* plus `ho` |
+| `o`{data-form=form.forceVowel.rankMore} | follows an order or a path | `zorahohol` *corridor*, which is *road* plus `ho`{data-form=none} |
 | `e`{data-form=form.forceVowel.orExactlyOne} | is one thing, marked by the left piece | the `ye`{data-form=form.numberWord.decimalPoint} words |
-| `u`{data-form=form.forceVowel.not} | takes away or works against | `zohohuwul` *drill* (*hole* plus `wu`{data-form=form.numberWord.exponentDown}: a tool that cuts holes), `zonumuyul` *enemy* (*angry* plus `yu`: a person who works against you) |
+| `u`{data-form=form.forceVowel.not} | takes away or works against | `zohohuwul` *drill* (*hole* plus `wu`{data-form=form.numberWord.exponentDown}: a tool that cuts holes), `zonumuyul` *enemy* (*angry* plus `yu`{data-form=none}: a person who works against you) |
 
 A tail suffix is looked up, never built, as every [dictionary word](/compounds#dictionary-compounds) is: you never add a tail to a root on the spot, and *dog* plus `ha`{data-form=form.letterName.glottalFricative} isn't in the dictionary, so it isn't a word. To join two meanings yourself, put [`x`{data-form=form.roleLetter.joiner}](/compounds#x-compounds) between two full roots, as in `zodozexohahal` *a dog house*: `x`{data-form=form.roleLetter.joiner} is the one way to build a compound.

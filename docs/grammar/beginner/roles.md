@@ -310,9 +310,9 @@ With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=p
 **Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*). The pointer's last vowel is not a reach vowel: read it on the [join series](joins.md#join-series), where `e`{data-form=form.forceVowel.orExactlyOne} *pick the one* is the latest sentence.
 
 ### The event itself
-<!-- Agent summary: the event itself (*a fight*) = the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant: `duvuvul` (`zazozon duvuvul vayebel.` = Azozon sees a fight). Use `wuz`, `wud`, `wub` only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights). Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people. -->
+<!-- Agent summary: the event itself (*a fight*) = the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant: `duvuvul` (`zazozon duvuvul vayebel.` = Azozon sees a fight). Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights). Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people. -->
 
-English *a fight* names the event itself, not anyone in it. You don't need a role compound for that: put the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant, so `duvuvul` is *a fight*. Use `wuz`, `wud`, or `wub` only when you mean who fights, who is fought, or the extra `/b/` party.
+English *a fight* names the event itself, not anyone in it. You don't need a role compound for that: put the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant, so `duvuvul` is *a fight*. Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, or `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only when you mean who fights, who is fought, or the extra `/b/` party.
 
 > `zazozon duvuvul vayebel.`
 >
@@ -320,7 +320,7 @@ English *a fight* names the event itself, not anyone in it. You don't need a rol
 >
 > "Azozon sees a fight."
 
-Add `wuz` after the first letter and what Azozon sees is a person:
+Add `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject} after the first letter and what Azozon sees is a person:
 
 > `zazozon dwuzuvuvul vayebel.`
 >

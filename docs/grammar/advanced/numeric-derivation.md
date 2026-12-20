@@ -65,7 +65,7 @@ To name a kind of thing by a number idea, put a [number](/numbers) body in front
 The first section gives the rule and the word shape. The digitless bodies come next: they say what the kind is at a limit, such as its essence, its grain, or its first or final form, and one of them gives *quasi-*. A count body says how many parts the kind has, and a zero body with an exponent says the kind is wiped out or leaves a residue. A rank body says which rank the kind holds, a label body makes a code part of the kind, and a comic body exaggerates it.
 
 ### Numeric prefixes (number + `x`{data-form=form.roleLetter.joiner} + `ROOT`) {#numeric-derivation}
-<!-- Agent summary: Rule: any free number body may precede `x`{data-form=form.roleLetter.joiner}; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x`{data-form=form.roleLetter.joiner} + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x`{data-form=form.roleLetter.joiner} exact, `mx`{data-form=form.wordMark.approximateSeam} approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x`{data-form=form.roleLetter.joiner} compound: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract sense, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume. Plural `-x`{data-form=form.roleLetter.joiner} last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. -->
+<!-- Agent summary: Rule: any free number body may precede `x`{data-form=form.roleLetter.joiner}; the word = the kind ROOT names, at that value of its structure; a `-` body is privative (lacks or undoes that structure). Shape: PoS + number body + `x`{data-form=form.roleLetter.joiner} + ROOT + ending. Body = a free number minus its role letter and ending (`grawal` → `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp}); one role letter and one ending for the whole word; usable in any role. Says what kind, not how many: `zazozon dezuyolx gragel vayebel.` three dialogues / `zazozon dragexezuyol vayebel.` a three-part dialogue. Seam: `x`{data-form=form.roleLetter.joiner} exact, `mx`{data-form=form.wordMark.approximateSeam} approximate (`dragemxezuyol`). Always spelled out; shorthand (`+exROOT`) is for tables. Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied. Role letter may be `/th/`: `thragexezuyol` = a stance word with the three-part kind as its root. Ending as on any `x`{data-form=form.roleLetter.joiner} compound: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract sense, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume. Plural `-x`{data-form=form.roleLetter.joiner} last (`zragexezuyolx`); stress on the first syllable; hosted `blragexezuyol` has syllabic `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #numeric-derivation | rows bcb84f213fed | prose 35a06d0609ef | confirmed by agent 2026-12-17, prose changed
 rows: 2 (src/grammar/numeric-prefixes.ts)
@@ -97,7 +97,7 @@ English often names a *kind of thing* with a number idea built in (*essence of l
 >
 > "There is an essence of love."
 
-Here `rawa` is the body of the free number `grawal` with its `g`{data-form=form.roleLetter.adjective} and its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} taken off, and `olama` is the root for *love*.
+Here `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp} is the body of the free number `grawal` with its `g`{data-form=form.roleLetter.adjective} and its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} taken off, and `olama` is the root for *love*.
 
 ```text
 PoS + NUM + {x|mx} + ROOT + {-l|-m|-n|-r}
@@ -106,7 +106,7 @@ PoS + NUM + {x|mx} + ROOT + {-l|-m|-n|-r}
 | Piece | Use | Cue |
 |-------|-----|-----|
 | **PoS** | The role letter of the whole word | |
-| **NUM** | Number body: a free number without its role letter and its ending (`grawal` → **`rawa`**), written in tables in [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …) | it starts with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, like every spoken number |
+| **NUM** | Number body: a free number without its role letter and its ending (`grawal` → **`rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp}**), written in tables in [shorthand](/number-markers#writing-preferred-shorthand) (`+e`, `_12`, `+1e`, …) | it starts with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, like every spoken number |
 | **seam** | The letters between number and root: `x`{data-form=form.roleLetter.joiner} the number is exact; `mx`{data-form=form.wordMark.approximateSeam} approximately that number | the same `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} as `gragem` *about three* |
 | **ROOT** | Any content root (`V(CV)+`), or an ordinary [`x`{data-form=form.roleLetter.joiner} compound](/compound-families#ordinary-compound-order), whose last root is the kind | |
 | **Ending** | The root's sense, as on any `x`{data-form=form.roleLetter.joiner} compound: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} its everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense; or `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a resume | `zrawaxolamam` is the essence of love in its abstract sense, *cherished* |
@@ -135,14 +135,14 @@ The letters between the number and the root are the seam. A plain `x`{data-form=
 >
 > "Azozon sees a roughly three-part dialogue."
 
-The finished word behaves as a content word. A numeric-prefix noun takes plural `-x`{data-form=form.roleLetter.joiner} at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-` word the `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is syllabic before `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, as on a hosted number: `blragexezuyol`.
+The finished word behaves as a content word. A numeric-prefix noun takes plural `-x`{data-form=form.roleLetter.joiner} at the end as usual: `zragexezuyolx` ([plurality](/plurality)). Stress falls on its first syllable (*zra* in `zragexezuyol`), where on a free number it falls on the last digit. In a hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word the `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is syllabic before `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, as on a hosted number: `blragexezuyol`.
 
 The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that says how you stand toward the whole claim. Read it as you read a stance word built on a plain root ([speech manner](/tone-marks#speech-manner)), with the three-part kind in the place of that root.
 
 The sections below take the bodies in turn. A few get a table of their own, because their sense does not follow from the free number alone: the limit bodies (essence, grain, void, first and final form), *quasi-*, the privative `-N`, and the wiped rank `#0e`. The other bodies are the rule applied, shown with examples.
 
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
-<!-- Agent summary: Digitless body + `x`{data-form=form.roleLetter.joiner} + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} / `ro`{data-form=form.numberMarker.rank} + `wa` (far end) or `wu`{data-form=form.numberWord.exponentDown} (near end), as on a special value; marker alone: `ra`{data-form=form.numberMarker.plus} multi-, `ru`{data-form=form.numberMarker.minus} de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
+<!-- Agent summary: Digitless body + `x`{data-form=form.roleLetter.joiner} + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} / `ro`{data-form=form.numberMarker.rank} + `wa`{data-form=form.numberWord.exponentUp} (far end) or `wu`{data-form=form.numberWord.exponentDown} (near end), as on a special value; marker alone: `ra`{data-form=form.numberMarker.plus} multi-, `ru`{data-form=form.numberMarker.minus} de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #limit-polarity-stage | rows 91784fc15f5b | prose 9d4227c38678 | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/numeric-prefixes.ts)
@@ -210,9 +210,9 @@ English names a kind at a limit: its essence, its smallest grain, its absence, i
 | **`+xROOT`** | poly- / multi-ROOT (unspecified >1) | `zraxehaham`: *multi-faith* | `+` = more than one, how many unnamed |
 | **`-xROOT`** | de- / un- / deficit-ROOT | `vruxonom`: *to de-tale* | `-` = take that structure away |
 
-The eight bodies are easier to learn spelled out, as four pairs. In three of the pairs a marker is followed by `wa` or `wu`{data-form=form.numberWord.exponentDown}: `rawa` is the essence and `rawu` the grain, `ruwa` is the void and `ruwu` is *quasi-*, `rowu` is the first form and `rowa` the final form. In the fourth pair the marker stands alone before the `x`{data-form=form.roleLetter.joiner}: `ra`{data-form=form.numberMarker.plus} for *multi-* and `ru`{data-form=form.numberMarker.minus} for *de-*.
+The eight bodies are easier to learn spelled out, as four pairs. In three of the pairs a marker is followed by `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}: `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp} is the essence and `rawu`{data-form=form.numberMarker.plus+form.numberWord.exponentDown} the grain, `ruwa`{data-form=form.numberMarker.minus+form.numberWord.exponentUp} is the void and `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} is *quasi-*, `rowu`{data-form=form.numberMarker.rank+form.numberWord.exponentDown} is the first form and `rowa`{data-form=form.numberMarker.rank+form.numberWord.exponentUp} the final form. In the fourth pair the marker stands alone before the `x`{data-form=form.roleLetter.joiner}: `ra`{data-form=form.numberMarker.plus} for *multi-* and `ru`{data-form=form.numberMarker.minus} for *de-*.
 
-The two halves of a pair differ in one syllable, `wa` toward the far end and `wu`{data-form=form.numberWord.exponentDown} toward the near end, as on a [special value](special-values.md#special-values). With the plus marker `ra`{data-form=form.numberMarker.plus}, `wa` gives the essence and `wu`{data-form=form.numberWord.exponentDown} gives the grain:
+The two halves of a pair differ in one syllable, `wa`{data-form=form.numberWord.exponentUp} toward the far end and `wu`{data-form=form.numberWord.exponentDown} toward the near end, as on a [special value](special-values.md#special-values). With the plus marker `ra`{data-form=form.numberMarker.plus}, `wa`{data-form=form.numberWord.exponentUp} gives the essence and `wu`{data-form=form.numberWord.exponentDown} gives the grain:
 
 > `zazozon drawaxolamal vayebel.`
 >
@@ -226,7 +226,7 @@ The two halves of a pair differ in one syllable, `wa` toward the far end and `wu
 >
 > "Azozon sees a grain of love."
 
-With the rank marker `ro`{data-form=form.numberMarker.rank}, `wu`{data-form=form.numberWord.exponentDown} gives the kind's first form and `wa` its final form:
+With the rank marker `ro`{data-form=form.numberMarker.rank}, `wu`{data-form=form.numberWord.exponentDown} gives the kind's first form and `wa`{data-form=form.numberWord.exponentUp} its final form:
 
 > `zalazun drowuxonom varuyol.`
 >
@@ -240,13 +240,13 @@ With the rank marker `ro`{data-form=form.numberMarker.rank}, `wu`{data-form=form
 >
 > "Alazun writes a story in its final form."
 
-The last pair has no `wa` or `wu`{data-form=form.numberWord.exponentDown}. `ra`{data-form=form.numberMarker.plus} alone is *more than one* with the number unnamed, which gives `zraxehaham`, *multi-faith*. `ru`{data-form=form.numberMarker.minus} alone takes the structure away, which gives `vruxonom`, *to de-tale*. The minus pair with `wa` and `wu`{data-form=form.numberWord.exponentDown} is `zruwaxevemul`, *void of fear*, and `zruwuxahuyayel`, *quasi-friend*, and the next section takes up *quasi-* on its own.
+The last pair has no `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}. `ra`{data-form=form.numberMarker.plus} alone is *more than one* with the number unnamed, which gives `zraxehaham`, *multi-faith*. `ru`{data-form=form.numberMarker.minus} alone takes the structure away, which gives `vruxonom`, *to de-tale*. The minus pair with `wa`{data-form=form.numberWord.exponentUp} and `wu`{data-form=form.numberWord.exponentDown} is `zruwaxevemul`, *void of fear*, and `zruwuxahuyayel`, *quasi-friend*, and the next section takes up *quasi-* on its own.
 
 ### Quasi-: the shape of a kind
 <a id="quasi"></a>
 <a id="quasi-root"></a>
 <a id="quasi-n"></a>
-<!-- Agent summary: `-e-xROOT` (spelled `ruwu` + `x`{data-form=form.roleLetter.joiner}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
+<!-- Agent summary: `-e-xROOT` (spelled `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} + `x`{data-form=form.roleLetter.joiner}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind. `zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend. Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend). No root → a number: `gruwul` just short. Quasi-N: `-e-1xROOT` as-if one (`zruwubaxadowem`), `-e-2xROOT` as-if a pair (`zruwudoxewum`, `druwudoxabewom`); N = the digit `+N` uses; spoken `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + digit, a bare order of magnitude. Contrast: `dradoxabewom` real mutual, `drudoxabewom` one-sided (privative), `druwudoxabewom` quasi-mutual, `druwuxabewom` quasi, N unnamed; no root → `gruwubal` / `gruwudol` real negative amounts. Zero-shaped quasi → `-0xROOT` or `-0e-xROOT`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #quasi-n | rows 522d416aac6e | prose 18f0e8933ce1 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -268,9 +268,9 @@ row numeric.reserved.quasiZero | word | open
   reject: zruwumoxaram vayebel.
 -->
 
-English *quasi-* says something has the shape or role of a kind without counting as the real thing (*quasi-friend*, *quasi-official*). Spell that as `-e-xROOT`, which is `ruwu` and then `x`{data-form=form.roleLetter.joiner} before the root. The word gives the kind's shape without fully claiming that the thing is that kind.
+English *quasi-* says something has the shape or role of a kind without counting as the real thing (*quasi-friend*, *quasi-official*). Spell that as `-e-xROOT`, which is `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} and then `x`{data-form=form.roleLetter.joiner} before the root. The word gives the kind's shape without fully claiming that the thing is that kind.
 
-Compare a plain claim with the quasi one. The role letter, the root and the ending are the same, and `ruwux` goes in front of the root:
+Compare a plain claim with the quasi one. The role letter, the root and the ending are the same, and `ruwux`{data-form=form.numberMarker.minus+form.numberWord.exponentDown+form.wordMark.compoundSeam} goes in front of the root:
 
 > `zahelan gahuyayel.`
 >
@@ -291,7 +291,7 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 | **`/z/` `/d/` `/b/`** (noun) | a quasi-entity | `zruwuxahuyayel`: *a quasi-friend*; `druwuxubemum`: *a quasi-melancholy* |
 | **`/v/`** (verb) | to treat as quasi- / as-if that kind | `vruwuxahuyayel`: *to quasi-befriend* / treat as friend-shaped |
 | **`/ɡ/`** (adjective) | *quasi-* (ascribed) | `gruwuxezazem`: *quasi-official* |
-| **`gl-`** (adjective before its noun) | *quasi-* (ascribed to the next noun) | `glruwuxezazem zahuyayel`: *a quasi-official friend* |
+| **`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}** (adjective before its noun) | *quasi-* (ascribed to the next noun) | `glruwuxezazem zahuyayel`: *a quasi-official friend* |
 | **`/h/`** (adverb) | under quasi- framing | `hruwuxezazem`: *quasi-officially* |
 | **`/w/`** (extra detail) | host graded as quasi- | `wruwuxubemum gubemum`: *quasi-melancholy* |
 | **`/y/`** (interjection) | *Quasi-!* / *As if that kind!* | `yruwuxahuyayel` |
@@ -303,7 +303,7 @@ Change only the role letter to use it as a noun, verb, adjective, and so on.
 
 For *quasi-* with a number of parts (*as if one*, *as if a pair*), write **`-e-N`**, where N is the digit that `+N` uses for that many parts. Spoken, the body is `ru`{data-form=form.numberMarker.minus} + `wu`{data-form=form.numberWord.exponentDown} + the digit N, a [bare order of magnitude](/digitless-exponents#bare-oom). The word says the kind is as if it had that many parts, without claiming it really has them.
 
-With `do`{data-form=form.digit.two}, the digit two, after `ruwu`, the commitment is only as if mutual:
+With `do`{data-form=form.digit.two}, the digit two, after `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown}, the commitment is only as if mutual:
 
 > `zazozon druwudoxabewom vayebel.`
 >
@@ -503,7 +503,7 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 | **`-12xROOT`** | the privative of a longer count | `zrubadoxezuyol`: *a dialogue without a twelve-part structure* |
 
 #### A part count with an exponent {#part-count-with-exponent}
-<!-- Agent summary: Example of the prefix rule: a free number with an exponent is a body too; before `x`{data-form=form.roleLetter.joiner} = the same part count its plain digits give, spelled as on a free number: `wa` / `wu`{data-form=form.numberWord.exponentDown} + exponent digits, `ya`{data-form=form.numberWord.exponentEnd}, then the count's digits. The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. Negative exponent as on a free number: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. -->
+<!-- Agent summary: Example of the prefix rule: a free number with an exponent is a body too; before `x`{data-form=form.roleLetter.joiner} = the same part count its plain digits give, spelled as on a free number: `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} + exponent digits, `ya`{data-form=form.numberWord.exponentEnd}, then the count's digits. The body `+3e3`: `zalazun drawageyagexobeval vayebel.` a 3,000-piece puzzle. Negative exponent as on a free number: `+25e-1` = 2.5 (`zrawubayadozaxonom` = `zradoyezaxonom`). A minus body takes the exponent spelling too, still the privative: `-3e3` (`zruwageyagexobeval`). Pick the exponent for a count you would write that way as a free number; plain digits otherwise. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #part-count-with-exponent | rows e090fd3e991e | prose becd2990966a | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -515,7 +515,7 @@ row numeric.body.partsExponent | word | allowed
   teach: zalazun drawageyagexobeval vayebel.
 -->
 
-A free number [with an exponent](/digitless-exponents#exponents), such as `g+3e3` for 3000, can be the body of a [numeric prefix](#numeric-derivation) as well. The word then names the same kind as the word with that count in plain digits. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa` or `wu`{data-form=form.numberWord.exponentDown}, the exponent's digits, `ya`{data-form=form.numberWord.exponentEnd}, and then the digits of the count.
+A free number [with an exponent](/digitless-exponents#exponents), such as `g+3e3` for 3000, can be the body of a [numeric prefix](#numeric-derivation) as well. The word then names the same kind as the word with that count in plain digits. Put the exponent in the body the way [a free number](/digitless-exponents#exponents) does: `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}, the exponent's digits, `ya`{data-form=form.numberWord.exponentEnd}, and then the digits of the count.
 
 The body `+3e3` gives the puzzle of the last section again:
 
@@ -530,7 +530,7 @@ A negative exponent works as it does on a free number: `zrawubayadozaxonom`, wit
 Pick the exponent for a count you would write that way as a free number, such as a very large one. For other counts, plain digits are shorter.
 
 #### Thousands of a kind (`+eN`) {#thousands-of-a-kind}
-<!-- Agent summary: Example of the prefix rule: a free bare order of magnitude (exponent digits, no count digit) is a body too; before `x`{data-form=form.roleLetter.joiner} = the kind at that size, no count (`+e3xROOT` thousands of the kind), spoken `ra`{data-form=form.numberMarker.plus} + `wa` + exponent digit, no `ya`{data-form=form.numberWord.exponentEnd}. Each exponent digit gives its free size: `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `zrawagexadowem` thousands, `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya`{data-form=form.numberWord.exponentEnd} + count digits = an exact count (`+3e3`). -->
+<!-- Agent summary: Example of the prefix rule: a free bare order of magnitude (exponent digits, no count digit) is a body too; before `x`{data-form=form.roleLetter.joiner} = the kind at that size, no count (`+e3xROOT` thousands of the kind), spoken `ra`{data-form=form.numberMarker.plus} + `wa`{data-form=form.numberWord.exponentUp} + exponent digit, no `ya`{data-form=form.numberWord.exponentEnd}. Each exponent digit gives its free size: `+e1` tens (`zrawabaxadowem`), `+e2` hundreds (`zrawadoxadowem`), `zrawagexadowem` thousands, `+e6` millions (`zrawavoxadowem`). Pair: `zazozon dadowemx grawagel vebal.` thousands of voices (a count band) / `zazozon drawagexadowem vebal.` a voice of thousands (one thing, that kind). Exponent 1 or more: a kind has no ones band, `+e0` is not a word before a root. By what follows `wa`{data-form=form.numberWord.exponentUp}: nothing = essence (`zrawaxolamal`); a digit = that size band; a digit + `ya`{data-form=form.numberWord.exponentEnd} + count digits = an exact count (`+3e3`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #thousands-of-a-kind | rows fb2c2e727aea | prose dcc17c583215 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -543,7 +543,7 @@ row numeric.body.magnitude | word | allowed
   reject: zrawamoxolamal vayebel.
 -->
 
-English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is *thousands*. Any free number can be the body of a [numeric prefix](#numeric-derivation), and that includes the [bare order of magnitude](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`{data-form=form.numberMarker.plus}, then `wa`, then the exponent digit, with no `ya`{data-form=form.numberWord.exponentEnd}.
+English *thousands of* gives a size and no count. A free number does that with a bare order of magnitude, an exponent with no other digits: `grawagel` is *thousands*. Any free number can be the body of a [numeric prefix](#numeric-derivation), and that includes the [bare order of magnitude](/digitless-exponents#bare-oom). Before a root, a bare order of magnitude says the kind is that size: `+e3xROOT` is *thousands of* the kind, taken as one thing. In speech the body is `ra`{data-form=form.numberMarker.plus}, then `wa`{data-form=form.numberWord.exponentUp}, then the exponent digit, with no `ya`{data-form=form.numberWord.exponentEnd}.
 
 As a free number after the noun, the thousands give a band, a range of sizes, for how many voices there are: `zazozon dadowemx grawagel vebal.` is *Azozon hears thousands of voices*. As a prefix they are part of the kind. Azozon then hears one thing, and its kind is voices by the thousand:
 
@@ -557,10 +557,10 @@ The second word is built like `zrabaxadowem`, *a single voice*, with a size wher
 
 The exponent is 1 or more. A kind has no ones band, so `+e0` is not a word before a root.
 
-Three bodies start `ra`{data-form=form.numberMarker.plus} `wa`, and what follows the `wa` tells them apart. With nothing after the `wa`, the body is the [essence](#limit-polarity-stage), as `rawa` in `zrawaxolamal`. With one exponent digit it is a size, as in `zrawagexadowem`. With an exponent digit, then `ya`{data-form=form.numberWord.exponentEnd} and a count, it is an exact count, as `+3e3` is in the last section.
+Three bodies start `ra`{data-form=form.numberMarker.plus} `wa`{data-form=form.numberWord.exponentUp}, and what follows the `wa`{data-form=form.numberWord.exponentUp} tells them apart. With nothing after the `wa`{data-form=form.numberWord.exponentUp}, the body is the [essence](#limit-polarity-stage), as `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp} in `zrawaxolamal`. With one exponent digit it is a size, as in `zrawagexadowem`. With an exponent digit, then `ya`{data-form=form.numberWord.exponentEnd} and a count, it is an exact count, as `+3e3` is in the last section.
 
 #### A portion of the kind (percent) {#portion-of-a-kind}
-<!-- Agent summary: Example of the prefix rule: a free percent (a count closed by `yo`{data-form=form.numberWord.percent}) is a body too; before `x`{data-form=form.roleLetter.joiner} = a portion of the kind: the thing is that kind to that percent, not fully. `yo`{data-form=form.numberWord.percent} is last in the body, right before `x`{data-form=form.roleLetter.joiner}: `+50%` = `ra`{data-form=form.numberMarker.plus} `za`{data-form=form.digit.five} `mo`{data-form=form.digit.zero} `yo`{data-form=form.numberWord.percent} (`grazamoyoxunugem` a half-truth), `+25%` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts. Quasi- (`ruwu`) = the kind's shape, no amount; a percent body = how much. -->
+<!-- Agent summary: Example of the prefix rule: a free percent (a count closed by `yo`{data-form=form.numberWord.percent}) is a body too; before `x`{data-form=form.roleLetter.joiner} = a portion of the kind: the thing is that kind to that percent, not fully. `yo`{data-form=form.numberWord.percent} is last in the body, right before `x`{data-form=form.roleLetter.joiner}: `+50%` = `ra`{data-form=form.numberMarker.plus} `za`{data-form=form.digit.five} `mo`{data-form=form.digit.zero} `yo`{data-form=form.numberWord.percent} (`grazamoyoxunugem` a half-truth), `+25%` (`zradozayoxunugem` a quarter-truth). Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth. Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts. Quasi- (`ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown}) = the kind's shape, no amount; a percent body = how much. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #portion-of-a-kind | rows 86cc65d5e5db | prose 510070d9068a | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -593,12 +593,12 @@ Other digits work the same way: `zradozayoxunugem`, with `+25%`, is *a quarter-t
 
 A free percent after a noun takes a share of the things instead. `zazozon dunugemx g+50% vayebel.` is *Azozon sees half of the facts*, and each fact in that half is a whole fact.
 
-**Compare with:** [quasi-](#quasi) (`ruwu`), which gives the shape of a kind and no amount: `zruwuxahuyayel` is *a quasi-friend*. Use a percent body when you say how much of the kind is there.
+**Compare with:** [quasi-](#quasi) (`ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown}), which gives the shape of a kind and no amount: `zruwuxahuyayel` is *a quasi-friend*. Use a percent body when you say how much of the kind is there.
 
 ### A kind wiped out, or left as a residue
 <a id="zero-exponent-derivation"></a>
 <a id="total-null"></a>
-<!-- Agent summary: Zero × exponent body + `x`{data-form=form.roleLetter.joiner} + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e`{data-form=form.forceVowel.orExactlyOne} total, `e-`{data-form=form.forceVowel.orExactlyOne} tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10ᴷ place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10ᴷ place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10ᴷ place. Spelling: digitless `wa` / `wu`{data-form=form.numberWord.exponentDown} closes the body after the zero (`ra`{data-form=form.numberMarker.plus} `mo`{data-form=form.digit.zero} `wa`); an exponent with digits is said first (`wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one}, `ya`{data-form=form.numberWord.exponentEnd}, then `mo`{data-form=form.digit.zero}). Free `grawamol` (`mo`{data-form=form.digit.zero} = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
+<!-- Agent summary: Zero × exponent body + `x`{data-form=form.roleLetter.joiner} + ROOT = the kind wiped out, or left as a residue, not an amount. Digitless bodies, marker `+0` wipe / `-0` residue, with scale `e`{data-form=form.forceVowel.orExactlyOne} total, `e-`{data-form=form.forceVowel.orExactlyOne} tiny end: `+0exROOT` total null (`vramowaxodoram`, `zramowaxaram`), `+0e-xROOT` sterile (`zramowuxeguyom`), `-0exROOT` absolute residue (`zrumowaxaram`), `-0e-xROOT` micro-residue (`zrumowuxevum`). Exponent with digits, any K but `0`: `+0eKxROOT` = the kind measured as zero at the 10ᴷ place (`zrawubayamoxobevam` K = −1, `zrawadoyamoxaram` K = 2); `-0eKxROOT` = a residue of the kind too small for the 10ᴷ place to show (`zruwubayamoxaram`). `zazozon dramowaxaram vayebel.` totally wiped / `zazozon drumowaxaram vayebel.` absolute residue. Emptiness chain: `-exROOT` void (`gruwaxeguyom`), `+0xROOT` resettable null (`dramoxaram`), `+0exROOT` total null, `+0e-xROOT` sterile grain, `+0eKxROOT` zero at the 10ᴷ place. Spelling: digitless `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} closes the body after the zero (`ra`{data-form=form.numberMarker.plus} `mo`{data-form=form.digit.zero} `wa`{data-form=form.numberWord.exponentUp}); an exponent with digits is said first (`wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one}, `ya`{data-form=form.numberWord.exponentEnd}, then `mo`{data-form=form.digit.zero}). Free `grawamol` (`mo`{data-form=form.digit.zero} = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe. Any role letter (`gramowaxeguyom`, `hramowaxuzubam`, `yramowaxodoram`); with no root, `vramowal` annihilate, `gramowal` absolute zero. `#0exROOT` = disqualified kind (`zromowaxamahum`); `#0` = zeroth-order rung; `+0e` = kind wipe; free `#e0` = current generation. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #zero-exponent-derivation | rows e1e223ee3ce9 | prose e480367b63de | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -613,7 +613,7 @@ row numeric.body.zeroExponent | word | allowed
 
 English can say a kind is wiped out entirely (*annihilate the score*) or leaves only a trace (*sterile hope*). In Ageben the [zero × exponent](special-values.md#zero-exponent) bodies from free numbers do this before a root: they say the kind is wiped out, or leaves a residue, instead of naming an amount. Free `vramowal` is *annihilate* with no kind attached, and `vramowaxodoram` is *annihilate the score*.
 
-Start from `dramoxaram`, the wiped debt of the last section, and add the exponent `wa` after the zero. The wipe is now total:
+Start from `dramoxaram`, the wiped debt of the last section, and add the exponent `wa`{data-form=form.numberWord.exponentUp} after the zero. The wipe is now total:
 
 > `zazozon dramowaxaram vayebel.`
 >
@@ -643,7 +643,7 @@ An exponent with digits, any exponent but `0`, names a place instead of a scale.
 - `-0e-1xROOT`: `zruwubayamoxaram` is *debt as a residue below the tenths*.
 - `-0e-2xROOT`: `zruwudoyamoxaram` is *debt as a residue below the hundredths*.
 
-These bodies are spelled in another order, because their exponent has digits. A digitless `wa` or `wu`{data-form=form.numberWord.exponentDown} closes the body, after the zero: `ra`{data-form=form.numberMarker.plus} `mo`{data-form=form.digit.zero} `wa`. An exponent with digits is said first, as on [any exponent](/digitless-exponents#exponents): `wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one}, then `ya`{data-form=form.numberWord.exponentEnd}, then the zero. So `zrawubayamoxobevam` is `z`{data-form=form.roleLetter.subject} + `ra`{data-form=form.numberMarker.plus} + `wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one} + `ya`{data-form=form.numberWord.exponentEnd} + `mo`{data-form=form.digit.zero} + `x`{data-form=form.roleLetter.joiner} + `obevam`, and `zrawadoyamoxaram` is `z`{data-form=form.roleLetter.subject} + `ra`{data-form=form.numberMarker.plus} + `wa` `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `mo`{data-form=form.digit.zero} + `x`{data-form=form.roleLetter.joiner} + `aram`.
+These bodies are spelled in another order, because their exponent has digits. A digitless `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown} closes the body, after the zero: `ra`{data-form=form.numberMarker.plus} `mo`{data-form=form.digit.zero} `wa`{data-form=form.numberWord.exponentUp}. An exponent with digits is said first, as on [any exponent](/digitless-exponents#exponents): `wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one}, then `ya`{data-form=form.numberWord.exponentEnd}, then the zero. So `zrawubayamoxobevam` is `z`{data-form=form.roleLetter.subject} + `ra`{data-form=form.numberMarker.plus} + `wu`{data-form=form.numberWord.exponentDown} `ba`{data-form=form.digit.one} + `ya`{data-form=form.numberWord.exponentEnd} + `mo`{data-form=form.digit.zero} + `x`{data-form=form.roleLetter.joiner} + `obevam`, and `zrawadoyamoxaram` is `z`{data-form=form.roleLetter.subject} + `ra`{data-form=form.numberMarker.plus} + `wa`{data-form=form.numberWord.exponentUp} `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `mo`{data-form=form.digit.zero} + `x`{data-form=form.roleLetter.joiner} + `aram`.
 
 The ending on the whole word works as on any numeric prefix: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for the root's abstract sense, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} for a name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a resume.
 
@@ -655,7 +655,7 @@ The ending on the whole word works as on any numeric prefix: `-m`{data-form=pars
 - `+0e-xROOT`, sterile grain: `zramowuxeguyom`, *sterile hope*
 - `+0eKxROOT`, zero at the 10ᴷ place: `zrawubayamoxobevam`, *a problem measured as zero to the tenths*
 
-Keep the total wipe `ramowa` apart from the free number `grawamol`. In `ramowa` the zero comes first and a bare `wa` follows it. In `grawamol` the `mo`{data-form=form.digit.zero} is the exponent's own digit, right after `wa`, and there is no mantissa. `grawamol` (`g+e0`) is instead [a bare order of magnitude](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
+Keep the total wipe `ramowa`{data-form=form.numberMarker.plus+form.digit.zero+form.numberWord.exponentUp} apart from the free number `grawamol`. In `ramowa`{data-form=form.numberMarker.plus+form.digit.zero+form.numberWord.exponentUp} the zero comes first and a bare `wa`{data-form=form.numberWord.exponentUp} follows it. In `grawamol` the `mo`{data-form=form.digit.zero} is the exponent's own digit, right after `wa`{data-form=form.numberWord.exponentUp}, and there is no mantissa. `grawamol` (`g+e0`) is instead [a bare order of magnitude](/digitless-exponents#bare-oom-bands): a band of sizes from 1 up to, but not including, 10, not a wipe.
 
 On a free number, `+0e-1` is zero measured to the tenths. Before a root, such a body measures the kind as zero, or leaves a residue of it, at that place.
 
@@ -812,7 +812,7 @@ A larger digit counts further back: `druodoxobewom`, with `#-2`, is *a second-to
 **Compare with:** the digitless `#e`, which names the kind's [final form](#limit-polarity-stage), what it is when it is finished: `drowaxonom` is *a story in its final form*. `#-1` gives a place in a run, counted from the end.
 
 ### Label / code sense (`_`) {#label-code-sense}
-<!-- Agent summary: `_NxROOT` = item #N: the body reads as a free label (digits = a name, not a count), and the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12` = `re` `bu`{data-form=form.letterName.labialStop} `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} (`zrebubadoxurahal` room-B12). Fields with `the`{data-form=form.numberWord.groupSeparator} as in a free code, of any length (body `_12,3`, `zrebadothegexohahal` house 12-3), or a decimal point `ye`{data-form=form.numberWord.decimalPoint} (body `_101.9`, `zrebamobayenaxarowel` station 101.9). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
+<!-- Agent summary: `_NxROOT` = item #N: the body reads as a free label (digits = a name, not a count), and the code is part of the kind (a catalog ID, not a count or a rank): `zrebaxubewal` sample #1, `zrebadoxurahal` room-12. `_xROOT` = bears a code, code unnamed (`zrexubewal`). A code may hold letters, each said as its letter name, as in a free letter code: `_b12` = `re`{data-form=form.numberMarker.label} `bu`{data-form=form.letterName.labialStop} `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} (`zrebubadoxurahal` room-B12). Fields with `the`{data-form=form.numberWord.groupSeparator} as in a free code, of any length (body `_12,3`, `zrebadothegexohahal` house 12-3), or a decimal point `ye`{data-form=form.numberWord.decimalPoint} (body `_101.9`, `zrebamobayenaxarowel` station 101.9). Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind. Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`. Digitless `+` / `-` / `#` = what the kind is; digitless `_` = how the catalog names it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #label-code-sense | rows 405ec12df3b1 | prose c206056794f2 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
@@ -861,14 +861,14 @@ Use `_NxROOT` when the code is part of the concept (specimen ID, SKU, protocol c
 
 With no digits after the marker, `_xROOT` is a thing that bears a code, with the code unnamed: `zrexubewal` is *a coded sample*, a sample as an ID. To cite a numbered point in the conversation, use free `x_…`. To dial or enter a code, use free `v_…`.
 
-The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name. So `_b12` is `re` `bu`{data-form=form.letterName.labialStop} `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two}, and `zrebubadoxurahal` is *room-B12*.
+The code may hold letters as well as digits, spelled as in a free [letter code](/number-markers#letter-codes): each letter is said as its letter name. So `_b12` is `re`{data-form=form.numberMarker.label} `bu`{data-form=form.letterName.labialStop} `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two}, and `zrebubadoxurahal` is *room-B12*.
 
 A label body may have fields, with `the`{data-form=form.numberWord.groupSeparator} between them as in a free [code](/digit-strings#code-fields): `zrebadothegexohahal`, with the body `_12,3`, is *house 12-3* as a coded kind. A code's fields are not a count's groups, so a field after the first may have fewer than three digits. The code may also have a decimal point, said `ye`{data-form=form.numberWord.decimalPoint} as [in a free code](/digitless-exponents#exponents): `zrebamobayenaxarowel`, with `_101.9`, is *station 101.9*, a station named by its frequency.
 
 Digitless `+` / `-` / `#` on ROOT say *what the kind is*, and digitless `_` says *how the catalog names it*.
 
 #### A label below zero (`_-N`) {#label-below-zero}
-<!-- Agent summary: Example of the prefix rule: a free label below zero (`_-N`, stacked marker `rue`{data-form=form.numberMarker.negativeLabel}) is a body too; before `x`{data-form=form.roleLetter.joiner} = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re` is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
+<!-- Agent summary: Example of the prefix rule: a free label below zero (`_-N`, stacked marker `rue`{data-form=form.numberMarker.negativeLabel}) is a body too; before `x`{data-form=form.roleLetter.joiner} = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1). `re`{data-form=form.numberMarker.label} is the plain label (`drebadoxurahal` room-12). Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun). Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #label-below-zero | rows 4cb19ff2a6c0 | prose 9ace6c9877fc | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -880,7 +880,7 @@ row numeric.body.codeBelowZero | word | allowed
   teach: zazozon druebaxurahal vayebel.
 -->
 
-A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`{data-form=form.numberMarker.negativeLabel}, can be the body of a [numeric prefix](#numeric-derivation) too. As with a plain label, the code is [part of the kind](#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue`{data-form=form.numberMarker.negativeLabel} stands where a plain label has `re`: `drebadoxurahal` is *room-12*.
+A free [label below zero](/stacked-markers#stacked-markers), `_-N` with the stacked marker `rue`{data-form=form.numberMarker.negativeLabel}, can be the body of a [numeric prefix](#numeric-derivation) too. As with a plain label, the code is [part of the kind](#label-code-sense), and the word names the kind by that code below zero (*item −1*, *room −1*). The `rue`{data-form=form.numberMarker.negativeLabel} stands where a plain label has `re`{data-form=form.numberMarker.label}: `drebadoxurahal` is *room-12*.
 
 > `zazozon druebaxurahal vayebel.`
 >
@@ -899,7 +899,7 @@ The free label after the noun gives a room and then its number:
 Choose between the two as you do for a plain label. Use the prefix when the code is part of what the thing is, as in `zruebaxubewal`, *sample −1*. When the number is only an argument of an ordinary noun, prefer the free label after the noun.
 
 ### Hyperbole sense (`+1e` / `#1e`) {#hyperbole-sense}
-<!-- Agent summary: Mantissa + digitless exponent before `x`{data-form=form.roleLetter.joiner} + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa` / `wu`{data-form=form.numberWord.exponentDown} = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
+<!-- Agent summary: Mantissa + digitless exponent before `x`{data-form=form.roleLetter.joiner} + ROOT = comic exaggeration of the kind; each body reads as in free hyperbole, with the kind in the place of the amount; mantissa `1` unless the joke needs another digit. `+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`). Other signs as in free hyperbole: `-1exROOT` minus-gazillion-, a comic deficit (`zrubawaxazulam`), `-1e-xROOT` minus-gazillionth- (`zrubawuxazulam`), `#1e-xROOT` umpteenth-first, a comic early rank (`zrobawuxazulam`). Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess). Not hyperbole: exponent digits after `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`). Without the mantissa the body is a limit body: `zazozon drawaxazulam vayebel.` an essence of mess / `zazozon drabawaxazulam vayebel.` a gazillion-mess. Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hyperbole-sense | rows 0a46e987bd9d | prose d0d439a5b498 | confirmed by agent 2026-12-17, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
@@ -919,7 +919,7 @@ row numeric.body.hyperboleMinus | word | allowed
 
 To exaggerate a kind for comic effect (*a gazillion-mess*, *an umpteenth climb*), put a mantissa (the digits in front, here a single digit) before a digitless exponent, as in free [hyperbole](special-values.md#hyperbole). Use `1` as the mantissa unless the joke needs another digit.
 
-The mantissa is what tells a comic body from a limit body. `rawa` alone, with no mantissa, is the essence:
+The mantissa is what tells a comic body from a limit body. `rawa`{data-form=form.numberMarker.plus+form.numberWord.exponentUp} alone, with no mantissa, is the essence:
 
 > `zazozon drawaxazulam vayebel.`
 >
@@ -927,7 +927,7 @@ The mantissa is what tells a comic body from a limit body. `rawa` alone, with no
 >
 > "Azozon sees an essence of mess."
 
-With `ba`{data-form=form.digit.one}, the digit one, before the `wa`, the body is the comic huge amount:
+With `ba`{data-form=form.digit.one}, the digit one, before the `wa`{data-form=form.numberWord.exponentUp}, the body is the comic huge amount:
 
 > `zazozon drabawaxazulam vayebel.`
 >
@@ -944,13 +944,13 @@ Each body reads as it does in free [hyperbole](special-values.md#hyperbole), wit
 - `-1e-xROOT`, *minus-gazillionth-ROOT*, a comic tiny deficit: `zrubawuxazulam` is *a minus-gazillionth of a mess*.
 - `#1e-xROOT`, *umpteenth-first ROOT*, a comic early rank: `zrobawuxazulam` is *an umpteenth-first mess*.
 
-The last three use the other signs, as free hyperbole does. A minus body is a comic deficit, huge with `wa` and tiny with `wu`{data-form=form.numberWord.exponentDown}. On a rank body, `wu`{data-form=form.numberWord.exponentDown} gives a comically early place where `wa` gives a late one.
+The last three use the other signs, as free hyperbole does. A minus body is a comic deficit, huge with `wa`{data-form=form.numberWord.exponentUp} and tiny with `wu`{data-form=form.numberWord.exponentDown}. On a rank body, `wu`{data-form=form.numberWord.exponentDown} gives a comically early place where `wa`{data-form=form.numberWord.exponentUp} gives a late one.
 
 The mantissa of a hyperbole body may have several digits or a decimal point, on any of its markers. So `zrabadowaxazulam`, with the body `+12e`, is *a twelve-gazillion mess*.
 
 A way to remember them: each is a [limit body](#limit-polarity-stage) with the mantissa added. `+1e` sits beside `+e`, `+1e-` beside `+e-`, and `#1e` beside `#e`.
 
-**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa` or `wu`{data-form=form.numberWord.exponentDown}. A digit before a bare `wa` or `wu`{data-form=form.numberWord.exponentDown}, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, [measures the kind as zero](#zero-exponent-derivation) to the tenths: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*.
+**Compare with:** a [part count with an exponent](#part-count-with-exponent), such as `+3e3`, has exponent digits after its `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}. A digit before a bare `wa`{data-form=form.numberWord.exponentUp} or `wu`{data-form=form.numberWord.exponentDown}, with no exponent digits, is the comic body of hyperbole: `zrabawaxazulam` is *a gazillion-mess*. And `+0e-1`, with zero as the digit, [measures the kind as zero](#zero-exponent-derivation) to the tenths: `zrawubayamoxobevam` is *a problem measured as zero to the tenths*.
 
 With no root, the same bodies are free numbers: `hrobawal` is the clause adverb *for the gazillionth time*. As a prefix, `zrobawaxayam` is a noun kind, *an umpteenth co-participation*.
 
@@ -1086,7 +1086,7 @@ z-Ahelan | d-telos-x-fire | v-see
 
 z-Ahelan | d-1st-from-end-x-fire | v-see
 
-Digitless **`rowa`** gives fire in its final form, what it is when it is finished; **`ruo`{data-form=form.numberMarker.rankFromEnd}** with one gives a last fire, a place in a run counted from the end.
+Digitless **`rowa`{data-form=form.numberMarker.rank+form.numberWord.exponentUp}** gives fire in its final form, what it is when it is finished; **`ruo`{data-form=form.numberMarker.rankFromEnd}** with one gives a last fire, a place in a run counted from the end.
 :::
 
 ## See also

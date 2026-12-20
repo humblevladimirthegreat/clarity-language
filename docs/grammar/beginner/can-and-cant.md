@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a workshop
   introduces: >-
-    Ability **`xa`/`xe`/`xo`/`xu`** on a verb or adjective; hostless **`oda`**; role + ability
+    Ability **`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}/`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}/`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}/`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** on a verb or adjective; hostless **`oda`**; role + ability
   notes: Recycle = all earlier Beginner. Not DECISION / try / want
 movedFrom:
   - from: /clause.html#intention-adverbs
@@ -37,7 +37,7 @@ Ageben puts English *can* and *can't* inside the verb or adjective: after the ro
 
 ### Ability and incapability {#ability}
 <a id="incapability"></a>
-<!-- Agent summary: can / can't goes inside the verb or adjective: root + `x`{data-form=form.roleLetter.joiner} + ability vowel + the word's usual ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x`{data-form=form.roleLetter.joiner} + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x`{data-form=form.roleLetter.joiner} + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u`{data-form=form.forceVowel.not} this once, `o`{data-form=form.forceVowel.rankMore} as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th`{data-form=form.roleLetter.stance} + vowel (`tha` met, `thu` unmet) vs verb or adjective root + `x`{data-form=form.roleLetter.joiner} + vowel. -->
+<!-- Agent summary: can / can't goes inside the verb or adjective: root + `x`{data-form=form.roleLetter.joiner} + ability vowel + the word's usual ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume; the ending does not change the kind of can). `/v/` for an action, `/ɡ/` for a quality; no separate word for can. Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`). Vowels: `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} can never / impossible (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} end); `xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel} can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} can't just for now, usually can (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} end). Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never). *So can I*: resume the verb and keep `x`{data-form=form.roleLetter.joiner} + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can. *Can be* a role: role compound on `/ɡ/` + `x`{data-form=form.roleLetter.joiner} + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u`{data-form=form.forceVowel.not} this once, `o`{data-form=form.forceVowel.rankMore} as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role). Not a sake word: sake root + `th`{data-form=form.roleLetter.stance} + vowel (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet) vs verb or adjective root + `x`{data-form=form.roleLetter.joiner} + vowel. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ability | rows 769a88de9310 | prose c2868fe7af6e | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/intention/ability.ts)
@@ -79,7 +79,7 @@ row reserved.abilitySlot | word | open | rejects abilitySlot
 
 English *can* and *can't* usually sit in front of the verb (*can sing*, *can't sing*). In Ageben the meaning goes inside the verb or adjective itself: after the root, write **`x`{data-form=form.roleLetter.joiner}**, then a vowel for *can* or for which kind of *can't*, then the same [ending](word-endings.md) the word would have without it. That vowel is the **ability vowel**. It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid.
 
-#### Can (`xa`)
+#### Can (`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel})
 <a id="can"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #can-xa | rows b1c0f7626732 | prose 8dc409ed2977 | confirmed by agent 2026-12-17, prose unchanged
@@ -145,7 +145,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 
 **Compare with:** `veduyoxal` is *can teach* (the act). `gwozeduyoxal` is *can be a teacher, as a practice* (fit for the role).
 
-#### Can't (`xe` / `xo` / `xu`)
+#### Can't (`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel} / `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} / `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel})
 <a id="ability-changeability"></a>
 <a id="ability-stance"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -168,11 +168,11 @@ For *can't*, the vowel after `x`{data-form=form.roleLetter.joiner} says which ki
 > "Alazun can't sing right now."
 
 <!-- cheat-sheet: knowing-intending -->
-| Word | Graded on | `xu` settled (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) | `xe` middle (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) | `xo` passing (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) |
+| Word | Graded on | `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} settled (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) | `xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel} middle (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) | `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} passing (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) |
 |------|-----------|---------------------|--------------------|---------------------|
-| *can't* | how lasting the inability is | **`xu`** *can never* / *impossible* | **`xe`** *can't yet* | **`xo`** *can't right now*: they usually can |
+| *can't* | how lasting the inability is | **`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** *can never* / *impossible* | **`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}** *can't yet* | **`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}** *can't right now*: they usually can |
 
-Plain *can* is `xa`, which is not on the scale.
+Plain *can* is `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}, which is not on the scale.
 
 That example has `o`{data-form=form.forceVowel.rankMore}. Put `e`{data-form=form.forceVowel.orExactlyOne} or `u`{data-form=form.forceVowel.not} in its place, and the sentence says *not yet* or *never*:
 
@@ -202,7 +202,7 @@ Two more, with other people and another verb:
 >
 > "Azozon can never run."
 
-**Compare with:** a [sake](sakes.md) word puts `th`{data-form=form.roleLetter.stance} and a vowel after a sake root: `tha` / `thu` is met / unmet (`thuwathum` *competence unmet*). `x`{data-form=form.roleLetter.joiner} and a vowel after a verb or adjective root is *can* / *can't*.
+**Compare with:** a [sake](sakes.md) word puts `th`{data-form=form.roleLetter.stance} and a vowel after a sake root: `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} is met / unmet (`thuwathum` *competence unmet*). `x`{data-form=form.roleLetter.joiner} and a vowel after a verb or adjective root is *can* / *can't*.
 
 ### When there is no single verb (`oda`) {#ability-fallback}
 <!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.roleLetter.joiner} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
@@ -423,7 +423,7 @@ z-Ahelan | h-ABIL-unable-modifiable | d-basket | v-open
 
 z-Azozon | v-sit-unable-temporary
 
-**`xo`** is *can't, just for now*; **`xu`** is *can never*.
+**`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}** is *can't, just for now*; **`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** is *can never*.
 :::
 
 #### Fix it {#beginner-fix-it}

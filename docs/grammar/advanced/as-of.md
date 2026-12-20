@@ -344,7 +344,7 @@ A noun or adjective snapshot resumes the same way as the clause one. In a later 
 >
 > "Taking 23 July as now, Azozon would be more challenging than Alazun. From that same now, Alazun would be challenging too."
 
-The `bl-` word after the pair can be:
+The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after the pair can be:
 
 - a clock time or date digit string
 - an event noun
