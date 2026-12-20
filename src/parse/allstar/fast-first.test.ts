@@ -85,3 +85,10 @@ test("reachable tokens match the strategy's firstSet for every optional decision
   }
   assert.ok(checked > 1000);
 });
+
+test("every ATN state has its own number, its place in the list", () => {
+  const atn = createATN(rules);
+  const numbers = atn.states.map((state) => state.stateNumber);
+  assert.equal(new Set(numbers).size, atn.states.length);
+  assert.ok(numbers.every((n, i) => n === i));
+});
