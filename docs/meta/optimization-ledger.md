@@ -175,9 +175,9 @@ Notified is none until the first notice.
 ### worktree-agents-md-reloaded
 
 - **Cause:** phase owners run as subagents of the driver session, whose cwd is the main checkout, so their first Read or Edit under the run worktree adds that worktree's `AGENTS.md` as nested memory, about 7k to 13k tokens of the same text the system prompt already holds, carried to the phase's end; `tips-from_rulings-compounds-pronouns.md` measured it at about 180k weighted (high confidence on the cause, low on which fix works)
-- **Estimate:** about 160k to 400k weighted tokens per run the driver launches owners for, 4 retros, about 990k weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k, grammar-follow-ups-2026-12-17 160k, runner-idle-and-pause 400k over six phases)
+- **Estimate:** about 120k to 400k weighted tokens per run the driver launches owners for, 5 retros, about 1.11M weighted tokens in total (rulings-compounds-pronouns 180k, rulings-close-tables-refactor 250k, grammar-follow-ups-2026-12-17 160k, runner-idle-and-pause 400k over six phases, forms-number-shapes 120k over two phases)
 - **Fix size:** small, a `claudeMdExcludes` pattern for `.claude/worktrees/*/AGENTS.md` in `.claude/settings.json`, once a `claude -p` owner started inside a worktree is shown to keep its own copy; or launching the driver's owners with the run worktree as their cwd (`scripts/lib/launch-requests.ts`), the runner's machinery; either is for the user
-- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_runner-idle-and-pause.md`
+- **Source:** `tips-from_rulings-compounds-pronouns.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_runner-idle-and-pause.md`, `tips-from_forms-number-shapes.md`
 - **Notified:** none
 - **Status:** open
 
