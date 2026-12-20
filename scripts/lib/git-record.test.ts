@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
+import { pathToFileURL } from "node:url";
 
-import { compareRecordings, recordScene } from "./git-record.ts";
+import { checkSummary, compareRecordings, recordModules, recordScene } from "./git-record.ts";
 import { defineScenes, filesHash, type Recording, type SceneContext, sceneHash } from "./git-scene.ts";
 // test-git: real: the recorder's subject is real git's answers.
 // test-process: own
@@ -85,5 +89,45 @@ describe("compareRecordings", () => {
       "demo: recorded with git version 2.0.0, and this is git version 3.0.0",
       'demo, scene "read", call 1: git status --porcelain (in <root>)\n  recorded ok: "?? dir/"\n  now      ok: "?? other/"',
     ]);
+  });
+});
+
+describe("recordModules", () => {
+  it("keeps what a scene prints out of its lines, and ends a check with the modules that differ", async () => {
+    const root = mkdtempSync(join(tmpdir(), "git-record-"));
+    try {
+      const dirs = { scenes: join(root, "scenes"), answers: join(root, "answers") };
+      mkdirSync(dirs.scenes);
+      const scene = pathToFileURL(join(import.meta.dirname, "git-scene.ts")).href;
+      writeFileSync(
+        join(dirs.scenes, "noisy.ts"),
+        [
+          `import { defineScenes } from ${JSON.stringify(scene)};`,
+          "export const SCENES = defineScenes(\"noisy\", {",
+          "  top: {",
+          "    repo: { files: { \"a.md\": \"a\\n\" } },",
+          "    run: ({ root, git }) => {",
+          "      console.log(\"scene noise on console\");",
+          "      process.stderr.write(\"scene noise on stderr\\n\");",
+          "      return [git(root, \"rev-parse\", \"--is-inside-work-tree\")];",
+          "    },",
+          "  },",
+          "});",
+        ].join("\n"),
+      );
+      const before = await recordModules(["noisy"], true, dirs);
+      assert.deepEqual(before, { lines: ["noisy: not recorded", "1 module differs: noisy"], failed: true });
+      const recorded = await recordModules(["noisy"], false, dirs);
+      assert.deepEqual(recorded.lines, ["noisy: recorded 1 scenes, 1 calls"]);
+      const after = await recordModules(["noisy"], true, dirs);
+      assert.deepEqual(after, { lines: ["noisy: matches its recording", "every module matches its recording"], failed: false });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("names every module that differs on its last line", () => {
+    assert.equal(checkSummary(["a", "b"]), "2 modules differ: a, b");
+    assert.equal(checkSummary([]), "every module matches its recording");
   });
 });

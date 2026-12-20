@@ -2,15 +2,8 @@ import { globSync, statSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 
 // The test files `npm test` runs, as globs from the repo root; scripts/test.mjs and scripts/test-doc-reads.ts share them.
-export const TEST_PATTERNS = [
-  "src/**/*.test.ts",
-  "docs/grammar/.vitepress/components/*.test.ts",
-  "docs/grammar/.vitepress/lib/*.test.ts",
-  "scripts/lib/*.test.ts",
-  "scripts/*.test.ts",
-  "scripts/hooks/*.test.ts",
-  "scripts/runner-ui/*.test.ts",
-];
+// Recursive, so a test file in a new subfolder runs; test-files.test.ts fails on a test file in a root none names.
+export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/grammar/.vitepress/**/*.test.ts"];
 
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory
 // becomes the test files under it that match TEST_PATTERNS, sorted, as paths from `root`.

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
+import { call } from "../../../src/interpret/solve-clingo.js";
 import { treeDesign, type Candidate, type Design } from "./cost.js";
 import { familySpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
@@ -21,6 +22,10 @@ const design: Design = { files: [file], sets: new Map([["closed.fixture", new Ma
 const options = { parses: (t: string) => /^(al|am|el|ul|ol) /.test(t), table: treeRates(), stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
 const pins: Pinned = { rules: new Set(["phonotactics", "orthography", "closed"]), jobs: [{ set: "closed.fixture", job: "kept", why: "fixture pin" }], forms: [{ form: "oel", why: "fixture form" }] };
 const trade = (byJob: Record<string, string>): Candidate => ({ name: "probe", trade: { "closed.fixture": byJob } });
+
+// Start the Clingo solver once, as the shard's setup (docs/meta/testing.md#test-hooks): loading its wasm is most of
+// this file's time, and the probes below then reuse the started solver. Not warmSolver, which also builds the parser.
+before(() => call("a.", 1, []));
 
 describe("the hard constraints", () => {
   it("refuses a candidate that breaks each one, and passes one that breaks none", async () => {

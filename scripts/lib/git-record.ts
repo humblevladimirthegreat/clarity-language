@@ -8,7 +8,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isDeepStrictEqual } from "node:util";
+import { inspect, isDeepStrictEqual } from "node:util";
 
 import { type GitEnv, type GitInputRun, type GitResult, type GitRun, GIT_LOCATION_VARS, gitWithEnv } from "./git-run.ts";
 import {
@@ -200,29 +200,71 @@ export function sceneModules(dir = SCENES_DIR): string[] {
 }
 
 /**
+ * Runs `body` with what it writes to `console`, `process.stdout` and `process.stderr` held back, so a scene's own output
+ * (a lock wait, a snapshot line) stays out of the report; when `body` throws, the held text goes to stderr before the error.
+ */
+export async function holdingOutput<T>(body: () => Promise<T>): Promise<T> {
+  const held: string[] = [];
+  const keep = (...args: unknown[]): void => {
+    held.push(`${args.map((a) => (typeof a === "string" ? a : inspect(a))).join(" ")}\n`);
+  };
+  const methods = ["log", "info", "warn", "error", "debug"] as const;
+  const saved = methods.map((m) => console[m]);
+  const writes = [process.stdout.write, process.stderr.write] as const;
+  const hold = ((chunk: string | Uint8Array): boolean => {
+    held.push(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"));
+    return true;
+  }) as typeof process.stdout.write;
+  for (const m of methods) console[m] = keep;
+  process.stdout.write = hold;
+  process.stderr.write = hold;
+  try {
+    return await body();
+  } catch (e) { // fallback: rethrown after the held output, which says what the scene did before it failed
+    restore();
+    process.stderr.write(held.join(""));
+    throw e;
+  } finally {
+    restore();
+  }
+  function restore(): void {
+    methods.forEach((m, i) => (console[m] = saved[i]!));
+    [process.stdout.write, process.stderr.write] = writes;
+  }
+}
+
+/** The last line of a check: the modules that differ, or that every one matches. */
+export function checkSummary(differ: readonly string[]): string {
+  if (!differ.length) return "every module matches its recording";
+  return `${differ.length} ${differ.length === 1 ? "module differs" : "modules differ"}: ${differ.join(", ")}`;
+}
+
+/**
  * Records each module's scenes and writes its recording; with `check`, writes nothing and gives each difference from
- * the recorded file instead (`compareRecordings`). `failed` is true when a check found one.
+ * the recorded file instead (`compareRecordings`), then a last line naming the modules that differ (`checkSummary`).
+ * `failed` is true when a check found one. What the scenes print is held back (`holdingOutput`).
  */
 export async function recordModules(modules: readonly string[], check: boolean, dirs = { scenes: SCENES_DIR, answers: ANSWERS_DIR }): Promise<{ lines: string[]; failed: boolean }> {
   const version = gitVersion();
   const lines: string[] = [];
-  let failed = false;
+  const differ: string[] = [];
   for (const module of modules) {
     const file = join(dirs.scenes, `${module}.ts`);
     if (!existsSync(file)) throw new Error(`no scene file for ${module}: ${file}`);
     const set = ((await import(pathToFileURL(file).href)) as { SCENES?: SceneSet }).SCENES;
     if (!set || set.module !== module) throw new Error(`${file} exports no SCENES for module ${module}`);
-    const fresh = await recordScenes(set, readFileSync(file, "utf8"), version);
+    const fresh = await holdingOutput(() => recordScenes(set, readFileSync(file, "utf8"), version));
     const target = join(dirs.answers, `${module}.json`);
     if (check) {
       const diffs = existsSync(target) ? compareRecordings(module, readRecording(module, dirs.answers), fresh) : [`${module}: not recorded`];
       lines.push(...(diffs.length ? diffs : [`${module}: matches its recording`]));
-      failed ||= diffs.length > 0;
+      if (diffs.length) differ.push(module);
     } else {
       mkdirSync(dirs.answers, { recursive: true });
       writeFileSync(target, recordingText(fresh));
       lines.push(`${module}: recorded ${Object.keys(fresh.scenes).length} scenes, ${Object.values(fresh.scenes).reduce((n, s) => n + s.calls.length, 0)} calls`);
     }
   }
-  return { lines, failed };
+  if (check) lines.push(checkSummary(differ));
+  return { lines, failed: differ.length > 0 };
 }
