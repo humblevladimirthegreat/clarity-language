@@ -1122,7 +1122,7 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
  * `sentenceBefore` window: a call, a polar word or an interjection is skipped) and fills the blanks when it holds a word
  * of each blank's letter, wherever the blank sits; after a `var` blank, a lone verb fills it. A range between two nouns
  * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
- * fills nothing.
+ * fills nothing. A short reply to a hooked `bl-` blank keeps the blank's hook (`replyHookMismatch`, fill-ask-jobs.md#whose).
  */
 export function fillAnswers(
   utterances: Utterance[],
