@@ -60,6 +60,8 @@ Asks the user what an act word with no body means (`yer.` alone, a pair of act w
 
 4. **A question with no final period at the end of a text.** (a) A question ends as a statement does there, whatever the pages say of a statement; (b) a question needs its period. **Recommended:** (b), high: `questions.md#question` already says "End a written question with a period, like any sentence.", so the parser is what differs from the page.
 
+   **User decision (2026-12-20):** Neither as written: any sentence, question or not, may leave its final period off when it is the only sentence of the text; a text of two or more sentences ends its last with a period, whatever its act (`zazozon vowurol. yel zazozon vowurol` refused, and `zazozon vowurol. zalazun vowurol` too). `yel zazozon vowurol` alone stays a question. A name alone with no period stays a label, not a greeting (`word-endings.md#greeting`): the period is what makes it a greeting.
+
 **The change.** Written for the recommended picks.
 
 1. Run `npm run engine-diff -- --save --reuse` first.
