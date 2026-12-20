@@ -1,5 +1,5 @@
 /**
- * The audit's exceptions pass (docs/meta/design-search.md#cost): each exception the cost counts, and the
+ * The audit's exceptions pass (docs/meta/design-search.md#audit-exceptions): each exception the cost counts, and the
  * changes that would remove it. *Move it* respells the cell to the one its paradigm predicts (a swap when that spelling
  * is live), or takes a slot move the search found after which the paradigm predicts the cell. *Allow it* gives the
  * excepted place the reading its rule predicts: the rule holds where a listed exception stops it, a member takes its

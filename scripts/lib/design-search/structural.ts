@@ -1,5 +1,5 @@
 /**
- * The structural audit of the design search (docs/meta/design-search.md#moves): a move that changes order, hosting,
+ * The structural audit of the design search (docs/meta/design-search.md#structural): a move that changes order, hosting,
  * reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With
  * `--structural` the audit asks a model for such moves on the families that cost most, given each family's rows, its
  * cost terms and its exceptions. Nothing builds a proposal, so each is printed as *unverified*. The call goes through
