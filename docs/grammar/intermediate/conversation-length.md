@@ -35,7 +35,7 @@ row token.greeting | word | allowed
   reads: frame:force
   solve: fn bidRow | holds(bid(Who, V, N)) :- on(Id). % trace Id
   solve: fn bidRow | holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N, on(Id). % trace Id holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)), on(Id). % trace Id
-  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
+  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, conversation-length.md#conversation-length, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
   accept: alazuxen.
   teach: alazuxen. ; yalazuxon. ; yalazuxun. ; aloxon golowon.
   reject: alazuxexon.
