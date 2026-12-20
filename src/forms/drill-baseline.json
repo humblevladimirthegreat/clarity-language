@@ -279,7 +279,7 @@
     },
     "parser.ENDINGS": {
       "verdict": "differs",
-      "texts": 8109,
+      "texts": 8110,
       "differ": 592,
       "madeOf": "slot ending 3/3, shared with parser.RESPECTIVELY_ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
@@ -349,7 +349,7 @@
     },
     "parser.JOIN_BY_POS": {
       "verdict": "row-driven",
-      "texts": 8034,
+      "texts": 8035,
       "differ": 0,
       "madeOf": "slot pos 9/9, shared with parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
@@ -484,7 +484,7 @@
     },
     "parser.RESPECTIVELY_ENDINGS": {
       "verdict": "differs",
-      "texts": 7972,
+      "texts": 7973,
       "differ": 452,
       "madeOf": "slot ending 2/2, shared with parser.ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
@@ -526,7 +526,7 @@
     },
     "parser.SPAN_ENDPOINT_KIND": {
       "verdict": "row-driven",
-      "texts": 1107,
+      "texts": 1108,
       "differ": 0,
       "madeOf": "slot marker 13/13",
       "held": [
@@ -547,7 +547,7 @@
     },
     "parser.STACKED_JOIN_R_POS": {
       "verdict": "row-driven",
-      "texts": 7973,
+      "texts": 7974,
       "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
@@ -584,7 +584,7 @@
     },
     "parser.WORD_ENDING_CONSTRUCTIONS": {
       "verdict": "differs",
-      "texts": 8120,
+      "texts": 8121,
       "differ": 716,
       "madeOf": "slot ending 9/9, shared with parser.ENDINGS, parser.RESPECTIVELY_ENDINGS",
       "held": [
@@ -604,7 +604,7 @@
     },
     "parser.WORD_PLURAL_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 8144,
+      "texts": 8145,
       "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS",
       "held": [
