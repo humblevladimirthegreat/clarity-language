@@ -128,6 +128,7 @@ const MOVE_RULES = [
   `1 { two(S,J) : live(S,J,_) } 1 :- in(S), kind(swap).`,
   `1 { two(S,J) : live(S,J,_); two(S,J) : fill(S,J) } 1 :- in(S), kind(evict).`,
   `two(S,J) :- in(S), kind(fill), fill(S,J).`,
+  `:- kind(fill), in(S), not fill(S,_).`,
   `1 { dest(S,F) : freecell(S,F) } 1 :- in(S), kind(evict).`,
   `1 { dest(S,F) : hole(S,F) } 1 :- in(S), kind(fill).`,
   `1 { xs(P,D,K1,K2) : xswap(P,D,K1,K2) } 1 :- kind(xswap).`,
@@ -468,9 +469,11 @@ const lexCompare = (a: Ranked, b: Ranked): number => {
  * The moves of the input's families: the improvements (each robust one, then those that are not), the trades for each
  * term below the base, the improvements a pin or a closed cell blocked, and with a fill job its placements; each list
  * at most `limit`. Every proposal goes to `check` before it is kept. With a judge, each move's terms are checked
- * against `--cost`'s, and a mismatch throws.
+ * against `--cost`'s, and a mismatch throws. With `fillsOnly`, only the fill job's placements are searched (feature
+ * mode's fill and eviction routes).
  */
-export async function searchMoves(input: MoveInput, options: { check: Check; judge?: Judge; limit?: number; maxBytes?: number }): Promise<MovesResult> {
+export async function searchMoves(input: MoveInput, options: { check: Check; judge?: Judge; limit?: number; maxBytes?: number; fillsOnly?: boolean }): Promise<MovesResult> {
+  invariant(!options.fillsOnly || input.fill, "design search: fillsOnly needs a fill job");
   const limit = options.limit ?? 10;
   const { runs, note } = splitRuns(input, options.maxBytes);
   const result: MovesResult = { families: input.families, base: { exceptions: 0, rules: 0, inventory: 0, speaker: 0 }, improvements: [], trades: [], notRobust: [], blocked: [], fills: [], refused: [], notes: note ? [note] : [] };
@@ -481,6 +484,10 @@ export async function searchMoves(input: MoveInput, options: { check: Check; jud
     const text = [movesProgram(input, unit), baseFacts(base)].join("\n");
     const hard = `:- refused(K,_,_,_), K != pin, K != blocked.`;
     const list = (extra: string[], check: boolean) => runList(input, [text, ...extra].join("\n"), base, { limit, refused: result.refused, blocked: result.blocked, ...(check ? { check: options.check } : {}) });
+    if (options.fillsOnly) {
+      result.fills.push(...(await list([HARD_CONSTRAINT, ":- not isfill."], true)));
+      continue;
+    }
     result.improvements.push(...(await list([HARD_CONSTRAINT, ":- isfill.", ":- not improves."], true)));
     const seen = new Set(result.trades.map((f) => f.move));
     for (const t of RANKED_TERMS.slice(1)) {
