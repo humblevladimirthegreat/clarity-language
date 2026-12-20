@@ -11,9 +11,10 @@
 - the overlay rows a `parser.*` set names through `same` (`movedOverlayRows`, `forms-word-grammar` C3, *a set that names another's members trades at the member that spells them*);
 - the sets placed after role letters, whose words are made of a traded series or ending (`recomposedPlaced`, `forms-word-grammar` C7, *a bare restrictor moves with its series and ending*);
 - the closed words on a traded role letter (`closedWordMoves`, `forms-word-drill` C1, *a role-letter trade moves the closed words on its letters*);
-- the hook words that `closed.discourseHook`, `closed.pointBackHook` and `parser.HOOK_EXTRA_NOUN` spell apart (`hookWordMoves`, `forms-word-drill` C6, *a hook trade moves the hook word in every hook set that spells it*).
+- the hook words that `closed.discourseHook`, `closed.pointBackHook` and `parser.HOOK_EXTRA_NOUN` spell apart (`hookWordMoves`, `forms-word-drill` C6, *a hook trade moves the hook word in every hook set that spells it*);
+- the whole content words of `parser.DEGREE_WORDS` (`welazem`), whose ending an ending trade moves (`contentWordSet` in `recomposedPlaced`, `forms-drill-follow-ups-2026-12-20` C3, *the ending trades are row-driven again*): the fifth.
 
-Each says the same thing in its own shape: one word, written in several sets, is moved where the trade names it and nowhere else. The next set whose words another set spells apart will need a fifth function.
+Each says the same thing in its own shape: one word, written in several sets, is moved where the trade names it and nowhere else. The next set whose words another set spells apart will need a sixth.
 
 ## Sketch
 

@@ -131,6 +131,20 @@ describe("forms drill", () => {
     }
   });
 
+  it("keeps a hook word whole and moves a degree word's ending under an ending trade", async () => {
+    const ctx = drillContext([
+      // A hook word, spelled whole by the hook sets: the trade's parser reads its ending as a code, which the hook's
+      // job is not read from again (`al` stays `in`, not the hook written `ar`).
+      { kind: "doc", text: "zazozon vehohel al blohahal.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zalazun vowurol el bl_#22,7.", page: "p.md", line: 2 },
+      // A degree word before a restrictor, whose ending the trade moves (`welazem` → `welazen`), still a degree word.
+      { kind: "doc", text: "zazozon vowurol welazem hual.", page: "p.md", line: 3 },
+    ]);
+    const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
+    assert.equal(result.texts, 3);
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
   it("moves a traded hook in every set that spells it, so a discourse hook traded onto ur is not spelled as the point-back ur", async () => {
     const ctx = drillContext([
       // The discourse trade swaps `um` and `ur`, which `closed.pointBackHook` spells too (`ur`, from there).
@@ -231,10 +245,21 @@ describe("forms drill", () => {
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
+  /**
+   * A drill context over `corpus` whose default parse of `text` is one no respelling gives, so each text the ending
+   * trade respells differs at the parse: the engines agree on every real text, and a test of how differences are kept
+   * needs one that does not.
+   */
+  function differingContext(corpus: Parameters<typeof drillContext>[0], text: string): ReturnType<typeof drillContext> {
+    const ctx = drillContext(corpus);
+    ctx.defaults.set(text, { parse: "accept a value no respelling gives" });
+    return ctx;
+  }
+
   it("keeps the differing texts after the first three in rest only with all, and logs them", async () => {
-    // Traded endings, under which the respelled as-of hook before a hooked phrase is rejected (`hookResumeNoun`), four
-    // times over.
-    const ctx = drillContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text: "zazozon henam bl_#22,7 vehohel al blohahal.", page: "p.md", line })));
+    // Traded endings, with the as-of text's default parse one its respelling cannot give, four times over.
+    const text = "zazozon henam bl_#22,7 vehohel al blohahal.";
+    const ctx = differingContext([1, 2, 3, 4].map((line) => ({ kind: "doc" as const, text, page: "p.md", line })), text);
     const capped = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
     assert.deepEqual([capped.differ, capped.first.length, capped.rest], [4, 3, undefined]);
     const all = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx, true);
@@ -246,10 +271,13 @@ describe("forms drill", () => {
     // The same differing text as above, as a doc example and as a row's accept witness: its respelled values are
     // computed once for the set, and each source still counts and is listed.
     const text = "zazozon henam bl_#22,7 vehohel al blohahal.";
-    const ctx = drillContext([
-      { kind: "doc", text, page: "p.md", line: 1 },
-      { kind: "accept", text, row: "someRow", file: "src/grammar/some.ts" },
-    ]);
+    const ctx = differingContext(
+      [
+        { kind: "doc", text, page: "p.md", line: 1 },
+        { kind: "accept", text, row: "someRow", file: "src/grammar/some.ts" },
+      ],
+      text,
+    );
     const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
     assert.deepEqual([result.texts, result.differ, result.first.map((d) => d.source)], [2, 2, ["p.md:1", "accept someRow"]]);
   });
