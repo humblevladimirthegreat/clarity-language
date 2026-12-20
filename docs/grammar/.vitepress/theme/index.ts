@@ -32,6 +32,7 @@ export default {
       GlossViewer: () => import('../components/GlossViewer.vue'),
       LexiconSearch: () => import('../components/LexiconSearch.vue'),
       NameRespell: () => import('../components/NameRespell.vue'),
+      PassageSearch: () => import('../components/PassageSearch.vue'),
       PitchDrill: () => import('../components/PitchDrill.vue'),
       WizardSandbox: () => import('../components/WizardSandbox.vue'),
     }

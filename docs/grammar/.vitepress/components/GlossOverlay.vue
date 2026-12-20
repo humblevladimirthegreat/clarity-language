@@ -20,8 +20,11 @@ const props = defineProps<{
   initialPinned?: boolean
   /** A token to open on, selected and pinned (the mind map card's *Show in Gloss*). */
   focusToken?: number | null
+  /** Tokens to mark as a search match's clause (the Inspect page's search box), scrolled into view when set. */
+  searchHits?: readonly number[] | null
 }>()
 
+const searchHitSet = computed(() => new Set(props.searchHits ?? []))
 
 const overlayRef = ref<HTMLElement | null>(null)
 const popoverRef = ref<HTMLElement | null>(null)
@@ -179,6 +182,18 @@ watch(
   () => props.focusToken,
   (index) => {
     if (index !== null && index !== undefined) select(index, true)
+  },
+  { immediate: true },
+)
+
+watch(
+  () => props.searchHits,
+  async (hits) => {
+    const first = hits?.[0]
+    if (first === undefined) return
+    await nextTick()
+    const root = overlayRef.value
+    if (root) tokenElement(root, first)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   },
   { immediate: true },
 )
@@ -555,6 +570,7 @@ onBeforeUnmount(() => {
               active: selected === index,
               pinned: pinned && selected === index,
               inGroup: highlighted.has(index),
+              searchHit: searchHitSet.has(index),
             },
           ]"
           :title="token.kind === 'word' ? token.gloss : token.kind === 'error' ? token.error.message : 'island'"
@@ -735,6 +751,9 @@ onBeforeUnmount(() => {
 }
 .tok.inGroup {
   background: var(--vp-c-bg-mute);
+}
+.tok.searchHit {
+  background: var(--vp-c-brand-soft);
 }
 .tok.pinned {
   box-shadow: inset 0 -2px 0 var(--vp-c-brand-1);
