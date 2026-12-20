@@ -114815,5 +114815,290 @@
       "id": "hygiene-split-translate",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T17:55:55.800Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T17:55:55.792Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "taken-up"
+    },
+    "seq": 6066,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:56.483Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6067,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T17:55:56.504Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "run-started"
+    },
+    "seq": 6068,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:03:19.774Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "phase-started"
+    },
+    "seq": 6069,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:03:21.224Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.94
+      },
+      "finished": "1",
+      "id": "hygiene-dead-code-runner",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 0.94
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.94
+      }
+    },
+    "seq": 6070,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:03:21.348Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "finishing"
+    },
+    "seq": 6071,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:03:21.384Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T18:03:21.370Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "step-begun",
+      "main": "e82215fe564a39b2fe6c228eaa68d6150deec45c",
+      "step": "retro",
+      "tip": "ca77dbe217fc309746b68d1f54d21d59ad6ebabc"
+    },
+    "seq": 6072,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:21.207Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 0.26
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.26
+      }
+    },
+    "seq": 6073,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:21.233Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T18:04:21.224Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "step-begun",
+      "main": "e82215fe564a39b2fe6c228eaa68d6150deec45c",
+      "step": "rebase",
+      "tip": "ca77dbe217fc309746b68d1f54d21d59ad6ebabc"
+    },
+    "seq": 6074,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:21.330Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T18:04:21.322Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "step-begun",
+      "main": "e82215fe564a39b2fe6c228eaa68d6150deec45c",
+      "step": "merge",
+      "tip": "04097e133f6134c9277d0855991e3d37f0712c22"
+    },
+    "seq": 6075,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:21.459Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T18:04:21.450Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "step-begun",
+      "main": "3b528c05a567304ea8918833294cbdd80d438a6a",
+      "step": "fold",
+      "tip": "04097e133f6134c9277d0855991e3d37f0712c22"
+    },
+    "seq": 6076,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:21.837Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T18:04:21.827Z",
+      "id": "hygiene-dead-code-runner",
+      "kind": "step-begun",
+      "main": "3b528c05a567304ea8918833294cbdd80d438a6a",
+      "step": "cleanup",
+      "tip": "04097e133f6134c9277d0855991e3d37f0712c22"
+    },
+    "seq": 6077,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T18:04:22.190Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 4,
+            "moved": 0,
+            "removed": 36
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 4,
+        "lines_modified": 4,
+        "lines_removed": 36
+      },
+      "id": "hygiene-dead-code-runner",
+      "kind": "done"
+    },
+    "seq": 6078,
+    "subject": {
+      "id": "hygiene-dead-code-runner",
+      "kind": "story"
+    }
   }
 ]
