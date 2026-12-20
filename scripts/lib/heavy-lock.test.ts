@@ -24,9 +24,11 @@ import {
   holdRecallLock,
   holdTestSlot,
   type HeavyLockSys,
+  logParentWait,
   LOW_MEMORY,
   memGuardLogPath,
   memoryCheck,
+  parentWaitLogPath,
   recordHarnessRun,
   testSlotCount,
   testSlotsDir,
@@ -936,6 +938,24 @@ describe("heavy lock path", () => {
     assert.equal(memGuardLogPath("/repo", { HEAVY_RUN_LOG: "/z/heavy-runs.jsonl" }, git), "/z/mem-guard.jsonl");
     assert.equal(memGuardLogPath("/repo", { HEAVY_SLOTS_DIR: "/x/heavy-slots" }, git), "/x/heavy-slots/mem-guard.jsonl");
     assert.equal(memGuardLogPath("/repo", { MEM_GUARD_LOG: "/y/guard.jsonl", HEAVY_RUN_LOG: "/z/heavy-runs.jsonl" }, git), "/y/guard.jsonl");
+  });
+
+  it("puts the parent-wait log beside the heavy-run log, and logs a wait there as a kind parent row with no exit", (t) => {
+    const git = () => {
+      throw new Error("no git: the env names every path");
+    };
+    assert.equal(parentWaitLogPath("/repo", { HEAVY_RUN_LOG: "/z/heavy-runs.jsonl" }, git), "/z/parent-waits.jsonl");
+    assert.equal(parentWaitLogPath("/repo", { HEAVY_SLOTS_DIR: "/x/heavy-slots" }, git), "/x/heavy-slots/parent-waits.jsonl");
+    const dir = mkdtempSync(join(tmpdir(), "parent-wait-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const env = { HEAVY_RUN_LOG: join(dir, "heavy-runs.jsonl") };
+    logParentWait(dir, { asked: NOW, started: NOW + 90_000 }, env, git);
+    assert.equal(existsSync(env.HEAVY_RUN_LOG), false);
+    const rows = readFileSync(join(dir, "parent-waits.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(rows.length, 1);
+    const { command, ...row } = rows[0];
+    assert.equal(typeof command, "string");
+    assert.deepEqual(row, { kind: "parent", checkout: dir, asked: new Date(NOW).toISOString(), waitedMs: 90_000, ranMs: 0 });
   });
 
   it("gives no lock, main checkout, slots folder or run log outside git, and records no unit there or from there", () => {

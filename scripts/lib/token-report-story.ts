@@ -63,9 +63,10 @@ export type StoryRun = {
  * One row of the main checkout's `tmp/state/heavy-runs.jsonl`: a heavy check that took the machine's lock, or, with
  * `kind: "test"`, a run of named test files that waited for a test slot. A row with no `kind` is a heavy run. A row of
  * `tmp/state/shared-holds.jsonl` has its shape with `kind: "shared"`: a scoped check's shared hold of its checkout's
- * lock, with no `slotsHeld` or `slots`.
+ * lock, with no `slotsHeld` or `slots`. A row of `tmp/state/parent-waits.jsonl` has it with `kind: "parent"`: a unit
+ * worktree's wait on its parent checkout's lock, with no `exit`, `slotsHeld` or `slots` and `ranMs` 0.
  */
-export type HeavyRun = { kind?: "test" | "shared"; checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
+export type HeavyRun = { kind?: "test" | "shared" | "parent";checkout: string; command: string; asked: string; waitedMs: number; ranMs: number; exit: number; slotsHeld: number; slots: number; availableMb?: number };
 
 /** A transcript's model (its first API call's), its last timestamp, and its dollars (null when a model has no price). */
 export type Priced = { model: string; lastAt: string; usd: number | null };
@@ -369,6 +370,11 @@ export function readSharedRuns(mainRoot: string): HeavyRun[] {
   return readRunLog(mainRoot, "shared-holds.jsonl", ["shared"]);
 }
 
+/** The waits of unit worktrees on their parent checkout's lock in the main checkout's `tmp/state/parent-waits.jsonl` (`logParentWait`); [] when it is missing. */
+export function readParentWaits(mainRoot: string): HeavyRun[] {
+  return readRunLog(mainRoot, "parent-waits.jsonl", ["parent"]);
+}
+
 /** Every row of the main checkout's `tmp/state/<name>`, each of one of `kinds`; [] when it is missing. */
 function readRunLog(mainRoot: string, name = "heavy-runs.jsonl", kinds: readonly HeavyRun["kind"][] = [undefined, "test"]): HeavyRun[] {
   const file = path.join(mainRoot, "tmp", "state", name);
@@ -641,9 +647,11 @@ const runCheckout = (checkout: string, id: string): boolean => {
 /**
  * **Phases:** each phase's minutes (over all its phase owner's launches), its critical path (the owner's own minutes,
  * when none of its direct subagents ran, plus its slowest subagent's), and the minutes its checkouts waited on the
- * heavy lock: the `heavyRuns` rows of the run worktree or its unit worktrees asked within the phase's launches.
+ * heavy lock (`heavyRuns`), on the parent checkout's lock (`parentWaits`, a unit's plain-flock waits) and for their
+ * shared holds (`sharedRuns`, the scoped checks): each the rows of the run worktree or its unit worktrees asked
+ * within the phase's launches.
  */
-export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[]): string[] {
+export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[], parentWaits: HeavyRun[], sharedRuns: HeavyRun[]): string[] {
   const out = ["## Phases", ""];
   // Grouped by label, so a story's `"1"` and `"P1"` launches are one phase, named as its first launch spells it.
   const label = (s: StorySession): string | undefined => (s.role === PHASE_OWNER ? phaseLabel(s.phase) : undefined);
@@ -670,16 +678,22 @@ export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: 
       own += (end - start) / 60000 - unionMinutes(units.map(([a, b]) => [a, b]));
       for (const [a, b, label] of units) if (!slowest || (b - a) / 60000 > slowest.minutes) slowest = { minutes: (b - a) / 60000, label };
     }
-    const heavy = heavyRuns.filter((h) => {
-      const t = Date.parse(h.asked);
-      return runCheckout(h.checkout, run.id) && spans.some(([a, b]) => t >= a && t <= b);
-    });
-    const waited = heavy.reduce((n, h) => n + h.waitedMs, 0) / 60000;
+    const inPhase = (rows: HeavyRun[]): HeavyRun[] =>
+      rows.filter((h) => {
+        const t = Date.parse(h.asked);
+        return runCheckout(h.checkout, run.id) && spans.some(([a, b]) => t >= a && t <= b);
+      });
+    const waitedMin = (rows: HeavyRun[]): string => (rows.reduce((n, h) => n + h.waitedMs, 0) / 60000).toFixed(1);
+    const heavy = inPhase(heavyRuns);
     const ran = heavy.reduce((n, h) => n + h.ranMs, 0) / 60000;
     const path_ = slowest ? `critical path ${mins(own + slowest.minutes)} (owner ${mins(own)} + slowest subagent ${mins(slowest.minutes)}, ${slowest.label})` : `critical path ${mins(own)} (owner alone)`;
-    const lock = heavy.length ? `heavy lock: waited ${waited.toFixed(1)} min over ${heavy.length} runs (ran ${mins(ran)})` : "heavy lock: no runs";
+    const lock = heavy.length ? `heavy lock: waited ${waitedMin(heavy)} min over ${heavy.length} runs (ran ${mins(ran)})` : "heavy lock: no runs";
+    const parent = inPhase(parentWaits);
+    const parentLock = parent.length ? `parent lock: waited ${waitedMin(parent)} min over ${parent.length} waits` : "parent lock: no waits";
+    const shared = inPhase(sharedRuns);
+    const holds = shared.length ? `shared holds: waited ${waitedMin(shared)} min over ${shared.length} holds` : "shared holds: no holds";
     const tries = launches.length > 1 ? ` · ${launches.length} launches` : "";
-    out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock}`);
+    out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock} · ${parentLock} · ${holds}`);
   }
   if (!groups.length) out.push("No phase sessions.");
   return out;

@@ -74,7 +74,7 @@ export const SCENES = defineScenes("token-report-retro", {
       const { root, projects, remove } = retroCheckout();
       try {
         const run = resolveStory(root, "current", projects);
-        return retroLines({ run, analyses: [], readings: [], heavyRuns: [], fires: [], skipped: [], root, mainRoot, git: gitRaw });
+        return retroLines({ run, analyses: [], readings: [], heavyRuns: [], parentWaits: [], sharedRuns: [], fires: [], skipped: [], root, mainRoot, git: gitRaw });
       } finally {
         remove();
       }

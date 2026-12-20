@@ -198,7 +198,7 @@ function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: st
 }
 
 /** What `retroLines` prints from. */
-export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
+export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; /** Unit worktrees' waits on their parent's lock (`readParentWaits`). */ parentWaits: HeavyRun[]; /** Scoped checks' shared holds (`readSharedRuns`). */ sharedRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
 
 /** The whole `--retro` view, in its order. */
 export function retroLines(input: RetroInput): string[] {
@@ -207,7 +207,7 @@ export function retroLines(input: RetroInput): string[] {
     "",
     ...stepLines(run, all, input.readings),
     "",
-    ...phaseLines(run, all, input.heavyRuns),
+    ...phaseLines(run, all, input.heavyRuns, input.parentWaits, input.sharedRuns),
     ...retroGapLines(all),
     ...sessionGapLines(run, all, RETRO_CAPS.gapMinutes),
     ...retroCallLines(all, input.root),

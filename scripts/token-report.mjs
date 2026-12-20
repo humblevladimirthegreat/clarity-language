@@ -330,7 +330,7 @@ export async function tokenReport(argv, io = {}) {
     return 2;
   }
 
-  const { checkoutRoot, hookFireLogs, mainCheckoutRoot, phaseLines, readHeavyRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts, worktreeRoots } = await import("./lib/token-report-story.ts");
+  const { checkoutRoot, hookFireLogs, mainCheckoutRoot, phaseLines, readHeavyRuns, readParentWaits, readSharedRuns, repoProjectDirs, resolveStory, sessionGapLines, sessionRoles, stepLines, storyAnalyses, storyReadings, windowTranscripts, worktreeRoots } = await import("./lib/token-report-story.ts");
 
   // ---------- report ----------
 
@@ -497,6 +497,8 @@ export async function tokenReport(argv, io = {}) {
         analyses: inWindow,
         readings: storyReadings(mainRoot),
         heavyRuns: readHeavyRuns(mainRoot),
+        parentWaits: readParentWaits(mainRoot),
+        sharedRuns: readSharedRuns(mainRoot),
         fires: hookFiresIn(hookFireLogList, storySessions),
         skipped: skippedStories(mainRoot, run),
         root,
@@ -508,7 +510,7 @@ export async function tokenReport(argv, io = {}) {
   }
 
   if (opts.story) {
-    print(["", ...stepLines(run, inWindow, storyReadings(mainRoot)), "", ...phaseLines(run, inWindow, readHeavyRuns(mainRoot))]);
+    print(["", ...stepLines(run, inWindow, storyReadings(mainRoot)), "", ...phaseLines(run, inWindow, readHeavyRuns(mainRoot), readParentWaits(mainRoot), readSharedRuns(mainRoot))]);
   }
   print(spendLines(all));
   print(carryLines(all));

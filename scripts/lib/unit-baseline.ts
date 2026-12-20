@@ -71,7 +71,10 @@ export type UnitBaseline = {
   warning: string | null;
 };
 
-/** The baseline of the checkout at `root`, read now: take the heavy lock shared first, so a running baseline ends. `run` runs git. */
+/**
+ * The baseline of the checkout at `root`, read now; it takes no lock (the shared hold that lets a running baseline end
+ * first is `verify`'s, around its scoped check). `run` runs git.
+ */
 export function readUnitBaseline(root: string, run: GitRun = cleanGit.git): UnitBaseline {
   const path = unitBaselinePath(root, run);
   const text = existsSync(path) ? readFileSync(path, "utf8") : null;

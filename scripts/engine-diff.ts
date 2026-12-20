@@ -96,7 +96,7 @@ import { parseOne, realizeItemOf, realizeOne, solveValue, startShards, type Pars
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
 import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase } from "./lib/engine-diff-base.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
-import { heavyLockPath, holdHarnessLock, holdHeavyLock, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
+import { heavyLockPath, holdHarnessLock, holdHeavyLock, logParentWait, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { NotBuildableError, unbuildableLine } from "./lib/design-search/build.js";
 import { readCandidate, treeDesign } from "./lib/design-search/cost.js";
@@ -388,15 +388,22 @@ const underHeavyLock = (): boolean => Boolean(process.env["HEAVY_LOCK_HELD"] || 
  * save, or a build): takes the lock shared and lets it go at once. Not `holdHeavyLock`'s shared hold, which
  * keeps the lock for the whole re-run: a full save after a failed reuse takes that lock exclusive, and would
  * wait on the shared hold it runs under. `lock` is the checkout's heavy lock (`heavyLockPath`). Without flock
- * or a lock it returns at once. `run` starts each flock (a test passes a fake).
+ * or a lock it returns at once. A wait that blocked goes to the parent-wait log (`logParentWait`), so
+ * `token-report --story` counts it; the early returns log nothing. `run` starts each flock, `now` reads the clock
+ * and `log` writes the wait (a test passes fakes).
  */
-export function waitForParentLock(lock: string | null, run: FlockRun = spawnSync): void {
+export function waitForParentLock(lock: string | null, run: FlockRun = spawnSync, now: () => number = Date.now, log: (wait: ParentWait) => void = (wait) => logParentWait(ROOT, wait)): void {
   if (!lock) return;
+  const asked = now();
   const free = run("flock", ["-s", "-n", "-E", "75", lock, "true"], { stdio: "ignore" });
   if (free.error || free.status !== 75) return;
   console.error(`waiting for a build or checks in the parent checkout to finish (${lock})`);
   run("flock", ["-s", lock, "true"], { stdio: "ignore" });
+  log({ asked, started: now() });
 }
+
+/** A wait on the parent's lock: when it was asked for and when the lock came free, both epoch ms. */
+export type ParentWait = { asked: number; started: number };
 
 /** What waitForParentLock needs of `spawnSync`. */
 export type FlockRun = (command: string, args: string[], options: { stdio: "ignore" }) => { error?: Error; status: number | null };
