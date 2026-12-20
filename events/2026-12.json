@@ -112018,5 +112018,290 @@
       "id": "drill-respelled-values-memo",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T15:05:19.207Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:05:19.197Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "taken-up"
+    },
+    "seq": 5937,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:05:19.938Z",
+    "by": "runner",
+    "command": {
+      "id": "store-startup-test-derives-version",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5938,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:05:20.015Z",
+    "by": "runner",
+    "command": {
+      "id": "store-startup-test-derives-version",
+      "kind": "run-started"
+    },
+    "seq": 5939,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:12:50.353Z",
+    "by": "runner",
+    "command": {
+      "id": "store-startup-test-derives-version",
+      "kind": "phase-started"
+    },
+    "seq": 5940,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:12:52.142Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.14
+      },
+      "finished": "1",
+      "id": "store-startup-test-derives-version",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 1.14
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.14
+      }
+    },
+    "seq": 5941,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:12:52.348Z",
+    "by": "runner",
+    "command": {
+      "id": "store-startup-test-derives-version",
+      "kind": "finishing"
+    },
+    "seq": 5942,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:12:52.392Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:12:52.382Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "step-begun",
+      "main": "9cc1824c1abc63c1ad62ce085d986e671496ca9e",
+      "step": "retro",
+      "tip": "4cc2cb28db406f7b9501426814dc4ffff787c94b"
+    },
+    "seq": 5943,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:12.100Z",
+    "by": "runner",
+    "command": {
+      "id": "store-startup-test-derives-version",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 90
+        },
+        "cells": {
+          "opus/session": 0.61
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.61
+      }
+    },
+    "seq": 5944,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:12.126Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:18:12.118Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "step-begun",
+      "main": "9cc1824c1abc63c1ad62ce085d986e671496ca9e",
+      "step": "rebase",
+      "tip": "58fc496cf153487ecd6fa43982d02e7f38d2dbe3"
+    },
+    "seq": 5945,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:12.219Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:18:12.211Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "step-begun",
+      "main": "9cc1824c1abc63c1ad62ce085d986e671496ca9e",
+      "step": "merge",
+      "tip": "6041a7f27042b3dc3fa5519e82c95d2e24bf0677"
+    },
+    "seq": 5946,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:12.356Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:18:12.346Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "step-begun",
+      "main": "3b39c3c82388343bc64c64c1219cd13664ea4494",
+      "step": "fold",
+      "tip": "6041a7f27042b3dc3fa5519e82c95d2e24bf0677"
+    },
+    "seq": 5947,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:12.731Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T15:18:12.723Z",
+      "id": "store-startup-test-derives-version",
+      "kind": "step-begun",
+      "main": "3b39c3c82388343bc64c64c1219cd13664ea4494",
+      "step": "cleanup",
+      "tip": "6041a7f27042b3dc3fa5519e82c95d2e24bf0677"
+    },
+    "seq": 5948,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T15:18:13.085Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 66,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 20,
+            "moved": 0,
+            "removed": 9
+          }
+        },
+        "lines_added": 89,
+        "lines_modified": 12,
+        "lines_removed": 12
+      },
+      "id": "store-startup-test-derives-version",
+      "kind": "done"
+    },
+    "seq": 5949,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
   }
 ]
