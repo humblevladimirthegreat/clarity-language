@@ -16,8 +16,8 @@ Page shape read by code:
 Sections named by data:
 - #what-kind: 1 construction home, 7 grammar row cites (src/grammar/)
 - #when: 4 grammar row cites (src/grammar/)
-- #where: 6 grammar row cites (src/grammar/)
-- #whose: 4 grammar row cites (src/grammar/)
+- #where: 7 grammar row cites (src/grammar/)
+- #whose: 1 rejection, 7 grammar row cites (src/grammar/)
 - #how: 4 grammar row cites (src/grammar/)
 - #why: 6 grammar row cites (src/grammar/)
 - #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 48 grammar row cites (src/grammar/)

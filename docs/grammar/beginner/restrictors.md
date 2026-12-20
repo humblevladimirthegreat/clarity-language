@@ -26,7 +26,7 @@ Sections named by data:
 - #always-hual: 1 construction home, 16 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 1 construction home, 13 grammar row cites (src/grammar/)
 - #again: 3 grammar row cites (src/grammar/)
-- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 8 grammar row cites (src/grammar/)
+- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
 - #listed-occasions-open: 10 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 5 grammar row cites (src/grammar/)
