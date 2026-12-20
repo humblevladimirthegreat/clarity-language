@@ -29,7 +29,8 @@
  *
  * The tag is an attribute right after the span's closing backticks, `` `-r`{data-form=SET.JOB} ``, or
  * `{data-form=none}` for a fragment that names no form (a letter taught as a sound), or a sequence tag for one that
- * spells two forms in a row (`bl-`{data-form=form.roleLetter.extraNoun+'l'}, src/forms/form-tag.ts). The site renders
+ * spells two forms in a row (`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, src/forms/form-tag.ts),
+ * whose parts may be written marks that spell the span's hyphens (`-e-`: the minus, then the exponent-down `e-`). The site renders
  * it as `<code data-form="…">`, so the page reads the same.
  */
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -151,6 +152,16 @@ export function membersSpelled(letters: string, sets?: ReadonlySet<string>): Mem
     out.push(ref);
   }
   return out;
+}
+
+/**
+ * The members `letters` spells that are one form with `ref`, `ref` first: those `membersSpelled` hides behind it, such
+ * as `form.wordMark.hosted` behind `form.letter.lateral`, which a tag may name instead.
+ */
+export function sameFormMembers(letters: string, ref: MemberRef): MemberRef[] {
+  const { byForm, root } = spellingIndex();
+  const form = root(ref);
+  return [ref, ...(byForm.get(letters) ?? []).filter((other) => other !== ref && root(other) === form)];
 }
 
 /** Every set name a value names in a `set` or `notSet` field, at any depth. */
@@ -300,11 +311,19 @@ export function pageFragments(text: string, page: string, rule: SectionSets = ju
 }
 
 /**
- * What is wrong with a tag on a fragment whose letters are `letters`, or undefined: a part that names no member, a
- * literal part that is no native letters, a tag of literal parts alone (it names no form, so it is `none`), or parts
- * whose spellings joined in order are not the letters.
+ * What a tag's parts, joined in order, must spell on a fragment: its letters, or the span as written when the joined
+ * spelling holds a `-`, which only a written mark's member spells (the minus and the exponent-down mark of `-e-`).
  */
-export function tagProblem(tag: string, letters: string): string | undefined {
+export function joinTarget(joined: string, span: string, letters: string): string {
+  return joined.includes("-") ? span.trim() : letters;
+}
+
+/**
+ * What is wrong with a tag on a fragment whose letters are `letters` (written as `span`), or undefined: a part that
+ * names no member, a literal part that is no native letters, a tag of literal parts alone (it names no form, so it is
+ * `none`), or parts whose spellings joined in order are not the letters ({@link joinTarget}).
+ */
+export function tagProblem(tag: string, letters: string, span: string = letters): string | undefined {
   const parts = tagParts(tag);
   if (parts.length === 0) return undefined;
   let joined = "";
@@ -319,7 +338,8 @@ export function tagProblem(tag: string, letters: string): string | undefined {
     joined += form;
   }
   if (parts.every((part) => "literal" in part)) return `data-form=${tag} names no member; a fragment that names no form is tagged none`;
-  if (joined !== letters) return `data-form=${tag} is spelled ${joined}, not ${letters}`;
+  const target = joinTarget(joined, span, letters);
+  if (joined !== target) return `data-form=${tag} is spelled ${joined}, not ${target}`;
   return undefined;
 }
 
@@ -333,7 +353,7 @@ export function fragmentIssues(text: string, path: string, rule: SectionSets = j
   for (const fragment of pageFragments(text, page, rule)) {
     const at = { index: fragment.index, line: fragment.line, span: fragment.span };
     if (fragment.tag !== undefined) {
-      const problem = tagProblem(fragment.tag, fragment.letters);
+      const problem = tagProblem(fragment.tag, fragment.letters, fragment.span);
       if (problem) issues.push({ ...at, detail: problem });
       continue;
     }

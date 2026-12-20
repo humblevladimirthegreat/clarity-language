@@ -16,7 +16,7 @@
  */
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile } from "../grammar/types.js";
-import { judgedSets, membersSpelled, pageFragments, tagAfter, tagProblem, type Fragment, type MemberRef, type SectionSets } from "./fragments.js";
+import { judgedSets, membersSpelled, pageFragments, sameFormMembers, tagAfter, tagProblem, type Fragment, type MemberRef, type SectionSets } from "./fragments.js";
 
 /** The set of the alphabet's letters, which a one-letter fragment always spells. */
 export const LETTER_SET = "form.letter";
@@ -68,20 +68,24 @@ export function pageTags(text: string, page: string, judged: boolean, rule: Sect
   return { page, judged, tags, left };
 }
 
+/** The members `letters` spells, one form each, a form's members joined by `=` (`form.letter.lateral=form.wordMark.hosted`). */
+const byForm = (letters: string, members: readonly MemberRef[]) => members.map((ref) => sameFormMembers(letters, ref).join("=")).join(" ");
+
 /**
  * What the log names for a fragment left: the members it spells (its section's when the section's sets hold one,
  * else any set's), and for letters no member spells, each split into two runs that each spell a member, the parts a
- * sequence tag may name (`bl` → `b` the extra-noun role letter, … + `l`).
+ * sequence tag may name (`bl` → `b` the extra-noun role letter, … + `l`). Each form is named with every member that
+ * is one form with it, joined by `=`, since a tag names the one the word grammar names for the part.
  */
 export function leftCandidates(fragment: Fragment): string {
   const members = fragment.candidates.length > 0 ? fragment.candidates : fragment.anySet;
-  if (members.length > 0) return `spells ${members.join(" ")}`;
+  if (members.length > 0) return `spells ${byForm(fragment.letters, members)}`;
   const splits: string[] = [];
   for (let at = 1; at < fragment.letters.length; at++) {
     const head = fragment.letters.slice(0, at);
     const tail = fragment.letters.slice(at);
     const [first, second] = [membersSpelled(head), membersSpelled(tail)];
-    if (first.length && second.length) splits.push(`${head}+${tail}: ${head} = ${first.join(" ")}; ${tail} = ${second.join(" ")}`);
+    if (first.length && second.length) splits.push(`${head}+${tail}: ${head} = ${byForm(head, first)}; ${tail} = ${byForm(tail, second)}`);
   }
   return splits.length ? `spells no member; splits ${splits.join(" | ")}` : "spells no member";
 }
@@ -145,7 +149,7 @@ export function placeHandTags(tags: readonly HandTag[], read: (page: string) => 
       problems.push(`${at}: the span already has a tag${onLine.length > 1 ? ` (each of its ${onLine.length} on the line)` : ""}`);
       continue;
     }
-    const problem = tagProblem(hand.tag, next.letters);
+    const problem = tagProblem(hand.tag, next.letters, next.span);
     if (problem) {
       problems.push(`${at}: ${problem}`);
       continue;

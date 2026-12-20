@@ -86,6 +86,13 @@ describe("respellMarkdownForms on sequence tags", () => {
       ],
     );
   });
+
+  it("respells a sequence whose written parts spell the span's hyphens, the span as written their joined spelling", () => {
+    const written: FormsMap = { ...MAP, sets: [{ set: "form.writtenExponent", madeOf: { kind: "none" }, moved: [{ job: "exponentDown", from: "e-", to: "o-" }], added: [], removed: [] }] };
+    const out = respellMarkdownForms("Just short is `-e-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}.", formsRetieContext(written, new Set()));
+    assert.equal(out.text, "Just short is `-o-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}.");
+    assert.deepEqual(out.lines, []);
+  });
 });
 
 describe("respellSourceForms", () => {

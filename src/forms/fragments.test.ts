@@ -19,6 +19,7 @@ const PAGE = [
   "The ending `-n` names; `u` is one form, `ua` two; `a`{data-form=form.forceVowel.and} is tagged; `bl-`{data-form=none} is an onset.",
   "`yol` is a word, `ROOT` a slot, `ogoze` a root, `e`{data-form=parser.ENDINGS.named} is mistagged, `o`{data-form=no.such} names nothing.",
   "Sequences: `bl-`{data-form=form.roleLetter.extraNoun+'l'}, `gl-`{data-form=form.roleLetter.extraNoun+'l'}, `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such}, `-vz`{data-form='v'+'z'}, `-rd`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+'D'}.",
+  "Written parts: `-e-`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}, `-e`{data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown}.",
   "",
   "```ageben",
   "u",
@@ -42,6 +43,8 @@ describe("pageFragments", () => {
       ["-rx", "section", "no-set", "", "parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such"],
       ["-vz", "section", "no-set", "", "'v'+'z'"],
       ["-rd", "section", "no-set", "", "parser.WORD_ENDING_CONSTRUCTIONS.resume+'D'"],
+      ["-e-", "section", "resolved", "form.forceVowel.orExactlyOne", "form.writtenMarker.minus+form.writtenExponent.exponentDown"],
+      ["-e", "section", "resolved", "form.forceVowel.orExactlyOne", "form.writtenMarker.minus+form.writtenExponent.exponentDown"],
     ]);
   });
 });
@@ -59,6 +62,7 @@ describe("fragmentIssues", () => {
       [11, "-rx", "data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+no.such: no.such names no member of a spelling set"],
       [11, "-vz", "data-form='v'+'z' names no member; a fragment that names no form is tagged none"],
       [11, "-rd", "data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+'D': the literal part 'D' is no native letters"],
+      [12, "-e", "data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown is spelled -e-, not -e"],
     ]);
   });
 });

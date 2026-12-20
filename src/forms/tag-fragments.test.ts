@@ -93,7 +93,14 @@ describe("leftCandidates", () => {
     assert.equal(leftCandidates(fragment([ENDING], [LETTER, ENDING])), `spells ${ENDING}`);
     assert.equal(leftCandidates(fragment([], [LETTER, ENDING])), `spells ${LETTER} ${ENDING}`);
     const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" });
-    assert.match(bl, /^spells no member; splits b\+l: b = form\.roleLetter\.extraNoun .*; l = .*form\.letter\.lateral/);
+    assert.match(bl, /^spells no member; splits b\+l: b = form\.roleLetter\.extraNoun[= ].*; l = .*form\.letter\.lateral/);
+  });
+  it("names with each form the members one form with it, joined by =, so a member same as another shows", () => {
+    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" });
+    assert.match(bl, /; l = (?:\S+=)*form\.letter\.lateral=(?:\S+=)*form\.wordMark\.hosted[= ]/);
+    const x = leftCandidates({ ...fragment([], ["form.letter.postalveolarFricative"]), span: "-x", letters: "x" });
+    assert.match(x, /^spells form\.letter\.postalveolarFricative=\S*form\.pluralMark\.plural/);
+    assert.match(x, /=form\.wordMark\.compoundSeam/);
   });
 });
 
@@ -106,7 +113,10 @@ describe("readHandTags and placeHandTags", () => {
     "",
     `The front \`bl-\` and \`bl-\` again, \`-r\` and \`-r\`{data-form=${ENDING}}, \`-rx\`, and \`u\`.`,
     "",
+    "Just short is free `-e-`, and again `-e-`.",
+    "",
   ].join("\n");
+  const MINUS_DOWN = "form.writtenMarker.minus+form.writtenExponent.exponentDown";
   const read = (page: string) => (page === PAGE_PATH ? PAGE : undefined);
   const place = (file: string) => placeHandTags(readHandTags(file).tags, read);
 
@@ -125,6 +135,13 @@ describe("readHandTags and placeHandTags", () => {
       writeTags(text, tags).split("\n")[4],
       `The front \`bl-\`{data-form=form.roleLetter.extraNoun+'l'} and \`bl-\`{data-form=none} again, \`-r\` and \`-r\`{data-form=${ENDING}}, \`-rx\`{data-form=${ENDING}+form.roleLetter.joiner}, and \`u\`.`,
     );
+  });
+
+  it("takes a sequence whose written parts spell the span's hyphens, joined against the span as written", () => {
+    const { pages, problems } = place(`${PAGE_PATH}:7\t-e-\t${MINUS_DOWN}\n${PAGE_PATH}:7\t-e-\tform.writtenExponent.exponentDown\n`);
+    assert.deepEqual(problems, [`line 2 (${PAGE_PATH}:7 -e-): data-form=form.writtenExponent.exponentDown is spelled e-, not -e-`]);
+    const { text, tags } = pages.get(PAGE_PATH)!;
+    assert.equal(writeTags(text, tags).split("\n")[6], `Just short is free \`-e-\`{data-form=${MINUS_DOWN}}, and again \`-e-\`.`);
   });
 
   it("refuses a span not on its line, a span already tagged, a tag naming no member, parts that do not join, and no grammar page", () => {

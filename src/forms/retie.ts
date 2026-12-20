@@ -15,7 +15,7 @@ import { tryParseWord } from "../parse/try-parse.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
 import { tagParts } from "./form-tag.js";
-import { fragmentLetters, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
+import { fragmentLetters, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
 import { UnspelledWord } from "./parts.js";
 import { respellTextWord, textWords, type Inventory } from "./respell.js";
@@ -161,11 +161,12 @@ function respellFragment(page: string, span: string, letters: string, index: num
     before += move ? move.from : form!;
     after += move ? move.to : form!;
   }
-  if (before !== letters) {
-    lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, spelled ${before} before the move, but the span spells ${letters}; left as written` });
+  const target = joinTarget(before, span, letters);
+  if (before !== target) {
+    lines.push({ level: "warning", index, text: span, detail: `tagged ${tag}, spelled ${before} before the move, but the span spells ${target}; left as written` });
     return span;
   }
-  const next = span.replace(letters, after);
+  const next = span.replace(target, after);
   changes.push({ from: span, to: next, index });
   return next;
 }
