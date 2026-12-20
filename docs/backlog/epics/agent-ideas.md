@@ -37,6 +37,8 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 ## Turned down
 <a id="turned-down"></a>
 
+- 2026-12-20, `recall-write-gate-decision`, `decision`: the user's word, 2026-12-20: no gate on english-helper-recall --write-baseline while --check is deferred
+
 ## Refill
 <a id="refill"></a>
 
