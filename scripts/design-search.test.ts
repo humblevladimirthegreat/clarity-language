@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { backtestLines, candidateLines, checkLines, costLines, factsLines, holesLines } from "./design-search.js";
+import { backtestLines, candidateLines, checkLines, costLines, exampleQuery, factsLines, holesLines, movesLines } from "./design-search.js";
 import { RANKED_TERMS, type Cost, type Terms } from "./lib/design-search/cost.js";
 import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
 import type { Hole } from "./lib/design-search/holes.js";
@@ -76,5 +76,40 @@ describe("design-search --facts, --holes and --check lines", () => {
   it("prints each hard constraint a candidate breaks, a closed cell as blocked by its decision", () => {
     assert.deepEqual(checkLines("probe", []), ["candidate probe: breaks no hard constraint"]);
     assert.deepEqual(checkLines("probe", [{ kind: "blocked", set: "closed.fixture", job: "in", detail: "D-1" }]), ["candidate probe: 1 refused", "  closed.fixture.in: blocked by D-1"]);
+  });
+});
+
+describe("design-search --moves lines", () => {
+  it("prints each list under its title, each move with its terms before and after, its blocks, and the doc examples for information", () => {
+    const before = { exceptions: 2, rules: 0, inventory: 6, speaker: 6 };
+    const found = { move: "m", kind: "swap" as const, name: "cell swap: parser.TOY twoFar and twoNear", candidate: { name: "c" }, before, after: { ...before, exceptions: 0 } };
+    const result = { families: ["toy"], base: before, improvements: [found], trades: [], notRobust: [], blocked: [{ ...found, why: ["parser.TOY.twoFar: blocked by D-1"] }], fills: [], refused: ["parser.TOY.twoNear: taken (fake)"], notes: ["split: over the limit"] };
+    const terms = "    exceptions 2 -> 0, rules 0 -> 0, inventory 6 -> 6, speaker 6 -> 6";
+    const examples = "    doc examples respelled: 3 (for information: migration is no term)";
+    assert.deepEqual(movesLines(result, () => 3), [
+      "moves of toy: 1 improvements, 0 trades, 0 not robust, 1 blocked",
+      "split: over the limit",
+      "now: exceptions 2, rules 0, inventory 6, speaker 6",
+      "improvements:",
+      `  ${found.name}`,
+      terms,
+      examples,
+      "trades:",
+      "  none",
+      "not robust:",
+      "  none",
+      "blocked:",
+      `  ${found.name}`,
+      terms,
+      "    parser.TOY.twoFar: blocked by D-1",
+      examples,
+      "refused by the check before a build: 1",
+      "  parser.TOY.twoNear: taken (fake)",
+    ]);
+  });
+
+  it("counts a member's doc examples by where its set sits", () => {
+    const queries = [exampleQuery("overlay.phasal", "afterLetter:h", "avem"), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", "al"), exampleQuery("closed.pronoun", "afterLetter:z", "uwen"), exampleQuery("closed.polar", "word", "yael")];
+    assert.deepEqual(queries, ["--word overlay=avem", "--word series=ua", "--word form=al", "--word raw=zuwen", "--word raw=yael"]);
   });
 });

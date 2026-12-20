@@ -11,7 +11,7 @@ import { departures, departuresUnder, familyDimensions, keyOf, ruleVariants, val
 import { EXPONENTS, familySpace, splitForm, type SetSpace, type SpaceOptions } from "./form-space.js";
 import { memberKeys, memberRate, treeRates, type RateTable } from "./frequency.js";
 import { readPins, resolvePins, type Pinned } from "./pins.js";
-import { checkCandidate, HARD_CONSTRAINT, program, refusalLine, spellingFacts, type Refusal } from "./program.js";
+import { HARD_CONSTRAINT, program, refusalLine, spellingFacts, type Refusal } from "./program.js";
 
 // ── Input ──
 
@@ -62,23 +62,26 @@ function familyCost(cost: { families: Cost[] }, family: string): Cost {
   return c;
 }
 
+/** A search the families do not allow: a command refuses it with its message. */
+export class MovesRefusal extends Error {}
+
 /** The search's input for some families of a design (the tree's by default): one family with a paradigm, or two that share a position. */
 export function familyInput(families: readonly string[], options: { design?: Design; table?: RateTable; space?: Partial<SpaceOptions>; cost?: { families: Cost[] }; fill?: FillJob } = {}): MoveInput {
-  if (families.length < 1 || families.length > 2) throw new Error(`design search: a search takes one family, or two that share a position, not ${families.length}`);
+  if (families.length < 1 || families.length > 2) throw new MovesRefusal(`a search takes one family, or two that share a position, not ${families.length}`);
   const design = options.design ?? treeDesign();
   const table = options.table ?? treeRates();
   const dims = familyDimensions(design);
   for (const f of families) {
     const d = dims.find((x) => x.family === f);
-    if (!d) throw new Error(`design search: no family ${f}`);
-    if (d.notSearchable) throw new Error(`design search: ${f} is not searchable: ${d.notSearchable}`);
+    if (!d) throw new MovesRefusal(`no family ${f}`);
+    if (d.notSearchable) throw new MovesRefusal(`${f} is not searchable: ${d.notSearchable}`);
   }
   const spacesOf = (f: string) => familySpace(design, f, { table, ...options.space });
   const spaces = families.flatMap(spacesOf);
   if (families.length === 2) {
     const positions = (f: string) => new Set(spaces.filter((s) => s.family === f && s.position).map((s) => s.position));
     const [a, b] = [positions(families[0]!), positions(families[1]!)];
-    if (![...a].some((p) => b.has(p))) throw new Error(`design search: ${families[0]} and ${families[1]} share no position, so each is searched alone`);
+    if (![...a].some((p) => b.has(p))) throw new MovesRefusal(`${families[0]} and ${families[1]} share no position, so each is searched alone`);
   }
   const cost = options.cost ?? designCost(design, table);
   const named = namedSets(design);
@@ -515,12 +518,4 @@ export function treeJudge(input: MoveInput, table: RateTable = treeRates()): Jud
     },
     robust: (c) => candidateRobustness(base, applyCandidate(base, c)).robust,
   };
-}
-
-/** The tree's moves for one family, or two that share a position: the oracle's check before a build, and `--cost` as the judge. */
-export async function treeMoves(families: readonly string[], options: { limit?: number; maxBytes?: number } = {}): Promise<MovesResult> {
-  const table = treeRates();
-  const input = familyInput(families, { table });
-  const check: Check = (c) => checkCandidate(input.design, c, input.pins, { table });
-  return searchMoves(input, { check, judge: treeJudge(input, table), ...options });
 }

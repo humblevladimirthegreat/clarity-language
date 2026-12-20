@@ -2,8 +2,10 @@
  * The design search (docs/meta/design-search.md): measures what the grammar costs a learner and a speaker, for the
  * whole language, a family, or a candidate against the tree. The ranked terms are compared in order and never summed.
  * It also writes the form space as Clingo facts (`--facts`), lists the paradigm holes (`--holes`), and checks a
- * candidate against the hard constraints (`--check`), and holds the cost order to the choices already made (`--backtest`).
+ * candidate against the hard constraints (`--check`), holds the cost order to the choices already made (`--backtest`),
+ * and prints the searched moves of a family (`--moves`).
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,6 +19,7 @@ import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dim
 import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
 import { treeRates } from "./lib/design-search/frequency.js";
 import { findHoles, type Hole } from "./lib/design-search/holes.js";
+import { familyInput, MovesRefusal, searchMoves, treeJudge, type Found, type MoveInput, type MovesResult } from "./lib/design-search/moves.js";
 import { readPins, resolvePins } from "./lib/design-search/pins.js";
 import { checkCandidate, program, refusalLine, type Refusal } from "./lib/design-search/program.js";
 
@@ -35,6 +38,8 @@ const cli = defineCli({
     holes: { type: "string", gathers: true, value: "FAMILY", help: "list each open or free cell a paradigm of these families (default every family) predicts" },
     check: { type: "string", path: true, value: "FILE", help: "check a candidate JSON file against the hard constraints, printing each it breaks" },
     backtest: { type: "boolean", help: `score the chosen and rejected design of each measurable entry of ${BACKTEST_FILE} and print the agreement` },
+    moves: { type: "string", gathers: true, value: "FAMILY", help: "print the searched moves of one family, or two that share a position: its improvements, trades, moves not robust and moves blocked, each with its terms before and after" },
+    limit: { type: "string", value: "N", help: "with --moves, list at most N moves of each kind (default 10)" },
   },
   exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, or an entry of the decisions page has no backtest tag", 2: "a bad flag, or no mode given" },
 });
@@ -45,7 +50,7 @@ const reported = (t: Terms): string => REPORTED_TERMS.map((k) => `${k} ${t[k]}`)
 /** One family's or the language's lines: its ranked terms in order, then its reported terms apart. */
 export function costLines(c: Cost): string[] {
   const p = c.parts;
-  const exceptions = c.searchable ? `${p.listed} listed, ${p.traitDiffs} trait, ${p.unpredicted} cell` : `${p.listed} listed; not searchable: its cells count under rules and inventory only`;
+  const exceptions = c.searchable ? `${p.listed} listed, ${p.traitDiffs} trait, ${p.unpredicted} cell, ${p.departures} departures` : `${p.listed} listed; not searchable: its cells count under rules and inventory only`;
   return [
     `${c.name}: ${ranked(c.terms)}`,
     `  exceptions: ${exceptions}; rules: ${p.rows} rows, ${p.wordRules} word rules, ${p.predicates} predicates; inventory: ${p.closedWords} closed words, ${p.pairings} pairings`,
@@ -151,7 +156,7 @@ function costReport(flags: { family: string[]; candidate: string | undefined; js
   const missing = flags.family.filter((f: string) => !now.families.some((c) => c.name === f));
   if (missing.length) cli.refuse(`no family ${missing.join(", ")}`);
   const candidate = flags.candidate ? readCandidate(flags.candidate) : undefined;
-  const next = candidate ? designCost(applyCandidate(base, candidate), table) : undefined;
+  const next = candidate ? designCost(applyCandidate(base, candidate), table, base) : undefined;
   if (flags.json) {
     console.log(JSON.stringify({ note, byBand: table.byBand, whole: now.whole, families, candidate: candidate && next ? { name: candidate.name, after: next.whole, verdict: verdictOf(now.whole.terms, next.whole.terms) } : undefined }, null, 2));
     return;
@@ -165,11 +170,89 @@ function costReport(flags: { family: string[]; candidate: string | undefined; js
   console.log(lines.join("\n"));
 }
 
+/**
+ * The `find.mjs` query that counts the doc examples spelling a member's form, by where its set sits: an overlay's
+ * sense form, a join word's series, a hook form at a word's end, or the whole word.
+ */
+export function exampleQuery(set: string, position: string | undefined, form: string): string {
+  const [place, letter = ""] = (position ?? "word").split(":");
+  if (set.startsWith("overlay.")) return `--word overlay=${form}`;
+  if (place === "middle") return `--word series=${form}`;
+  if (place === "ending") return `--word form=${form}`;
+  return `--word raw=${place === "afterLetter" ? letter : ""}${form}`;
+}
+
+/** Each listed move's count of doc examples it respells, from one `find.mjs --batch --count` over its members' old forms; for information only, since migration is no term. */
+export function exampleCounts(input: MoveInput, moves: readonly Found[]): (f: Found) => number {
+  const position = (set: string) => input.spaces.find((s) => s.set === set && s.position)?.position;
+  const queriesOf = (f: Found) =>
+    Object.entries(f.candidate.trade ?? {}).flatMap(([set, byJob]) =>
+      Object.keys(byJob).flatMap((job) => {
+        const old = input.design.sets.get(set)?.get(job);
+        return old === undefined ? [] : [exampleQuery(set, position(set), old)];
+      }),
+    );
+  const queries = [...new Set(moves.flatMap(queriesOf))];
+  const counts = new Map<string, number>();
+  if (queries.length) {
+    const file = tmpPath("out", "design-search", "moves-examples.tsv");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, queries.map((q, i) => `q${i}\t${q}\n`).join(""));
+    const out = execFileSync(process.execPath, [join(REPO_ROOT, "scripts/find.mjs"), "--batch", file, "--count"], { encoding: "utf8" });
+    for (const line of out.trim().split("\n")) {
+      const [label, n] = line.split("\t");
+      counts.set(queries[Number(label!.slice(1))]!, Number(n));
+    }
+  }
+  return (f) =>
+    queriesOf(f).reduce((n, q) => {
+      const c = counts.get(q);
+      if (c === undefined) throw new Error(`design search: find.mjs printed no count for ${q}`);
+      return n + c;
+    }, 0);
+}
+
+/** The `--moves` report: each list under its title, each move with its terms before and after, its blocks, and the doc examples it respells. */
+export function movesLines(r: MovesResult, examples: (f: Found) => number): string[] {
+  const lists: [string, Found[]][] = [["improvements", r.improvements], ["trades", r.trades], ["not robust", r.notRobust], ["blocked", r.blocked]];
+  const move = (f: Found) => [
+    `  ${f.name}${f.lowered ? ` (lowers ${f.lowered})` : ""}`,
+    `    ${RANKED_TERMS.map((t) => `${t} ${f.before[t]} -> ${f.after[t]}`).join(", ")}`,
+    ...(f.why ?? []).map((w) => `    ${w}`),
+    `    doc examples respelled: ${examples(f)} (for information: migration is no term)`,
+  ];
+  return [
+    `moves of ${r.families.join(" and ")}: ${lists.map(([t, l]) => `${l.length} ${t}`).join(", ")}`,
+    ...r.notes,
+    `now: ${RANKED_TERMS.map((t) => `${t} ${r.base[t]}`).join(", ")}`,
+    ...lists.flatMap(([t, l]) => [`${t}:`, ...(l.length ? l.flatMap(move) : ["  none"])]),
+    ...(r.refused.length ? [`refused by the check before a build: ${r.refused.length}`, ...r.refused.map((x) => `  ${x}`)] : []),
+  ];
+}
+
+/** The `--moves` mode: the search over one family, or two that share a position, with the oracle's check and `--cost` as its judge. */
+async function movesReport(families: readonly string[], limitFlag: string | undefined): Promise<void> {
+  const limit = limitFlag === undefined ? 10 : Number(limitFlag);
+  if (!Number.isInteger(limit) || limit < 1) cli.refuse(`--limit takes a whole number of at least 1, not ${limitFlag}`);
+  const table = treeRates();
+  let input: MoveInput;
+  try {
+    input = familyInput(families, { table });
+  } catch (error) {
+    if (error instanceof MovesRefusal) cli.refuse(`--moves: ${error.message}`);
+    throw error;
+  }
+  const check = (c: Parameters<typeof checkCandidate>[1]) => checkCandidate(input.design, c, input.pins, { table });
+  const r = await searchMoves(input, { check, judge: treeJudge(input, table), limit });
+  console.log(movesLines(r, exampleCounts(input, [...r.improvements, ...r.trades, ...r.notRobust, ...r.blocked])).join("\n"));
+}
+
 async function run(argv: string[]): Promise<void> {
   const { flags } = cli.read(argv);
-  const modes = (["cost", "facts", "holes", "check", "backtest"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
-  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes, --check or --backtest");
+  const modes = (["cost", "facts", "holes", "check", "backtest", "moves"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --cost, --facts, --holes, --check, --backtest or --moves");
   if (flags.cost) return costReport(flags);
+  if (flags.moves) return movesReport(flags.moves, flags.limit);
   if (flags.backtest) return backtestReport();
   const design = treeDesign();
   const table = treeRates();
