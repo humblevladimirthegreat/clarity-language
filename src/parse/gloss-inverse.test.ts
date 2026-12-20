@@ -3,12 +3,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { parseOverlayCsv } from "../lexicon-search.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
-import { buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, indexRootForms, restrictorGloss, seriesGlossIndex } from "./gloss-inverse.js";
+import { readData } from "../repo-paths.js";
+import { createClassifyTablesFromRows } from "./classify.js";
+import { bareGlossIndex, buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, indexRootForms, restrictorGloss, seriesGlossIndex } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { tryCorpusParse } from "./corpus-parse.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
+import { wordParserFor } from "./word-grammar.js";
 import { withWordShapeRows } from "./word-shape-rows.js";
 
 // test-shard-group: doc-example-index
@@ -160,6 +165,22 @@ describe("restrictorGloss", () => {
       cases.map(([surface, afterOccasions]) => restrictorGloss(surface, tables, afterOccasions)),
       ["h-only-when", "h-never", "w-always", "h-toward-x-always", "h-amid-x-always"],
     );
+  });
+});
+
+describe("bareGlossIndex: hooked joins filled on lookup", () => {
+  it("finds what the eager index finds for a hooked join key under each front, with two hooks traded", () => {
+    // `el` (at) and `uel` (through) traded, as a drill trades a set: the index keeps codes, each under its job's label.
+    const inventory = movedFormInventory(defaultFormInventory(), "parser.HOOK_EXTRA_NOUN", new Map([["el", "uel"], ["uel", "el"]]), "el and uel traded");
+    const traded = createClassifyTablesFromRows([], parseOverlayCsv(readData("lexicon-overlays.csv")), [], inventory, wordParserFor(inventory));
+    const lazy = bareGlossIndex(traded);
+    const eager = buildGlossIndex(traded);
+    const keyOf = (surface: string) => [...eager.forms].find(([, forms]) => forms.has(surface))?.[0];
+    // A hooked join in codes under each front; `zarxal` (`z-in.there-x-…`) starts with the label `in` of `zaxal` too.
+    const keys = ["zexal", "dexal", "bexal", "blexal", "hexal", "zarxal"].map((surface) => keyOf(surface)!);
+    assert.equal(new Set(keys).size, keys.length);
+    const forms = (index: GlossIndex) => [...keys, "z-through-x-no-such-join"].map((key) => [key, [...(index.forms.get(key) ?? [])]]);
+    assert.deepEqual(forms(lazy), forms(eager));
   });
 });
 

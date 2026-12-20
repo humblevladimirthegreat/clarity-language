@@ -6973,13 +6973,14 @@
     "tracked": true
   },
   "src/parse/gloss-inverse.test.ts": {
-    "hash": "a1dc4a42e46f",
+    "hash": "b368303151fa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
