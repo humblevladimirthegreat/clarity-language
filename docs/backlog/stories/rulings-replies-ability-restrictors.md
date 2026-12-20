@@ -28,9 +28,12 @@ Asks the user three rulings the parser takes today with no page behind them (a r
 
 **State at the refill (2026-12-19):** all three hold. Item 1: the reading ties the reply to the blank (`link answer answer:answer "blar" -> t:0.0`), the probe leaves `left t:1.0 unused answer:answer`, and `? yel zodozel el blohahal vowurol.` is *unknown*; the letter test is `src/parse/resolve.ts:1172-1176` (`fillAnswers` at 1126). Item 2: `zazozon hodaxan.` and `zazozon hodaxal.` both gloss `z-Azozon | h-ABIL-able`. Item 6: `zazozon vowurol werulal hal.` → `z-Azozon | v-walk | [w-rain | h-only-when]`, probe `left t:0.0 unplaced slot:w`, realized as `zazozon vowurol hal.` (`trip: skipped:unread`). Page text: `fill-ask-jobs.md#whose` says "Answer with the hook and the user, keeping the `bl-` word", and nothing of another hook; `can-and-cant.md#ability` gives the ability word "the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can)", but no page says what `-n` means on `oda`; `restrictors.md` reads only `/h/` words from a lexicon root as `hal`'s occasions.
 
-**Decisions:**
+**Open decisions:**
 
 1. ***Whose?* answered with another hook.** (a) The reply is no answer, refused under `replyLetterMismatch` or a new rejection; (b) the answer link needs the blank's own hook, and the reply is read as a new statement about the house; (c) it answers, and the reader moves the blank to the reply's hook. **Recommended:** (a), medium: the page teaches the answer as the hook with the user, and a refusal tells a learner so.
+
+   **User decision (2026-12-20):** (a), refused under a rejection of its own (such as `replyHookMismatch`), not `replyLetterMismatch`: that row's message says the reply keeps the blank's letter, which `blohahal` does, so it would mislead; the new row's advice: keep the blank's hook (`om blazozon`). The opposite case, an `om` reply to *where?*, is already refused under `genitiveHost`.
+
 2. **`-n` on `hodaxal`.** (a) Reserve it (a `reserved` row and a reject witness); (b) give it the reading `-n` has on other `/h/` words and mark it in the gloss. **Recommended:** (a), low: no page gives `-n` a meaning there, and `can-and-cant.md#ability`'s ending list is about the host word, not the hostless one.
 3. **`werulal hal`.** (a) Refused, as a `/w/` word with no `/w/` restrictor or host after it; (b) `werulal` is `hal`'s occasion, as an `/h/` word before it would be; (c) `werulal` modifies `hal`. **Recommended:** (a), low: no page reads a `/w/` word on an `/h/` restrictor, and today's realizer drops the word, so a learner's sentence is silently lost.
 
