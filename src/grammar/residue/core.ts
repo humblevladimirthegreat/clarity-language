@@ -303,6 +303,7 @@ export const grammar = {
   summaries: {
     judged: ["residue-and-former.md", "notional.md"],
     noise: [
+      { anchor: "notional.md#follow-up-endings-notional", quote: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene", why: "a reading claim the sake row's `feeling` member states (`insideCarried`, read by carry.ts); no form is ruled out" },
       { anchor: "residue-and-former.md#residue", quote: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", why: "advice on what to write for a result as a property; no form is ruled out" },
       { anchor: "residue-and-former.md#residue", quote: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out" },
       { anchor: "residue-and-former.md#former-climate", quote: "Both always end in `-m`.", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
