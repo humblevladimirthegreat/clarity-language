@@ -1,0 +1,66 @@
+# Tips from store-startup-test-derives-version
+
+**Status:** IDEA, 2026-12-20. Retro of the one-phase run of `store-startup-test-derives-version.md` (370k weighted, 7 min, $1.14, effort medium, which fitted). No finding reached 50k avoidable weighted tokens or 5 critical-path minutes. The 3.2 min gap was the full verify that landing a story requires (call 28). The extra scoped verify (call 23) came from a stale scene recording and cost about 15k. The saved procedure output read at call 4 carried 37k. No subagents, so no shared reads. Cluster growth ratio 1.16 over 1 span in 1 phase.
+
+## Ledger watch
+
+- OPT-065: helped, lookup-chain fired at call 20 of the phase owner; one more single lookup (call 21, ~10k), then no further chain
+- OPT-071: not exercised, no one-lookup chain of three or more turns after the fire (1 turn, ~10k)
+- OPT-118: helped, the warning fired on the edit of `backlog-store-startup.test.ts` (call 12); no real epic or story named as a fixture, no cite-backlog or `epic-folders.test.ts` failure, no `sed -i`
+- OPT-122: helped, fired at call 20 on a mid-phase chain (calls 17-20), not at the opening
+- OPT-123: not exercised, the owner's context peaked at 89k, under 150k
+- OPT-011: not exercised, probe matched nothing
+- OPT-024: not exercised, probe matched nothing
+- OPT-025: not exercised, probe matched nothing
+- OPT-026: not exercised, probe matched nothing
+- OPT-027: not exercised, probe matched nothing
+- OPT-038: not exercised, probe matched nothing
+- OPT-039: not exercised, probe matched nothing
+- OPT-040: not exercised, probe matched nothing
+- OPT-045: not exercised, probe matched nothing
+- OPT-046: not exercised, probe matched nothing
+- OPT-051: not exercised, probe matched nothing
+- OPT-060: not exercised, probe matched nothing
+- OPT-062: not exercised, probe matched nothing
+- OPT-066: not exercised, probe matched nothing
+- OPT-068: not exercised, probe matched nothing
+- OPT-069: not exercised, probe matched nothing
+- OPT-072: not exercised, probe matched nothing
+- OPT-073: not exercised, probe matched nothing
+- OPT-074: not exercised, probe matched nothing
+- OPT-075: not exercised, probe matched nothing
+- OPT-080: not exercised, probe matched nothing
+- OPT-081: not exercised, probe matched nothing
+- OPT-082: not exercised, probe matched nothing
+- OPT-083: not exercised, probe matched nothing
+- OPT-084: not exercised, probe matched nothing
+- OPT-085: not exercised, probe matched nothing
+- OPT-086: not exercised, probe matched nothing
+- OPT-087: not exercised, probe matched nothing
+- OPT-088: not exercised, probe matched nothing
+- OPT-089: not exercised, probe matched nothing
+- OPT-090: not exercised, probe matched nothing
+- OPT-093: not exercised, probe matched nothing
+- OPT-094: not exercised, probe matched nothing
+- OPT-095: not exercised, probe matched nothing
+- OPT-096: not exercised, probe matched nothing
+- OPT-097: not exercised, probe matched nothing
+- OPT-098: not exercised, probe matched nothing
+- OPT-099: not exercised, probe matched nothing
+- OPT-101: not exercised, probe matched nothing
+- OPT-103: not exercised, probe matched nothing
+- OPT-104: not exercised, probe matched nothing
+- OPT-106: not exercised, probe matched nothing
+- OPT-107: not exercised, probe matched nothing
+- OPT-108: not exercised, probe matched nothing
+- OPT-110: not exercised, probe matched nothing
+- OPT-111: not exercised, probe matched nothing
+- OPT-112: not exercised, probe matched nothing
+- OPT-115: not exercised, probe matched nothing
+- OPT-117: not exercised, probe matched nothing
+- OPT-119: not exercised, probe matched nothing
+- OPT-120: not exercised, probe matched nothing
+- OPT-121: not exercised, probe matched nothing
+- OPT-124: not exercised, probe matched nothing
+- OPT-125: not exercised, probe matched nothing
+- OPT-126: not exercised, probe matched nothing

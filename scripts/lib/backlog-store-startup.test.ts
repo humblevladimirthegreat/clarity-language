@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { CHECKOUT_STEPS } from "./backlog-checkout-steps.ts";
 import { SNAPSHOT_REF } from "./backlog-snapshot.ts";
 import { STORE_VERSION } from "./backlog-store.ts";
 import { replay } from "./git-replay.ts";
@@ -61,18 +62,28 @@ describe("prepareStore", () => {
   });
 
   it("runs the epics' move as the checkout step from version 4, before the store's step, and a failed move leaves the store at 4", () => {
-    assert.equal(STORE_VERSION, 17, "the move is the checkout step from version 4");
+    assert.deepEqual(Object.keys(CHECKOUT_STEPS), ["4"], "the scene's store starts at 4 because the epics' move is the only checkout step, the one from version 4");
     const { failed, moved, epics, status } = replay(SCENES, "epicsMove").result;
-    assert.match(failed.line!, /^the backlog store is at version 4 and this code is at version 17, and the upgrade failed, the store left as it was: the epics are not moved while docs\/backlog\/epics\/ready\/alpha\.md has a change/);
+    assert.match(failed.line!, new RegExp(`^the backlog store is at version 4 and this code is at version ${STORE_VERSION}, and the upgrade failed, the store left as it was: the epics are not moved while docs/backlog/epics/ready/alpha\\.md has a change`));
     assert.deepEqual([failed.logged, failed.version], [[], 4]);
 
-    assert.deepEqual([moved.line, moved.version, moved.logged.length], [null, STORE_VERSION, 6]);
-    assert.match(moved.logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/);
-    assert.match(moved.logged[1]!, /^there is no runner settings file at .*; the runner's settings start at their defaults$/, "the settings step logs why it imported none");
-    assert.match(moved.logged[2]!, /^session build names: 0 event\(s\) rewritten$/);
-    assert.equal(moved.logged[3], "no retired settings to remove");
-    assert.equal(moved.logged[4], "no cut marks to move into the records");
-    assert.match(moved.logged[5]!, new RegExp(`from version 4 to ${STORE_VERSION}$`));
+    assert.deepEqual([moved.line, moved.version], [null, STORE_VERSION]);
+    assert.match(moved.logged[0]!, /^moved 2 epic\(s\) into the one epic folder in commit [0-9a-f]{12}$/, "the checkout step runs before the store's steps");
+    assert.match(moved.logged.at(-1)!, new RegExp(`from version 4 to ${STORE_VERSION}$`));
+    // The store's steps log between the two; a raise may add lines, so each step's line is found in order, not by index.
+    const steps: [string, RegExp | string][] = [
+      ["the settings step logs why it imported none", /^there is no runner settings file at .*; the runner's settings start at their defaults$/],
+      ["the session build names step", /^session build names: 0 event\(s\) rewritten$/],
+      ["the retired settings step", "no retired settings to remove"],
+      ["the cut marks step", "no cut marks to move into the records"],
+    ];
+    const between = moved.logged.slice(1, -1);
+    let from = 0;
+    for (const [what, line] of steps) {
+      const at = between.findIndex((logged, i) => i >= from && (typeof line === "string" ? logged === line : line.test(logged)));
+      assert.ok(at >= 0, `${what}: no line ${line} after the earlier steps' among ${JSON.stringify(between)}`);
+      from = at + 1;
+    }
     assert.deepEqual([epics, status], [[true, true], ""]);
   });
 

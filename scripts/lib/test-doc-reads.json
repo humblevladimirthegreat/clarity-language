@@ -1013,7 +1013,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-startup.test.ts": {
-    "hash": "b06e4ca2caff",
+    "hash": "4cfd5ad5dd15",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
