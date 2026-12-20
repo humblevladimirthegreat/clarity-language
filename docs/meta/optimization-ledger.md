@@ -4662,7 +4662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a phase owner past 150k context making 10 or more one-search lookup turns that cost 200k weighted or more
 - **Runs:**
   - forms-number-shapes 2026-12-19: no effect, P1 made 12 lookup turns past 150k (calls 34-45, about 400k), but most chained several searches into one command, so below the one-search trigger
-  - rulings-knowing-channels 2026-12-20: promote, P1 at 228k-238k context made 13 one-search lookup turns in a row (calls 138-150, hunting where `scope.ts` handles a number member), about 340k weighted, over the 10-turn and 200k trigger
+  - rulings-knowing-channels 2026-12-20: promote, P1 at 228k-238k context made 13 one-search lookup turns in a row (calls 138-150, hunting where `scope.ts` handles a number member), about 340k weighted, over the 10-turn and 200k trigger; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
