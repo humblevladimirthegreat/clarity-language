@@ -118,6 +118,16 @@ export const grammar = {
       shape: "word",
       slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ezem" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      solve: {
+        fn: "soResult",
+        table: {
+          row: 91,
+          title: "*Whereas* `hezem`: two facts side by side, both claimed",
+          keys: "`overlay:clause_hinge:h` with gloss `whereas` (`hezem`, frame:hinge), alone in the clause",
+          anchors: "`dependents.md#hinges`",
+          program: "`holds(Out) :- on(Id).` and `holds(Res) :- on(Id).`, the event and the clause after `blarl`, with no marker, since *whereas* \"expects nothing either way\" (`zazozon vowurol hezem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(ezuve(z(alazu)))`). A `bl-` word in place of `blarl` and what row 79 leaves stay left",
+        },
+      },
       status: "allowed",
       cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }, { anchor: "dependents.md#hinges", quote: "*Whereas* = `hezem blarl`: two facts side by side, no expectation" }],
       accept: [{ text: "zalazun vehohel hezem blarl zagayul veruvol.", teach: true }, "zazozon vowurol hezem blarl zalazun veruvol."],

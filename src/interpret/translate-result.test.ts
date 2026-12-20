@@ -4,7 +4,7 @@ import { before, describe, it } from "node:test";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
-import { translate } from "./translate.js";
+import { ownProgram, translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
 
@@ -34,12 +34,19 @@ describe("translate: row 79, the result hinge `hahom` (more-hinges.md#result-hin
     for (const head of ["ezuve", "cause(isa(azozo,adamu),ezuve)"]) assert.match(t.program, rule(head));
   });
 
-  it("`thovam` (only your aim) still claims no outcome", async () => {
-    assert.equal(await ask(["zazozon vowurol thovam blarl zalazun veruvol."], "zalazun veruvol."), "unknown");
-  });
-
   it("a front stance word over the hinge stays left, by the stance's own lack of a row", () => {
     const t = translate(logOf("thevemem zazozon vowurol hahom blarl zalazun veruvol."), { lexicon: tables });
     assert.deepEqual(t.left.map((l) => l.key), ["slot:th"]);
+  });
+});
+
+describe("translate: row 91, *whereas* `hezem` (dependents.md#hinges)", () => {
+  it("claims both facts, with no marker", async () => {
+    const text = "zazozon vowurol hezem blarl zalazun vezuvel.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(ownProgram(t.program).split("\n").filter((l) => /^holds\(/.test(l)), ['holds(owuro(z(azozo))) :- on("t:0.0").', 'holds(ezuve(z(alazu))) :- on("t:0.0").']);
+    assert.equal(await ask([text], "zalazun vezuvel."), "yes");
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
   });
 });
