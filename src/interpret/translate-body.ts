@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalDomain, claimMemberLists, collective, throughAntecedent, universalDomain, universalInstance, universalRange } from "./steps.js";
+import { type ListTerm, type UniversalBound, type UniversalDomain, claimMemberLists, collective, throughAntecedent, universalBound, universalDomain, universalInstance, universalRange } from "./steps.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
@@ -80,12 +80,14 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const range = !closed && !none && list ? universalRange(list) : undefined;
   // Row 89: closed `zual` with a role compound in the kind's place, the set an event names (*everyone we know*).
   const domain = !closed && !range && !none && list ? universalDomain(list) : undefined;
-  const ranged = range ?? domain;
-  if (ranged && (!rangeRow(claim, frames, ctx, list!, ranged.leftovers) || (domain?.party && !named(domain.party) && !PERSONS.has(domain.party.kind)))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  // Row 92: closed `zual` with a hook, the set its landmark bounds (*everyone at the house*, *everyone there*).
+  const bounded = !closed && !range && !domain && !none && list ? universalBound(list) : undefined;
+  const ranged = range ?? domain ?? bounded;
+  if (ranged && (!rangeRow(claim, frames, ctx, list!, ranged.leftovers) || (domain?.party && !named(domain.party) && !PERSONS.has(domain.party.kind)) || (bounded && ctx.wrap))) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
   const instance = closed ?? range?.instance ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
   const anyKind = !!range && !range.instance;
-  if (!list || (!instance && !anyKind && !domain) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  if (!list || (!instance && !anyKind && !domain && !bounded) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
   const open = !closed && !ranged;
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
@@ -101,8 +103,9 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
   if (instance) tr.bound.add(instance.head);
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10). Row 89: the
-  // premise is the event the compound names, with the member in its part's role, `C[X]`.
-  const premise = domain ? domainClaim(tr, domain, list, ctx) : `isa(X,${k})`;
+  // premise is the event the compound names, with the member in its part's role, `C[X]`. Row 92: the member in the
+  // hook's relation to the landmark, `B[X]`.
+  const premise = domain ? domainClaim(tr, domain, list, ctx) : bounded ? boundClaim(tr, bounded, list, ctx) : `isa(X,${k})`;
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
   body.push({ atom: `holds(${isa})`, premise: isa });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
@@ -127,7 +130,19 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     tr.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) });
     return true;
   }
-  return ranged ? { sign, open, list, anyKind, domain: !!domain, leftovers } : { sign, open, list };
+  return ranged ? { sign, open, list, anyKind, domain: !!domain, bound: !!bounded, leftovers } : { sign, open, list };
+}
+
+/**
+ * Row 92's `B[X]`: the verbless claim *X is HOOK LANDMARK* written as the translator writes it stated plainly
+ * (`zalazun el bluzahal.`), the list (`X` in `ctx`) on `/z/` and the hook a place detail hosting the landmark; a
+ * point-back landmark is written through its anaphor link.
+ */
+function boundClaim(tr: Translator, bound: UniversalBound, list: Term, ctx: Ctx): string {
+  // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
+  const hook = { ...bound.join, raw: bound.relation };
+  const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: "hooked-joins.md#hooked-joins", words: [hook], values: {}, hosted: bound.landmark };
+  return tr.claim({ roles: { z: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 
 /** Row 89's parties written as they are on a plain claim: the speaker, the listener and `we`, beside a name or a literal. */

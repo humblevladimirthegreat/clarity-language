@@ -171,3 +171,23 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
   if (reach === "u" && (part === "z" || part === "d") && !party) return { word, root, part, party: undefined, leftovers: target.members };
   return undefined;
 }
+
+/** A closed hooked `zual`'s set ({@link universalBound}). */
+export type UniversalBound = { join: LexWord; relation: string; landmark: Term; leftovers: readonly Term[] };
+
+/**
+ * Closed `zual` with a hook (hooked-joins.md#hooked-joins): the members in the hook's relation to its landmark, a `bl-`
+ * word or, with a point-back hook, the landmark the resolve stage binds (hooked-joins.md#hooked-joins-point-back). The
+ * relation is the hook as a free hook writes it on `-l`: a point-back hook is its relation's vowels on `-r`
+ * (in-clause-hooks.md#hook-resume), so `zerxual` is everyone *at* that landmark. No leftovers: items before a hooked
+ * join, a SHARED kind after its landmark and a split list have no row yet. Undefined for any other list.
+ */
+export function universalBound(target: Term): UniversalBound | undefined {
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  const bound = target.bound;
+  const join = bound?.words[0];
+  const hook = bound?.values["hook"];
+  if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
+  const relation = bound.hosted.kind === "pronoun" ? `${hook.slice(0, -1)}l` : hook;
+  return { join, relation, landmark: bound.hosted, leftovers: [] };
+}

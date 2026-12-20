@@ -426,6 +426,18 @@ export const grammar = {
         classKey: "word:hookedJoin",
         classNote: "\"the hook now says which members count: the ones that stand in that relation to the landmark\": the list term's `bound`, or the blank's detail",
       },
+      // Row 92 reads the bound of a closed `zual`: the members in the hook's relation to the landmark.
+      solve: {
+        fn: "Translator.body",
+        rules: [{ head: "holds(T[X])", body: ["holds(B[X])", "on(Id)"], kind: "holds" }],
+        table: {
+          row: 92,
+          title: "*Everyone at the house*, *everyone there*: closed every bounded by a hook's landmark",
+          keys: "`joinSeries:ua` with a `word:hookedJoin` bound, step `universalBound`",
+          anchors: "`hooked-joins.md#hooked-joins`, `hooked-joins.md#hooked-joins-point-back`",
+          program: "`holds(T[X]) :- holds(B[X]), on(Id).`, `B[X]` the verbless claim *X is HOOK LANDMARK* as a plain claim writes it (`zexual blohahal vezuvel.`: `be(z(X),w(dt(\"hookJob:extraNoun\",\"el\",ohaha,w)))`). A point-back hook (`zerxual vezuvel.`) takes the landmark its `anaphor:landmark` link binds, the latest one in play, and its relation on `-l` (`er` → `el`). The head is denied as row 8's is. Only on a plain claim, its list in a `/z/`, `/d/` or `/b/` role, with no items before the join and no SHARED kind after the landmark",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." },

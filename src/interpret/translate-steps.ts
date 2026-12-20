@@ -144,6 +144,7 @@ export function lit(h: { text: string; sign: number }): string {
 export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
   const lead = h.body ? [...body, ...h.body] : body;
   if (frames.universal && shape.domain) return { row: 89, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(C[X])"], sign: h.sign, wrap } };
+  if (frames.universal && shape.bound) return { row: 92, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(B[X])"], sign: h.sign, wrap } };
   if (frames.universal) return { row: shape.anyKind ? 88 : 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
   if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
   if (shape.denial) return { row: denies(shape.denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
