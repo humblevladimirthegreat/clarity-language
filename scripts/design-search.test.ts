@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { backtestLines, candidateLines, checkLines, costLines, exampleQuery, factsLines, holesLines, movesLines } from "./design-search.js";
+import { backtestLines, candidateLines, checkLines, costLines, exampleQuery, factsLines, holesLines, movesLines, rewriteCommand } from "./design-search.js";
 import { RANKED_TERMS, type Cost, type Terms } from "./lib/design-search/cost.js";
 import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
 import type { Hole } from "./lib/design-search/holes.js";
@@ -111,5 +111,10 @@ describe("design-search --moves lines", () => {
   it("counts a member's doc examples by where its set sits", () => {
     const queries = [exampleQuery("overlay.phasal", "afterLetter:h", "avem"), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", "al"), exampleQuery("closed.pronoun", "afterLetter:z", "uwen"), exampleQuery("closed.polar", "word", "yael")];
     assert.deepEqual(queries, ["--word overlay=avem", "--word series=ua", "--word form=al", "--word raw=zuwen", "--word raw=yael"]);
+  });
+
+  it("gives the dossier the find.mjs command that rewrites a member's examples", () => {
+    assert.equal(rewriteCommand("parser.JOIN_SERIES", "middle:v", "ua", "oa"), "node scripts/find.mjs --word series=ua --map series=ua:oa --write");
+    assert.equal(rewriteCommand("closed.pronoun", "afterLetter:z", "uwen", "uwan"), "node scripts/find.mjs --word raw=zuwen --map raw=zuwen:zuwan --write");
   });
 });

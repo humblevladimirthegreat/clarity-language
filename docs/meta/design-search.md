@@ -216,6 +216,18 @@ A candidate passes with no *changed*, *lost* or *gained* line it did not declare
 
 Either way the oracle judges the result, and the search never trusts a build it did not check.
 
+`npm run design-search -- --build N` (`scripts/lib/design-search/build-run.ts`) builds the top N candidates of the last audit. Each audit saves its buildable recommendations in ranking order to `tmp/state/design-search/candidates.json`: those with a candidate that only respells, a blocked one never. The file keeps the last run's structural proposals until a later `--structural` run replaces them. Each build writes its record to `tmp/state/design-search/builds/<id>.json` (`scripts/lib/design-search/build-record.ts`), which is what [the dossier](#dossier) reads. The record holds the whole language's terms before and after, the verdict, whether the move is robust, and the oracle's counts.
+
+- **Searched, the default.** With no N it builds the top 3. Each build is `judgeCandidate` over the sentences `engine-diff` records, with a 60-second sweep, in one process, and no model is called.
+- **Structural, with `--structural`.** It builds the last audit's structural proposals, and N is required: the call refuses without it, since each build is a paid worker. Each build makes a unit worktree (`unit-worktree add build-<id>`) and runs `claude -p --agent worker` there with the proposal (`workerBrief`). The worker writes the move into rows, engine code and pages, and its candidate file to `tmp/out/design-search/structural-candidate.json`. The worker leaves its changes uncommitted, and the script runs the oracle on that tree:
+  - `engine-diff --diff` against the worktree's fork. Each line of its log is given the oracle's verdict (`differenceVerdict`: a parse that now accepts is *gained*, one that now rejects is *lost*, an added sentence *gained*, a removed one *lost*, the rest *changed*). A line the candidate's `declare` names, or a gained one among its own accept witnesses, is declared.
+  - `engine-diff --forms FILE` as well, when the candidate also trades.
+
+  A worker that writes no candidate file fails its build. The worktree stays for the dossier, and nothing is committed or merged into `main`.
+- **Exit.** It exits 1 when any build fails or is not buildable.
+
+A structural proposal whose build passed is printed as *built and passed* by later audits, never *unverified* (`proposalLine`).
+
 ## Backtest
 <a id="backtest"></a>
 
@@ -289,7 +301,7 @@ A missing round-trip table or eval report is a note in the report, not an error:
 ### Structural moves
 <a id="structural"></a>
 
-A move that changes order, hosting, reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With `--structural`, the audit asks a model for such moves (`scripts/lib/design-search/structural.ts`) on the three families in its scope that cost most by the ranked terms in order, among those with construction rows. Each call reads one family's terms, its construction rows trimmed to their shape, slots and first witnesses, and its exceptions. The calls go through the [spending guard](#spending): the estimate is printed first, and over the cap the audit refuses and exits 1 unless `--over-cap` is given. Nothing builds a proposal, so each is printed as *unverified*. The tests read a recorded reply, `scripts/lib/design-search/structural-reply.json`, and call no model.
+A move that changes order, hosting, reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With `--structural`, the audit asks a model for such moves (`scripts/lib/design-search/structural.ts`) on the three families in its scope that cost most by the ranked terms in order, among those with construction rows. Each call reads one family's terms, its construction rows trimmed to their shape, slots and first witnesses, and its exceptions. The calls go through the [spending guard](#spending): the estimate is printed first, and over the cap the audit refuses and exits 1 unless `--over-cap` is given. A proposal is printed as *unverified* until `--build --structural` builds it and the oracle passes it ([who builds a candidate](#building)). The tests read a recorded reply, `scripts/lib/design-search/structural-reply.json`, and call no model.
 
 ## Feature mode
 <a id="feature"></a>
@@ -316,3 +328,21 @@ Every paid step calls one guard, `guardSpend` in `scripts/lib/design-search/spen
 - **The estimate first.** It prints the step's estimated cost in dollars, priced by `priceUsd` at the model's rates from the table `npm run token-report` uses (`INPUT_USD_PER_TOKEN`, output at its weight).
 - **The cap.** Under `SPENDING_CAP_USD` ($100) the step proceeds. Above it the guard refuses, naming the estimate, unless the call carries `--over-cap`. The cap is that one constant.
 - **After the run** the step prints what it spent beside what it estimated (`spentLine`).
+- **A structural build's estimate** is N times the mean of the real costs recorded in `tmp/state/design-search/build-costs.json`, to which each build adds its cost as it ends (`recordBuildCost`). Before any build has recorded one, it is N times the prior `STRUCTURAL_BUILD_PRIOR_USD` ($20). Its N has no default.
+- **The simulated learner's estimate** prices the draft call and the fresh-reader call from their prompts (`estimateLearner`).
+
+## Dossier
+<a id="dossier"></a>
+
+`npm run design-search -- --dossier ID` (`scripts/lib/design-search/dossier.ts`) writes one [built](#building) candidate up as an idea file, `docs/backlog/ideas/design-search-<id>.md`. It refuses an ID with no build record, and a file already there, so it never overwrites an idea the user may have edited. The file has the shape of an idea: its **Status:** line is `IDEA` and the date. It holds, in order:
+
+- the move in a sentence and the route that led to it;
+- each cost term before and after, the verdict (improvement or trade), and whether the move is robust;
+- the oracle's counts per verdict, the sweep's coverage, and the failure lines;
+- the doc examples it respells and the commands that rewrite them: for a searched move, the `find.mjs` count and one `--map … --write` command per traded member; for a structural one, the lines its worktree changes under `docs/grammar/`;
+- the design decisions it touches (`touchedDecisions`: a backtest entry trading the same sets or rows, and a *closed* row naming a moved spelling or set) and the pins and *closed* cells near it (`nearbyLimits`);
+- the draft: the inventory change, the row change, and a structural move's branch and cost;
+- **the simulated learner** (`scripts/lib/design-search/learner.ts`), only with `--learner`. A model drafts the teaching paragraph and two examples that the [easy to use](feature-criteria.md#easy-to-use) criterion asks for. The fresh reader then predicts from that draft alone, with no reading path. The dossier gives the draft and the share of the candidate's witnesses that the reader gave as accepted sentences. The witnesses are the sweep's placements respelled, plus the candidate's own accept witnesses; a structural candidate has only its own. Without `--learner`, the section says it did not run;
+- the [feature criteria](feature-criteria.md), unanswered, last.
+
+`--dossier` alone calls no model. `--learner` is paid: the estimate goes through the [guard](#spending), and the learner refuses inside a run, by the fresh-reader test's own rule. The dossier writes that one file and nothing else: no priority and no epic.

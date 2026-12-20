@@ -6,11 +6,13 @@
  * prints the searched moves of a family (`--moves`), and lists the jobs that could become features (`--gaps`). Its main
  * mode, `--audit`, takes no input and puts the slots, exceptions, holes and gaps passes into one report (audit.ts);
  * only `--structural` calls a model, through the spending guard. `--feature FILE` returns the routes of a feature spec,
- * cheapest first (feature.ts).
+ * cheapest first (feature.ts). `--build N` builds the top N candidates the last audit saved and runs the oracle on each
+ * (build-run.ts; with `--structural`, a paid worker per build), and `--dossier ID` writes one built candidate up as an
+ * idea file (dossier.ts; with `--learner`, the paid simulated learner too).
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -28,6 +30,17 @@ import { findHoles, holeLine, type Hole } from "./lib/design-search/holes.js";
 import { familyInput, MovesRefusal, searchMoves, treeJudge, type Found, type MoveInput, type MovesResult } from "./lib/design-search/moves.js";
 import { readPins, resolvePins } from "./lib/design-search/pins.js";
 import { checkCandidate, program, refusalLine, type Refusal } from "./lib/design-search/program.js";
+import { drillContext } from "../src/forms/drill.js";
+import { formsCorpus } from "../src/forms/corpus.js";
+import { docExamples, recordUnder, roundTripTexts } from "./engine-diff.js";
+import { parseOnly } from "./lib/engine-diff-record.js";
+import { readCandidates } from "./lib/design-search/audit.js";
+import { NotBuildableError, unbuildableLine } from "./lib/design-search/build.js";
+import { BuildMissingError, readBuild, writeBuild, type BuildRecord, type ExampleRewrite, type LearnerResult } from "./lib/design-search/build-record.js";
+import { BuildRefusal, buildLine, buildQueue, buildSearched, runStructuralBuilds, shell, treeScorer, unitWorktree, workerProcess } from "./lib/design-search/build-run.js";
+import { DossierExistsError, writeDossier } from "./lib/design-search/dossier.js";
+import { candidateWitnesses, claudeCaller, LearnerRefusal, shareLine, simulatedLearner } from "./lib/design-search/learner.js";
+import { judgeCandidate } from "./lib/design-search/oracle.js";
 import { OverCapError } from "./lib/design-search/spending.js";
 import { claudeCall } from "./lib/design-search/structural.js";
 
@@ -52,10 +65,13 @@ const cli = defineCli({
     audit: { type: "string", gathers: true, value: "FAMILY", help: "audit these families (default every searchable family): the slots, exceptions, holes and gaps passes in one report, the backtest's agreement first" },
     gaps: { type: "boolean", help: "list the jobs that could become features, from the realizer, the English helper eval, the recipes and the open reservation rows" },
     feature: { type: "string", path: true, value: "FILE", help: "the ways to implement the feature a spec file names, cheapest first: already sayable, a hole, a fill, an eviction, then the feature criteria unanswered" },
-    structural: { type: "boolean", help: "with --audit, ask a model (paid) for structural moves on the three families that cost most, each printed unverified" },
-    "over-cap": { type: "boolean", help: "with --structural, run even when the estimate passes the spending cap (a phase owner never passes it)" },
+    structural: { type: "boolean", help: "with --audit, ask a model (paid) for structural moves on the three families that cost most, each printed unverified until built; with --build, build the last audit's structural proposals instead, a paid worker agent each in a unit worktree" },
+    "over-cap": { type: "boolean", help: "with --structural or --learner, run even when the estimate passes the spending cap (a phase owner never passes it)" },
+    build: { type: "string", gathers: true, value: "N", help: `build the top N candidates the last --audit saved (default 3; with --structural, N is required) and run the oracle on each, writing a record per build to ${tmpRel("state", "design-search", "builds")}/` },
+    dossier: { type: "string", value: "ID", help: "write one built candidate up as an idea file in docs/backlog/ideas/, ending with the feature criteria unanswered" },
+    learner: { type: "boolean", help: "with --dossier, run the simulated learner (paid): a model drafts the teaching paragraph and two examples, and the fresh reader predicts from the draft; refused inside a run" },
   },
-  exits: { 0: "the report is printed (a backtest miss included), or the candidate breaks no hard constraint", 1: "the candidate breaks a hard constraint, an entry of the decisions page has no backtest tag, a structural estimate passes the spending cap, or a feature spec lacks a part", 2: "a bad flag, or no mode given" },
+  exits: { 0: "the report is printed (a backtest miss included), the candidate breaks no hard constraint, every build passes, or the dossier is written", 1: "the candidate breaks a hard constraint, an entry of the decisions page has no backtest tag, an estimate passes the spending cap, a feature spec lacks a part, a build fails or is not buildable, or the dossier's idea file is already there", 2: "a bad flag, or no mode given" },
 });
 
 const ranked = (t: Terms): string => RANKED_TERMS.map((k) => `${k} ${t[k]}`).join(", ");
@@ -189,17 +205,39 @@ export function exampleQuery(set: string, position: string | undefined, form: st
   return `--word raw=${place === "afterLetter" ? letter : ""}${form}`;
 }
 
+/** The `find.mjs` command that rewrites the doc examples spelling a member's old form to its new one. */
+export function rewriteCommand(set: string, position: string | undefined, from: string, to: string): string {
+  const query = exampleQuery(set, position, from);
+  const [, field, old] = /^--word (\w+)=(.*)$/.exec(query)!;
+  const next = /^--word \w+=(.*)$/.exec(exampleQuery(set, position, to))![1]!;
+  return `node scripts/find.mjs ${query} --map ${field}=${old}:${next} --write`;
+}
+
+/** Each traded member's old and new form, with its set's position, as `--moves` input gives the positions. */
+function tradedMembers(input: MoveInput, candidate: { trade?: Record<string, Record<string, string>> }): { set: string; position: string | undefined; from: string; to: string }[] {
+  const position = (set: string) => input.spaces.find((s) => s.set === set && s.position)?.position;
+  return Object.entries(candidate.trade ?? {}).flatMap(([set, byJob]) =>
+    Object.entries(byJob).flatMap(([job, to]) => {
+      const from = input.design.sets.get(set)?.get(job);
+      return from === undefined || from === to ? [] : [{ set, position: position(set), from, to }];
+    }),
+  );
+}
+
 /** Each listed move's count of doc examples it respells, from one `find.mjs --batch --count` over its members' old forms; for information only, since migration is no term. */
 export function exampleCounts(input: MoveInput, moves: readonly Found[]): (f: Found) => number {
-  const position = (set: string) => input.spaces.find((s) => s.set === set && s.position)?.position;
-  const queriesOf = (f: Found) =>
-    Object.entries(f.candidate.trade ?? {}).flatMap(([set, byJob]) =>
-      Object.keys(byJob).flatMap((job) => {
-        const old = input.design.sets.get(set)?.get(job);
-        return old === undefined ? [] : [exampleQuery(set, position(set), old)];
-      }),
-    );
-  const queries = [...new Set(moves.flatMap(queriesOf))];
+  const queriesOf = (f: Found) => tradedMembers(input, f.candidate).map((m) => exampleQuery(m.set, m.position, m.from));
+  const counts = findCounts([...new Set(moves.flatMap(queriesOf))]);
+  return (f) =>
+    queriesOf(f).reduce((n, q) => {
+      const c = counts.get(q);
+      if (c === undefined) throw new Error(`design search: find.mjs printed no count for ${q}`);
+      return n + c;
+    }, 0);
+}
+
+/** One `find.mjs --batch --count` over some queries: each query's count of doc examples. */
+function findCounts(queries: readonly string[]): Map<string, number> {
   const counts = new Map<string, number>();
   if (queries.length) {
     const file = tmpPath("out", "design-search", "moves-examples.tsv");
@@ -211,12 +249,7 @@ export function exampleCounts(input: MoveInput, moves: readonly Found[]): (f: Fo
       counts.set(queries[Number(label!.slice(1))]!, Number(n));
     }
   }
-  return (f) =>
-    queriesOf(f).reduce((n, q) => {
-      const c = counts.get(q);
-      if (c === undefined) throw new Error(`design search: find.mjs printed no count for ${q}`);
-      return n + c;
-    }, 0);
+  return counts;
 }
 
 /** The `--moves` report: each list under its title, each move with its terms before and after, its blocks, and the doc examples it respells. */
@@ -284,12 +317,112 @@ async function featureReport(file: string, limitFlag: string | undefined): Promi
   }
 }
 
+/** The `--build` mode: the top N of the last audit built, each judged by the oracle, and its record written for `--dossier`. */
+async function buildReport(nArgs: readonly string[], flags: { structural: boolean; overCap: boolean }): Promise<void> {
+  if (nArgs.length > 1) cli.refuse(`--build takes one N, not ${nArgs.join(" ")}`);
+  const n = nArgs.length ? Number(nArgs[0]) : undefined;
+  if (n !== undefined && (!Number.isInteger(n) || n < 1)) cli.refuse(`--build takes a whole number of at least 1, not ${nArgs[0]}`);
+  let items;
+  try {
+    items = buildQueue(readCandidates(), { structural: flags.structural, ...(n === undefined ? {} : { n }) });
+  } catch (error) {
+    if (error instanceof BuildRefusal) cli.refuse(`--build: ${error.message}`);
+    throw error;
+  }
+  const design = treeDesign();
+  const score = treeScorer(design, treeRates());
+  const records: BuildRecord[] = [];
+  let refused = 0;
+  if (flags.structural) {
+    try {
+      records.push(...(await runStructuralBuilds(items, { worktree: unitWorktree, worker: workerProcess(), shell, score, overCap: flags.overCap })));
+    } catch (error) {
+      if (!(error instanceof OverCapError)) throw error;
+      console.log(error.message);
+      process.exitCode = 1;
+      return;
+    }
+  } else {
+    const ctx = drillContext(formsCorpus());
+    const input = { kinds: parseOnly(undefined), examples: docExamples(), realize: roundTripTexts(ctx.tables).map((t) => t.ageben) };
+    for (const item of items) {
+      try {
+        records.push(await buildSearched(item, { judge: (c) => judgeCandidate(c, ctx, input, recordUnder, { design, budget: 60 }), score }));
+      } catch (error) {
+        if (!(error instanceof NotBuildableError)) throw error;
+        refused += 1;
+        console.log(`${item.id}: not buildable: ${error.sets.map(unbuildableLine).join("; ")}`);
+      }
+    }
+  }
+  for (const r of records) {
+    writeBuild(r);
+    console.log(buildLine(r), ...(r.oracle.sweep ? [`\n  ${r.oracle.sweep}`] : []), ...r.oracle.failures.map((l) => `\n${l}`));
+  }
+  console.log(`wrote ${records.length} build records to ${tmpRel("state", "design-search", "builds")}/; write one up with --dossier ID`);
+  if (refused || records.some((r) => !r.oracle.passes)) process.exitCode = 1;
+}
+
+/**
+ * The doc examples a built candidate respells and the commands that rewrite them: a searched move's `find.mjs` count
+ * and `--map … --write` per traded member; a structural move's lines its worktree changes under `docs/grammar/`.
+ */
+function exampleRewrite(record: BuildRecord, design: ReturnType<typeof treeDesign>): ExampleRewrite {
+  if (record.kind === "structural") {
+    const wt = record.worktree!;
+    const numstat = execFileSync("git", ["-C", wt.path, "diff", "--numstat", "main", "--", "docs/grammar"], { encoding: "utf8" });
+    const count = numstat.trim().split("\n").filter(Boolean).reduce((n, l) => n + Number(l.split("\t")[0]), 0);
+    return { count, commands: [`git -C ${wt.path} diff main -- docs/grammar   # the worker's tree on ${wt.branch} holds the respelled examples; taking its change rewrites them`] };
+  }
+  const members = tradedMembers(familyInput([record.family], { design }), record.candidate);
+  const counts = findCounts([...new Set(members.map((m) => exampleQuery(m.set, m.position, m.from)))]);
+  const count = members.reduce((n, m) => n + counts.get(exampleQuery(m.set, m.position, m.from))!, 0);
+  return { count, commands: members.map((m) => rewriteCommand(m.set, m.position, m.from, m.to)) };
+}
+
+/** The `--dossier` mode: one built candidate written up as an idea file; with `--learner`, the paid simulated learner first. */
+async function dossierReport(id: string, flags: { learner: boolean; overCap: boolean }): Promise<void> {
+  let record: BuildRecord;
+  try {
+    record = readBuild(id);
+  } catch (error) {
+    if (error instanceof BuildMissingError) cli.refuse(`--dossier: ${error.message}`);
+    throw error;
+  }
+  const design = treeDesign();
+  let learner: LearnerResult | { notRun: string } = { notRun: "not asked for: `--dossier ID --learner` runs it, and it is paid" };
+  if (flags.learner) {
+    try {
+      const witnesses = candidateWitnesses(record, design, drillContext(formsCorpus()));
+      learner = await simulatedLearner(record, witnesses, { draftCall: claudeCaller(), readerCall: claudeCaller(), overCap: flags.overCap });
+      console.log(shareLine(learner));
+    } catch (error) {
+      if (error instanceof LearnerRefusal) cli.refuse(`--dossier --learner: ${error.message}`);
+      if (!(error instanceof OverCapError)) throw error;
+      console.log(error.message);
+      process.exitCode = 1;
+      return;
+    }
+  }
+  try {
+    const path = writeDossier({ record, examples: exampleRewrite(record, design), learner, design, date: new Date().toISOString().slice(0, 10) });
+    console.log(`wrote the dossier of ${id} to ${relative(REPO_ROOT, path)}: an idea, with no priority; the feature criteria are left for you to answer`);
+  } catch (error) {
+    if (!(error instanceof DossierExistsError)) throw error;
+    console.log(error.message);
+    process.exitCode = 1;
+  }
+}
+
 async function run(argv: string[]): Promise<void> {
   const { flags } = cli.read(argv);
-  const modes = (["cost", "facts", "holes", "check", "backtest", "moves", "audit", "gaps", "feature"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
-  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --audit, --cost, --facts, --holes, --check, --backtest, --moves, --gaps or --feature");
-  if ((flags.structural || flags["over-cap"]) && !flags.audit) cli.refuse("--structural and --over-cap go with --audit");
-  if (flags["over-cap"] && !flags.structural) cli.refuse("--over-cap goes with --structural");
+  const modes = (["cost", "facts", "holes", "check", "backtest", "moves", "audit", "gaps", "feature", "build", "dossier"] as const).filter((m) => flags[m] !== undefined && flags[m] !== false);
+  if (modes.length !== 1) cli.refuse(modes.length ? `give one mode, not ${modes.map((m) => `--${m}`).join(" and ")}` : "give a mode: --audit, --cost, --facts, --holes, --check, --backtest, --moves, --gaps, --feature, --build or --dossier");
+  if (flags.structural && !flags.audit && !flags.build) cli.refuse("--structural goes with --audit or --build");
+  if (flags.learner && !flags.dossier) cli.refuse("--learner goes with --dossier");
+  if (flags["over-cap"] && !flags.structural && !flags.learner) cli.refuse("--over-cap goes with --structural or --learner");
+  if (flags.build) return buildReport(flags.build, { structural: flags.structural === true, overCap: flags["over-cap"] === true });
+  if (flags.dossier) return dossierReport(flags.dossier, { learner: flags.learner === true, overCap: flags["over-cap"] === true });
   if (flags.audit) return auditReport(flags.audit, { limit: flags.limit, structural: flags.structural === true, overCap: flags["over-cap"] === true });
   if (flags.feature) return featureReport(flags.feature, flags.limit);
   if (flags.gaps) {
