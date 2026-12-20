@@ -110334,5 +110334,362 @@
       "id": "solver-taught-rows",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T13:45:54.311Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "park-cleared"
+    },
+    "seq": 5859,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:58.469Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 5860,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:47:26.874Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "store-startup-test-derives-version",
+        "kind": "story"
+      },
+      "value": 22
+    },
+    "seq": 5861,
+    "subject": {
+      "id": "store-startup-test-derives-version",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:47:28.600Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "worker-lookup-chain-nudge",
+        "kind": "story"
+      },
+      "value": 23
+    },
+    "seq": 5862,
+    "subject": {
+      "id": "worker-lookup-chain-nudge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:58:43.778Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "phase-started"
+    },
+    "seq": 5863,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:58:45.563Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.4
+      },
+      "finished": "1",
+      "id": "forms-fragment-check",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "cells": {
+          "opus/session": 1.4
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.4
+      }
+    },
+    "seq": 5864,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:58:45.705Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "finishing"
+    },
+    "seq": 5865,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:58:45.741Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:58:45.730Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "c668b6b2ff554f1d83def78e8442c7f809226773",
+      "step": "retro",
+      "tip": "cf194921682d70694101b0aa2680687b3af07085"
+    },
+    "seq": 5866,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:15.276Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "cells": {
+          "opus/session": 0.94
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.94
+      }
+    },
+    "seq": 5867,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:15.301Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:01:15.293Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "c668b6b2ff554f1d83def78e8442c7f809226773",
+      "step": "rebase",
+      "tip": "52ae104fee0042c7b84628b6a541fd9466d150be"
+    },
+    "seq": 5868,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:15.379Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:01:15.368Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "c668b6b2ff554f1d83def78e8442c7f809226773",
+      "step": "rebase",
+      "tip": "a07aee7f711eacbb55e85e5acf298bdf960140b2"
+    },
+    "seq": 5869,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:18.361Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 89
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5870,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:18.402Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:01:18.393Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "c668b6b2ff554f1d83def78e8442c7f809226773",
+      "step": "merge",
+      "tip": "f0ea86fc7ae287a2177abac04e854e465174ea4a"
+    },
+    "seq": 5871,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:18.536Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:01:18.527Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "8a19356743ee567dc1ee69cb34c02a8016479b20",
+      "step": "fold",
+      "tip": "f0ea86fc7ae287a2177abac04e854e465174ea4a"
+    },
+    "seq": 5872,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:18.874Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T14:01:18.864Z",
+      "id": "forms-fragment-check",
+      "kind": "step-begun",
+      "main": "8a19356743ee567dc1ee69cb34c02a8016479b20",
+      "step": "cleanup",
+      "tip": "f0ea86fc7ae287a2177abac04e854e465174ea4a"
+    },
+    "seq": 5873,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T14:01:19.179Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 13,
+        "lines": {
+          "backlog": {
+            "added": 100,
+            "moved": 0,
+            "removed": 3
+          },
+          "code": {
+            "added": 49,
+            "moved": 0,
+            "removed": 12
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 9,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 166,
+        "lines_modified": 19,
+        "lines_removed": 22
+      },
+      "id": "forms-fragment-check",
+      "kind": "done"
+    },
+    "seq": 5874,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
   }
 ]
