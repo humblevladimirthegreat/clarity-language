@@ -102313,5 +102313,431 @@
       "id": "design-search-moves",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T00:28:43.583Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:28:43.571Z",
+      "id": "design-search-audit",
+      "kind": "taken-up"
+    },
+    "seq": 5478,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:28:44.258Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5479,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:28:44.277Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-audit",
+      "kind": "run-started"
+    },
+    "seq": 5480,
+    "subject": {
+      "id": "design-search-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:31:53.278Z",
+    "by": "runner",
+    "command": {
+      "id": "search-core",
+      "kind": "phase-started"
+    },
+    "seq": 5481,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:31:55.046Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.79
+      },
+      "finished": "1",
+      "id": "search-core",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.79
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.79
+      }
+    },
+    "seq": 5482,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:31:55.165Z",
+    "by": "runner",
+    "command": {
+      "id": "search-core",
+      "kind": "finishing"
+    },
+    "seq": 5483,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:31:55.205Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:31:55.192Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "retro",
+      "tip": "d7ae86b508d90d84f6ab88a7e1d82ef3e28cec7d"
+    },
+    "seq": 5484,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:36:16.419Z",
+    "by": "runner",
+    "command": {
+      "id": "search-core",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 1.41
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.41
+      }
+    },
+    "seq": 5485,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:36:16.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:36:16.456Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "rebase",
+      "tip": "8fcaffd5fbb3c63c3d13005f2e2834d96d6234d9"
+    },
+    "seq": 5486,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:36:16.645Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:36:16.630Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "rebase",
+      "tip": "48f175e845e4c2ef77af63f41723ebb0add19178"
+    },
+    "seq": 5487,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:36:19.001Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:36:18.972Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "verify",
+      "tip": "299319697cfa1b0885cbf3538364e26d18ed35e6"
+    },
+    "seq": 5488,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:36:57.988Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-words-spelled-once",
+      "kind": "phase-started"
+    },
+    "seq": 5489,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:37:03.848Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 1.94
+      },
+      "finished": "3",
+      "id": "forms-words-spelled-once",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 1.94
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 1.94
+      }
+    },
+    "seq": 5490,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:37:04.022Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-words-spelled-once",
+      "kind": "finishing"
+    },
+    "seq": 5491,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:37:04.075Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:37:04.062Z",
+      "id": "forms-words-spelled-once",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "retro",
+      "tip": "5a8ab9f55bfa2b57f725b0bf089355ccd171d285"
+    },
+    "seq": 5492,
+    "subject": {
+      "id": "forms-words-spelled-once",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:28.780Z",
+    "by": "runner",
+    "command": {
+      "id": "search-core",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 81
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5493,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:28.847Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:38:28.833Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "db0f64d6513643f748ee5ce2e4e4f83a05606eef",
+      "step": "merge",
+      "tip": "299319697cfa1b0885cbf3538364e26d18ed35e6"
+    },
+    "seq": 5494,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:29.074Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:38:29.061Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "fold",
+      "tip": "299319697cfa1b0885cbf3538364e26d18ed35e6"
+    },
+    "seq": 5495,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:29.697Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T00:38:29.681Z",
+      "id": "search-core",
+      "kind": "step-begun",
+      "main": "6d2e39a4c6da1746548a6e767053a045e13e42ec",
+      "step": "cleanup",
+      "tip": "299319697cfa1b0885cbf3538364e26d18ed35e6"
+    },
+    "seq": 5496,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T00:38:30.410Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 16,
+        "lines": {
+          "backlog": {
+            "added": 73,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 331,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 51,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 23,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 221,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 699,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "search-core",
+      "kind": "done"
+    },
+    "seq": 5497,
+    "subject": {
+      "id": "search-core",
+      "kind": "story"
+    }
   }
 ]
