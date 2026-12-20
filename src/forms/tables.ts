@@ -49,6 +49,12 @@ import { TIME_HOOKS_FORMS } from "../grammar/forms/time-hooks.js";
 import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
 import { WORD_PLURAL_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-plural-constructions.js";
+import { WRITTEN_MARKER_FORMS } from "../grammar/forms/written-marker.js";
+import { WRITING_MARK_FORMS } from "../grammar/forms/writing-mark.js";
+import { NUMBER_ENDING_MARK_FORMS } from "../grammar/forms/number-ending-mark.js";
+import { WRITTEN_PERCENT_FORMS } from "../grammar/forms/written-percent.js";
+import { WRITTEN_EXPONENT_FORMS } from "../grammar/forms/written-exponent.js";
+import { CODE_BREAK_FORMS } from "../grammar/forms/code-break.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */
@@ -66,6 +72,12 @@ export const FORM_TABLES: readonly FormTable[] = [
   WORD_MARK_FORMS,
   PLURAL_MARK_FORMS,
   NUMBER_WORD_FORMS,
+  WRITTEN_MARKER_FORMS,
+  WRITING_MARK_FORMS,
+  NUMBER_ENDING_MARK_FORMS,
+  WRITTEN_PERCENT_FORMS,
+  WRITTEN_EXPONENT_FORMS,
+  CODE_BREAK_FORMS,
   HOOK_EXTRA_NOUN_FORMS,
   HOOK_IN_CLAUSE_FORMS,
   JOIN_JOB_STANDALONE_FORMS,

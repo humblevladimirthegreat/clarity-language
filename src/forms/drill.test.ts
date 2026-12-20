@@ -5,6 +5,7 @@ import { parseOverlayCsv } from "../lexicon-search.js";
 import { readData } from "../repo-paths.js";
 import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
+import { FORM_TABLES } from "./tables.js";
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
@@ -29,9 +30,13 @@ describe("forms drill sets", () => {
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 
-  it("holds back the written number markers, symbols no inventory spells, named with the row that says both writings are one word", () => {
+  it("holds back the written number markers and every written table's glyphs, symbols no inventory spells, named with the row that says both writings are one word", () => {
     const held = writtenMembers();
-    assert.deepEqual(held.map((h) => [h.set, h.member]), ["+", "-", "#", "#-", "_", "_-"].map((m) => ["parser.SPAN_ENDPOINT_KIND", m]));
+    assert.deepEqual(held.filter((h) => h.set === "parser.SPAN_ENDPOINT_KIND").map((h) => h.member), ["+", "-", "#", "#-", "_", "_-"]);
+    // A written table's glyph holding a letter (`e`, `e-`) is held back too.
+    assert.deepEqual(held.filter((h) => h.set === "form.writtenExponent").map((h) => h.member), ["e", "e-"]);
+    for (const table of FORM_TABLES.filter((t) => t.written)) assert.equal(held.filter((h) => h.set === table.name).length, table.members.length, table.name);
+    assert.deepEqual([...new Set(held.map((h) => h.set))].filter((set) => set !== "parser.SPAN_ENDPOINT_KIND" && !FORM_TABLES.some((t) => t.written && t.name === set)), []);
     assert.ok(held.every((h) => h.row === "src/grammar/numbers/markers.ts#number.writingMark.~"));
     assert.ok(heldBackMembers().some((h) => h.set === "parser.SPAN_ENDPOINT_KIND" && h.member === "#-"));
   });
