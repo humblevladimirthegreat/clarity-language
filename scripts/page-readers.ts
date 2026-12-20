@@ -209,6 +209,7 @@ const WHOLE_SITE = [
   "src/find/entries-cache.ts",
   "src/find/pass.ts",
   "src/flashcards.ts",
+  "src/forms/fragments.ts",
   "src/game/build.ts",
   "src/grammar-check/corpus.ts",
   "src/interpret/accounting-walk.ts",
