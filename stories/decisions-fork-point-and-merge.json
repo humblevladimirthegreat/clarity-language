@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-20T12:08:27.668Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-20T12:11:50.653Z",
+    "by": "ui",
+    "value": 2
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-20T12:08:27.668Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "the user's picks put the inherited-key comparison into verify beside the fork-point record, and build OPT-104's gate rerun: two runner and verify code changes plus three doc changes",
+      "to": 3
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

@@ -1,0 +1,166 @@
+{
+  "created": "2026-12-20T11:56:22.909Z",
+  "life": {
+    "changes": {
+      "commits": 6,
+      "files_changed": 9,
+      "lines": {
+        "backlog": {
+          "added": 411,
+          "moved": 0,
+          "removed": 1
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 411,
+      "lines_modified": 1,
+      "lines_removed": 1
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.58
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-20",
+      "auto": 2,
+      "written": 6
+    },
+    "sessions": [
+      "aead1bf8f254a8975"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 3.58
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.58
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 85
+        },
+        "cells": {
+          "opus/session": 0.48
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.48
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "cells": {
+          "opus/session": 0.87
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 0.87
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 86
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-20T11:56:48.886Z"
+  },
+  "priority": {
+    "at": "2026-12-20T11:56:22.909Z",
+    "by": "ui",
+    "value": 3
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-20T12:07:25.870Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "phase-1 map: one cluster C1, six short story files and S.md, docs only; the cost is the full npm test and hygiene run",
+      "to": 1
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}
