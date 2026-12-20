@@ -32,7 +32,7 @@ Inbound links: npm run page-refs -- role-parts.md
 English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix a person's role, the role an act is done in, a quality of an event, and a landmark. In Ageben these take different forms: a **role word** names a participant or a quality of the event, and a place, tool, or time is a landmark with a hook. The sections below cover how far a role holds (its reach vowel), a role word used as an adverb for the role an act is done in, landmarks, which have no role word, and the part consonant that makes a role word name a quality of the event.
 
 ### Reach across scenes (`e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, pairs) {#reach}
-<!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`{data-form=form.roleLetter.nextDescriber}, read as in the `th`{data-form=form.roleLetter.stance} seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th`{data-form=form.roleLetter.stance} reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`{data-form=form.forceVowel.not}: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuzem` what they did (this time), `dwozem` their practice, their craft. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (a new one) the reach changes nothing: `zwozel` = `zwuzel`. -->
+<!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`{data-form=form.roleLetter.nextDescriber}, read as in the `th`{data-form=form.roleLetter.stance} seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th`{data-form=form.roleLetter.stance} reach after its stem (`zwuzeduyothel`{data-form=none} is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`{data-form=form.forceVowel.not}: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuzem` what they did (this time), `dwozem` their practice, their craft. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (a new one) the reach changes nothing: `zwozel` = `zwuzel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #reach | rows 9e33d5bfd84c | prose d2d5fb0dc714 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
@@ -43,7 +43,7 @@ row reserved.roleReachAfterStem | word | closed
   reject: zwazuduyethel vezuvel.
 -->
 
-English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel after `w`{data-form=form.roleLetter.nextDescriber} says which of these you mean. So far you've used `u`{data-form=form.forceVowel.not} and `o`{data-form=form.forceVowel.rankMore} there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. Each one reads as it does in the `th`{data-form=form.roleLetter.stance} seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e`{data-form=form.forceVowel.orExactlyOne} on `/ɡ/` the party goes in a `bl-` word:
+English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun*, and *a teacher type*. On a role word, the reach vowel after `w`{data-form=form.roleLetter.nextDescriber} says which of these you mean. So far you've used `u`{data-form=form.forceVowel.not} and `o`{data-form=form.forceVowel.rankMore} there, and a role word takes every [label reach](/label-seams#reach-vowels) vowel in that spot, pairs included. Each one reads as it does in the `th`{data-form=form.roleLetter.stance} seam, and each pair as in [stacked reach](/label-seams#reach-stacks): `zwazeduyol` is *a teacher type*, `gwuozeduyol` *is not acting as a teacher here*, and with pair reach `e`{data-form=form.forceVowel.orExactlyOne} on `/ɡ/` the party goes in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word:
 
 > `zazozon gwezeduyol blalazun.`
 >
@@ -51,7 +51,7 @@ English tells *someone who teaches* apart from *a teacher*, *a teacher to Alazun
 >
 > "Azozon is a teacher to Alazun."
 
-Two things are different on a role word. Its reach comes first, so a `th`{data-form=form.roleLetter.stance} reach after a role word's stem (`zwuzeduyothel`) is not a word. And a role word always has a reach: a plain label can leave it out, but a role word can't. When you can't tell which reach fits, use `u`{data-form=form.forceVowel.not}: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
+Two things are different on a role word. Its reach comes first, so a `th`{data-form=form.roleLetter.stance} reach after a role word's stem (`zwuzeduyothel`{data-form=none}) is not a word. And a role word always has a reach: a plain label can leave it out, but a role word can't. When you can't tell which reach fits, use `u`{data-form=form.forceVowel.not}: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*).
 
 Reach works on [role pointers](/pronouns#role-pointers) too, the short words that point back to someone by the part they played in an earlier event. `zwuzer` is *the latest doer*, and `zwozer` is *the latest doer, in their practiced role*: after *Azozon teaches*, `zwozer` is Azozon as a teacher. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the same two vowels tell one act from a practice. `dwuzem` is *what they did (this time)*:
 
@@ -78,7 +78,7 @@ A pointer with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is [a n
 > "A dog walks. Another one runs."
 
 ### Acting as (`/h/`) {#acting-as}
-<!-- Agent summary: a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
+<!-- Agent summary: a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #acting-as | rows b820bb904577 | prose b1d06ef07b95 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/roles/parts.ts)
@@ -98,7 +98,7 @@ English *as a teacher, I …* names the role the act is done in, and adds no per
 >
 > "Azozon speaks as a teacher."
 
-The reach vowel means what it means on any role word. Pair reach `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-` party, as on `/ɡ/`.
+The reach vowel means what it means on any role word. Pair reach `e`{data-form=form.forceVowel.orExactlyOne} takes its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} party, as on `/ɡ/`.
 
 | Ageben | English |
 |--------|---------|
@@ -117,7 +117,7 @@ The first four rows are one role, the doer of teaching, at four reaches. The las
 >
 > "Alazun speaks as a patient."
 
-Don't use this form for English *like a teacher*. That's resemblance, which is [likeness](/relations#likeness): the role compound is the `bl-` partner of `hewem` *like*, and it isn't on `/h/` itself.
+Don't use this form for English *like a teacher*. That's resemblance, which is [likeness](/relations#likeness): the role compound is the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} partner of `hewem` *like*, and it isn't on `/h/` itself.
 
 > `zazozon vezuyol hewem blwozeduyol.`
 >

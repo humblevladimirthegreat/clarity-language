@@ -7,7 +7,7 @@ checkpoint:
   introduces: >-
     PLAN bar right before the rank join (vs a stance after the fence); a channel as the bar (*than usual*, *than it
     looks*), with a holder; met sake bar before a rank join: **`zoel`** *enough*, **`zol`** *too*, **`zuol`** *not
-    enough*; bar ending **-l** / **-m** / **-r**; `bl-` whose stake
+    enough*; bar ending **-l** / **-m** / **-r**; `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} whose stake
   notes: >-
     Top up the existing checkpoint: the PLAN bar (from `comparative-arity.md`) and channel bars (from
     `residue-and-former.md`) joined this sitting, and their items did not fit a candle shop, so add at least one item
@@ -255,7 +255,7 @@ As the [owner rule](#bars) says, a holder on a channel bar names whose expectati
 > "Azozon is sleepier than Alazun expected."
 
 ### Enough and too (sake bars) {#sake-bars}
-<!-- Agent summary: *enough* / *too* = a met sake word on `/th/` as the bar right before a rank join: it stands for what that sake needs, and the join compares the amount with it. `zoel` reaches it = *enough* (`zedudal thudatham zoel gral vuzuvem.`); `zol` past it = *too much* (`zedudal thudatham zol gral vuzuvem.`); `zuol` short of it = *not enough* (`zedudal thudatham zuol gral vuzuvem.`). Sake not named → the unspecified sake `uda` (`thudatham`). Only a met sake word is a bar: an unmet (`thu`), advice (`the`{data-form=form.numberWord.groupSeparator}) or motive (`tho`{data-form=form.letterName.dentalFricative}) word sets no level. The bar keeps its time-horizon ending = how long the payoff has to last: `thudathal` *enough to last* (`zedudal thudathal zoel gral vuzuvem.`), `thudatham` *enough* (the one to use when unsure), `thudathar` *enough for now* (`zedudal thudathar zoel gral vuzuvem.`). A quality as the scale → *ADJ enough* / *too ADJ* (`zedudal thudatham zoel gohamul.`, `zedudal thudatham zol gohamul.`). A named sake = which need sets the limit (`zedudal thobatham zol gohamul.` = too hot to be safe); whose stake = a `bl-` word right after the bar (`zedudal thobatham blalazun zol gohamul.`). Time scale: *too late* `zazozon thudatham zol bral vavurol.`, *too early* `zazozon thudatham zuol bral vavurol.` The same met word after the fence is about the whole claim (`zedudal zol gohamul thobatham` = the tea is the hottest, and that serves my health). -->
+<!-- Agent summary: *enough* / *too* = a met sake word on `/th/` as the bar right before a rank join: it stands for what that sake needs, and the join compares the amount with it. `zoel` reaches it = *enough* (`zedudal thudatham zoel gral vuzuvem.`); `zol` past it = *too much* (`zedudal thudatham zol gral vuzuvem.`); `zuol` short of it = *not enough* (`zedudal thudatham zuol gral vuzuvem.`). Sake not named → the unspecified sake `uda` (`thudatham`). Only a met sake word is a bar: an unmet (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}), advice (`the`{data-form=form.numberWord.groupSeparator}) or motive (`tho`{data-form=form.letterName.dentalFricative}) word sets no level. The bar keeps its time-horizon ending = how long the payoff has to last: `thudathal` *enough to last* (`zedudal thudathal zoel gral vuzuvem.`), `thudatham` *enough* (the one to use when unsure), `thudathar` *enough for now* (`zedudal thudathar zoel gral vuzuvem.`). A quality as the scale → *ADJ enough* / *too ADJ* (`zedudal thudatham zoel gohamul.`, `zedudal thudatham zol gohamul.`). A named sake = which need sets the limit (`zedudal thobatham zol gohamul.` = too hot to be safe); whose stake = a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the bar (`zedudal thobatham blalazun zol gohamul.`). Time scale: *too late* `zazozon thudatham zol bral vavurol.`, *too early* `zazozon thudatham zuol bral vavurol.` The same met word after the fence is about the whole claim (`zedudal zol gohamul thobatham` = the tea is the hottest, and that serves my health). -->
 
 English *enough* and *too much* compare an amount with what a need requires. In Ageben the need is a sake, and you write a met sake word on `/th/` as the [bar](#bars) right before a rank join. A met word says that something serves the sake. As a bar it stands for what that sake needs, and the rank join compares the amount with it. Use the unspecified sake `uda` when you do not name which sake, as in the three sentences below: `zoel` gives *enough*, `zol` gives *too much*, and `zuol` gives *not enough*.
 
@@ -277,7 +277,7 @@ English *enough* and *too much* compare an amount with what a need requires. In 
 >
 > "There is not enough tea."
 
-Of the sake words, only a met one stands for what the sake needs. An unmet word (`thu`), a word of advice (`the`{data-form=form.numberWord.groupSeparator}) and a motive word (`tho`{data-form=form.letterName.dentalFricative}) set no level, so none of them can be a bar.
+Of the sake words, only a met one stands for what the sake needs. An unmet word (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}), a word of advice (`the`{data-form=form.numberWord.groupSeparator}) and a motive word (`tho`{data-form=form.letterName.dentalFricative}) set no level, so none of them can be a bar.
 
 Like [any bar](#bars), the sake bar keeps its [time-horizon ending](/sakes#time-horizon-endings-on-met), which now says how long the payoff has to last. The `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} you have just seen is the middle of that scale, and it's the one to use when you're unsure of the horizon. **`thudathal`** is *enough to last*, and **`thudathar`** is *enough for now*.
 
@@ -315,7 +315,7 @@ Name a sake in place of `uda` to say which need sets the limit. Here the sake is
 >
 > "The tea is too hot to be safe."
 
-To say whose stake it is, put that person in a `bl-` word right after the bar, as the [owner rule](#bars) says.
+To say whose stake it is, put that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the bar, as the [owner rule](#bars) says.
 
 > `zedudal thobatham blalazun zol gohamul.`
 >
@@ -343,7 +343,7 @@ On the [time scale](comparative-arity.md#time-scale), where `bral` (*later*) fol
 | met sake bar + `zol` | past what the sake needs | *too much* / *too ADJ* / *too late* |
 | met sake bar + `zuol` | short of what the sake needs | *not enough* / *too early* |
 | bar ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | how long the payoff has to last | *enough to last* / *enough* / *enough for now* |
-| `bl-` word right after the bar | whose stake | *too hot for Alazun* |
+| `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the bar | whose stake | *too hot for Alazun* |
 
 **Compare with:** the same met word after the fence is about the whole claim: `zedudal zol gohamul thobatham` is *the tea is the hottest, and that serves my health*.
 

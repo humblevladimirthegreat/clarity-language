@@ -8,7 +8,7 @@ checkpoint:
   notes: >-
     Top up the existing checkpoint: its DECISION items moved with the H3 to `want-and-decide.md`, so it is short of
     English → Ageben, Ageben → English, and decision items, and `review-intermediate.md` has no item for this page
-    (its DECISION item now links `want-and-decide.md`): add one for ATTEMPT. Ability **`xa`/`xe`/`xo`/`xu`** is
+    (its DECISION item now links `want-and-decide.md`): add one for ATTEMPT. Ability **`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}/`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}/`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}/`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** is
     Beginner on `can-and-cant.md`. Recycle Beginner PLAN. WANT and DECISION are Intermediate on `want-and-decide.md`,
     after this sitting. List verb **`ven`** only if already taught in this stage
 movedFrom:

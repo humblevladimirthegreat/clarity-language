@@ -102,7 +102,7 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 **Related form:** *not a dog* uses [negation `u`{data-form=form.forceVowel.not}](/joins#negation-u) (`gul`): a join with the vowel `u`{data-form=form.forceVowel.not} after one item denies that item, and here the item is the kind.
 
 ### The same, or basically the same {#identity-endings}
-<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-` word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
+<!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #identity-endings | rows 4f6f4b94667f | prose a2ec1d57b87d | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
@@ -139,7 +139,7 @@ These two sentences use the same two names. Watch the ending of the middle word:
 
 Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you claim the match outright, and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you mean only *basically*.
 
-With no `bl-` word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*. Put it after the noun, as you put [`gorel`](/predication#identity).
+With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it, `gorem` points back the way `gorel` does: *basically the same one already mentioned*. Put it after the noun, as you put [`gorel`](/predication#identity).
 
 > `zahelan danal gorem varuyol.`
 >
@@ -312,7 +312,7 @@ z-Azozon | [[g-IDENTITY | bl-Alazun] | g-not]
 
 z-Ahelan | [g-same | bl-guard]
 
-The other label goes on **`bl-`** right after **`gorem`**: a **`/z/`** word there would be a second subject.
+The other label goes on **`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}** right after **`gorem`**: a **`/z/`** word there would be a second subject.
 :::
 
 #### What changes {#intermediate-what-changes}

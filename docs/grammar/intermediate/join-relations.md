@@ -21,7 +21,7 @@ Inbound links: npm run page-refs -- join-relations.md
 # With and without {#with-and-without}
 
 ### Join-relations {#join-relations}
-<!-- Agent summary: join-relation = adjective `g`{data-form=form.roleLetter.adjective} or adverb `h`{data-form=form.roleLetter.adverb} + join vowel (same ten as the list verbs) + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, then right away one `/b/` word (a `bl-` word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-` word right after `han` (`zazozon vowurol han blalazun.` = the same). Any join-relation can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`; `zazozon han vowurol.`). The pair is optional: unsure which of the ten fits → leave it out. `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = one fixed unit of the join (joins#join-endings), here a relation word, no name; associative group → noun `-x`{data-form=form.roleLetter.joiner} on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`); unnamed member or none → a standalone `/b/` join as the only `/b/` word (`gan blar` including something, `guan blal` excluding nothing). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`. Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol blohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
+<!-- Agent summary: join-relation = adjective `g`{data-form=form.roleLetter.adjective} or adverb `h`{data-form=form.roleLetter.adverb} + join vowel (same ten as the list verbs) + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, then right away one `/b/` word (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word) naming the extra thing; keep the pair together. `gan` + `/b/` describes a noun (`zugedal gan bluwedal.`); `han` + `/b/` = one adverb (`zazozon han blalazun vowurol.`), placed wherever an adverb goes, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `han` (`zazozon vowurol han blalazun.` = the same). Any join-relation can stand with no `/b/` word; the extra thing is then left unstated (`zugedal gan`; `zazozon han vowurol.`). The pair is optional: unsure which of the ten fits → leave it out. `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = one fixed unit of the join (joins#join-endings), here a relation word, no name; associative group → noun `-x`{data-form=form.roleLetter.joiner} on the `/b/` word. Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`); unnamed member or none → a standalone `/b/` join as the only `/b/` word (`gan blar` including something, `guan blal` excluding nothing). Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing. Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`. Near misses: a tool = hook `aol` + `/b/` (`zazozon vuruyel aol blohowel.`), not `han`; *on behalf of* = proxy `hanem`, not `hen`; *against* a party = hook `uol`, not `hun`; adjective joins `gal` / `gam` / `gar` close a list and take no `/b/` word; *including* as an afterthought = hook `al` between same-role phrases (`zuhunam al zazozon`); *like* = `gewem` / `hewem`, not `goen` / `hoen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #join-relations | rows d18915f5b7e5 | prose a1418c652af0 | confirmed by agent 2026-12-17, prose changed
 rows: 4 (src/grammar/joins/relations.ts)
@@ -80,7 +80,7 @@ English ties one extra thing to a noun or an action with words like *with*, *wit
 >
 > "A cupcake with peanuts."
 
-The `/b/` word is a `bl-` word, the spelling for the second person or thing of a relation word. Keep the pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb. Here the adverb pair names the company on a walk:
+The `/b/` word is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the spelling for the second person or thing of a relation word. Keep the pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb. Here the adverb pair names the company on a walk:
 
 > `zazozon han blalazun vowurol.`
 >
@@ -88,7 +88,7 @@ The `/b/` word is a `bl-` word, the spelling for the second person or thing of a
 >
 > "Azozon walks with Alazun."
 
-The pair goes wherever an adverb goes, with the `bl-` word right after `han`: `zazozon vowurol han blalazun.` says the same as `zazozon han blalazun vowurol.`
+The pair goes wherever an adverb goes, with the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `han`: `zazozon vowurol han blalazun.` says the same as `zazozon han blalazun vowurol.`
 
 After a join-relation you can leave the `/b/` word out. The extra thing is then left unstated:
 
@@ -120,7 +120,7 @@ On a join, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes [one fix
 
 **Not the same job as:** adjective [joins](/joins) (`gal` / `gam` / `gar`). An adjective join closes a row of adjectives as one list, as in `zodozel gonumul gelazem gal vowurol` (*the angry and big dog walks*). A join-relation takes `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and is followed by one `/b/` word.
 
-**For *including* as an afterthought, use:** a [hook](/hooks) (`al`, …). `zuhunam gan blazozon` is *a team including Azozon*; `zuhunam al zazozon` is *the team, including Azozon*. The hook goes between two phrases in the same role, so there Azozon is a `/z/` word like the team. After `gan`, Azozon is the `bl-` word of the pair.
+**For *including* as an afterthought, use:** a [hook](/hooks) (`al`, …). `zuhunam gan blazozon` is *a team including Azozon*; `zuhunam al zazozon` is *the team, including Azozon*. The hook goes between two phrases in the same role, so there Azozon is a `/z/` word like the team. After `gan`, Azozon is the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word of the pair.
 
 For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them (`gan bluwedal blugedam bal`; `zazozon han blalazun blahelan bal vowurol`, *Azozon walks with Alazun and Ahelan*). For an unnamed member or none at all, use a [standalone](/joins#standalone-phrase) `/b/` join, a join with no items before it, as the only `/b/` word (`gan blar` is *including something*, and `guan blal` is *excluding nothing*).
 
@@ -199,7 +199,7 @@ The three rows with meat are one sentence with `hun`, `huan` and `huen`, and the
 
 A join-relation pair is optional. If you can't tell which one fits, leave the pair out, and the sentence says nothing on that point ([when you're not sure](/knowing#when-unsure)).
 
-**Compare with:** *a house like Azozon’s* / *walks like a duck* is resemblance ([like](/relations#likeness) `gewem` / `hewem`), not `goen` / `hoen` *on a par with* / *equating*. After `hewem` the `bl-` word only names what the act is compared to: `zazozon hewem blalazun vozuyel` is *Azozon sings like Alazun*, and the last row of the table has the same sentence with `hoen`.
+**Compare with:** *a house like Azozon’s* / *walks like a duck* is resemblance ([like](/relations#likeness) `gewem` / `hewem`), not `goen` / `hoen` *on a par with* / *equating*. After `hewem` the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word only names what the act is compared to: `zazozon hewem blalazun vozuyel` is *Azozon sings like Alazun*, and the last row of the table has the same sentence with `hoen`.
 
 ### Practice {#intermediate-practice}
 

@@ -143,7 +143,7 @@ Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleep
 **Compare with:** `el …` *Instead* replaces the last claim, but `er …` *Anyway* leaves the side topic standing. It also leaves the [topic](topic.md#topic) alone, the one set by an `/x/` word opening a sentence, so after a side topic the full return is `er xazozor …`. To go back to a *person or thing* rather than a line of talk, return to it as the [topic](topic.md#topic-return) (`xazozor`), which also makes it the topic again.
 
 ### Opening a sentence with stacked hooks {#stacked-discourse}
-<!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample). With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
+<!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao`{data-form=form.vowelSeries.openBack} ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae`{data-form=form.vowelSeries.openFront} ≈ add one sample). With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stacked-discourse | rows b392ce2be2cb | prose 88a59f124efe | confirmed by agent 2026-12-17, prose changed
 rows: 3 (src/grammar/hooks/discourse.ts)
@@ -169,7 +169,7 @@ row reserved.discourseZoneHooks | placement | open | rejects hookDiscourseStack
   reject: oel zalazun vezuvel.
 -->
 
-English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `bl-` word right after it, the two-vowel hook **`aol`** does this job. (cue: `ao` ≈ add, ranked upward)
+English *In fact, …* or *What's more, …* adds a point that goes further than what came before. At the front of a sentence, with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the two-vowel hook **`aol`** does this job. (cue: `ao`{data-form=form.vowelSeries.openBack} ≈ add, ranked upward)
 
 > `zazozon vezuvel. aol zalazun vezuvel.`
 >
@@ -185,7 +185,7 @@ Plain `al` in the same place adds a separate point next to the last one:
 >
 > "Azozon sleeps. Additionally, Alazun sleeps."
 
-Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said. (cue: `ae` ≈ add one sample)
+Opening with **`ael …`** gives English *For example, …*: this sentence is one case of what you just said. (cue: `ae`{data-form=form.vowelSeries.openFront} ≈ add one sample)
 
 > `zuvayal vowurol. ael zalazun vowurol.`
 >
