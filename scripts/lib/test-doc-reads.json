@@ -270,9 +270,10 @@
     "tracked": true
   },
   "scripts/design-search.test.ts": {
-    "hash": "42c286fbb261",
+    "hash": "7896307c3e0c",
     "reads": [
       "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true

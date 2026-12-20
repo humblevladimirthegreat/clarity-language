@@ -2,7 +2,8 @@
  * The structural audit of the design search (docs/meta/design-search.md#structural): a move that changes order, hosting,
  * reach, or which word class carries a feature, or that merges or splits two paradigms, is not searched. With
  * `--structural` the audit asks a model for such moves on the families that cost most, given each family's rows, its
- * cost terms and its exceptions. Nothing builds a proposal, so each is printed as *unverified*. The call goes through
+ * cost terms and its exceptions. A proposal is printed as *unverified* until `--build --structural` builds it and the
+ * oracle passes it (build-run.ts). The call goes through
  * the spending guard (spending.ts); the caller is passed in, so the tests call no model.
  */
 import { mkdirSync } from "node:fs";
@@ -106,7 +107,7 @@ export function structuralPrompt(brief: FamilyBrief): string {
   );
 }
 
-/** A structural move a model proposed: never built, so unverified. */
+/** A structural move a model proposed: unverified until it is built and passed. */
 export type Proposal = { family: string; title: string; move: string; why: string; lowers: RankedTerm[] };
 
 /** The proposals a reply gives for a family; a reply that does not match `PROPOSALS_SCHEMA` throws, naming the family. */
@@ -170,7 +171,7 @@ export function claudeCall(model: string = STRUCTURAL_MODEL): StructuralCall {
   return (system, prompt, schema) => withRetry(() => claude(empty, model, system, prompt, schema));
 }
 
-/** A proposal as one printed line, marked unverified: no proposal is built. */
-export function proposalLine(p: Proposal): string {
-  return `unverified structural move on ${p.family}: ${p.title}: ${p.move} (lowers ${p.lowers.join(", ")}; ${p.why})`;
+/** A proposal as one printed line: marked unverified unless `--build` built it and the oracle passed it (build-run.ts). */
+export function proposalLine(p: Proposal, passed = false): string {
+  return `${passed ? "built and passed:" : "unverified"} structural move on ${p.family}: ${p.title}: ${p.move} (lowers ${p.lowers.join(", ")}; ${p.why})`;
 }

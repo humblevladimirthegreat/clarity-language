@@ -14,7 +14,8 @@ import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { agreementLine, readBacktest, scoreBacktest } from "./backtest.js";
-import { designCost, frequencyNote, RANKED_TERMS, treeDesign, verdictOf, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
+import { passedBuilds } from "./build-record.js";
+import { designCost, frequencyNote, RANKED_TERMS, treeDesign, verdictOf, type Candidate, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
 import { familyDimensions, type FamilyDimensions } from "./dimensions.js";
 import { changeLine, exceptionsPass, keptLine, type CountedException, type ExceptionsResult } from "./exceptions.js";
 import { familySpace } from "./form-space.js";
@@ -43,13 +44,16 @@ export const LEARNER_TERMS = ["exceptions", "rules", "inventory"] as const satis
 /** Where the audit saves its ids. */
 export const AUDIT_SAVE = tmpPath("state", "design-search", "audit.json");
 
+/** Where the audit saves what `--build` builds: its buildable recommendations in ranking order, and the last structural proposals. */
+export const CANDIDATES_SAVE = tmpPath("state", "design-search", "candidates.json");
+
 /** A recommendation's id: its pass and a short hash of its key, the same for the same tree. */
 export function recommendationId(pass: AuditPass, key: string): string {
   return `${pass}-${createHash("sha1").update(`${pass}:${key}`).digest("hex").slice(0, 8)}`;
 }
 
-/** One recommendation of the ranking: its id, pass and family, its place, what it does, and its ranked terms before and after. */
-export type Recommendation = { id: string; pass: "slots" | "exceptions"; family: string; rank: Rank; text: string; before: Ranked; after: Ranked; why?: string[] };
+/** One recommendation of the ranking: its id, pass and family, its place, what it does, its ranked terms before and after, and its candidate when it only respells. */
+export type Recommendation = { id: string; pass: "slots" | "exceptions"; family: string; rank: Rank; text: string; before: Ranked; after: Ranked; why?: string[]; candidate?: Candidate };
 
 /** A list entry with its id: a hole, a gap or a structural proposal. */
 export type Listed<T> = { id: string; item: T };
@@ -79,7 +83,7 @@ function uniqueById<T extends { id: string }>(list: readonly T[], keyOf: (t: T) 
 export function slotRecommendations(results: readonly MovesResult[]): Recommendation[] {
   const lists: [Rank, (r: MovesResult) => Found[]][] = [["improvement", (r) => r.improvements], ["trade", (r) => r.trades], ["not robust", (r) => r.notRobust], ["blocked", (r) => r.blocked]];
   const all = results.flatMap((r) =>
-    lists.flatMap(([rank, of]) => of(r).map((f) => ({ key: f.move, rec: { id: recommendationId("slots", f.move), pass: "slots" as const, family: r.families[0]!, rank, text: f.name, before: rankedOf(f.before), after: rankedOf(f.after), ...(f.why ? { why: f.why } : {}) } }))),
+    lists.flatMap(([rank, of]) => of(r).map((f) => ({ key: f.move, rec: { id: recommendationId("slots", f.move), pass: "slots" as const, family: r.families[0]!, rank, text: f.name, before: rankedOf(f.before), after: rankedOf(f.after), ...(f.why ? { why: f.why } : {}), candidate: f.candidate } }))),
   );
   return uniqueById(all.map((x) => ({ ...x, id: x.rec.id })), (x) => x.key).map((x) => x.rec);
 }
@@ -91,7 +95,7 @@ const changeKey = (c: ExceptionsResult["changes"][number]): string => `${c.chang
 export function exceptionRecommendations(r: ExceptionsResult): Recommendation[] {
   const all = r.changes.map((c) => ({
     key: changeKey(c),
-    rec: { id: recommendationId("exceptions", changeKey(c)), pass: "exceptions" as const, family: c.exception.family, rank: c.blocked ? ("blocked" as const) : ("improvement" as const), text: changeLine(c), before: rankedOf(c.before), after: rankedOf(c.after), ...(c.blocked ? { why: c.blocked } : {}) },
+    rec: { id: recommendationId("exceptions", changeKey(c)), pass: "exceptions" as const, family: c.exception.family, rank: c.blocked ? ("blocked" as const) : ("improvement" as const), text: changeLine(c), before: rankedOf(c.before), after: rankedOf(c.after), ...(c.blocked ? { why: c.blocked } : {}), ...(c.candidate ? { candidate: c.candidate } : {}) },
   }));
   return uniqueById(all.map((x) => ({ ...x, id: x.rec.id })), (x) => x.key).map((x) => x.rec);
 }
@@ -150,7 +154,18 @@ export type AuditReport = {
   against?: string[];
   /** The structural proposals, when asked for. */
   structural?: Listed<Proposal>[];
+  /** The ids whose build the oracle passed (build-record.ts), so a built proposal is not printed unverified. */
+  passed?: string[];
 };
+
+/** What `--build` reads: the last run's buildable recommendations in ranking order, and the last structural proposals of any run. */
+export type SavedCandidates = { ranking: Recommendation[]; structural: Listed<Proposal>[] };
+
+/** The saved candidates, or none when no audit has run. */
+export function readCandidates(path: string = CANDIDATES_SAVE): SavedCandidates | undefined {
+  // fallback: optional data: the first run of a clone has no saved audit
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as SavedCandidates) : undefined;
+}
 
 /** The ids a run saves: every recommendation of the unpaid passes. */
 export const savedIds = (r: Pick<AuditReport, "ranking" | "holes" | "gaps">): string[] => [...r.ranking.map((x) => x.id), ...r.holes.map((x) => x.id), ...r.gaps.map((x) => x.id)];
@@ -190,7 +205,8 @@ export function auditLines(r: AuditReport): string[] {
   lines.push("", `kept by a closed row: ${r.kept.length}, never a recommendation`, ...r.kept.map((k) => `  ${keptLine(k)}`));
   lines.push("", `exceptions no change removes: ${r.unchanged.length}`, ...r.unchanged.map((e) => `  ${e.key}: ${e.what}`));
   lines.push("", `refused by the check before a build: ${r.refused.slots} slot moves, ${r.refused.exceptions} exception changes`);
-  if (r.structural) lines.push("", `structural: ${r.structural.length} proposals, none built`, ...r.structural.map((p) => `  ${p.id} ${proposalLine(p.item)}`));
+  const passed = (id: string) => (r.passed ?? []).includes(id);
+  if (r.structural) lines.push("", `structural: ${r.structural.length} proposals, ${r.structural.filter((p) => passed(p.id)).length} built and passed`, ...r.structural.map((p) => `  ${p.id} ${proposalLine(p.item, passed(p.id))}`));
   if (r.skipped.length) lines.push("", "not searchable:", ...r.skipped.map((s) => `  ${s.family}: ${s.why}`));
   return lines;
 }
@@ -207,6 +223,10 @@ export type AuditOptions = {
   structural?: { call: StructuralCall; overCap: boolean; log?: (line: string) => void };
   /** Where the ids are saved (default `AUDIT_SAVE`). */
   savePath?: string;
+  /** Where the buildable candidates are saved (default `CANDIDATES_SAVE`). */
+  candidatesPath?: string;
+  /** Where the builds' records are read (default `BUILDS_DIR`). */
+  buildsDir?: string;
   /** The `tmp/state` folder the gap reports are read from. */
   state?: string;
   design?: Design;
@@ -287,5 +307,12 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
     );
     report.structural = proposals.map((p) => ({ id: recommendationId("structural", `${p.family}:${p.title}`), item: p }));
   }
+  const candidatesPath = options.candidatesPath ?? CANDIDATES_SAVE;
+  const buildable = ranking.filter((x) => x.rank !== "blocked" && x.candidate);
+  const toBuild: SavedCandidates = { ranking: buildable, structural: report.structural ?? readCandidates(candidatesPath)?.structural ?? [] };
+  mkdirSync(dirname(candidatesPath), { recursive: true });
+  writeFileSync(candidatesPath, `${JSON.stringify(toBuild, null, 2)}\n`);
+  const passed = [...passedBuilds(options.buildsDir)];
+  if (passed.length) report.passed = passed;
   return report;
 }

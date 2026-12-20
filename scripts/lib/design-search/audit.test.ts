@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import type { CallResult } from "../claude-cli.js";
-import { auditLines, compareSaved, exceptionRecommendations, rankRecommendations, recommendationId, runAudit, slotRecommendations, type AuditReport, type Recommendation } from "./audit.js";
+import { auditLines, compareSaved, exceptionRecommendations, rankRecommendations, readCandidates, recommendationId, runAudit, slotRecommendations, type AuditReport, type Recommendation } from "./audit.js";
+import { writeBuild, type BuildRecord } from "./build-record.js";
 import type { Cost, Terms } from "./cost.js";
 import type { CountedException, ExceptionsResult } from "./exceptions.js";
 import type { Found, MovesResult, Ranked } from "./moves.js";
+import { proposalLine } from "./structural.js";
 
 const ranked = (t: Partial<Ranked>): Ranked => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 100, ...t });
 const terms = (t: Partial<Terms>): Terms => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 100, listener: 0, singability: 0, ...t });
@@ -96,10 +98,13 @@ describe("design-search audit", () => {
   });
 
   it("audits a family twice to the same report, asking a model only with --structural", async () => {
-    const savePath = join(mkdtempSync(join(tmpdir(), "audit-")), "audit.json");
+    const dir = mkdtempSync(join(tmpdir(), "audit-"));
+    const savePath = join(dir, "audit.json");
+    const candidatesPath = join(dir, "candidates.json");
+    const buildsDir = join(dir, "builds");
     const state = mkdtempSync(join(tmpdir(), "audit-state-"));
-    const first = auditLines(await runAudit({ families: ["knowing"], savePath, state }));
-    const second = auditLines(await runAudit({ families: ["knowing"], savePath, state }));
+    const first = auditLines(await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir }));
+    const second = auditLines(await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir }));
     assert.deepEqual(second, first);
     assert.match(first[0]!, /^backtest: /);
     assert.ok(first.some((l) => /^ {2}exceptions-[0-9a-f]{8} knowing: allow /.test(l)));
@@ -107,8 +112,16 @@ describe("design-search audit", () => {
     assert.deepEqual(Object.keys(JSON.parse(readFileSync(savePath, "utf8")).scopes), ["knowing"]);
     const recorded = JSON.parse(readFileSync(new URL("./structural-reply.json", import.meta.url), "utf8")) as CallResult;
     let calls = 0;
-    const paid = await runAudit({ families: ["knowing"], savePath, state, structural: { call: async () => (calls++, recorded), overCap: false, log: () => {} } });
+    const paid = await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir, structural: { call: async () => (calls++, recorded), overCap: false, log: () => {} } });
     assert.equal(calls, 1);
     assert.ok(auditLines(paid).some((l) => / unverified structural move on knowing/.test(l)));
+    const proposal = paid.structural![0]!.id;
+    assert.equal(readCandidates(candidatesPath)!.structural[0]!.id, proposal);
+    assert.ok(readCandidates(candidatesPath)!.ranking.every((x) => x.rank !== "blocked" && x.candidate));
+    writeBuild({ id: proposal, oracle: { passes: true } } as BuildRecord, buildsDir);
+    const built = await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir, structural: { call: async () => recorded, overCap: false, log: () => {} } });
+    assert.ok(auditLines(built).some((l) => l === `  ${proposal} ${proposalLine(built.structural![0]!.item, true)}`));
+    await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir });
+    assert.equal(readCandidates(candidatesPath)!.structural[0]!.id, proposal, "an unpaid run keeps the last structural proposals");
   });
 });

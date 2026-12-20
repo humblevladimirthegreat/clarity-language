@@ -54,5 +54,6 @@ describe("design-search structural audit", () => {
   it("prints a proposal as unverified, with its family", () => {
     const [p] = readProposals(recorded, "knowing");
     assert.match(proposalLine(p!), /^unverified structural move on knowing: /);
+    assert.match(proposalLine(p!, true), /^built and passed: structural move on knowing: /);
   });
 });
