@@ -19,6 +19,7 @@ You carry out one leaf of an Ageben story for its phase owner: a cluster of work
 
 ## Working
 
+- Give every Bash call a `description` that names what it does in the story's terms (`scoped verify of C2`, `convert the 51 wordShape templates`), not the command's text: the runner UI's `now` row shows it.
 - Run a repo-wide grep with `-l` or `-c` first.
 - For a grammar section's rules, read its agent summary first (`npm run -s outline -- FILE --summaries`), then only the prose ranges it leaves open.
 - Use the tools your prompt names for moves, link retargets, and other bulk changes, never hand edits. Otherwise choose by the shape of the change: Edit calls for short text (a line, a sentence, a table row), several in one response when they belong together; a script file for whole sections or a change repeated in many places. The script finds each section by its headings, never quoting the old text, and asserts that each anchor matches exactly once; a script that quotes the old text word for word is Edit calls with escaping on top. Write a script of more than a few lines to `tmp/scratch/` (the Write tool, or a quoted `<<'EOF'` heredoc) and run that file, so a fix is a small Edit. Never edit files with `node -e` or `python -c`: shell quoting breaks them.
