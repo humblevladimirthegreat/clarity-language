@@ -1275,9 +1275,11 @@ export type FormMember = { job: string; form: string } | { job: string; same: st
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is
- * the set of that name (the parser export reads it); one named `form.*` is a part other tables name, which no row names.
+ * the set of that name (the parser export reads it); one named `form.*` is a part other tables and the shape rows name.
+ * A `written` table holds the shorthand's glyphs (`#-`, `e-`, `%*`): each member writes the spoken form of its job, and
+ * the forms drill holds every member back, since an inventory spells what is said.
  */
-export type FormTable = { name: `parser.${string}` | `form.${string}`; members: readonly FormMember[] };
+export type FormTable = { name: `parser.${string}` | `form.${string}`; written?: true; members: readonly FormMember[] };
 
 /**
  * A family's literal dimension table (`src/grammar/<family>/dimensions.ts`, or `<family>-dimensions.ts` beside a family
