@@ -788,8 +788,9 @@ export type BodyCarry = {
   bodyIndex: number;
   frames: CarriedFrame[];
   /**
-   * The body's own speaker attitudes and feeling words on `/th/` (their words): the carried frames sit under them, never
-   * over (evidentiality.md#carry-forward). Absent when there are none.
+   * By the carried frame's kind, the body's own speaker attitudes and feeling words on `/th/` (their words) that the
+   * frame sits under, never over (evidentiality.md#carry-forward); a carried NOTIONAL covers a feeling word instead
+   * (notional.md#follow-up-endings-notional). Absent when there are none.
    */
-  coveredBy?: LexWord[];
+  coveredBy?: Partial<Record<CarryKind, LexWord[]>>;
 };

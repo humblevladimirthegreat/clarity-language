@@ -25,7 +25,7 @@ Sections named by data:
 - #abstract-m: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
 - #named-n: 2 grammar row cites (src/grammar/)
 - #named-n-beginner: 6 grammar row cites (src/grammar/)
-- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 21 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 22 grammar row cites (src/grammar/)
 - #citation-forms: 8 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
@@ -136,7 +136,7 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 <NameHelper />
 
 ### Greeting {#greeting}
-<!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
+<!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. In a text, a name's first greeting = its hello, the same name's greeting again = its goodbye, and what follows starts a new conversation. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #greeting | rows da73abdf083b | prose 973c1d815dbd | confirmed by agent 2026-12-19, prose unchanged
 rows: 12 (src/grammar/endings.ts)
@@ -217,6 +217,8 @@ An English greeting often names the other person (*Hello, Azozon*). This one nam
 > "Hello." / "Goodbye." (said by Azozon)
 
 Since the greeting doesn't name the other person, it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*.
+
+In a written text, the first time a name greets is its hello. When the same name greets again, that is its goodbye, and whatever follows starts a new conversation.
 
 **Compare with:** in a list or a heading, the same citation has no period, and there it isn't a greeting or a goodbye.
 

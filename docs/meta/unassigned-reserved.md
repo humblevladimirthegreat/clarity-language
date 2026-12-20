@@ -263,7 +263,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 Source: [pronouns.md](/pronouns#role-pointers)
 
 <!-- generated:unassigned-rows knowing -->
-- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`theyomazozor`). Spellings: `zalazun theyomwuzer vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
+- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`theyomazozor`). Spellings: `zalazun theyomwuzer vudurul.`, `zalazun theyomwuzen vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamPointer`.
 - **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Resume the person instead (`hewuhothazozor`). Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.holderSeamPointer.lateral`.
 <!-- /generated -->
 
@@ -288,7 +288,7 @@ Source: [pronouns.md](/tag-pronouns#naming-with-a-tag)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows knowing -->
-- **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
+- **closed ([D-56](design-decisions.md)):** Spellings: `zalazun theyomwar vudurul.`, `zalazun theyomwan vudurul.`; parser: `holderSeamW`. Row `reserved.holderSeamTag`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows pronouns -->

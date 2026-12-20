@@ -535,6 +535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, the probe matched a literal `peg$` in a grep and a heredoc template string; no Bash call ran to its timeout
   - forms-role-letter-readers 2026-12-19: not exercised, no Bash call hit its timeout and no owner left a background task running past its report
   - forms-number-shapes 2026-12-19: not exercised, 6 variable-path commands matched, none ran to its timeout
+  - rulings-knowing-channels 2026-12-20: not exercised, no Bash call ran to its timeout and the owner's report came seconds before its exit; the probe matched `$W` variables set in the same command and heredoc scripts
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -974,6 +975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1069,6 +1071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1167,6 +1170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1260,6 +1264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1604,6 +1609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1680,6 +1686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1755,6 +1762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1898,6 +1906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1969,6 +1978,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2104,6 +2114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, 3 heredocs (calls 37, 85, 131) ran clean, no deny-stdin-read or diagnose-background fire
   - forms-role-letter-readers 2026-12-19: not exercised, no deny-stdin-read or diagnose-background fire, and none of ~24 heredoc calls hit its timeout
   - forms-number-shapes 2026-12-19: not exercised, 16 heredoc calls across both owners and C2, none timed out, no deny-stdin-read or diagnose-background fire
+  - rulings-knowing-channels 2026-12-20: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the 17 heredoc calls (owner and C4 leaf) all returned at once
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2388,6 +2399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2484,6 +2496,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2614,6 +2627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: helped, lookup-chain fired once after chain 14-17 (32k); the owner's next lookups came in parallel batches (calls 18-20, 22-24, 30-31, 34-35)
   - forms-role-letter-readers 2026-12-19: no effect, fired at call 3 in all 3 owners on the fixed opening; later chains cost 24k+48k (P1) and 32k (resume), with no nudge
   - forms-number-shapes 2026-12-19: no effect, fired once per owner (P1 near call 19, P2 near call 29), and each still made a 3-turn one-lookup chain later (P1 calls 38-40, 62k; P2 calls 72-74, 57k)
+  - rulings-knowing-channels 2026-12-20: no effect, the fire came at P1 call 17; the owner's later one-lookup chains still cost about 147k flagged (calls 32-34, 143-145, 147-149) inside 13 one-search turns at calls 138-150
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2675,6 +2689,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2757,6 +2772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2816,6 +2832,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2898,6 +2915,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: promote, after the fire, phase owner P1 ran a four-turn one-lookup chain at 255-257k context (calls 111-114: grep, Read, grep, Read of `check.test.ts`) costing about 111k weighted, over the 50k trigger; not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - forms-role-letter-readers 2026-12-19: promote, P1's one-lookup chains after its call-3 fire cost 72k (calls 14-16 24k, 71-73 48k), over the 50k trigger, not applied: a second fire per session is outside the *Unattended* envelope (a nudge fires at most once per agent), so it stays deferred for the user
   - forms-number-shapes 2026-12-19: promote, after their fires both owners made one-lookup chains of 50k or more (P1 calls 38-40, 62k; P2 calls 72-74, 57k); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
+  - rulings-knowing-channels 2026-12-20: promote, P1's one-lookup chains after its 19:40 `lookup-chain` fire cost about 147k weighted (calls 32-34 39k, 143-145 53k, 147-149 55k), over the 50k trigger; as its entry says, a second fire is outside the *Unattended* envelope, so it goes to the user; not applied: it stays deferred, for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -2955,6 +2973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3012,6 +3031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3068,6 +3088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3124,6 +3145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3275,6 +3297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3328,6 +3351,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3381,6 +3405,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3434,6 +3459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3485,6 +3511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3536,6 +3563,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, 2 leaves in P2, each run alone
+  - rulings-knowing-channels 2026-12-20: not exercised, one worker leaf ran, under the cap, and no nudge fired
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3587,6 +3615,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3637,6 +3666,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3687,6 +3717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3737,6 +3768,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3786,6 +3818,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3889,6 +3922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -3930,6 +3964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -3970,6 +4005,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4010,6 +4046,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4046,6 +4083,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4081,6 +4119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4116,6 +4155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4162,6 +4202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, P1's preflight handoff was a HANDOFF, not a park; it ran handoff-check on its draft (calls 50, 52)
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4206,6 +4247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4233,6 +4275,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4261,7 +4304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** worker leaves that run `verify`, `engine-diff` or `sweep`: whether any wraps it in a shell `timeout`, and how many `engine-diff -- --diff` runs each leaf makes
 - **Harm:** a leaf that settles several differences without a diff between them and reports a wrong settle, or a check left to run past its Bash call with no wait
 - **Probe:** `worker: bash /\btimeout 1\d\d (npm run|node scripts\/find)/` or `worker: bash /engine-diff -- --diff/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - runner-ui-done-panel 2026-12-18: not exercised, probe matched nothing
   - verify-changed-owner-gaps 2026-12-18: not exercised, probe matched nothing
@@ -4274,6 +4317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: helped, the C3 leaf ran one `engine-diff -- --diff` (call 124) after its last code edit and wrapped no check in a shell timeout
+  - rulings-knowing-channels 2026-12-20: helped, leaf C4 ran `engine-diff -- --diff` once after its last edit, with no shell `timeout` wrapper
 
 ### OPT-107 Provisional table numbers in a wave, numbered once at the merge
 
@@ -4298,6 +4342,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4322,6 +4367,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4367,6 +4413,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4390,6 +4437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4413,6 +4461,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4471,6 +4520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, C3's one diff read the phase's base record, with a 2.3 min gap after it, under the 5-minute trigger
+  - rulings-knowing-channels 2026-12-20: not exercised, C4's `engine-diff -- --diff` copied the parent checkout's record ("copied"), computing no fork base
 
 ### OPT-116 Phase owner reads the own-phase print once, whole
 
@@ -4509,6 +4559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: helped, the resume's first procedure call (call 2) named apply-user-decision, and it made no separate conducting#open-decisions pull
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: helped, the resumed owner's first procedure call named `apply-user-decision` (the story holds four **User decision** lines), and it never pulled `conducting#open-decisions` later
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4527,6 +4578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, the test edits (`lint-form-literals.test.ts`, `check.test.ts`) named no epic or story, did no rename, and verify passed
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4545,6 +4597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -4562,6 +4615,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -4578,6 +4632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -4592,6 +4647,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-number-shapes 2026-12-19: helped, the fires came after each owner's opening (P1 near call 19, P2 near call 29), not at call 3
+  - rulings-knowing-channels 2026-12-20: helped, the `lookup-chain` fire came at P1 call 17, after the opening (calls 1-4), not at call 3
 
 ### OPT-123 Delegate a large-context owner's reader hunt by turn count
 
@@ -4606,6 +4662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a phase owner past 150k context making 10 or more one-search lookup turns that cost 200k weighted or more
 - **Runs:**
   - forms-number-shapes 2026-12-19: no effect, P1 made 12 lookup turns past 150k (calls 34-45, about 400k), but most chained several searches into one command, so below the one-search trigger
+  - rulings-knowing-channels 2026-12-20: promote, P1 at 228k-238k context made 13 one-search lookup turns in a row (calls 138-150, hunting where `scope.ts` handles a number member), about 340k weighted, over the 10-turn and 200k trigger; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -4619,6 +4676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /forms -- --drill --compare/`
 - **Status:** trial
 - **Runs:**
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -4632,6 +4690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /test-doc-reads -- --write\s*(2>|\||&|;|$)/`
 - **Status:** trial
 - **Runs:**
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -4644,4 +4703,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a map that leaves a design-critical derivation to a cluster, which then reopens a decision or hands back a ruling the preflight should have settled
 - **Probe:** `report /map alone|no cluster (was )?started/i`
 - **Status:** deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole
+- **Runs:**
+  - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
+
+### OPT-127 Name the scoped cluster check in the phase owner's file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-20, `3fab27f6a`, `tips-from_rulings-knowing-channels.md` #1
+- **Cause:** in `rulings-knowing-channels` P1 checked its clusters with `verify --since main` (calls 83, 103, 175) and a full `verify` (call 160); each failed on one stale generator or test at a time and needed a diagnosis round at 185k-250k context, about 270k weighted and 10.2 minutes of verify runs where about 100k and 5 minutes would have done; `conducting.md#checks` already held the rule, but the agent file named no cluster check
+- **Change:** `.claude/agents/phase-owner.md` (*Rules that hold throughout*: a cluster's check is its `POST_MERGE_GENERATORS` writes, then `verify --changed` and `npm test -- FILE`; the full `verify` runs once at the phase's end)
+- **Expected:** about 170k weighted tokens and 5 critical-path minutes per run whose owner would check clusters branch-wide
+- **Watch:** phase owners that check a cluster: whether they run `verify -- --changed` with its `npm test -- FILE` before each cluster's commit, and whether any `verify --since main` or full `verify` comes before the phase's end
+- **Harm:** an owner that skips a needed `--write` or test because the scoped check passed, so the end verify fails on more at once, or a cluster committed red
+- **Probe:** `phase-owner: bash /verify -- --since main/`
+- **Status:** trial
 - **Runs:**

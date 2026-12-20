@@ -83,8 +83,9 @@ function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
     ...(m.keys && { keys: m.keys }),
     ...(m.feeling && { feeling: true as const }),
     ...(m.escapes && { escapes: m.escapes }),
+    ...(m.insideCarried && { insideCarried: m.insideCarried.kinds }),
     ...(m.claims === false && { claims: false as const }),
-    ...(m.cases && { cases: m.cases.map((c) => ({ with: c.with, order: c.order, anchors: anchors(c.cites) })) }),
+    ...(m.cases && { cases: m.cases.map((c) => ({ with: c.with, ...(c.member && { member: c.member }), order: c.order, anchors: anchors(c.cites) })) }),
     anchor: rowAnchor(m.anchor, file),
   };
 }

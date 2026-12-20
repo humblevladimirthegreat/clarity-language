@@ -1367,8 +1367,8 @@ function carriedLinks(sentences: Reading[], carried: readonly BodyCarry[]): void
   for (const record of carried) {
     const reading = at.get(`${record.utteranceIndex}.${record.bodyIndex}`);
     if (!reading) continue;
-    const coveredBy = (record.coveredBy ?? []).flatMap((word) => reading.frames.filter((f) => f.words.includes(word)));
     for (const carry of record.frames) {
+      const coveredBy = (record.coveredBy?.[carry.kind] ?? []).flatMap((word) => reading.frames.filter((f) => f.words.includes(word)));
       const source = at.get(`${carry.utteranceIndex}.${carry.bodyIndex}`);
       const frame = source?.frames.find((f) => f.family === CARRY_FAMILY[carry.kind] && f.words.includes(carry.word));
       const words = [carry.word, ...(carry.offset ? [carry.offset.bound, ...(carry.offset.amount ? [carry.offset.amount] : [])] : [])];

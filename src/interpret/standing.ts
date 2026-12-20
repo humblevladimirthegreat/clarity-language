@@ -112,9 +112,12 @@ const restrictor = (series: string, ending: string) => (frame: Frame): boolean =
 /** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
 const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!frame.hosted && !frame.holderHost;
 
-/** A hand count under a sourced REPORTED: the reading's order puts the channel over it (evidentiality.md#hand-depth). */
+/**
+ * A hand count beside a sourced REPORTED in its reading: the count goes before or after the channel with one reading,
+ * so no order pairs them (evidentiality.md#hand-depth).
+ */
 const afterSource = (frame: Frame, reading: Reading): boolean =>
-  reading.order.some((o) => o.under === frame && o.over.key === "overlay:evidential:th" && sourced(o.over));
+  reading.frames.includes(frame) && reading.frames.some((f) => f.key === "overlay:evidential:th" && sourced(f));
 
 /** The reasoned channels, which take grounds after `blarl`: CLUES, PATTERN, DEDUCED (evidentiality.md#evidence-clause). */
 const reasoned = (frame: Frame): boolean => ["CLUES", "PATTERN", "DEDUCED"].includes(glossBase(frame));

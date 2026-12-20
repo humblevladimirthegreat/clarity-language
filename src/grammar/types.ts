@@ -1096,13 +1096,20 @@ export type MemberRow = {
   feeling?: true;
   /** What the member stays outside of because it stays the speaker's: a holder's view, a frame carried from an earlier statement. */
   escapes?: ("holder" | "carried")[];
+  /**
+   * The carried frames, by their carry kind, that the member stays inside though it escapes `carried`: a frame carried
+   * from an earlier statement covers it as the same frame in its own clause would (a feeling word under a carried
+   * NOTIONAL, notional.md#follow-up-endings-notional). The cite is the page that says so.
+   */
+  insideCarried?: { kinds: ("channel" | "holder" | "notional")[]; cite: AnchorCite };
   /** `false`: its content is not asserted, so the clause claims nothing. */
   claims?: false;
   /**
    * The member's own cases against one family each, before the row's text order: it commutes, or its family covers. The
-   * cases its traits derive are not written here (traits.ts `groundCases`); their cites are `caseCites`.
+   * cases its traits derive are not written here (traits.ts `groundCases`); their cites are `caseCites`. A case with
+   * `member` holds only against that member of the family (the hand count in the channel's own `stance`).
    */
-  cases?: { with: FrameFamily; order: "commutes" | "over"; cites: AnchorCite[] }[];
+  cases?: { with: FrameFamily; member?: FrameMember; order: "commutes" | "over"; cites: AnchorCite[] }[];
   /** The cite of each case the member's traits derive (traits.ts `groundCases`), by the family the case is against. */
   caseCites?: Partial<Record<FrameFamily, AnchorCite[]>>;
   /** The page section that teaches the member, `page.md#id`. */

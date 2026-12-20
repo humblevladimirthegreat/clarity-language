@@ -50,7 +50,7 @@ import { lineNumberAt } from "../src/retie/tokens.js";
 import { BOUNDARIES, BOUNDARY_COLUMNS, type BoundaryCell, type BoundaryColumn, type NestedKind } from "../src/parse/boundaries.js";
 import { DISCOURSE_SLOTS, END_EVENTS, type EndCell, type EndEvent, type SlotId } from "../src/parse/discourse-slots.js";
 import { HOLDER, PROFILES, TEXT_ORDER, type FamilyProfile, type MemberProfile } from "../src/parse/scope-profiles.js";
-import type { FrameFamily } from "../src/parse/scope.js";
+import type { FrameFamily, FrameMember } from "../src/parse/scope.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import type { ArityCell } from "../src/grammar/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
@@ -217,6 +217,20 @@ const MEMBER_NAMES: Record<string, string> = {
   former: "FORMER",
 };
 
+/** The learner name of the other side of a case against one member of a family (`MemberCase.member`). */
+const CASE_MEMBER_NAMES: Partial<Record<FrameMember, string>> = { handCount: "a hand count" };
+
+/** The other side of a member case: the one member it names, or its whole family. */
+function caseOtherName(c: { with: FrameFamily; member?: FrameMember }): string {
+  if (!c.member) return familyName(c.with);
+  const name = CASE_MEMBER_NAMES[c.member];
+  if (!name) throw new Error(`no learner name for the case member \`${c.member}\` (CASE_MEMBER_NAMES)`);
+  return name;
+}
+
+/** The learner names of the carried frames, by carry kind (`MemberProfile.insideCarried`). */
+const CARRY_NAMES: Readonly<Record<NonNullable<MemberProfile["insideCarried"]>[number], string>> = { channel: "a channel", holder: "a holder", notional: "NOTIONAL" };
+
 function familyName(family: FrameFamily): string {
   const name = FAMILY_NAMES[family];
   if (!name) throw new Error(`no learner name for the frame family \`${family}\` (FAMILY_NAMES)`);
@@ -246,15 +260,18 @@ type RuleRow = { word: string; rule: string; anchors: string[] };
 function memberRules(m: MemberProfile): RuleRow[] {
   const rows: Omit<RuleRow, "word">[] = [];
   if (m.claims === false) rows.push({ rule: "Claims nothing: it takes no carried frame and ends none", anchors: [m.anchor] });
-  if (m.escapes?.includes("carried")) rows.push({ rule: "Stays yours, outside a carried frame", anchors: [m.anchor] });
-  const groups: { order: "commutes" | "over"; anchors: string[]; with: FrameFamily[] }[] = [];
+  if (m.escapes?.includes("carried")) {
+    const inside = m.insideCarried?.map((kind) => CARRY_NAMES[kind]);
+    rows.push({ rule: inside?.length ? `Stays yours, outside a carried frame, except a carried ${orList(inside)}, which covers it` : "Stays yours, outside a carried frame", anchors: [m.anchor] });
+  }
+  const groups: { order: "commutes" | "over"; anchors: string[]; with: string[] }[] = [];
   for (const c of m.cases ?? []) {
     const same = groups.find((g) => g.order === c.order && g.anchors.join() === c.anchors.join());
-    if (same) same.with.push(c.with);
-    else groups.push({ order: c.order, anchors: [...c.anchors], with: [c.with] });
+    if (same) same.with.push(caseOtherName(c));
+    else groups.push({ order: c.order, anchors: [...c.anchors], with: [caseOtherName(c)] });
   }
   for (const g of groups) {
-    const others = orList(g.with.map(familyName));
+    const others = orList(g.with);
     const rule = g.order === "commutes" ? `Its order with ${others} changes nothing` : `Covers ${others}, wherever it sits`;
     rows.push({ rule, anchors: g.anchors });
   }

@@ -61,6 +61,7 @@ describe("scope traits derive the profile fields", () => {
     assert.deepEqual(
       channel?.cases?.map((c) => `${c.with} ${c.order} ${c.cites.map((cite) => cite.anchor).join(" ")}`),
       [
+        "stance commutes evidentiality.md#hand-depth",
         "attitude commutes evidentiality.md#evidence-clause",
         "mirative commutes evidentiality.md#evidence-clause",
         "sake commutes evidentiality.md#evidence-clause",

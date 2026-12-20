@@ -45,9 +45,9 @@ The fixed pairs keep one order wherever they sit, because when only one order ma
 | A greeting | Claims nothing: it takes no carried frame and ends none | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A call | Changes nothing claimed, so its place changes nothing | [Call someone (/y/ + name)](/speech-moves#vocative) | B |
 | A stance word | A holder named on the word covers it, by the word's shape | [What belongs to the holder](/holder#what-the-holder-covers) | I |
+| A channel | Its order with a hand count changes nothing | [Second-hand and further (th#N)](/evidentiality#hand-depth) | I |
 | A channel | Its order with your attitude, MIRATIVE, or a sake word on the clause changes nothing | [Evidence clause (blarl)](/evidentiality#evidence-clause) | I |
 | A channel | Covers a *because* or *if* hinge, wherever it sits | [Evidence clause (blarl)](/evidentiality#evidence-clause), [How things work, and definitions](/usually-vs-must#how-things-work) | A |
-| MIRATIVE | A remark: stays yours and outside what is asked | [It turns out (themem)](/mirative#mirative) | I |
 <!-- /generated -->
 
 <PageBreak />
@@ -59,11 +59,12 @@ More rows of [earlier covers later](/word-reach#earlier-covers-later): the *rema
 <!-- generated: scope-profiles skip=8 -->
 | Word | Rule | Taught in | Stage |
 |------|------|-----------|-------|
+| MIRATIVE | A remark: stays yours and outside what is asked | [It turns out (themem)](/mirative#mirative) | I |
 | Your attitude | A remark: stays yours and outside what is asked | [Hopefully and other attitudes](/feelings#speaker-attitude) | I |
 | Your attitude | Stays yours under a holder | [What belongs to the holder](/holder#what-the-holder-covers) | I |
 | Your attitude | Stays yours, outside a carried frame | [Carrying a channel forward](/evidentiality#carry-forward) | I |
 | A sake word on the clause | A remark: stays yours and outside what is asked | [Whose stake](/for-a-sake#whose-stake) | I |
-| A feeling word | Stays yours, outside a carried frame | [A feeling word](/how-you-feel#feeling-word) | B |
+| A feeling word | Stays yours, outside a carried frame, except a carried NOTIONAL, which covers it | [A feeling word](/how-you-feel#feeling-word) | B |
 | *Contrary to* with its stance | Against *can*; *already*, *still*, or *yet*; RESIDUE or FORMER; or a restrictor: the earlier covers the later | [Which word covers which](/clause#which-covers-which) | B |
 | *Contrary to* with its stance | Its order with a stance word or a want, plan, decision, or try elsewhere in the clause changes nothing | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |
 | *Contrary to* with its stance | A remark: stays yours and outside what is asked | [Contrary to a stance (uom)](/contrary-to#contrary-to-stance) | I |

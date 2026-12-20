@@ -72,9 +72,11 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(orders(one("z-Alazun | th-MAY | th-not-yet | v-departure")), ["stance>phase rule"]);
   });
 
-  it("evidentiality.md:101: a hand-count number after a channel, text order", () => {
-    const reading = one("z-Alazun | th-REPORTED | th-3rd-hand | v-departure");
-    assert.deepEqual([families(reading), orders(reading)], [["stance", "stance"], ["stance>stance rule"]]);
+  it("evidentiality.md#hand-depth: a hand count beside a channel, in either order, with no order between them", () => {
+    for (const text of ["z-Alazun | th-REPORTED | th-3rd-hand | v-departure", "z-Alazun | th-3rd-hand | th-REPORTED | v-departure"]) {
+      const reading = one(text);
+      assert.deepEqual([families(reading), orders(reading)], [["stance", "stance"], []], text);
+    }
   });
 
   it("holder.md:12: the holder is the party and sits over its channel by word shape", () => {
