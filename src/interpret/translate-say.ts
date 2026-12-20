@@ -251,9 +251,9 @@ export function alsoSays(tr: Translator, reading: Reading, frames: Frames, ctx: 
 /**
  * Row 93 (evidentiality.md#source, dated-channel.md#counting-from-now): the `bl-` word a channel or PLAN hosts, as data
  * on the reading beside its claim: `source(Id, S)` for whom or what the claim came from, `at(Id, When)` for a date
- * (`bl_#22,7`, its value) or an offset (`blazurom grubal`, `rel(Unit, N)`), which dates the event. No rule reads either.
- * Undefined when the frame hosts nothing; why when the hosted word is none of these (a list, a clause, a count that is
- * no date). Grounds after `blarl` are `groundsOf`'s.
+ * or a digitless label (`bl_#22,7`, `blral`: its value) or an offset (`blazurom grubal`, `rel(Unit, N)`), which dates
+ * the event. No rule reads either. Undefined when the frame hosts nothing; why when the hosted word is none of these (a
+ * list, a clause, an offset noun with more than its count). Grounds after `blarl` are `groundsOf`'s.
  */
 export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | Why | undefined {
   const hosted = channel.hosted;
@@ -262,10 +262,9 @@ export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | W
   const offset = hosted.kind === "thing" ? hosted.details.find((d) => d.kind === "amount") : undefined;
   const amount = offset ? detailNumber(offset) : undefined;
   let fact: { when: "source"; S: string } | { when: "at"; When: string };
-  if (hosted.kind === "number") {
-    if (hosted.stem.marker !== "_") return bad;
-    fact = { when: "at", When: tr.value(hosted.word) };
-  } else if (offset) {
+  // A label in the offset's place, a date (`bl_#22,7`) or a digitless offset (`blral`, some time after now), is its value.
+  if (hosted.kind === "number") fact = { when: "at", When: tr.value(hosted.word) };
+  else if (offset) {
     if (!amount || hosted.kind !== "thing" || hosted.details.length !== 1) return bad;
     fact = { when: "at", When: `rel(${name(hosted.root)},${tr.value(amount)})` };
   } else if (hosted.kind === "thing" || hosted.kind === "pronoun" || hosted.kind === "listener" || hosted.kind === "speaker" || hosted.kind === "we") {
