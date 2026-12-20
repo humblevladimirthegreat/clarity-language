@@ -11,6 +11,31 @@ Inbound links: npm run page-refs -- inspect.md
 
 <GlossViewer />
 
+## Search
+<!-- Agent summary: Input = an Ageben question or statement (`yel zar bazozon varal.` ≈ who paid Azozon?), asked of the passage pasted above. Output = every clause whose reading fits the query's, grouped under headings by how it is put forward: Asserted, Denied, then the steps that hold it back (told by X, held by X, Supposed, …), Not settled last; each heading with its count. A clause naming the person by a pronoun still matches; reversed roles do not. Each match: sentence number and clause, answer (fill question only), steps, evidence or evidence not stated, in force or former, a label on each looser match (a compound's head, one member of a list). Not read lists sentences the reader could not read. Choosing a match marks its clause in the gloss. No ranking; English is not read. -->
+
+The search asks the passage above a question and lists every clause whose meaning fits it, sorted by how the clause is put forward. A word search for *who paid Azozon?* would also turn up a denial, a supposition, and someone else's report that use the same words, all mixed together. Here each sits under its own heading, so you can tell at once what the passage claims, what it denies, and what it only reports or supposes. A clause that names Azozon by a pronoun such as *her* still matches, and a clause with the roles reversed (*Azozon paid Alazun*) does not.
+
+Paste a passage in the box above, type a question or a statement in Ageben below, and choose **Search**. To ask who paid Azozon, type `yel zar bazozon varal.`. Then choose a match to mark its clause in the gloss.
+
+<PassageSearch />
+
+| Control | What it does |
+|---------|--------------|
+| **Search** | Asks the query of the passage above. Editing the passage clears the results. |
+| A match (**Sentence 1**, …) | Marks its clause in the gloss above. Choose it again to clear the mark. |
+
+Each match shows these parts:
+
+| Part | What it shows |
+|------|---------------|
+| Heading | How the clause is put forward: **Asserted**, **Denied**, then the steps that hold a claim back, such as *told by* a source or **Supposed**, and **Not settled** last. The number after it counts its matches. |
+| **Answer** | For a question with a blank, the word that fills it. A yes/no question or a statement says **Yes, under** its headings instead, or **No match.** |
+| **Steps** | The steps behind the heading, outermost first, or *none* for a plain claim. |
+| **Labels** | How the speaker knows it (*by hearsay*, *seen live*), or *evidence not stated*; *in force*, or *former* when the passage withdraws it; and a label on each looser match, made on a compound's head or on one member of a list. |
+| **Not read** | Each sentence the reader could not read, with the reason, so a sentence it skipped never looks like *no match*. |
+| **By owner**, **By hand**, **In force** | Below the results: how many matches each person holds, how many the speaker knows first-hand or by report, and how many are still in force. |
+
 ## English helper
 <!-- Agent summary: Input = English. Output, clause by clause = the roots and grammar sections that could express each word; suggestions only, never the finished sentence. Word with several jobs (by, for, could) → all shown side by side; pick by meaning. Force a reading with a suffix: saw/n, saw/v, light/adj, fast/adv. -->
 
