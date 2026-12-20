@@ -142,7 +142,7 @@ The role letter may be `/th/` too. `thragexezuyol` is a stance word, a word that
 The sections below take the bodies in turn. A few get a table of their own, because their sense does not follow from the free number alone: the limit bodies (essence, grain, void, first and final form), *quasi-*, the privative `-N`, and the wiped rank `#0e`. The other bodies are the rule applied, shown with examples.
 
 ### A kind at its limit: essence, grain, first or final form {#limit-polarity-stage}
-<!-- Agent summary: Digitless body + `x`{data-form=form.roleLetter.joiner} + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} / `ro` + `wa` (far end) or `wu`{data-form=form.numberWord.exponentDown} (near end), as on a special value; marker alone: `ra`{data-form=form.numberMarker.plus} multi-, `ru`{data-form=form.numberMarker.minus} de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
+<!-- Agent summary: Digitless body + `x`{data-form=form.roleLetter.joiner} + ROOT (the rule applied to a special value or a bare marker) = what the kind is at a limit, not how many. `+exROOT` essence (`zrawaxolamal`), `+e-xROOT` grain (`zrawuxolamal`), `-exROOT` void of (`zruwaxevemul`), `-e-xROOT` quasi- (`zruwuxahuyayel`), `#e-xROOT` first form (`zrowuxolamal`), `#exROOT` final form (`zrowaxonom`), `+xROOT` multi- (`zraxehaham`), `-xROOT` de- / un- (`vruxonom`). Spelled: marker `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} / `ro`{data-form=form.numberMarker.rank} + `wa` (far end) or `wu`{data-form=form.numberWord.exponentDown} (near end), as on a special value; marker alone: `ra`{data-form=form.numberMarker.plus} multi-, `ru`{data-form=form.numberMarker.minus} de-. Pairs: `zazozon drawaxolamal vayebel.` / `zazozon drawuxolamal vayebel.`; `zalazun drowuxonom varuyol.` / `zalazun drowaxonom varuyol.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #limit-polarity-stage | rows 91784fc15f5b | prose 9d4227c38678 | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/numeric-prefixes.ts)
@@ -226,7 +226,7 @@ The two halves of a pair differ in one syllable, `wa` toward the far end and `wu
 >
 > "Azozon sees a grain of love."
 
-With the rank marker `ro`, `wu`{data-form=form.numberWord.exponentDown} gives the kind's first form and `wa` its final form:
+With the rank marker `ro`{data-form=form.numberMarker.rank}, `wu`{data-form=form.numberWord.exponentDown} gives the kind's first form and `wa` its final form:
 
 > `zalazun drowuxonom varuyol.`
 >
@@ -697,7 +697,7 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 
 ### Which rank the kind holds (`#N`) {#ordinal-digit-morphs-n}
 <a id="ordinal-digit-morphs"></a>
-<!-- Agent summary: `#NxROOT` (spoken `ro` + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12` = `zrobadoxobewom` a twelfth draft. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
+<!-- Agent summary: `#NxROOT` (spoken `ro`{data-form=form.numberMarker.rank} + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12` = `zrobadoxobewom` a twelfth draft. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ordinal-digit-morphs-n | rows 74eb724f0575 | prose dd597f07d606 | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/numeric-prefixes.ts)
@@ -721,7 +721,7 @@ row numeric.body.rankGroups | word | allowed
   teach: zalazun drobathemomomoxobewom varuyol. ; zalazun drobathemomomoxobeval vayebel.
 -->
 
-English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`{data-form=form.roleLetter.joiner}: shorthand **`#NxROOT`**, spoken `ro` + digit, spelled as in `drobaxobewom`.
+English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`{data-form=form.roleLetter.joiner}: shorthand **`#NxROOT`**, spoken `ro`{data-form=form.numberMarker.rank} + digit, spelled as in `drobaxobewom`.
 
 > `zalazun drobaxobewom varuyol.`
 >
@@ -779,7 +779,7 @@ The role letter works as on a free [rank](/numbers#ordinals), where `v#1` is *ta
 **Related form:** `_N` says which code, and free `g#N` says which item in the current series.
 
 #### Rank from the end (`#-N`) {#rank-from-the-end}
-<!-- Agent summary: Example of the prefix rule: a free rank from the end (`#-N`, stacked marker `ruo`{data-form=form.numberMarker.rankFromEnd}) is a body too; before `x`{data-form=form.roleLetter.joiner} = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`). `ro` counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
+<!-- Agent summary: Example of the prefix rule: a free rank from the end (`#-N`, stacked marker `ruo`{data-form=form.numberMarker.rankFromEnd}) is a body too; before `x`{data-form=form.roleLetter.joiner} = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`). `ro`{data-form=form.numberMarker.rank} counts from the start (`drobaxobewom` a first draft). Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun). Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #rank-from-the-end | rows 01378dca8d6f | prose ef7b0493491e | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -791,7 +791,7 @@ row numeric.body.rankFromEnd | word | allowed
   teach: zalazun druobaxobewom varuyol.
 -->
 
-A free rank [from the end](/stacked-markers#from-the-end-end-relative-ordinal-marker-uo), `#-N` with the stacked marker `ruo`{data-form=form.numberMarker.rankFromEnd}, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, the word says which rank the kind holds, counted back from the last one, so `#-1xROOT` is the last of its kind, as in English *a last draft*. The `ruo`{data-form=form.numberMarker.rankFromEnd} stands where a rank counted from the start has `ro`: `drobaxobewom` is [*a first draft*](#ordinal-digit-morphs-n).
+A free rank [from the end](/stacked-markers#from-the-end-end-relative-ordinal-marker-uo), `#-N` with the stacked marker `ruo`{data-form=form.numberMarker.rankFromEnd}, can be the body of a [numeric prefix](#numeric-derivation) too. Before a root, the word says which rank the kind holds, counted back from the last one, so `#-1xROOT` is the last of its kind, as in English *a last draft*. The `ruo`{data-form=form.numberMarker.rankFromEnd} stands where a rank counted from the start has `ro`{data-form=form.numberMarker.rank}: `drobaxobewom` is [*a first draft*](#ordinal-digit-morphs-n).
 
 > `zalazun druobaxobewom varuyol.`
 >
@@ -1074,7 +1074,7 @@ z-Azozon | d-negative-label-1-x-factory | v-see
 
 z-Alazun | d-1st-x-gold | v-pour
 
-First-class is a rank, marker **`ro`**; **`ra`{data-form=form.numberMarker.plus}** with one is the primary kind.
+First-class is a rank, marker **`ro`{data-form=form.numberMarker.rank}**; **`ra`{data-form=form.numberMarker.plus}** with one is the primary kind.
 :::
 
 #### What changes {#advanced-what-changes}
