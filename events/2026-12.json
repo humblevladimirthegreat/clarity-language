@@ -109549,5 +109549,225 @@
       "id": "optimization-refill-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T13:15:50.912Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "cells": {
+          "opus/session": 1.41
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.41
+      }
+    },
+    "seq": 5824,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:15:50.939Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:15:50.929Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "759ee856cb0f550beee7d624e3648375c4c7ac6b",
+      "step": "rebase",
+      "tip": "82c173742c00127235243f72de42eab3db5ac58e"
+    },
+    "seq": 5825,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:15:51.024Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:15:51.015Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "759ee856cb0f550beee7d624e3648375c4c7ac6b",
+      "step": "rebase",
+      "tip": "2e9f04e5676ff84246860746f86e6b2aeb99fc1b"
+    },
+    "seq": 5826,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:15:52.760Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:15:52.751Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "759ee856cb0f550beee7d624e3648375c4c7ac6b",
+      "step": "verify",
+      "tip": "ab5e59bcc9f725a0abe48d6eeaf94eefb1b3a7ea"
+    },
+    "seq": 5827,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:10.905Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5828,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:10.992Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:17:10.973Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "759ee856cb0f550beee7d624e3648375c4c7ac6b",
+      "step": "merge",
+      "tip": "ab5e59bcc9f725a0abe48d6eeaf94eefb1b3a7ea"
+    },
+    "seq": 5829,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:11.385Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:17:11.371Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "5488a04719f5743639352b598ffcb8fe74adb41c",
+      "step": "fold",
+      "tip": "ab5e59bcc9f725a0abe48d6eeaf94eefb1b3a7ea"
+    },
+    "seq": 5830,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:11.919Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:17:11.904Z",
+      "id": "forms-fragment-hand-tags",
+      "kind": "step-begun",
+      "main": "5488a04719f5743639352b598ffcb8fe74adb41c",
+      "step": "cleanup",
+      "tip": "ab5e59bcc9f725a0abe48d6eeaf94eefb1b3a7ea"
+    },
+    "seq": 5831,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:12.624Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 22,
+        "files_changed": 143,
+        "lines": {
+          "backlog": {
+            "added": 98,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 236,
+            "moved": 0,
+            "removed": 28
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 440,
+            "moved": 0,
+            "removed": 440
+          },
+          "grammar": {
+            "added": 1437,
+            "moved": 0,
+            "removed": 1437
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 148,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 2365,
+        "lines_modified": 1917,
+        "lines_removed": 1917
+      },
+      "id": "forms-fragment-hand-tags",
+      "kind": "done"
+    },
+    "seq": 5832,
+    "subject": {
+      "id": "forms-fragment-hand-tags",
+      "kind": "story"
+    }
   }
 ]
