@@ -17,6 +17,7 @@ import type { ClassifyTables } from "./classify.js";
 import { numberMarkerIdentity } from "./resolve.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
+import { gradesRestrictor } from "./mark-context.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -604,6 +605,10 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
       if (node.kind === "gPackage") addFeelingHost([node.pkg.word, ...node.pkg.modifiers], node.pkg.hosted, out);
       if (node.kind === "gPackage" && !node.pkg.hosted && isLooseIdentity(node.pkg.word)) out.add("reading.looseIdentityHostless");
       if (node.kind === "hUnit") addFeelingHost([node.unit.word], node.unit.hosted, out);
+      // A degree word or a special number right before a restrictor grades it (very-and-slightly.md#grading-a-quality).
+      const graded = (words: readonly LexWord[]) => words.some((w, i) => w.reading === "restrictor" && i > 0 && gradesRestrictor(words[i - 1]!, tables.inventory));
+      if (node.kind === "hUnit" && graded([...node.unit.modifiers, node.unit.word])) out.add("restrictor.degree");
+      if (node.kind === "gPackage" && graded(node.pkg.modifiers)) out.add("restrictor.degree");
       if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;
       if (node.item.word.pos === "g") out.add("reading.amountScale");

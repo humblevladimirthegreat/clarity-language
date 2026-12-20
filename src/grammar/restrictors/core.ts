@@ -211,6 +211,43 @@ export const grammar = {
         ["zalazun veruvol har.", "zalazun veruvol her."],
       ],
     },
+    {
+      // A degree word or a special number right before a restrictor grades it as it grades an adverb: the restrictor's
+      // claim stands, its occasion frame holding the degree detail (read.ts `frameDetails`, read-terms.ts `modifier`), and
+      // the restrictor reads bare. Any other `/w/` word before an `/h/` restrictor is `wNoHost`'s (mark-context.ts
+      // `isOccasionBeforeH`); before a `/w/` restrictor it is an occasion word.
+      id: "restrictor.degree",
+      idKey: "slot:w",
+      shape: "placement",
+      summary: "a degree word on a restrictor",
+      placement: {
+        scope: "clause",
+        positions: [
+          { name: "degree", slot: { letters: ["w"] }, min: 1, max: 1 },
+          { name: "restrictor", slot: { letters: ["h", "w"] }, min: 1, max: 1 },
+        ],
+      },
+      status: "allowed",
+      cite: [
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "A degree word also goes right before a [restrictor](restrictors.md#only-when-never-hal), on `/h/` or on `/w/`, and grades it as it grades an adverb: the restrictor's claim stands, and the degree word says how strongly." },
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "Before a restrictor (`/h/` or `/w/`) it grades the restrictor as it grades an adverb: the restrictor's claim stands (`welazem hual` = always, very much so; `wamezem hal` still = never)." },
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "So `zazozon vowurol wamezem hal.` still says Azozon never walks, and `zazozon wamezem wal guzemel.` still says Azozon is never sleepy." },
+        { anchor: "special-values.md#special-number-as-verb-and-adverb", quote: "The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does" },
+      ],
+      accept: [
+        { text: "zazozon vowurol welazem hual.", teach: true },
+        { text: "zazozon vowurol wamezem hal.", teach: true },
+        "zazozon vowurol welazem har.",
+        { text: "zazozon wamezem wal guzemel.", teach: true },
+        { text: "zazozon vowurol wruwul hual.", teach: true },
+        { text: "zazozon vowurol wrawul har.", teach: true },
+      ],
+      reject: [],
+      differ: [
+        ["zazozon vowurol welazem hual.", "zazozon vowurol hual."],
+        ["zazozon wamezem wal guzemel.", "zazozon werulal wal guzemel."],
+      ],
+    },
 
     // ---- reservations (§ Restrictors) ----
     {

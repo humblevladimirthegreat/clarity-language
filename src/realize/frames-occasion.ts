@@ -7,7 +7,7 @@
  */
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { hostedLandmark, type FrameSlots } from "./frames.js";
-import { adverb, landmarkOf, unit } from "./terms.js";
+import { adverb, degreeLeaf, landmarkOf, unit } from "./terms.js";
 import { restrictorLeaf } from "./words.js";
 import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
@@ -56,16 +56,18 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   void series;
   void ending;
   void ask;
-  if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length || frame.details?.length) {
-    throw noRule("a restrictor with its own parts");
-  }
+  if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length) throw noRule("a restrictor with its own parts");
+  // Its degree words (`restrictor.degree`: `welazem hual`, `wruwul hual`) right before it, bracketed with it.
+  const degrees = (frame.details ?? []).map((d) => degreeLeaf(d, frame.key, slots.tables));
   const pointsBack = hook?.endsWith("r") === true && frame.hosted?.kind === "pronoun" && frame.hosted.bind === "landmark";
   const landmark = pointsBack ? undefined : frame.hosted;
   if ((hook === undefined || hook.endsWith("r")) !== !landmark) throw noRule("a restrictor whose hook and landmark do not match");
   const occasions = frame.occasions ?? [];
   if (hook !== undefined && occasions.length) throw noRule("a hooked restrictor with occasions");
+  if (degrees.length && (occasions.length || landmark)) throw noRule("a graded restrictor with occasions or a landmark");
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values["series"] ?? "?"} on -${frame.values["ending"] ?? "?"}`);
+  if (degrees.length) return [unit([...degrees, leaf])];
   const pieces = occasions.map((detail) => occasionWord(detail, slots));
   for (const detail of occasions) slots.occasions.add(detail);
   if (!landmark) return [...pieces, leaf];

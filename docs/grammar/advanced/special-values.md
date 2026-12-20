@@ -24,7 +24,7 @@ Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
 - #special-values: 1 construction home, 1 rejection, 20 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
-- #special-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 3 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 16 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
@@ -322,6 +322,8 @@ The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *a
 > "An almost angry dog walks."
 
 With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely angry dog walks*.
+
+The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does: `zazozon vowurol wruwul hual.` is *Azozon almost always walks*, and `zazozon vowurol wrawul har.` is *Azozon hardly ever walks*.
 
 *Almost* can also be about your whole claim. A claim that holds all but a hair is stance, so the word goes on `/th/`: **`thruwul`** is *virtually* or *practically*, and **`thruwum`** is *more or less*. Compare this with *Azozon almost sits* above:
 

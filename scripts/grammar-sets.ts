@@ -65,7 +65,7 @@ export async function renderWordGrammar(root: string = ROOT): Promise<string> {
  * table resolves its members as it loads.
  */
 export async function parserInventories(): Promise<Record<string, unknown>> {
-  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, formInventory] =
+  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, markContext, formInventory] =
     await Promise.all([
       import("../src/closed-roots.js"),
       import("../src/parse/boundaries.js"),
@@ -84,6 +84,7 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
       import("../src/parse/tokens.js"),
       import("../src/parse/overlay-grade.js"),
       import("../src/parse/series.js"),
+      import("../src/parse/mark-context.js"),
       import("../src/forms/inventory.js"),
     ]);
   // An export read through an inventory (`perInventory`) gives the default spellings here, as the tables do.
@@ -93,6 +94,7 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
     BINDER_SERIES: series.binderSeries(inv),
     CLEARING_LINKERS: linkers.clearingLinkers(inv),
     CLOSED_ENTRIES: closedRoots.CLOSED_ENTRIES,
+    DEGREE_WORDS: markContext.degreeWords(inv),
     DIRECTIVE_ACTS: enforceStructure.directiveActs(inv),
     ENDINGS: glossInverse.glossEndings(inv),
     ENFORCE_TIME_HINGES: enforceStructure.ENFORCE_TIME_HINGES,

@@ -162,6 +162,8 @@ export const grammar = {
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it." },
         { anchor: "very-and-slightly.md#grading-the-action", quote: "A `/w/` degree word grades the adjective or adverb after it and never the verb" },
         { anchor: "digitless-exponents.md#how-big", quote: "immediately before the adjective or adverb" },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "An occasion takes `/w/` only before a `/w/` restrictor: before `hal` the occasion is on `/h/`, as in `herulal hal`." },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "A `/w/` occasion goes before a `/w/` restrictor only; before `hal` the occasion is on `/h/` (`herulal hal`)." },
       ],
       accept: [{ text: "zodozel welazem gonumul vowurol.", teach: true }, "zodozel welazem hadurom vowurol."],
       reject: [
@@ -173,6 +175,10 @@ export const grammar = {
         "zazozon wamezem vowurol.",
         "welazem zodozel vowurol.",
         "glonumul welazem zodozel vowurol.",
+        // A `/w/` occasion word before an `/h/` restrictor: it goes before a `/w/` restrictor only (`isOccasionBeforeH`, mark-context.ts).
+        "zazozon vowurol werulal hal.",
+        "zazozon vowurol werulal hual.",
+        "zazozon vowurol werulal har.",
       ],
     },
 
@@ -505,6 +511,8 @@ export const grammar = {
       { anchor: "very-and-slightly.md#grading-a-quality", quote: "In *a dog about as big as a house*, which a later page teaches with likeness, the adjective names the scale and claims only the match: it doesn't say the dog is big.", why: "a likeness reading, taught on a later page; no form is ruled out" },
       { anchor: "very-and-slightly.md#grading-the-action", quote: "It takes `/h/`, the letter for adverbs, because it grades the verb itself: it says the action happened only to some degree, not fully.", why: "the meaning of `haburom`; no form is ruled out" },
       { anchor: "very-and-slightly.md#beginner-what-changes", quote: "The first pours the wine once more; the second only sort of pours it, a hedged pour.", why: "a practice answer's meaning; no form is ruled out" },
+      { anchor: "very-and-slightly.md#beginner-english-to-ageben", quote: "*Ahelan never drinks the wine at all.*", why: "a practice prompt; no form is ruled out" },
+      { anchor: "very-and-slightly.md#beginner-english-to-ageben", quote: "z-Ahelan | d-wine | v-drink | [w-completely | h-never] :::", why: "a practice gloss; no form is ruled out" },
       { anchor: "longer-chains.md#complex-chaining", quote: "The `bl-` noun after a hook is a landmark (*in* / *at* / *for* it), and the hook has no role letter, so it is not one of the verb's `/h/` units.", why: "a pointer to the hooks page; the landmark rule is `hookPlainLandmark` of `hooks.md#extra-noun` (`zazozon vowurol al blohahal.`)" },
     ],
     pending: [],

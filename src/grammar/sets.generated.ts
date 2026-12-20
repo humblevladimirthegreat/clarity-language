@@ -482,6 +482,11 @@ export type ParserClosedEntriesMember =
   | "west"
   | "zebra";
 
+/** The members of the `parser.DEGREE_WORDS` set. */
+export type ParserDegreeWordsMember = "waburom" | "wadowem" | "wamezem" | "welazem" | "wohalal" | "wuhuram";
+/** The job ids the `parser.DEGREE_WORDS` set's rows carry. */
+export type ParserDegreeWordsJob = "completely" | "extremely" | "quite" | "slightly" | "sortOf" | "very";
+
 /** The members of the `parser.DIRECTIVE_ACTS` set. */
 export type ParserDirectiveActsMember = "yol" | "yom" | "yor" | "yul" | "yum" | "yur";
 /** The job ids the `parser.DIRECTIVE_ACTS` set's rows carry. */
@@ -1164,6 +1169,7 @@ export type SetName =
   | "parser.BINDER_SERIES"
   | "parser.CLEARING_LINKERS"
   | "parser.CLOSED_ENTRIES"
+  | "parser.DEGREE_WORDS"
   | "parser.DIRECTIVE_ACTS"
   | "parser.ENDINGS"
   | "parser.ENFORCE_TIME_HINGES"
@@ -1620,6 +1626,10 @@ export const GRAMMAR_SETS = {
       "present", "record", "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry", "swan",
       "tool", "walk", "wave", "west", "zebra",
     ],
+  },
+  "parser.DEGREE_WORDS": {
+    members: ["waburom", "wadowem", "wamezem", "welazem", "wohalal", "wuhuram"],
+    jobs: ["completely", "extremely", "quite", "slightly", "sortOf", "very"],
   },
   "parser.DIRECTIVE_ACTS": {
     members: ["yol", "yom", "yor", "yul", "yum", "yur"],

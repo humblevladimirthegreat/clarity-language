@@ -31,8 +31,9 @@ import type {
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { codeInventory, spellCode, spellFront } from "./word-codes.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
-import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
+import { isGenitiveHookWord } from "./hook-jobs.js";
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
 import { clauseScopes, hingeSense, hostedJoin, isBareEdge, turnEnded } from "./scope.js";
@@ -1051,7 +1052,7 @@ function buildResolve(
   };
   visitResult(result, resolveVisitor(ctx));
   const goodbyes = goodbyeSentences(result.utterances, ctx.goodbyes);
-  const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes });
+  const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes }, ctx.inventory);
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
   const scope = clauseScopes(result.utterances, tables, blanks, tones, cite);
   const pairings = respectivelyPairings(result);
@@ -1121,13 +1122,14 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
  * `sentenceBefore` window: a call, a polar word or an interjection is skipped) and fills the blanks when it holds a word
  * of each blank's letter, wherever the blank sits; after a `var` blank, a lone verb fills it. A range between two nouns
  * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
- * fills nothing.
+ * fills nothing. A short reply to a hooked `bl-` blank keeps the blank's hook (`replyHookMismatch`, fill-ask-jobs.md#whose).
  */
 export function fillAnswers(
   utterances: Utterance[],
   asks: AskRecord[],
   rangeBlanks: ReadonlyMap<LexWord, BlankRole | undefined>,
   context: VerblessContext,
+  inventory: FormInventory,
 ): AnswerRecord[] {
   const answers: AnswerRecord[] = [];
   const goodbyeUtterances = new Set(context.goodbyes.map((g) => g.utteranceIndex));
@@ -1173,7 +1175,12 @@ export function fillAnswers(
     const letters = blanks.map((blank) => roleOf(blank) ?? blank.pos);
     if (letters.some((letter) => !letter || letter === "number")) return;
     const said = new Set(body.wReply ? ["w"] : replyLetters(units));
-    if (letters.every((letter) => said.has(letter!))) answers.push({ utteranceIndex: i, askIndex: asks.indexOf(ask), form: "sameRole", blanks });
+    if (letters.every((letter) => said.has(letter!))) {
+      // A `bl-` blank after a hook keeps its hook too (fill-ask-jobs.md#whose): `el blohahal` does not answer `om blar`.
+      const mismatch = hookMismatch({ question: utterances[ask.utteranceIndex]!, index: ask.utteranceIndex, blanks, units }, inventory);
+      if (mismatch && kind === "shortReply") throw new ConstructionError("replyHookMismatch", mismatch);
+      if (!mismatch) answers.push({ utteranceIndex: i, askIndex: asks.indexOf(ask), form: "sameRole", blanks });
+    }
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === "th" || letters.some((want) => want === letter))) {
@@ -1186,6 +1193,37 @@ export function fillAnswers(
     }
   });
   return answers;
+}
+
+/** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */
+function hookedBl(walk: (v: Visitor) => void): Map<LexWord, LexWord> {
+  const out = new Map<LexWord, LexWord>();
+  let hook: LexWord | undefined;
+  const reach = (word: LexWord, slot?: WordSlot) => {
+    if (word.bl && hook) out.set(word, hook);
+    hook = slot === "hook" ? word : undefined;
+  };
+  // A blank `blar` is a join word, which the walk gives to `join`, not `word`.
+  walk({ word: reach, join: (word) => reach(word) });
+  return out;
+}
+
+/**
+ * The detail of a reply whose hooked `bl-` word keeps none of the hooks of the question's hooked `bl-` blanks
+ * (`yel zodozel om blar vowurol. el blohahal.`), or undefined when the hooks match or either side has none. A user
+ * reply (`om blazozon`) after a question with no `om` + `bl-` pair is left to `genitiveHost` (enforce-structure.ts),
+ * which names the missing pair (`yel el blar zahelan vowurol. om blazozon.`).
+ */
+function hookMismatch(pair: { question: Utterance; index: number; blanks: readonly LexWord[]; units: readonly Unit[] }, inventory: FormInventory): string | undefined {
+  const { question, index, blanks, units } = pair;
+  const asked = hookedBl((v) => visitUtterance(question, index, v));
+  const wanted = blanks.flatMap((blank) => (blank.bl && asked.has(blank) ? [{ blank, hook: asked.get(blank)! }] : []));
+  const said = [...hookedBl((v) => units.forEach((unit) => visitUnit(unit, v)))];
+  if (wanted.length === 0 || said.length === 0 || said.some(([, hook]) => wanted.some((want) => want.hook.raw === hook.raw))) return undefined;
+  const genitive = (hook: LexWord) => isGenitiveHookWord(hook, inventory);
+  if (said.some(([, hook]) => genitive(hook)) && ![...asked.values()].some(genitive)) return undefined;
+  const reply = said.map(([word, hook]) => `${hook.raw} ${word.raw}`).join(" ");
+  return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a bl- word)`;
 }
 
 /** The letters a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */

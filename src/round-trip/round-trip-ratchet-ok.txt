@@ -2381,6 +2381,7 @@ verb-and-stance-joins.md e930778cdb zazozon vowurol thal.
 verb-and-stance-joins.md f6f02171e7 dabedal zazozon vugudol vozedal val.
 verb-and-stance-joins.md fa9fc689de zazozon vowurol veruvol val.
 verb-and-stance-joins.md fe0cd1dda6 zazozon vowurol thahum blerulal thul.
+very-and-slightly.md 02094ca72e zazozon vowurol welazem hual.
 very-and-slightly.md 304de13855 zodozel welazem gonumul hadurom vowurol.
 very-and-slightly.md 329f00166d zodozel welazem hadurom vowurol.
 very-and-slightly.md 36ff0cd72c zodozel wohalal gonumul vowurol.

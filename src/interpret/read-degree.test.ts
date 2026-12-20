@@ -42,6 +42,32 @@ describe("reader: a degree word before a /th/ feeling word", () => {
   });
 });
 
+describe("reader: a degree word or a special number before a restrictor", () => {
+  /** Each occasion frame of the text's one reading, as its key, its word and its details; and its unread. */
+  function occasionFrames(text: string): { frames: string[]; unread: number } {
+    const [reading, ...more] = readTurn(text, tables);
+    assert.ok(reading && more.length === 0, `${text}: one reading`);
+    const frames: string[] = [];
+    const visit = (f: { key: string; family?: string; words: { raw: string }[]; details?: { kind: string; key: string; words: { raw: string }[] }[] }) => {
+      if (f.family === "occasion") frames.push([f.key, f.words.map((w) => w.raw).join(" "), ...(f.details ?? []).map((d) => `${d.kind} ${d.key} ${d.words.map((w) => w.raw).join(" ")}`)].join(" | "));
+    };
+    reading.frames.forEach(visit);
+    const pred = reading.claim.predicate[0];
+    if (pred?.kind === "thing") for (const d of pred.details) (d.frames ?? []).forEach(visit);
+    return { frames, unread: reading.unread.length };
+  }
+
+  it("keeps it as a degree detail of an /h/ restrictor's occasion frame, its claim bare (very-and-slightly.md#grading-a-quality)", () => {
+    assert.deepEqual(occasionFrames("zazozon vowurol welazem hual."), { frames: ["lexReading:restrictor | hual | degree slot:w welazem"], unread: 0 });
+    assert.deepEqual(occasionFrames("zazozon vowurol wruwul hual."), { frames: ["lexReading:restrictor | hual | degree lexReading:number wruwul"], unread: 0 });
+  });
+
+  it("grades a /w/ restrictor, not the adjective after it; a /w/ occasion word stays off the frame", () => {
+    assert.deepEqual(occasionFrames("zazozon wamezem wal guzemel."), { frames: ["lexReading:restrictor:w | wal | degree slot:w wamezem"], unread: 0 });
+    assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:w | wal"], unread: 0 });
+  });
+});
+
 describe("reader: a degree word before a /w/ feeling word", () => {
   it("grades the feeling word, a slot:w degree detail of its sake frame, not the stimulus goyom", () => {
     assert.deepEqual(stimulus("zonal wamezem wawethumem goyom blalazun."), ["lexReading:sake | wawethumem | degree slot:w wamezem"]);

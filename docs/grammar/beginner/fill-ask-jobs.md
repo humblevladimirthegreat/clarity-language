@@ -16,8 +16,8 @@ Page shape read by code:
 Sections named by data:
 - #what-kind: 1 construction home, 7 grammar row cites (src/grammar/)
 - #when: 4 grammar row cites (src/grammar/)
-- #where: 6 grammar row cites (src/grammar/)
-- #whose: 4 grammar row cites (src/grammar/)
+- #where: 7 grammar row cites (src/grammar/)
+- #whose: 1 rejection, 7 grammar row cites (src/grammar/)
 - #how: 4 grammar row cites (src/grammar/)
 - #why: 6 grammar row cites (src/grammar/)
 - #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 48 grammar row cites (src/grammar/)
@@ -121,7 +121,19 @@ Answer with the hook and the landmark, keeping the `bl-`{data-form=form.roleLett
 **Compare with:** *when?* is `har` on `/h/`. Occasions are times or cases, so a place never goes there.
 
 ### Whose? {#whose}
-<!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?* (`yel zodozel om blar vowurol.`). `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel zodozel om blar vowurol. om blazozon.`). -->
+<!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?* (`yel zodozel om blar vowurol.`). `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel zodozel om blar vowurol. om blazozon.`). The reply keeps the blank's hook: another hook (`el blohahal`) is refused. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #whose | rows b1dee9c3f1f9 | prose 2ce06ac78b8b | first stamp by agent 2026-12-20
+rows: 1 (src/grammar/fill-ask.ts)
+row replyHookMismatch | predicate | closed | rejects replyHookMismatch
+  predicate: fillAnswers (kept as code)
+  decision: D-103
+  advice: A blank answer keeps its blank's hook (`om blazozon`).
+  also cites: fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose
+  accept: yel zodozel om blar vowurol. om blazozon.
+  teach: yel zodozel om blar vowurol. om blazozon. ; yel el blar zahelan vowurol. el blohahal.
+  reject: yel zodozel om blar vowurol. el blohahal.
+-->
 
 To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `blar`. That's the shape of *where?* again: a hook, then the blank. Because `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, the question asks *who uses it?*
 
@@ -131,7 +143,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 >
 > "Whose dog walks?"
 
-Answer with the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel zodozel om blar vowurol. om blazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is not a sentence; as a reply to *whose?* it is a short reply.
+Answer with the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel zodozel om blar vowurol. om blazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is not a sentence; as a reply to *whose?* it is a short reply. The reply keeps the blank's hook: `el blohahal` (*at home*) answers *where?*, not *whose?*, so as a reply to this question it is not well formed.
 
 ### How? {#how}
 <!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word and the blank is `blar`; a hook's landmark is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`). -->

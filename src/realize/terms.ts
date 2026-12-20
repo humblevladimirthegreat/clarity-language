@@ -252,19 +252,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     const model = isAsOfResume(d) ? undefined : d.hosted && roleTerm(d.hosted, "b", undefined, tables);
     return hingePair(hingeLabel(d, "w"), d.key === "slot:likeness" ? model?.replace(/^(\[?)b-/, "$1bl-") : model);
   });
-  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => {
-    // A number as a degree word (special-values.md: `wruwul gonumul`) is the number's leaf on `/w/`.
-    // The asked number on -r (digitless-exponents.md#how-many: `wrar`) hosts a blank, as a count's blank does.
-    if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return `w-${numberDetailLeaf(d).slice(2)}`;
-    // A numeric prefix on `/w/` (numeric-derivation.md) is a built word, written from its stem.
-    if (d.key === "xFamily:numeric") return plainWord(d, "w", d.values["root"], tables);
-    // An aside on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`) is the `/w/` word it stands for (details-g-span.ts).
-    const span = degreeSpan(d, tables);
-    if (span) return span;
-    if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
-    if (d.details?.length) throw noRule(`a degree word with its own detail`);
-    return plainWord(d, "w", d.values["root"], tables);
-  });
+  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => degreeLeaf(d, detail.key, tables));
   // A built word (built.ts) is its front and its stem, which the reader records as `root`, parts joined at `x`.
   const built = detail.values["built"];
   // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds) labels its stem, the root and its hook,
@@ -273,7 +261,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
   const head = marked(tones, built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables));
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
-  const restrictor = restrictors.length ? [restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables)] : [];
+  const restrictor = restrictors.length ? restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables) : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
   const headed = asOf[0]?.key === "slot:asOf" ? besideHost("sentence.asOfWPair.W", [withPlural(head, detail.values)], asOfPairs) : [...asOfPairs, withPlural(head, detail.values)];
   return unit([...moods, ...degrees, ...restrictor, ...headed, ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
@@ -310,19 +298,36 @@ function lateralWord(detail: MeaningDetail, pos: string, root: string, tables: C
 }
 
 /**
- * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
- * before the adjective, so every `/w/` word before it is one of its occasions; it reads as listed when there are any.
- * An asked one (`yel war guzemel zazozon`, *How sleepy?*) is its fill-ask gloss, `w-when` (restrictorLeaf).
+ * One degree word of `on` as its `/w/` leaf: a number (special-values.md: `wruwul gonumul`) as the number's leaf on `/w/`,
+ * the asked number on -r (digitless-exponents.md#how-many: `wrar`) hosting a blank as a count's blank does; a numeric
+ * prefix (numeric-derivation.md) from its stem; an aside on `/w/` (spans.md#pos: `w(zazozon vezuyol) gerulol`) as the
+ * `/w/` word it stands for (details-g-span.ts); else the plain `/w/` word.
  */
-function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, listed: boolean, tables: ClassifyTables): string {
+export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables): string {
+  if (d.key === "lexReading:number" && (!d.hosted || d.hosted.kind === "blank")) return `w-${numberDetailLeaf(d).slice(2)}`;
+  if (d.key === "xFamily:numeric") return plainWord(d, "w", d.values["root"], tables);
+  const span = degreeSpan(d, tables);
+  if (span) return span;
+  if (d.key !== "slot:w") throw noRule(`${d.key} on ${on}`);
+  if (d.details?.length) throw noRule(`a degree word with its own detail`);
+  return plainWord(d, "w", d.values["root"], tables);
+}
+
+/**
+ * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
+ * before the adjective, so every `/w/` word the adjective holds before it is one of its occasions; it reads as listed when
+ * there are any. Its own degree words (`restrictor.degree`: `wamezem wal guzemel`) go right before it. An asked one
+ * (`yel war guzemel zazozon`, *How sleepy?*) is its fill-ask gloss, `w-when` (restrictorLeaf).
+ */
+function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, listed: boolean, tables: ClassifyTables): string[] {
   const [frame, ...more] = frames;
-  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.details?.length && !frame!.hosted && !frame!.occasions?.length;
+  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.hosted && !frame!.occasions?.length;
   if (more.length || pos !== "g" || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending" || key === "ask")) {
     throw noRule(`a ${frame!.key} frame on an adjective`);
   }
   const leaf = restrictorLeaf(frame!.values, "w", listed, tables);
   if (!leaf) throw noRule(`a restrictor on an adjective of series ${frame!.values["series"] ?? "?"} on -${frame!.values["ending"] ?? "?"}`);
-  return leaf;
+  return [...(frame!.details ?? []).map((d) => degreeLeaf(d, frame!.key, tables)), leaf];
 }
 
 /**

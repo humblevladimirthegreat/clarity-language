@@ -46,7 +46,7 @@ import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
-import { modifier, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
+import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -74,8 +74,9 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {
     const sakeDegree = frame.family === "sake" && d.key === "slot:w" && d.kind === "degree";
+    const restrictorDegree = frame.key === "lexReading:restrictor" && d.kind === "degree" && gradesRestrictorHere(d.words[0]!, here);
     const aside = d.key === "unit:writingSpan" && d.kind === "aside";
-    if (sakeDegree || aside) frame.details = [...(frame.details ?? []), d];
+    if (sakeDegree || restrictorDegree || aside) frame.details = [...(frame.details ?? []), d];
     else unread(here, "unplaced", d.key, d.words[0]);
   }
 }

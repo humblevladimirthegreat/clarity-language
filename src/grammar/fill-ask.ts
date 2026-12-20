@@ -165,6 +165,26 @@ export const grammar = {
       ],
       reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal.", "yel har zahelan vowurol. gelazem.", "yel bar zahelan vowurol. hanurul."],
     },
+    // The reply's hook against the hook before the question's `bl-` blank (`hookMismatch` in `fillAnswers`,
+    // resolve.ts): no field compares hooks across sentences, as no field compares letters (`replyLetterMismatch`).
+    {
+      id: "replyHookMismatch",
+      shape: "predicate",
+      rejection: "replyHookMismatch",
+      predicate: "fillAnswers",
+      status: "closed",
+      decision: "D-103",
+      advice: "A blank answer keeps its blank's hook (`om blazozon`).",
+      message: "a reply that answers a `bl-` blank after a hook keeps the blank's hook: `om` + the user for `om blar` (`om blazozon`), `el` + a place for `el blar`",
+      cite: [
+        { anchor: "fill-ask-jobs.md#whose", quote: "The reply keeps the blank's hook: `el blohahal` (*at home*) answers *where?*, not *whose?*" },
+        { anchor: "fill-ask-jobs.md#whose", quote: "The reply keeps the blank's hook: another hook (`el blohahal`) is refused." },
+        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel el blar zahelan vowurol. el blohahal.`" },
+        { anchor: "fill-ask-jobs.md#whose", quote: "Answer with the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel zodozel om blar vowurol. om blazozon.`" },
+      ],
+      accept: [{ text: "yel zodozel om blar vowurol. om blazozon.", teach: true }, { text: "yel el blar zahelan vowurol. el blohahal.", teach: true }],
+      reject: ["yel zodozel om blar vowurol. el blohahal."],
+    },
     // One gradable word in the sentence before, or none to reach (`wReplyHost`, enforce-structure.ts): no field counts
     // over the sentence before (run-state R4, Fields).
     {

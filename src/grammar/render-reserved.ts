@@ -131,6 +131,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "questions|polar-inventory.md#check-backs": "Turn words (`/y/`)",
   "questions|topic.md#topic": "Turn words (`/y/`)",
   "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
+  "fill-ask|fill-ask-jobs.md#whose": "Role-letter structure",
   "dependents|sentence-linkers.md#past-a-period": "Role-letter structure",
   "spans|spans.md#pos": "Spans",
   "spans|spans.md#y-spans": "Turn words (`/y/`)",
