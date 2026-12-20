@@ -283,7 +283,9 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     // The standing orders' firings ran after the turn's own steps: take their lines out, to tell them after the turn's.
     const fired = firedLines(ctx, turn.steps.length, turn.firings);
     if (turn.outcome === "parse") {
-      ctx.lines.push({ kind: "confused", card: { kind: "sentence", message: turn.error ?? "The sentence did not read." } });
+      // The session's refusal names its rule as `attempt`'s card does: the rejection as the kind, with its anchor.
+      const card = { kind: turn.rejection ?? "sentence", message: turn.error ?? "The sentence did not read.", ...(turn.anchor ? { anchor: turn.anchor } : {}) };
+      ctx.lines.push({ kind: "confused", card });
       return "parse";
     }
     if (turn.outcome === "beyond") {

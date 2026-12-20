@@ -21,7 +21,9 @@
  * log with `asWritten` keeps them as written, for a tool that reads the spelling (the round trip's one-turn log).
  */
 import { invariant } from "../assert.js";
+import type { RejectionId } from "../grammar/ids.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { segmentUtterance } from "../parse/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
@@ -75,7 +77,20 @@ export type LogEntry = Turn & {
   addressees?: Addressed;
 };
 
-export type Rejected = Turn & { error: string };
+/** The grammar rule a parse error breaks, when it names one (a `ConstructionError`): its rejection id and anchor. */
+export type RuleBroken = {
+  /** The registry id of the broken rule. */
+  rejection?: RejectionId;
+  /** The grammar section that states the rule (`page.md#id`). */
+  anchor?: string;
+};
+
+export type Rejected = Turn & { error: string } & RuleBroken;
+
+/** The rule a caught parse error breaks: its rejection and anchor for a `ConstructionError`, else nothing. */
+export function ruleBroken(error: unknown): RuleBroken {
+  return error instanceof ConstructionError ? { rejection: error.rejection, anchor: error.anchor } : {};
+}
 
 export type LogOptions = {
   /** How many earlier turns the host parses with each new one. Unset: the whole transcript. */
@@ -174,7 +189,7 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
     parsed = (log.options.parse ?? parseWithTables)(transcript([...context, turn]), tables);
   } catch (error) {
     if (!isParseRejection(error)) throw error;
-    return { ...log, rejected: [...log.rejected, { ...turn, error: error.message }] };
+    return { ...log, rejected: [...log.rejected, { ...turn, error: error.message, ...ruleBroken(error) }] };
   }
   let entries = log.entries;
   if (turn.text.trim() && absorbsCall(log, context, parsed, tables)) {

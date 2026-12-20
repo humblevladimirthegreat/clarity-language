@@ -130,8 +130,11 @@ describe("run: statements", () => {
     for (const gloss of ["y-yes", "y-no-soft"]) {
       const t = toy();
       const session = createSession(t.host, tables);
-      // With no sentence before it, *yes* or *no* is not a sentence.
-      assert.equal((await run(spell(gloss), session)).outcome, "parse");
+      // With no sentence before it, *yes* or *no* is not a sentence; the result names the rule and its section.
+      const first = await run(spell(gloss), session);
+      assert.equal(first.outcome, "parse");
+      assert.ok(first.rejection, first.error);
+      assert.equal(first.anchor, "sentence-linkers.md#past-a-period");
       await run(spell(PAID), session);
       const r = await run(spell(gloss), session);
       assert.equal(r.outcome, "ok", r.error ?? "");
