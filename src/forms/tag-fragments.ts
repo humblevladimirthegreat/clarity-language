@@ -10,11 +10,13 @@
  * A fragment of one letter spells that letter as well as the form it names (an ending, a role letter, a force
  * vowel), so the letter is set aside as a candidate: a letter taught as a sound is tagged `none` by hand. Every tag
  * but the first rule's is a `review` line in the dry run. A fragment no rule decides is left, and so is every fragment
- * on a page no family file judges (`prose.judged`): those are tagged by someone reading their sentence.
+ * on a page no family file judges (`prose.judged`): those are tagged by someone reading their sentence, who writes
+ * the tags to a file that `--apply FILE` places ({@link placeHandTags}); the log names each one's candidates
+ * ({@link leftCandidates}).
  */
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile } from "../grammar/types.js";
-import { judgedSets, pageFragments, tagAfter, type Fragment, type MemberRef, type SectionSets } from "./fragments.js";
+import { judgedSets, membersSpelled, pageFragments, tagAfter, tagProblem, type Fragment, type MemberRef, type SectionSets } from "./fragments.js";
 
 /** The set of the alphabet's letters, which a one-letter fragment always spells. */
 export const LETTER_SET = "form.letter";
@@ -66,8 +68,95 @@ export function pageTags(text: string, page: string, judged: boolean, rule: Sect
   return { page, judged, tags, left };
 }
 
+/**
+ * What the log names for a fragment left: the members it spells (its section's when the section's sets hold one,
+ * else any set's), and for letters no member spells, each split into two runs that each spell a member, the parts a
+ * sequence tag may name (`bl` → `b` the extra-noun role letter, … + `l`).
+ */
+export function leftCandidates(fragment: Fragment): string {
+  const members = fragment.candidates.length > 0 ? fragment.candidates : fragment.anySet;
+  if (members.length > 0) return `spells ${members.join(" ")}`;
+  const splits: string[] = [];
+  for (let at = 1; at < fragment.letters.length; at++) {
+    const head = fragment.letters.slice(0, at);
+    const tail = fragment.letters.slice(at);
+    const [first, second] = [membersSpelled(head), membersSpelled(tail)];
+    if (first.length && second.length) splits.push(`${head}+${tail}: ${head} = ${first.join(" ")}; ${tail} = ${second.join(" ")}`);
+  }
+  return splits.length ? `spells no member; splits ${splits.join(" | ")}` : "spells no member";
+}
+
+/** One line of a hand-tag file: the span as written on `line` of `page` (its path from the repo root), and its tag. */
+export type HandTag = { page: string; line: number; span: string; tag: string; at: number };
+
+/**
+ * A hand-tag file (`--apply FILE`): one tab-separated line per tag, `page:line`, the span as written, the tag, as the
+ * log writes its first columns; blank lines and lines starting with `#` are skipped. A malformed line is a problem.
+ */
+export function readHandTags(text: string): { tags: HandTag[]; problems: string[] } {
+  const tags: HandTag[] = [];
+  const problems: string[] = [];
+  text.split("\n").forEach((raw, i) => {
+    const row = raw.replace(/\r$/, "");
+    if (!row.trim() || row.startsWith("#")) return;
+    const cells = row.split("\t");
+    const where = /^(.+):(\d+)$/.exec(cells[0] ?? "");
+    if (cells.length !== 3 || !where || !cells[1] || !/^[^\s{}]+$/.test(cells[2] ?? "")) {
+      problems.push(`line ${i + 1}: not page:line, span and tag, tab-separated, with no space or brace in the tag: ${row}`);
+      return;
+    }
+    tags.push({ page: where[1]!, line: Number(where[2]), span: cells[1], tag: cells[2]!, at: i + 1 });
+  });
+  return { tags, problems };
+}
+
+/**
+ * The hand tags of a file placed on their pages, or every problem when any line fails, so that nothing is written: a
+ * span that is no fragment on that line of its page, a span whose fragments on the line are all tagged already (by the
+ * page or by an earlier line of the file), and a tag `tagProblem` fails (a part that names no member, or parts whose
+ * spellings joined are not the span's letters). The lines for one span on one line tag its untagged fragments in order.
+ * `read` gives a page's text by its path, or undefined for a path that is no grammar page.
+ */
+export function placeHandTags(tags: readonly HandTag[], read: (page: string) => string | undefined): { pages: Map<string, { text: string; tags: Pick<FragmentTag, "fragment" | "tag">[] }>; problems: string[] } {
+  const pages = new Map<string, { text: string; tags: Pick<FragmentTag, "fragment" | "tag">[] }>();
+  const fragments = new Map<string, Fragment[]>();
+  const problems: string[] = [];
+  for (const hand of tags) {
+    const at = `line ${hand.at} (${hand.page}:${hand.line} ${hand.span})`;
+    let page = pages.get(hand.page);
+    if (!page) {
+      const text = read(hand.page);
+      if (text === undefined) {
+        problems.push(`${at}: ${hand.page} is no grammar page`);
+        continue;
+      }
+      page = { text, tags: [] };
+      pages.set(hand.page, page);
+      fragments.set(hand.page, pageFragments(text, hand.page.split("/").at(-1)!));
+    }
+    const onLine = fragments.get(hand.page)!.filter((f) => f.line === hand.line && f.span === hand.span);
+    if (onLine.length === 0) {
+      problems.push(`${at}: the span is no fragment on that line of its page`);
+      continue;
+    }
+    const taken = new Set(page.tags.map((t) => t.fragment.index));
+    const next = onLine.find((f) => f.tag === undefined && !taken.has(f.index));
+    if (!next) {
+      problems.push(`${at}: the span already has a tag${onLine.length > 1 ? ` (each of its ${onLine.length} on the line)` : ""}`);
+      continue;
+    }
+    const problem = tagProblem(hand.tag, next.letters);
+    if (problem) {
+      problems.push(`${at}: ${problem}`);
+      continue;
+    }
+    page.tags.push({ fragment: next, tag: hand.tag });
+  }
+  return { pages, problems };
+}
+
 /** The text with each tag written right after its fragment's closing backticks. */
-export function writeTags(text: string, tags: readonly FragmentTag[]): string {
+export function writeTags(text: string, tags: readonly Pick<FragmentTag, "fragment" | "tag">[]): string {
   const at = tags.map(({ fragment, tag }) => {
     const end = fragment.index + fragment.span.length;
     if (tagAfter(text, end)) throw new Error(`fragment ${fragment.span} at line ${fragment.line} already has a tag`);

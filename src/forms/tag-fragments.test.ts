@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { pageFragments, type Fragment, type SectionSets } from "./fragments.js";
-import { chooseTag, pageTags, writeTags } from "./tag-fragments.js";
+import { chooseTag, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags } from "./tag-fragments.js";
 
 const fragment = (candidates: string[], anySet: string[]): Fragment => ({
   span: "-r",
@@ -85,5 +85,65 @@ describe("pageTags and writeTags", () => {
       pageFragments(written, "page.md", ENDINGS).map((f) => f.tag ?? ""),
       ["parser.WORD_ENDING_CONSTRUCTIONS.named", ENDING, "parser.WORD_ENDING_CONSTRUCTIONS.named", "", ENDING],
     );
+  });
+});
+
+describe("leftCandidates", () => {
+  it("names the members a fragment spells, else its splits into two runs that each spell a member", () => {
+    assert.equal(leftCandidates(fragment([ENDING], [LETTER, ENDING])), `spells ${ENDING}`);
+    assert.equal(leftCandidates(fragment([], [LETTER, ENDING])), `spells ${LETTER} ${ENDING}`);
+    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" });
+    assert.match(bl, /^spells no member; splits b\+l: b = form\.roleLetter\.extraNoun .*; l = .*form\.letter\.lateral/);
+  });
+});
+
+describe("readHandTags and placeHandTags", () => {
+  const PAGE_PATH = "docs/grammar/beginner/page.md";
+  const PAGE = [
+    "# Page",
+    "",
+    "## Section {#section}",
+    "",
+    `The front \`bl-\` and \`bl-\` again, \`-r\` and \`-r\`{data-form=${ENDING}}, \`-rx\`, and \`u\`.`,
+    "",
+  ].join("\n");
+  const read = (page: string) => (page === PAGE_PATH ? PAGE : undefined);
+  const place = (file: string) => placeHandTags(readHandTags(file).tags, read);
+
+  it("reads page:line, span and tag, skipping blank and # lines, and names a malformed line", () => {
+    const { tags, problems } = readHandTags(`# comment\n\n${PAGE_PATH}:5\tbl-\tnone\n${PAGE_PATH}:5\tbl-\n${PAGE_PATH}\tu\tnone\n`);
+    assert.deepEqual(tags, [{ page: PAGE_PATH, line: 5, span: "bl-", tag: "none", at: 3 }]);
+    assert.equal(problems.length, 2);
+    assert.match(problems[0]!, /^line 4: not page:line, span and tag/);
+  });
+
+  it("tags the fragments of one span on one line in order, a sequence tag and none, and writes them", () => {
+    const { pages, problems } = place(`${PAGE_PATH}:5\tbl-\tform.roleLetter.extraNoun+'l'\n${PAGE_PATH}:5\tbl-\tnone\n${PAGE_PATH}:5\t-rx\t${ENDING}+form.roleLetter.joiner\n`);
+    assert.deepEqual(problems, []);
+    const { text, tags } = pages.get(PAGE_PATH)!;
+    assert.equal(
+      writeTags(text, tags).split("\n")[4],
+      `The front \`bl-\`{data-form=form.roleLetter.extraNoun+'l'} and \`bl-\`{data-form=none} again, \`-r\` and \`-r\`{data-form=${ENDING}}, \`-rx\`{data-form=${ENDING}+form.roleLetter.joiner}, and \`u\`.`,
+    );
+  });
+
+  it("refuses a span not on its line, a span already tagged, a tag naming no member, parts that do not join, and no grammar page", () => {
+    const { problems } = place(
+      [
+        `${PAGE_PATH}:4\tu\tnone`,
+        `${PAGE_PATH}:5\t-r\t${ENDING}`,
+        `${PAGE_PATH}:5\t-r\tnone`,
+        `${PAGE_PATH}:5\tu\tform.forceVowel.noSuchJob`,
+        `${PAGE_PATH}:5\t-rx\tform.roleLetter.joiner+'r'`,
+        "docs/grammar/beginner/other.md:5\tu\tnone",
+      ].join("\n"),
+    );
+    assert.deepEqual(problems, [
+      `line 1 (${PAGE_PATH}:4 u): the span is no fragment on that line of its page`,
+      `line 3 (${PAGE_PATH}:5 -r): the span already has a tag (each of its 2 on the line)`,
+      `line 4 (${PAGE_PATH}:5 u): data-form=form.forceVowel.noSuchJob names no member of a spelling set`,
+      `line 5 (${PAGE_PATH}:5 -rx): data-form=form.roleLetter.joiner+'r' is spelled xr, not rx`,
+      "line 6 (docs/grammar/beginner/other.md:5 u): docs/grammar/beginner/other.md is no grammar page",
+    ]);
   });
 });
