@@ -109769,5 +109769,570 @@
       "id": "forms-fragment-hand-tags",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T13:17:17.810Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:17:17.798Z",
+      "id": "forms-fragment-check",
+      "kind": "taken-up"
+    },
+    "seq": 5833,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:18.805Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5834,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:17:19.033Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "run-started"
+    },
+    "seq": 5835,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:23:43.328Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "phase-started"
+    },
+    "seq": 5836,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:24:05.396Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.04
+      },
+      "finished": "1",
+      "id": "solver-taught-rows",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 87
+        },
+        "cells": {
+          "opus/session": 6.04
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.04
+      }
+    },
+    "seq": 5837,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:24:11.808Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 5838,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:35.645Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-check",
+      "kind": "phase-started"
+    },
+    "seq": 5839,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:37.625Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.61
+      },
+      "id": "forms-fragment-check",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "cells": {
+          "opus/session": 3.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.61
+      }
+    },
+    "seq": 5840,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:37.679Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-20T13:32:37.633Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). Only a set the oracle builds shows the engines read a respelled page as the original, and the ending set is the one sequence-tag set a story already in the backlog makes buildable; the check and the notes land now, so writers get the build's message without waiting. (b) cannot show the engines' half, since the parser still reads some role letters by letter, and (c) proves the two halves on different sets.",
+            "text": "**The trial has no set the engines can judge.** D2 asks for a trade of two members of a set that sequence tags name, judged on the engines. The oracle (`engine-diff --forms`) refuses each such set today: the role letters by their pin, the `form.*` part tables as undrilled, the word endings because the drill finds their trades broken.\n   - (a) Move D2 to a new story after `forms-drill-follow-ups-2026-12-20`, which makes the ending set row-driven: it trades `concrete` and `named` (both carry sequence tags with the plural) and judges them with the oracle. The next phase writes that story, takes D2 out of this one, and lands D1 and D3 to D6.\n   - (b) Run the trial now on the role letters `b` and `g` (the `bl-` and `gl-` sequence tags): `retie-docs --forms --write` and the build in a scratch worktree, the engines judged only as far as they go, each difference reported as the trade's or the parser's.\n   - (c) Run two trials now: the role letters for the retie of sequence tags and the build, and a row-driven set that tags name (such as `parser.JOIN_SERIES`) for the engines' judgement.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Only a set the oracle builds shows the engines read a respelled page as the original, and the ending set is the one sequence-tag set a story already in the backlog makes buildable; the check and the notes land now, so writers get the build's message without waiting. (b) cannot show the engines' half, since the parser still reads some role letters by letter, and (c) proves the two halves on different sets."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-fragment-check",
+        "kind": "story"
+      }
+    },
+    "seq": 5841,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:40.641Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:32:40.619Z",
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "taken-up"
+    },
+    "seq": 5842,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:41.842Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 5843,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:32:41.866Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "run-started"
+    },
+    "seq": 5844,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:42:00.000Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "phase-started"
+    },
+    "seq": 5845,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:42:01.670Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.3
+      },
+      "finished": "2",
+      "id": "solver-taught-rows",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "cells": {
+          "opus/session": 3.3
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.3
+      }
+    },
+    "seq": 5846,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:42:01.849Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "finishing"
+    },
+    "seq": 5847,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:42:01.891Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:42:01.881Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "04a3f55d3becbc9d99c02ce5b739d2d5445225b5",
+      "step": "retro",
+      "tip": "b9abba18950920faa27fb063e3a02f8b1b49ebe8"
+    },
+    "seq": 5848,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:43:26.045Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drill-shared-code-gloss-index",
+        "kind": "story"
+      },
+      "value": 21
+    },
+    "seq": 5849,
+    "subject": {
+      "id": "drill-shared-code-gloss-index",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:44:31.138Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-20T13:44:31.087Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-fragment-check",
+        "kind": "story"
+      },
+      "text": "(a). Only a set the oracle builds shows the engines read a respelled page as the original, and the ending set is the one sequence-tag set a story already in the backlog makes buildable; the check and the notes land now, so writers get the build's message without waiting. (b) cannot show the engines' half, since the parser still reads some role letters by letter, and (c) proves the two halves on different sets."
+    },
+    "seq": 5850,
+    "subject": {
+      "id": "forms-fragment-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:42.304Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "cells": {
+          "opus/session": 1.16
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.16
+      }
+    },
+    "seq": 5851,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:42.331Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:45:42.323Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "2a99ca50559924527a1c143748396dabaa8c30dd",
+      "step": "rebase",
+      "tip": "97df77c9fdd6c8e35eef7737e8e90acd8fcc177c"
+    },
+    "seq": 5852,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:42.429Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:45:42.413Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "2a99ca50559924527a1c143748396dabaa8c30dd",
+      "step": "rebase",
+      "tip": "8dfbec290e15ec46e0484aebfa167303c28b0706"
+    },
+    "seq": 5853,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:47.376Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-taught-rows",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 88
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 5854,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:47.422Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:45:47.413Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "2a99ca50559924527a1c143748396dabaa8c30dd",
+      "step": "merge",
+      "tip": "1d83b77f2e3d832ae8d051673bdac5ba61923323"
+    },
+    "seq": 5855,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:47.645Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:45:47.635Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "e5da86fc4ebbf34f0a1877db96e61ec13f9b2722",
+      "step": "fold",
+      "tip": "1d83b77f2e3d832ae8d051673bdac5ba61923323"
+    },
+    "seq": 5856,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:48.037Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T13:45:48.028Z",
+      "id": "solver-taught-rows",
+      "kind": "step-begun",
+      "main": "e5da86fc4ebbf34f0a1877db96e61ec13f9b2722",
+      "step": "cleanup",
+      "tip": "1d83b77f2e3d832ae8d051673bdac5ba61923323"
+    },
+    "seq": 5857,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T13:45:48.405Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 21,
+        "files_changed": 28,
+        "lines": {
+          "backlog": {
+            "added": 93,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 157,
+            "moved": 0,
+            "removed": 36
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 7,
+            "moved": 0,
+            "removed": 4
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 15,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 107,
+            "moved": 1,
+            "removed": 11
+          }
+        },
+        "lines_added": 379,
+        "lines_modified": 51,
+        "lines_removed": 55
+      },
+      "id": "solver-taught-rows",
+      "kind": "done"
+    },
+    "seq": 5858,
+    "subject": {
+      "id": "solver-taught-rows",
+      "kind": "story"
+    }
   }
 ]
