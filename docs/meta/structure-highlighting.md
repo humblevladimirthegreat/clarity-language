@@ -1,6 +1,6 @@
 # Structure highlighting
 
-The code is `src/highlight/`; `npm run highlight -- '<text>'` prints a passage's annotations, one line each. Grammar pages draw them at build time ([grammar pages](#grammar-pages)).
+The code is `src/highlight/`; `npm run highlight -- '<text>'` prints a passage's annotations, one line each. The marks are drawn in two places: on grammar pages at build time ([grammar pages](#grammar-pages)), and on the Inspect page, over the pasted passage in the browser ([the Inspect page](#inspect-page)).
 
 The interpreter's readings are the authority, as for the [mind map](mind-map.md): the reader's classes are owned by the [classification table](interpreter.md#classification-table). This page owns the marks, what each annotation says, and where each comes from; it decides no reading.
 
@@ -33,7 +33,7 @@ A join that opens a sentence (`xal` after a period) draws no fence across the pe
 
 A word's index is its `LexWord`'s `at`, counted over the passage's words, end marks left out. `wordRanges` (`src/highlight/ranges.ts`) fills each `SELF` slot as the parser reads it (`fillSelf`), splits the filled text into words with the tokenizer, finds each word in turn, and maps it back to the text as written, so a range over a `SELF` word covers the slot. A span (`d[…]`, `d<…>`) is one word. When a word is not found where it should be, there are no ranges, and so no annotations (`src/highlight/annotate.test.ts`).
 
-Nothing reachable from `src/highlight/index.ts` may import a `node:` module or a `load*()` helper, since the Inspect page will load it; `src/browser-entries.test.ts` bundles it as an entry ([browser entries](code-layout.md#browser-entries)).
+Nothing reachable from `src/highlight/index.ts` may import a `node:` module or a `load*()` helper, since the Inspect page loads it, as `@highlight-browser`; `src/browser-entries.test.ts` bundles it with the site's other aliases ([browser entries](code-layout.md#browser-entries)).
 
 ## Grammar pages
 <a id="grammar-pages"></a>
@@ -65,3 +65,12 @@ Morph-gloss lines, English and prose are never touched, and neither is an `agebe
 A span with a `SELF` slot keeps the site's name filling: each stretch of text between two mark edges that holds a slot is a `<SelfCode bare>`, inside the marks that cover it.
 
 **The drawing.** `docs/grammar/.vitepress/theme/highlight.css` draws the marks, in light and dark mode, with no padding, border or margin on a mark. A fence is an underline whose hue is its series' first vowel, solid when closed and dashed when open, lower by its depth so an outer fence sits under an inner one. A topic's opening word has a line above it, solid to introduce, double for a change, dotted for a return and wavy for a clear; each sentence it governs has a rule at its left edge. The topic pronoun keeps a colour and a bold weight, a tag another colour and a slant. Hovering any pronoun outlines its antecedents: `installPronounHover` (`docs/grammar/.vitepress/theme/highlight-hover.ts`) reads the ids the build wrote.
+
+## The Inspect page
+<a id="inspect-page"></a>
+
+The Inspect page is the second place the marks are drawn. Its viewer (`docs/grammar/.vitepress/components/GlossViewer.vue`) reaches `src/highlight/` only through the `@highlight-browser` alias of `docs/grammar/.vitepress/config.ts`, and reads the marks in the browser from the parse it already made for the gloss: `highlightReadings` over `readParse` of that parse, so the passage is parsed once.
+
+**A sentence that fails.** When the whole passage reads to nothing (a word or a sentence does not parse, or its words do not map), `textMarks` (`src/highlight/passage.ts`) reads each sentence alone, split after each end mark, and shifts its marks into the passage, so the sentence that fails draws nothing and the others keep their marks; a pronoun then points only inside its own sentence (`src/highlight/passage.test.ts`).
+
+**Inside each word's box.** The Gloss view draws each word in a box that takes its click, hover and selection, so each box gets its share of the marks (`tokenMarks`), drawn by `markupText` inside it; a topic's sentence rule goes on the stretch's first word only. The stream gets the class `ab-marked`, so `highlight.css` draws the marks with the rules it uses on grammar pages, and each box keeps room below its text for the deepest stack of fence underlines. Antecedent ids are `gv1`, `gv2`, …, apart from the page's own build-time `ab` ids, and `installPronounHover` outlines them as on a grammar page. It only listens, so hovering or clicking a pronoun still opens the word's card (`docs/grammar/.vitepress/theme/highlight-hover.test.ts`).

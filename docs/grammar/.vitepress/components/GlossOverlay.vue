@@ -22,6 +22,11 @@ const props = defineProps<{
   focusToken?: number | null
   /** Tokens to mark as a search match's clause (the Inspect page's search box), scrolled into view when set. */
   searchHits?: readonly number[] | null
+  /**
+   * The structure marks (docs/meta/structure-highlighting.md#inspect-page): each token's text as marked HTML, or null to
+   * draw it plain, and how many fences stack under the deepest word, which sets the room each box keeps below its text.
+   */
+  marks?: { html: readonly (string | null)[]; stack: number } | null
 }>()
 
 const searchHitSet = computed(() => new Set(props.searchHits ?? []))
@@ -538,6 +543,8 @@ onBeforeUnmount(() => {
   >
     <p
       class="stream"
+      :class="{ 'ab-marked': marks }"
+      :style="marks ? { '--ab-stack': String(marks.stack) } : undefined"
       aria-label="Ageben tokens"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -578,8 +585,10 @@ onBeforeUnmount(() => {
           @mouseleave="hovered = null"
           @click="onTokenClick(index)"
         >
-          {{ token.raw }}
+          <span v-if="marks?.html[index]" v-html="marks.html[index]" />
+          <template v-else>{{ token.raw }}</template>
         </span>
+        <span v-else-if="marks?.html[index]" class="tok punct" :data-token-index="index" v-html="marks.html[index]" />
         <span v-else class="tok punct" :data-token-index="index">{{ token.raw }}</span>
         <span
           v-for="(mark, m) in closeMarks(token)"
@@ -722,6 +731,16 @@ onBeforeUnmount(() => {
   cursor: text;
   border-bottom-color: transparent;
   user-select: text;
+}
+
+/* With structure marks, each box keeps room below its text for the stacked fence underlines (highlight.css), so they
+   never cross the box's ending border; a pronoun inside a box keeps the box's pointer, since a click still inspects. */
+.stream.ab-marked .tok {
+  padding-bottom: calc(0.12rem + var(--ab-stack, 0) * 0.3em + 0.1em);
+}
+
+.stream.ab-marked .tok:not(.punct) :deep(.ab-pronoun) {
+  cursor: pointer;
 }
 
 .ending-l {

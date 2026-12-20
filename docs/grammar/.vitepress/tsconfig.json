@@ -16,6 +16,7 @@
       "@digit-pegs": ["../../../src/digit-pegs.ts"],
       "@finger-code": ["../../../src/finger-code.ts"],
       "@game-browser": ["../../../src/game/index.ts"],
+      "@highlight-browser": ["../../../src/highlight/index.ts"],
       "@interpret-browser": ["../../../src/interpret/browser.ts"],
       "@mind-map": ["../../../src/mind-map/map.ts"],
       "@parse-browser": ["../../../src/parse/browser.ts"],

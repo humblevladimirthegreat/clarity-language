@@ -78,6 +78,7 @@ export default defineConfig({
         '@digit-pegs': `${srcDir}/digit-pegs.ts`,
         '@finger-code': `${srcDir}/finger-code.ts`,
         '@game-browser': `${srcDir}/game/index.ts`,
+        '@highlight-browser': `${srcDir}/highlight/index.ts`,
         '@name-respell': `${srcDir}/name-respell.ts`,
         '@interpret-browser': `${srcDir}/interpret/browser.ts`,
         '@mind-map': `${srcDir}/mind-map/map.ts`,

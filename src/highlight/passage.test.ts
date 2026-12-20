@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { fragmentContext } from "../lint/template-trace.js";
 import { createClassifyTables } from "../parse/classify.js";
-import { clipAnnotations, highlight, markupText, passageMarks, type Annotation, type MarkElement } from "./index.js";
+import { clipAnnotations, highlight, markupText, passageMarks, textMarks, tokenMarks, type Annotation, type MarkElement } from "./index.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -75,6 +75,34 @@ describe("a passage of several spans", () => {
     assert.deepEqual(
       passageMarks(["abc", "de"], read, ids()).map((m) => m.map((e) => e.className)),
       [["ab-fence"], []],
+    );
+  });
+
+  it("reads a text's sentences alone when the whole reads to nothing, so one that does not parse loses only its own marks", () => {
+    const text = "zazozon zalazun zal vowurol. zal zal. zwuzer vehohel.";
+    const ends = [...text.matchAll(/\./g)].map((m) => m.index + 1);
+    const whole = highlight(text, tables);
+    assert.deepEqual(whole, []);
+    const marks = textMarks(text, whole, ends, (sentence) => highlight(sentence, tables), ids());
+    assert.deepEqual(show(text, marks), [
+      'ab-fence "zazozon zalazun zal" {"list":"role","series":"a","line":"closed","depth":"0"}',
+    ]);
+    const parsed = "zazozon zalazun zal vowurol. zwuzer vehohel.";
+    assert.deepEqual(
+      textMarks(parsed, highlight(parsed, tables), [], () => assert.fail("the whole read"), ids()).map((m) => m.className),
+      ["ab-fence", "ab-antecedent", "ab-pronoun"],
+    );
+  });
+
+  it("gives each token its share of a text's marks, and a topic's sentence rule to its first token only", () => {
+    const marks: MarkElement[] = [
+      { range: { start: 0, end: 11 }, className: "ab-fence" },
+      { range: { start: 0, end: 16 }, className: "ab-topic-line" },
+    ];
+    const tokens = [{ start: 0, end: 3 }, { start: 4, end: 11 }, { start: 12, end: 15 }, { start: 15, end: 16 }];
+    assert.deepEqual(
+      tokenMarks(marks, tokens).map((own) => own.map((m) => `${m.className} ${m.range.start}-${m.range.end}`)),
+      [["ab-fence 0-3", "ab-topic-line 0-3"], ["ab-fence 0-7"], [], []],
     );
   });
 
