@@ -6145,7 +6145,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "35e5b71c0585",
+    "hash": "5eea96de0ec2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7512,7 +7512,7 @@
     "tracked": true
   },
   "src/realize/frames-stance.test.ts": {
-    "hash": "ec1f9b98d9a3",
+    "hash": "89dd79f78e21",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
