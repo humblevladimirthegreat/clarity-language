@@ -4491,8 +4491,9 @@
     "tracked": true
   },
   "src/forms/fragments.test.ts": {
-    "hash": "a7b6978f845e",
+    "hash": "16717423270f",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

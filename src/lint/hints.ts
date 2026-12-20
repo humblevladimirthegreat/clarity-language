@@ -25,6 +25,8 @@ export const LINT_HINTS = {
     "Add ### Practice {#<band>-practice}, or an item in it that uses the family, or merge duplicate sections, or mark the page skip in its `checkpoint` front matter (docs/meta/procedures/drill-generation.md#allowlist).",
   retieFormat:
     "Pin an English heading id, put Ageben in backticks, or fix the shared-prefix mark (docs/meta/grammar-docs.md#retie-safe-writing).",
+  fragmentTag:
+    "Tag each fragment with npm run forms -- --tag-fragments --write, or by hand with its --apply FILE; fix a tag whose member is not the fragment's letters (docs/meta/grammar-docs.md#retie-safe-writing).",
   freeEnglish:
     'Write "sentence" (note) with a plain-English note (docs/meta/glosses.md#free-english-sentence-and-note).',
 } as const;

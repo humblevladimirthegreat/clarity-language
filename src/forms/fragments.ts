@@ -33,11 +33,14 @@
  * whose parts may be written marks that spell the span's hyphens (`-e-`: the minus, then the exponent-down `e-`). The site renders
  * it as `<code data-form="…">`, so the page reads the same.
  */
+import { resolve } from "node:path";
+
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { pageSections, sectionAt, type Section } from "../lint/learning-order.js";
 import { tryParseWord } from "../parse/try-parse.js";
+import { grammarFile, REPO_ROOT } from "../repo-paths.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { lineIndex, transformMarkdown } from "../retie/tokens.js";
 import { tagParts } from "./form-tag.js";
@@ -344,13 +347,29 @@ export function tagProblem(tag: string, letters: string, span: string = letters)
 }
 
 /**
- * The fragment check on one page (`path` ends in its file name): a fragment with no tag (its candidates named, its
- * section's first), a tag that names no member, and a fragment spelled otherwise than its tag's member.
+ * Whether the page at `path` (from the repo root, or absolute) is the stage page its file name stands for. A family
+ * file judges a page by its name, which a Claritish lesson or a cheat sheet may share with a stage page: only
+ * the stage page takes the sets of the files that judge the name.
+ */
+export function isNamedPage(path: string): boolean {
+  const page = path.replaceAll("\\", "/").split("/").at(-1)!;
+  return grammarFile(page) === resolve(REPO_ROOT, path);
+}
+
+/** What the check's message for an untagged fragment names: the tagger, and its hand-tag mode. */
+export const TAGGER_HINT = "tag it with npm run forms -- --tag-fragments --write, or by hand with --tag-fragments --apply FILE";
+
+/**
+ * The fragment check on one page (`path` from the repo root, or absolute): a fragment with no tag (the tagger and its
+ * candidates named, its section's first), a tag that names no member, and a fragment spelled otherwise than its tag's
+ * member, or a sequence tag whose parts joined are. A page is judged by its path ({@link isNamedPage}): one that only
+ * shares a stage page's name takes no section sets, so its candidates are any set's.
  */
 export function fragmentIssues(text: string, path: string, rule: SectionSets = judgedSets()): FragmentIssue[] {
   const page = path.replaceAll("\\", "/").split("/").at(-1)!;
+  const sets: SectionSets = isNamedPage(path) ? rule : () => new Set();
   const issues: FragmentIssue[] = [];
-  for (const fragment of pageFragments(text, page, rule)) {
+  for (const fragment of pageFragments(text, page, sets)) {
     const at = { index: fragment.index, line: fragment.line, span: fragment.span };
     if (fragment.tag !== undefined) {
       const problem = tagProblem(fragment.tag, fragment.letters, fragment.span);
@@ -359,7 +378,7 @@ export function fragmentIssues(text: string, path: string, rule: SectionSets = j
     }
     const candidates = fragment.candidates.length > 0 ? fragment.candidates : fragment.anySet;
     const which = candidates.length > 0 ? `candidates ${candidates.map((ref) => `{data-form=${ref}}`).join(", ")}` : "it spells no member: {data-form=none}";
-    issues.push({ ...at, detail: `fragment ${fragment.span} has no tag; ${which}` });
+    issues.push({ ...at, detail: `fragment ${fragment.span} has no tag: ${TAGGER_HINT}; ${which}` });
   }
   return issues;
 }

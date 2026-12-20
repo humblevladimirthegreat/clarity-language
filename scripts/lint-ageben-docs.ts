@@ -119,7 +119,7 @@ import { tmpPath } from "../src/tmp-paths.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import { closureCode, PageCache, treeKey } from "./lib/page-cache.js";
 import { defineCli } from "../src/define-cli.mjs";
-import { citedSets, fragmentLetters, judgedSets, pageFragments } from "../src/forms/fragments.js";
+import { citedSets, fragmentIssues, fragmentLetters, judgedSets, pageFragments, type SectionSets } from "../src/forms/fragments.js";
 
 /**
  * Static registry plus one `overlay.*` entry per closed overlay row. The
@@ -394,6 +394,7 @@ const zeroCounts = () => ({
   freeEnglishCount: 0,
   staleNameCount: 0,
   wordOrderCount: 0,
+  fragmentCount: 0,
 });
 
 /**
@@ -425,13 +426,16 @@ function rejectionTaughtOn(page: string): RejectionTaught {
   return taughtBy(taughtPages, pathPages(), page);
 }
 
+/** The judged rule the fragment check reads, built once for every page. */
+let fragmentRule: SectionSets | undefined;
+
 function lintPage(file: string, source: string, tables: ClassifyTables): PageResult {
   const out: PageResult["out"] = [];
   const print = { log: (line: string) => void out.push(["log", line]), error: (line: string) => void out.push(["error", line]) };
   const uses: PageResult["uses"] = [];
   const spanStats = emptySpanStats();
   let { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount } = zeroCounts();
-  let { spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount } = zeroCounts();
+  let { spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount, fragmentCount } = zeroCounts();
   // `SELF` slots are checked as the unset default (`zeman`, `z-speaker`); no newlines change.
   const original = fillSelf(source);
   const lineOf = lineIndex(original);
@@ -442,6 +446,14 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
     const line = lineOf(issue.index);
     const label = issue.kind === "parse" ? "does not parse" : "unknown root";
     print.error(`${rel}:${line}  \`${issue.token}\`  ${label}  (${issue.detail})`);
+  }
+  // Every fragment on a grammar page carries a tag its letters match (src/forms/fragments.ts).
+  if (!relative(grammarDir, file).startsWith("..")) {
+    fragmentRule ??= judgedSets();
+    for (const issue of fragmentIssues(original, file, fragmentRule)) {
+      fragmentCount += 1;
+      print.error(`${rel}:${issue.line}  \`${issue.span}\`  fragment-tag  (${issue.detail})`);
+    }
   }
 
   let used: ConstructionSink | undefined;
@@ -534,7 +546,7 @@ function lintPage(file: string, source: string, tables: ClassifyTables): PageRes
       print.log(formatNumberSpeechFinding(rel, finding));
     }
   }
-  const counts = { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount };
+  const counts = { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, staleNameCount, wordOrderCount, fragmentCount };
   return { out, counts, spanStats, uses };
 }
 
@@ -657,7 +669,7 @@ function main(): void {
     }
   }
   pageCache?.save();
-  const { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, wordOrderCount } = totals;
+  const { count, morphCount, morphChecked, morphWithLoose, morphRedundantOmitted, bankCount, practiceCount, speechCount, spanCount, duplicateIdCount, retieFormatCount, freeEnglishCount, wordOrderCount, fragmentCount } = totals;
   let { staleNameCount } = totals;
 
   if (deps) {
@@ -758,6 +770,9 @@ function main(): void {
       `\n${retieFormatCount} retie-format issue(s). ${LINT_HINTS.retieFormat}`,
     );
   }
+  if (fragmentCount > 0) {
+    console.error(`\n${fragmentCount} fragment-tag issue(s). ${LINT_HINTS.fragmentTag}`);
+  }
   if (terminologyCount > 0) {
     console.error(`\n${terminologyCount} terminology.md issue(s). Update the entry to match its teaching page.`);
   }
@@ -826,6 +841,7 @@ function main(): void {
     staleNameCount +
     duplicateIdCount +
     retieFormatCount +
+    fragmentCount +
     freeEnglishCount +
     morphCount +
     terminologyCount +

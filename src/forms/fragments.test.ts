@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { fragmentIssues, pageFragments, type SectionSets } from "./fragments.js";
+import { fragmentIssues, pageFragments, TAGGER_HINT, type SectionSets } from "./fragments.js";
 
 // One section whose rows name the force vowels, the standalone join jobs, the span vowels and the word endings: `u`
 // is a member of the first two as one form (both name the join series' `u`), `ua` of the last two as two forms.
@@ -53,9 +53,9 @@ describe("fragmentIssues", () => {
   it("fails a fragment with no tag, a tag spelled otherwise, a tag that names no member, and a sequence tag's bad part or join", () => {
     const issues = fragmentIssues(PAGE, "docs/grammar/page.md", RULE).map((issue) => [issue.line, issue.span, issue.detail]);
     assert.deepEqual(issues, [
-      [9, "-n", "fragment -n has no tag; candidates {data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}"],
-      [9, "u", "fragment u has no tag; candidates {data-form=form.forceVowel.not}"],
-      [9, "ua", "fragment ua has no tag; candidates {data-form=parser.JOIN_JOB_STANDALONE.everything}, {data-form=parser.SPAN_VOWELS.outsideOnly}"],
+      [9, "-n", `fragment -n has no tag: ${TAGGER_HINT}; candidates {data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}`],
+      [9, "u", `fragment u has no tag: ${TAGGER_HINT}; candidates {data-form=form.forceVowel.not}`],
+      [9, "ua", `fragment ua has no tag: ${TAGGER_HINT}; candidates {data-form=parser.JOIN_JOB_STANDALONE.everything}, {data-form=parser.SPAN_VOWELS.outsideOnly}`],
       [10, "e", "data-form=parser.ENDINGS.named is spelled n, not e"],
       [10, "o", "data-form=no.such names no member of a spelling set"],
       [11, "gl-", "data-form=form.roleLetter.extraNoun+'l' is spelled bl, not gl"],
@@ -64,5 +64,10 @@ describe("fragmentIssues", () => {
       [11, "-rd", "data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+'D': the literal part 'D' is no native letters"],
       [12, "-e", "data-form=form.writtenMarker.minus+form.writtenExponent.exponentDown is spelled -e-, not -e"],
     ]);
+  });
+
+  it("judges a page by its path: a page that only shares a stage page's name takes none of its sets", () => {
+    const issue = fragmentIssues(PAGE, "docs/grammar/claritish/page.md", RULE).find((i) => i.span === "-n");
+    assert.equal(issue?.detail, `fragment -n has no tag: ${TAGGER_HINT}; candidates {data-form=form.letter.alveolarNasal}, {data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}`);
   });
 });

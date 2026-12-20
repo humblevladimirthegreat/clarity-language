@@ -12,11 +12,12 @@ import { formsCorpus } from "../src/forms/corpus.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, savedSet, verdictOf, type SavedSet } from "../src/forms/drill.js";
 import { partIndex } from "../src/forms/drill-sets.js";
 import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMap } from "../src/forms/map.js";
+import { isNamedPage } from "../src/forms/fragments.js";
 import { judgedPageNames, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
 import { readRequired } from "../src/fs-required.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { GRAMMAR_DIR, grammarFile, REPO_ROOT } from "../src/repo-paths.js";
+import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/build-output.js";
 
@@ -96,9 +97,7 @@ function tagFragments(write: boolean): void {
   for (const file of listMarkdown(GRAMMAR_DIR)) {
     const text = readFileSync(file, "utf8");
     const page = basename(file);
-    // A family file judges a page by its name, which a Claritish lesson or a cheat sheet may share: only the stage
-    // page the name stands for (grammarFile) is judged.
-    const isJudged = judged.has(page) && grammarFile(page) === file;
+    const isJudged = judged.has(page) && isNamedPage(file);
     results.push({ file, rel: relative(REPO_ROOT, file), text, result: pageTags(text, page, isJudged) });
   }
   const log: string[] = ["kind\tpage:line\tspan\tsection\ttag or candidates"];
