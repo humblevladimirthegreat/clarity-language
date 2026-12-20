@@ -6914,16 +6914,6 @@
     ],
     "tracked": true
   },
-  "src/parse/word-generated.test.ts": {
-    "hash": "976953883020",
-    "reads": [
-      "package.json",
-      "src/parse/word-kept.peggy",
-      "src/parse/word.peggy",
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
   "src/parse/word-grammar.test.ts": {
     "hash": "48a827235767",
     "reads": [
