@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/thanks-and-sorry.md
 *Thanks* and *sorry* say that something happened between two people, but not what it did for anyone. A bare thank-you or apology does not say whether you noticed what the act did for you or cost the other person, so thanks for a lift to the station sounds the same as thanks for sitting up all night with someone in the hospital. In Ageben, a thanks or an apology names the **sake**: the need that the act met or harmed.
 
 ## The forms {#forms}
-<!-- Agent summary: nine sakes (table); pick the row whose *What pays off* matches what the act did. Groups: `una` `uwa` `owe` `uro` (choose, do, learn, aim), `awe` `ewa` (other people), `ode` `oba` (body and senses). Can't or won't pick → `uda`. Thanks: `th` + sake + `tha` + ending (`thawetham`), after what they did, as its own sentence or after a comma; `tha` = the sake was met. Sorry: `th` + sake + `thu` + ending, then `blawan` (*yours*), after what you did; set phrase `thawethum blawan`. Default ending `-m`. Omit when the English already says what the act did. -->
+<!-- Agent summary: nine sakes (table); pick the row whose *What pays off* matches what the act did. Groups: `una` `uwa` `owe` `uro` (choose, do, learn, aim), `awe` `ewa` (other people), `ode` `oba` (body and senses). Can't or won't pick → `uda`. Thanks: `th`{data-form=form.roleLetter.stance} + sake + `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} + ending (`thawetham`), after what they did, as its own sentence or after a comma; `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} = the sake was met. Sorry: `th`{data-form=form.roleLetter.stance} + sake + `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} + ending, then `blawan` (*yours*), after what you did; set phrase `thawethum blawan`. Default ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Omit when the English already says what the act did. -->
 
 Every thanks or sorry word is built on one of nine sakes. To pick one, think about what the act did, and find the row whose *What pays off* line says it.
 
@@ -34,18 +34,18 @@ Every thanks or sorry word is built on one of nine sakes. To pick one, think abo
 
 Nine sakes are easier to learn as four groups, and the table lists them in group order. The first four are about you as someone who chooses, does, learns, and aims: autonomy, competence, understanding, and purpose. The next two are about other people, because relatedness is your connection to them and beneficence is leaving someone better off. Pleasure and physical are about your body and senses, from enjoying a meal to sleeping well. The last row, `uda`, is for when you can't pick or would rather not, so `thudatham` thanks someone for doing you good without saying how.
 
-To thank someone, start with `th`, add the sake, then `tha`, which says the sake was met, and finish with an ending. The ending is usually `-m`, so a thanks for feeling connected is `thawetham`, *that helped me feel connected*. Put it after you say what they did, as a sentence of its own or after a comma.
+To thank someone, start with `th`{data-form=form.roleLetter.stance}, add the sake, then `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}, which says the sake was met, and finish with an ending. The ending is usually `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, so a thanks for feeling connected is `thawetham`, *that helped me feel connected*. Put it after you say what they did, as a sentence of its own or after a comma.
 
-To apologize, replace `tha` with `thu`, which says a sake went unmet, and then add `blawan`, *yours*. Together they say to the other person that what you did cost them something. Learn `thawethum blawan`, *that hurt your sense of connection*, as a set phrase, and build other apologies by swapping in a different sake. Put it after you say what you did.
+To apologize, replace `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} with `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}, which says a sake went unmet, and then add `blawan`, *yours*. Together they say to the other person that what you did cost them something. Learn `thawethum blawan`, *that hurt your sense of connection*, as a set phrase, and build other apologies by swapping in a different sake. Put it after you say what you did.
 
 You don't always need the drop-in. When your English already says what the act did for you, as in *thanks for the ride, I'd have been soaked*, the English names the sake, so a plain thanks is enough.
 
 ## Whose sake it is {#whose-sake}
-<!-- Agent summary: thanks names your own met sake, and saying it to the helper makes it a thanks; sorry names the listener's unmet sake via `blawan`. A lone `thu` word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your beneficence: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
+<!-- Agent summary: thanks names your own met sake, and saying it to the helper makes it a thanks; sorry names the listener's unmet sake via `blawan`. A lone `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word (`thawethum`) says your own sake went unmet: a cost to you, not an apology. Being helped never serves your beneficence: the helper's beneficence is theirs; thank with whichever of your sakes the help met (`thobatham`, `thawetham`). -->
 
 A thanks and a sorry are about different people's sakes. A thanks names your sake, meaning what the other person's act did for you, and saying it to the person who helped is what makes it a thanks. A sorry names theirs, meaning what your act cost them.
 
-That's why the sorry needs `blawan` and the thanks doesn't. Without it, a `thu` word is about your own sake, so it names a cost to you:
+That's why the sorry needs `blawan` and the thanks doesn't. Without it, a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word is about your own sake, so it names a cost to you:
 
 > You skipped my party. `thawethum`.  
 > I skipped your party. `thawethum blawan`.
@@ -87,15 +87,15 @@ Relatedness is about the bond between people, and the bond goes both ways. Benef
 With `thawetham`, the afternoon you spent together is what paid off. With `thewatham`, what paid off is the families who ate because you came to help.
 
 ## How long it lasts {#endings}
-<!-- Agent summary: on thanks, ending = how long the payoff lasts: `-l` it will stay with me, `-m` for a while (the payoff covers a stretch: this week, this project), the most common, `-r` got me through right now. On sorry, = how lasting the harm is: `-l` fixed as far as you can tell (deeply sorry), `-m` (default) effort or circumstance may soften it, `-r` passing (my bad). Neither end is better. Unsure → `-m`. Same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now). -->
+<!-- Agent summary: on thanks, ending = how long the payoff lasts: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} it will stay with me, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for a while (the payoff covers a stretch: this week, this project), the most common, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} got me through right now. On sorry, = how lasting the harm is: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} fixed as far as you can tell (deeply sorry), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (default) effort or circumstance may soften it, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing (my bad). Neither end is better. Unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Same direction as How sure are you? (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ right now). -->
 
-The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l` as *lasting* and `-r` as *right now*. They go in the same direction here, from lasting to right now, with `-m` in the middle as the most common. If you can't tell how long the effect will last, use `-m`.
+The last letter of a thanks or sorry word is its ending, and it says how long the effect lasts. You met these three endings in *How sure are you?*, where you could think of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*. They go in the same direction here, from lasting to right now, with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} in the middle as the most common. If you can't tell how long the effect will last, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 | Ending | Thanks (how long the payoff lasts) | Sorry (how lasting the harm is) |
 |--------|------------------------------------|---------------------------------|
-| `-l` | it will stay with me | I'm deeply sorry |
-| `-m` | thank you: it pays off for a while, such as this week or this project (the most common) | I'm sorry (the most common) |
-| `-r` | that got me through right now | my bad |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | it will stay with me | I'm deeply sorry |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | thank you: it pays off for a while, such as this week or this project (the most common) | I'm sorry (the most common) |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | that got me through right now | my bad |
 
 On a thanks, the ending says how long the payoff will last:
 
@@ -109,14 +109,14 @@ On a sorry, the ending says how lasting the harm is:
 > I missed your recital. `thawethur blawan`.  
 > I missed your recital. `thawethul blawan`.
 
-With `thawethur blawan`, there's another recital next month, and the harm will pass. With `thawethul blawan`, it was the last one, and as far as you can tell nothing will repair the harm. The middle `-m` is between them: the harm is real, and effort or a change in circumstance could soften it.
+With `thawethur blawan`, there's another recital next month, and the harm will pass. With `thawethul blawan`, it was the last one, and as far as you can tell nothing will repair the harm. The middle `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is between them: the harm is real, and effort or a change in circumstance could soften it.
 
 ## Thanks for something you own {#possession}
-<!-- Agent summary: thank a thing you own: `g` for `th`, right after the English noun (*my coat* `gobathal`); the word already says it's yours. Only for things you own; for anything else, thank the event with the `th` word after the clause. -->
+<!-- Agent summary: thank a thing you own: `g`{data-form=form.roleLetter.adjective} for `th`{data-form=form.roleLetter.stance}, right after the English noun (*my coat* `gobathal`); the word already says it's yours. Only for things you own; for anything else, thank the event with the `th`{data-form=form.roleLetter.stance} word after the clause. -->
 
-You can also thank a thing, such as a coat that has kept you warm for years. Start the word with `g` instead of `th`, and put it right after the English noun. *My old coat `gobathal`* says the coat itself keeps your body well, and its `-l` says that care is lasting. The `g` word also says the coat is yours.
+You can also thank a thing, such as a coat that has kept you warm for years. Start the word with `g`{data-form=form.roleLetter.adjective} instead of `th`{data-form=form.roleLetter.stance}, and put it right after the English noun. *My old coat `gobathal`* says the coat itself keeps your body well, and its `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} says that care is lasting. The `g`{data-form=form.roleLetter.adjective} word also says the coat is yours.
 
-Because of that, use it only for things you own. When the thing belongs to someone else, thank the event instead, with the `th` word after the clause:
+Because of that, use it only for things you own. When the thing belongs to someone else, thank the event instead, with the `th`{data-form=form.roleLetter.stance} word after the clause:
 
 > My boots `gobatham` kept me dry.  
 > Your boots kept me dry. `thobatham`.

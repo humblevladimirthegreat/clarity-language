@@ -16,7 +16,7 @@ Inbound links: npm run page-refs -- claritish/oughts-and-motives.md
 *You should call her* gives no reason anyone can check, so it is heard as pressure and becomes an argument about who gets to say *should*. *I did it for you* names no need the act served, which is why it so often sounds like a demand for repayment. Ageben has two sake words, which name in the sentence the need an act is for: one says the act ought to be done for that need, and the other says it is being done for it.
 
 ## The forms {#forms}
-<!-- Agent summary: two drop-ins (table): `thawethem` prescription (the act ought to be done for the sake), `thawethom` motive (the act is being done for it). Built `th` + sake + stance + ending, like thanks and sorry (`tha` met, `thu` unmet); `the` = ought, `tho` = motive. Any of the nine sakes: `thobathem`, `thowethom`. Placement: where an English adverb or tag would go; covers its clause; the drop-in says the ought, so English *should* can go (*call her* `thawethem`); the English says how firmly you ask. Optional; omit when the English already gives a reason the listener can check. -->
+<!-- Agent summary: two drop-ins (table): `thawethem` prescription (the act ought to be done for the sake), `thawethom` motive (the act is being done for it). Built `th`{data-form=form.roleLetter.stance} + sake + stance + ending, like thanks and sorry (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet); `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} = ought, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} = motive. Any of the nine sakes: `thobathem`, `thowethom`. Placement: where an English adverb or tag would go; covers its clause; the drop-in says the ought, so English *should* can go (*call her* `thawethem`); the English says how firmly you ask. Optional; omit when the English already gives a reason the listener can check. -->
 
 Each drop-in below names a sake, the need an act is for, and says how the act relates to it. The first gives advice, and the second describes an act that is already happening.
 
@@ -25,7 +25,7 @@ Each drop-in below names a sake, the need an act is for, and says how the act re
 | `thawethem` | prescription | this act ought to be done, for my need to feel connected |
 | `thawethom` | motive | this act is being done for my need to feel connected |
 
-You've seen how these words are built, in *Thanks and sorry*: `th`, then one of the nine sakes (needs such as autonomy, relatedness, and health), then a **stance**, the part that says how the act relates to the need, and finally an ending. In that lesson the stance said whether a need was met (`tha`) or went unmet (`thu`). Here there are two new stances. **Prescription** `the` says the act ought to serve the need, and **motive** `tho` says the need is why the act is happening.
+You've seen how these words are built, in *Thanks and sorry*: `th`{data-form=form.roleLetter.stance}, then one of the nine sakes (needs such as autonomy, relatedness, and health), then a **stance**, the part that says how the act relates to the need, and finally an ending. In that lesson the stance said whether a need was met (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}) or went unmet (`thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close}). Here there are two new stances. **Prescription** `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} says the act ought to serve the need, and **motive** `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} says the need is why the act is happening.
 
 So the four words below differ by a single vowel, and each one says something different:
 
@@ -43,7 +43,7 @@ The drop-in goes where English would put an adverb or a tag, and it applies to t
 You don't need one on every *should*. When your English already gives a reason the listener can check, as in *you should take an umbrella, the forecast says rain*, the reason is already in the sentence and plain English is enough. Use the drop-in when the reason is a need of yours that the English leaves unsaid.
 
 ## Telling them apart {#telling-apart}
-<!-- Agent summary: near misses. `the` (ought) = the act ought to happen and may not have yet; `tho` (motive) = the act is happening, and the need is why. The sake is the speaker's, even on someone else's act: `thobathem` on *open the window* = for my health; `tho` on another's act never says why they act (their reasons are in their mind; say them in English). Motive names the need served, not the cause (English *because*), and describes rather than recommends. -->
+<!-- Agent summary: near misses. `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (ought) = the act ought to happen and may not have yet; `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} (motive) = the act is happening, and the need is why. The sake is the speaker's, even on someone else's act: `thobathem` on *open the window* = for my health; `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} on another's act never says why they act (their reasons are in their mind; say them in English). Motive names the need served, not the cause (English *because*), and describes rather than recommends. -->
 
 The two stances look alike, and English *for* can mean several things, so a few mix-ups are easy to make.
 
@@ -76,15 +76,15 @@ A motive names the need an act serves. It doesn't name what made the act happen:
 The first says that skipping served your health, perhaps because you needed the rest. The second gives a cause, something in the situation that made you skip it, and English *because* already says that. A motive also describes without recommending: `thobathom` says what the skipping was for, and it doesn't claim that skipping was a good idea.
 
 ## What the ending says {#endings}
-<!-- Agent summary: two ending sets; read the stance first. Prescription (`the`) grades why your advice is welcome: `-l` they invited this kind of move (explicitly or by a standing invitation), `-m` your own offer, unasked, `-r` a tryout, to see whether it helps; not whether it works. None true → drop the ought word. Can't tell whether invited → not `-l`: `-m` (own offer) or `-r` (tryout); no default ending on `the`. Motive (`tho`) grades when the payoff comes: `-l` over time, `-m` for a while (a stretch: this week, this project), the most common, `-r` right away; same direction as How sure are you? (`-l` ≈ lasting, `-r` ≈ right now); neither end better. Same letter, different job: `thawethel` invited vs `thawethol` over time; `thawether` tryout vs `thawethor` right away. -->
+<!-- Agent summary: two ending sets; read the stance first. Prescription (`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}) grades why your advice is welcome: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} they invited this kind of move (explicitly or by a standing invitation), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} your own offer, unasked, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout, to see whether it helps; not whether it works. None true → drop the ought word. Can't tell whether invited → not `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (own offer) or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (tryout); no default ending on `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}. Motive (`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}) grades when the payoff comes: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} over time, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for a while (a stretch: this week, this project), the most common, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} right away; same direction as How sure are you? (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ right now); neither end better. Same letter, different job: `thawethel` invited vs `thawethol` over time; `thawether` tryout vs `thawethor` right away. -->
 
 The last letter of the word is its ending, and here the endings have two different meanings. On a prescription they say why your advice is welcome, and on a motive they say when the payoff comes. So look at the stance first, and then read the matching column:
 
 | Ending | Prescription (why your advice is welcome) | Motive (when the payoff comes) |
 |--------|-------------------------------------------|--------------------------------|
-| `-l` | they invited this kind of advice | serves the need over time |
-| `-m` | your own offer, unasked | for a while, such as this week or this project (the most common) |
-| `-r` | worth a try, to see whether it helps | right away |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | they invited this kind of advice | serves the need over time |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | your own offer, unasked | for a while, such as this week or this project (the most common) |
+| `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | worth a try, to see whether it helps | right away |
 
 ### On an ought {#ought-endings}
 
@@ -98,16 +98,16 @@ With `thowethel`, they invited it. Maybe they asked what would help you follow t
 
 The ending says why you're giving the advice, not whether it will work. A tryout, for example, makes no claim that the idea is right. It only proposes finding out.
 
-If you can't tell whether they invited it, then it wasn't a clear invitation, so `-l` doesn't fit: use `-m` for your own offer, or `-r` if you're proposing a tryout. And if your *should* is none of the three, neither invited, nor an offer of your own, nor a tryout, leave the ought word off and say the rest in plain English.
+If you can't tell whether they invited it, then it wasn't a clear invitation, so `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} doesn't fit: use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for your own offer, or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} if you're proposing a tryout. And if your *should* is none of the three, neither invited, nor an offer of your own, nor a tryout, leave the ought word off and say the rest in plain English.
 
 ### On a motive {#motive-endings}
 
-The motive endings say when the act pays off for the need. These are the three endings from *How sure are you?*, running in the same direction: think of `-l` as *lasting* and `-r` as *right now*.
+The motive endings say when the act pays off for the need. These are the three endings from *How sure are you?*, running in the same direction: think of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} as *lasting* and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as *right now*.
 
 > I walked instead of driving `thobathol`.  
 > I walked instead of driving `thobathor`.
 
-With `thobathol`, the walk is part of getting fit, and the payoff comes over the months. With `thobathor`, you wanted the fresh air today, and the payoff came during the walk itself. Neither end is better, because doing something for a payoff right now is often what you need. If you don't know which fits, or it doesn't matter, use `-m`.
+With `thobathol`, the walk is part of getting fit, and the payoff comes over the months. With `thobathor`, you wanted the fresh air today, and the payoff came during the walk itself. Neither end is better, because doing something for a payoff right now is often what you need. If you don't know which fits, or it doesn't matter, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.
 
 ### The same letter on both {#same-letter}
 
@@ -116,12 +116,12 @@ Because the columns differ, the same letter can mean two different things on one
 > Let's have lunch on Fridays `thawethel`.  
 > We have lunch on Fridays `thawethol`.
 
-Both end in `-l`. In the first, a coworker invited a suggestion like this one, perhaps by saying they'd like to see more of you, so it is welcome. In the second, the lunches are already happening, and the `-l` says they serve your sense of connection over time.
+Both end in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. In the first, a coworker invited a suggestion like this one, perhaps by saying they'd like to see more of you, so it is welcome. In the second, the lunches are already happening, and the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} says they serve your sense of connection over time.
 
 > Let's have lunch on Friday `thawether`.  
 > We had lunch on Friday `thawethor`.
 
-Both end in `-r`. The first proposes one lunch as a tryout, to see whether it helps you feel connected. The second describes a lunch that paid off right then, in one good hour together.
+Both end in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. The first proposes one lunch as a tryout, to see whether it helps you feel connected. The second describes a lunch that paid off right then, in one good hour together.
 
 ## Examples {#examples}
 

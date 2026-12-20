@@ -16,29 +16,29 @@ Inbound links: npm run page-refs -- claritish/can-and-cant.md
 *I can't* can mean three different things: *not right now*, *not yet*, and *never*. Heard back later, *I can't sing* could mean a sore throat or a lifelong fact, so a friend who picks the wrong meaning will either stop asking you or keep asking. Ageben marks a limit on what you can do as one of three: for now, not yet, or never.
 
 ## The forms {#forms}
-<!-- Agent summary: ability suffix = English verb + hyphen + `x` + ability vowel (table): `-xa` can, `-xo` can't just for now (usually can), `-xe` can't yet, `-xu` can never (impossible). Replaces the English *can* / *can't*; goes on the verb. Three can'ts differ by how lasting: `o` a temporary lapse, `e` not yet, `u` never; `a` fully able. Unsure how lasting → `-xe`. Hyphen marks the English host; no ending follows. `x` = the *si* in *vision*. Omit when *can* asks leave or makes a request. -->
+<!-- Agent summary: ability suffix = English verb + hyphen + `x`{data-form=form.wordMark.compoundSeam} + ability vowel (table): `-xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} can, `-xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} can't just for now (usually can), `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} can't yet, `-xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} can never (impossible). Replaces the English *can* / *can't*; goes on the verb. Three can'ts differ by how lasting: `o`{data-form=form.vowelSeries.back} a temporary lapse, `e`{data-form=form.vowelSeries.front} not yet, `u`{data-form=form.vowelSeries.close} never; `a`{data-form=form.vowelSeries.open} fully able. Unsure how lasting → `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}. Hyphen marks the English host; no ending follows. `x`{data-form=form.wordMark.compoundSeam} = the *si* in *vision*. Omit when *can* asks leave or makes a request. -->
 
-English puts *can* and *can't* in front of the verb. Here the meaning goes onto the verb itself: drop the English *can* or *can't*, then add a hyphen, `x`, and the **ability vowel**, which says whether you can, or which kind of *can't* you mean.
+English puts *can* and *can't* in front of the verb. Here the meaning goes onto the verb itself: drop the English *can* or *can't*, then add a hyphen, `x`{data-form=form.wordMark.compoundSeam}, and the **ability vowel**, which says whether you can, or which kind of *can't* you mean.
 
 | Suffix | Meaning |
 |--------|---------|
-| `-xa` | can: able |
-| `-xo` | can't, just for now (usually can) |
-| `-xe` | can't yet (the default when you are not sure) |
-| `-xu` | can never: impossible |
+| `-xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} | can: able |
+| `-xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} | can't, just for now (usually can) |
+| `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} | can't yet (the default when you are not sure) |
+| `-xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} | can never: impossible |
 
 So *I can swim* becomes *I `swim-xa`*. The *I can't sing* from the gap becomes two different sentences, because you now have to say which one you mean: *I `sing-xo`* is the sore throat, and *I `sing-xu`* is the lifelong fact.
 
-There's one way to say *can* and three ways to say *can't*, and the three differ in how lasting the limit is. With `o`, the limit is for now: you usually can, and something is in your way. With `e`, it's not yet: you haven't been able to so far, and that could still change. With `u`, it's never. The fourth vowel, `a`, means you can, with no limit at all.
+There's one way to say *can* and three ways to say *can't*, and the three differ in how lasting the limit is. With `o`{data-form=form.vowelSeries.back}, the limit is for now: you usually can, and something is in your way. With `e`{data-form=form.vowelSeries.front}, it's not yet: you haven't been able to so far, and that could still change. With `u`{data-form=form.vowelSeries.close}, it's never. The fourth vowel, `a`{data-form=form.vowelSeries.open}, means you can, with no limit at all.
 
-When you can't tell how lasting the limit is, use `-xe`. It claims only *not yet*, so it never says a limit is permanent when it might still change.
+When you can't tell how lasting the limit is, use `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}. It claims only *not yet*, so it never says a limit is permanent when it might still change.
 
-The hyphen works the way it does in *Labels*, where a suffix like `-thu` goes on an English word: the hyphen only shows that the word in front is English, and the letters after it are spelled exactly as in Ageben. As there, no ending follows, because the vowel already carries the whole meaning. The new letter is `x`, which sounds like the *si* in *vision*.
+The hyphen works the way it does in *Labels*, where a suffix like `-thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} goes on an English word: the hyphen only shows that the word in front is English, and the letters after it are spelled exactly as in Ageben. As there, no ending follows, because the vowel already carries the whole meaning. The new letter is `x`{data-form=form.wordMark.compoundSeam}, which sounds like the *si* in *vision*.
 
 Not every English *can* is about what someone is able to do. When *can* asks for permission, as in *can I sit here?*, or makes a request, as in *can you pass the salt?*, leave it as it is. The suffix would add nothing there, because nobody is asking whether you're able.
 
 ## Telling the can'ts apart {#telling-apart}
-<!-- Agent summary: near misses. `-xo` = usually can, blocked for now; `-xe` = not able so far, may change. `-xe` = can't yet; `-xu` = never will be able to, a much bigger claim. Plain verb = does it; `-xa` = is able to. *can't* for a ban (able, but not allowed) is not ability → no suffix. -->
+<!-- Agent summary: near misses. `-xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} = usually can, blocked for now; `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} = not able so far, may change. `-xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} = can't yet; `-xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} = never will be able to, a much bigger claim. Plain verb = does it; `-xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} = is able to. *can't* for a ban (able, but not allowed) is not ability → no suffix. -->
 
 Most mix-ups here happen because English uses one word, *can't*, for all three limits, and *can* for more than ability.
 
