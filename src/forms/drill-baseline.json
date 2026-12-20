@@ -348,9 +348,9 @@
       "held": []
     },
     "parser.JOIN_BY_POS": {
-      "verdict": "differs",
+      "verdict": "row-driven",
       "texts": 8034,
-      "differ": 143,
+      "differ": 0,
       "madeOf": "slot pos 9/9, shared with parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
         "x"

@@ -262,7 +262,7 @@ function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, 
     if (!letters) continue;
     const moves = new Map<string, string>();
     for (const form of Object.values(membersByJob(inventory, placed))) {
-      const next = new Set(letters.map((pos) => respellWord(pos + form, DEFAULT_INVENTORY, to).slice(pos.length)));
+      const next = new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos)));
       invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters.join(", ")}`);
       const [spelled] = next;
       if (spelled !== form) moves.set(form, spelled!);
@@ -270,6 +270,15 @@ function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, 
     if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
   }
   return out;
+}
+
+/**
+ * A word less its role letter as the trade spells it, which may be longer than the code (`h` written `th` makes
+ * `hual` `thual`, whose member is still `ual`).
+ */
+function withoutFront(word: string, front: string): string {
+  invariant(word.startsWith(front), () => `forms drill: ${word} does not start with its role letter ${front}`);
+  return word.slice(front.length);
 }
 
 /**

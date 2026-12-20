@@ -237,6 +237,15 @@ describe("forms drill", () => {
     assert.equal(resultLines(all).filter((line) => line.startsWith("  parse ")).length, 4);
   });
 
+  it("keeps a restrictor's series and ending when its role letter is traded onto a longer one", async () => {
+    // The role-letter trade writes `h` as `th`: `parser.TIME_JOINS` keeps `ual`, so `hual` is spelled `thual`, not `thhual`.
+    const texts = ["thubor zazozon hual vowurol.", "zezuyol wuwathurur goyom hual.", "zazozon varn hual balazun varal.", "zazozon vowurol dodozel."];
+    const ctx = drillContext(texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const result = await drillSet("parser.JOIN_BY_POS", ctx);
+    assert.equal(result.texts, 4);
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
   it("logs each first difference with the line where the two values part", () => {
     const { madeOf } = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const first = { source: "p.md:1", text: "yel.", respelled: "yol.", stage: "read" as const, expected: "a\nb", got: "a\nc" };
