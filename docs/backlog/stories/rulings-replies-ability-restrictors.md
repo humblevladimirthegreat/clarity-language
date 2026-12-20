@@ -35,6 +35,9 @@ Asks the user three rulings the parser takes today with no page behind them (a r
    **User decision (2026-12-20):** (a), refused under a rejection of its own (such as `replyHookMismatch`), not `replyLetterMismatch`: that row's message says the reply keeps the blank's letter, which `blohahal` does, so it would mislead; the new row's advice: keep the blank's hook (`om blazozon`). The opposite case, an `om` reply to *where?*, is already refused under `genitiveHost`.
 
 2. **`-n` on `hodaxal`.** (a) Reserve it (a `reserved` row and a reject witness); (b) give it the reading `-n` has on other `/h/` words and mark it in the gloss. **Recommended:** (a), low: no page gives `-n` a meaning there, and `can-and-cant.md#ability`'s ending list is about the host word, not the hostless one.
+
+   **User decision (2026-12-20):** (a), on all three letters `oda` takes: `hodaxan`, `vodaxan` and `wodaxan` each gloss today as the `-l` form does (`h-ABIL-able`, `v-ABIL-able`, `w-ABIL-able`), so the reserved row covers `h`, `v` and `w`, with a reject witness for each.
+
 3. **`werulal hal`.** (a) Refused, as a `/w/` word with no `/w/` restrictor or host after it; (b) `werulal` is `hal`'s occasion, as an `/h/` word before it would be; (c) `werulal` modifies `hal`. **Recommended:** (a), low: no page reads a `/w/` word on an `/h/` restrictor, and today's realizer drops the word, so a learner's sentence is silently lost.
 
 **The change.** Written for the recommended picks.
