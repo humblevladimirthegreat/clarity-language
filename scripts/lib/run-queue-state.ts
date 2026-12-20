@@ -86,14 +86,6 @@ export function validCeiling(n: number): boolean {
 
 export const PLAN_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
-/** The ceiling the ceiling check reads before each phase, in 7-day points. */
-export type Limits = { ceiling: number };
-
-/** A number of 7-day window points to one decimal place. */
-export function points(n: number): string {
-  return (Math.round(n * 10) / 10).toFixed(1);
-}
-
 /** A wall-clock span in milliseconds as the queue's log gives it: `42s` under a minute, else `16m06s`. */
 export function duration(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));

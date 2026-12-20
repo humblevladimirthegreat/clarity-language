@@ -164,15 +164,6 @@ export function walkOwnText(parts: Part[], visit: (part: Part) => void | false):
   });
 }
 
-/** Every word under a reading in its own text (`walkOwnText`), its frames, nested readings and joins included, each once, in text order. */
-export function readingWords(reading: Reading): LexWord[] {
-  const words = new Set<LexWord>();
-  walkOwnText([readingPart(reading)], (part) => {
-    partWords(part).forEach((w) => words.add(w));
-  });
-  return [...words].sort((a, b) => wordAt(a) - wordAt(b));
-}
-
 export const wordAt = (word: LexWord | undefined): number => word?.at ?? Infinity;
 
 const minOf = (values: number[]): number => values.reduce((a, b) => Math.min(a, b), Infinity);
