@@ -9,7 +9,7 @@ import { CODE_TABLE, type CodePart } from "../parse/code-table.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
-import { DEFAULT_INVENTORY, respellWord } from "./respell.js";
+import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
 
 const tables = loadDefaultTables();
 const traded = (set: string, a: string, b: string) => movedFormInventory(defaultFormInventory(), set, new Map([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
@@ -36,6 +36,16 @@ describe("code respell", () => {
       assert.equal(respellWord(word, DEFAULT_INVENTORY, to), spelled);
     });
   }
+  it("keeps a holder's host's ending as its code under an ending trade, and trades the host with its sense member", () => {
+    const endings = respellerInventory(traded("parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), tables.overlays.values());
+    assert.deepEqual([respellWordAlone("theyom", DEFAULT_INVENTORY, endings), respellWordAlone("theyomazozor", DEFAULT_INVENTORY, endings)], ["theyol", "theyomazozor"]);
+    const senses = respellerInventory(traded("overlay.evidential", "eyom", "eyol"), tables.overlays.values());
+    assert.equal(respellWordAlone("theyomazozor", DEFAULT_INVENTORY, senses), "theyolazozor");
+  });
+  it("trades a linker resumed on -r as the linker it resumes is spelled", () => {
+    const to = respellerInventory(traded("closed.linker", "xezem", "xahom"), tables.overlays.values());
+    assert.deepEqual([respellWordAlone("xezem", DEFAULT_INVENTORY, to), respellWordAlone("xezer", DEFAULT_INVENTORY, to)], ["xahom", "xahor"]);
+  });
   it("spells a built word under the tables' inventory, glossing it under the code tables", () => {
     const moved = { ...tables, inventory: traded("form.roleLetter", "z", "d") };
     assert.equal(spellBuilt("zazozon", moved), "dazozon");

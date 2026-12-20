@@ -19,11 +19,15 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
  * form, less a `gl-` / `bl-` word's `l` (`habal`), to the sense form this inventory gives it (`abam`), the role letter
  * kept. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
+ * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
+ * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
+ * holder's host keeps its ending as its code (`seamHosts`, classify.ts), which an ending trade does not move.
  */
 export type Inventory = {
   readonly name: string;
   readonly words: ReadonlyMap<string, string>;
   readonly senses: ReadonlyMap<string, string>;
+  readonly hosts?: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
 };
 
@@ -33,7 +37,7 @@ export const DEFAULT_INVENTORY: Inventory = Object.freeze({ name: "default", wor
 /** Whether `inventory` gives every spelling itself, as the default inventory does. */
 export function isDefaultInventory(inventory: Inventory): boolean {
   const same = (map: ReadonlyMap<string, string>) => [...map].every(([from, to]) => from === to);
-  return same(inventory.words) && same(inventory.senses) && Object.values(inventory.slots).every((map) => same(map));
+  return same(inventory.words) && same(inventory.senses) && same(inventory.hosts ?? new Map()) && Object.values(inventory.slots).every((map) => same(map));
 }
 
 /** The parser reads the default inventory only (a later story runs it on a given one), so `from` must be it. */
@@ -243,16 +247,18 @@ function stemOf(raw: string): string | undefined {
 
 /**
  * A holder compound (holder.md#naming-whose-view-a-sentence-gives) as `to` spells it: a host the inventory trades
- * (role letter + sense form, by the sense or whole-word rule) whose own last letter is followed by the holder as its
- * noun would be written without a role letter (`theyom` + `azozon`). Undefined for a word that opens with no traded host.
+ * (role letter + sense form, by `hosts` when the inventory gives them, else the sense rule) whose own last letter is
+ * followed by the holder as its noun would be written without a role letter (`theyom` + `azozon`). Undefined for a
+ * word that opens with no traded host.
  */
 function spellHolder(raw: string, prefix: string, to: Inventory): string | undefined {
   // Only a `/th/` overlay hosts a holder, and the holder opens on a vowel other than `i` (`seamHosts`, classify.ts).
   if (prefix !== "th") return undefined;
+  const hosts = to.hosts ?? to.senses;
   for (let k = raw.length - 1; k > prefix.length; k--) {
     const host = raw.slice(0, k);
     if (!/[lmr]$/.test(host) || !/^[aeou]/.test(raw.slice(k))) continue;
-    const sense = to.senses.get(host);
+    const sense = hosts.get(host);
     const next = sense !== undefined ? prefix + sense : undefined;
     if (next === undefined || next === host) continue;
     if (tryParseWord(`z${raw.slice(k)}`)) return next + raw.slice(k);

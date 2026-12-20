@@ -19,14 +19,18 @@ import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, type Inventory
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
 const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
 
-/** A row's members as `[code, written]`, each written as `inventory` spells its job, a sense member's ending included. */
-function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, string][] {
+/**
+ * A row's members as `[code, written, member]`, each written as `inventory` spells its job, a sense member's ending
+ * included; `member` is the job's member as `inventory` spells it, its ending not respelled.
+ */
+function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, string, string][] {
   if (!Object.hasOwn(inventory.sets, row.set) || !Object.hasOwn(defaultFormInventory().sets, row.set)) return [];
   const spelled = membersByJob(inventory, row.set);
-  return Object.entries(membersByJob(defaultFormInventory(), row.set)).flatMap(([job, code]): [string, string][] => {
+  return Object.entries(membersByJob(defaultFormInventory(), row.set)).flatMap(([job, code]): [string, string, string][] => {
     if (!Object.hasOwn(spelled, job)) return [];
-    const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : spelled[job]!;
-    return written === code ? [] : [[code, written]];
+    const member = spelled[job]!;
+    const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : member;
+    return written === code ? [] : [[code, written, member]];
   });
 }
 
@@ -43,11 +47,14 @@ function put(map: Map<string, string>, from: string, to: string, set: string): v
  * sense rule on each role letter an overlay row of `overlays` (the code tables') puts it after, a `rootEnding` member
  * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending` or
  * `roleLetter` member by the per-slot rule (`series`, `ending`, `pos`). A row with `same` reads another row's members
- * and adds nothing.
+ * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), as the member is spelled, its
+ * ending kept as its code: a holder's host keeps its ending (`seamHosts`, classify.ts), so `theyomazozor` keeps its
+ * `m` when an ending trade writes `theyom` as `theyol`.
  */
 export function respellerInventory(inventory: FormInventory, overlays: Iterable<OverlayRow> = []): Inventory {
   const words = new Map<string, string>();
   const senses = new Map<string, string>();
+  const hosts = new Map<string, string>();
   const slots: Partial<Record<TradeSlot, Map<string, string>>> = {};
   const slot = (name: TradeSlot): Map<string, string> => (slots[name] ??= new Map());
   const rolesOf = new Map<string, Set<string>>();
@@ -57,25 +64,37 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   }
   for (const row of CODE_TABLE) {
     if (row.same !== undefined) continue;
-    for (const [code, written] of movedMembers(row, inventory)) {
+    for (const [code, written, member] of movedMembers(row, inventory)) {
       if (row.part === "word") put(words, code, written, row.set);
       else if (row.part === "hook") {
         put(words, code, written, row.set);
         put(slot("hook"), code, written, row.set);
-      } else if (row.part === "sense") for (const pos of rolesOf.get(`${row.set}\0${code}`) ?? []) put(senses, pos + code, written, row.set);
+      } else if (row.part === "sense") {
+        for (const pos of rolesOf.get(`${row.set}\0${code}`) ?? []) {
+          put(senses, pos + code, written, row.set);
+          if (pos === "th" && member !== code) put(hosts, pos + code, member, row.set);
+        }
+      }
       else if (row.part === "rootEnding") for (const pos of roleCodes()) put(senses, pos + code, written, row.set);
       else if (row.part === "seriesEnding") for (const pos of row.after ?? []) put(senses, pos + code, written, row.set);
       else put(slot(row.part === "roleLetter" ? "pos" : row.part), code, written, row.set);
     }
   }
   // A closed word set no code table row reads (the linkers, `xahom`) is read as written, so the builders' word in codes
-  // is traded whole.
+  // is traded whole. A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) is written on the letters
+  // before the ending of the linker it resumes, as that linker is spelled (`xugohul … xugohur`), so it is traded whole
+  // too: the word step reads a word alone, never the linker before it (`respellWordAlone`).
   const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
+  const resumeOf = (word: string): string | undefined => (/[lmn]$/.test(word) ? `${word.slice(0, -1)}r` : undefined);
   for (const set of Object.keys(defaultFormInventory().sets)) {
     if (!set.startsWith("closed.") || rowSets.has(set)) continue;
-    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) put(words, code, written, set);
+    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
+      put(words, code, written, set);
+      const [from, to] = [resumeOf(code), resumeOf(written)];
+      if (set === "closed.linker" && from !== undefined && to !== undefined && from !== to) put(words, from, to, set);
+    }
   }
-  return { name: `${inventory.name} by the code table`, words, senses, slots };
+  return { name: `${inventory.name} by the code table`, words, senses, hosts, slots };
 }
 
 /** Each tables object's code tables, built once. */
