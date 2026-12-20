@@ -45,6 +45,18 @@ describe("translate: the speaker's own speech act (row 74, stand-in-roles.md#spe
     assert.deepEqual(await clashed("varn zalazun vehohel.", "zazozon vaorn zalazun vehohel.", "zuwen vuorn zalazun vehohel."), []);
   });
 
+  it("a bare verb leaves open who made the act, with no subject term; a person told is the verb's own role", async () => {
+    // stand-in-roles.md#speech-act-verbs: "Without a subject, the verb leaves open who made the act".
+    const bare = tr("varn zalazun vehohel.");
+    assert.deepEqual(bare.left, []);
+    assert.deepEqual(ownProgram(bare.program).split("\n").filter((l) => l.startsWith("holds(")), ['holds(varn(d(cl(ehohe(z(alazu)))))) :- on("t:0.0").']);
+    assert.equal(await ask(["varn zalazun vehohel."], "yel zalazun vehohel."), "unknown");
+    // A role of its own beside its sentence: the act term with each role, and nothing left.
+    const told = tr("zazozon balazun varn zalazun vehohel.");
+    assert.deepEqual(told.left, []);
+    assert.match(told.program, /^holds\(varn\(z\(azozo\),d\(cl\(ehohe\(z\(alazu\)\)\)\),b\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
+  });
+
   it("the other six verbs claim nothing of their sentence, your own too", () => {
     assert.deepEqual(besideVerb(...["vorn", "vern", "vurn", "vaern", "vuern", "vuarn"].map((verb) => `zuwen ${verb} zalazun vudurul.`)), []);
   });

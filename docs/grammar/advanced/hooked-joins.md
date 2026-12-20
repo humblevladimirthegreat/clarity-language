@@ -43,7 +43,7 @@ English narrows a word like *everyone* or *someone* by adding a place or a relat
 ### Bounding who counts {#hooked-joins}
 <!-- Agent summary: hooked join = role letter (`/z/`, `/d/`, `/b/`, `/h/`) + extra-noun hook vowels (the hook's `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} unwritten; optional `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the hook's looser relation, or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} point back) + seam `x`{data-form=form.roleLetter.joiner} + standalone join (vowels + ending), then the landmark right after as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `zexual blohahal vezuvel.` = everyone at the house sleeps. The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending. Near miss: a free hook after a join is an extra of the whole clause, `zual vezuvel el blohahal.` = everyone sleeps at the house; both in one clause: `zaxual bluzahal vezuvel el blohahal.` Landmark = any `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house). A sweeping claim names its bound: `zuoxual bluwen` closed = every one of them, `zuoxuam` open = as far as I know. Speech: `x`{data-form=form.roleLetter.joiner} starts the join's syllable, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins | rows 6166ac62d1e1 | prose a603b073d1f9 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #hooked-joins | rows 8e3964ade350 | prose a603b073d1f9 | confirmed by agent 2026-12-20, prose unchanged
 rows: 4 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
@@ -54,6 +54,7 @@ row sentence.npJoinClose.joinLandmark | partner | allowed
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
+  solve: fn Translator.body | holds(T[X]) :- holds(B[X]), on(Id).
   also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.

@@ -3,7 +3,7 @@
  * again"): the frame the scope stage filed as a plain stance word (`slot:th`) is the hinge again, with the same condition.
  */
 import { classOf } from "./classes.js";
-import { frameOf, wordKey, type Here } from "./read-context.js";
+import { frameOf, link, wordKey, type Here } from "./read-context.js";
 import type { Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
 
@@ -17,6 +17,18 @@ export function firstResumed(word: LexWord, here: Here): LexWord | undefined {
     first = next;
   }
   return first;
+}
+
+/**
+ * A resumed ability word (`hodaxor`, `vodaxor`): with `-r` the `oda` word "resumes an earlier one, as `vowuroxar`
+ * resumes a verb: it is the same activity, still not named" (can-and-cant.md#ability-fallback). The resolve stage binds
+ * it as any `-r` content word, to the latest word with its whole stem (the ability vowel included); its reading gets
+ * that bind's link, which row 61 reads for the activity.
+ */
+export function resumedAbility(word: LexWord, here: Here): void {
+  if (word.reading !== "ability" || word.ending !== "r") return;
+  const bind = here.ctx.anaphors.get(word);
+  if (bind?.antecedent) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
 }
 
 /** The `bl-` word a `/th/` word hosts in the clause it stands in, where it hosts one. */

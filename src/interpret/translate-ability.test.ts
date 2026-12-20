@@ -28,6 +28,18 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.deepEqual(await clashed("zazozon hodaxul.", "zazozon vozuyexal."), []);
   });
 
+  it("a resumed `oda` word is the same activity, still not named", () => {
+    // can-and-cant.md#ability-fallback: with `-r` it resumes an earlier one by the ordinary resume, across turns and
+    // through a resume of a resume, on /h/ and on /v/.
+    const acts = (...texts: string[]) => [...tr(...texts).program.matchAll(/^holds\(able\(\w+,(act\(unnamed\("[^"]+"\),z\(\w+\)\))\)\) :- on/gm)].map((m) => m[1]);
+    assert.deepEqual(acts("zazozon hodaxol.", "zalazun hodaxor.", "zahelan hodaxor."), ['act(unnamed("t:0.0"),z(azozo))', 'act(unnamed("t:0.0"),z(alazu))', 'act(unnamed("t:0.0"),z(ahela))']);
+    assert.deepEqual(acts("zazozon vodaxol. zalazun vodaxor."), ['act(unnamed("t:0.0"),z(azozo))', 'act(unnamed("t:0.0"),z(alazu))']);
+    // The ability vowel is part of the stem, so another vowel resumes nothing and is an activity of its own.
+    assert.deepEqual(acts("zazozon hodaxol. zalazun hodaxar."), ['act(unnamed("t:0.0"),z(azozo))', 'act(unnamed("t:0.1"),z(alazu))']);
+    // An antecedent that named its activity has no row yet.
+    assert.deepEqual(tr("zazozon hodaxol dodozel vowurol. zalazun hodaxor.").left.map((l) => `${l.reading} ${l.reason} ${l.key}`), ["t:0.1 noRow overlay:ability:h"]);
+  });
+
   it("`oda` on /h/ with a verb is the same term as the vowel in the verb", async () => {
     const t = tr("zazozon hodaxol dodozel vowurol.");
     assert.deepEqual(t.left, []);

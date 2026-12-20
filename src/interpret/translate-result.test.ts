@@ -4,7 +4,7 @@ import { before, describe, it } from "node:test";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
-import { translate } from "./translate.js";
+import { ownProgram, translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
 
@@ -34,12 +34,36 @@ describe("translate: row 79, the result hinge `hahom` (more-hinges.md#result-hin
     for (const head of ["ezuve", "cause(isa(azozo,adamu),ezuve)"]) assert.match(t.program, rule(head));
   });
 
-  it("`thovam` (only your aim) still claims no outcome", async () => {
-    assert.equal(await ask(["zazozon vowurol thovam blarl zalazun veruvol."], "zalazun veruvol."), "unknown");
-  });
-
   it("a front stance word over the hinge stays left, by the stance's own lack of a row", () => {
     const t = translate(logOf("thevemem zazozon vowurol hahom blarl zalazun veruvol."), { lexicon: tables });
     assert.deepEqual(t.left.map((l) => l.key), ["slot:th"]);
+  });
+});
+
+describe("translate: row 90, *so that* `thovam` (dependents.md#so-that)", () => {
+  it("claims the event and your aim for the outcome, not the outcome", async () => {
+    const text = "zazozon vowurol thovam blarl zalazun vehohel.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["owuro(z(azozo))", "aim(owuro(z(azozo)),ehohe(z(alazu)))"]) assert.match(t.program, rule(head));
+    assert.doesNotMatch(t.program, rule("ehohe(z(alazu))"));
+    // "Unlike `thahum`, it does not claim the outcome happened."
+    assert.equal(await ask([text], "zalazun vehohel."), "unknown");
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
+  });
+
+  it("a `bl-` word in place of `blarl` stays left", () => {
+    assert.deepEqual(translate(logOf("zazozon vowurol thovam blalazun."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+  });
+});
+
+describe("translate: row 91, *whereas* `hezem` (dependents.md#hinges)", () => {
+  it("claims both facts, with no marker", async () => {
+    const text = "zazozon vowurol hezem blarl zalazun vezuvel.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(ownProgram(t.program).split("\n").filter((l) => /^holds\(/.test(l)), ['holds(owuro(z(azozo))) :- on("t:0.0").', 'holds(ezuve(z(alazu))) :- on("t:0.0").']);
+    assert.equal(await ask([text], "zalazun vezuvel."), "yes");
+    assert.equal(await ask([text], "zazozon vowurol."), "yes");
   });
 });

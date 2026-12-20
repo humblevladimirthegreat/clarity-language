@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { buildLog } from "./log.js";
+import { readText } from "./read.js";
+import { follows } from "./solve-questions.js";
+import { translate } from "./translate.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { warmSolver } from "./solve-warm.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
+const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
+const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
+/** The program's `holds` rules of the reading `t:0.<at>`: each head and body as written. */
+const rules = (program: string, at: number) => [...program.matchAll(new RegExp(`^holds\\((.*)\\) :- (.*), on\\("t:0\\.${at}"\\)\\.$`, "gm"))].map((m) => `${m[1]} :- ${m[2]}`);
+/** The left-out keys of a translation. */
+const left = (...texts: string[]) => tr(...texts).left.map((l) => `${l.reason} ${l.key ?? l.construction}`);
+
+describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooked-joins.md#hooked-joins)", () => {
+  it("covers the members in the hook's relation to a written landmark, `B[X]` written as the verbless place claim is", async () => {
+    assert.deepEqual(rules(tr("zexual blohahal vezuvel.").program, 0), ['ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","el",ohaha,w))))']);
+    assert.equal(await ask(["zalazun el bluzahal.", "zexual bluzahal vezuvel."], "zalazun vezuvel."), "yes");
+    assert.equal(await ask(["zalazun el bluzahal.", "zexual blohahal vezuvel."], "zalazun vezuvel."), "unknown");
+    assert.equal(await ask(["zalazun em blohahal.", "zemxual blohahal vezuvel."], "zalazun vezuvel."), "yes");
+    assert.equal(await ask(["zalazun el bluzahal.", "zexual bluzahal vezuvel vul."], "zalazun vezuvel."), "no");
+  });
+
+  it("a point-back hook takes the latest landmark in play, its relation on `-l` (hooked-joins.md#hooked-joins-point-back)", async () => {
+    const story = ["zazozon vehohel el blohahal.", "zalazun vehohel el bluzahal.", "zerxual vezuvel."];
+    const t = tr(...story);
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(rules(t.program, 2), ['ezuve(z(X)) :- holds(be(z(X),w(dt("hookJob:extraNoun","el",uzaha,w))))']);
+    // Sitting at the school is where the event happens, not that Alazun is there now: the set is the members at the landmark.
+    assert.equal(await ask(story, "zalazun vezuvel."), "unknown");
+    const placed = ["zazozon el blohahal.", "zalazun el bluzahal.", "zerxual vezuvel."];
+    assert.equal(await ask(placed, "zalazun vezuvel."), "yes");
+    assert.equal(await ask(placed, "zazozon vezuvel."), "unknown");
+    assert.equal(await ask(["zazozon al blohahal.", "zarxual vezuvel."], "zazozon vezuvel."), "yes");
+  });
+
+  it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
+    for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:ua"], text);
+  });
+});

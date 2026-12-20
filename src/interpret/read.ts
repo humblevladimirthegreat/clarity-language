@@ -38,7 +38,7 @@ import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
-import { resumedHinge } from "./read-resumed-frame.js";
+import { resumedAbility, resumedHinge } from "./read-resumed-frame.js";
 import { recastEvents, recastOf } from "./read-recast.js";
 import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
@@ -168,6 +168,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     const frame = placeFrame(key, word, here);
     // A `/th/` resume of a hinge (`thoher`) is that hinge again, with its condition.
     resumedHinge(frame, word, here);
+    resumedAbility(word, here);
     for (const w of unit.modifiers) {
       const holder: Detail = detailOf(key, word, "frame", here.ctx.options.tables);
       modifier(w, here, holder);
@@ -608,8 +609,10 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       // `oda` on `/v/` alone is the hostless ability over the clause, as `hodaxol` is: its frame, and no verb
       // (can-and-cant.md#ability-fallback; scope.ts `hostlessAbilityVerb`).
       const ability = hostlessAbilityVerb(unit.coord);
-      if (ability) placeFrame(wordKey(ability), ability, here);
-      else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
+      if (ability) {
+        placeFrame(wordKey(ability), ability, here);
+        resumedAbility(ability, here);
+      } else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
       else recastOf((here.reading.claim.verb = sharedOccasions(vpTerm(unit.coord, here, clause), here, clause)), here);
       return;
     }
