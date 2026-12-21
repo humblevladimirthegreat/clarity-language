@@ -83,6 +83,11 @@ export interface RunMode {
   readonly rebasesOnResume: boolean;
   /** Whether a story stop ends only its own slot (`StopScope`); false where the run is its one story, so every stop is the runner's. */
   readonly storyStops: boolean;
+  /**
+   * Whether the end steps run the optimize after the retro (`mergePrep`): the local runner's do; a cloud session's
+   * leave it to its watcher, which runs the plain launcher once the landing has pushed `main` (`optimizeLanded`).
+   */
+  readonly optimizes: boolean;
   /** The rebase onto main before phase `phase` starts. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
@@ -97,6 +102,7 @@ export interface RunMode {
 export class LocalMode implements RunMode {
   readonly rebasesOnResume = true;
   readonly storyStops = true;
+  readonly optimizes = true;
   readonly idles = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
     return tr.pickNext(backlog);
@@ -140,6 +146,7 @@ export class LocalMode implements RunMode {
 export class CloudMode implements RunMode {
   readonly rebasesOnResume = false;
   readonly storyStops = false;
+  readonly optimizes = false;
   readonly idles = false;
   /** The story's id once `pick` took it up: each log line is copied into its log file on the branch. */
   private taken: string | null = null;

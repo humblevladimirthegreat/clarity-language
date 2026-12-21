@@ -409,32 +409,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "c869fc6d2e19dd225a85c94e44920951339f9977",
-          "tree": "22a7e06cf02a66a7"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "9a8e3cddaf36f5a87e81b8e30d69ee29c09ee4f9",
-          "tree": "22a7e06cf02a66a7"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "add",
@@ -472,7 +446,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 990b15a] alpha: the run's record\n 1 file changed, 12 insertions(+)",
+          "out": "[run/alpha fc7208a] alpha: the run's record\n 1 file changed, 9 insertions(+)",
           "tree": "22a7e06cf02a66a7"
         },
         {

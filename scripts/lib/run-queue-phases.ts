@@ -648,8 +648,9 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
 
 /**
  * The end of a cloud run at `finishing` (`cloud-runs.md#in-the-session`):
- * `mergePrep`, whose transcripts are only in the cloud, then the log's last lines written and the branch pushed,
- * retried. The rebase, the verify and the merge are the landing's.
+ * `mergePrep`, whose transcripts are only in the cloud, with no optimize (`CloudMode.optimizes`), then the log's last
+ * lines written and the branch pushed, retried. The rebase, the verify and the merge are the landing's, and the
+ * optimize the watcher's, after the landing.
  */
 export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
   await mergePrep(tr, id);
@@ -1190,10 +1191,15 @@ function retroSucceeded(retro: RetroRun): boolean {
  * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner;
  * under the session transport it first waits for a driver session, and runs again when the driver's side gave it up.
  * Skipped, and logged, while another slot is busy, and skipped while the settings' `skipRetro` is set, even
- * after a retro that ran before it was set.
+ * after a retro that ran before it was set. A cloud session runs none (`RunMode.optimizes`): its watcher runs the
+ * plain launcher once the landing has pushed `main`.
  */
 async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun): Promise<void> {
   if (past(tr, id, "optimize") || !retroSucceeded(retro) || tr.refreshLimits().skipRetro) return;
+  if (!tr.mode.optimizes) {
+    tr.deps.log(`run-queue: ${id} runs no optimize in the cloud; its watcher runs it once the landing has pushed main`);
+    return;
+  }
   // While another slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
   const others = tr.otherSlots(id).map((s) => s.id);
   if (others.length) {
