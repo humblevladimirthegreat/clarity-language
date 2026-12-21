@@ -27,7 +27,7 @@ Sections named by data:
 - #adverbs-h: 3 construction homes, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #stance-th: 6 grammar row cites (src/grammar/)
 - #which-covers-which: 100 pair-table rules, 24 grammar row cites (src/grammar/)
-- #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 24 grammar row cites (src/grammar/)
+- #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 26 grammar row cites (src/grammar/)
 - #role-letters: 16 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md

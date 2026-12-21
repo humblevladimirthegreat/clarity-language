@@ -26,8 +26,8 @@ Sections named by data:
 - #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 17 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
 - #loans: 1 construction home, 1 interpreter class, 19 grammar row cites (src/grammar/)
-- #y-spans: 1 rejection, 5 grammar row cites (src/grammar/)
-- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 19 grammar row cites (src/grammar/)
+- #y-spans: 2 rejections, 7 grammar row cites (src/grammar/)
+- #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 21 grammar row cites (src/grammar/)
 - #pos: 1 rejection, 20 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- spans.md
