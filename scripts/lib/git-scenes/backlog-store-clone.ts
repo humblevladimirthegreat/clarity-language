@@ -75,9 +75,9 @@ export const SCENES = defineScenes("backlog-store-clone", {
     },
   },
   /**
-   * A clone and origin with no snapshot; then origin with one, fetched into the clone by the open; the clone's own
-   * found with no fetch; a snapshot another writer puts in the clone between the open's read and its fetch, so the
-   * fetch is not a fast-forward; and an origin that is gone.
+   * A clone and origin with no snapshot; then origin with one, which the open asks for with `ls-remote` and leaves
+   * the clone's ref as it was; the clone's own, fetched by the scene, found with no call to origin; and an origin that
+   * is gone.
    */
   snapshots: {
     repo: { files: { "a.md": "a\n" } },
@@ -90,22 +90,14 @@ export const SCENES = defineScenes("backlog-store-clone", {
       read("push", "origin", `HEAD:${SNAPSHOT_REF}`);
       const onOrigin = refusal(c, git);
       const onOriginCalls = git.calls.splice(0);
+      const onOriginRef = read("for-each-ref", "--format=%(refname)", SNAPSHOT_REF);
+      read("fetch", "--no-tags", "origin", `${SNAPSHOT_REF}:${SNAPSHOT_REF}`);
       const here = refusal(c, git);
       const hereCalls = git.calls.splice(0);
       read("update-ref", "-d", SNAPSHOT_REF);
-      const elsewhere = read("commit-tree", "HEAD^{tree}", "-m", "another writer's snapshot");
-      const racing: SnapshotGit = {
-        ...git,
-        run: (cwd, ...args) => {
-          if (args[0] === "fetch") read("update-ref", SNAPSHOT_REF, elsewhere);
-          return git.run(cwd, ...args);
-        },
-      };
-      const raced = refusal(c, racing);
-      read("update-ref", "-d", SNAPSHOT_REF);
       read("remote", "set-url", "origin", join(c.root, "gone"));
       const gone = refusal(c, git);
-      return { none, noneCalls, onOrigin, onOriginCalls, here, hereCalls, raced, gone, made: existsSync(dbOf(c.root)) };
+      return { none, noneCalls, onOrigin, onOriginCalls, onOriginRef, here, hereCalls, gone, made: existsSync(dbOf(c.root)) };
     },
   },
   /**

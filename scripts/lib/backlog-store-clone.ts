@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
-import { fetchSnapshot, hasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
+import { hasSnapshot, originHasSnapshot, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
 import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreOptions, storePath, StoreUpgradeStepError, StoreVersionError, type UpgradeResult, type UpgradeSteps } from "./backlog-store.ts";
 import { pause } from "./run-queue-procs.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
@@ -138,10 +138,9 @@ function missing(root: string, file: string, git: SnapshotGit, cloud: boolean, c
   const restore = (where: string): CloneStoreError =>
     new CloneStoreError("snapshot", `${none}, and ${where} has a snapshot at ${SNAPSHOT_REF}: run \`${RESTORE}\` to rebuild the store from it`, cause);
   if (hasSnapshot(root, git)) return restore("this clone");
-  const fetched = fetchSnapshot(root, git);
-  // A fetch refused as not a fast-forward found a snapshot on origin too.
-  if (fetched.ok ? fetched.found : fetched.reason === "not-fast-forward") return restore("origin");
-  const where = fetched.ok ? "in this clone or on origin" : "in this clone, and origin could not be asked for one";
+  const onOrigin = originHasSnapshot(root, git);
+  if (onOrigin.ok && onOrigin.found) return restore("origin");
+  const where = onOrigin.ok ? "in this clone or on origin" : "in this clone, and origin could not be asked for one";
   return new CloneStoreError("empty", `${none} and no snapshot at ${SNAPSHOT_REF} ${where}: \`${MIGRATE}\` makes an empty store`, cause);
 }
 
@@ -156,8 +155,8 @@ function otherVersion(main: string, e: StoreVersionError, running: (root: string
 /**
  * Opens the store of the clone that the checkout at `root` belongs to. Its `apply` is tried again while the database
  * is locked ({@link retryLocked}). Throws a {@link CloneStoreError} when the clone has no database or one at another
- * version, and makes, upgrades and writes no database either way; looking for a snapshot may fetch `origin`'s into the
- * clone's snapshot ref. Throws as git does when `root` is not in a git checkout. With `readOnly`, a store older than
+ * version, and makes, upgrades and writes no database either way; it asks `origin` whether it has a snapshot with
+ * `ls-remote`, which writes no ref. Throws as git does when `root` is not in a git checkout. With `readOnly`, a store older than
  * the code opens as an upgraded copy whose `apply` refuses, as after a merge that raised the store's version and
  * before the runner's reload, and `upgraded` is given what the copy's upgrade did; one that no upgrade step reaches is
  * refused as without it.

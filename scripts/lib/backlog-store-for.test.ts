@@ -60,7 +60,7 @@ describe("storeFor", () => {
     // A new checkout with no remote has no store; a story file that still holds its status makes it a clone to migrate.
     assert.deepEqual([r.empty, r.unmigrated], ["empty", "unmigrated"]);
     const where = "rev-parse --git-common-dir";
-    const asked = [where, "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`];
+    const asked = [where, "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `ls-remote origin ${SNAPSHOT_REF}`];
     assert.deepEqual([r.emptyCalls, r.unmigratedCalls, r.openCalls].map((calls) => calls.map((a) => a.join(" "))), [asked, [where], [where]]);
     assert.equal(r.again, true);
     assert.deepEqual(r.stories, [

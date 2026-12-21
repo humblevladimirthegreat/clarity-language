@@ -109,6 +109,6 @@ describe("prepareStore", () => {
     assert.match(result.line!, /^there is no backlog store at .*: `npm run backlog -- migrate --write` makes an empty store$/);
     assert.deepEqual([result.logged, result.migrated, result.version], [[], 0, null]);
     // The store's place is asked once here and once by the clone's open.
-    assert.deepEqual(calls.map((a) => a.join(" ")), ["rev-parse --git-common-dir", "rev-parse --git-common-dir", "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `fetch --no-tags origin ${SNAPSHOT_REF}:${SNAPSHOT_REF}`]);
+    assert.deepEqual(calls.map((a) => a.join(" ")), ["rev-parse --git-common-dir", "rev-parse --git-common-dir", "ls-files -z -- :(glob)docs/backlog/**/*.state.json", `for-each-ref --format=%(refname) %(objectname) ${SNAPSHOT_REF}`, `ls-remote origin ${SNAPSHOT_REF}`]);
   });
 });

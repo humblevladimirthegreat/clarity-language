@@ -21,7 +21,7 @@ const RESTORE = "`npm run backlog -- restore`";
 const COMMON_DIR = ["rev-parse", "--git-common-dir"];
 const LS_STATE = ["ls-files", "-z", "--", ":(glob)docs/backlog/**/*.state.json"];
 const REF_LIST = ["for-each-ref", "--format=%(refname) %(objectname)", SNAPSHOT_REF];
-const FETCH = ["fetch", "--no-tags", "origin", `${SNAPSHOT_REF}:${SNAPSHOT_REF}`];
+const LS_REMOTE = ["ls-remote", "origin", SNAPSHOT_REF];
 
 /** A refusal of kind `problem` for a missing database at `file`, with `message` after the line that names it. */
 const missing = (problem: string, file: string, rest: string): Refusal => ({ problem, message: `there is no backlog store at ${file}${rest}`, cause: "StoreMissingError" });
@@ -51,16 +51,15 @@ describe("opening a clone's store", () => {
     it("names the restore when the clone has a snapshot or origin has one, and else says what makes an empty store, or that origin could not be asked", () => {
       const { result: r, root } = replay(SCENES, "snapshots");
       const file = dbOf(root);
-      const origin = missing("snapshot", file, `, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`);
       assert.deepEqual(r, {
         none: missing("empty", file, ` and no snapshot at ${SNAPSHOT_REF} in this clone or on origin: ${MIGRATE} makes an empty store`),
-        noneCalls: [COMMON_DIR, LS_STATE, REF_LIST, FETCH],
-        onOrigin: origin,
-        onOriginCalls: [COMMON_DIR, LS_STATE, REF_LIST, FETCH],
+        noneCalls: [COMMON_DIR, LS_STATE, REF_LIST, LS_REMOTE],
+        onOrigin: missing("snapshot", file, `, and origin has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`),
+        // Origin is asked with `ls-remote`, and no fetch writes its snapshot into the clone's ref.
+        onOriginCalls: [COMMON_DIR, LS_STATE, REF_LIST, LS_REMOTE],
+        onOriginRef: "",
         here: missing("snapshot", file, `, and this clone has a snapshot at ${SNAPSHOT_REF}: run ${RESTORE} to rebuild the store from it`),
         hereCalls: [COMMON_DIR, LS_STATE, REF_LIST],
-        // A fetch refused as not a fast-forward found a snapshot on origin too.
-        raced: origin,
         gone: missing("empty", file, ` and no snapshot at ${SNAPSHOT_REF} in this clone, and origin could not be asked for one: ${MIGRATE} makes an empty store`),
         made: false,
       });

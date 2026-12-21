@@ -270,6 +270,17 @@ export function fetchSnapshot(repo: string, git: SnapshotGit = REAL_GIT): { ok: 
 }
 
 /**
+ * Whether `origin` has a snapshot ref (`found`), asked with `git ls-remote`, which writes no ref in `repo`; `ok: false`
+ * with git's message when `origin` could not be asked.
+ */
+export function originHasSnapshot(repo: string, git: SnapshotGit = REAL_GIT): { ok: true; found: boolean } | { ok: false; out: string } {
+  const r = git.run(repo, "ls-remote", "origin", SNAPSHOT_REF);
+  if (!r.ok) return { ok: false, out: r.out };
+  // `ls-remote` matches its pattern against the end of each ref's name, so only the line that names the ref itself counts.
+  return { ok: true, found: r.out.split("\n").some((line) => line.endsWith(`\t${SNAPSHOT_REF}`)) };
+}
+
+/**
  * The files of the snapshot ref's tree in `repo`, path to text, or null when the clone has no snapshot ref. Throws
  * when git fails.
  */
