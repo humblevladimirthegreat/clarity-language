@@ -270,14 +270,12 @@
           "runner": "gitRaw",
           "cwd": "<root>",
           "args": [
-            "fetch",
-            "--no-tags",
+            "ls-remote",
             "origin",
-            "refs/backlog/state:refs/backlog/state"
+            "refs/backlog/state"
           ],
-          "ok": false,
-          "out": "fatal: couldn't find remote ref refs/backlog/state",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "241ac3708173b813"
         }
       ]
