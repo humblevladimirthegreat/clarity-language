@@ -10,7 +10,7 @@ import { provideStore } from "./lib/backlog-store-for.ts";
 import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile, storyId } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { replayAsync } from "./lib/git-replay.ts";
-import { REFUSAL, SCENES } from "./lib/git-scenes/run-queue-cloud.ts";
+import { MAIN_MOVES, REFUSAL, SCENES } from "./lib/git-scenes/run-queue-cloud.ts";
 import { QueueRun } from "./run-queue.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES } from "./lib/run-queue-modes.ts";
 import { handoffWith, quietRun, storyOf, world, type World, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
@@ -93,17 +93,59 @@ describe("run-queue single story", () => {
     assert.deepEqual(trail(w), [], "a skip pushes nothing");
   });
 
-  it("resumes a story its record holds running at phase 2 there, whose run worktree holds only its handoff", async () => {
+  it("resumes a story its record holds running at phase 2 there, whose run worktree holds only its handoff, fetching origin's main before the phase but not before its rest", async () => {
+    /** The phases a resume at phase 2 (its rest when `rest`) ran, then each fetch, and the story's status. */
+    const resumed = async (rest: boolean): Promise<string[]> => {
+      const w = world(["alpha"]);
+      const file = join(w.root, "wt", "alpha", PLANS_ACTIVE_DIR, "alpha.md");
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, handoffWith("alpha", "1"));
+      putStory(w.root, storyOf("alpha", { status: "running" }), { phases: ["1", "2"], phase: "2", rest, finished: ["1"] });
+      // A resume makes no worktree, so the world's makeWorktree never gives this one the store: a read there gets it here.
+      provideStore(w.deps.worktree("alpha"), w.store);
+      assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+      return [...w.phases, ...w.mainGit.filter((a) => a[0] === "fetch").map((a) => a.join(" ")), w.story("alpha").status];
+    };
+    assert.deepEqual([await resumed(false), await resumed(true)], [["alpha:2", "fetch origin main:main", "finishing"], ["alpha:2:rest", "finishing"]]);
+  });
+
+  it("logs a failed fetch of origin's main before each phase and runs the phase with no rebase", async () => {
     const w = world(["alpha"]);
-    const file = join(w.root, "wt", "alpha", PLANS_ACTIVE_DIR, "alpha.md");
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, handoffWith("alpha", "1"));
-    putStory(w.root, storyOf("alpha", { status: "running" }), { phases: ["1", "2"], phase: "2", rest: false, finished: ["1"] });
-    // A resume makes no worktree, so the world's makeWorktree never gives this one the store: a read there gets it here.
-    provideStore(w.deps.worktree("alpha"), w.store);
-    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
-    assert.deepEqual(w.phases, ["alpha:2"]);
-    assert.equal(w.story("alpha").status, "finishing");
+    // Main has moved, so only the failed fetch holds the rebase off.
+    w.gitHook = (_cwd, args) => {
+      if (args[0] === "fetch") return { ok: false, out: "fatal: unable to access origin", reason: "other" };
+      return args.join(" ") === "merge-base --is-ancestor main run/alpha" ? { ok: false, out: "", reason: "other" } : null;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
+    const lines = w.lines.filter((l) => l.includes("main:main"));
+    assert.deepEqual([w.phases, lines, w.git.filter(({ args }) => args[0] === "rebase")], [["alpha:1", "alpha:2"], [1, 2].map((p) => `run-queue: alpha git fetch origin main:main failed before phase ${p}; the rebase waits for a later phase: fatal: unable to access origin`), []]);
+  });
+
+  it("rebases before phase 2 once origin's main has moved, not before phase 1, and pushes the rebased branch with a lease on origin's tip", async () => {
+    const { result: r } = await replayAsync(SCENES, "mainMoves");
+    assert.equal(r.exit, 0);
+    const calls = r.w.git.map(({ args }) => args.join(" ")).filter((call) => /^(fetch|rebase|push) /.test(call));
+    const [plain, fetch] = ["push origin run/alpha", "fetch origin main:main"];
+    assert.deepEqual(calls, [plain, fetch, plain, fetch, "rebase main", `push --force-with-lease=run/alpha:${r.held} origin run/alpha`, plain], "the take-up's push, then each phase's fetch and push, the end's push plain once a lease went through");
+    const own = r.origin.subjects.filter((s) => s.startsWith("alpha: phase") || s === MAIN_MOVES);
+    assert.deepEqual([r.origin.hasMain, own], [true, ["alpha: phase 2", "alpha: phase 1", MAIN_MOVES]], "origin's run/alpha holds both phases on main's new commit");
+  });
+
+  // The lease is on the tip origin held before the rebase, not on the clone's `origin/run/alpha`, which a bare
+  // `--force-with-lease` would read: the other writer's push from the clone moved that one.
+  it("refuses each push after the rebase once another writer has pushed onto origin's run/alpha, which keeps that commit", async () => {
+    const { result: r } = await replayAsync(SCENES, "leaseRefused");
+    assert.equal(r.exit, 1);
+    assert.deepEqual(pushes(r.w).slice(2), Array(2 + PUSH_RETRIES).fill(["push", `--force-with-lease=run/alpha:${r.held}`, "origin", "run/alpha"]), "phase 2's push, then the end's and its retries");
+    assert.deepEqual([r.origin.tip, r.origin.subjects[0]], [r.other, "another writer"]);
+  });
+
+  it("stops when the rebase before a phase conflicts and the run merger settles nothing, pushing the stop on the branch as it was", async () => {
+    const { result: r } = await replayAsync(SCENES, "conflictStops");
+    assert.deepEqual([r.exit, r.w.phases, r.w.story("alpha").stop?.reason], [3, ["alpha:1"], "the rebase onto main needs the user: see log"]);
+    assert.deepEqual(r.w.agents.map((a) => [a.role, a.cwd]), [["run-merger", r.w.deps.worktree("alpha")]]);
+    assert.deepEqual([r.origin.tip, r.origin.hasMain], [r.local, false], "the stop's commit reached origin, with no commit of main's");
+    assert.match(pushes(r.w).at(-1)!.join(" "), /^push --force-with-lease=run\/alpha:[0-9a-f]{40} origin run\/alpha$/, "a push from inside the rebase takes the lease");
   });
 
   it("writes no other story's record when it orders the stories under way", async () => {
@@ -180,6 +222,20 @@ describe("run-queue single story on its branch file", () => {
     assert.ok(stop, "the file holds the stop");
     assert.deepEqual(steps(w, "alpha").slice(-2), PAIR);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
+  });
+
+  it("records a stop in the file when the rebase before a phase conflicts and the run merger settles nothing, and commits and pushes it with the lease", async () => {
+    const w = branchWorld(["alpha"]);
+    const held = "1".repeat(40);
+    w.gitHook = (_cwd, args) => {
+      const call = args.join(" ");
+      if (call === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
+      if (call === "rebase main") return { ok: false, out: "CONFLICT (add/add): Merge conflict in work/alpha-1.md", reason: "conflict" };
+      return call === "rev-parse --verify --quiet refs/remotes/origin/run/alpha" ? { ok: true, out: held } : null;
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
+    assert.equal(stopOf(onFile(w, "alpha").life)?.reason, "the rebase onto main needs the user: see log");
+    assert.deepEqual(steps(w, "alpha").slice(-2), ["commit", `push --force-with-lease=run/alpha:${held} origin run/alpha`]);
   });
 
   it("runs a story that waits on a story whose file is among the done ones, which its store has no record of", async () => {

@@ -947,7 +947,7 @@ const DIRTY_PAUSE_MS = 20_000;
 export const MERGE_REBASES = 3;
 
 /** Whether local main has commits story `id`'s run branch lacks. */
-function mainMoved(tr: QueueRun, id: string): boolean {
+export function mainMoved(tr: QueueRun, id: string): boolean {
   return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok;
 }
 
@@ -1021,8 +1021,8 @@ export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promi
  * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
  * phase's rest, whose leaves' worktrees may still branch from the old commits. No verify follows: the next phase
  * owner's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
- * The local runner's (`LocalMode`): a cloud run never rebases here, since it never rewrites the branch it pushed, and
- * the landing's rebase takes main in.
+ * The local runner's (`LocalMode`), and a cloud session's once it has brought the clone's main to `origin/main`
+ * (`CloudMode.rebaseBeforePhase`).
  */
 export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
   if (narrow(tr.get(id), "running").life.rest || !mainMoved(tr, id)) return;

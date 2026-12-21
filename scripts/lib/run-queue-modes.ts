@@ -5,8 +5,9 @@
 import type { QueueRun } from "../run-queue.ts";
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
-import { rebaseBeforePhase, merge, cloudFinish } from "./run-queue-phases.ts";
+import { rebaseBeforePhase, merge, cloudFinish, mainMoved } from "./run-queue-phases.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
+import { narrow } from "./run-queue-life.ts";
 import { type PhaseName, runBranch } from "./plan-paths.ts";
 
 /**
@@ -88,7 +89,7 @@ export interface RunMode {
    * leave it to its watcher, which runs the plain launcher once the landing has pushed `main` (`optimizeLanded`).
    */
   readonly optimizes: boolean;
-  /** The rebase onto main before phase `phase` starts. */
+  /** The rebase onto main before phase `phase` starts, when it is a fresh phase and not a rest. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
@@ -140,8 +141,8 @@ export class LocalMode implements RunMode {
 /**
  * The single-story mode of a cloud session (`cloud-runs.md#in-the-session`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
- * `finishing` ends in `cloudFinish` instead of a merge. It never rewrites the branch it pushed: the landing's rebase takes
- * main in.
+ * `finishing` ends in `cloudFinish` instead of a merge. Before each fresh phase it brings `origin/main` in by a rebase
+ * (`rebaseBeforePhase`), and the push after one that rewrote the branch is `--force-with-lease`, never `--force`.
  */
 export class CloudMode implements RunMode {
   readonly rebasesOnResume = false;
@@ -152,6 +153,14 @@ export class CloudMode implements RunMode {
   private taken: string | null = null;
   /** True once the push at the end or a stop's push failed after its retries: the run then exits 1. */
   private pushFailed = false;
+  /**
+   * Set from the start of a rebase that may rewrite the branch, and kept once one has, until a push goes through: the
+   * tip `origin` held before it (empty when it held none), which each push takes as its lease
+   * (`--force-with-lease=run/<id>:<tip>`).
+   */
+  private lease: string | null = null;
+  /** The run worktree while the rebase before a phase runs: a push then, a stop's, first aborts a rebase left in progress there. */
+  private rebasing: string | null = null;
   constructor(readonly id: string) {}
 
   /** The story while it is not `done`, whatever its status and whatever `next` says, and nothing once it was taken up. */
@@ -225,7 +234,43 @@ export class CloudMode implements RunMode {
     return this.taken;
   }
 
-  async rebaseBeforePhase(): Promise<void> {}
+  /**
+   * The rebase between phases in a cloud session (`cloud-runs.md#in-the-session`), before a fresh phase and never a
+   * rest. `git fetch origin main:main` first brings the clone's main to `origin/main` (the clone's HEAD is `run/<id>`,
+   * never main, and the fetch refuses a main that would not fast-forward), so the local runner's `rebaseBeforePhase`,
+   * its run merger and every later `--since main` read the main the story lands on; a failed fetch is logged and the
+   * rebase waits for a later phase, as for a dirty tree. When main moved, the record and the log are committed first,
+   * since the store writes them in the tree and only the phase's own changes may hold the rebase off. From then on each
+   * push takes a lease on the tip `origin` held before (`lease`), a stop's pushed from inside the rebase included; it is
+   * kept once the rebase has moved the branch's tip, the first such rebase's until a push goes through, and dropped
+   * again when the tip did not move (the rebase waited for a dirty tree).
+   */
+  async rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
+    if (narrow(tr.get(id), "running").life.rest) return;
+    const branch = runBranch(id);
+    const git = (...args: string[]) => tr.deps.git(tr.deps.root, ...args);
+    const fetched = git("fetch", "origin", "main:main");
+    if (!fetched.ok) {
+      tr.deps.log(`run-queue: ${id} git fetch origin main:main failed before phase ${phase}; the rebase waits for a later phase: ${fetched.out.trim().split("\n")[0] ?? ""}`);
+      return;
+    }
+    if (!mainMoved(tr, id)) return;
+    const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${branch} before the rebase failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    const tip = (): string => git("rev-parse", "--verify", "--quiet", branch).out;
+    const before = tip();
+    const held = git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`);
+    const leased = this.lease === null;
+    this.lease ??= held.ok ? held.out : "";
+    this.rebasing = cwd;
+    try {
+      await rebaseBeforePhase(tr, id, cwd, phase);
+    } finally {
+      this.rebasing = null;
+    }
+    if (tip() !== before) tr.deps.log(`run-queue: ${id} the rebase rewrote ${branch}; its next push is --force-with-lease on ${this.lease === "" ? "no branch on origin" : this.lease.slice(0, 12)}`);
+    else if (leased) this.lease = null;
+  }
 
   /** Pushes, so a lost session loses at most one phase. */
   async phaseEnded(tr: QueueRun, id: string): Promise<void> {
@@ -233,24 +278,35 @@ export class CloudMode implements RunMode {
   }
 
   /**
-   * Writes the waiting log lines, commits the story's record and log in the run tree when either changed, then pushes.
-   * A failed commit or push is logged and the run goes on. A `final` push is retried `PUSH_RETRIES` times,
-   * `PUSH_PAUSE_MS` apart, and when the last try fails too, or the commit failed, the run exits 1.
+   * Writes the waiting log lines, commits the story's record and log in the run tree when either changed, then pushes:
+   * `git push origin run/<id>`, or while a rebase may have rewritten the branch `git push --force-with-lease=run/<id>:<tip>`
+   * on the tip `origin` held before it (`lease`), never `--force`, so a tip someone else pushed since is refused, not
+   * overwritten. A push from inside the rebase before a phase (a stop's) first aborts a rebase its run merger left in
+   * progress, which never moved the branch, so the record commits on the branch's tip. A failed commit or push is
+   * logged and the run goes on. A `final` push is retried `PUSH_RETRIES` times, `PUSH_PAUSE_MS` apart, and when the
+   * last try fails too, or the commit failed, the run exits 1.
    */
   push(tr: QueueRun, id: string, final = false): boolean {
     tr.flush(id);
+    const branch = runBranch(id);
+    if (this.rebasing !== null) {
+      // With no rebase in progress the abort changes nothing, and its failure says nothing more.
+      void tr.deps.git(this.rebasing, "rebase", "--abort");
+    }
     const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
-    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${runBranch(id)} failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${branch} failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    const args = this.lease === null ? ["push", "origin", branch] : ["push", `--force-with-lease=${branch}:${this.lease}`, "origin", branch];
     const retries = final ? PUSH_RETRIES : 0;
     let pushed = false;
     for (let attempt = 0; !pushed; attempt++) {
-      const r = tr.deps.git(tr.deps.root, "push", "origin", runBranch(id));
+      const r = tr.deps.git(tr.deps.root, ...args);
       pushed = r.ok;
       if (pushed) continue;
       tr.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);
       if (attempt >= retries) break;
       tr.deps.pause(PUSH_PAUSE_MS);
     }
+    if (pushed) this.lease = null;
     const ok = pushed && uncommitted === null;
     if (final && !ok) this.pushFailed = true;
     return ok;
