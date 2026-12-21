@@ -126,12 +126,27 @@ describe("run-queue: the cloud fill (queues.md#slots)", () => {
     await firstPoll(w);
     await poll(w);
     assert.deepEqual(w.cloudLaunches, ["r 98", "ok 98"], "r passed over at the next poll");
-    const refusal = "run-queue: cloud: r not launched: stories/r.md has uncommitted changes; passed over until its story file changes";
+    const refusal = "run-queue: cloud: r not launched: stories/r.md has uncommitted changes; passed over until its story file changes or is committed";
     assert.equal(w.lines.filter((l) => l === refusal).length, 1, w.lines.join("\n"));
     refuse = false;
     putStory(w.root, { ...cloudy("r", 1), body: `${cloudy("r", 1).body}\nAn edit.\n` });
     await poll(w);
     assert.deepEqual([w.cloudLaunches, w.cloudMarks], [["r 98", "ok 98", "r 98"], ["ok", "r"]]);
+    assert.equal(await end(w, run), 0);
+  });
+
+  it("D4: a story refused for uncommitted changes is launched once its file is committed, its text unchanged", async () => {
+    const w = cloudWorld(["c"], 1);
+    let dirty = true;
+    w.gitHook = (_cwd, args) => (args[0] === "status" && args.at(-1)?.endsWith("/c.md") ? { ok: true, out: dirty ? " M docs/backlog/stories/c.md" : "" } : null);
+    w.cloudHook = (id) => (id === "c" && dirty ? { kind: "refused", why: "c.md has uncommitted changes" } : null);
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await firstPoll(w);
+    await poll(w);
+    assert.deepEqual(w.cloudLaunches, ["c 98"], "c passed over while its file stays uncommitted");
+    dirty = false;
+    await poll(w);
+    assert.deepEqual([w.cloudLaunches, w.cloudMarks], [["c 98", "c 98"], ["c"]]);
     assert.equal(await end(w, run), 0);
   });
 

@@ -6,7 +6,7 @@ import type { MainCheckout } from "./checkouts.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { replay } from "./git-replay.ts";
 import { seedCloud } from "./backlog-store-seed.ts";
-import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, type StatusWorld, write } from "./git-scenes/runner-status.ts";
+import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, story, type StatusWorld, write } from "./git-scenes/runner-status.ts";
 import { type RunnerSettings } from "./run-queue-settings.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { logStamp } from "./run-queue-args.ts";
@@ -268,7 +268,7 @@ describe("runner-status", () => {
     /** The world `setUp` makes, with `cloudCap` set, a story the runner launched, one launched by hand and one the runner launched whose launch is held. */
     const cloudWorld = (cloudCap: number, lock: Partial<RunnerLock>): void => {
       w.settings = { ...SETTINGS, cloudCap };
-      w.reseed();
+      for (const id of ["s-auto", "s-hand", "s-wait"]) w.put(story(id, "todo", null));
       seedCloud(root, "s-auto", { session: "s1", url: URL, fired: FIRED });
       seedCloud(root, "s-hand", { session: "s2", url: URL, fired: FIRED });
       seedCloud(root, "s-wait", { held });
@@ -296,17 +296,19 @@ describe("runner-status", () => {
       ]);
     });
 
-    it("counts every story in the cloud against cloudCap, marks the runner's launches and names why they stopped", () => {
-      // A story the runner launched that has landed (`s-gone`) is in the lock, not in the cloud.
+    it("counts each open story in the cloud against cloudCap as the runner does, marks the runner's launches and names why they stopped", () => {
+      // A story the runner launched that has landed (`s-gone`) is in the lock, not in the cloud; one whose record is left behind (`s-left`, no file) is listed, not counted.
       cloudWorld(2, { cloudLaunched: ["s-auto", "s-gone", "s-wait"], cloudStop: { seq: 1, why: "the fire failed: HTTP 500" } });
+      seedCloud(root, "s-left", { session: "s3", url: URL, fired: FIRED });
       const s = w.status();
-      assert.deepEqual([s.cloudCap, s.cloudStop], [2, "the fire failed: HTTP 500"]);
-      assert.deepEqual(s.cloud.map((c) => [c.id, c.byRunner]), [["s-auto", true], ["s-hand", false], ["s-wait", true]]);
+      assert.deepEqual([s.cloudCount, s.cloudCap, s.cloudStop], [3, 2, "the fire failed: HTTP 500"]);
+      assert.deepEqual(s.cloud.map((c) => [c.id, c.byRunner]), [["s-auto", true], ["s-hand", false], ["s-left", false], ["s-wait", true]]);
       assert.deepEqual(runnerLine(s).split("\n").slice(1), [
         "cloud: 3 stories of cloudCap 2, full",
         "cloud: the runner's launches stopped: the fire failed: HTTP 500; set cloudCap to start them again",
         `cloud: s-auto ${URL}, fired ${FIRED}, watcher not watched, branch not seen, launched by the runner`,
         `cloud: s-hand ${URL}, fired ${FIRED}, watcher not watched, branch not seen`,
+        `cloud: s-left ${URL}, fired ${FIRED}, watcher not watched, branch not seen`,
         "cloud: s-wait held for s-run (epic e.md under way) since 2026-12-06T09:30:00.000Z, watcher not watched, launched by the runner",
       ]);
     });

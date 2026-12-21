@@ -17,7 +17,7 @@ import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { runnerIdleIds, storeReads } from "./runner-status.ts";
 import { elsewhere } from "./run-story-claim.ts";
-import { cloudCountLine, cloudIds, cloudStopLine } from "./run-story-cloud.ts";
+import { cloudCounted, cloudCountLine, cloudStopLine } from "./run-story-cloud.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -49,14 +49,14 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
 }
 
 /**
- * The cloud's lines of `next --explain` while `cloudCap` is above 0: its count against `cloudCap`, held launches and
- * launches by hand included, with the stories in it that the running runner launched (`cloudCountLine`); then, while
+ * The cloud's lines of `next --explain` while `cloudCap` is above 0: its count against `cloudCap` as the runner counts
+ * it (`cloudCounted`: held launches and launches by hand included), with the stories in it that the running runner launched (`cloudCountLine`); then, while
  * the runner runs, why its cloud launches stopped when they have (`cloudStopLine`); else, while the cloud has room,
  * the story the runner's cloud fill launches next (`cloudPick`), or none.
  */
 function cloudExplainLines(backlog: Backlog, ctx: PickContext): string[] {
   const cap = ctx.cloudCap ?? 0;
-  const ids = cloudIds(backlog);
+  const ids = cloudCounted(backlog);
   const lock = isRunning(backlog.root).running ? readLock(backlog.root) : null;
   const launched = ids.filter((id) => lock?.cloudLaunched?.includes(id));
   const count = cloudCountLine(ids.length, cap, launched);

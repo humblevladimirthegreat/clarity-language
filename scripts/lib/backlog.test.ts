@@ -658,11 +658,15 @@ describe("backlog: loadBacklog over a store", () => {
 describe("backlog: next --explain's cloud lines", () => {
   afterEach(cleanup);
   const lines = (b: Backlog): string[] => nextLines(b, true).filter((l) => l.startsWith("cloud"));
-  /** A backlog of a local story and a lone cloud-safe one, with `cloudCap` set and a landed story's launch (`zz`, no file) in the cloud. */
+  /**
+   * A backlog of a local story, a lone cloud-safe one and one in the cloud (`zz`), with `cloudCap` set; a landed
+   * story's launch left in the store (`yy`, no file) counts for nothing, as for the runner (`cloudCounted`).
+   */
   const cloudBacklog = (cloudCap: number): Backlog => {
-    const b = checkout([story("aa"), lone("cc", { cloud: true })]);
+    const b = checkout([story("aa"), lone("cc", { cloud: true }), lone("zz", { cloud: true })]);
     seedSettings(b.root, { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2, cloudCap });
     seedCloud(b.root, "zz");
+    seedCloud(b.root, "yy");
     return b;
   };
   const runnerLock = (extra: Partial<RunnerLock>): void => writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: [], ...extra });

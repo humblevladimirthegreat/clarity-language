@@ -212,3 +212,13 @@ export function cloudLines(views: (CloudView & { byRunner?: boolean })[]): strin
     return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}${by}`;
   });
 }
+
+/**
+ * The stories in the cloud as the runner counts them against `cloudCap` (cloud-runs.md): each open story whose record
+ * in `backlog`'s store has a `cloud` part, a held launch's and a launch's by hand included. A done story's record left
+ * behind counts for nothing, as for the slot checks (`underWayNow`).
+ */
+export function cloudCounted(backlog: Backlog): string[] {
+  const ids = new Set(cloudIds(backlog));
+  return backlog.stories.filter((s) => s.status !== "done" && ids.has(s.id)).map((s) => s.id);
+}

@@ -2,18 +2,19 @@
 // `parallel` and whenever a story ends, before its local slots, the local runner launches ready cloud-safe stories
 // (`cloudPick`) while fewer than `cloudCap` are in the cloud, with the launch's own code (`runnerLaunch`). It never
 // holds a launch and never retries a fire: a story the launch's slot checks keep back is passed over and asked again at
-// the next poll; one refused for its story is passed over until its file's text changes; a missing `.env` key, a
+// the next poll; one refused for its story is passed over until its file changes or is committed; a missing `.env` key, a
 // refused push or a failed fire stops the runner's cloud launches until `cloudCap` is set again (`cloudCapSetSeq`).
 import { existsSync, readFileSync } from "node:fs";
 
 import { assertNever } from "../../src/assert.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { type Backlog, loadBacklog, type Story } from "./backlog.ts";
+import { loadBacklog, type Story } from "./backlog.ts";
 import { cloudPick } from "./backlog-queue.ts";
 import type { Checkout } from "./checkouts.ts";
 import { storyFile } from "./plan-paths.ts";
-import { cloudIds } from "./run-story-cloud.ts";
-import type { RunnerOutcome } from "./run-story-launch.ts";
+import { cloudCounted } from "./run-story-cloud.ts";
+import type { GitRun } from "./git-run.ts";
+import { type RunnerOutcome, uncommittedStory } from "./run-story-launch.ts";
 import { cloudCapSetSeq } from "./runner-settings-store.ts";
 import { startHold } from "./runner-stops.ts";
 
@@ -33,7 +34,7 @@ export type CloudFillDeps = {
 };
 
 /** The reason the cloud fill passes over a story whose launch it refused, until the story's file changes. */
-export const CLOUD_REFUSED = "cloud: its launch was refused, until its story file changes";
+export const CLOUD_REFUSED = "cloud: its launch was refused, until its story file changes or is committed";
 
 /** The reason the cloud fill passes over a story whose launch is in flight. */
 export const CLOUD_IN_FLIGHT = "cloud: its launch is in flight";
@@ -42,19 +43,14 @@ export const CLOUD_IN_FLIGHT = "cloud: its launch is in flight";
 export const CLOUD_KEPT_BACK = "cloud: the launch's slot checks keep it back until the next poll";
 
 /**
- * The stories in the cloud as the runner counts them against `cloudCap` (cloud-runs.md): each open story whose record
- * in `backlog`'s store has a `cloud` part, a held launch's and a launch's by hand included. A done story's record left
- * behind counts for nothing, as for the slot checks (`underWayNow`).
+ * Story `id`'s file as a refusal is keyed by: whether it has uncommitted changes (`uncommittedStory`), then its text;
+ * null when there is no file (a story removed since). Committing the file changes the key as an edit does, so a story
+ * refused for uncommitted changes is tried again once they are committed.
  */
-export function cloudCounted(backlog: Backlog): string[] {
-  const ids = new Set(cloudIds(backlog));
-  return backlog.stories.filter((s) => s.status !== "done" && ids.has(s.id)).map((s) => s.id);
-}
-
-/** Story `id`'s file's text under `root`, or null when there is none (a story removed since). */
-function storyText(root: Checkout, id: string): string | null {
+function storyKey(root: Checkout, id: string, git: GitRun): string | null {
   const file = storyFile(root, id);
-  return existsSync(file) ? readFileSync(file, "utf8") : null;
+  if (!existsSync(file)) return null;
+  return `${uncommittedStory(root, id, git) === null ? "clean" : "uncommitted"}\n${readFileSync(file, "utf8")}`;
 }
 
 /**
@@ -85,7 +81,7 @@ export class CloudFill {
    * checks of every pick (`QueueRun.pickContext`), until their launch comes back.
    */
   readonly inFlight = new Set<string>();
-  /** Each story whose launch was refused for it, by id: its file's text then, so it is passed over until that changes. */
+  /** Each story whose launch was refused for it, by id: its file's key then (`storyKey`), so it is passed over until that changes. */
   private readonly refused = new Map<string, string | null>();
   /** Each story the launch's slot checks kept back, with their reason, as logged: each is logged once. */
   private readonly keptBack = new Set<string>();
@@ -119,6 +115,7 @@ export class CloudFill {
     const deps = this.deps;
     if (deps === undefined || !run.mode.idles) return;
     const { root } = run.deps;
+    const git: GitRun = (cwd, ...args) => run.deps.git(cwd, ...args);
     const log = (line: string): void => run.deps.log(line);
     if (this.stop !== null) {
       if (cloudCapSetSeq(root) <= this.stop.seq) return;
@@ -132,7 +129,7 @@ export class CloudFill {
       if (this.inFlight.has(s.id)) return CLOUD_IN_FLIGHT;
       if (keptNow.has(s.id)) return CLOUD_KEPT_BACK;
       if (!this.refused.has(s.id)) return null;
-      if (this.refused.get(s.id) === storyText(root, s.id)) return CLOUD_REFUSED;
+      if (this.refused.get(s.id) === storyKey(root, s.id, git)) return CLOUD_REFUSED;
       this.refused.delete(s.id);
       return null;
     };
@@ -168,8 +165,8 @@ export class CloudFill {
           break;
         }
         case "refused":
-          this.refused.set(id, storyText(root, id));
-          log(`run-queue: cloud: ${id} not launched: ${outcome.why}; passed over until its story file changes`);
+          this.refused.set(id, storyKey(root, id, git));
+          log(`run-queue: cloud: ${id} not launched: ${outcome.why}; passed over until its story file changes or is committed`);
           break;
         case "stopped":
           this.stop = { seq: cloudCapSetSeq(root), why: outcome.why };

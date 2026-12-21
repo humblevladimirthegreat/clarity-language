@@ -20,7 +20,7 @@ import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
-import { cloudCountLine, cloudIds, cloudLines, cloudStopLine, cloudViews, type CloudView } from "./run-story-cloud.ts";
+import { cloudCounted, cloudCountLine, cloudIds, cloudLines, cloudStopLine, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
@@ -102,6 +102,7 @@ export type RunnerSlot = {
  * `parallel` is the settings' `parallel` (1 when unset); `workers` is the unit cap's line for it.
  * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive
  * and whether this run's runner launched it (`byRunner`: its id is in the lock's `cloudLaunched` while the runner runs).
+ * `cloudCount` is how many of them the runner counts against `cloudCap` (`cloudCounted`: a done story's record left behind counts for nothing).
  * `cloudCap` is the settings' `cloudCap`, 0 when off; `cloudStop` is why the runner's cloud launches stopped (the
  * lock's `cloud-stop` reason) while the runner runs, null otherwise. A stop the runner will clear at its next poll, since
  * `cloudCap` was set after it, still shows: the lock is the runner's word.
@@ -136,6 +137,7 @@ export type RunnerStatus = {
   parked: ({ id: string } & ParkView)[];
   canResume: boolean;
   cloud: (CloudView & { story: RunnerSlot | null; byRunner: boolean })[];
+  cloudCount: number;
   cloudCap: number;
   cloudStop: string | null;
   sessionBuilds: (ClaimView & { story: RunnerSlot | null })[];
@@ -431,6 +433,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     parked,
     canResume: stops.length > 0,
     cloud,
+    cloudCount: cloudCounted(backlog).length,
     cloudCap: read?.cloudCap ?? 0,
     cloudStop: lock?.cloudStop?.why ?? null,
     sessionBuilds,
@@ -544,7 +547,7 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} in the last 24 h, the last at ${clock(status.load.guard.last)}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
   const capped = status.cloudCap > 0 || status.cloudStop !== null || status.cloud.some((c) => c.byRunner);
-  const cloudHead = capped ? [cloudCountLine(status.cloud.length, status.cloudCap), ...(status.cloudStop ? [cloudStopLine(status.cloudStop)] : [])] : [];
+  const cloudHead = capped ? [cloudCountLine(status.cloudCount, status.cloudCap), ...(status.cloudStop ? [cloudStopLine(status.cloudStop)] : [])] : [];
   const cloud = [...cloudHead, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
