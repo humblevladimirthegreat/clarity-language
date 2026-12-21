@@ -244,7 +244,7 @@ Other degree words go in the same place and say how close the resemblance is (`w
 #### Like the model and nothing else (`hewel` / `gewel`) {#like-nothing-else}
 <!-- Agent summary: the likeness relation word on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's). `hewem` leaves other models open. Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like). On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`. Cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ the list of models stops at B. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #like-nothing-else | rows 1d50fc57b0fb | prose 01cf326c3b76 | first stamp by agent 2026-12-12
+stamp: #like-nothing-else | rows db4ca9dc9dc0 | prose 01cf326c3b76 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form ewe
 row likenessDegreeClosed | word | open | rejects likenessDegreeClosed

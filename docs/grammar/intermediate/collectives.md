@@ -48,7 +48,7 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x`{data-form=form.roleLetter.joiner} (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x`{data-form=form.roleLetter.joiner} like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associate-set-resolution | rows b6cfa7655f88 | prose 6732a4b42254 | confirmed by agent 2026-12-18, prose changed
+stamp: #associate-set-resolution | rows d177af228b87 | prose 6732a4b42254 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
 row resolve.group.bound | word | allowed
@@ -214,7 +214,7 @@ To keep it collective, keep the `-x`{data-form=form.roleLetter.joiner} on the re
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reciprocal | rows 1eff33490a9f | prose 08f8cf5dd8ab | confirmed by agent 2026-12-18, prose unchanged
+stamp: #reciprocal | rows 99fc5a4a097b | prose 08f8cf5dd8ab | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form ewu
 row reciprocal.each | word | allowed
@@ -346,7 +346,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.roleLetter.joiner} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 17f5246dd8be | prose 579f1b82bfa7 | confirmed by agent 2026-12-18, prose changed
+stamp: #addressing-several-people | rows 89cf584c5ae9 | prose 579f1b82bfa7 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
 form aya
@@ -410,7 +410,7 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 ### Vocatives (`/y/`)
 <!-- Agent summary: group call at the start of a turn = `-x`{data-form=form.roleLetter.joiner} on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (or resumes with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → a kind you address takes `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a title (`yogozenx.` = hey, cats). `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = a name, or a kind as a title, and associates; `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) calls no one → no `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocatives-y | rows 1e1a0f42278d | prose cbfa6087b857 | first stamp by agent 2026-12-12
+stamp: #vocatives-y | rows a7c6af2483a3 | prose cbfa6087b857 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural

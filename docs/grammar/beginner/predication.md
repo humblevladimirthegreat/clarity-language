@@ -168,7 +168,7 @@ Only a sense that is an event has this meaning. A thing root stays a kind (`godo
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #existence | rows 0c76b4d08de0 | prose 1e08cfa6ee3b | first stamp by agent 2026-12-12
+stamp: #existence | rows f9fa50600181 | prose 1e08cfa6ee3b | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/predication/core.ts)
 form uzuve
 row reading.existence | word | allowed

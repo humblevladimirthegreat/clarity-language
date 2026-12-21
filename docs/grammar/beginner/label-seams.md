@@ -244,7 +244,7 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after 
 
 #### On a role compound {#reach-role}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-role | rows 2139c320be26 | prose ffff65e8948a | first stamp by agent 2026-12-12
+stamp: #reach-role | rows dbe7a5ffa726 | prose ffff65e8948a | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/predication/reach.ts)
 row reserved.labelReachStem | word | open | rejects labelReachStem
   slot: -n left uwe|awa|aya

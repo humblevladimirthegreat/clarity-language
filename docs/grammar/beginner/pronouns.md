@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the content is not in this word, it was said earlier. Common noun: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 60bf13d9bb05 | prose 1d2278ca0adb | confirmed by agent 2026-12-19, prose unchanged
+stamp: #resume-r | rows 75bdf3bf7b9a | prose 1d2278ca0adb | confirmed by agent 2026-12-21, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
@@ -87,7 +87,7 @@ row resolve.role.bound | binding | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 1113cf8b3d30 | prose 1d2278ca0adb | confirmed by agent 2026-12-19, prose unchanged
+stamp: #resume-r | rows f48d90e11543 | prose 1d2278ca0adb | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | binding | allowed
   slot: -r
@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.numberWord.exponentDown} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`{data-form=form.forceVowel.and}). Vowel `e`{data-form=form.forceVowel.orExactlyOne} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.roleLetter.joiner} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). Vowel cues: `e`{data-form=form.forceVowel.orExactlyOne} pick the one (the latest), `a`{data-form=form.forceVowel.and} add another (the other one), `o`{data-form=form.forceVowel.rankMore} own (this sentence), `u`{data-form=form.forceVowel.not} not said (unsaid); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 561d67ba30e7 | prose 8397db945052 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #role-pointers | rows aaa6440a47fe | prose 8397db945052 | confirmed by agent 2026-12-21, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -463,7 +463,7 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, `o`{data-form=form.forceVowel.rankMore} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.forceVowel.not}, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-new-one | rows 803db2a9253e | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #a-new-one | rows f7d72dd60d94 | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
@@ -543,7 +543,7 @@ It has no reading with `u`{data-form=form.forceVowel.not}, because an unsaid par
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, `u`{data-form=form.forceVowel.not} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.forceVowel.rankMore} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.roleLetter.joiner}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows b20e27a9c638 | prose 59038841233b | confirmed by agent 2026-12-18, prose unchanged
+stamp: #share | rows 5d2ca27abadb | prose 59038841233b | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
@@ -646,7 +646,7 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 ### Generic pronoun {#generic-pronoun}
 <!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`{data-form=form.roleLetter.joiner}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows ccf50cf2c0fd | prose 60fad7632c24 | first stamp by agent 2026-12-12
+stamp: #generic-pronoun | rows 8100d451d753 | prose 60fad7632c24 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural

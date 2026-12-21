@@ -384,7 +384,7 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 ### Describing a call or reaction {#describe-turn-word}
 <!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #describe-turn-word | rows 34059f1c6c47 | prose 2343d02f1c8e | confirmed by agent 2026-12-18, prose unchanged
+stamp: #describe-turn-word | rows 3818f3adf000 | prose 2343d02f1c8e | confirmed by agent 2026-12-21, prose unchanged
 rows: 6 (src/grammar/speech/more-turns.ts)
 row sentence.reaction.W | partner | allowed
   slot: y
