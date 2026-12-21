@@ -3,7 +3,9 @@
  * such a set is read as the default inventory spells its job (its code), so the rows, the reader and the solver name
  * it by those letters, and a trade that respells it changes no reading. The classify shapes that put the code on a
  * word, the slot readers of `SET_PARTS` (slot-match.ts) and the spelling the realizer and the glosser write
- * (`spellCode`, word-codes.ts) all read their set's row here, so a set comes to be read by code by gaining a row.
+ * (`spellCode`, word-codes.ts) all read their set's row here, so a set comes to be read by code by gaining a row. The
+ * ending set is read by job instead (ending-jobs.ts): a word's ending is its job (`concrete`), never letters, and its
+ * code is only the ending part of another set's code (`endingCode`).
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
@@ -19,7 +21,7 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  * - `rootEnding`: a one-root content word less its role letter, the root and the ending, held as its code, and a
  *   plural `-x` where the row says `plural` (`uwenx`);
  * - `series`: a join word's series (`oe` in `zoel`), as written;
- * - `ending`: a word's ending (`m`), as written;
+ * - `ending`: a word's ending (`m`), as written, read as its job (`abstract`, ending-jobs.ts);
  * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, so a code is read after its series and
  *   ending are spelled, and one the set does not hold is spelled by those parts;
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
