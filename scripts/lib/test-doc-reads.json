@@ -4864,6 +4864,18 @@
     ],
     "tracked": true
   },
+  "src/forms/series-trade.test.ts": {
+    "hash": "77f21d85aa80",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/tables.test.ts": {
     "hash": "dcadee00acc4",
     "reads": [
@@ -5682,7 +5694,7 @@
     "tracked": true
   },
   "src/interpret/labels.test.ts": {
-    "hash": "8380bff1c404",
+    "hash": "1b0cfa34c58c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7217,6 +7229,13 @@
     ],
     "tracked": true
   },
+  "src/parse/series-parts.test.ts": {
+    "hash": "4c612925fb41",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/slot-match.test.ts": {
     "hash": "3057782e1333",
     "reads": [
@@ -7648,7 +7667,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "386bca953a45",
+    "hash": "b6dee6c30cbb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
