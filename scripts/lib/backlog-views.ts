@@ -2,7 +2,7 @@
 import { relative } from "node:path";
 import { declaredAreas } from "./backlog-areas.ts";
 import { loadFiles } from "./backlog-files.ts";
-import { whenEachEnds, type NextCase, forceNextWaits, focusUnderWay, focusWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText, PARALLEL_ZERO, roomBlock } from "./backlog-queue.ts";
+import { whenEachEnds, cloudPick, type NextCase, forceNextWaits, focusUnderWay, focusWaits, type Skipped, type SlotPick, type PickContext, pickSettings, type QueuePick, type UnderWay, underWayOf, allUnderWay, fillSlots, isRefillPick, queueAhead, forecast, sharedAreasText, PARALLEL_ZERO, roomBlock } from "./backlog-queue.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
@@ -17,6 +17,8 @@ import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { runnerIdleIds, storeReads } from "./runner-status.ts";
 import { elsewhere } from "./run-story-claim.ts";
+import { cloudCounted } from "./run-story-cloud.ts";
+import { cloudCountLine, cloudStopLine } from "../runner-ui/cloud-view.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -34,7 +36,8 @@ const where = (s: Story): string => (s.epic === null ? "lone" : md(s.epic));
  * each story in a slot, with the area it falls back to and the `prioritize` line when they apply, then a line for each
  * stopped story, which holds no slot. With no story in a slot and none stopped, one bare line, the pick now. `--explain` prints each case's walk under its line, and each story it skips for an
  * `after` on a story still under way. A `forceNext` that no case takes adds a line that says why (`forceNextLine`), and a
- * `focusEpic` no case takes a story of a last line that says why (`focusLine`).
+ * `focusEpic` no case takes a story of a last line that says why (`focusLine`). While `cloudCap` is above 0, `--explain`
+ * ends with the cloud's lines (`cloudExplainLines`).
  */
 export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const now = underWayAt(backlog);
@@ -42,7 +45,26 @@ export function nextLines(backlog: Backlog, explain: boolean): string[] {
   const cases = whenEachEnds(backlog, now, ctx);
   const only = cases[0];
   const lines = !now.inSlot.length && !now.stopped.length && only?.kind === "now" ? bareLines(backlog, only, explain, now.all.length > 0) : cases.flatMap((c) => caseLines(c, explain));
-  return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases), ...focusLine(backlog, ctx, cases)];
+  const cloud = explain && (ctx.cloudCap ?? 0) > 0 ? cloudExplainLines(backlog, { ...ctx, busy: now.inSlot }) : [];
+  return [...lines, ...forceNextLine(backlog, ctx.forceNext ?? null, cases), ...focusLine(backlog, ctx, cases), ...cloud];
+}
+
+/**
+ * The cloud's lines of `next --explain` while `cloudCap` is above 0: its count against `cloudCap` as the runner counts
+ * it (`cloudCounted`: held launches and launches by hand included), with the stories in it that the running runner launched (`cloudCountLine`); then, while
+ * the runner runs, why its cloud launches stopped when they have (`cloudStopLine`); else, while the cloud has room,
+ * the story the runner's cloud fill launches next (`cloudPick`), or none.
+ */
+function cloudExplainLines(backlog: Backlog, ctx: PickContext): string[] {
+  const cap = ctx.cloudCap ?? 0;
+  const ids = cloudCounted(backlog);
+  const lock = isRunning(backlog.root).running ? readLock(backlog.root) : null;
+  const launched = ids.filter((id) => lock?.cloudLaunched?.includes(id));
+  const count = cloudCountLine(ids.length, cap, launched);
+  if (lock?.cloudStop) return [count, cloudStopLine(lock.cloudStop.why)];
+  if (ids.length >= cap) return [count];
+  const pick = cloudPick(backlog, ctx);
+  return [count, pick.kind === "start" ? `cloud next: ${pick.story.id} (${where(pick.story)}, ${p(pick.story.priority)})` : "cloud next: none, no cloud-safe story passes the slot checks"];
 }
 
 /** The line `next` ends with when the runner's `focusEpic` setting names an epic no case takes a story of: why (`focusWaits`). */

@@ -12,8 +12,8 @@ import { EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { CLOUD, DECIDE_ID, type Got, NOW, parked, putIn, reply, SCENES, sendTo } from "./lib/git-scenes/runner-ui.ts";
-import { parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
-import { storedSettings } from "./lib/runner-settings-store.ts";
+import { cloudCapRefusal, MAX_CLOUD_CAP, parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { cloudCapSetSeq, storedSettings } from "./lib/runner-settings-store.ts";
 import { writeLock } from "./lib/runner-lock.ts";
 import { writeWatcherPid } from "./lib/run-story-record.ts";
 import type { WatchDeps } from "./lib/run-story-land.ts";
@@ -24,7 +24,7 @@ import { createRunnerUi, freshProcessRestart, parseArgs as parseUiArgs } from ".
 import { until } from "./lib/run-queue-world.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { ABORT_THEN_VIEWS, backlogBodySchema, CUT_REST_VIEWS, liveBodySchema, logsBodySchema, statusBodySchema, storyBodySchema } from "./lib/runner-api.ts";
-import { cancelAction, cloudAction, cloudCardAction, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
+import { cancelAction, cloudAction, cloudCardAction, cloudHead, cloudRows, cloudStep, type CloudStory, type CloudView } from "./runner-ui/cloud-view.ts";
 import { buildInSessionPrompt, buildInSessionShown, sessionBuildActivity, sessionBuildRows, sessionBuildStage, type SessionBuildView, releaseAction } from "./runner-ui/session-build-view.ts";
 import { backlogWhere, liveStories } from "./runner-ui/live-stories.ts";
 import { type InputState, refreshedInputs, SETTINGS_FIELDS, settingsBody, stopPressed, stopWhen } from "./runner-ui/settings-form.ts";
@@ -246,6 +246,31 @@ describe("runner-ui server", () => {
     const retired = await send("POST", "/api/control/settings", JSON.stringify({ owner: "opus" }));
     assert.equal(retired.status, 200, "a retired key in the body is dropped, and the settings below show it changed nothing");
     assert.deepEqual(storedSettings(root), before);
+  });
+
+  it("D1: sets cloudCap from the control, clears it to 0, and refuses one out of range with cloudCapRefusal's words", async () => {
+    const post = (body: unknown): Promise<Got> => send("POST", "/api/control/settings", JSON.stringify(body));
+    const set = await post(settingsBody("cloudCap", { value: "3", checked: false }));
+    assert.equal(set.status, 200, set.text);
+    assert.match((JSON.parse(set.text) as { message: string }).message, /set cloudCap: cloudCap 3$/);
+    assert.equal(storedSettings(root)!.cloudCap, 3);
+    assert.ok(cloudCapSetSeq(root) > 0, "the write is a settings-set that sets cloudCap, which starts stopped cloud launches again");
+    const before = storedSettings(root);
+    for (const value of [MAX_CLOUD_CAP + 1, -1, 1.5]) {
+      const got = await post(settingsBody("cloudCap", { value: String(value), checked: false }));
+      assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `the runner's settings: settings-set refused: ${cloudCapRefusal(value)}` });
+    }
+    assert.deepEqual(storedSettings(root), before, "a refused value changes nothing");
+    const cleared = await post(settingsBody("cloudCap", { value: "", checked: false }));
+    assert.match((JSON.parse(cleared.text) as { message: string }).message, /set cloudCap: cloudCap 0$/);
+    assert.equal(storedSettings(root)!.cloudCap, null);
+  });
+
+  it("D1: bounds the page's cloudCap input by MAX_CLOUD_CAP, which the page cannot import", () => {
+    const page = readFileSync(new URL("./runner-ui/index.html", import.meta.url), "utf8");
+    const input = /<input id="cloud-cap"[^>]*>/.exec(page)?.[0] ?? "";
+    assert.match(input, new RegExp(` min="0" max="${MAX_CLOUD_CAP}" `), input || "no cloud-cap input on the page");
+    assert.match(page, new RegExp(`: 0 to ${MAX_CLOUD_CAP}, 0 launches none`), "the field's title names the same maximum");
   });
 
   it("marks a story for stopAfter or forceNext, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
@@ -743,9 +768,10 @@ describe("runner-ui server, on recorded git", () => {
 
   it("shows a story in the cloud in the status and the backlog, and a held launch as held", async () => {
     const { cloud } = await cases();
-    statusBodySchema.parse(cloud.status);
+    const parsed = statusBodySchema.parse(cloud.status);
+    assert.deepEqual([parsed.cloudCount, parsed.cloudCap, parsed.cloudStop, parsed.cloud.map((c) => c.byRunner)], [1, 0, null, [false]], "D6: the API carries the cloud's count, cap and stop, and each story's byRunner");
     const [{ story, ...record }] = cloud.status.cloud;
-    assert.deepEqual(record, { id: "lone", ...CLOUD, watcher: process.pid, watching: true });
+    assert.deepEqual(record, { id: "lone", ...CLOUD, watcher: process.pid, watching: true, byRunner: false });
     // Its story's facts, read as a slot's, give its card a slot card's badges.
     assert.deepEqual([story.id, story.epic, story.status, story.reload, story.areas], ["lone", null, "todo", false, []]);
     assert.deepEqual(cloud.clouds, ["running", "stopped", "held"]);
@@ -986,6 +1012,25 @@ describe("runner-ui page", () => {
     // session recorded, from before this `fired`.
     const seen = { tip: "abc", status: "running", phase: "P2", stop: "verify failed", at: "2026-12-07T12:05:00Z" };
     assert.deepEqual(cloudStep({ ...fired, fired: "2026-12-07T12:00:00Z", seen }), { word: "P2", tone: "ok", title: "status: running" });
+  });
+
+  it("D6: marks a card the runner launched, and leaves a launch by hand unmarked", () => {
+    assert.deepEqual(cloudRows({ ...fired, byRunner: true })[0], ["by", { text: "launched by the runner" }]);
+    assert.deepEqual(cloudRows({ ...fired, byRunner: false }), cloudRows(fired), "a launch by hand shows as before");
+    assert.ok(!cloudRows({ ...held, byRunner: false }).some(([name]) => name === "by"));
+  });
+
+  it("D6: heads the cloud with its count against cloudCap and why the runner's launches stopped, in --status's words", () => {
+    const status = (cloudCap: number, cloudCount: number, byRunner: boolean[], cloudStop: string | null) => ({ cloud: byRunner.map((b) => ({ byRunner: b })), cloudCount, cloudCap, cloudStop });
+    assert.deepEqual(cloudHead(status(2, 3, [true, false, false], null)), { count: "cloud: 3 stories of cloudCap 2, full", stop: null });
+    assert.deepEqual(cloudHead(status(3, 1, [false], null)), { count: "cloud: 1 story of cloudCap 3", stop: null });
+    assert.deepEqual(cloudHead(status(2, 1, [true], "the fire failed: no ROUTINE_TOKEN in .env")), {
+      count: "cloud: 1 story of cloudCap 2",
+      stop: "cloud: the runner's launches stopped: the fire failed: no ROUTINE_TOKEN in .env; set cloudCap to start them again",
+    });
+    assert.deepEqual(cloudHead(status(0, 1, [true], null))?.count, "cloud: 1 story of cloudCap 0, full", "a runner launch still in the cloud keeps the head after cloudCap goes to 0");
+    assert.equal(cloudHead(status(0, 2, [false, false], null)), null, "cloudCap 0 with no runner launch or stop: the cloud view stays as it is");
+    assert.equal(cloudHead(status(0, 0, [], null)), null);
   });
 
   it("shows a held card's hold and since, no session, and a Cancel that posts cancel with the id", () => {
@@ -1380,6 +1425,8 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
     assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
     assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
+    assert.deepEqual(settingsBody("cloudCap", typed("2")), { cloudCap: 2 });
+    assert.deepEqual(settingsBody("cloudCap", typed("")), { cloudCap: null }, "an emptied cloudCap clears it, which reads as 0");
     const now = new Date(2026, 11, 8, 12, 0);
     assert.deepEqual(settingsBody("stopAt", typed("18:00"), now), { stopAt: new Date(2026, 11, 8, 18, 0).toISOString() }, "a time still ahead is today's");
     assert.deepEqual(settingsBody("stopAt", typed("07:30"), now), { stopAt: new Date(2026, 11, 9, 7, 30).toISOString() }, "a time already passed is tomorrow's");
@@ -1402,7 +1449,10 @@ describe("runner-ui page", () => {
       stopAt: typed(""),
       phaseCap: typed(""),
       contextThreshold: typed(""),
+      cloudCap: typed("0"),
     });
+    assert.deepEqual(refreshedInputs({ ...settings, cloudCap: 4 }, new Set()).get("cloudCap"), typed("4"), "D1: the control shows the stored cloudCap");
+    assert.deepEqual(refreshedInputs({ ...settings, cloudCap: null }, new Set()).get("cloudCap"), typed("0"), "D1: a null cloudCap shows as 0");
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
     assert.deepEqual([...editing.keys()], SETTINGS_FIELDS.filter((f) => f !== "ceiling"), "the input being edited is left alone, the others refresh");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");

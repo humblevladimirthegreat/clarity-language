@@ -1,8 +1,9 @@
 /**
  * The runner's settings in the backlog's store (docs/meta/procedures/queues.md#the-settings): read them
  * (`storedSettings`), change them with one settings command as its writer (`sendSettings`), and read who asked for a
- * pending reload and why (`pendingReload`), set or clear the focus epic (`askFocus`), and set `parallel` with or without
- * an end at once of the steps it owes (`askParallel`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
+ * pending reload and why (`pendingReload`), set or clear the focus epic (`askFocus`), set `parallel` with or without
+ * an end at once of the steps it owes (`askParallel`), and set `cloudCap` (`askCloudCap`), with the last event that
+ * set it (`cloudCapSetSeq`). Every reader (the runner's polls, `--status`, the runner UI, `backlog next`,
  * the landings' `skipRetro`) and every writer goes through here. No CLI.
  */
 import { existsSync } from "node:fs";
@@ -11,7 +12,7 @@ import type { Who } from "./backlog-record.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { epicFile, epicPath } from "./plan-paths.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { isParallel, limitsLine, logStamp, parallelRefusal, type RunnerSettings, standingLine, NO_STANDING } from "./run-queue-settings.ts";
+import { cloudCapRefusal, isCloudCap, isParallel, limitsLine, logStamp, parallelRefusal, type RunnerSettings, standingLine, NO_STANDING } from "./run-queue-settings.ts";
 import { type SettingsCommand, settingsOfRows } from "./runner-settings-commands.ts";
 
 /** Who a person's settings command is sent as: `user`, or `agent` in a Claude Code session (`CLAUDECODE` set), which the store refuses. */
@@ -63,6 +64,36 @@ export function askParallel(root: string, parallel: number, now: boolean, by: Wh
   if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
   const said = now ? "; the runner ends at once the steps of the stories it owes" : "; no runner runs, so no step was under way to end";
   return { ok: true, message: `run-queue: parallel ${parallel}${said}: ${standingLine(sent.settings)}` };
+}
+
+/**
+ * Sets the standing key `cloudCap` to `cap` with one settings command as `by` (`settings-set` with that key alone),
+ * whether or not a runner runs; a running runner reads it at its next poll, and a write of it starts its cloud
+ * launches again when they stopped (queues.md#standing-keys). `ok` false for a value that is no `cloudCap`
+ * (`cloudCapRefusal`), or with the store's refusal (a Claude Code session's).
+ */
+export function askCloudCap(root: string, cap: unknown, by: Who): { ok: boolean; message: string } {
+  if (!isCloudCap(cap)) return { ok: false, message: `run-queue: ${cloudCapRefusal(cap)}` };
+  const sent = sendSettings(root, { kind: "settings-set", keys: { cloudCap: cap } }, by);
+  if (!sent.ok) return { ok: false, message: `run-queue: ${sent.refusal}` };
+  return { ok: true, message: `run-queue: cloudCap ${cap}: ${standingLine(sent.settings)}` };
+}
+
+/** Whether settings event `command` sets `cloudCap`: a `settings-set` with that key among its keys (`askCloudCap`, the runner UI). */
+export function setsCloudCap(command: unknown): boolean {
+  if (typeof command !== "object" || command === null) return false;
+  const c = command as { kind?: unknown; keys?: unknown };
+  return c.kind === "settings-set" && typeof c.keys === "object" && c.keys !== null && Object.hasOwn(c.keys, "cloudCap");
+}
+
+/**
+ * The `seq` of the last event in the store of `root` that set `cloudCap` (`setsCloudCap`), 0 with none: the runner
+ * compares it at its polls with the one it read when its cloud launches stopped.
+ */
+export function cloudCapSetSeq(root: string): number {
+  const events = storeFor(root).events({ kind: "settings", id: "runner" });
+  for (let i = events.length - 1; i >= 0; i--) if (setsCloudCap(events[i]!.command)) return events[i]!.seq;
+  return 0;
 }
 
 /** A reload the settings ask for: who asked (the event's writer), why (`manual`, or `story flag: <id>`), and when. */

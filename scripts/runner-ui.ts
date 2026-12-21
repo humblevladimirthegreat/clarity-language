@@ -338,15 +338,15 @@ function edited(r: StoryEditResult): Answer {
 /**
  * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
  * `ceiling`, `stories`, `skipRetro` and `transport` (`process` or `session`), the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
- * `phaseCap` and `contextThreshold`, each blank for the default, and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
+ * `phaseCap` and `contextThreshold`, each blank for the default, `cloudCap` (blank for 0), and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
  * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
  * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
  * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`, a `transport` other than `process` or
- * `session`) changes nothing and answers its message.
+ * `session`, a `cloudCap` that is no whole number from 0 to `MAX_CLOUD_CAP`) changes nothing and answers its message.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const runKeys = (["ceiling", "stories", "skipRetro", "transport", "stopAt"] as const).filter((k) => k in body);
-  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "cloudCap"] as const).filter((k) => k in body);
   // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
   const given = (k: string): unknown => (body as Record<string, unknown>)[k] ?? null;
   const keys: Record<string, unknown> = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, given(k)]));
@@ -358,6 +358,7 @@ function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const shown = standingKeys.map((k) => {
     if (k === "parallel") return `parallel ${set.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
     if (k === "prioritize") return `prioritize ${set.prioritize ?? "priority (default)"}`;
+    if (k === "cloudCap") return `cloudCap ${set.cloudCap ?? 0}`;
     if (k === "phaseCap" || k === "contextThreshold") return `${k} ${set[k] ?? standingOf(set)[k]}${set[k] === null ? " (default)" : ""}`;
     return `${k} ${set[k] ? "on" : "off"}`;
   });

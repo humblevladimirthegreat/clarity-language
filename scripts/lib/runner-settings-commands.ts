@@ -95,13 +95,14 @@ export function isSettingsKind(kind: string): kind is SettingsKind {
 }
 
 /**
- * Who may send each settings command: `user` (the `run-queue` launch, `--stop`, `--reload` and `--parallel N --now`), `ui`
+ * Who may send each settings command: `user` (the `run-queue` launch, `--stop`, `--reload`, `--parallel N --now` and
+ * `--cloud-cap N`, the one key it sends `settings-set` with), `ui`
  * (the runner UI), `runner` (its count of merges, its clearing of a mark or of `parallelNow`, a reload's launch, and a
  * flagged merge's reload), and the
  * `watcher` and `session` (a flagged merge's reload alone). `agent` is never one: a Claude Code session changes no setting.
  */
 export const SETTINGS_WRITERS: { readonly [K in SettingsKind]: readonly Who[] } = {
-  "settings-set": ["ui"],
+  "settings-set": ["user", "ui"],
   "settings-stop": ["user", "ui"],
   "settings-mark": ["user", "ui", "runner"],
   "settings-reload": ["user", "ui", "runner", "watcher", "session"],

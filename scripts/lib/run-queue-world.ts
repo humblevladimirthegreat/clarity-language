@@ -23,6 +23,7 @@ import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingK
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
+import type { RunnerOutcome } from "./run-story-launch.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /**
@@ -44,6 +45,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     contextThreshold: 300,
     prioritize: null,
     focusEpic: null,
+    cloudCap: 0,
     ...extra,
   };
 }
@@ -249,6 +251,18 @@ export type World = {
   /** Each fired `stopAfter` mark the run recorded in the lock, `-` for a cleared one. */
   firedMarks: string[];
   lines: string[];
+  /**
+   * What the fake cloud launch (`deps.cloud.launch`) comes to for story `id` (`passed`, `refused`, `stopped`), with
+   * nothing written; null to fall through to the default, which fires it: the story is marked in the store's cloud as
+   * the real launch marks it (`cloud-launched`, then `cloud-fired`, as the runner), before the launch yields.
+   */
+  cloudHook: ((id: string) => RunnerOutcome | null) | null;
+  /** Each cloud launch the run began, `<id> <ceiling>`. */
+  cloudLaunches: string[];
+  /** Each story the run told the lock it fired into the cloud (the lock's `cloud-launched`). */
+  cloudMarks: string[];
+  /** Each stop of the run's cloud launches it told the lock, `<seq> <why>`, `-` for a cleared one (the lock's `cloud-stop`). */
+  cloudStopMarks: string[];
   /** Story `id`'s file and its record in the store, as one object: the joined story, with its lifecycle's fields. */
   story(id: string): Story & StoryState;
   /** Every story, by id, as `story` reads it. */
@@ -403,6 +417,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     mergeWaitMarks: [],
     firedMarks: [],
     lines: [],
+    cloudHook: null,
+    cloudLaunches: [],
+    cloudMarks: [],
+    cloudStopMarks: [],
     story: read,
     stories: () => loadBacklog(root, worldNow()).stories.map((s) => read(s.id)),
     run: (id) => runOf(root, id),
@@ -647,6 +665,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"];
     },
     driver: () => w.driverQuiet,
+    cloud: {
+      launch: async (id, ceiling) => {
+        w.cloudLaunches.push(`${id} ${ceiling}`);
+        const hooked = w.cloudHook?.(id);
+        if (hooked) return hooked;
+        const url = `https://claude.ai/code/session_${id}`;
+        sendCommand(root, { kind: "cloud-launched", id }, "runner");
+        sendCommand(root, { kind: "cloud-fired", id, session: `session_${id}`, url, fired: worldNow().toISOString() }, "runner");
+        return { kind: "fired", url };
+      },
+      launched: (id) => w.cloudMarks.push(id),
+      stop: (stop) => w.cloudStopMarks.push(stop === null ? "-" : `${stop.seq} ${stop.why}`),
+      carried: null,
+    },
   };
   return w;
 }

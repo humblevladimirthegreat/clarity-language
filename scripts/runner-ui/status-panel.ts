@@ -7,6 +7,7 @@ import { type StopKeys, stopNotes, stopAtLabel } from "../lib/runner-stops.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
 import { editingIn } from "./parks.ts";
 import { slotCards, cloudCard, sessionBuildCard } from "./cards.ts";
+import { cloudHead } from "./cloud-view.ts";
 import { renderControls } from "./controls.ts";
 import { byId, type Child, el, fields } from "./dom.ts";
 import { placeLiveScroll } from "./live-log-panel.ts";
@@ -26,6 +27,7 @@ export let lastStatus: RunnerStatus | null = null;
  * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), an `idle` row naming why
  * the runner idles with no story in its slots while it does (`idleReason`), the `load` and `units` rows from the
  * last load sample, the `parallel`, `measured` (with its table and the line of the samples with no story under way) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * `cloud` rows of the cloud's head (`cloudHead`: its count against `cloudCap`, and in orange why the runner's cloud launches stopped) while `cloudCap` is above 0, a story in the cloud is the runner's launch or the launches stopped, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
  * controls, not here. A parked story's card lists the park's decisions
@@ -51,6 +53,8 @@ export function renderStatus(status: RunnerStatus): void {
   if (lag !== null) rows.push(["backup", el("span", "warn", `origin lacks ${lag.events} ${lag.events === 1 ? "event" : "events"}, the oldest from ${when(lag.oldest)}`)]);
   if (status.reload !== null) rows.push(["reload", el("span", "warn", reloadText(status.reload))]);
   if (status.lockError !== null) rows.push(["lock", el("span", "error", status.lockError)]);
+  const cloud = cloudHead(status);
+  if (cloud !== null) rows.push(["cloud", cloud.count], ...(cloud.stop === null ? [] : [["cloud", el("span", "warn", cloud.stop)] as [string, Child]]));
   const head = fields(rows);
   const cards = slotCards(status);
   for (const record of status.cloud) cards.append(cloudCard(record));

@@ -3,7 +3,10 @@ import { describe, it } from "node:test";
 
 import {
   clearedStops,
+  cloudCapRefusal,
   contextTokens,
+  isCloudCap,
+  MAX_CLOUD_CAP,
   countedMerge,
   isStopWhen,
   launchSettings,
@@ -77,10 +80,25 @@ describe("run-queue settings", () => {
     for (const bad of ['"my-epic"', '"../x.md"', "3", "true"]) assert.equal(parseSettings(`{"stories": 1, "focusEpic": ${bad}}`), refusal, bad);
   });
 
+  it("reads cloudCap from 0 to MAX_CLOUD_CAP, null or missing as 0, shows it on the standing line above 0, keeps it across launches, and refuses anything else", () => {
+    assert.equal(standingOf(parseSettings('{"stories": 1}') as RunnerSettings).cloudCap, 0, "missing: 0");
+    assert.equal(standingOf(parseSettings('{"stories": 1, "cloudCap": null}') as RunnerSettings).cloudCap, 0, "null: 0");
+    for (const edge of [0, 1, MAX_CLOUD_CAP]) assert.equal(standingOf(parseSettings(`{"stories": 1, "cloudCap": ${edge}}`) as RunnerSettings).cloudCap, edge);
+    assert.ok(MAX_CLOUD_CAP < 30, "beneath the routine's 30 fires an hour");
+    const set = parseSettings('{"stories": 1, "cloudCap": 3}') as RunnerSettings;
+    assert.equal(standingLine(set), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), cloudCap 3");
+    assert.equal(standingLine(parseSettings('{"stories": 1, "cloudCap": 0}') as RunnerSettings), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)", "0 launches none and shows nothing");
+    assert.equal(launchSettings(set, { stories: 2 })!.cloudCap, 3, "a limit flag keeps it");
+    assert.equal(launchSettings(set, {}, true)!.cloudCap, 3, "a reload keeps it");
+    for (const bad of ["-1", String(MAX_CLOUD_CAP + 1), "1.5", '"2"', "true"]) assert.equal(parseSettings(`{"stories": 1, "cloudCap": ${bad}}`), cloudCapRefusal(JSON.parse(bad)), bad);
+    assert.equal(cloudCapRefusal(11), `cloudCap must be null or a whole number from 0 to ${MAX_CLOUD_CAP}, not 11`);
+    assert.deepEqual([isCloudCap(0), isCloudCap(MAX_CLOUD_CAP), isCloudCap(MAX_CLOUD_CAP + 1), isCloudCap(-1), isCloudCap(2.5), isCloudCap("2")], [true, true, false, false, false, false]);
+  });
+
   it("reads the standing keys, each null or missing one its default, and parallel 0 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
-    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null });
+    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
     assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 300 (default)");
     assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)");
     const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;

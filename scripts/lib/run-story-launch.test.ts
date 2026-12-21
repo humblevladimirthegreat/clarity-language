@@ -7,14 +7,17 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
 
 import { loadBacklog, type Story, type StoryState } from "./backlog.ts";
-import { forgetStore } from "./backlog-store-for.ts";
+import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedSessionBuild } from "./backlog-store-seed.ts";
-import { EPICS_DIR } from "./plan-paths.ts";
+import type { GitResult } from "./git-run.ts";
+import { EPICS_DIR, storyId } from "./plan-paths.ts";
 import { replay, replayAsync } from "./git-replay.ts";
-import { launchBlock, startWatcher } from "./run-story-launch.ts";
+import { cloudOf } from "./run-story-cloud.ts";
+import type { Routine } from "./run-story-fire.ts";
+import { launch, launchBlock, launchByHand, type LaunchDeps, runnerLaunch, startWatcher } from "./run-story-launch.ts";
 import { cloudLogPath, landingLockPath, watcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
-import { inEpic, type Known, lone, put, SCENES, storyFile } from "./git-scenes/run-story-launch.ts";
+import { inEpic, type Known, launchArgs, lone, put, SCENES, storyFile } from "./git-scenes/run-story-launch.ts";
 
 describe("run-story launch checks", () => {
   let root: MainCheckout;
@@ -131,6 +134,61 @@ describe("run-story launch checks", () => {
     assert.equal(startWatcher(root, "a", fakeSpawn as unknown as typeof spawn), null);
     assert.deepEqual(spawns, []);
     assert.equal(watcherPid(root, "a"), 4141, "the pid file is left as it was");
+  });
+
+  /**
+   * The launch's deps on a fake git that answers each call by `answer` (its arguments kept in `calls`): a fire that
+   * fails, a spawn that only notes its arguments, and the routine's keys, or `routine`'s message naming the missing key.
+   */
+  const fakes = (answer: (args: string[]) => GitResult, routine: Routine | string = { id: "trig_1", token: "sk-secret" }) => {
+    const calls: string[][] = [];
+    const spawns: string[][] = [];
+    const lines: string[] = [];
+    const run = (_cwd: string, ...args: string[]): GitResult => {
+      calls.push(args);
+      return answer(args);
+    };
+    const fakeSpawn = (_command: string, args: string[]) => {
+      spawns.push(args);
+      return { pid: 4242, unref: () => undefined, on: () => undefined };
+    };
+    const deps: LaunchDeps = {
+      fire: async () => ({ ok: false, message: "no fire in this test" }),
+      git: run,
+      status: run,
+      spawn: fakeSpawn as unknown as typeof spawn,
+      now: () => new Date("2026-12-07T10:00:00Z"),
+      log: (line) => void lines.push(line),
+      routine: () => routine,
+    };
+    return { deps, calls, spawns, lines };
+  };
+  const clean = (): GitResult => ({ ok: true, out: "" });
+  /** The writers of story `id`'s events in the store, in order, with each command's kind. */
+  const writes = (id: string): string[] => storeFor(root).events({ kind: "story", id: storyId(id) }).map((e) => `${(e.command as { kind: string }).kind} ${e.by}`);
+
+  it("D3: the runner's launch passes over a story the slot checks keep back, writing nothing, where a launch by hand holds it", async () => {
+    stories(inEpic("a", { status: "running" }), inEpic("b"));
+    const runner = fakes(clean);
+    assert.deepEqual(await runnerLaunch(root, "b", 40, runner.deps), { kind: "passed", why: "same epic as a", by: ["a"] });
+    assert.deepEqual([cloudOf(root, "b"), watcherPid(root, "b"), runner.spawns, writes("b"), runner.lines], [null, null, [], [], []], "nothing written, no watcher");
+    const hand = fakes(clean);
+    assert.deepEqual(await launchByHand(root, { id: "b", again: false, ceiling: 40 }, hand.deps), { kind: "held", why: "same epic as a", by: ["a"] });
+    assert.deepEqual([cloudOf(root, "b")?.held?.by, hand.spawns.length], [["a"], 1], "by hand: held, its watcher started");
+  });
+
+  it("D4: the runner's launch comes back refused for its story, or stopped with why, as the command line's exit codes are", async () => {
+    stories(lone("dirty"), lone("keyless"), lone("unpushed"), lone("unsafe", { cloud: false }));
+    const dirty = fakes(() => ({ ok: true, out: ` M ${storyFile("dirty")}` }));
+    assert.deepEqual(await runnerLaunch(root, "dirty", 40, dirty.deps), { kind: "refused", why: `${storyFile("dirty")} has uncommitted changes, which the cloud would not see: commit it, then launch again` });
+    assert.deepEqual(await runnerLaunch(root, "unsafe", 40, fakes(clean).deps), { kind: "refused", why: 'unsafe is not marked cloud-safe ("cloud": true in its frontmatter)' });
+    const keyless = fakes(clean, "no CLOUD_ROUTINE_TOKEN in .env");
+    assert.deepEqual(await runnerLaunch(root, "keyless", 40, keyless.deps), { kind: "stopped", why: "no CLOUD_ROUTINE_TOKEN in .env", code: 2 });
+    assert.equal(await launch(root, launchArgs("keyless"), fakes(clean, "no CLOUD_ROUTINE_TOKEN in .env").deps), 2, "by hand: exit 2");
+    const unpushed = fakes((args) => (args[0] === "fetch" ? { ok: false, out: "origin unreachable", reason: "other" } : clean()));
+    assert.deepEqual(await runnerLaunch(root, "unpushed", 40, unpushed.deps), { kind: "stopped", why: "git fetch origin main failed: origin unreachable", code: 2 });
+    assert.deepEqual(writes("unpushed"), ["cloud-launched runner", "cloud-ended runner"], "marked and taken out again, as the runner");
+    assert.deepEqual([cloudOf(root, "unpushed"), writes("dirty"), writes("keyless")], [null, [], []], "a refusal and a missing key write nothing");
   });
 
   it("bug H: the pid file names the launch's own pid until the watcher's is known: held, again, or fired", async () => {

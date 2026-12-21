@@ -3,7 +3,7 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { EPIC_FILE, STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
+import { EPIC_FILE, isCloudCap, MAX_CLOUD_CAP, STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -11,8 +11,11 @@ import { nextTimeOfDay } from "./runner-stops.ts";
 export { logStamp } from "./run-queue-settings.ts";
 
 export type QueueArgs = {
-  /** `parallel`: `--parallel N --now`, a settings command that sets `parallel` and ends at once the steps it owes. */
-  mode: "run" | "stop" | "reload" | "status" | "focus" | "parallel";
+  /**
+   * `parallel`: `--parallel N --now`, a settings command that sets `parallel` and ends at once the steps it owes;
+   * `cloud-cap`: `--cloud-cap N`, a settings command that sets `cloudCap`.
+   */
+  mode: "run" | "stop" | "reload" | "status" | "focus" | "parallel" | "cloud-cap";
   resume: boolean;
   ceiling?: number;
   stories?: number;
@@ -29,6 +32,8 @@ export type QueueArgs = {
   stopAt?: string;
   /** `--focus-epic <epic>|none`: the epic's file name, `.md` added when left off, or null for `none`. */
   focusEpic?: string | null;
+  /** `--cloud-cap N`: how many stories the runner keeps in the cloud, 0 to `MAX_CLOUD_CAP`. */
+  cloudCap?: number;
 };
 
 /** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
@@ -139,6 +144,18 @@ export const QUEUE_SPEC = {
         "runs, or clear it with `none`: while it is set, a slot that frees takes a ready story of that epic before any other\n" +
         "new story (one at a time, or in every free slot for a parallel epic), and the runner clears it once the epic's file is gone",
     },
+    "cloud-cap": {
+      type: "string",
+      value: "N",
+      check: (value) => isCloudCap(parallelWord(value)) || `a whole number from 0 to ${MAX_CLOUD_CAP}`,
+      help:
+        "a settings command and never a launch: set the standing key `cloudCap` to N, 0 (the default) to\n" +
+        `${MAX_CLOUD_CAP}, whether or not the runner runs. While fewer than N stories are in the cloud, the runner launches a\n` +
+        "ready story marked `\"cloud\": true` there (`run-story <id> --cloud`'s launch, with the run's ceiling) before it\n" +
+        "fills a local slot, and a local slot takes such a story only when no other would start. A running runner reads\n" +
+        "it at its next poll; lowering it stops no session. Setting it again starts the runner's cloud launches again\n" +
+        "after a missing .env key or a failed fire stopped them",
+    },
     status: {
       type: "boolean",
       help:
@@ -166,7 +183,7 @@ export const QUEUE_SPEC = {
   exits: {
     0: [
       "the run ended: no story open, the stories limit reached, a graceful stop, or a stop-at or stop-after reached",
-      "--status printed, --stop or --reload asked, --focus-epic set, or --parallel N --now set",
+      "--status printed, --stop or --reload asked, --focus-epic set, --parallel N --now set, or --cloud-cap N set",
     ],
     1: ["the runner's child could not start", "an unexpected error"],
     2: [
@@ -176,6 +193,7 @@ export const QUEUE_SPEC = {
       "--stop or --reload refused: the store refused the settings command (a Claude Code session's, or no settings yet for --reload), or the story to stop after is not open",
       "--focus-epic refused: no epic file has that name, or the store refused it (a Claude Code session's)",
       "--parallel N --now refused: the store refused it (a Claude Code session's)",
+      "--cloud-cap N refused: the store refused it (a Claude Code session's)",
       "node_modules could not be brought in step with the lock file",
       "the backlog's store is not ready (its doctor stops), or at another version than this code",
       "MAX_WORKERS is not a whole number of at least 1",
@@ -194,8 +212,8 @@ const STOP_SHAPE = `--stop [${STOP_WHENS.map((w) => (w === "after-story" ? "afte
 
 /**
  * `QUEUE_SPEC`'s reading of `argv` as `QueueArgs`; a line the spec reads but the runner does not takes throws a
- * `CliRefusal` naming the problem. Of `--stop`, `--status`, `--reload`, `--focus-epic` and `--now` the last one given
- * sets the mode; `--now` takes `--parallel N`.
+ * `CliRefusal` naming the problem. Of `--stop`, `--status`, `--reload`, `--focus-epic`, `--now` and `--cloud-cap` the
+ * last one given sets the mode; `--now` takes `--parallel N`.
  */
 export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, argv: readonly string[]): QueueArgs {
   const out: QueueArgs = { mode: "run", resume: flags.resume };
@@ -203,6 +221,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
     if (name === "stop" || name === "status" || name === "reload") out.mode = name;
     else if (name === "focus-epic") out.mode = "focus";
     else if (name === "now") out.mode = "parallel";
+    else if (name === "cloud-cap") out.mode = "cloud-cap";
     else if (name === "fable-override") out.fableOverride = true;
     else if (name === "no-fable-override") out.fableOverride = false;
   }
@@ -213,6 +232,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags.parallel !== undefined) out.parallel = parallelWord(flags.parallel) as Parallel;
   if (flags["stop-at"] !== undefined) out.stopAt = flags["stop-at"];
   if (flags["focus-epic"] !== undefined) out.focusEpic = focusWord(flags["focus-epic"]);
+  if (flags["cloud-cap"] !== undefined) out.cloudCap = Number(flags["cloud-cap"]);
   if (out.mode === "parallel" && out.parallel === undefined) throw new CliRefusal("--now goes with --parallel N: it ends at once the steps the lowering owes");
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);
   if (words.length) {

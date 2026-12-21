@@ -14,6 +14,7 @@ export const form = byId<HTMLFormElement>("settings-form");
 const ceilingInput = byId<HTMLInputElement>("ceiling");
 const storiesInput = byId<HTMLInputElement>("stories");
 const parallelSelect = byId<HTMLSelectElement>("parallel");
+const cloudCapInput = byId<HTMLInputElement>("cloud-cap");
 const prioritizeSelect = byId<HTMLSelectElement>("prioritize");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const transportSelect = byId<HTMLSelectElement>("transport");
@@ -48,6 +49,7 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   stopAt: stopAtInput,
   phaseCap: phaseCapInput,
   contextThreshold: contextThresholdInput,
+  cloudCap: cloudCapInput,
 };
 
 /**

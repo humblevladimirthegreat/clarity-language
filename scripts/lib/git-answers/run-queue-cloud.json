@@ -1954,7 +1954,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha bd22a1a] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha 641e602] alpha: the run's record\n 1 file changed, 9 insertions(+)",
           "tree": "bd6c4d81c3660a3c"
         },
         {

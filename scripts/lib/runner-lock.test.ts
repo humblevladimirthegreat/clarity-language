@@ -136,6 +136,37 @@ describe("runner lock", () => {
     assert.equal(readLock(root)?.waits, undefined, "a wait line with no reason is passed over");
   });
 
+  it("writes the stories launched into the cloud and the cloud stop as lines that read back, each once, and passes over a stop line with no seq or no reason", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.cloudLaunched("s1");
+    held.cloudLaunched("s2");
+    held.cloudLaunched("s1");
+    held.cloudStop({ seq: 7, why: "the fire failed:  exit 1" });
+    assert.match(readFileSync(lockPath(root), "utf8"), /^cloud-launched s1 s2\ncloud-stop 7 the fire failed: exit 1\n$/m);
+    assert.deepEqual([readLock(root)?.cloudLaunched, readLock(root)?.cloudStop], [["s1", "s2"], { seq: 7, why: "the fire failed: exit 1" }]);
+    rmSync(lockPath(root));
+    held.cloudLaunched("s2");
+    held.cloudStop({ seq: 7, why: "the fire failed: exit 1" });
+    assert.equal(existsSync(lockPath(root)), false, "a story already launched and the same stop again write nothing");
+    held.cloudStop(null);
+    assert.doesNotMatch(readFileSync(lockPath(root), "utf8"), /^cloud-stop/m);
+    writeFileSync(lockPath(root), "42\ncloud-stop 7\ncloud-stop why\n");
+    assert.equal(readLock(root)?.cloudStop, undefined);
+  });
+
+  it("keeps the cloud's launched stories and its stop for a reload's child, and drops both for a fresh launch", () => {
+    const root = tempRoot();
+    const held = takeLock(root, false, 42);
+    held.cloudLaunched("s1");
+    held.cloudStop({ seq: 3, why: "no CLOUD_ROUTINE_ID in .env" });
+    held.handOver(41);
+    takeLock(root, true, 43);
+    assert.deepEqual([readLock(root)?.cloudLaunched, readLock(root)?.cloudStop], [["s1"], { seq: 3, why: "no CLOUD_ROUTINE_ID in .env" }]);
+    takeLock(root, false, 44);
+    assert.deepEqual([readLock(root)?.cloudLaunched, readLock(root)?.cloudStop], [undefined, undefined]);
+  });
+
   it("keeps the fired mark and the merges for a reload's child, drops the stale-code note, and drops the mark for a fresh launch", () => {
     const root = tempRoot();
     const held = takeLock(root, false, 42);

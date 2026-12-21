@@ -34,7 +34,7 @@ function statusOf(readOnly: boolean): StatusBody {
   const advice = { since: null, verdict: "hold" as const, line: "hold at 1", rows: [], idleLine: "no story under way: none", heavyLine: "heavy slots: idle", failures: false };
   return {
     running: false, pid: null, started: null, stories: [], idle: [], settings: null, reload: null, lockError: null, merged: [], parallel: 1, stops: [], canResume: false,
-    cloud: [], sessionBuilds: [], load: { at: "2026-12-19T10:00:00Z", line: "load 1.0", overloaded: [], units: null, advice, guard: null }, usage: null, staleCode: null,
+    cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load: { at: "2026-12-19T10:00:00Z", line: "load 1.0", overloaded: [], units: null, advice, guard: null }, usage: null, staleCode: null,
     stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, doctor: [], live: {}, readOnly,
   };
 }

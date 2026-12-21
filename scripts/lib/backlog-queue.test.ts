@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, PARALLEL_ZERO, pickStory, queueAhead, sharedAreasText, type SlotPick, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, CLOUD_TAKEN, CLOUD_WAITS, cloudPick, NOT_CLOUD_SAFE, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, PARALLEL_ZERO, pickStory, queueAhead, sharedAreasText, type SlotPick, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { nextLines, queueLines } from "./backlog-views.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedSessionBuild, seedSettings } from "./backlog-store-seed.ts";
@@ -256,6 +256,40 @@ describe("pickStory", () => {
     const free: Story = { ...last("f", 0), areas: ["tooling"] };
     assert.equal(picked(of(busy, shares, free), { ...ctx(2), busy: [busy] }), "start s", "a story sharing every area goes before a last one");
     assert.equal(picked(of(last("a", 1)), { ...ctx(), forceNext: "a" }), "start a", "forceNext takes a last story");
+  });
+
+  it("while cloudCap is above 0 passes over a cloud-safe story, taking one only when no other story can start, before a last one", () => {
+    const cloudy = (id: string, priority: number): Story => ({ ...ready(id, priority), cloud: true });
+    const { pick } = pickStory(of(cloudy("c", 0), ready("a", 5)), { ...ctx(), cloudCap: 2 });
+    assert.equal(pick.kind === "start" && pick.story.id, "a");
+    assert.ok(pick.kind === "start" && pick.result.passedOver.some((i) => i.stories.some((s) => s.id === "c" && s.blocks.some((b) => b.text === CLOUD_WAITS))));
+    const only = pickStory(of(cloudy("c", 2), { ...ready("z", 1), last: true }), { ...ctx(), cloudCap: 1 }).pick;
+    assert.deepEqual(only.kind === "start" && [only.story.id, only.result.why], ["c", CLOUD_TAKEN], "a cloud-safe story before a last one");
+    const refill: Story = { ...ready("r", 0, true), cloud: true };
+    const local = pickStory(of(refill, ready("a", 5)), { ...ctx(), cloudCap: 2 }).pick;
+    assert.equal(local.kind === "start" && local.story.id, "r", "a refill never runs in the cloud, so it is not passed over");
+  });
+
+  it("at cloudCap 0, or with none set, picks a cloud-safe story as any other", () => {
+    const b = of({ ...ready("c", 0), cloud: true }, ready("a", 5));
+    for (const c of [ctx(), { ...ctx(), cloudCap: 0 }]) {
+      const { pick } = pickStory(b, c);
+      assert.deepEqual(pick.kind === "start" && [pick.story.id, pick.result.why], ["c", undefined]);
+    }
+  });
+
+  it("cloudPick takes a new cloud-safe story the slot checks let start, passing over the rest, and never carries one on", () => {
+    const epic: [EpicFile, EpicInfo] = [epicFile("e.md"), { name: "e.md", found: true, status: "READY", priority: 1, dependsOn: [], standing: null }];
+    const cloudy = (id: string, priority: number, front: Partial<Story> = {}): Story => ({ ...ready(id, priority), cloud: true, ...front });
+    const busy: Story = { ...ready("w", 1, false, true), epic: "e.md" };
+    const b: Backlog = { ...of(ready("a", 0), cloudy("held", 1, { epic: "e.md" }), cloudy("c", 2), cloudy("d", 3), { ...ready("run", 0, false, true), cloud: true }), epics: new Map([epic]) };
+    const pick = cloudPick(b, { ...ctx(2), busy: [busy] });
+    assert.equal(pick.kind === "start" && pick.story.id, "c", "a local story, one the slot checks hold beside w and one under way are passed over");
+    const blocks = (id: string) => (pick.kind === "start" ? pick.result.passedOver.flatMap((i) => i.stories).find((s) => s.id === id)?.blocks.map((x) => x.text) : null);
+    assert.deepEqual(blocks("a"), [NOT_CLOUD_SAFE]);
+    const next = cloudPick(b, { ...ctx(2), busy: [busy] }, (s) => (s.id === "c" ? "refused" : null));
+    assert.equal(next.kind === "start" && next.story.id, "d", "a story passOver names waits");
+    assert.equal(cloudPick(of(ready("a", 0)), ctx()).kind, "none");
   });
 
   it("starts a story marked last when every other waits on a story under way: after it, or in its epic", () => {

@@ -102,6 +102,12 @@ export type QueueSettings = {
    * new story (`pickStory`). Null, as when the settings leave it out, is no focus.
    */
   focusEpic: string | null;
+  /**
+   * How many stories the runner keeps in the cloud (cloud-runs.md), from 0 to `MAX_CLOUD_CAP`: while fewer are there, it
+   * launches a ready cloud-safe story before it fills a local slot, and a local slot passes the cloud-safe ones over
+   * (`pickStory`). 0, as when the settings leave it out, launches none.
+   */
+  cloudCap: number;
 };
 
 /** The values of the standing key `prioritize` besides null, in the runner UI's order. */
@@ -126,7 +132,27 @@ export const MAX_CONTEXT_THRESHOLD = 1000;
 export function contextTokens(thousands: number): number {
   return thousands * 1000;
 }
-export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null };
+
+/**
+ * The most `cloudCap` the settings take: a third of the routine's 30 fires an hour (cloud-runs.md#limits), so a full
+ * cap's launches and the `--again`s of its stories stay beneath that.
+ */
+export const MAX_CLOUD_CAP = 10;
+
+/**
+ * The message that refuses `value` as `cloudCap`, the same from a settings command, `--cloud-cap` and the runner UI;
+ * the value shows as JSON, a missing one as `nothing`.
+ */
+export function cloudCapRefusal(value: unknown): string {
+  return `cloudCap must be null or a whole number from 0 to ${MAX_CLOUD_CAP}, not ${value === undefined ? "nothing" : JSON.stringify(value)}`;
+}
+
+/** Whether `value` is a `cloudCap` the settings take: a whole number from 0 to `MAX_CLOUD_CAP`. */
+export function isCloudCap(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_CLOUD_CAP;
+}
+
+export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null, cloudCap: null };
 
 /** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
 export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
@@ -154,6 +180,7 @@ export function standingOf(keys: StandingKeys): QueueSettings {
     contextThreshold: keys.contextThreshold ?? DEFAULT_CONTEXT_THRESHOLD,
     prioritize: keys.prioritize,
     focusEpic: keys.focusEpic,
+    cloudCap: keys.cloudCap ?? 0,
   };
 }
 
@@ -179,8 +206,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic } = settings;
-  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic };
+  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap } = settings;
+  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap };
 }
 
 /**
@@ -229,6 +256,7 @@ export const settingsSchema = z.object({
   contextThreshold: orNull(z.number().int().min(MIN_CONTEXT_THRESHOLD).max(MAX_CONTEXT_THRESHOLD)),
   prioritize: orNull(z.enum(PRIORITIZE_ORDERS)),
   focusEpic: orNull(z.string().regex(EPIC_FILE)),
+  cloudCap: orNull(z.number().int().min(0).max(MAX_CLOUD_CAP)),
   ceiling: orNull(z.number().refine(validCeiling)),
   stories: orNull(z.number().int().min(0)),
   reload: flag,
@@ -259,6 +287,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   contextThreshold: () => `contextThreshold must be null or a whole number of thousands of tokens, from ${MIN_CONTEXT_THRESHOLD} to ${MAX_CONTEXT_THRESHOLD}`,
   prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.slice(0, -1).map((o) => `"${o}"`).join(", ")} or "${PRIORITIZE_ORDERS.at(-1)}"`,
   focusEpic: () => "focusEpic must be null or an epic's file name, such as my-epic.md",
+  cloudCap: cloudCapRefusal,
   ceiling: () => "ceiling must be null or a percentage above 0 and at most 100",
   stories: () => "stories must be null or a whole number, at least 0",
   reload: () => "reload must be true or false",
@@ -336,6 +365,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     contextThreshold: existing?.contextThreshold ?? null,
     prioritize: existing?.prioritize ?? null,
     focusEpic: existing?.focusEpic ?? null,
+    cloudCap: existing?.cloudCap ?? null,
   };
   const skipRetro = !!flags.skipRetro || ((reloaded || resumed) && !!existing?.skipRetro);
   const transport = flags.transport ?? ((reloaded || resumed) && existing ? existing.transport : DEFAULT_TRANSPORT);
@@ -401,11 +431,12 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 
 /**
  * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)`,
- * and `, fableOverride on`, `, haltOnPark on`, `, prioritize largest` and `, focus <epic>` end the line when those keys are set.
+ * and `, fableOverride on`, `, haltOnPark on`, `, prioritize largest`, `, focus <epic>` and `, cloudCap N` (above 0)
+ * end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
-  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}`;
+  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}${s.cloudCap > 0 ? `, cloudCap ${s.cloudCap}` : ""}`;
 }

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { CliRefusal } from "../../src/define-cli.mjs";
 import { parseArgs } from "./run-queue-args.ts";
+import { MAX_CLOUD_CAP } from "./run-queue-settings.ts";
 
 describe("run-queue args", () => {
   it("--parallel takes 0 to 5 and nothing else; no flag, no key", () => {
@@ -53,6 +54,12 @@ describe("run-queue args", () => {
     assert.deepEqual(parseArgs(["--now", "--parallel", "2"]), { mode: "parallel", resume: false, parallel: 2 });
     assert.throws(() => parseArgs(["--now"]), (e: unknown) => e instanceof CliRefusal && /^--now goes with --parallel N/.test(e.message));
     assert.deepEqual(parseArgs(["--parallel", "1", "--now", "--status"]), { mode: "status", resume: false, parallel: 1 }, "a later mode flag wins");
+  });
+
+  it("--cloud-cap N is the cloud-cap mode, 0 to MAX_CLOUD_CAP and nothing else", () => {
+    for (const n of [0, 1, MAX_CLOUD_CAP]) assert.deepEqual(parseArgs(["--cloud-cap", String(n)]), { mode: "cloud-cap", resume: false, cloudCap: n });
+    for (const word of [String(MAX_CLOUD_CAP + 1), "1.5", "two"]) assert.throws(() => parseArgs(["--cloud-cap", word]), (e: unknown) => e instanceof CliRefusal && e.message === `--cloud-cap wants a whole number from 0 to ${MAX_CLOUD_CAP}, not "${word}"`, word);
+    assert.deepEqual(parseArgs(["--cloud-cap", "2", "--status"]), { mode: "status", resume: false, cloudCap: 2 }, "a later mode flag wins");
   });
 
   it("of --stop, --status and --reload the last one given sets the mode", () => {

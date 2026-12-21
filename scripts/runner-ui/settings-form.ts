@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "cloudCap"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or a select) and whether it is checked (the checkbox). */
@@ -36,6 +36,9 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
       return { [field]: numberOrNull(input.value) };
     case "parallel":
       return { parallel: Number(input.value) };
+    case "cloudCap":
+      // An emptied input clears it, which reads as 0; any other text goes to the server's parser as a number.
+      return { cloudCap: numberOrNull(input.value) };
     case "prioritize":
       // The select's empty option is plain priority order; any other value goes to the server's parser as given.
       return { prioritize: input.value === "" ? null : input.value };
@@ -83,6 +86,9 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
       return { value: runKeyText(settings?.[field]), checked: false };
     case "parallel":
       return { value: String(settings?.["parallel"] ?? 1), checked: false };
+    case "cloudCap":
+      // Null or missing reads as 0, which launches nothing into the cloud.
+      return { value: String(typeof settings?.["cloudCap"] === "number" ? settings["cloudCap"] : 0), checked: false };
     case "prioritize":
       return { value: typeof settings?.["prioritize"] === "string" ? settings["prioritize"] : "", checked: false };
     case "skipRetro":

@@ -18,8 +18,8 @@ export type RunnerSlot = Omit<StatusSlot, "park"> & {
   parkOn: "story" | "epic" | null;
 };
 
-/** A story in the cloud as the page reads it: its record, and its story's facts as a `RunnerSlot`. */
-export type CloudCard = CloudView & { story: RunnerSlot | null };
+/** A story in the cloud as the page reads it: its record, its story's facts as a `RunnerSlot`, and whether this run's runner launched it. */
+export type CloudCard = CloudView & { story: RunnerSlot | null; byRunner: boolean };
 
 /** A claimed story as the page reads it: its claim, and its story's facts as a `RunnerSlot`. */
 export type SessionBuildCard = SessionBuildView & { story: RunnerSlot | null };

@@ -181,16 +181,28 @@ export function cloudViews(from: Checkout | Backlog): CloudView[] {
 /**
  * One line per view (`--status`), or `cloud: none`. A fired story's line gives the branch's stage as its watcher last
  * copied it (`branch retro`, `branch stopped at P2`, `branch parked at P2`), the word the runner UI's cloud card shows
- * (`cloudStep`), or `branch not seen` before the watcher has copied it.
+ * (`cloudStep`), or `branch not seen` before the watcher has copied it. A story the runner launched (`byRunner`) ends
+ * with `, launched by the runner`.
  */
-export function cloudLines(views: CloudView[]): string[] {
+export function cloudLines(views: (CloudView & { byRunner?: boolean })[]): string[] {
   if (!views.length) return ["cloud: none"];
   return views.map((v) => {
     const watcher = v.watching ? `watcher ${v.watcher}` : "watcher not watched";
     const reason = effectiveStop(v);
     const branch = v.seen ? `branch ${cloudStep(v).word}` : "branch not seen";
     const stop = reason ? `, stop: ${reason}` : "";
-    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
-    return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
+    const by = v.byRunner ? ", launched by the runner" : "";
+    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}${by}`;
+    return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}${by}`;
   });
+}
+
+/**
+ * The stories in the cloud as the runner counts them against `cloudCap` (cloud-runs.md): each open story whose record
+ * in `backlog`'s store has a `cloud` part, a held launch's and a launch's by hand included. A done story's record left
+ * behind counts for nothing, as for the slot checks (`underWayNow`).
+ */
+export function cloudCounted(backlog: Backlog): string[] {
+  const ids = new Set(cloudIds(backlog));
+  return backlog.stories.filter((s) => s.status !== "done" && ids.has(s.id)).map((s) => s.id);
 }

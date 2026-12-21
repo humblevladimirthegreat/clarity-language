@@ -13,7 +13,7 @@ How to run one story of the product backlog in a cloud session with `npm run run
 ## A story in the cloud
 <a id="a-story-in-the-cloud"></a>
 
-Use a cloud run for one story that should start now while the local machine stays free for other work: the phases, the audit and the retro (or its skip by [the retro gate](queues.md#the-loop), step 7) run in a cloud session, and only the landing runs locally. For many stories in a row, use the runner. A story in the cloud counts as under way, so the runner works on other stories beside it, under the same checks as another [slot](queues.md#slots).
+Use a cloud run for one story that should start now while the local machine stays free for other work: the phases, the audit and the retro (or its skip by [the retro gate](queues.md#the-loop), step 7) run in a cloud session, and only the landing runs locally. For many stories in a row, use the runner; with [`cloudCap`](queues.md#standing-keys) above 0 it keeps up to that many cloud-safe stories in the cloud itself ([the cloud fill](queues.md#the-cloud-fill)). A story in the cloud counts as under way, so the runner works on other stories beside it, under the same checks as another [slot](queues.md#slots).
 
 A story is in the cloud while its record in the [store](backlog.md#story-state-files) has a cloud part: the session's id and URL, when it was fired, a held launch, the watcher's stop, the branch tip last copied and the landing's step. Only the cloud commands write it, which the launch, the cancel, the watcher and its landing send. The cloud session never reads or writes the store: its state is the record file in the branch's run-state folder, `docs/plans/run-state/<id>/record.json`, which the watcher copies into the store.
 
@@ -35,6 +35,8 @@ The user runs `npm run run-story -- <id> --cloud [--ceiling N]` in the main chec
 6. starts the story's watcher detached and prints the session's URL and the watcher's log, `tmp/logs/queue/<id>-cloud.log`.
 
 A refused check, a story file with uncommitted changes, a missing `.env` key or a refused push exits 2 and fires nothing; an uncommitted story file or a missing key refuses a launch the slot checks would hold too, since its later fire needs both. A failed fire exits 1. A failed push or fire takes a story the launch marked out of the cloud again; a held launch or an `--again` stays in it, for its watcher to stop. `npm run run-story -- --help` gives `--ceiling`.
+
+The runner launches with the same code while `cloudCap` is above 0 ([the cloud fill](queues.md#the-cloud-fill)), with its run's ceiling as `--ceiling` and its records written as `runner`, but it never holds a launch: a story step 1's slot checks keep back is passed over and asked again at its next poll.
 
 ## A held launch
 <a id="a-held-launch"></a>
@@ -110,4 +112,4 @@ The test world proves the launch, the session, the copy and the landing, but not
 ## Limits
 <!-- when: task=change-run-story, launch-story; edits=scripts/run-story.ts, scripts/lib/run-story-*.ts -->
 
-A routine takes at most 30 fires an hour (100 an hour per account), and a paused routine refuses with `routine_paused`. A fire has no idempotency key, so a fire that is retried would start a second session: the launch never retries one. How long one cloud session may live has not been measured yet. Each step's push and `--again` bound a lost session to one phase.
+A routine takes at most 30 fires an hour (100 an hour per account), and a paused routine refuses with `routine_paused`. A fire has no idempotency key, so a fire that is retried would start a second session: the launch never retries one, and the runner stops its cloud launches after a failed fire instead. [`cloudCap`](queues.md#standing-keys) goes up to `MAX_CLOUD_CAP`, 10, a third of the routine's fires an hour, so that a full cap's launches and their `--again`s stay beneath it. How long one cloud session may live has not been measured yet. Each step's push and `--again` bound a lost session to one phase.
