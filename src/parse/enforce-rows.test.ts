@@ -529,7 +529,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos, ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
-    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["abstract"] } satisfies Slot as Slot;
+    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
     assert.equal(picks(asOf, hinge("henam", "h", "ena", "enam")), true);
     assert.equal(picks(asOf, hinge("henar", "h", "ena", "enar")), false);
     assert.equal(picks(asOf, hinge("hohem", "h", "ohe", "ohem")), false);
@@ -546,7 +546,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("raises an as-of row as restated on the host's ending, and still refuses an ending condition on the partner", () => {
-    const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings }] satisfies Slot[] as Slot[];
+    const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume"], endings }] satisfies Slot[] as Slot[];
     const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["resume"]) } satisfies ConstructionRow as ConstructionRow;
     const bound = { raw: "blohel", pos: "b", ending: "concrete", family: { kind: "content", roots: ["ohe"] } } as never;
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar"), after: bound }, tables)), "asOfResumeBound");

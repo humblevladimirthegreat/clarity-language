@@ -313,14 +313,14 @@ export const grammar = {
     },
 
     // ---- the as-of rejections (no hand entry) ----
-    // An as-of word (`ena` or `uno` on a clause hinge) ending `-m` needs its hosted or paired `/b/` right after it.
+    // An as-of word (a ledger or bookmark member of `overlay.clauseHinge`, not its resume) needs its hosted or paired `/b/` right after it.
     // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `gPackage` word and the
     // `/w/` pair.
     {
       id: "asOfIntroduceBound",
       shape: "partner",
       rejection: "asOfIntroduceBound",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["abstract"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["abstract"] }],
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfBookmark"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of word introduces its bound with a /b/ word",
@@ -348,7 +348,7 @@ export const grammar = {
       id: "asOfResumeBound",
       shape: "partner",
       rejection: "asOfResumeBound",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["resume"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["resume"] }],
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of resume (-r) takes no /b/",
@@ -406,7 +406,7 @@ export const grammar = {
       shape: "binding",
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
       anaphor: { kind: "asOf", side: "bound" },
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["resume"] }, { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "uno", endings: ["resume"] }],
+      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
       // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
       // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.
       reads: { class: "link", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
@@ -432,7 +432,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "asOfPerHost",
       predicate: "enforceUnitList",
-      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }, { letters: ["g"], set: "overlay.clauseHinge", root: "ena" }, { letters: ["g"], set: "overlay.clauseHinge", root: "uno" }],
+      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }, { letters: ["g"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume", "asOfBookmark", "asOfBookmarkResume"] }],
       status: "allowed",
       message: "a clause takes at most one /h/ and one /th/ as-of pair, and a noun at most one /ɡ/ as-of pair",
       cite: [

@@ -234,6 +234,10 @@ function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): st
   return tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))?.kind;
 }
 
+/** Whether the word has the slot's `root`: its set's member (`rootIsMember`), else its root as `slotRoot` reads it. */
+const rootMatches = (slot: Slot, word: LexWord, tables?: SlotTables): boolean =>
+  rootIsMember(slot) ? setPart(slot.set!, word, tables) === memberRoot(slot, tables) : slotRoot(word) === slot.root;
+
 /** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
@@ -243,11 +247,9 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.kind === "standIn") {
     if (!isStandIn(word)) return false;
     if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;
-  } else if (slot.root !== undefined) {
-    if (rootIsMember(slot) ? setPart(slot.set!, word, tables) !== memberRoot(slot, tables) : slotRoot(word) !== slot.root) return false;
-  }
-  // A closed list of roots: the word's root, as `root` reads it, is one of them.
-  if (slot.roots && !slot.roots.includes(slotRoot(word) ?? "")) return false;
+  } else if (slot.root !== undefined && !rootMatches(slot, word, tables)) return false;
+  // A closed list of roots: the word's root, as `root` reads it, is one of them; in a set keyed by job, its members' jobs.
+  if (slot.roots && !slot.roots.some((root) => rootMatches({ ...slot, root }, word, tables))) return false;
   // A writing span, by the bracket that opens it (`[` in `d[azozon`).
   if (slot.bracket && !(word.family.kind === "writingSpan" && slot.bracket.includes(word.family.bracket))) return false;
   if (slot.set !== undefined && !setMembers(slot.set, tables).includes(setPart(slot.set, word, tables) ?? "")) return false;

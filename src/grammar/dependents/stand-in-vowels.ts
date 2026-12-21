@@ -219,8 +219,8 @@ export const grammar = {
         adjacent: true,
         slot: { letters: ["b"], bl: true, kind: "standIn", root: "not" },
         except: [
-          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["abstract", "concrete"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
-          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["abstract"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
+          { host: { set: "overlay.clauseHinge", roots: ["soThat", "soThatOnly"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
+          { host: { set: "overlay.clauseHinge", root: "if" }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
         ],
       },
       status: "allowed",
