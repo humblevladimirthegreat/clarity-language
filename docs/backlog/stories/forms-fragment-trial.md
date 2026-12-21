@@ -36,3 +36,12 @@ The trial runs in a scratch worktree (`git worktree add --detach tmp/scratch/tri
    **Recommendation (medium):** (a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1.
 
    **User decision (2026-12-21):** (a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1.
+
+2. **How the trial waits for `forms-fixed-codes`.** Decision 1 makes this story wait on `forms-fixed-codes`, but that story's file, this story's new `after` and the epic's row are on the run branch only. They reach `main` only with this story's merge, which needs D1, and the story's one Done item cannot hold first, so a cut has no Done item to land at.
+   - (a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch.
+   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold), then cut it (`npm run backlog -- cut forms-fragment-trial "<reason>"`); the cut phase lands C1 with the backlog files, and the rest story takes D1 with `after` naming `forms-fixed-codes`.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on.
+
+   **User decision (2026-12-21):** (a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch.
