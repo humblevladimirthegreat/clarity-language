@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { InspectConstruction, InspectResult, InspectToken } from '@parse-browser'
+import { endingCode, type InspectConstruction, type InspectResult, type InspectToken } from '@parse-browser'
 import { inspectNotes, notesForToken, type FrameNote, type InspectNotes } from '@interpret-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { frameWords as frameWordsOf, siteHref, wordList as wordListOf } from '../lib/frame-notes'
@@ -307,7 +307,7 @@ function applyPartialWordHighlight(selection: Selection, index: number) {
   if (token?.kind !== 'word' || !token.word.ending) return
   highlightedChipIndex.value = endingChipIndex(
     token.raw,
-    token.word.ending,
+    endingCode(token.word.ending),
     token.chips,
     selection.anchorOffset,
     selection.focusOffset,
@@ -743,17 +743,17 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.ending-l {
+.ending-concrete {
   border-bottom-color: var(--vp-c-text-2);
 }
-.ending-m {
+.ending-abstract {
   border-bottom-style: dashed;
   border-bottom-color: var(--vp-c-text-2);
 }
-.ending-n {
+.ending-named {
   border-bottom-color: var(--vp-c-brand-1);
 }
-.ending-r {
+.ending-resume {
   border-bottom-style: dotted;
   border-bottom-color: var(--vp-c-brand-1);
 }
