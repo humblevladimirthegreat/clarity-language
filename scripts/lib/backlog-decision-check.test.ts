@@ -20,13 +20,21 @@ describe("decisionProblems", () => {
     assert.deepEqual(decisionProblems([bad]).map(problemLine), ["docs/backlog/epics/e.md: decision 1: it has no **Class:** line"]);
   });
 
-  it("reports a citation of a number that is no item, in each form, and of a file that is no epic or story not done", () => {
+  it("looks a citation up among the done stories too, and never checks a done story's shape", () => {
+    const done = { path: "docs/backlog/done/d.md", text: `---\n{}\n---\nDone.\n\n## Open decisions\n\n1. **Bare.** No class.\n` };
+    const s = story("Written from decision 1 of `d.md#open-decisions`, and decision 2 of `d.md#open-decisions`.\n");
+    assert.deepEqual(decisionProblems([EPIC, s], [done]).map(problemLine), [
+      "docs/backlog/stories/s.md: `decision 2 of `d.md#open-decisions`` cites decision 2, which is no item of `d.md`'s **Open decisions** (it has 1)",
+    ]);
+  });
+
+  it("reports a citation of a number that is no item, in each form, and of a file that is no epic or story", () => {
     const s = story("Builds decision 4 of `e.md#open-decisions`, decisions 2 and 5 of `e.md#open-decisions`, decisions 3 to 4 of `e.md#open-decisions`, and decision 1 of `gone.md#open-decisions`.\n");
     assert.deepEqual(decisionProblems([EPIC, s]).map(problemLine), [
       "docs/backlog/stories/s.md: `decision 4 of `e.md#open-decisions`` cites decision 4, which is no item of `e.md`'s **Open decisions** (it has 3)",
       "docs/backlog/stories/s.md: `decisions 2 and 5 of `e.md#open-decisions`` cites decision 5, which is no item of `e.md`'s **Open decisions** (it has 3)",
       "docs/backlog/stories/s.md: `decisions 3 to 4 of `e.md#open-decisions`` cites decision 4, which is no item of `e.md`'s **Open decisions** (it has 3)",
-      "docs/backlog/stories/s.md: `decision 1 of `gone.md#open-decisions`` names `gone.md`, which is no epic and no story not done",
+      "docs/backlog/stories/s.md: `decision 1 of `gone.md#open-decisions`` names `gone.md`, which is no epic and no story",
     ]);
   });
 

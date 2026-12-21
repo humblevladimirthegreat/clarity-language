@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-21, from the retro of `rulings-time-on-stance-words.md` (one phase, 51 min, 3.63M weighted, $10.18).
 
-**Related:** [conducting.md](../../../meta/procedures/conducting.md#land-story), [unit-worktree.ts](../../../../scripts/unit-worktree.ts)
+**Related:** [conducting.md](../../../meta/procedures/conducting.md#a-story-that-lands), [unit-worktree.ts](../../../../scripts/unit-worktree.ts)
 
 ## Problem
 
