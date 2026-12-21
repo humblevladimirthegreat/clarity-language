@@ -60,7 +60,7 @@ stamp: #and-or-and-denying-a-whole-list | rows 5fa5a971b1c9 | prose df343d5c3625
 rows: 1 (src/grammar/joins/lists.ts)
 form u | set parser.JOIN_SERIES
 row landmarkListDenial | word | allowed
-  slot: b root u {parser.JOIN_SERIES} bl
+  slot: b root not {parser.JOIN_SERIES} bl
   reads: structure | key wordFamily:joinMarker
   predicate: enforceLocks (kept as code)
   also cites: set-joins.md#and-or-and-denying-a-whole-list
@@ -138,9 +138,9 @@ A lone `vul` reply after a landmark list ([short replies](/fill-ask-jobs#short-r
 stamp: #set-joins-with-one-item-or-none | rows 473d24eaa584 | prose 25ebde1156f0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ae | set parser.JOIN_SERIES
-row joinSeries.ae | word | allowed
-  slot: root ae {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:ae
+row joinSeries.andOr | word | allowed
+  slot: root andOr {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:andOr
   also cites: set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#set-joins-with-one-item-or-none
   accept: zazozon vowurol veruvol vael.
   teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem

@@ -100,7 +100,7 @@ row restrictor.set | word | allowed
   accept: zazozon vowurol herulal hanurul hel.
   teach: zazozon vowurol herulal hanurul hel. ; zazozon vowurol herulal hanurul hem. ; zalazun vezuvel herulal hozulal hael. ; zazozon vowurol herulal hul. ; zazozon vowurol herulal huel. ; zazozon werulal wanurul wael guzemel. ; zazozon werulal wanurul wel guzemel.
 row bareRestrictor | predicate | closed | rejects bareRestrictor
-  slot: h|w root e {parser.JOIN_SERIES} -l|m ; h|w root ae {parser.JOIN_SERIES} -l|m ; h|w root u {parser.JOIN_SERIES} -l|m ; h|w root ue {parser.JOIN_SERIES} -l|m ; h|w root o {parser.JOIN_SERIES} -l|m ; h|w root ao {parser.JOIN_SERIES} -l|m ; h|w root oe {parser.JOIN_SERIES} -l|m ; h|w root uo {parser.JOIN_SERIES} -l|m
+  slot: h|w root orExactlyOne {parser.JOIN_SERIES} -l|m ; h|w root andOr {parser.JOIN_SERIES} -l|m ; h|w root not {parser.JOIN_SERIES} -l|m ; h|w root anythingBut {parser.JOIN_SERIES} -l|m ; h|w root rankMore {parser.JOIN_SERIES} -l|m ; h|w root inOrder {parser.JOIN_SERIES} -l|m ; h|w root equalRank {parser.JOIN_SERIES} -l|m ; h|w root rankLess {parser.JOIN_SERIES} -l|m
   predicate: enforceRestrictorOccasion (kept as code)
   decision: D-98
   advice: Name an occasion before it (`herulal hel`, `werulal wel`), or use a bare restrictor: `hal` *never*, `hual` *always*, `har` *sometimes*, `her` *anytime*, `hor` *at the preferred time*.

@@ -28,7 +28,7 @@ stamp: #clause-sequence | rows b21513b0db35 | prose 59e3fd66f10e | confirmed by 
 rows: 1 (src/grammar/joins/clauses.ts)
 form o / ua / ue / ao / oe | set parser.JOIN_SERIES
 row sequenceSeries | word | open | rejects sequenceSeries
-  slot: x root o {parser.JOIN_SERIES} -n ; x root ua {parser.JOIN_SERIES} -n ; x root ue {parser.JOIN_SERIES} -n ; x root ao {parser.JOIN_SERIES} -n ; x root oe {parser.JOIN_SERIES} -n
+  slot: x root rankMore {parser.JOIN_SERIES} -n ; x root everythingBut {parser.JOIN_SERIES} -n ; x root anythingBut {parser.JOIN_SERIES} -n ; x root inOrder {parser.JOIN_SERIES} -n ; x root equalRank {parser.JOIN_SERIES} -n
   note: No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.
   advice: For *and then*, use `xan`.
   also cites: clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, list-verbs.md#list-verbs

@@ -66,7 +66,7 @@ row sentence.npCoordPart.itemHookBound | placement | allowed
   reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
 row shared.distribute | partner | allowed
   slot: g
-  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
+  partner: before root and {parser.JOIN_SERIES} [required, adjacent]
   at: afterListJoin
   reads: link | key shared:distribute
   predicate: classifySharedRole (kept as code)
@@ -88,7 +88,7 @@ row shared.scale | partner | allowed
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum.
 row shared.equative | partner | allowed
   slot: g|h
-  partner: before root oe {parser.JOIN_SERIES} [required, adjacent]
+  partner: before root equalRank {parser.JOIN_SERIES} [required, adjacent]
   at: afterListJoin
   reads: link | key shared:equative
   predicate: classifySharedRole (kept as code)
@@ -259,7 +259,7 @@ row sentence.gJoinClose.W | placement | allowed
   teach: zazozon zalazun zal gelazem gamezem wubam gal. ; zazozon zalazun zal gewem blagayul guzemel wubam gal.
 row joinDetail | partner | allowed | rejects joinDetail
   slot: w {overlay.pairing}
-  partner: after root a {parser.JOIN_SERIES} -l|m [required, adjacent]
+  partner: after root and {parser.JOIN_SERIES} -l|m [required, adjacent]
   at: listLast
   predicate: enforceRespectively (kept as code)
   also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos
@@ -268,7 +268,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
 row unpickedJoin | partner | allowed | rejects unpickedJoin
   slot: w {overlay.unpicked}
-  partner: after root oe {parser.JOIN_SERIES} [required, adjacent]
+  partner: after root equalRank {parser.JOIN_SERIES} [required, adjacent]
   at: listLast
   predicate: isUnpickedJoinHost (kept as code)
   accept: zazozon zalazun wohevem zoem gamahum.
@@ -277,7 +277,7 @@ row unpickedJoin | partner | allowed | rejects unpickedJoin
 row respectivePartner | partner | allowed | rejects respectivePartner
   slot: w {overlay.pairing}
   at: listLast
-  count: 2 or more of root a {parser.JOIN_SERIES} in unitList
+  count: 2 or more of root and {parser.JOIN_SERIES} in unitList
   predicate: enforceRespectively (kept as code)
   also cites: list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.

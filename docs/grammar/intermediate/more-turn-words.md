@@ -143,14 +143,14 @@ row sentence.leftEdge.ForceStack | placement | allowed
   teach: yol yel vabuvul dubogal zawan. ; yol yul vabuvul dubogal. ; yul yol dubogal vabuvul. ; yul yal zayan dubogal vabuvul. ; yom yel vabuvul dubogal zawan. ; yel yol ? zawan vudurul. ; yul yel ? zawan vudurul.
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
-  act: when act root a, inner root e
+  act: when act root and, inner root orExactlyOne
   reads: frame:force | family force | key edge:force
   also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yal yel ?zar vegemal.
   teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol. ; yam yel ?zar vegemal.
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
-  act: when act root e, inner root a
+  act: when act root orExactlyOne, inner root and
   reads: frame:force | family force | key edge:force
   also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yel yal ?zar dubogal vabuvul.

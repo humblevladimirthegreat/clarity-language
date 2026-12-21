@@ -405,63 +405,63 @@ row sentence.hCoordPart.standaloneJoin | placement | allowed
   also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thul.
   teach: zazozon vowurol thul. ; zazozon vowurol thal. ; zazozon vowurol thual. ; zazozon vowurol thum.
-row joinSeries.u.standalone | word | allowed
-  slot: th root u {parser.JOIN_SERIES}
-  reads: frame:polarity | family polarity | reach clause | key joinSeries:u:standalone
+row joinSeries.not.standalone | word | allowed
+  slot: th root not {parser.JOIN_SERIES}
+  reads: frame:polarity | family polarity | reach clause | key joinSeries:not:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thul.
   teach: zazozon vowurol thul. ; zazozon vowurol thum.
-row joinSeries.a.standalone | word | allowed
-  slot: th root a {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:a:standalone
+row joinSeries.and.standalone | word | allowed
+  slot: th root and {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:and:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thal.
   teach: zazozon vowurol thal.
-row joinSeries.o.standalone | word | allowed
-  slot: th root o {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:o:standalone
+row joinSeries.rankMore.standalone | word | allowed
+  slot: th root rankMore {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:rankMore:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thol.
   teach: thor
-row joinSeries.ao.standalone | word | allowed
-  slot: th root ao {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:ao:standalone
+row joinSeries.inOrder.standalone | word | allowed
+  slot: th root inOrder {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:inOrder:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thaol.
   teach: thaol
-row joinSeries.ua.standalone | word | allowed
-  slot: th root ua {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:ua:standalone
+row joinSeries.everythingBut.standalone | word | allowed
+  slot: th root everythingBut {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:everythingBut:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thual.
   teach: zazozon vowurol thual.
-row joinSeries.uo.standalone | word | allowed
-  slot: th root uo {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:uo:standalone
+row joinSeries.rankLess.standalone | word | allowed
+  slot: th root rankLess {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:rankLess:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuol.
   teach: thuol
-row joinSeries.e.standalone | word | allowed
-  slot: th root e {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:e:standalone
+row joinSeries.orExactlyOne.standalone | word | allowed
+  slot: th root orExactlyOne {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:orExactlyOne:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thel.
   teach: thel
-row joinSeries.ae.standalone | word | allowed
-  slot: th root ae {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:ae:standalone
+row joinSeries.andOr.standalone | word | allowed
+  slot: th root andOr {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:andOr:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thael.
   teach: thael
-row joinSeries.oe.standalone | word | allowed
-  slot: th root oe {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:oe:standalone
+row joinSeries.equalRank.standalone | word | allowed
+  slot: th root equalRank {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:equalRank:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thoel.
   teach: thoel
-row joinSeries.ue.standalone | word | allowed
-  slot: th root ue {parser.JOIN_SERIES}
-  reads: frame:stance | family stance | reach clause | key joinSeries:ue:standalone
+row joinSeries.anythingBut.standalone | word | allowed
+  slot: th root anythingBut {parser.JOIN_SERIES}
+  reads: frame:stance | family stance | reach clause | key joinSeries:anythingBut:standalone
   prefer: slot stanceList | realizer standaloneJoinFrame
   accept: zazozon vowurol thuel.
   teach: thuel

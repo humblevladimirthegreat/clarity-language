@@ -36,7 +36,7 @@ stamp: #speech-act-verbs | rows c3b2bb0de012 | prose 97b1934c6bbc | confirmed by
 rows: 5 (src/grammar/dependents/stand-in-vowels.ts)
 form oe / a / ae / ao / e / o / u / ua / ue / uo | set parser.JOIN_SERIES
 row reserved.standInNamed.oe | word | open | rejects standInNamedSeries
-  slot: z|d|b|v|g|h|w|th root oe {parser.JOIN_SERIES} -rn
+  slot: z|d|b|v|g|h|w|th root equalRank {parser.JOIN_SERIES} -rn
   note: The page teaches five two-vowel words in `-rn`. A sixth would follow the polar word `yoel` (*I won't answer*), but what its next sentence would be, the question passed on or the answer withheld, is not guessable.
   advice: For a speech act, use a taught word in `-rn` (`vaorn`, `vuern`); for a tie, the join word on its own ending (`voel`).
   accept: zazozon vaorn zalazun vehohel.

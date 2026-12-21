@@ -262,7 +262,7 @@ stamp: #adjectives-g | rows 6bcdf1f7b8d6 | prose 15414cd349ac | confirmed by age
 rows: 1 (src/grammar/plurality.ts)
 row shared.collective | partner | allowed
   slot: g
-  partner: before root a {parser.JOIN_SERIES} [required, adjacent]
+  partner: before root and {parser.JOIN_SERIES} [required, adjacent]
   at: afterListJoin
   reads: link | key shared:collective
   prefer: slot afterHost

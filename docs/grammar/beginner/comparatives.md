@@ -117,7 +117,7 @@ stamp: #equatives-oe-shared-scale | rows 9ed7e61ba03c | prose 3c908f3d679d | con
 rows: 1 (src/grammar/comparatives/core.ts)
 row reserved.tieDegree | partner | closed | rejects tieDegree
   slot: w
-  partner: before root oe {parser.JOIN_SERIES} [forbidden, adjacent]
+  partner: before root equalRank {parser.JOIN_SERIES} [forbidden, adjacent]
   at: afterListJoin
   decision: D-83
   advice: Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).

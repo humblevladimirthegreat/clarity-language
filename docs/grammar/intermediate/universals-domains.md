@@ -70,10 +70,10 @@ row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniver
   accept: zual gogozel vezuvel.
   teach: zual gogozel vehohel. ; yol duel gogozel vohurol.
   reject: zual gogozelx vezuvel.
-row scope.joinSeries.u.kind | partner | allowed
-  slot: root u -l
+row scope.joinSeries.not.kind | partner | allowed
+  slot: root not -l
   partner: after g [required, adjacent]
-  reads: frame:binder | family binder | reach clause | key joinSeries:u:kind
+  reads: frame:binder | family binder | reach clause | key joinSeries:not:kind
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
   also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every
   accept: zul gogozel vehohel.
@@ -225,7 +225,7 @@ stamp: #kind-reference | rows 36028688b555 | prose d47c3a0c6c0d | confirmed by a
 rows: 2 (src/grammar/joins/universals.ts)
 form ua
 row reading.kind | partner | allowed
-  slot: root ua -n
+  slot: root everythingBut -n
   partner: after g [required, adjacent]
   reads: structure | key reading:kind
   also cites: universals-domains.md#kind-reference, universals-domains.md#kind-reference, universals-domains.md#kind-reference
@@ -354,7 +354,7 @@ stamp: #bound-tags | rows df08c8703bfe | prose 3577fe1e35b6 | confirmed by agent
 rows: 4 (src/grammar/joins/universals.ts)
 row tagConstantBound | partner | closed | rejects tagConstantBound
   slot: -n
-  partner: before root ua !-n [forbidden, adjacent]
+  partner: before root everythingBut !-n [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
   decision: D-71
@@ -365,7 +365,7 @@ row tagConstantBound | partner | closed | rejects tagConstantBound
   reject: zual gogozel zwan vezuvel.
 row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   slot: *
-  partner: before root u -l [forbidden, adjacent]
+  partner: before root not -l [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
   decision: D-73

@@ -45,9 +45,9 @@ A rank join puts the listed items in order: a tie, the order reversed, or a rout
 stamp: #rank-joins | rows 3f4adc57f96c | prose ef8df8e765c9 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form oe | set parser.JOIN_SERIES
-row joinSeries.oe | word | allowed
-  slot: root oe {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:oe
+row joinSeries.equalRank | word | allowed
+  slot: root equalRank {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:equalRank
   solve: fn Translator.ranked | heads tie(S, A, B, E) over orderedPair; ratio(S, A, B, V) over one
   also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-joins
   accept: zazozon zalazun zoel gamahum.
@@ -94,15 +94,15 @@ Plain rank `zol` goes in the same place as the tie, and there the order of the n
 stamp: #invert-u-stacks | rows adcd94e6653f | prose 9b2fb234ee1e | confirmed by agent 2026-12-18, prose changed
 rows: 2 (src/grammar/joins/structure.ts)
 form uo / ue | set parser.JOIN_SERIES
-row joinSeries.uo | word | allowed
-  slot: root uo {parser.JOIN_SERIES}
-  reads: frame:binder | family binder | reach clause | key joinSeries:uo
+row joinSeries.rankLess | word | allowed
+  slot: root rankLess {parser.JOIN_SERIES}
+  reads: frame:binder | family binder | reach clause | key joinSeries:rankLess
   also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity
   accept: zazozon zalazun zahelan zuol
   teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum. ; zazozon zuol gamahum. ; zazozon zuom
-row joinSeries.ue | word | allowed
-  slot: root ue {parser.JOIN_SERIES}
-  reads: frame:polarity | family polarity | reach list | key joinSeries:ue
+row joinSeries.anythingBut | word | allowed
+  slot: root anythingBut {parser.JOIN_SERIES}
+  reads: frame:polarity | family polarity | reach list | key joinSeries:anythingBut
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
@@ -170,9 +170,9 @@ On `ue`{data-form=parser.JOIN_SERIES.anything-but}, open `-m`{data-form=parser.W
 stamp: #route-ao | rows 5a077cfac66b | prose 4e94fa0f89f3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ao | set parser.JOIN_SERIES
-row joinSeries.ao | word | allowed
-  slot: root ao {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:ao
+row joinSeries.inOrder | word | allowed
+  slot: root inOrder {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:inOrder
   also cites: rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao
   accept: zazozon zalazun zahelan zaol
   teach: zazozon zalazun zahelan zaol ; zazozon zalazun zaom ; zragel zrazal zaol ; zazozon zaol ; zaol ; zazozon zalazun zahelan zaol gamahum.

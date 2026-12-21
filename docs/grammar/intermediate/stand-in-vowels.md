@@ -84,7 +84,7 @@ row reserved.standInSeries | word | open | rejects standInSeries
   reject: blaerl
 row standInHostUndo | partner | allowed | rejects standInHostUndo
   slot: {overlay.clauseHinge}
-  partner: after b standIn root u bl [forbidden, adjacent, except root ova {overlay.clauseHinge} -m|l + b standIn root u bl, except root ohe {overlay.clauseHinge} -m + b standIn root u bl]
+  partner: after b standIn root not bl [forbidden, adjacent, except root ova {overlay.clauseHinge} -m|l + b standIn root not bl, except root ohe {overlay.clauseHinge} -m + b standIn root not bl]
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
   teach: zazozon vowurol thohem blurl zalazun vezuvel. ; zuwen vowurol thovam blurl zuwen vehohel.
@@ -278,7 +278,7 @@ rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
 form ao / ua / uo / ae / ue / a / e / o / oe / u | set parser.JOIN_SERIES
 row standInRole | word | closed | rejects standInRole
-  slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; g root ao {parser.JOIN_SERIES} -rn ; g root ua {parser.JOIN_SERIES} -rn ; g root uo {parser.JOIN_SERIES} -rn ; g root ae {parser.JOIN_SERIES} -rn ; g root ue {parser.JOIN_SERIES} -rn
+  slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; g root inOrder {parser.JOIN_SERIES} -rn ; g root everythingBut {parser.JOIN_SERIES} -rn ; g root rankLess {parser.JOIN_SERIES} -rn ; g root andOr {parser.JOIN_SERIES} -rn ; g root anythingBut {parser.JOIN_SERIES} -rn
   decision: D-32
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in-back
@@ -286,7 +286,7 @@ row standInRole | word | closed | rejects standInRole
   teach: zazozon vowurol. zalazun vowurol hewem blarth.
   reject: garl
 row reserved.standInRole.hwth | word | open | rejects standInRole
-  slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; h|w|th root ao {parser.JOIN_SERIES} -rn ; h|w|th root ua {parser.JOIN_SERIES} -rn ; h|w|th root uo {parser.JOIN_SERIES} -rn ; h|w|th root ae {parser.JOIN_SERIES} -rn ; h|w|th root ue {parser.JOIN_SERIES} -rn
+  slot: h|w|th {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; h|w|th root inOrder {parser.JOIN_SERIES} -rn ; h|w|th root everythingBut {parser.JOIN_SERIES} -rn ; h|w|th root rankLess {parser.JOIN_SERIES} -rn ; h|w|th root andOr {parser.JOIN_SERIES} -rn ; h|w|th root anythingBut {parser.JOIN_SERIES} -rn
   note: Not guessable: a sentence filling an adverb slot could be its manner, its time, or its condition.
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in

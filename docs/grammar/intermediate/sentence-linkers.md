@@ -45,7 +45,7 @@ stamp: #continue-x-overview | rows bfd7517e8b51 | prose 235093ff7bf9 | confirmed
 rows: 1 (src/grammar/dependents/linkers.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
-  slot: x root e {parser.JOIN_SERIES} ; x root ae {parser.JOIN_SERIES} -n
+  slot: x root orExactlyOne {parser.JOIN_SERIES} ; x root andOr {parser.JOIN_SERIES} -n
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`

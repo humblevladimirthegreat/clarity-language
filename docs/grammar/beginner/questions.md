@@ -59,7 +59,7 @@ row force.soft | word | allowed
   accept: yem zazozon vowurol.
   teach: yem zalazun vezuvel.
 row reading.bareQuestion | placement | allowed
-  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
+  template: [sentence] act:(root orExactlyOne {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
   also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
@@ -143,7 +143,7 @@ row link.answer | predicate | allowed
   accept: yel zar vowurol. azozon.
   teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem. ; yel var zazozon. vowurol.
 row reading.blankAnswer | placement | allowed
-  template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
+  template: [sentence] statement:(root and {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
   reads: structure | key reading:blankAnswer
   prefer: implied when absent: carried

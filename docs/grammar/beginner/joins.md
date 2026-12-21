@@ -80,9 +80,9 @@ A join can also have two of these vowels stacked in a pair, and the **stack rule
 stamp: #and-lists-a | rows 08743631726c | prose 37f6c9193e06 | confirmed by agent 2026-12-18, prose unchanged
 rows: 9 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row joinSeries.a | word | allowed
-  slot: root a {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:a
+row joinSeries.and | word | allowed
+  slot: root and {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:and
   solve: fn Translator.members
   solve: fn Translator.verbJoin
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase, joins.md#standalone-phrase, restrictors.md#only-when-never-hal, collectives.md#associate-set-resolution
@@ -376,9 +376,9 @@ The words that belong to one item go on one side of it, called its **head side**
 stamp: #choice-e | rows e768271efceb | prose ae3581a8ffb0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form e | set parser.JOIN_SERIES
-row joinSeries.e | word | allowed
-  slot: root e {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:e
+row joinSeries.orExactlyOne | word | allowed
+  slot: root orExactlyOne {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:orExactlyOne
   also cites: joins.md#choice-e, joins.md#choice-e, joins.md#choice-e, joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon dedudal dogudal del vayebel.
   teach: zedudal zogudal zel ; zazozon vowurol veruvol vel. ; zedudal zogudal zem
@@ -504,12 +504,12 @@ Some relation words, such as `hewem` *like*, need a second noun right after them
 stamp: #negation-u | rows e87752489c04 | prose 010879dfd8ca | confirmed by agent 2026-12-19, prose unchanged
 rows: 4 (src/grammar/joins/lists.ts)
 form u / a / ae / ao / e / o / oe / ua / ue / uo | set parser.JOIN_SERIES
-row joinSeries.u | word | allowed
-  slot: root u {parser.JOIN_SERIES}
-  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+row joinSeries.not | word | allowed
+  slot: root not {parser.JOIN_SERIES}
+  reads: frame:polarity | family polarity | reach list | key joinSeries:not
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   solve: fn Translator.body | clash(notall(Id)) :- fits(i(Id, k), Pk), holds(Pk), …k, on(Id).
-  solve: takes joinSeries:u:standalone | no rule of its own
+  solve: takes joinSeries:not:standalone | no rule of its own
   solve: fn hinge | holds(neg(if(c(Id), o(Id)))) :- on(Id).
   solve: fn Translator.body | holds(neg(T[a][b])) :- on(Id).
   also cites: joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, rank-joins.md#invert-u-stacks, set-joins.md#and-or-and-denying-a-whole-list, label-reach.md#how-firmly-a-kind-holds, label-reach.md#identity-endings, universals-domains.md#universals-domains-generics, universals-domains.md#not-every
@@ -536,7 +536,7 @@ row sentence.zCoordPart.standaloneJoin | placement | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #negation-u | rows 2a69c37c37aa | prose 010879dfd8ca | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-family polarity | seat body | order text | forms joinSeries:u/list, joinSeries:u:standalone/clause, joinSeries:ue/list
+family polarity | seat body | order text | forms joinSeries:not/list, joinSeries:not:standalone/clause, joinSeries:anythingBut/list
   in a short reply: carried
   boundary: outerFrames
 -->
@@ -601,9 +601,9 @@ row slot.newMember | predicate | allowed
   also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later
   accept: zalazun dogozel vayebel.
   teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel. ; zazozon dur vayebel. ; zodozel thevemem vowurol. ; dadal thevemem vumewel. ; thevemem dadal vumewel.
-row joinSeries.ua | word | allowed
-  slot: root ua {parser.JOIN_SERIES}
-  reads: frame:binder | family binder | reach clause | key joinSeries:ua
+row joinSeries.everythingBut | word | allowed
+  slot: root everythingBut {parser.JOIN_SERIES}
+  reads: frame:binder | family binder | reach clause | key joinSeries:everythingBut
   prefer: implied when absent: carried | realizer listGloss
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
@@ -615,7 +615,7 @@ row joinSeries.ua | word | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #everything-ua | rows 6d7aa067fd89 | prose 7a3d8a2222bb | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/joins/universals.ts)
-family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:u:kind/clause, slot:newMember/clause, joinSeries:uo/clause
+family binder | seat body | order text | forms joinSeries:everythingBut/clause, joinSeries:not:kind/clause, slot:newMember/clause, joinSeries:rankLess/clause
   in a short reply: carried
   boundary: binder
 -->
@@ -722,9 +722,9 @@ In a command, `zual` with a kind after it covers each one of that kind there is 
 stamp: #rank-o | rows ee4b4ba43e3a | prose 4d73593d1894 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form o | set parser.JOIN_SERIES
-row joinSeries.o | word | allowed
-  slot: root o {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:o
+row joinSeries.rankMore | word | allowed
+  slot: root rankMore {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:rankMore
   solve: fn Translator.ranked | heads more(S, A, B) over pair
   also cites: joins.md#rank-o, joins.md#rank-o, comparatives.md#comparatives, comparatives.md#superlatives-zol-one-name
   accept: zedudal zogudal zol
@@ -797,7 +797,7 @@ stamp: #unspecified-member-r-phrase | rows dbbdbe98f1a4 | prose 431d87aaa7ee | c
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h|w root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ue {parser.JOIN_SERIES} -r
+  slot: z|d|b|v|x|g|h|w root inOrder {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root everythingBut {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root rankLess {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root andOr {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root equalRank {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root anythingBut {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r, joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints
@@ -978,7 +978,7 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.
 row clauseJoinSeries | word | open | rejects clauseJoinSeries
-  slot: x root ua|ue {parser.JOIN_SERIES} -l|m ; x {parser.JOIN_SERIES} -r
+  slot: x root everythingBut|anythingBut {parser.JOIN_SERIES} -l|m ; x {parser.JOIN_SERIES} -r
   note: No reading is guessable between two clauses: *everything but* and *anything but* leave one item out of a kind, and one clause names no kind the other could be left out of; a join on `-r` stands for a member nobody names, which between clauses is already the clause of its own (`xam xar`).
   advice: For a choice between clauses, use `xel`; for *and something else happened*, `xam xar`.
   also cites: joins.md#clause-joins, verb-and-stance-joins.md#vp-clause-forms, joins.md#clause-joins

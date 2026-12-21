@@ -430,8 +430,8 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
-  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root u {parser.JOIN_SERIES})
-  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})
+  reads: frame:polarity | family polarity | reach list | key joinSeries:not
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   also cites: hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun
   accept: zazozon el blohahal blul.
@@ -551,7 +551,7 @@ stamp: #since | rows 97312455f612 | prose 8dc64c7a53a3 | confirmed by agent 2026
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
+  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root and, except hook vowels a|e|oe -m + standIn root and]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
