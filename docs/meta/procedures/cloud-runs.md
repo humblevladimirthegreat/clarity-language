@@ -103,7 +103,9 @@ The part names the sessions that built the story. `run-story <id> --session` and
 
 The repo's hooks run in a cloud session, and `npm run -s unit-cap` gives the cap on a phase owner's leaves there ([the leaf cap](planning.md#the-unit-cap)). `claude -p` children work under the session's own login, so `npm run conduct` works unchanged, and `npm run usage-window` reads the same 7-day window as the local machine, so the ceiling check runs there. A long background process runs to its end and wakes the session. The session clones from `origin`, and its git proxy lets it push a branch and nothing else, and not delete one: it pushes `run/<id>`, the landing deletes it, and the session never touches the store, which is why its state travels in the record file on its branch. Its transcripts stay in the cloud, so the retro reads them there and none come back to the local machine. `claude --cloud` is interactive only, so the launch fires the routine's API trigger instead; each fire starts its own session with its own payload.
 
-The test world proves the launch, the session, the copy and the landing, but not the cloud itself: the first real cloud run since the record moved onto the branch, launch to landing, is owed until it passes.
+The proxy takes `git push --force-with-lease`. On 2026-12-21 `cloud-push-probe`'s phase owner pushed a probe commit to the scratch branch `probe/cloud-push-probe`, rewrote the commit, and pushed it again with `--force-with-lease`, and the proxy took it as a forced update. The proxy deletes no branch, so `probe/cloud-push-probe` is still on `origin` for the user to delete.
+
+The test world proves the launch, the session, the copy and the landing, but not the cloud itself. `cloud-push-probe` is the first real cloud run since the record moved onto the branch, launch to landing.
 
 ## Limits
 <!-- when: task=change-run-story, launch-story; edits=scripts/run-story.ts, scripts/lib/run-story-*.ts -->
