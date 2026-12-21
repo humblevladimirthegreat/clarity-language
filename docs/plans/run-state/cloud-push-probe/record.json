@@ -3,7 +3,13 @@
   "stories": {
     "cloud-push-probe": {
       "life": {
-        "status": "todo"
+        "status": "planned",
+        "takenUp": "2026-12-21T14:23:53.292Z",
+        "phases": [
+          "1"
+        ],
+        "phase": "1",
+        "rest": false
       },
       "priority": null,
       "skipRetro": false,
@@ -12,5 +18,37 @@
     }
   },
   "epics": {},
-  "events": []
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T14:23:53.293Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "taken-up",
+        "id": "cloud-push-probe",
+        "at": "2026-12-21T14:23:53.292Z"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T14:23:53.358Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "planned",
+        "id": "cloud-push-probe",
+        "phases": [
+          "1"
+        ],
+        "small": false
+      }
+    }
+  ]
 }
