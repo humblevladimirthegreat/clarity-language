@@ -11,6 +11,7 @@ import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
 import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
@@ -86,7 +87,11 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   // before the ending of the linker it resumes, as that linker is spelled (`xugohul … xugohur`), so it is traded whole
   // too: the word step reads a word alone, never the linker before it (`respellWordAlone`).
   const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
-  const resumeOf = (word: string): string | undefined => (/[lmn]$/.test(word) ? `${word.slice(0, -1)}r` : undefined);
+  const plainEndings = [ENDING.concrete, ENDING.abstract, ENDING.named].map(endingCode);
+  const resumeOf = (word: string): string | undefined => {
+    const end = plainEndings.find((code) => word.endsWith(code));
+    return end === undefined ? undefined : `${word.slice(0, -end.length)}${endingCode(ENDING.resume)}`;
+  };
   for (const set of Object.keys(defaultFormInventory().sets)) {
     if (!set.startsWith("closed.") || rowSets.has(set)) continue;
     for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {

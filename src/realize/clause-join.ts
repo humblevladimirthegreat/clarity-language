@@ -5,6 +5,7 @@
  * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
@@ -34,7 +35,7 @@ export function clauseOfItsOwn(values: Record<string, string>, tables: ClassifyT
 
 /** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */
 export function clauseJoinLeaf(values: Record<string, string>, tables: ClassifyTables): string {
-  if (values["ending"] !== "n") return joinLeaf(values, "x", false, tables);
+  if (values["ending"] !== ENDING.named) return joinLeaf(values, "x", false, tables);
   const job = values["series"] ? SEQUENCE[values["series"]] : undefined;
   if (!job) throw noRule(`a sequence join of series ${values["series"] ?? "?"}`);
   return `x-${job}`;

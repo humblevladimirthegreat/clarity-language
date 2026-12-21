@@ -2,6 +2,7 @@
  * Pronouns as role terms (pronouns.md): the `TERM_REALIZERS` entry for the `pronoun` kind, with its head word's
  * helpers: the generic and topic pronouns, tag pronouns, resumes, role pointers and role compounds.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { builtLeaf, ROLE_PART, ROLE_REACH } from "./built.js";
@@ -29,7 +30,7 @@ type Resumable = Thing | { kind: keyof typeof SPECIAL_JOB };
 /** The one a `-r` pronoun names, through a chain of plain `-r` resumes and pointers, when it is a thing or a special. */
 function referent(term: MeaningTerm): Resumable | undefined {
   if (term.kind === "thing" || term.kind === "speaker" || term.kind === "listener" || term.kind === "we") return term as Resumable;
-  const plain = term.kind === "pronoun" && term.values?.["ending"] === "r" && !term.values["sense"] && term.bind !== "role" && term.bind !== "tag";
+  const plain = term.kind === "pronoun" && term.values?.["ending"] === ENDING.resume && !term.values["sense"] && term.bind !== "role" && term.bind !== "tag";
   return plain && term.antecedent ? referent(term.antecedent) : undefined;
 }
 
@@ -59,10 +60,10 @@ function roleResumeLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, values:
   const part = POINTER_PART[values["part"] ?? ""];
   const reach = ROLE_REACH[values["reach"] ?? ""];
   if (!part || !reach) throw new Unrealized("missingValue", "a role compound with no part or reach vowel in the view");
-  if (values["ending"] !== "r") throw noRule(`a role compound on -${values["ending"] ?? "?"}`);
+  if (values["ending"] !== ENDING.resume) throw noRule(`a role compound on -${values["ending"] ?? "?"}`);
   const event = term.antecedent;
   if (event?.kind !== "thing" || event.named || event.details.length || event.frames?.length) throw noRule("a role compound after an event that is not a plain verb");
-  const verb = thingLeaf(event, "v", "l", tables);
+  const verb = thingLeaf(event, "v", ENDING.concrete, tables);
   return `${pos}-←${reach}-${part}-${verb.slice(verb.indexOf("-") + 1)}`;
 }
 
@@ -84,22 +85,22 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   // A `-r` that reaches nothing earlier, the one you both already know (pronouns.md#resume-r), by its own root: a
   // house name's by the name (glosses.md#house-cast: `z-←Azozon`), else the root's concrete sense; a pinned one in
   // the sense it pins, with the pin marked (resume-sense.md#resume-sense: `zodozerm` → `z-←loyalty.pinned`).
-  if (!term.antecedent && values["ending"] === "r" && values["root"]) {
+  if (!term.antecedent && values["ending"] === ENDING.resume && values["root"]) {
     // A built word's by its front and its whole stem (hook-compounds.md#hook-prefixes: `zuoxuvuvur` →
     // `z-←against-x-fight`), as the reader records them (`built`, `root`); so is an unbound role compound's
     // (roles.md#role-compounds: `zwuzoguyor` → `z-←episode-agent-construct`).
     const built = values["built"];
     if (built) {
-      const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, "l", tables);
+      const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, ENDING.concrete, tables);
       return `${pos}-←${builtLeaf(values, pos, stem, tables.inventory).slice(pos.length + 1)}${pinMark(values)}`;
     }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
-    const known = leafOf(pos, values["root"], house ? "n" : values["sense"] === "m" ? "m" : "l", tables);
+    const known = leafOf(pos, values["root"], house ? ENDING.named : values["sense"] === "m" ? ENDING.abstract : ENDING.concrete, tables);
     return `${pos}-←${known.slice(pos.length + 1)}${pinMark(values)}`;
   }
   // A role pointer on **-m** is a share, the part of the one it points to (pronouns.md#share: `dwuzem`, *what the
   // latest doer did*), glossed as the pointer and `.part`.
-  if (term.share && values["ending"] === "m" && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
+  if (term.share && values["ending"] === ENDING.abstract && term.bind === "pointer") return `${pointerLeaf(values, pos)}.part`;
   // A stand-in word whose clause the turn writes elsewhere (joins.md: `thahum blarl. zogozer guzemel.`).
   const standIn = term.antecedent ? undefined : standInLeaf(values, pos, tables);
   if (standIn) return standIn;
@@ -109,17 +110,17 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   // `-x` is the caller's (`withPlural`).
   if (term.bind === "group") {
     if (!values["root"]) throw new Unrealized("missingValue", "a name bound to a group with no root in the view");
-    return leafOf(pos, values["root"], "n", tables);
+    return leafOf(pos, values["root"], ENDING.named, tables);
   }
   // A resume pinned to one sense (resume-sense.md#resume-sense: `dodozerl`, `dodozerm`) is the antecedent's root in
   // the sense it pins, with the pin marked (`d-←dog.pinned`, `d-←loyalty.pinned`).
   if (values["sense"]) {
     const pinnedThing = referent(term.antecedent);
     if (pinnedThing?.kind !== "thing" || pinnedThing.named) throw noRule("a pinned resume of a term with no sense to pin");
-    const sensed = thingLeaf(pinnedThing, pos, values["sense"] === "m" ? "m" : "l", tables);
+    const sensed = thingLeaf(pinnedThing, pos, values["sense"] === "m" ? ENDING.abstract : ENDING.concrete, tables);
     return `${pos}-←${sensed.slice(sensed.indexOf("-") + 1)}${pinMark(values)}`;
   }
-  if (values["ending"] === "l") {
+  if (values["ending"] === ENDING.concrete) {
     const copied = term.antecedent;
     // A role pointer on **-l** after a literal span (spans-as-words.md#span-noun: `dwudel`) is a new one of what the
     // pointer names, glossed as the pointer and `.new`, since the span has no noun to copy; so is one after a name
@@ -130,7 +131,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     if (copied.kind !== "thing" || copied.named) throw noRule(`a new one after a ${copied.kind === "thing" ? "name" : `${copied.kind} term`}`);
     return thingLeaf(copied, pos, ending, tables);
   }
-  if (values["ending"] !== "r") throw noRule(`a pronoun on -${values["ending"] ?? "?"}`);
+  if (values["ending"] !== ENDING.resume) throw noRule(`a pronoun on -${values["ending"] ?? "?"}`);
   // A role pointer on -r is written as the pointer, from its part, pointer vowel and reach (pronouns.md#role-pointers,
   // role-parts.md#reach), since a resume of the one it names would lose its reach, and a `u` pointer names the unsaid
   // part of an event, which no resume names (pronouns.md#whoever-it-was).
@@ -142,6 +143,6 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
   const named =
-    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : "l", tables) : pronounWordLeaf(pos, SPECIAL_JOB[thing.kind], tables);
+    thing.kind === "thing" ? thingLeaf(thing, pos, thing.named ? undefined : ENDING.concrete, tables) : pronounWordLeaf(pos, SPECIAL_JOB[thing.kind], tables);
   return `${pos}-←${named.slice(named.indexOf("-") + 1)}`;
 }

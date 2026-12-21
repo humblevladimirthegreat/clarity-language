@@ -1,6 +1,7 @@
 /** Resume words in a retie: how the old spellings read a word, and the stem roots a later **-r** respells with. */
 
 import { type ClassifyTables, classifiedShape } from "../parse/classify.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import type { Ending, MorphWord, MorphWordFamily } from "../parse/types.js";
 import { retieCore } from "./rebuild.js";
 import type { CoreRewrite } from "./tokens.js";
@@ -21,7 +22,7 @@ type StemWord = {
 
 /** Roots a later `-r` can point back to (skip resume words themselves). */
 export function antecedentStemRoots(word: StemWord): string[] {
-  if (word.ending === "r") {
+  if (word.ending === ENDING.resume) {
     return [];
   }
   return contentStemRoots(word);

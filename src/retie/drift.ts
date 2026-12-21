@@ -13,6 +13,7 @@ import { formatNumberSpeechFinding, lintNumberSpeechMarkdown, NUMBER_SPEECH_FILE
 import { lintRetieFormat } from "../lint/retie-format.js";
 import { formatWordBankFinding, lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { hasClosedOverlay, type ClassifyTables } from "../parse/classify.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import { retieCore } from "./rebuild.js";
@@ -71,7 +72,7 @@ export function bareResumeDrift(
     const from = previous ? peelChunk(previous.chunk).core : "";
     if (!core || !from || english.has(core) || ENGLISH_IN_CODE.has(core)) continue;
     const word = tryParseWord(core);
-    if (!word || word.ending !== "r" || word.family.kind !== "content" || hasClosedOverlay(word, tables.current)) continue;
+    if (!word || word.ending !== ENDING.resume || word.family.kind !== "content" || hasClosedOverlay(word, tables.current)) continue;
     const was = gloss(from, tables.old);
     const reads = gloss(core, tables.current);
     // Nothing to keep when the old spelling did not parse (a coined form in a proposal).

@@ -3,6 +3,7 @@
  * relation's `/h/` word from its `values.gloss`, with its hosted phrase as the `bl-` landmark right after it, written
  * right before the verb.
  */
+import { viewEndingCode } from "./words.js";
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, extraNoun, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
@@ -47,7 +48,7 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
  * reply's one piece, where an extra-noun hook goes.
  */
 function replyGenitive(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  const label = hookCodeKeyed(extraNoun(context.inventory), context.inventory)[`${detail.values["series"] ?? "?"}${detail.values["ending"] ?? "?"}`];
+  const label = hookCodeKeyed(extraNoun(context.inventory), context.inventory)[`${detail.values["series"] ?? "?"}${detail.values["ending"] === undefined ? "?" : viewEndingCode(detail.values["ending"])}`];
   if (!label) throw noRule(`${detail.key} with no hook label`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   detailsAt(out, "sentence.hookUnit.ExtraNoun").push(unit([label, context.landmark(hostedOf(detail))]));

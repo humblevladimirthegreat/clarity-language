@@ -4,6 +4,7 @@
  * phrase shares (`values.part`). Its label is written from the reader's `values.series` and `values.ending`. A
  * same-role word (same-role-words.md#same-role-words) stands in the same place, labelled by its own sense.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail } from "./meaning.js";
 import { codeInventory, hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
@@ -29,7 +30,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // whole clause from the part the reader's `titleLeft` names (`NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`),
   // its label carrying no `.named` of its own, as a titled hook's (`titledHookWord`); the body writes the name (claim.ts).
   if (detail.key === "hookJob:span" && !detail.hosted && !detail.content && detail.values["part"] === undefined) {
-    const titled = detail.values["ending"] === "n";
+    const titled = detail.values["ending"] === ENDING.named;
     if (titled) {
       const left = detail.values["titleLeft"];
       if (!left) throw new Unrealized("noRule", "a span hook on -n that names a whole clause with no titled part before it");
@@ -46,7 +47,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
   // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n;
   // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
-  const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === "n" && !detail.values["gloss"];
+  const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === ENDING.named && !detail.values["gloss"];
   if (named) out.named.add(part);
   const table = detail.key === "hookJob:span" ? spanLabels(codeInventory()) : hookCodeKeyed(inClauseLabels(context.inventory), context.inventory);
   const word = (named ? titledHookWord : hookWord)(detail, table, context);

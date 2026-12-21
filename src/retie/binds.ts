@@ -3,6 +3,7 @@
  * same antecedent (respelled).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { tryParse } from "../parse/index.js";
 
 import { contentStemRoots } from "./resume.js";
@@ -34,7 +35,7 @@ export function contentBinds(text: string, tables: ClassifyTables): ContentBind[
     if (bind.antecedent) {
       // A resume bound to an earlier resume follows that one's antecedent.
       antecedent =
-        bind.antecedent.ending === "r"
+        bind.antecedent.ending === ENDING.resume
           ? (byRaw.get(bind.antecedent.raw)?.at(-1) ?? contentStemRoots(bind.antecedent))
           : contentStemRoots(bind.antecedent);
       const list = byRaw.get(pronoun.raw) ?? [];

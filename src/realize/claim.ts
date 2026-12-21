@@ -2,6 +2,7 @@
  * The bare clause: roles, verb, predicate and plain adverbs in the default
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { adverb, landmarkOf, marked, ownFrames, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
@@ -283,7 +284,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // (digitless-exponents.md#how-big: `yel wrar hadurom zodozel veruvol`).
   // In a fill-ask question a number adverb on -r is the blank *how many times?* (digitless-exponents.md#how-big:
   // `yel hrar zodozel veruvol`), which the view keeps as a plain number under the force frame's `ask`.
-  const askedNumber = (detail: MeaningDetail): boolean => !!style.fillAsk && detail.key === "lexReading:number" && !detail.hosted && detail.values["ending"] === "r";
+  const askedNumber = (detail: MeaningDetail): boolean => !!style.fillAsk && detail.key === "lexReading:number" && !detail.hosted && detail.values["ending"] === ENDING.resume;
   const hostsBlank = (detail: MeaningDetail): boolean =>
     detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
@@ -402,7 +403,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // join on -r is the blank, lists.ts); several blanks all come first (questions.md#fill-all), in role order.
   const asksRole = (r: Role): boolean => {
     const term = claim.roles[r]!;
-    return term.kind === "blank" || (!!style.fillAsk && term.kind === "list" && (term.values?.["ending"] === "r" || term.parts.some((part) => part.values?.["ending"] === "r")));
+    return term.kind === "blank" || (!!style.fillAsk && term.kind === "list" && (term.values?.["ending"] === ENDING.resume || term.parts.some((part) => part.values?.["ending"] === ENDING.resume)));
   };
   const blankRoles = [...frontRoles, ...backRoles].some(asksRole);
   // A predicate whose degree word is the blank is asked as a blank predicate is (digitless-exponents.md#how-big: `yel wrar gelazem zodozel`).

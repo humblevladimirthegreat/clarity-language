@@ -2,6 +2,7 @@
  * Tags for the realizer (tag-pronouns.md#naming-with-a-tag): a tag pronoun from the tag vowels and the ending the reader
  * records, and an assigning tag written right after the term its link names.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningLink, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 
@@ -18,13 +19,13 @@ export function tagLabel(values: Record<string, string>): string {
   if (!letters.length || letters.some((l) => !l)) throw new Unrealized("missingValue", "a tag with no tag vowel in the view");
   const name = `tag.${letters.join("+")}`;
   switch (values["ending"]) {
-    case "l":
+    case ENDING.concrete:
       return name;
-    case "r":
+    case ENDING.resume:
       return `←${name}`;
-    case "m":
+    case ENDING.abstract:
       return `←${name}.part`;
-    case "n":
+    case ENDING.named:
       return `${name}.name`;
     default:
       throw new Unrealized("missingValue", "a tag with no ending in the view");

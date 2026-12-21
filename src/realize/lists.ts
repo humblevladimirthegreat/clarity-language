@@ -5,6 +5,7 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { codeInventory } from "../parse/word-codes.js";
 import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
@@ -82,8 +83,8 @@ function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossC
  */
 export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean, tables: ClassifyTables, fillAsk = false): string {
   const { ending, hook } = values;
-  if (ending === "r") return unspecifiedLeaf(values, pos, tables, fillAsk);
-  if (ending !== "l" && ending !== "m") throw noRule(`a join on -${ending ?? "?"}`);
+  if (ending === ENDING.resume) return unspecifiedLeaf(values, pos, tables, fillAsk);
+  if (ending !== ENDING.concrete && ending !== ENDING.abstract) throw noRule(`a join on -${ending ?? "?"}`);
   return `${hookFront(pos, hook, tables)}-${joinLabel(values, pos, standalone ? { standaloneJoin: true } : {}, tables)}`;
 }
 
@@ -93,7 +94,7 @@ export function joinLeaf(values: Record<string, string>, pos: string, standalone
  */
 function namedJoinLeaf(values: Record<string, string>, pos: string, standalone: boolean, kind: boolean, tables: ClassifyTables): string {
   const ctx: MorphGlossContext = kind ? { kindReference: true } : standalone ? { standaloneJoin: true } : {};
-  const label = joinLabel({ ...values, ending: "n" }, pos, ctx, tables);
+  const label = joinLabel({ ...values, ending: ENDING.named }, pos, ctx, tables);
   return `${hookFront(pos, values["hook"], tables)}-${kind ? label : namedInPackage(label)}`;
 }
 
@@ -244,7 +245,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   // proper-names.md#titled-phrases), unless it is the kind itself (universals-domains.md#kind-reference).
   const pieces = parts.reduce<string[]>((before, part, i) => {
     const own = partPieces(part, i);
-    if (joins[i]?.["ending"] === "n" && !isKind(part, i)) return [`NAME[${[...before, ...own].join(" | ")}]`];
+    if (joins[i]?.["ending"] === ENDING.named && !isKind(part, i)) return [`NAME[${[...before, ...own].join(" | ")}]`];
     const done = before.length > 1 ? [`[${before.join(" | ")}]`] : before;
     return [...done, ...own];
   }, []);
@@ -255,7 +256,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   function isKind(part: (typeof parts)[number], i: number): boolean {
     const values = joins[i];
     const shared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
-    return values?.["series"] === "ua" && values["ending"] === "n" && !part.members.length && shared.some((d) => d.key === "slot:adj");
+    return values?.["series"] === "ua" && values["ending"] === ENDING.named && !part.members.length && shared.some((d) => d.key === "slot:adj");
   }
 
   function partPieces(part: (typeof parts)[number], i: number): string[] {
@@ -278,7 +279,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const sharedOn = (side: "beforeHost" | "afterHost") => shared.filter((one) => one.side === side).map((one) => one.word);
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
     const standalone = style.standalone && i === 0 && !members.length;
-    const plainJoin = values["ending"] !== "n" ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
+    const plainJoin = values["ending"] !== ENDING.named ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
     const join = `${tones[0]?.values["mark"] ?? ""}${plainJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).

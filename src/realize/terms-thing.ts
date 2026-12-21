@@ -1,6 +1,7 @@
 /**
  * Things as role terms (clause.md): the `TERM_REALIZERS` entry for the `thing` kind.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
@@ -53,7 +54,7 @@ function nounSides(term: Extract<MeaningTerm, { kind: "thing" }>, style: ListSty
  * proper-names.md#name-instance--ln), which makes a minus number right after it a fraction (measures-and-percent.md#fractions).
  */
 const isPlainNoun = (term: Extract<MeaningTerm, { kind: "thing" }>, ending: Ending | undefined): boolean =>
-  term.stem.length === 1 && !term.values["built"] && (term.named ? term.values["ending"] === "ln" : ending === "l");
+  term.stem.length === 1 && !term.values["built"] && (term.named ? term.values["ending"] === ENDING.nameInstance : ending === ENDING.concrete);
 
 /**
  * Whether a minus number written right after `term`'s phrase is a fraction (measures-and-percent.md#fractions), as the
@@ -71,7 +72,7 @@ export function endsBeforeFraction(term: MeaningTerm, ending: Ending | undefined
   // A count's one range ends the phrase in its far end (terms-range.ts: `[z-dog-x | g-three] | through | g-five`),
   // which is the word before when it is a plain count; a range on **-n** makes the phrase a name.
   const [range, ...more] = last.details;
-  return !more.length && range!.kind === "range" && range!.key === "hookJob:span" && range!.values["ending"] !== "n" && !!range!.hosted && isPlainCountEnd(range!.hosted);
+  return !more.length && range!.kind === "range" && range!.key === "hookJob:span" && range!.values["ending"] !== ENDING.named && !!range!.hosted && isPlainCountEnd(range!.hosted);
 }
 
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */

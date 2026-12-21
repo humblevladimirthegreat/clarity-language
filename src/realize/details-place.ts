@@ -3,6 +3,7 @@
  * word before the verb (details-relation.ts), and an extra-noun hook (extra-noun-hooks.md), its hook and a `bl-`
  * landmark, an extra noun after the verb. The entry is keyed by kind, so it branches on the detail's key.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
@@ -50,7 +51,7 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   // With nothing before it, it titles nothing and is written as the glosser writes it, its own label (`[using.named |
   // bl-house]`), as any extra noun: first in the body, since after a unit it would title that unit (placement.ts).
   const left = detail.values["titleLeft"];
-  if (detail.values["ending"] === "n" && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
+  if (detail.values["ending"] === ENDING.named && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
     const pieces = [titledHookWord(detail, hookCodeKeyed(extraNoun(context.inventory), context.inventory), context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
     out.named.add(left);

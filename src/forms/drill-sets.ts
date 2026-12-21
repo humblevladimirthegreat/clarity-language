@@ -9,6 +9,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
+import { endingCode, isEnding } from "../parse/ending-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
@@ -203,8 +204,13 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
  */
 export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
   const inventory = defaultFormInventory();
+  // A slot's ending as the default inventory spells it, the spelling the set's members are compared in.
+  const codeOf = (ending: string): string => {
+    invariant(isEnding(ending), () => `a row slot names ${ending}, no ending of the word ending set`);
+    return endingCode(ending);
+  };
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
-  const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => slot.endings ?? [])));
+  const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => (slot.endings ?? []).map(codeOf))));
   const out: HeldBack[] = [];
   for (const set of Object.keys(inventory.sets)) {
     const members = Object.values(membersByJob(inventory, set));
@@ -212,7 +218,7 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
     for (const member of members) {
       const part = members.find((other) => other !== member && member.startsWith(other));
       if (part === undefined) continue;
-      const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && slot.endings[0] === member));
+      const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && codeOf(slot.endings[0]!) === member));
       const own = alone.find(({ row }) => row.reads?.classKey === `ending:${member}`) ?? alone[0];
       const row = own ? `${own.file}#${own.row.id}` : set;
       out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });

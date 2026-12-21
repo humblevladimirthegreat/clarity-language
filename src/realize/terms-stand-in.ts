@@ -3,9 +3,11 @@
  * vezuvel thahum blarl. zogozer guzemel.`): a `-rl` pronoun the reader binds to no term in its own sentence, written as
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
+import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
+import { viewEndingCode, type WordEnding } from "./words.js";
 
 const byForm = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -14,19 +16,23 @@ function standInGlosses(tables: ClassifyTables): Map<string, string> {
   let map = byForm.get(tables);
   if (!map) {
     map = new Map();
+    const standIn = new RegExp(`^[a-z]+?[aeiou]{1,2}(?:${STAND_IN_ENDINGS.map(endingCode).join("|")})$`);
     for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (/^[a-z]+?[aeiou]{1,2}r[lmn]$/.test(form) && !map.has(form)) map.set(form, gloss);
+      for (const form of surfaces) if (standIn.test(form) && !map.has(form)) map.set(form, gloss);
     }
     byForm.set(tables, map);
   }
   return map;
 }
 
+/** The endings of a stand-in pronoun that stands for a clause: locked, open and named. */
+const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed];
+
 /** A stand-in pronoun with no term it stands for in its sentence, under `pos`, by its series and ending; else undefined. */
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: string, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
-  if (!series || !ending || !/^r[lmn]$/.test(ending) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${pos}${series}${ending}`);
+  if (!series || !ending || !(isEnding(ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
+  const gloss = standInGlosses(tables).get(`${pos}${series}${viewEndingCode(ending)}`);
   return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
 }
 
@@ -38,5 +44,5 @@ export function standInLeaf(values: Readonly<Record<string, string>>, pos: strin
 export function isBareStandIn(term: MeaningTerm, pos: string, tables: ClassifyTables): boolean {
   if (term.kind !== "pronoun" || term.antecedent || term.sort || (pos !== "z" && pos !== "d")) return false;
   const values = term.values ?? {};
-  return (values["ending"] === "rn" || values["ending"] === "rl") && standInLeaf(values, pos, tables) !== undefined;
+  return (values["ending"] === ENDING.standInNamed || values["ending"] === ENDING.standInLocked) && standInLeaf(values, pos, tables) !== undefined;
 }

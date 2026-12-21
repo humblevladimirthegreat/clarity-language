@@ -5,9 +5,10 @@
  */
 import { actCodeJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
-import { leaf } from "./words.js";
+import { isPlainEnding, leaf, viewEndingCode } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -51,7 +52,7 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
-  const form = series && ending && actCodeJob(series, ending) ? `y${series}${ending}` : undefined;
+  const form = series && ending && actCodeJob(series, viewEndingCode(ending)) ? `y${series}${viewEndingCode(ending)}` : undefined;
   const gloss = form && actGlossOf(form, tables);
   if (!gloss) throw noRule(`an act word of series ${series ?? "?"} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
@@ -66,7 +67,7 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   const { series, ending, gloss, ...rest } = link.values ?? {};
   void gloss;
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
-  const form = series && ending && actCodeJob(series, ending) ? `y${series}${ending}` : undefined;
+  const form = series && ending && actCodeJob(series, viewEndingCode(ending)) ? `y${series}${viewEndingCode(ending)}` : undefined;
   const found = form && actGlossOf(form, tables);
   if (!found) throw noRule(`a polar word of series ${series ?? "?"} on -${ending ?? "?"}`);
   return found;
@@ -82,7 +83,7 @@ export type ActOrder = "statement" | "question" | "command";
 function actJob(values: Readonly<Record<string, string>>): string | undefined {
   const { series, ending } = values;
   if (series === undefined || ending === undefined) return undefined;
-  const found = actCodeJob(series, ending);
+  const found = actCodeJob(series, viewEndingCode(ending));
   return found && `${found.set}.${found.job}`;
 }
 
@@ -123,10 +124,10 @@ function described(rule: "turnWord" | "reaction", head: string, details: readonl
       // A call takes no `/w/` (`turnWordModifier`, more-turn-words.md#describe-turn-word).
       if (rule !== "reaction") throw noRule("slot:w on a call");
       side("sentence.reaction.W").push(plainWord(detail, "w", detail.values["root"], tables));
-    } else if (detail.key === "slot:adj" && detail.values["ending"] === "n" && detail.values["root"] && !detail.details?.length) {
+    } else if (detail.key === "slot:adj" && detail.values["ending"] === ENDING.named && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
       const root = detail.values["root"];
-      side(`sentence.${rule}.gPackage`).push(leaf("g", root, "n", tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}n`);
+      side(`sentence.${rule}.gPackage`).push(leaf("g", root, ENDING.named, tables) ?? `g-${root.charAt(0).toUpperCase()}${root.slice(1)}${endingCode(ENDING.named)}`);
     } else if (detail.key === "slot:adj") side(`sentence.${rule}.gPackage`).push(plainWord(detail, "g", detail.values["root"], tables));
     else throw noRule(`${detail.key} on a /y/ word`);
   }
@@ -183,7 +184,7 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
   const { root, ending, ...rest } = frame.values;
   if (Object.keys(rest).length || ownFrames(frame.inner).length || frame.content || frame.hosted || frame.party) throw noRule("a reaction with its own frame");
   if (!root) throw new Unrealized("missingValue", "a reaction with no root in the view");
-  if (ending !== "l" && ending !== "m") throw noRule(`a reaction on -${ending ?? "?"}`);
+  if (!isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) throw noRule(`a reaction on -${ending ?? "?"}`);
   return described("reaction", marked(frame.inner, leafOf("y", root, ending, tables)), frame.details, tables);
 }
 

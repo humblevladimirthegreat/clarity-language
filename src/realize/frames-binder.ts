@@ -2,6 +2,8 @@
  * Binder frames for the realizer (joins.md#everything-ua, joins.md#new-member-in-a-statement): a join's binder frame,
  * written by the list it closes, and a first mention's new-member frame, written by its noun on the frame's ending.
  */
+import { ENDING } from "../parse/ending-jobs.js";
+import { isPlainEnding } from "./words.js";
 import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -22,7 +24,7 @@ export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, Mea
   // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
   // such nouns, as one phrase where the list stands, and a one-vowel join's `-r` list with items (`dur`,
   // joins.md#everything-ua).
-  const newOne = term?.kind === "pronoun" && term.values?.["ending"] === "l";
+  const newOne = term?.kind === "pronoun" && term.values?.["ending"] === ENDING.concrete;
   const andList = term?.kind === "list" && memberList(term);
   return term && (term.kind === "thing" || newOne || andList) ? role : undefined;
 }
@@ -40,7 +42,7 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
 /** A list that brings in a new member (joins.md#everything-ua): an `a`-series list, or a one-vowel join's `-r` list. */
 function memberList(list: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const series = list.values["series"];
-  return series === "a" || (list.values["ending"] === "r" && typeof series === "string" && series.length === 1);
+  return series === "a" || (list.values["ending"] === ENDING.resume && typeof series === "string" && series.length === 1);
 }
 
 /**
@@ -97,7 +99,7 @@ export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<R
   if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const list = frame.hosted;
-  if (list?.kind !== "list" || list.values["ending"] !== "r" || list.members.length) return undefined;
+  if (list?.kind !== "list" || list.values["ending"] !== ENDING.resume || list.members.length) return undefined;
   // A tone mark on the join word (tone-marks.md#showing-your-tone: `?zar vowurol.`) is the list's own frame too, which
   // the join word writes; any other inner frame is not the join word's.
   if (!(frame.inner ?? []).every((inner) => ownTone(inner, list))) return undefined;
@@ -158,7 +160,7 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   // So does the landmark of a list's shared hook (`zual ul banaham`, *everything from a town*), which the list writes.
   const hosted = hostedNewMember(frame, claim.details) ?? hostedNewMember(frame, stanceHostedDetails(slots.view.frames)) ?? hostedNewMember(frame, listSharedDetails(claim.roles));
   if (hosted) {
-    if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
+    if (!isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) throw noRule(`a new member on -${ending}`);
     slots.hostedEndings.set(hosted, ending);
     return true;
   }
@@ -168,11 +170,11 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   // carries its own -n, so the role's words take no ending from the frame.
   const term = claim.roles[role];
   const names = term?.kind === "list" ? term.members.every((m) => m.kind === "thing" && m.named) : term?.kind === "thing" && term.named;
-  if (ending === "n" && names) {
+  if (ending === ENDING.named && names) {
     slots.framed.set(index, role);
     return true;
   }
-  if (ending !== "l" && ending !== "m") throw noRule(`a new member on -${ending}`);
+  if (!isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) throw noRule(`a new member on -${ending}`);
   slots.endings.set(role, ending);
   slots.framed.set(index, role);
   return true;

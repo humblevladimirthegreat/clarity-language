@@ -4,6 +4,7 @@
  * (`[z-dog | g-three] | through | g-five`). The phrase that writes the noun lifts its count's ranges out with
  * `liftRanges` before writing it, and the count is then written without them (`withoutLifted`).
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { codeInventory } from "../parse/word-codes.js";
 import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
@@ -35,7 +36,7 @@ export type LiftedRanges = { pieces: string[]; titled: boolean };
 export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory: FormInventory): LiftedRanges {
   const details = "details" in term ? (term.details ?? []) : [];
   const spans = details.flatMap(countRanges);
-  const titled = spans.some((span) => span.values["ending"] === "n");
+  const titled = spans.some((span) => span.values["ending"] === ENDING.named);
   if (titled && spans.length > 1) throw new Unrealized("noRule", "a titled range among a count's several ranges");
   const pieces = spans.flatMap((span) => {
     const hosted = hostedOf(span);
