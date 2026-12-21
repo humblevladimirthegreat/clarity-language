@@ -56,6 +56,7 @@ describe("structure highlighting annotations", () => {
         ['clauses "zalazun veruvol xel zahelan vezuvel" e closed depth 0: "zalazun veruvol" | "zahelan vezuvel"'],
       ],
       ["xal.", []],
+      ["zahelan vowurol vul. vul.", ['fence verb "vowurol vul" u closed depth 0']],
       [
         "zazozon vayebel derl zalazun vowurol xel zahelan veruvol.",
         ['clauses "zalazun vowurol xel zahelan veruvol" e closed depth 0: "zalazun vowurol" | "zahelan veruvol"'],
