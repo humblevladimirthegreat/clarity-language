@@ -42,8 +42,8 @@ Partners: a word's partner rule that does not hold on an ending, or for a host a
 | [hooks.md#since](../grammar/beginner/hooks.md#since) | `hookStandIn` | forbidden partner after standIn: not for hook vowels a\|ue\|e\|u\|oe -l + standIn root a |
 | [stacked-markers.md#stacked-markers](../grammar/advanced/stacked-markers.md#stacked-markers) | `number.errorBoundPoints` | required partner after family number body(percent): not for w family number body(markers rua, percentPoints) + family number body(percentPoints) |
 | [stand-in-roles.md#speech-act-verbs](../grammar/advanced/stand-in-roles.md#speech-act-verbs) | `standInVerbRecipient` | optional partner after b !bl: not on -rn |
-| [stand-in-vowels.md#stand-in](../grammar/intermediate/stand-in-vowels.md#stand-in) | `standInHostUndo` | forbidden partner after b standIn root u bl: not for root ohe {overlay.clauseHinge} -m + b standIn root u bl |
-| [stand-in-vowels.md#stand-in](../grammar/intermediate/stand-in-vowels.md#stand-in) | `standInHostUndo` | forbidden partner after b standIn root u bl: not for root ova {overlay.clauseHinge} -m\|l + b standIn root u bl |
+| [stand-in-vowels.md#stand-in](../grammar/intermediate/stand-in-vowels.md#stand-in) | `standInHostUndo` | forbidden partner after b standIn root u bl: not for root if {overlay.clauseHinge} + b standIn root u bl |
+| [stand-in-vowels.md#stand-in](../grammar/intermediate/stand-in-vowels.md#stand-in) | `standInHostUndo` | forbidden partner after b standIn root u bl: not for root soThat\|soThatOnly {overlay.clauseHinge} + b standIn root u bl |
 | [want-and-decide.md#whose-intention](../grammar/intermediate/want-and-decide.md#whose-intention) | `intentionHost` | forbidden partner after *: not for th {overlay.plan} + family number (amount family number) |
 | [want-and-decide.md#whose-intention](../grammar/intermediate/want-and-decide.md#whose-intention) | `intentionHost` | forbidden partner after *: not for th {overlay.want} + family number (amount family number) |
 
