@@ -14,7 +14,7 @@ import { replayAsync } from "./git-replay.ts";
 import { FIRED, heldBy, RECORD_FILE, SCENES, SPENT, STOP, stored } from "./git-scenes/run-story-watch.ts";
 import { cloudOf, cloudViews } from "./run-story-cloud.ts";
 import { landByHand } from "./run-story-land.ts";
-import { watcherPid } from "./run-story-record.ts";
+import { watcherPid, writeWatcherPid } from "./run-story-record.ts";
 import { inEpic, type Known, PHASES, put, RETRO, watchFakes } from "./run-story-watch-fakes.ts";
 import { restartWatcher, watchStory } from "./run-story-watch.ts";
 import { STORE_RESTART_ENV } from "./run-story-restart.ts";
@@ -107,6 +107,18 @@ describe("run-story watcher", () => {
     assert.equal(await watchStory(root, "w", w.deps), 0);
     assert.deepEqual([w.fires, w.gitCalls], [[], []]);
     assert.ok(w.lines.some((l) => /no cloud entry in the store any more/.test(l)));
+  });
+
+  it("ends with 0 at its next poll once its pid file names another live watcher, held or watching the branch, and leaves that one's file", async () => {
+    for (const fired of [false, true]) {
+      if (fired) seedCloud(root, "w", { fired: "2026-12-07T11:59:00.000Z", session: "session_w", url: "https://claude.ai/code/session_w" });
+      else heldBy(root, known);
+      const w = watchFakes({ tips: [null], branches: {}, ends: 5, onPause: () => writeWatcherPid(root, "w", process.pid) });
+      assert.equal(await watchStory(root, "w", w.deps), 0, fired ? "fired" : "held");
+      assert.ok(w.lines.some((l) => l === `watch: w its pid file names watcher ${process.pid}, which is alive; this one, pid 777, ends`), w.lines.join("\n"));
+      assert.equal(watcherPid(root, "w"), process.pid, "the replacing watcher's pid file stays");
+      assert.deepEqual(w.fires, []);
+    }
   });
 
   it("--land refuses a held launch: not fired yet", async () => {

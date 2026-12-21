@@ -9,7 +9,8 @@
 // the branch on `origin`. A stop on the branch, a tip whose record file cannot be read, or a failed landing is written
 // into the story's `cloud` part and exits 3. Neither ever pulls or rebases `main`. The watcher of a held launch first
 // checks once a minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`.
-// While it runs, its pid is in the story's pid file (`writeWatcherPid`). Everything outside this file comes in
+// While it runs, its pid is in the story's pid file (`writeWatcherPid`); at each poll, a watcher whose pid file names
+// another live watcher has been replaced and ends (`replacedBy`). Everything outside this file comes in
 // through `WatchDeps`, so tests need no network. A watcher whose store call finds the store at another version than
 // its code has nothing in flight, so it starts itself again as a fresh process, once (`restartDecision` of
 // `run-story-restart.ts`), which the runner UI's server does too.
@@ -25,7 +26,7 @@ import { remoteTip } from "./run-queue-procs.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { copyTip, landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
 import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
-import { removeWatcherPid, writeWatcherPid } from "./run-story-record.ts";
+import { removeWatcherPid, replacedBy, writeWatcherPid } from "./run-story-record.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./run-story-restart.ts";
 import type { Checkout } from "./checkouts.ts";
 
@@ -103,6 +104,11 @@ function heldChanged(held: CloudHeld, now: { why: string; by: string[] }): boole
 async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promise<number | null> {
   deps.log(`watch: ${id} held; checking every ${Math.round(deps.heldPollMs / 1000)}s whether it may fire`);
   for (;; await deps.pause(deps.heldPollMs)) {
+    const other = replacedBy(root, id, deps.pid);
+    if (other !== null) {
+      deps.log(`watch: ${id} its pid file names watcher ${other}, which is alive; this one, pid ${deps.pid}, ends`);
+      return 0;
+    }
     const cloud = cloudOf(root, id);
     if (!cloud) {
       deps.log(`watch: ${id} has no cloud entry in the store any more (cancelled); the watcher ends`);
@@ -198,6 +204,11 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
   let pushed = false;
   let waiting = false;
   for (;; await deps.pause(deps.pollMs)) {
+    const other = replacedBy(root, id, deps.pid);
+    if (other !== null) {
+      deps.log(`watch: ${id} its pid file names watcher ${other}, which is alive; this one, pid ${deps.pid}, ends`);
+      return 0;
+    }
     const cloud: Cloud | null = cloudOf(root, id);
     if (!cloud) {
       deps.log(`watch: ${id} has no cloud entry in the store any more; the watcher ends`);

@@ -5,7 +5,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, 
 import { dirname, join } from "node:path";
 import { z } from "zod";
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { alive } from "./runner-lock.ts";
+import { holderAlive, pidStartLine, pidStartOf } from "./runner-lock.ts";
 import { writeAtomic } from "./write-atomic.ts";
 
 /** The folder of the pid files and landing locks: tmp/state/queues/cloud. */
@@ -27,7 +27,7 @@ export function landingLockPath(root: string, id: string): string {
 const LANDING_LOCK_WRITING_MS = 5000;
 
 /** The schema of the object built from a landing lock's lines: its pid (0 when it names none yet) and since when. */
-const landingLockSchema = z.object({ pid: z.number().int().nonnegative(), since: z.string() });
+const landingLockSchema = z.object({ pid: z.number().int().nonnegative(), since: z.string(), pidStart: z.number().int().nonnegative().optional() });
 
 /**
  * The landing lock's holder: its pid (0 when the file names none yet) and since when; null when there is no lock. A
@@ -43,17 +43,19 @@ function landingHolder(file: string): z.infer<typeof landingLockSchema> | null {
   }
   const [pidLine = "", sinceLine = ""] = text.split("\n");
   const since = sinceLine.replace(/^since /, "").trim();
-  const parsed = landingLockSchema.safeParse({ pid: pidLine.trim() === "" ? 0 : Number(pidLine.trim()), since });
+  const pidStart = pidStartOf(text);
+  const parsed = landingLockSchema.safeParse({ pid: pidLine.trim() === "" ? 0 : Number(pidLine.trim()), since, ...(pidStart === undefined ? {} : { pidStart }) });
   return parsed.success ? parsed.data : { pid: 0, since };
 }
 
 /**
- * Whether `holder` of the lock `file` is live: its pid alive and not reused since the file's last write (`alive`'s
- * `since`), or a file naming none yet that is still being written.
+ * Whether `holder` of the lock `file` is live: its pid alive and the process that wrote it (`holderAlive`: its
+ * `pid-start` ticks, or for a file with none, not reused since the file's last write), or a file naming none yet that
+ * is still being written.
  */
-function holderLive(file: string, holder: { pid: number }): boolean {
+function holderLive(file: string, holder: { pid: number; pidStart?: number | undefined }): boolean {
   const mtime = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
-  if (holder.pid > 0) return alive(holder.pid, mtime);
+  if (holder.pid > 0) return holderAlive(holder.pid, holder.pidStart, mtime);
   return Date.now() - (mtime ?? 0) < LANDING_LOCK_WRITING_MS;
 }
 
@@ -80,7 +82,7 @@ export function takeLandingLock(root: string, id: string, pid: number, since: st
     try {
       const fd = openSync(file, "wx");
       try {
-        writeSync(fd, `${pid}\nsince ${since}\n`);
+        writeSync(fd, `${pid}\nsince ${since}\n${pidStartLine(pid)}`);
       } finally {
         closeSync(fd);
       }
@@ -125,10 +127,13 @@ export function watcherPid(root: string, id: string): number | null {
   return /^[1-9]\d*$/.test(line) ? Number(line) : null;
 }
 
-/** Writes `pid` as story `id`'s watcher, making the folder and replacing any pid there; a reader never sees half a file. */
+/**
+ * Writes `pid` as story `id`'s watcher, then its `pid-start` line where its start can be read (`pidStartLine`), making
+ * the folder and replacing any pid there; a reader never sees half a file.
+ */
 export function writeWatcherPid(root: string, id: string, pid: number): void {
   if (!Number.isInteger(pid) || pid <= 0) throw new Error(`refused to write ${watcherPidPath(root, id)}: ${pid} is no pid`);
-  writeAtomic(watcherPidPath(root, id), `${pid}\n`);
+  writeAtomic(watcherPidPath(root, id), `${pid}\n${pidStartLine(pid)}`);
 }
 
 /**
@@ -140,21 +145,49 @@ export function removeWatcherPid(root: string, id: string, pid?: number): void {
   rmSync(watcherPidPath(root, id), { force: true });
 }
 
+/** A liveness test of a pid file's holder, `holderAlive`'s shape: its pid, its `pid-start` ticks if any, the file's last write. */
+export type IsAlive = (pid: number, pidStart: number | undefined, since: number) => boolean;
+
 /**
- * The watchers alive under `root`, sorted by story id: each pid file whose pid is alive and not reused since the
- * file's last write (`alive`'s `since`). A file that names a dead pid, or none, is not listed and is left where it is.
- * `isAlive` is `alive` but in tests, so no real pid is read.
+ * The watchers alive under `root`, sorted by story id: each pid file whose pid is alive and the process that wrote it
+ * (`holderAlive`: its `pid-start` ticks, or for a file with none, not reused since the file's last write). A file that
+ * names a dead pid, or none, is not listed and is left where it is. `isAlive` is `holderAlive` but in tests, so no
+ * real pid is read.
  */
-export function liveWatchers(root: string, isAlive: (pid: number, since: number) => boolean = alive): { id: string; pid: number }[] {
+export function liveWatchers(root: string, isAlive: IsAlive = holderAlive): { id: string; pid: number }[] {
   const dir = cloudDir(root);
   if (!existsSync(dir)) return [];
   const out: { id: string; pid: number }[] = [];
   for (const name of readdirSync(dir).sort()) {
     if (!name.endsWith(WATCHER_EXT)) continue;
-    const id = name.slice(0, -WATCHER_EXT.length);
-    const pid = watcherPid(root, id);
-    const mtime = statSync(join(dir, name), { throwIfNoEntry: false })?.mtimeMs;
-    if (pid !== null && mtime !== undefined && isAlive(pid, mtime)) out.push({ id, pid });
+    const pid = liveWatcherOf(root, name.slice(0, -WATCHER_EXT.length), isAlive);
+    if (pid !== null) out.push({ id: name.slice(0, -WATCHER_EXT.length), pid });
   }
   return out;
+}
+
+/**
+ * The live watcher other than `pid` that story `id`'s pid file names, or null. A watcher that meets one has been
+ * replaced (a watcher started after it, which wrote the file last) and ends, so two never watch one story.
+ */
+export function replacedBy(root: string, id: string, pid: number, isAlive: IsAlive = holderAlive): number | null {
+  const live = liveWatcherOf(root, id, isAlive);
+  return live !== null && live !== pid ? live : null;
+}
+
+/** The live watcher story `id`'s pid file names, as `liveWatchers` judges it; null when there is none. */
+export function liveWatcherOf(root: string, id: string, isAlive: IsAlive = holderAlive): number | null {
+  const file = watcherPidPath(root, id);
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+  const line = (text.split("\n")[0] ?? "").trim();
+  const mtime = statSync(file, { throwIfNoEntry: false })?.mtimeMs;
+  if (!/^[1-9]\d*$/.test(line) || mtime === undefined) return null;
+  const pid = Number(line);
+  return isAlive(pid, pidStartOf(text), mtime) ? pid : null;
 }

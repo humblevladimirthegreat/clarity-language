@@ -167,8 +167,35 @@ export function alive(pid: number, since?: number, startOf: (pid: number) => num
 }
 
 /**
+ * Whether `pid`, the holder a lock or pid file names, is alive and is the process that wrote it. With `pidStart`, the
+ * start ticks (`processStartTicks`) its writer recorded on a `pid-start` line, the ticks decide: a live process with
+ * other ticks is a reused pid, and where the ticks cannot be read the signal alone decides. Ticks never move with the
+ * wall clock, so a long-lived holder stays live even where `btime` creeps (WSL2). A file with no `pid-start` line,
+ * one an older writer left, falls back to `alive` with `since`, the file's last write in epoch ms.
+ */
+export function holderAlive(pid: number, pidStart: number | undefined, since: number | undefined, startOf: (pid: number) => number | null = processStartTicks): boolean {
+  if (pidStart === undefined) return alive(pid, since);
+  if (!alive(pid)) return false;
+  const start = startOf(pid);
+  return start === null || start === pidStart;
+}
+
+/** The `pid-start <ticks>` line, newline included, that a lock or pid file holds for `pid`; empty where its ticks cannot be read. */
+export function pidStartLine(pid: number, startOf: (pid: number) => number | null = processStartTicks): string {
+  const start = startOf(pid);
+  return start === null ? "" : `pid-start ${start}\n`;
+}
+
+/** The ticks of the first `pid-start <ticks>` line of `text`, or undefined when it has none. */
+export function pidStartOf(text: string): number | undefined {
+  const ticks = /^pid-start (\d+)$/m.exec(text)?.[1];
+  return ticks === undefined ? undefined : Number(ticks);
+}
+
+/**
  * The merge lock (`cloud-runs.md#the-merge-lock`): held for the length of a merge, by the
- * runner and by a watcher alike, so one merge runs at a time. It holds the holder's pid on line 1, then `since <ISO time>`.
+ * runner and by a watcher alike, so one merge runs at a time. It holds the holder's pid on line 1, then `since <ISO time>`,
+ * then `pid-start <ticks>` (`pidStartLine`) where the holder's start can be read.
  */
 export function mergeLockPath(root = REPO_ROOT): string {
   return join(root, tmpRel("state", "queues", "merge.lock"));
@@ -201,15 +228,21 @@ function mergeLockWait(ms: number): Promise<void> {
  * (`mergeLockSchema`) counts as naming none, so the lock is taken over once it is older than a lock being written.
  */
 function mergeLockHolder(file: string): number | null {
-  let pidLine: string;
+  return mergeLockRead(file)?.pid ?? null;
+}
+
+/** The merge lock `file`'s holder, as `mergeLockHolder` gives it, with the ticks of its `pid-start` line, if any; null when there is no file. */
+function mergeLockRead(file: string): { pid: number; pidStart: number | undefined } | null {
+  let text: string;
   try {
-    pidLine = readFileSync(file, "utf8").split("\n")[0]!.trim();
+    text = readFileSync(file, "utf8");
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
     return null;
   }
+  const pidLine = text.split("\n")[0]!.trim();
   const parsed = mergeLockSchema.safeParse({ pid: pidLine === "" ? 0 : Number(pidLine) });
-  return parsed.success ? parsed.data.pid : 0;
+  return { pid: parsed.success ? parsed.data.pid : 0, pidStart: pidStartOf(text) };
 }
 
 /**
@@ -253,7 +286,7 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
     try {
       const fd = openSync(file, "wx");
       try {
-        writeSync(fd, `${pid}\nsince ${new Date().toISOString()}\n`);
+        writeSync(fd, `${pid}\nsince ${new Date().toISOString()}\n${pidStartLine(pid)}`);
       } finally {
         closeSync(fd);
       }
@@ -261,11 +294,12 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
-    const holder = mergeLockHolder(file);
-    if (holder === null) continue;
+    const read = mergeLockRead(file);
+    if (read === null) continue;
+    const holder = read.pid;
     const stat = statSync(file, { throwIfNoEntry: false });
     const writing = holder === 0 && Date.now() - (stat?.mtimeMs ?? 0) < MERGE_LOCK_WRITING_MS;
-    if (writing || (holder > 0 && alive(holder, stat?.mtimeMs))) {
+    if (writing || (holder > 0 && holderAlive(holder, read.pidStart, stat?.mtimeMs))) {
       if (!waiting && holder > 0) {
         opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
         opts.onWait?.(new Date());

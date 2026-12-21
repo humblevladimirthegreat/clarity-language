@@ -15,7 +15,7 @@ import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import type { SnapshotGit } from "./backlog-snapshot.ts";
 import { type GitRun, gitInput, gitRaw } from "./git-run.ts";
-import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
+import { type IsAlive, landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
 /** What `prepareStore` is given by the runner. */
 export type PrepareDeps = {
@@ -29,7 +29,7 @@ export type PrepareDeps = {
   /** For a test of the upgrade: the checkout steps to run in place of the code's (`CHECKOUT_STEPS`). */
   checkoutSteps?: CheckoutSteps;
   /** For a test: whether a watcher's pid is alive, in place of `liveWatchers`'s real check, so no real pid is read. */
-  alive?: (pid: number, since: number) => boolean;
+  alive?: IsAlive;
   /** The git calls, untrimmed, for the store's place, the clone's open and the checkout steps; the real ones by default. */
   git?: SnapshotGit;
 };

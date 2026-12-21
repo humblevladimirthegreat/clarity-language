@@ -2543,7 +2543,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-record.test.ts": {
-    "hash": "53c1336134c4",
+    "hash": "bba3d04c9fe4",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2562,7 +2562,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-watch.test.ts": {
-    "hash": "3babac661bf2",
+    "hash": "95d7f273d3bc",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2589,7 +2589,7 @@
     "tracked": true
   },
   "scripts/lib/runner-lock.test.ts": {
-    "hash": "a347a65db03e",
+    "hash": "6639a66ba81c",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
