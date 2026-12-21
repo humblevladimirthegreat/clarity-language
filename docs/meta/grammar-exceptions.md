@@ -15,12 +15,27 @@ Word rules: a feature's rule that does not hold for a named slot.
 
 None today.
 
-### Partners (10)
+### Partners (25)
 
 Partners: a word's partner rule that does not hold on an ending, or for a host and partner pair.
 
 | Where | Row | Exception |
 |-------|-----|-----------|
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for h root aru\|uvahu\|aba\|ala\|ero + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for holder on evidential\|plan + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for overlay evidential + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for overlay may + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for overlay notional + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for overlay plan + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for overlay want + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `dateHost` | forbidden partner after family number body(markers roe): not for root ena\|uno -m\|r + family number body(markers roe) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for h root aru\|uvahu\|aba\|ala\|ero + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for holder on evidential\|plan + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for overlay evidential + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for overlay exchange + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for overlay plan + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for overlay want + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
+| [dated-channel.md#counting-from-now](../grammar/intermediate/dated-channel.md#counting-from-now) | `offsetHost` | forbidden partner after family number body(markers ra\|ru): not for root ena\|uno -m\|r + family number body(markers ra\|ru) (amount family number body(markers ra\|ru)) |
 | [dependents.md#hinges](../grammar/beginner/dependents.md#hinges) | `retiredDespiteHinge` | forbidden partner after *: not for h root eze -m + family number |
 | [dependents.md#hinges](../grammar/beginner/dependents.md#hinges) | `retiredDespiteHinge` | forbidden partner after *: not for h root eze -m + standIn |
 | [hooks.md#since](../grammar/beginner/hooks.md#since) | `hookStandIn` | forbidden partner after standIn: not for hook vowels a\|e\|oe -m + standIn root a |
