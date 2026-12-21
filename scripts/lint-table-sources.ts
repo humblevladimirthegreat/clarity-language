@@ -13,7 +13,7 @@ import { loadClosedWords } from "../src/closed-words.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
-import { candidates, checkRecord, checkTable, pageTables, recordOf, sourceIndex, sourceNames, type SourceRow } from "../src/lint/table-sources.js";
+import { candidates, checkRecord, checkPage, pageTables, recordOf, sourceIndex, sourceNames, type SourceRow } from "../src/lint/table-sources.js";
 import { tableSourceMarker } from "../src/page-contracts.js";
 import { GRAMMAR_DIR, readData, REPO_ROOT } from "../src/repo-paths.js";
 
@@ -80,7 +80,7 @@ function main(argv: string[]): number {
     const { tables, strayMarkers } = pageTables(markdown);
     counts[page] = tables.filter((t) => !t.marker).length;
     for (const line of strayMarkers) findings.push(`${page}:${line}: table-source marker is not right before a table`);
-    for (const table of tables) for (const f of checkTable(table, index)) findings.push(`${page}:${table.marker!.line}: ${f}`);
+    for (const [table, found] of checkPage(tables, index)) for (const f of found) findings.push(`${page}:${table.marker!.line}: ${f}`);
   }
   if (flags.record) {
     writeFileSync(join(REPO_ROOT, RECORD), `${JSON.stringify(recordOf(counts), null, 2)}\n`);

@@ -270,7 +270,7 @@ English *there*, *from there*, and *for it* point back to a place or thing alrea
 
 `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a hook follows one rule. A hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stands for a member that isn't spelled out in the hook, as `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does on [any word that refers](/knowing#ending-traits). When there's a set to pick a member from, it's one member you aren't naming, as on a join (`zar`, [*something*](/joins#unspecified-member-r-phrase)) or a restrictor (`har`, [*sometimes*](/restrictors#sometimes-anytime-some-other-time)). When there's nothing listed to pick a member from, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes what is in play, the way [resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}](/pronouns#resume-r) on a noun means the same one as before. After the verb, nothing is listed for a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to pick from, so it resumes the landmark in play.
 
-<!-- table-source: closed.pointBackHook -->
+<!-- table-source: closed.pointBackHook complete -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
 |--------|----------------|---------|
@@ -349,7 +349,7 @@ In short, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} lo
 
 A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you leave the landmark out. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
-<!-- table-source: closed.pointBackHook -->
+<!-- table-source: closed.pointBackHook complete -->
 <!-- cheat-sheet: joins-hooks -->
 | Ageben | Points back to | English |
 |--------|----------------|---------|
