@@ -6,11 +6,12 @@ import { classOf } from "./classes.js";
 import { frameOf, link, wordKey, type Here } from "./read-context.js";
 import type { Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** The first word of a resume chain: a resume of a resume reads as the word it resumes. */
 export function firstResumed(word: LexWord, here: Here): LexWord | undefined {
   let first = here.ctx.anaphors.get(word)?.antecedent;
-  for (const seen = new Set<LexWord>(); first?.ending === "r" && !seen.has(first); ) {
+  for (const seen = new Set<LexWord>(); first?.ending === ENDING.resume && !seen.has(first); ) {
     seen.add(first);
     const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
     if (!next) break;
@@ -26,7 +27,7 @@ export function firstResumed(word: LexWord, here: Here): LexWord | undefined {
  * that bind's link, which row 61 reads for the activity.
  */
 export function resumedAbility(word: LexWord, here: Here): void {
-  if (word.reading !== "ability" || word.ending !== "r") return;
+  if (word.reading !== "ability" || word.ending !== ENDING.resume) return;
   const bind = here.ctx.anaphors.get(word);
   if (bind?.antecedent) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
 }
@@ -44,7 +45,7 @@ function hostedWord(word: LexWord, here: Here): LexWord | undefined {
  * the hinge's key, family and values, and hosts the hinge's own condition term, one place for the condition.
  */
 export function resumedHinge(frame: Frame, word: LexWord, here: Here): void {
-  if (frame.key !== "slot:th" || word.ending !== "r" || word.family.kind !== "content" || word.overlay) return;
+  if (frame.key !== "slot:th" || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
   const first = firstResumed(word, here);
   if (!first?.overlay) return;
   const key = wordKey(first);

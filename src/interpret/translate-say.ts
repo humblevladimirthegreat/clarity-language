@@ -13,6 +13,7 @@ import { pairException, pairFrame } from "./translate-pairs.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
+import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -105,7 +106,7 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
   const hosted = channel.hosted;
   const link = hosted?.kind === "clause" ? reading.links.find((l) => l.kind === "standIn" && l.to === hosted.reading.id) : undefined;
   if (hosted?.kind !== "clause") return bad;
-  if (!link || link.values?.["series"] !== "a" || link.values["ending"] !== "rl" || isEmptyClaim(reading.claim)) return bad;
+  if (!link || link.values?.["series"] !== "a" || link.values["ending"] !== ENDING.standInLocked || isEmptyClaim(reading.claim)) return bad;
   if (claimTerms(reading.claim).some((t) => t.kind === "list")) return bad;
   const cond = hosted.reading;
   if (cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || cond.stanceLists?.length || claimTerms(cond.claim).some((t) => t.kind === "list" || termFrames(t).length)) return bad;
@@ -207,7 +208,8 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
  */
 export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
   const { reach = "", part = "", answer = "", ending = "" } = say.values;
-  const v = { reach, part, answer, ending };
+  // The ending goes into the solver's `say(..)` term as its code letters, which `entryOf` reads back.
+  const v = { reach, part, answer, ending: isEnding(ending) ? endingCode(ending) : ending };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
   if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
   const hosted = say.hosted ? tr.term(say.hosted, "bl", { ...ctx, asserted: false }) : undefined;

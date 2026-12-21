@@ -49,6 +49,7 @@ import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
 import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";
 import { thing } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -318,7 +319,7 @@ type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A plain `u` / `l` join (`vul`): a denial, with no hook. */
 const isDenial = (term: Term | undefined): term is ListTerm =>
-  term?.kind === "list" && term.values["series"] === "u" && term.values["ending"] === "l" && !term.values["hook"];
+  term?.kind === "list" && term.values["series"] === "u" && term.values["ending"] === ENDING.concrete && !term.values["hook"];
 
 /**
  * A statement act word's frame (`yal`, `yam`, `yar`): "the sentence before … go[es] on past `yal`. A reply that opens

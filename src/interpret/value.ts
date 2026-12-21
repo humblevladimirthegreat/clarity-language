@@ -19,6 +19,7 @@ import { numberMarkerIdentity } from "../parse/resolve.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
@@ -131,7 +132,7 @@ export function compareValues(a: NumberValue, b: NumberValue): number | undefine
 
 /** Fuzzy `-m` on a number word: *about* that amount (measures-and-percent.md#measure-phrases). */
 function approx(word: LexWord): boolean {
-  return word.ending === "m";
+  return word.ending === ENDING.abstract;
 }
 
 /** The number word a detail is, when the detail is one number word (a count or amount on a noun). */

@@ -7,6 +7,7 @@ import { numberRange, numberValue, stemInfinity, wordStem, type NumberValue, typ
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -96,7 +97,7 @@ export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: 
 /** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`. */
 export function orRow(list: ListTerm): boolean {
   const { series, ending } = list.values;
-  return (series === "e" || series === "ae") && (ending === "l" || ending === "m");
+  return (series === "e" || series === "ae") && (ending === ENDING.concrete || ending === ENDING.abstract);
 }
 
 /**
@@ -126,7 +127,7 @@ export function denied(items: readonly { slot: string; sign?: number }[], j: num
  * Row 52: a written statement act word, `yal`, `yam` or `yar` (speech-moves.md#speech-act-beginner): the reading
  * takes the row its body takes, as with no act word, and the word goes to the notes. Every other act word has no row.
  */
-export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === "a" && (f.values["ending"] === "l" || f.values["ending"] === "m" || f.values["ending"] === "r");
+export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === "a" && (f.values["ending"] === ENDING.concrete || f.values["ending"] === ENDING.abstract || f.values["ending"] === ENDING.resume);
 
 /** A claim with no role, predicate, verb, detail or clause (a call alone, `yazozon.`). */
 /**
@@ -166,7 +167,7 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
 function thulDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values["ending"] === "l" && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:u" && only.values["ending"] === ENDING.concrete && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   return member && !("kind" in member && member.kind === "stanceList") ? (member as Frame) : undefined;
 }
 
@@ -357,7 +358,7 @@ export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "onl
 function isExistenceVerb(term: Term | undefined): boolean {
   if (term?.kind !== "thing") return false;
   const w = term.head;
-  return w.pos === "v" && w.ending === "m" && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
+  return w.pos === "v" && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
 }
 
 /**

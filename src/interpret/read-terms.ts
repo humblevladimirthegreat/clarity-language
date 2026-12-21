@@ -24,6 +24,7 @@ import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -43,7 +44,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   const bound = at ? (here.ctx.terms.get(at) ?? here.ctx.lists.get(at) ?? person ?? (outer ? outerAntecedent(outer(at), at) : thing(at))) : undefined;
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
-  const share = bind?.kind === "pointer" && word.ending === "m" && bound ? { of: bound } : undefined;
+  const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
   const antecedent = share ? undefined : bound;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
   // A bound pronoun's ending and pinned sense say which one it names (pronouns.md#a-new-one, resume-sense.md); a role
@@ -290,7 +291,7 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word, here.ctx.options.tables), ...termValues(word) } };
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);
-  if (family.kind === "content" && word.ending === "n" && family.roots.length === 1) {
+  if (family.kind === "content" && word.ending === ENDING.named && family.roots.length === 1) {
     if (family.roots[0] === CLOSED.microphone) {
       // *I* is whoever says the words it is in (here-there.md#deixis): the link finds that reading once every
       // sentence is read (pointBackLinks).
@@ -317,7 +318,7 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
       // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
       // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
-      const next = !dependent && word.ending === "rl" && !here.reading.links.some((l) => l.words.includes(word)) ? nextSentence(here) : undefined;
+      const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? nextSentence(here) : undefined;
       here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
@@ -342,8 +343,8 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   // A join word on `-r` with no items (`thahum blar`, `hehugom blar`) is the unspecified member, as it is in a role
   // (joins.md#unspecified-member-r-phrase: "the join stands for one member of its list that you are not naming"): the
   // list with one unnamed part that `zar` reads as. Only a content word on `-r` resumes.
-  if (family.kind === "joinMarker" && !family.hook && word.ending === "r" && !ctx.anaphors.has(word)) return listTerm([{ members: [], join: word }], here);
-  if (ctx.anaphors.has(word) || family.kind === "tag" || (family.kind === "x" && family.xFamily === "pointer") || word.ending === "r") {
+  if (family.kind === "joinMarker" && !family.hook && word.ending === ENDING.resume && !ctx.anaphors.has(word)) return listTerm([{ members: [], join: word }], here);
+  if (ctx.anaphors.has(word) || family.kind === "tag" || (family.kind === "x" && family.xFamily === "pointer") || word.ending === ENDING.resume) {
     return pronoun(word, here);
   }
   return thing(word);
@@ -366,7 +367,7 @@ const PRIOR_CLAIM_HOOK_JOBS = new Set(["replace", "replaceOpen", "except", "exce
  * comes from the inventory of `tables`; with no tables, only an `-r` hook does.
  */
 export function pointsBack(word: LexWord | undefined, tables: ClassifyTables | undefined): boolean {
-  if (word?.ending === "r") return true;
+  if (word?.ending === ENDING.resume) return true;
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a hook's job by
   if (word?.family.kind !== "hook" || !tables) return false;
   // A hook's form is its code (`hookShape`, src/parse/classify.ts): its job is the word as written in the inventory.
@@ -438,13 +439,13 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     here.reading.links.push(link("grounds", "slot:grounds", [hosted.grounds], { frame, ...(to ? { to } : {}) }));
   }
   const bound = hosted.bound;
-  if (frame && bound.ending === "rl" && !clause.dependent) {
+  if (frame && bound.ending === ENDING.standInLocked && !clause.dependent) {
     // `blarl`: the next sentence is the frame's content, through the grounds link (rule 2).
     const to = nextSentence(here);
     here.reading.links.push(link("grounds", "slot:grounds", [bound], { frame, ...(to ? { to } : {}) }));
   }
   // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
-  const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === "rl" && !clause.dependent ? nextSentence(here) : undefined;
+  const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === ENDING.standInLocked && !clause.dependent ? nextSentence(here) : undefined;
   if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
   // A join word on `-l` with no items (`thahum blual`, `herom blual gazurom`) is the list it is in a role (`zual`,
   // joins.md#everything-ua): its binder frame (scope.ts) hosts the list, and the adjectives after it are its shared words.
@@ -728,7 +729,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   for (const j of noKind) noKindBinder(j, here);
   // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
   // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
-  const title = join?.ending === "n" && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === "z" || join.pos === "d" || join.pos === "b") ? join.pos : undefined;
+  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === "z" || join.pos === "d" || join.pos === "b") ? join.pos : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),

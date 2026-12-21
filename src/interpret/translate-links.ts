@@ -20,6 +20,7 @@ import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody,
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -107,7 +108,7 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
     tr.use(l);
     // A landmark no extra-noun hook named is resumed on the point-back hook's own detail: its hook reads on `-l`.
-    const form = own.family.form.slice(0, -1) + (resumed === own ? "l" : resumed.family.form.slice(-1));
+    const form = own.family.form.slice(0, -1) + (resumed === own ? endingCode(ENDING.concrete) : resumed.family.form.slice(-1));
     return [{ ...l.resumed, words: [{ ...resumed, raw: form, family: { kind: "hook", form } }], details: undefined, frames: undefined }];
   });
 }
@@ -280,8 +281,8 @@ type End = { term: string; slot?: string; body?: Literal[] };
 function clauseJob(list: ListTerm): ClauseJob | undefined {
   const { series, ending } = list.values;
   if (list.frames?.length || list.sharedDetails?.length) return undefined;
-  if (series === "a" && ending === "n") return isThenNot(list.join) ? "thenNot" : "seq";
-  if (ending !== "l" && ending !== "m") return undefined;
+  if (series === "a" && ending === ENDING.named) return isThenNot(list.join) ? "thenNot" : "seq";
+  if (ending !== ENDING.concrete && ending !== ENDING.abstract) return undefined;
   if (series === "a") return "and";
   if (series === "e" || series === "ae") return "or";
   if (series === "u") return "deny";
@@ -532,7 +533,7 @@ function groupItem(tr: Translator, node: ListNode, key: string, k: number | stri
     const rest = (j: number): Literal[] => items.flatMap((_, i) => (i === j ? [] : denied(items, i)));
     const none = items.flatMap((_, i) => denied(items, i));
     items.forEach((_, j) => tr.rule(ctx, text, series === "e" ? [...held(items, j), ...rest(j)] : held(items, j)));
-    if (series === "e" && ending === "m") tr.rule(ctx, text, none);
+    if (series === "e" && ending === ENDING.abstract) tr.rule(ctx, text, none);
     else tr.rule(ctx, `neg(${text})`, none);
     if (series === "e") items.forEach((_, j) => items.forEach((_, i) => i > j && tr.rule(ctx, `neg(${text})`, [...held(items, j), ...held(items, i)])));
     else for (const item of items) tr.rule(ctx, unsaid(item), [gone]);

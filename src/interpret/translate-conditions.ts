@@ -10,6 +10,7 @@ import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * A hinge's condition: its hosted clause, the sentence a backward stand-in (`blarth`, stand-in-vowels.md#stand-in-back)
@@ -59,8 +60,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   // A named cause with an *or* outcome or a possible outcome would claim the name; it has no row.
   if (named && (orOut || mayOver === "outcome")) return bad;
   const restrictor = frames.restrictor?.values;
-  const always = restrictor?.["series"] === "ua" && restrictor["ending"] === "l";
-  const often = restrictor?.["series"] === "ua" && restrictor["ending"] === "m";
+  const always = restrictor?.["series"] === "ua" && restrictor["ending"] === ENDING.concrete;
+  const often = restrictor?.["series"] === "ua" && restrictor["ending"] === ENDING.abstract;
   if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return bad;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return bad;
   if (mayOver && (denied || frames.hinge || body.length)) return bad;
@@ -447,7 +448,7 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string; sign?: number }[], ctx: Ctx, key: string = ctx.id, under: Literal[] = []): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
-  const atLeast = ending === "l" || series === "ae";
+  const atLeast = ending === ENDING.concrete || series === "ae";
   const atMost = series === "e";
   const said = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? `neg(${it.text})` : it.text);
   const unsaid = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? it.text : `neg(${it.text})`);
@@ -505,6 +506,6 @@ export function pool(tr: Translator, reading: Reading, text: string, claim: Clai
  */
 export function namedObstacle(frame: Frame): Term | undefined {
   const t = frame.hosted;
-  if (t?.kind !== "thing" || !t.named || t.details.length || t.values?.["ending"] === "ln" || t.values?.["reading"] === "kind") return undefined;
+  if (t?.kind !== "thing" || !t.named || t.details.length || t.values?.["ending"] === ENDING.nameInstance || t.values?.["reading"] === "kind") return undefined;
   return t;
 }

@@ -47,6 +47,7 @@ import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
+import { ENDING } from "../parse/ending-jobs.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -136,7 +137,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   }
   // An asked standalone `-r` join of any vowel (`yel thar …`, `yel thuar …`) is the fill-ask blank for the grounds, an
   // adverb detail, before its series' row: "Every vowel takes `-r` there" (verb-and-stance-joins.md#standalone-stance-joins).
-  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === "r" && !standalone && here.ctx.blanks.has(word)) {
+  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === ENDING.resume && !standalone && here.ctx.blanks.has(word)) {
     here.reading.claim.details.push(detailOf(key, word, "adverb", here.ctx.options.tables));
     return;
   }
@@ -230,7 +231,7 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
   if (bind === "topic" || isGenericPronoun(word)) return pronoun(word, here);
   // A `-r` whose bind reaches no antecedent is the name it spells; its anaphor link stays the resolver's. One that
   // resumes the group `zayanx` (a group thing in a role) is the turn's *we* as a group, as the named handshake is.
-  if (word.ending === "r" && bind === "content") {
+  if (word.ending === ENDING.resume && bind === "content") {
     const term = pronoun(word, here);
     const end = throughAntecedent(term);
     if (end.kind === "thing" && end.named && end.root === CLOSED.handshake) return { kind: "we", word: end.head };
@@ -238,8 +239,8 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
   }
   const root = family.rightRoots.length === 1 ? family.rightRoots[0] : undefined;
   if (root === CLOSED.microphone) return { kind: "speaker", word, values: termValues(word) };
-  if (root === CLOSED.headphones) return word.ending === "n" ? { kind: "listener", word, values: termValues(word) } : undefined;
-  const named = word.ending === "n" || word.ending === "ln" || word.ending === "r";
+  if (root === CLOSED.headphones) return word.ending === ENDING.named ? { kind: "listener", word, values: termValues(word) } : undefined;
+  const named = word.ending === ENDING.named || word.ending === ENDING.nameInstance || word.ending === ENDING.resume;
   if (root === CLOSED.handshake && named) return { kind: "we", word };
   return { kind: "thing", head: word, root: family.rightRoots.join(""), named, values: termValues(word), details: [] };
 }
@@ -278,9 +279,9 @@ function sayParty(frame: Frame, word: LexWord): void {
   if (frame.hosted) {
     frame.party = frame.hosted;
     delete frame.hosted;
-  } else if (word.ending === "m") frame.party = { kind: "speaker", word };
-  else if (word.ending === "l") frame.values["source"] = "rules";
-  else if (word.ending === "r") frame.values["source"] = "unsaid";
+  } else if (word.ending === ENDING.abstract) frame.party = { kind: "speaker", word };
+  else if (word.ending === ENDING.concrete) frame.values["source"] = "rules";
+  else if (word.ending === ENDING.resume) frame.values["source"] = "unsaid";
 }
 
 /**
@@ -437,7 +438,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       const detail = detailOf(key, word, row.cls.startsWith("detail:") ? row.cls.slice(7) : "hook", here.ctx.options.tables);
       if (unit.onLeft) detail.values["onLeft"] = "true";
       if (unit.fromTo) detail.values["fromTo"] = "true";
-      const titled = word.ending === "n" ? titleLeft(unit, clause) : undefined;
+      const titled = word.ending === ENDING.named ? titleLeft(unit, clause) : undefined;
       if (titled) detail.values["titleLeft"] = titled;
       for (const w of unit.modifiers) modifier(w, here, detail);
       const list = unit.job === "span" ? undefined : sharedHookList(word, here);
@@ -509,7 +510,7 @@ function eachOtherRelations(reading: Reading): void {
 function isReciprocal(detail: Detail): boolean {
   const word = detail.words.length === 1 ? detail.words[0]! : undefined;
   if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== "h" || word.plural) return false;
-  return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === "m" || word.ending === "l");
+  return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === ENDING.abstract || word.ending === ENDING.concrete);
 }
 
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
@@ -754,7 +755,7 @@ function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
 function linkerLink(word: LexWord, here: Here): Link {
   personTopic(word, here);
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
-  const antecedent = word.ending === "r" ? here.ctx.anaphors.get(word)?.antecedent : undefined;
+  const antecedent = word.ending === ENDING.resume ? here.ctx.anaphors.get(word)?.antecedent : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
   const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory());
   if (gloss && out.values) {
@@ -765,7 +766,7 @@ function linkerLink(word: LexWord, here: Here): Link {
     // sense label as the parser glosses the resume (`xelazer` after `welazem`: `very`, not `elephant`), through a resume
     // of a resume to the first word.
     let first = antecedent;
-    for (const seen = new Set<LexWord>(); first.ending === "r" && !seen.has(first); ) {
+    for (const seen = new Set<LexWord>(); first.ending === ENDING.resume && !seen.has(first); ) {
       seen.add(first);
       const next = here.ctx.anaphors.get(first)?.antecedent;
       if (!next) break;

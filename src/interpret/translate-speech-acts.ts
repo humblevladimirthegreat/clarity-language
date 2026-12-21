@@ -34,6 +34,7 @@ import { joinedSentence, sentenceGroup, verbDenial } from "./translate-links.js"
 import type { Ctx, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * A sentence with no row, met where no caller can leave its reading (inside a term): `Translator.reading` catches it
@@ -94,7 +95,7 @@ export function ownActOf(tr: Translator, reading: Reading, plain: boolean): OwnA
   if (z?.kind !== "speaker" || z.values?.["plural"] || z.details?.length || z.frames?.length) return undefined;
   const content = verbContent(reading.claim)?.content?.[0];
   const link = content && reading.links.find((l) => l.kind === "standIn" && l.to === content.id);
-  const series = link?.values?.["ending"] === "rn" ? link.values["series"] : undefined;
+  const series = link?.values?.["ending"] === ENDING.standInNamed ? link.values["series"] : undefined;
   const sign = series === undefined ? undefined : OWN_ACTS[series];
   if (!content || !sign) return undefined;
   if (content.frames.some((f) => f.key !== "slot:newMember" && !standaloneJoin(f)) || content.stanceLists?.length) return undefined;

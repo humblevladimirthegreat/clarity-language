@@ -10,6 +10,7 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -26,13 +27,13 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   // An empty verb list, `vul` with no items (`zazozon godozel vul.`), denies nothing and claims nothing: left, as `…er`
   // with no items and a verb is, so it never counts as kept. `var` (*does something*) is no denial.
   const verbs = claim.verb?.kind === "list" ? claim.verb : undefined;
-  if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values["ending"] !== "r") return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
+  if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values["ending"] !== ENDING.resume) return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
   const denial = denials[0];
   for (const d of denials) tr.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:ue"));
   // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
   const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
-  const whole = !!inner && !(inner.series === "ae" && (inner.ending === "l" || inner.ending === "m"));
+  const whole = !!inner && !(inner.series === "ae" && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
   return { denial, second, inner, whole };
 }
 
@@ -85,7 +86,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const ranged = range ?? domain ?? bounded;
   if (ranged && (!rangeRow(claim, frames, ctx, list!, ranged.leftovers) || (domain?.party && !named(domain.party) && !PERSONS.has(domain.party.kind)) || (bounded && ctx.wrap))) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
-  const instance = closed ?? range?.instance ?? (list?.kind === "list" && !none && list.values["ending"] === "m" ? universalInstance({ ...list, values: { ...list.values, ending: "l" } }) : undefined);
+  const instance = closed ?? range?.instance ?? (list?.kind === "list" && !none && list.values["ending"] === ENDING.abstract ? universalInstance({ ...list, values: { ...list.values, ending: ENDING.concrete } }) : undefined);
   const anyKind = !!range && !range.instance;
   if (!list || (!instance && !anyKind && !domain && !bounded) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
   const open = !closed && !ranged;
@@ -175,7 +176,7 @@ function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, leftovers:
 /** A leftover the log names: a name (not one of a name, `-ln`, nor the kind itself) or a literal. */
 function named(m: Term): boolean {
   const x = throughAntecedent(m);
-  return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== "ln" && x.values?.["reading"] !== "kind");
+  return x.kind === "literal" || (x.kind === "thing" && x.named && x.values?.["ending"] !== ENDING.nameInstance && x.values?.["reading"] !== "kind");
 }
 
 /** Whole-list denial (row 4): the items cannot all hold. */
@@ -184,7 +185,7 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   // act, so under it the head and each item are written inside the say word, as in a plain view
   // (permission-consent.md#say-reach).
   if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-  if (inner.series === "e" && (inner.ending === "l" || inner.ending === "m")) return notOne(tr, reading, claim, denial, ctx, inner.ending === "m");
+  if (inner.series === "e" && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
   if (inner.series === "e" || inner.series === "ae") return noJoinRow("joinSeries:u");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
@@ -212,9 +213,9 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
   const occasion = restrictor.hosted?.kind === "clause" ? restrictor.hosted : undefined;
   const listed = !!restrictor.occasions?.length || !!occasion;
-  const always = v["series"] === "ua" && v["ending"] === "l";
-  const never = v["series"] === "a" && v["ending"] === "l";
-  const usually = v["series"] === "ua" && v["ending"] === "m";
+  const always = v["series"] === "ua" && v["ending"] === ENDING.concrete;
+  const never = v["series"] === "a" && v["ending"] === ENDING.concrete;
+  const usually = v["series"] === "ua" && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   if (denial || !(always || never || usually) || (usually && listed)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.

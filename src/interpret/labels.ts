@@ -9,6 +9,7 @@ import { ABILITY_STANCE, joinJobStandalone, SAKE_STANCE, SAY_ANSWER } from "../p
 import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** Lowercase, with a gloss's `-` and `.` joins as spaces: `only-if` → *only if*. */
 const words = (s: string): string => s.toLowerCase().replace(/[-.]+/g, " ").trim();
@@ -58,14 +59,13 @@ const FORCE_NAME: Readonly<Record<string, { firm: string; soft: string; forNow: 
   not: { firm: "prohibition", soft: "soft-prohibition", forNow: "hold-off" },
 };
 
-/** A force frame's act name from its `series` and `ending` as spelled in `inventory`; undefined for a series no act word has. */
+/** A force frame's act name from its `series` as spelled in `inventory` and its `ending`; undefined for a series no act word has. */
 function forceName(series: string, ending: string | undefined, inventory: FormInventory): string | undefined {
   const job = jobOfFormIn(inventory, "form.forceVowel", series);
   if (job === undefined) return undefined;
   const name = FORCE_NAME[job];
   if (name === undefined) throw new Error(`form.forceVowel job ${job} has no act name`);
-  const endingJob = ending === undefined ? undefined : jobOfFormIn(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", ending);
-  return endingJob === "abstract" ? name.soft : endingJob === "resume" ? name.forNow : name.firm;
+  return ending === ENDING.abstract ? name.soft : ending === ENDING.resume ? name.forNow : name.firm;
 }
 
 /** The finer name a family's values give, or undefined for the family's own name; `series` and `ending` are spelled in `inventory`. */
@@ -92,7 +92,7 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
       return frame.key === "edge:tone" ? v["names"] : frame.key === "edge:interjection" ? "interjection" : undefined;
     case "binder":
       if (frame.key === "slot:newMember") return "new member";
-      return v["ending"] === "m" ? "open list" : "list";
+      return v["ending"] === ENDING.abstract ? "open list" : "list";
     case "hinge":
     case "intention":
     case "phase":

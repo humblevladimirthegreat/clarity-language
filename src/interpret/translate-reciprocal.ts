@@ -16,6 +16,7 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** The claims row 78 derives from a claim with a `reciprocal` detail, or undefined when it derives none. */
 export function reciprocalOf(claim: Claim): Claim[] | undefined {
@@ -25,7 +26,7 @@ export function reciprocalOf(claim: Claim): Claim[] | undefined {
   const d = found[0];
   if (found.length !== 1 || !d) return undefined;
   const ending = d.words[0]?.ending;
-  if (ending === "m" && z.members.length !== 2) return undefined;
+  if (ending === ENDING.abstract && z.members.length !== 2) return undefined;
   const details = claim.details.filter((x) => x !== d);
   const pair = (a: Term, b: Term): Claim => ({ ...claim, roles: { ...claim.roles, z: a, d: b }, details });
   return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [pair(a, b)])));
