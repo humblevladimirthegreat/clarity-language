@@ -625,10 +625,9 @@ async function main(): Promise<void> {
     }
   }
   // Whether the story's handoff is on the branch: a phase 1 with one (an earlier run's) starts from it.
-  const hasHandoff = existsSync(join(REPO_ROOT, handoffRel(given.name)));
-  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), handoff: hasHandoff, effort, model };
+  const handoff = planFile(root, given.name);
+  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), handoff: handoff !== null, effort, model };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
-  const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
   const issues = args.fixHandoff
     ? handoff === null
