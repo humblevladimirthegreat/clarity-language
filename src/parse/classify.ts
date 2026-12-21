@@ -25,14 +25,15 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode } from "./word-codes.js";
+import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode, wholeWordParts } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
-import { ENDING, endingCode, endingJob, endingOfCode } from "./ending-jobs.js";
-import { isSeries, SERIES, seriesCode, seriesOfCode, type Series } from "./series-jobs.js";
+import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
+import { isSeries, SERIES, seriesCode, seriesOfCode, seriesSpelling, type Series } from "./series-jobs.js";
+import { isPartsSet, partsOf } from "./series-parts.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -124,15 +125,30 @@ function overlaySenseForm(word: MorphWord): string | null {
  * that reads the word's ending or series reads its job; the word as it is when its code is its spelling.
  */
 function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tables: ClassifyTables): MorphWord {
+  const { family } = word;
+  if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm);
   const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
   if (code === undefined || code === senseForm) return word;
   const split = /^(.*[aeiou])([lmnr])$/.exec(code);
   invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${code}`);
   const [stem, ending] = [split[1]!, endingOfCode(split[2]!)];
-  const { family } = word;
   if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
+  // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
   return { ...word, family: { ...family, series: seriesOfCode(stem) }, ending };
+}
+
+/**
+ * A list verb's or join relation's overlay word (`van`, `gan`) with the series and ending its overlay's job names
+ * (series-parts.ts), never those its sense form's letters spell, so a trade of the series or the endings, which leaves
+ * the overlay rows' sense forms as they are, changes no reading.
+ */
+function joinOverlayShape(word: MorphWord, family: Extract<MorphWord["family"], { kind: "joinMarker" }>, kind: string, senseForm: string): MorphWord {
+  const set = overlaySetOf(kind);
+  const job = jobOfFormIn(codeInventory(), set, senseForm);
+  const parts = job !== undefined && isPartsSet(set) ? partsOf(set, job) : undefined;
+  invariant(parts, () => `series-parts.ts names no parts for the join overlay ${set} ${senseForm}`);
+  return parts.series === family.series && parts.ending === word.ending ? word : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
 }
 
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
@@ -802,32 +818,32 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
 }
 
 /**
- * A join word whose series and ending are a member of a `seriesEnding` set of the code table on its role letter (a bare
- * restrictor on `/h/`, `parser.TIME_JOINS`, restrictors.md#restrictors: `hal`, and a time's hooked join `hamxual`)
- * takes its job's code (`readCode`), so a trade that respells it changes no reading; undefined for any other word, or
- * one already written as its code.
+ * A join word whose series and ending spell a member of a `seriesEnding` set of the code table on its role letter (a
+ * bare restrictor on `/h/`, `parser.TIME_JOINS`, restrictors.md#restrictors: `hal`, and a time's hooked join
+ * `hamxual`) takes the series and ending its job names (`wholeWordParts`, series-parts.ts), so a trade of the set, of
+ * the series or of the endings changes no reading; undefined for any other word, or one whose parts are already those.
  */
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (word.pos === undefined || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  const written = seriesCode(family.series) + endingCode(word.ending);
-  const code = readCode(codeSets("seriesEnding"), written, tables.inventory, { pos: word.pos });
-  return code === undefined || code === written ? undefined : { ...word, family: { ...family, series: seriesOfCode(code.slice(0, -1)) }, ending: endingOfCode(code.slice(-1)) };
+  const written = seriesSpelling(family.series, tables.inventory) + endingSpelling(word.ending, tables.inventory);
+  const parts = wholeWordParts(codeSets("seriesEnding"), written, tables.inventory, { pos: word.pos });
+  return parts === undefined || (parts.series === family.series && parts.ending === word.ending) ? undefined : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
 }
 
 /**
  * An act, stance or polar word (a `word` set of the code table: `closed.turn`, `closed.stance`, `closed.polar`) takes
- * the vowels and ending of its job's code, as the default inventory spells the job (`readCode`): every rule, enforce
- * check and reader that reads an act word's letters reads its job so, and a trade that respells the word changes no
- * reading. `raw` keeps the word as written; undefined for any other word, or one already written as its code.
+ * the series and ending its job names (`wholeWordParts`, series-parts.ts), never those its letters spell: every rule,
+ * enforce check and reader that reads an act word's series or ending reads its job so, and a trade of the word's set,
+ * of the series or of the endings changes no reading. `raw` keeps the word as written; undefined for any other word,
+ * or one whose parts are already those.
  */
 function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   if (word.pos === undefined || word.family.kind !== "joinMarker") return undefined;
-  const code = readCode(codeSets("word"), word.raw, tables.inventory, { pos: word.pos });
-  if (code === undefined) return undefined;
-  const ending = endingOfCode(code.slice(-1));
-  invariant(ending === ENDING.concrete || ending === ENDING.abstract || ending === ENDING.resume, () => `an act word's default spelling ends in -l, -m or -r: ${code}`);
-  const series = seriesOfCode(code.slice(1, -1));
+  const parts = wholeWordParts(codeSets("word"), word.raw, tables.inventory, { pos: word.pos });
+  if (parts === undefined) return undefined;
+  const { series, ending } = parts;
+  invariant(ending === ENDING.concrete || ending === ENDING.abstract || ending === ENDING.resume, () => `an act word ends in a concrete, abstract or resume ending: ${word.raw}`);
   if (series === word.family.series && ending === word.ending) return undefined;
   return { ...word, family: { ...word.family, series }, ending };
 }

@@ -128,7 +128,7 @@ const seriesShown = (series: Series): string => seriesKey(series) ?? String(seri
 
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
 export function listVerbLabel(series: Series): string {
-  return labelOf(LIST_VERB, seriesKey(series), "list verb");
+  return labelOf(LIST_VERB, series, "list verb");
 }
 
 /**
@@ -187,7 +187,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
   if (word.reading === "listVerb") return listVerbLabel(series);
   if (word.reading === "joinRelation") {
     if (word.pos === "h" && series === SERIES.not) return "refusing";
-    return labelOf(JOIN_RELATION, seriesKey(series), "join-relation");
+    return labelOf(JOIN_RELATION, series, "join-relation");
   }
 
   if (word.pos === "y") {
@@ -245,8 +245,7 @@ export function fenceJoinLabel(
   if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
       // Stance fill-ask asks for grounds, not a person: each series its own question.
-      const key = seriesKey(series);
-      const stanceAsk = pos === "th" && key !== undefined ? STANCE_FILL_ASK[key] : undefined;
+      const stanceAsk = pos === "th" ? STANCE_FILL_ASK[series] : undefined;
       if (stanceAsk) return stanceAsk;
       if (series === SERIES.not) return "wh-else";
       if (series === SERIES.orExactlyOne) return "any";

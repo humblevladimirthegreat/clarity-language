@@ -3,13 +3,13 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { actCodeJob } from "../parse/word-codes.js";
+import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
-import { isPlainEnding, leaf, viewEndingCode } from "./words.js";
+import { isPlainEnding, leaf } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -39,11 +39,18 @@ function actGlossOf(surface: string, tables: ClassifyTables): string | undefined
   return map.get(surface);
 }
 
-/** An act word's or a polar word's code (`yol`), its series' code and its ending's, when the pair spells one. */
-function actForm(series: string | undefined, ending: string | undefined): string | undefined {
-  if (!isSeries(series) || !ending || !actCodeJob(seriesCode(series), viewEndingCode(ending))) return undefined;
-  return `y${seriesCode(series)}${viewEndingCode(ending)}`;
+/** The act or polar word whose series and ending (series-parts.ts) are the view's, by set and job; undefined for parts none has. */
+function actOfParts(series: string | undefined, ending: string | undefined): { set: string; job: string } | undefined {
+  return isSeries(series) && isEnding(ending) ? actPartsJob(series, ending) : undefined;
 }
+
+/** An act word's or a polar word's code (`yol`): the default spelling of the job its series and ending name. */
+function actForm(series: string | undefined, ending: string | undefined): string | undefined {
+  return isSeries(series) && isEnding(ending) ? actPartsCode(series, ending) : undefined;
+}
+
+/** A view's series as a gap's detail shows it: its code letters, or the value as it is when it is no series. */
+const seriesShown = (series: string | undefined): string => (isSeries(series) ? seriesCode(series) : (series ?? "?"));
 
 /**
  * An act word (speech-moves.md#speech-act-beginner, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now): `y`,
@@ -55,13 +62,13 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   void ask;
   // A written `yal` that ends a carried frame (evidentiality.md#carry-forward: "A written `yal` ends the frame without
   // starting a new one") is the plain act word: the reader marks it `endsCarry`, and writing it is what ends the frame.
-  if (endsCarry !== undefined && (endsCarry !== "yes" || !isStatementWord(frame.values))) throw noRule(`an act word that ends a carried frame on y${series ?? "?"}${ending ?? "?"}`);
+  if (endsCarry !== undefined && (endsCarry !== "yes" || !isStatementWord(frame.values))) throw noRule(`an act word that ends a carried frame on y${seriesShown(series)}${ending ?? "?"}`);
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
   const form = actForm(series, ending);
   const gloss = form && actGlossOf(form, tables);
-  if (!gloss) throw noRule(`an act word of series ${series ?? "?"} on -${ending ?? "?"}`);
+  if (!gloss) throw noRule(`an act word of series ${seriesShown(series)} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
   return marked(frame.inner, gloss);
 }
@@ -76,7 +83,7 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
   const form = actForm(series, ending);
   const found = form && actGlossOf(form, tables);
-  if (!found) throw noRule(`a polar word of series ${series ?? "?"} on -${ending ?? "?"}`);
+  if (!found) throw noRule(`a polar word of series ${seriesShown(series)} on -${ending ?? "?"}`);
   return found;
 }
 
@@ -84,13 +91,11 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
 export type ActOrder = "statement" | "question" | "command";
 
 /**
- * An act word's set and job (`closed.turn.question`), from the code the reader records, its series and ending as the
- * default inventory spells the job (`actCodeJob`); undefined for a code no act word has.
+ * An act word's set and job (`closed.turn.question`), from the series and ending the reader records, which its job
+ * names (series-parts.ts); undefined for parts no act word has.
  */
 function actJob(values: Readonly<Record<string, string>>): string | undefined {
-  const { series, ending } = values;
-  if (!isSeries(series) || ending === undefined) return undefined;
-  const found = actCodeJob(seriesCode(series), viewEndingCode(ending));
+  const found = actOfParts(values["series"], values["ending"]);
   return found && `${found.set}.${found.job}`;
 }
 

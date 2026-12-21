@@ -6,9 +6,10 @@ import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
-import { codeMember, codeSets, spellCode } from "./word-codes.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { seriesCode } from "./series-jobs.js";
+import { codeInventory, codeMember, codeRow, codeSets, spellCode } from "./word-codes.js";
+import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
+import { seriesCode, seriesSpelling } from "./series-jobs.js";
+import { isPartsSet, jobOfParts } from "./series-parts.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -81,10 +82,18 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
       return (word, tables) => (word.family.kind === "joinMarker" ? spelled("series", seriesCode(word.family.series), tables) : undefined);
     case "ending":
       return (word, tables) => spelled("ending", word.ending === undefined ? undefined : endingCode(word.ending), tables);
-    // A join's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it; a join no
-    // member holds on its role letter is its series and ending so spelled, which no member's spelling then matches.
+    // A join's series and ending (`restrictorShape`, classify.ts): the member whose job names them (series-parts.ts) as
+    // the tables' inventory spells it; a join no member holds on its role letter is its series and ending so spelled,
+    // which no member's spelling then matches.
     case "seriesEnding":
-      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", seriesCode(word.family.series) + (word.ending ? endingCode(word.ending) : ""), tables, word.pos ?? "") : undefined);
+      return (word, tables) => {
+        if (word.family.kind !== "joinMarker") return undefined;
+        const inventory = tables?.inventory ?? codeInventory();
+        const found = word.ending === undefined ? undefined : jobOfParts(codeSets("seriesEnding").filter(isPartsSet), word.family.series, word.ending);
+        const after = found && codeRow(found.set).after;
+        if (found && (after === undefined || after.includes(word.pos ?? ""))) return formOfJob(inventory, found.set, found.job);
+        return seriesSpelling(word.family.series, inventory) + (word.ending ? endingSpelling(word.ending, inventory) : "");
+      };
     case "hook":
       return (word, tables) => spelled("hook", hookCode(word), tables);
     case "roleLetter":

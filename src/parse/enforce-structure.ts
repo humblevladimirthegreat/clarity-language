@@ -12,7 +12,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { formSet, joinHook, rankSeries, respectivelyEndings, timeJoins, actWord } from "./series.js";
+import { formSet, joinHook, rankSeries, respectivelyEndings, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
@@ -20,6 +20,7 @@ import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { jobOfParts } from "./series-parts.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -456,7 +457,7 @@ function beforeVerb(units: Unit[], at: number): boolean {
  */
 export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
   if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
-  if (!timeJoins(codeInventory()).has(seriesCode(word.family.series) + (word.ending ? endingCode(word.ending) : ""))) throw new ConstructionError("bareRestrictor", word.raw);
+  if (word.ending === undefined || !jobOfParts(["parser.TIME_JOINS"], word.family.series, word.ending)) throw new ConstructionError("bareRestrictor", word.raw);
 }
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
