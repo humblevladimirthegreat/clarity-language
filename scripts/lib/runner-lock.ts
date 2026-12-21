@@ -24,9 +24,12 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
  * settings' `stopAfter` story, once the runner has seen it under way, so no new story starts; `hold <reason>`, why a
  * free slot beside the stories under way starts no story; `idle <reason>`, why the runner idles with no story in its
  * slots (`parallel 0 starts no story`, `no ready story`); `wait <id> <reason>`, why story `id` waits in its slot before
- * an agent launch, in the words after *waiting* (`DRIVER_WAIT`), one line per such story. `started` is null
- * and `merged` and `stories` empty in a lock that has no such line; `steps`, `phaseAt`, `mergeWait`, `stale`, `stopAfter`, `hold`, `idle` and `waits` are left
- * out when there is no `step`, `phase-at`, `merge-wait`, `stale`, `stop-after`, `hold`, `idle` or `wait` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
+ * an agent launch, in the words after *waiting* (`DRIVER_WAIT`), one line per such story; `cloud-launched <id> <id> …`,
+ * the stories this run's runner launched into the cloud (`cloudLaunched`), in the order of their first launch;
+ * `cloud-stop <seq> <why>`, why the runner's cloud launches stopped (`cloudStop`) and the `seq` of the last settings
+ * event that set `cloudCap` when they did (`cloudCapSetSeq`), so a later one starts them again. `started` is null
+ * and `merged` and `stories` empty in a lock that has no such line; `steps`, `phaseAt`, `mergeWait`, `stale`, `stopAfter`, `hold`, `idle`, `waits`, `cloudLaunched` and `cloudStop` are left
+ * out when there is no `step`, `phase-at`, `merge-wait`, `stale`, `stop-after`, `hold`, `idle`, `wait`, `cloud-launched` or `cloud-stop` line, and a reader takes a missing `stopAfter` as null. `pidStart` is
  * left out where /proc gives no start. The file stays
  * text; the object built from its lines goes through `runnerLockSchema`.
  */
@@ -55,6 +58,8 @@ const runnerLockSchema = z.object({
   hold: z.string().optional(),
   idle: z.string().optional(),
   waits: z.record(z.string(), z.string()).optional(),
+  cloudLaunched: z.array(z.string().min(1)).optional(),
+  cloudStop: z.object({ seq: z.number().int().nonnegative(), why: z.string().min(1) }).optional(),
 });
 
 /** The words of a `wait` line for a story that waits in its slot for the driver session before an agent launch. */
@@ -345,7 +350,7 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
  * and zod's issue paths: a first line that is no pid). A `merged` line holding one number counts the plans merged
  * instead of naming them, and gives no ids; a `step` line naming no known step is passed over, and its time is kept only
  * when it is an ISO time; a `phase-at` or `merge-wait` line with no ISO time is passed over, and so is a `wait` line
- * with no reason after its id. A lock with no `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
+ * with no reason after its id, and a `cloud-stop` line with no `seq` or no reason. A lock with no `stop-after` line leaves `stopAfter` out, so it reads as null through `?? null`.
  */
 export function readLockChecked(root: string): { ok: true; lock: RunnerLock | null } | { ok: false; why: string } {
   const file = lockPath(root);
@@ -374,6 +379,8 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
     else if (key === "hold" && values.length) lock.hold = values.join(" ");
     else if (key === "idle" && values.length) lock.idle = values.join(" ");
     else if (key === "wait" && values.length > 1) (lock.waits ??= {})[values[0]!] = values.slice(1).join(" ");
+    else if (key === "cloud-launched" && values[0]) lock.cloudLaunched = values;
+    else if (key === "cloud-stop" && /^\d+$/.test(values[0] ?? "") && values.length > 1) lock.cloudStop = { seq: Number(values[0]), why: values.slice(1).join(" ") };
   }
   const parsed = runnerLockSchema.safeParse(lock);
   return parsed.success ? { ok: true, lock: parsed.data } : { ok: false, why: unusable(file, parsed.error) };
@@ -400,6 +407,8 @@ export function lockText(lock: RunnerLock): string {
   if (lock.hold) lines.push(`hold ${lock.hold.replace(/\s+/g, " ")}`);
   if (lock.idle) lines.push(`idle ${lock.idle.replace(/\s+/g, " ")}`);
   for (const [id, why] of Object.entries(lock.waits ?? {})) lines.push(`wait ${id} ${why.replace(/\s+/g, " ")}`);
+  if (lock.cloudLaunched?.length) lines.push(`cloud-launched ${lock.cloudLaunched.join(" ")}`);
+  if (lock.cloudStop) lines.push(`cloud-stop ${lock.cloudStop.seq} ${lock.cloudStop.why.replace(/\s+/g, " ")}`);
   return `${lines.join("\n")}\n`;
 }
 
@@ -465,14 +474,30 @@ export type HeldLock = {
    * *waiting* (`DRIVER_WAIT`); null clears it, and so does the story leaving its slot (`stories`). The same reason again writes nothing.
    */
   wait(id: string, reason: string | null): void;
-  /** Leaves the lock to the launcher `ppid` on a reload, keeping the start, the merged ids and the fired mark. */
+  /** Adds story `id` to the stories the runner launched into the cloud (the lock's `cloud-launched` line); a story already there writes nothing. */
+  cloudLaunched(id: string): void;
+  /**
+   * Records why the runner's cloud launches stopped and the `cloudCapSetSeq` it read then (the lock's `cloud-stop`
+   * line); null clears it. The same stop again writes nothing.
+   */
+  cloudStop(stop: { seq: number; why: string } | null): void;
+  /** Leaves the lock to the launcher `ppid` on a reload, keeping the start, the merged ids, the fired mark, the cloud's launched stories and its stop. */
   handOver(ppid: number): void;
 };
 
+/** What a reload's child keeps of the lock its launcher holds besides the run's start and merged ids: the fired mark, the cloud-launched stories and the cloud stop. */
+function carried(lock: RunnerLock): Pick<RunnerLock, "stopAfter" | "cloudLaunched" | "cloudStop"> {
+  return {
+    ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}),
+    ...(lock.cloudLaunched?.length ? { cloudLaunched: [...lock.cloudLaunched] } : {}),
+    ...(lock.cloudStop ? { cloudStop: { ...lock.cloudStop } } : {}),
+  };
+}
+
 /**
  * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start, merged
- * ids and fired mark from the lock its launcher holds; any other child starts the run at `now` with none merged and no
- * mark. Either starts with no stale-code note, so a reload clears it. The lock records each holder's start
+ * ids, fired mark, cloud-launched stories and cloud stop from the lock its launcher holds (`carried`); any other child starts the run at `now` with none merged, no
+ * mark, none launched into the cloud and no stop. Either starts with no stale-code note, so a reload clears it. The lock records each holder's start
  * (`startOf`, `pid-start`), the child's here and the launcher's on a hand-over.
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date(), startOf: (pid: number) => number | null = processStartTicks): HeldLock {
@@ -481,8 +506,7 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
     const start = startOf(p);
     return start === null ? { pid: p } : { pid: p, pidStart: start };
   };
-  const lock: RunnerLock = { ...withStart(pid), started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [] };
-  if (held?.stopAfter) lock.stopAfter = held.stopAfter;
+  const lock: RunnerLock = { ...withStart(pid), started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [], ...(held ? carried(held) : {}) };
   writeLock(root, lock);
   return {
     lock,
@@ -544,7 +568,19 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
       else (lock.waits ??= {})[id] = reason;
       writeLock(root, lock);
     },
-    handOver: (ppid) => writeLock(root, { ...withStart(ppid), started: lock.started, merged: lock.merged, stories: [], ...(lock.stopAfter ? { stopAfter: lock.stopAfter } : {}) }),
+    cloudLaunched: (id) => {
+      if (lock.cloudLaunched?.includes(id)) return;
+      (lock.cloudLaunched ??= []).push(id);
+      writeLock(root, lock);
+    },
+    cloudStop: (stop) => {
+      const next = stop === null ? null : { seq: stop.seq, why: stop.why.trim().replace(/\s+/g, " ") };
+      if (next === null ? !lock.cloudStop : lock.cloudStop?.seq === next.seq && lock.cloudStop.why === next.why) return;
+      if (next === null) delete lock.cloudStop;
+      else lock.cloudStop = next;
+      writeLock(root, lock);
+    },
+    handOver: (ppid) => writeLock(root, { ...withStart(ppid), started: lock.started, merged: lock.merged, stories: [], ...carried(lock) }),
   };
 }
 
