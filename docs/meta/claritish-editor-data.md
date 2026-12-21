@@ -71,7 +71,7 @@ The third column, `preset`, is empty on most rows; on an emotion word it may nam
 In `data/claritish-flows.json`, each question's answers name a place on the cheat sheet, never a spelling:
 
 - a row label,
-- a column header (`-l`),
+- a column header (`Stance`), or an ending's column or entry by the ending's job (`concrete`), which the reader spells as the tree does (`-l`), so a trade of the endings moves no answer; a trigger's `defaults` name an ending the same way (`duration=concrete`),
 - a cell by its English (`autonomy`) or by the meaning in the cell beside it (`can never` for `-xu`),
 - or a prose line (the `Sake word:` formula).
 

@@ -203,7 +203,7 @@ describe("editor data", () => {
 
   it("breaks a feeling into the parts the cheat sheet shows", () => {
     const flow = data.flows["feeling"]!;
-    const outcome = outcomeFor(flow, { stance: "unmet", urge: "push back", duration: "-l", sake: "autonomy", ending: "-m" })!;
+    const outcome = outcomeFor(flow, { stance: "unmet", urge: "push back", duration: "concrete", sake: "autonomy", ending: "abstract" })!;
     const header = tables(sources.sheet).find((t) => t.section === "feelings")!.header;
     const parts = cells(header).flatMap((c) => spans(c));
     const questions = ["sake", "stance", "ending", "urge", "duration"];
@@ -221,7 +221,7 @@ describe("editor data", () => {
 
   it("puts `thomam` before the feeling word for a cost that may come", () => {
     const flow = data.flows["feeling"]!;
-    assert.deepEqual(outcomeFor(flow, { stance: "unmet", urge: "move off", duration: "-r", cause: "it may", sake: "competence", ending: "-m" }), {
+    assert.deepEqual(outcomeFor(flow, { stance: "unmet", urge: "move off", duration: "resume", cause: "it may", sake: "competence", ending: "abstract" }), {
       form: "thomam thuwathumur",
       gloss: ["could be", "competence", "unmet", "middle", "move off", "a wave that will pass"],
       breakdown: [{ text: "thomam" }, { text: "thuwa", question: "sake" }, { text: "thu", question: "stance" }, { text: "m", question: "ending" }, { text: "u", question: "urge" }, { text: "r", question: "duration" }],

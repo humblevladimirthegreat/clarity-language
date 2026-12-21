@@ -10,15 +10,15 @@
         "prompt": "What will you do about the guess?",
         "choices": [
           {
-            "value": "-m",
+            "value": "abstract",
             "label": "We'll see: take the answer if it comes"
           },
           {
-            "value": "-l",
+            "value": "concrete",
             "label": "Find out"
           },
           {
-            "value": "-r",
+            "value": "resume",
             "label": "Nothing: it's a passing thought"
           }
         ]
@@ -87,13 +87,13 @@
         "prompt": "How strong is the evidence?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -224,13 +224,13 @@
         "prompt": "How long will it stay with you?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -378,13 +378,13 @@
         "prompt": "How lasting is the harm?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -524,13 +524,13 @@
         },
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -576,13 +576,13 @@
         "prompt": "Did the person it was done to agree?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           },
           {
             "value": "none",
@@ -661,13 +661,13 @@
         "prompt": "Why is the advice welcome?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           },
           {
             "value": "none",
@@ -775,13 +775,13 @@
         "prompt": "When does the payoff land?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -874,13 +874,13 @@
         },
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -943,13 +943,13 @@
         },
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -990,13 +990,13 @@
         "prompt": "How settled is it?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -1037,13 +1037,13 @@
         "prompt": "What kind of try is it?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -1130,13 +1130,13 @@
         "prompt": "How long does it last?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       },
@@ -1193,13 +1193,13 @@
         "prompt": "How lasting is the payoff or the cost?",
         "choices": [
           {
-            "value": "-m"
+            "value": "abstract"
           },
           {
-            "value": "-l"
+            "value": "concrete"
           },
           {
-            "value": "-r"
+            "value": "resume"
           }
         ]
       }
@@ -1212,7 +1212,7 @@
         "lead": {
           "section": "settled",
           "row": "could be",
-          "col": "-m"
+          "col": "abstract"
         },
         "oneWord": true,
         "breakdown": true,

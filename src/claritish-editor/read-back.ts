@@ -1,6 +1,8 @@
 // Reading back what the writer wrote: the drop-ins already in the text (for hover glosses and
 // the practice check) and words that look like a drop-in but are not one (near misses). Matching
 // is against the forms the editor's flows produce, never against the parser. Pure and browser-safe.
+import { defaultFormInventory } from "../forms/inventory.js";
+import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
 import type { Span } from "./match.js";
 
 export type FoundDropIn = Span & {
@@ -139,6 +141,11 @@ function closest(word: string, forms: FormIndex): string[] {
     .map(({ f }) => f);
 }
 
+/** The endings a suffix is mistakenly given (`sing-xol`), as the tree spells them: concrete, abstract, resume. */
+function suffixEndings(): string[] {
+  return [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => endingSpelling(ending, defaultFormInventory()));
+}
+
 /**
  * Words that look like a drop-in but are not one: `thovom` (did you mean `thovum`?), `tovum`
  * (no `t`: `thovum`), `sing-xol` (suffixes take no ending: `sing-xo`). Drop-ins are lowercase, so
@@ -154,6 +161,7 @@ export function findNearMisses(
   const found = options.found ?? findDropIns(text, known);
   const words = [...known].filter((f) => /^\p{Ll}+$/u.test(f));
   const suffixes = [...known].filter((f) => /^-\p{Ll}+$/u.test(f));
+  const endings = suffixEndings();
   const wordsByLead = indexByLead(words);
   const suffixesByLead = indexByLead(suffixes);
   const out: NearMiss[] = [];
@@ -168,8 +176,9 @@ export function findNearMisses(
       const host = raw.slice(0, hyphen);
       const suffix = word.slice(hyphen);
       if (options.english?.has(suffix.slice(1))) continue;
-      if (/[lmr]$/.test(suffix) && suffixes.includes(suffix.slice(0, -1))) {
-        out.push({ from, to, text: raw, suggestions: [host + suffix.slice(0, -1)], reason: "ending" });
+      const ending = endings.find((e) => suffix.endsWith(e) && suffixes.includes(suffix.slice(0, -e.length)));
+      if (ending !== undefined) {
+        out.push({ from, to, text: raw, suggestions: [host + suffix.slice(0, -ending.length)], reason: "ending" });
       } else if (/t(?!h)/.test(suffix) && suffixes.includes(suffix.replace(/t(?!h)/g, "th"))) {
         out.push({ from, to, text: raw, suggestions: [host + suffix.replace(/t(?!h)/g, "th")], reason: "no-t" });
       } else {

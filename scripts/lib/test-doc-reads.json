@@ -3998,7 +3998,7 @@
     "tracked": true
   },
   "src/claritish-editor/data.test.ts": {
-    "hash": "11ce357990da",
+    "hash": "3c8e26ebe68b",
     "reads": [
       "data/claritish-flows.json",
       "data/claritish-triggers.csv",
@@ -4079,7 +4079,7 @@
     "tracked": true
   },
   "src/claritish-editor/read-back.test.ts": {
-    "hash": "a73b5b7cbd40",
+    "hash": "5677df8db03e",
     "reads": [
       "data/claritish-flows.json",
       "data/claritish-triggers.csv",

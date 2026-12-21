@@ -1,8 +1,11 @@
 // Reads the Claritish cheat sheet (docs/grammar/claritish/cheat-sheet.md) for the editor's
 // flows: a flow names a cell (row label × column header, or a cell by its English), a column
 // header, or a prose line, and never a spelling. So a lesson edit that reaches the sheet, or a
-// respelling by retie-docs, reaches the editor with no change to the flow data.
+// respelling by retie-docs, reaches the editor with no change to the flow data. An ending is named
+// by its job (`concrete`), which the sheet heads with the tree's spelling (`-l`).
 import { stripFormTags } from "../forms/form-tag.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { endingSpelling, isEnding } from "../parse/ending-jobs.js";
 import { cells, spans, tables } from "../lint/cheat-sheet-tables.js";
 
 /** A place on the sheet. String fields may hold `{question}`, filled from the writer's answers. */
@@ -13,13 +16,13 @@ export type SheetRef = {
   table?: number;
   /** Row label: the first cell's English, matched whole or as a word prefix. */
   row?: string;
-  /** Column header, matched the same way (`-l`, `Stance`). */
+  /** Column header, matched the same way (`Stance`); an ending's column by the ending's job (`concrete`, headed `-l`). */
   col?: string;
   /** A form cell anywhere in the table, by its English (`autonomy`) or the meaning in the cell beside it (`can never`). */
   cell?: string;
   /** A prose line in the section, by its opening words. */
   line?: string;
-  /** With `line`: one entry of a line that lists endings (`**-l** settled in, **-m** open`), by its ending (`-l`). */
+  /** With `line`: one entry of a line that lists endings (`**-l** settled in, **-m** open`), by the ending's job (`concrete`). */
   item?: string;
   /** What to read: the cell's first form (default), its English, the row label, the header's English, or the header's ending letter. */
   take?: "span" | "english" | "row" | "col" | "ending";
@@ -66,7 +69,12 @@ export function cellEnglish(cell: string): string {
 
 /** A header's English without its ending tag (`**-l** strong` → `strong`). */
 function headerEnglish(header: string): string {
-  return plain(header).replace(/^-[a-z]\b\s*/, "");
+  return plain(header).replace(/^-[a-z]+\b\s*/, "");
+}
+
+/** A filled ref value as the sheet writes it: an ending's job (`concrete`) as its tag, the tree's spelling (`-l`); any other value as it is. */
+function sheetText(value: string): string {
+  return isEnding(value) ? `-${endingSpelling(value, defaultFormInventory())}` : value;
 }
 
 function fill(value: string, answers: Readonly<Record<string, string>>): string {
@@ -112,7 +120,7 @@ export function resolveRef(sheet: Sheet, ref: SheetRef, answers: Readonly<Record
   const where = `#${ref.section}${ref.table ? ` table ${ref.table}` : ""}`;
   if (ref.line !== undefined) {
     const line = sheetLine(sheet, ref.section, fill(ref.line, answers));
-    return ref.item === undefined ? line : lineItem(line, fill(ref.item, answers), ref.take ?? "span", where);
+    return ref.item === undefined ? line : lineItem(line, sheetText(fill(ref.item, answers)), ref.take ?? "span", where);
   }
   const table = tableOf(sheet, ref, answers);
   const take = ref.take ?? "span";
@@ -126,11 +134,11 @@ export function resolveRef(sheet: Sheet, ref: SheetRef, answers: Readonly<Record
   } else {
     let col: number | undefined;
     if (ref.col !== undefined) {
-      col = pick(table.header.map(plain), fill(ref.col, answers), `column in ${where}`);
+      col = pick(table.header.map(plain), sheetText(fill(ref.col, answers)), `column in ${where}`);
       const header = table.header[col]!;
       if (take === "col") return headerEnglish(header);
       if (take === "ending") {
-        const ending = /^-([a-z])\b/.exec(plain(header))?.[1];
+        const ending = /^-([a-z]+)\b/.exec(plain(header))?.[1];
         if (!ending) throw new Error(`column \`${plain(header)}\` in ${where} names no ending`);
         return ending;
       }
@@ -170,10 +178,10 @@ function sheetLine(sheet: Sheet, section: string, opening: string): string {
   return lines[0]!;
 }
 
-/** An entry of a line that lists endings: `-m` in `How long it lasts: **-l** settled in, **-m** open.` → `m` or `open`. */
+/** An entry of a line that lists endings, by its tag: `-m` in `How long it lasts: **-l** settled in, **-m** open.` → `m` or `open`. */
 function lineItem(source: string, item: string, take: NonNullable<SheetRef["take"]>, where: string): string {
   const line = stripFormTags(source);
-  const entries = [...line.matchAll(/(?:\*\*-([a-z])\*\*|`-([a-z])`)\s*([^,.;]+)/g)].map((m) => ({ ending: (m[1] ?? m[2])!, english: m[3]!.trim() }));
+  const entries = [...line.matchAll(/(?:\*\*-([a-z]+)\*\*|`-([a-z]+)`)\s*([^,.;]+)/g)].map((m) => ({ ending: (m[1] ?? m[2])!, english: m[3]!.trim() }));
   const entry = entries.find((e) => `-${e.ending}` === item);
   if (!entry) throw new Error(`item \`${item}\` is not on the line \`${plain(line)}\` in ${where}`);
   if (take === "ending") return entry.ending;
