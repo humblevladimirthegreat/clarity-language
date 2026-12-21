@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
-- #counting-from-now: 4 rejections, 1 discourse slot cell, 42 grammar row cites (src/grammar/)
+- #counting-from-now: 5 rejections, 1 discourse slot cell, 46 grammar row cites (src/grammar/)
 - #now: 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
@@ -32,23 +32,15 @@ Inbound links: npm run page-refs -- dated-channel.md
 English counts time from now (*three hours ago*, *in three hours*); in Ageben you put that amount of time right after the word that says how you know, so a dated claim always says how you know it. For *now* and *today*, that amount is zero.
 
 ### Counting time from now {#counting-from-now}
-<!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`); a noun with a rank after it is a source too, no offset (`thebam blugorum grogel` = according to the third hour). No bare *ago* word → a dated claim always says how you know it. One time rule: each word has a time (MEMORY past, LIVE now, PLAN later, the other channels free); an offset may not go against the word's own time, and zero has no sign; the table glosses it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE only zero (a redundant *right now*); `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; RESIDUE and FORMER take no offset, and neither does MAY, which names no channel (offset on a channel beside it: `zazozon thomam thebam blugorum grugel vowurol.`). A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply. It goes after any channel word and after PLAN (`zuwen thagom bl_#22,7 vudurul.` dates the planned act); after LIVE the date is today's (`zazozon thugem bl_#22,7 vowurol.`). After `uom` and a channel or PLAN, an offset or a date still dates the event, under the channel's own sign rule (`zazozon vowurol uom thevum blazurom grubal.` = Azozon walked yesterday, contrary to what I remember). Digitless `blrel` = at some date or time. A weekday or month (a rank on a noun) would be a source there → a time hinge instead (`zazozon thebam vowurol herom blolerom grobal.` = I hear Azozon walks on Monday). -->
+<!-- Agent summary: offset = a time measure phrase in `/b/` right after a channel word: how far the event is from now. Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours. Dates the event, not the moment you learned about it. Any other noun in that `/b/` = the source (`zalazun thebam blazozon vudurul.`); a noun with a rank after it is a source too, no offset (`thebam blugorum grogel` = according to the third hour). No bare *ago* word → a dated claim always says how you know it. One time rule: each word has a time (MEMORY past, LIVE now, PLAN later, the other channels free); an offset may not go against the word's own time, and zero has no sign; the table glosses it. Sign per channel: `thevum` MEMORY `-` only; `thugem` LIVE only zero (a redundant *right now*); `thubom` PATTERN either (`-` it happened then, if the pattern held; `+` it will, if the pattern holds); `theyom` CLUES, `thanam` DEDUCED, `thebam` REPORTED, `thabem` INTUITION either; PLAN `thagom` `+` only (`zuwen thagom blazurom grabal vudurul.`). Wrong sign on a one-way word = not a sentence. A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time. Time hinge (`harum`, `huvahum`, `habam`, `halam`, `herom`) with a signed measure in its `/b/` counts from now too; no channel needed on the hinge, but its clause must be a command, request, prohibition or plan, or carry a channel of its own (a carried one does not count): `yol vuhamum zawan harum blazurom grabal.`, `zazozon thebam vowurol harum blazurom grabal.`; an absolute date in the hinge (`harum bl_#22,7`) needs none of this. A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday). Absolute clock or date (`h_#22,7`) dates the event with no channel; Offset from now only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant (WANT's bar and a price keep theirs, by their own pages); on any other stance word (RESIDUE, FORMER, MAY, NOTIONAL, MIRATIVE, a sake, say or condition word) = not a sentence → offset on a channel beside it (`zazozon thomam thebam blugorum grugel vowurol.`). A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply. It goes after any channel word and after PLAN (`zuwen thagom bl_#22,7 vudurul.` dates the planned act), and after MAY or NOTIONAL, where it dates the event (`zazozon thomam bl_#22,7 vowurol.`); RESIDUE, FORMER and the other stance words take none (a time hinge, an as-of word and WANT keep theirs) → date the event with a time hinge or `h_#22,7` (`zazozon vowurol harum bl_#22,7.`); after LIVE the date is today's (`zazozon thugem bl_#22,7 vowurol.`). After `uom` and a channel or PLAN, an offset or a date still dates the event, under the channel's own sign rule (`zazozon vowurol uom thevum blazurom grubal.` = Azozon walked yesterday, contrary to what I remember). Digitless `blrel` = at some date or time. A weekday or month (a rank on a noun) would be a source there → a time hinge instead (`zazozon thebam vowurol herom blolerom grobal.` = I hear Azozon walks on Monday). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counting-from-now | rows 95f6f4e3c43a | prose 35b16d58d0e7 | confirmed by agent 2026-12-18, prose unchanged
-rows: 7 (src/grammar/knowing/core.ts)
+stamp: #counting-from-now | rows 886f664a1216 | prose dc528a6917df | confirmed by agent 2026-12-21, prose changed
+rows: 8 (src/grammar/knowing/core.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 form ugel / ugem / uger | set parser.LIVE_CHANNELS
 form thagor = plan-sketch | job planSketch | set overlay.plan
 form thagom = plan-itinerary | job planItinerary | set overlay.plan
 form thagol = plan-atlas | job planAtlas | set overlay.plan
-form thomam = MAY | job may | set overlay.may
-form thomal = MAY-find-out | job mayFindOut | set overlay.may
-form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
-form theyum = NOTIONAL | job notional | set overlay.notional
-form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
-form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
-form haram = RESIDUE | job residue | set overlay.residue
-form helam = FORMER | job former | set overlay.formerClimate
 form thevum = MEMORY | job memory | set overlay.evidential
 form thevul = MEMORY.strong | job memoryStrong | set overlay.evidential
 form thevur = MEMORY.weak | job memoryWeak | set overlay.evidential
@@ -96,14 +88,23 @@ row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom bl_#22,7 vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
 row offsetHost | partner | closed | rejects offsetHost
-  slot: th {overlay.may} ; th {overlay.notional} ; h {overlay.residue} ; h {overlay.formerClimate} ; th family content reading ordinary
-  partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru)]
+  slot: th|h
+  partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru) on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m, except overlay evidential + family number body(markers ra|ru) or amount family number body(markers ra|ru), except holder on evidential|plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except root ena|uno -m|r + family number body(markers ra|ru) or amount family number body(markers ra|ru), except h root aru|uvahu|aba|ala|ero + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay want + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay exchange + family number body(markers ra|ru) or amount family number body(markers ra|ru)]
   decision: D-10
   advice: Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, feelings.md#speaker-attitude, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, permission-consent.md#permission, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#hinges, dependents.md#so-that, dependents.md#so-that, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol.
   reject: zazozon haram blugorum grugel vowurol.
+row dateHost | partner | closed | rejects dateHost
+  slot: th|h
+  partner: after family number body(markers roe) [forbidden, adjacent, except overlay evidential + family number body(markers roe), except holder on evidential|plan + family number body(markers roe), except overlay plan + family number body(markers roe), except overlay may + family number body(markers roe), except overlay notional + family number body(markers roe), except h root aru|uvahu|aba|ala|ero + family number body(markers roe), except root ena|uno -m|r + family number body(markers roe), except overlay want + family number body(markers roe)]
+  decision: D-10
+  advice: Date the event with a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`, `zazozon vowurol harum bl_#22,7.`).
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
+  accept: zuwen thagom bl_#22,7 vudurul.
+  teach: zuwen thagom bl_#22,7 vudurul. ; zazozon vowurol harum bl_#22,7. ; zazozon thomam bl_#22,7 vowurol.
+  reject: zazozon haram bl_#22,7 vowurol.
 row channelRankOffset | partner | open | rejects channelRankOffset
   slot: th {overlay.evidential}
   partner: after b family number body(markers ro|ruo) [forbidden, adjacent]
@@ -224,7 +225,7 @@ A channel word can also be a comparison [bar](/bars#bars): written with its offs
 >
 > "Azozon is sleepier than yesterday."
 
-**Compare with:** an absolute clock or date (`h_#22,7`) dates the event without a channel. [RESIDUE](/residue-and-former#residue) and [FORMER](/residue-and-former#former-climate) do not locate time, so they take no offset. [MAY](/knowing#may) names no channel, so it takes no offset either: put the offset on a channel word beside it, as in `zazozon thomam thebam blugorum grugel vowurol.` *I hear Azozon may have walked three hours ago.*
+**Compare with:** an absolute clock or date (`h_#22,7`) dates the event without a channel. An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it. [RESIDUE](/residue-and-former#residue) and [FORMER](/residue-and-former#former-climate) do not locate time, and [MAY](/knowing#may) names no channel. To date a MAY claim, put the offset on a channel word beside it, as in `zazozon thomam thebam blugorum grugel vowurol.` *I hear Azozon may have walked three hours ago.*
 
 A [date](/digit-strings#time) can also go right after the channel word, in the offset's place: `bl_#22,7` dates the event on 22 July, as `h_#22,7` does, and the channel still says how you know it. A date is not counted from now, so it has no sign, and the sign rules above do not apply to it. Use it when you know the day but not how far it is from today, or when a report names the day.
 
@@ -234,7 +235,7 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 >
 > "I hear Azozon walks on 22 July."
 
-A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
+A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.* RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
 
 After `uom` and a channel or PLAN ([contrary to a channel](/contrary-to#channel-zone)), an offset or a date still dates the event, and the channel's own sign rule still holds:
 

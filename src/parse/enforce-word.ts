@@ -418,6 +418,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // Nor does a date, `roe`, take a digitless exponent, with digits before it or not: the special values come from
   // three markers, and a date has no end to name (special-values.md#special-values).
   if (word.family.kind === "number") enforceWordRow("number.reserved.dateSpecial", word, tables);
+  // Nor an exponent with digits (`h_#22,7e3`): no page says which of a date's fields it would scale (special-values.md#special-values).
+  if (word.family.kind === "number") enforceWordRow("number.reserved.dateExponent", word, tables);
   // A date has at most three fields, and its year is one digit group (D-101, digit-strings.md#time): `h_#22,7,2,026`.
   if (word.family.kind === "number") enforceWordRow("number.reserved.dateFields", word, tables);
   // Under `/x/` a wiped amount numbers no point (D-96, special-values.md#ordinal-rank-annihilated-0e); the struck point is `xromowal`.

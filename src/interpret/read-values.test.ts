@@ -265,6 +265,12 @@ describe("reader (C19): values the realizer reads", () => {
       assert.deepEqual(date(reading!), date(adverb!), text);
       assert.deepEqual(reading!.frames.filter((f) => f.hosted?.kind === "number").map((f) => f.key), [text.includes("thagom") ? "overlay:plan:th" : "overlay:evidential:th"], text);
     }
+    // After MAY or NOTIONAL a date dates the event too, and the stance keeps the label.
+    for (const [text, key] of [["zazozon thomam bl_#22,7 vowurol.", "overlay:may:th"], ["zazozon theyum bl_#22,7 vowurol.", "overlay:notional:th"]] as const) {
+      const [reading] = read(text);
+      assert.deepEqual(date(reading!), date(adverb!), text);
+      assert.deepEqual(reading!.frames.filter((f) => f.hosted?.kind === "number").map((f) => f.key), [key], text);
+    }
     // A noun with a rank after it is the channel's source, a thing with its rank on it, and dates nothing.
     const [ranked] = read("zazozon thebam blugorum grogel vowurol.");
     assert.deepEqual(date(ranked!), []);

@@ -15,7 +15,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 16 grammar row cites (src/grammar/)
-- #permission: 2 rejections, 10 grammar row cites (src/grammar/)
+- #permission: 2 rejections, 12 grammar row cites (src/grammar/)
 - #consent: 19 grammar row cites (src/grammar/)
 - #say-reach: 1 pair-table rule, 22 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -97,7 +97,7 @@ When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the
 
 ### Someone over the act (`v`{data-form=form.roleLetter.verb}) {#permission}
 <a id="requirement"></a>
-<!-- Agent summary: `v`{data-form=form.roleLetter.verb} = the say of someone outside the act: a rule (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, pinned), a person with the standing to decide (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, open), custom (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, displaced: nobody said). On `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that person is the speaker, unless a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk. Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you. A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`). Speaker in the clause: the speaker's own say is their part, not `v`{data-form=form.roleLetter.verb}, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} has no reading; name whose demand: `zuwen vowurol hwuvol.` (rules), `zuwen vowurol hwuvom blalazun.` (a person), `zuwen vowurol hwuvor.` (custom), `zuwen vowurol hwuzom.` (yourself). Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael`. Not prescription `the`{data-form=form.numberWord.groupSeparator} (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask. -->
+<!-- Agent summary: `v`{data-form=form.roleLetter.verb} = the say of someone outside the act: a rule (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, pinned), a person with the standing to decide (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, open), custom (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, displaced: nobody said). On `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that person is the speaker, unless a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk. Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you. A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`). Speaker in the clause: the speaker's own say is their part, not `v`{data-form=form.roleLetter.verb}, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} has no reading; name whose demand: `zuwen vowurol hwuvol.` (rules), `zuwen vowurol hwuvom blalazun.` (a person), `zuwen vowurol hwuvor.` (custom), `zuwen vowurol hwuzom.` (yourself). Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael`. Not prescription `the`{data-form=form.numberWord.groupSeparator} (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask. A say word's `/b/` = who says it, not when: a time measure (an offset from now) or a date there = not a sentence; to say when → keep the say word, add a time hinge on the clause (dependents#time-hinges). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #permission | rows 1f8bceebc054 | prose 79bb41dc69c3 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/knowing/say.ts)
@@ -119,6 +119,8 @@ English *may* and *must* often report the say of someone outside the act: a rule
 > z-Azozon | v-walk | [h-episode-event-ALLOW-said | bl-Alazun]
 >
 > "Alazun lets Azozon walk."
+
+That `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is who says it, not when, so a time measure such as *three hours ago*, or a date, isn't a sentence after a say word. To say when, keep the say word and put a [time hinge](/dependents#time-hinges) on the clause.
 
 On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the say comes from the rules:
 

@@ -677,6 +677,14 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     field(`${what} amount goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
   }
   if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
+  // The `/b/` an amount follows is read only where the amount is.
+  if (p.amountOn !== undefined) {
+    if (!p.amount && !p.offset) field(`${what} amountOn goes on a partner with an amount or an offset`);
+    if (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined) {
+      field(`${what} amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
+    }
+    checkSlot(p.amountOn, `${what} amountOn`, inList, field);
+  }
 }
 
 function checkSlot(slot: Slot, what: string, inList: InList, field: (message: string) => void): void {

@@ -800,6 +800,16 @@ describe("grammar row fields", () => {
     ]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
+    // The `/b/` an amount follows: with an amount or an offset, on the word after the host only.
+    const unit = { letters: ["b" as const], endings: ["m" as const], roots: ["ugoru"] };
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: unit } }), []);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...omit(after.partner!, "except"), slot: { family: ["number"] }, offset: true, amountOn: unit } }), []);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, amountOn: unit } }), ["partner amountOn goes on a partner with an amount or an offset"]);
+    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {}, family: ["number"] }, amountOn: unit } }), [
+      "partner amount goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+      "partner amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope",
+    ]);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: { ...unit, roots: [] } } }), ["partner amountOn roots names no root; omit it"]);
     const when = { ...after.partner!, slot: { letters: ["b" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",

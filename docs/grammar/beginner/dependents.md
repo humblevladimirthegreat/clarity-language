@@ -23,9 +23,9 @@ Page shape read by code:
 Sections named by data:
 - #which-noun: 6 grammar row cites (src/grammar/)
 - #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 33 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 36 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 38 grammar row cites (src/grammar/)
 - #time-hinges: 12 grammar row cites (src/grammar/)
-- #so-that: 1 rejection, 8 grammar row cites (src/grammar/)
+- #so-that: 1 rejection, 10 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- dependents.md
@@ -189,7 +189,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 **Compare with:** in *the dog that runs*, *that* says which dog, so it [describes the dog](#which-noun), and `darl` never goes on the noun. *Because Alazun walks* gives a reason and fills no role, so its stand-in needs a hinge word in front of it (next section).
 
 ### Because, although (hinges) {#hinges}
-<!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). -->
+<!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). *Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hinges | rows c255481b897b | prose 7723166ab877 | confirmed by agent 2026-12-20, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
@@ -379,7 +379,7 @@ English *despite* takes a noun instead of a clause (*despite Alazun*). Use the s
 >
 > "Azozon walks despite Alazun."
 
-As with *although*, the obstacle is taken as fact, and you add no second word for it.
+As with *although*, the obstacle is taken as fact, and you add no second word for it. The noun is the obstacle, an act or a thing, so a time measure such as *three hours ago*, or a date, isn't a sentence there.
 
 **Compare with:** *whereas* sets two facts side by side and expects nothing either way. It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it. Here is one sentence with each letter:
 
@@ -467,7 +467,7 @@ English *since* is sometimes a time word and sometimes means *because*. When it 
 Ageben verbs have no past or future form. *Before*, *after*, *while*, and *until* place this event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or, with `blarl`, to the next sentence.
 
 ### So that (*in order to*) {#so-that}
-<!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). -->
+<!-- Agent summary: *so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`. Unlike `thahum`, it does not claim the outcome happened. *In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit). `/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*. Ordinary `zoval` = a goal (the net). A time measure (an offset from now) or a date after `thovam` = not a sentence; to say when the outcome comes → a time hinge inside the sentence after `blarl` (#time-hinges). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #so-that | rows ea0b44a6d04f | prose 9b692aa2bd12 | confirmed by agent 2026-12-16, prose unchanged
 rows: 2 (src/grammar/dependents/hinges.ts)
@@ -513,6 +513,8 @@ English *in order to* drops the person who sits. Ageben still names them in the 
 > z-speaker | v-walk | [th-so-that | bl-that-clause] | z-speaker | v-sit
 >
 > "I walk in order to sit."
+
+The outcome is an event, so a time measure such as *three hours later*, or a date, isn't a sentence after `thovam`. To say when the outcome should come, put a [time hinge](#time-hinges) inside the sentence after `blarl`.
 
 Whose aim is it? An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's. With someone else as the subject, it's your aim for their act, the way a coach has an aim for a player's practice.
 
