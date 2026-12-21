@@ -101,7 +101,7 @@ import { storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
-import { askFocus, askParallel, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
+import { askCloudCap, askFocus, askParallel, pendingReload, reloadLine, sendSettings, type SettingsSent, settingsStatusLines, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { forgetStore, pendingUpgradeLine, storeFor } from "./lib/backlog-store-for.ts";
 import { nextTimeOfDay, startHold } from "./lib/runner-stops.ts";
 import { Mutex, exceptCloudHolders, focusEpicOf, forceNextOf, forceNextTaken, heldReason, parallelBlock, slotBlock, clearFiredStop, stopHold, stopsEnd, workersLine } from "./lib/run-queue-slots.ts";
@@ -1323,6 +1323,13 @@ async function main(): Promise<void> {
   if (args.mode === "parallel") {
     // A settings command, never a launch: with no live runner no step is under way to end, so `now` goes only to a live one.
     const asked = askParallel(REPO_ROOT, args.parallel!, isRunning(REPO_ROOT).running, settingsWriter());
+    (asked.ok ? console.log : console.error)(asked.message);
+    if (!asked.ok) process.exit(2);
+    return;
+  }
+  if (args.mode === "cloud-cap") {
+    // A settings command, never a launch: a running runner reads it at its next poll.
+    const asked = askCloudCap(REPO_ROOT, args.cloudCap, settingsWriter());
     (asked.ok ? console.log : console.error)(asked.message);
     if (!asked.ok) process.exit(2);
     return;

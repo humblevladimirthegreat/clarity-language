@@ -6,9 +6,9 @@ import { describe, it } from "node:test";
 import { WHOS, type Who } from "./backlog-record.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedRoot, seedSettings } from "./backlog-store-seed.ts";
-import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
+import { cloudCapRefusal, MAX_CLOUD_CAP, NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { AGENT_SETTINGS, applySettings, launchApplied, MANUAL_RELOAD, SETTINGS_WRITERS, type SettingsCommand, storyFlagReason } from "./runner-settings-commands.ts";
-import { askFocus, askParallel, sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
+import { askCloudCap, askFocus, askParallel, cloudCapSetSeq, sendSettings, setsCloudCap, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import { EPICS_DIR } from "./plan-paths.ts";
 
@@ -107,6 +107,33 @@ describe("the runner's settings commands", () => {
       const refused = askParallel(root, 1, true, "agent");
       assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
       assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "runner", "ui"]);
+    } finally {
+      forgetStore(root);
+    }
+  });
+
+  it("askCloudCap sets cloudCap as the user or the UI, refuses a value out of range and a Claude Code session, and cloudCapSetSeq names the last event that set it", () => {
+    const root = rootWith(BASE);
+    try {
+      assert.equal(cloudCapSetSeq(root), 0, "no event set it yet");
+      assert.deepEqual(askCloudCap(root, MAX_CLOUD_CAP + 1, "user"), { ok: false, message: `run-queue: ${cloudCapRefusal(MAX_CLOUD_CAP + 1)}` });
+      assert.deepEqual(askCloudCap(root, 1.5, "user"), { ok: false, message: `run-queue: ${cloudCapRefusal(1.5)}` });
+      const set = askCloudCap(root, 2, "user");
+      assert.ok(set.ok && set.message.startsWith("run-queue: cloudCap 2: parallel 1 (default),") && set.message.endsWith(", cloudCap 2"), set.message);
+      assert.equal(storedSettings(root)?.cloudCap, 2);
+      const first = cloudCapSetSeq(root);
+      assert.ok(first > 0);
+      sendSettings(root, { kind: "settings-parallel", parallel: 2, now: false }, "user");
+      assert.equal(cloudCapSetSeq(root), first, "a write of another key is not one of cloudCap");
+      assert.equal(askCloudCap(root, 2, "ui").ok, true, "the same value again");
+      assert.ok(cloudCapSetSeq(root) > first, "a write of the same value sets it again");
+      assert.equal(askCloudCap(root, 0, "ui").ok, true);
+      assert.equal(storedSettings(root)?.cloudCap, 0);
+      const refused = askCloudCap(root, 3, "agent");
+      assert.ok(!refused.ok && refused.message.endsWith(AGENT_SETTINGS), refused.message);
+      assert.equal(storedSettings(root)?.cloudCap, 0);
+      assert.deepEqual(storeFor(root).events(SETTINGS_SUBJECT).map((e) => e.by), ["user", "user", "ui", "ui"]);
+      assert.deepEqual([setsCloudCap({ kind: "settings-set", keys: { cloudCap: 1 } }), setsCloudCap({ kind: "settings-set", keys: { parallel: 1 } }), setsCloudCap({ kind: "settings-parallel", parallel: 1, now: false })], [true, false, false]);
     } finally {
       forgetStore(root);
     }

@@ -44,6 +44,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     contextThreshold: 300,
     prioritize: null,
     focusEpic: null,
+    cloudCap: 0,
     ...extra,
   };
 }
