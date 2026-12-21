@@ -7474,7 +7474,7 @@
     "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "93401cd14803",
+    "hash": "3839778b3b31",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

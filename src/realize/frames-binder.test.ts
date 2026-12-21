@@ -45,7 +45,7 @@ describe("realizer: binder frames", () => {
       [
         ["slot:newMember: frame slot:newMember"],
         [
-          "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | b-not]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
+          "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | bl-not]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
         ],
       ],
     );
