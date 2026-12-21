@@ -253,7 +253,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 98146a6f81b9 | prose 8c753f797cd4 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #discourse-hooks | rows 14b0a69d7768 | prose 8c753f797cd4 | confirmed by agent 2026-12-21, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -273,7 +273,7 @@ form ael = for example | job instance | set closed.discourseHook
 form aem = for example, among others | job instanceOpen | set closed.discourseHook
 row sentence.leftEdge.Hook | placement | allowed
   slot: {closed.discourseHook}
-  template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root yem {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
+  template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root wonder {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
@@ -355,7 +355,7 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook

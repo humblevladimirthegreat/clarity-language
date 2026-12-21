@@ -29,7 +29,7 @@ export const grammar = {
                     },
                     min: 0,
                   },
-                  { item: { name: "polar", slot: { set: "closed.polar" }, min: 1, max: 1 }, except: [{ set: "closed.polar", root: "yem" }] },
+                  { item: { name: "polar", slot: { set: "closed.polar" }, min: 1, max: 1 }, except: [{ set: "closed.polar", root: "wonder" }] },
                   {
                     repeat: {
                       choice: [

@@ -10,6 +10,8 @@ import { codeInventory, codeMember, codeRow, codeSets, spellCode } from "./word-
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { seriesCode, seriesSpelling } from "./series-jobs.js";
 import { isPartsSet, jobOfParts } from "./series-parts.js";
+import { isMemberJob } from "./set-jobs.js";
+import { isKeyedByJob } from "../grammar/expand.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -148,6 +150,8 @@ function setMembers(set: SetName, tables?: SlotTables): readonly string[] {
 function memberRoot(slot: Slot, tables?: SlotTables): string {
   const inventory = tables?.inventory;
   const set = slot.set!;
+  // A set keyed by job (expand.ts `isKeyedByJob`): the root is the member's job, spelled as the inventory spells it.
+  if (isKeyedByJob(set)) return formOfJob(inventory && Object.hasOwn(inventory.sets, set) ? inventory : defaultFormInventory(), set, slot.root!);
   if (!inventory || !Object.hasOwn(inventory.sets, set)) return slot.root!;
   const job = jobOfFormIn(defaultFormInventory(), set, slot.root!);
   return job === undefined ? slot.root! : formOfJob(inventory, set, job);
@@ -167,9 +171,11 @@ const setPart = (set: SetName, word: LexWord, tables?: SlotTables): string | und
 
 /**
  * Whether a slot's `root` is a member of its `set`: a set row's member row (expand.ts) gives the member as its root,
- * so the root is read as the set's part (`abel` for `thabel` in an `overlay.*` set), not as `slotRoot` reads it.
+ * so the root is read as the set's part (`abel` for `thabel` in an `overlay.*` set), not as `slotRoot` reads it. A set
+ * keyed by job gives the member's job (`isMemberJob`).
  */
-const rootIsMember = (slot: Slot): boolean => slot.set !== undefined && slot.root !== undefined && setMembers(slot.set).includes(slot.root);
+const rootIsMember = (slot: Slot): boolean =>
+  slot.set !== undefined && slot.root !== undefined && (isKeyedByJob(slot.set) ? isMemberJob(slot.set, slot.root) : setMembers(slot.set).includes(slot.root));
 
 /**
  * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,

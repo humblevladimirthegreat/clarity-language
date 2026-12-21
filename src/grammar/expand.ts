@@ -8,6 +8,7 @@ import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../parse/code-table.js";
 import { seriesOfCode } from "../parse/series-jobs.js";
+import { type JobSet, memberOfCode } from "../parse/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
@@ -22,10 +23,21 @@ export const OTHER = "{other}";
 const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
- * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
- * (`rankMore`, `src/parse/series-jobs.ts`), any other member by its spelling. A witness spells it.
+ * The closed sets a row names by job (`src/parse/set-jobs.ts`): a member row's root, id and idKey, a `memberEntries`
+ * key and a slot's `root` hold the member's job (`question`), never its letters.
  */
-export const memberKey = (set: string, member: string): string => (SERIES_SETS.has(set) ? seriesOfCode(member) : member);
+const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>(["closed.turn", "closed.stance", "closed.polar"]);
+
+/** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
+export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);
+
+/**
+ * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
+ * (`rankMore`, `src/parse/series-jobs.ts`), a member of a set keyed by job by its job (`memberOfCode`), any other member
+ * by its spelling. A witness spells it.
+ */
+export const memberKey = (set: string, member: string): string =>
+  SERIES_SETS.has(set) ? seriesOfCode(member) : isKeyedByJob(set) ? memberOfCode(set, member) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);

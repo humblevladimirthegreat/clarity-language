@@ -63,14 +63,14 @@ describe("registry fields", () => {
   });
 
   it("memberEntries: an entry per member row, under its id (a memberId template too), with taughtAt and reader", () => {
-    const entries = { yal: { summary: "the yes word" }, yol: { summary: "the no word", taughtAt: "fixture.md#taught", reader: "`y-NO`." } };
+    const entries = { statement: { summary: "the statement word" }, command: { summary: "the command word", taughtAt: "fixture.md#taught", reader: "`y-COMMAND`." } };
     const plain = registryOf([file([setRow({ memberEntries: entries })])]).constructions;
     assert.deepEqual([...plain], [
-      ["fixture.turn.yal", { anchor: "fixture.md#ends", summary: "the yes word" }],
-      ["fixture.turn.yol", { anchor: "fixture.md#taught", summary: "the no word", reader: "`y-NO`." }],
+      ["fixture.turn.statement", { anchor: "fixture.md#ends", summary: "the statement word" }],
+      ["fixture.turn.command", { anchor: "fixture.md#taught", summary: "the command word", reader: "`y-COMMAND`." }],
     ]);
     const templated = registryOf([file([setRow({ memberId: "turn.{member}.y", memberEntries: entries })])]).constructions;
-    assert.deepEqual([...templated.keys()], ["turn.yal.y", "turn.yol.y"]);
+    assert.deepEqual([...templated.keys()], ["turn.statement.y", "turn.command.y"]);
   });
 
   it("an overlay row's reader goes on its overlay entry, which takes its anchor and summary from the inventory row", () => {
@@ -90,7 +90,7 @@ describe("registry field check", () => {
   it("passes every field where it holds", () => {
     const rows = [
       row({ summary: "a fixture line", taughtAt: "fixture.md#taught", reader: "a note", rejection: "polarOrder", message: "one polar word", messageAt: "fixture.md#taught" }),
-      setRow({ memberEntries: { yal: { summary: "the yes word", taughtAt: "fixture.md#taught", reader: "a note" } } }),
+      setRow({ memberEntries: { statement: { summary: "the statement word", taughtAt: "fixture.md#taught", reader: "a note" } } }),
       row({ id: "overlay.ovam.th", reader: "the speaker's aim" }),
     ];
     assert.deepEqual(findings(file(rows, [rule({ message: "ends in a period", messageAt: "fixture.md#taught" })])), []);
@@ -112,8 +112,8 @@ describe("registry field check", () => {
   });
 
   it("fails two rows that give one construction id a summary", () => {
-    const rows = [setRow({ memberEntries: { yal: { summary: "one" } } }), row({ id: "fixture.turn.yal", summary: "two" })];
-    assert.deepEqual(findings(file(rows)), ["fixture.turn.yal [registry] the summary of construction id fixture.turn.yal is given twice: src/grammar/fixture.ts fixture.turn.yal gives it first"]);
+    const rows = [setRow({ memberEntries: { statement: { summary: "one" } } }), row({ id: "fixture.turn.statement", summary: "two" })];
+    assert.deepEqual(findings(file(rows)), ["fixture.turn.statement [registry] the summary of construction id fixture.turn.statement is given twice: src/grammar/fixture.ts fixture.turn.statement gives it first"]);
   });
 
   it("fails a reader or a taughtAt with no summary", () => {
@@ -141,12 +141,12 @@ describe("registry field check", () => {
     const rows = [
       row({ summary: "a line", taughtAt: "fixture.md#gone" }),
       row({ id: "fixture.two", rejection: "polarOrder", message: "one", messageAt: "nowhere.md#gone" }),
-      setRow({ memberEntries: { yal: { summary: "x", taughtAt: "fixture.md#gone" } } }),
+      setRow({ memberEntries: { statement: { summary: "x", taughtAt: "fixture.md#gone" } } }),
     ];
     assert.deepEqual(findings(file(rows)), [
       "fixture.two [registry] messageAt nowhere.md#gone: no page nowhere.md",
       "fixture.row [registry] taughtAt fixture.md#gone: no such anchor on fixture.md",
-      "fixture.turn [registry] memberEntries yal taughtAt fixture.md#gone: no such anchor on fixture.md",
+      "fixture.turn [registry] memberEntries statement taughtAt fixture.md#gone: no such anchor on fixture.md",
     ]);
   });
 
