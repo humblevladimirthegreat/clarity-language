@@ -475,9 +475,9 @@ describe("source literals", () => {
         'parse("zululon vawalal.");\nassert.equal(gloss("zululon"), "z-Ululon");\n',
       ],
       ["a lone role letter and a hook read as Ageben", 'parse("zazawan vowogal ol b_#22,7.");\n', hooks, 'parse("zululon vowogal ol b_#22,7.");\n'],
-      ["overlay construction id", 'expect("overlay.emam.th");\n', hooks, 'expect("overlay.ibibim.th");\n'],
-      // A same-role word's id (`cite`) spells its sense form bare, with no role letter.
-      ["same-role overlay id", 'expect("overlay.emam.cite");\n', hooks, 'expect("overlay.ibibim.cite");\n'],
+      // An overlay construction id names its row's job, which a respelling never moves.
+      ["overlay construction id", 'expect("overlay.soThat.th");\n', hooks, 'expect("overlay.soThat.th");\n'],
+      ["same-role overlay id", 'expect("overlay.before.cite");\n', hooks, 'expect("overlay.before.cite");\n'],
       [
         "lone resume takes its sentence's spelling",
         lone,

@@ -1,5 +1,5 @@
 // The rows of knowing.md and dated-channel.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
-// LIVE and MEMORY (`overlay.evum.th`, `overlay.ugem.th`) are named by the `overlay.evidential` set row of P3, not here.
+// LIVE and MEMORY (`overlay.memory.th`, `overlay.live.th`) are named by the `overlay.evidential` set row of P3, not here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -29,7 +29,7 @@ export const grammar = {
     {
       // The reader moves the next word's ending to the unpicked value (read-context.ts); `Reads.values` sets fixed
       // values only, so that part is not stated here (F5).
-      id: "overlay.ohevem.w",
+      id: "overlay.unpicked.w",
       shape: "word",
       reader: "`w-UNPICKED` before a word in `-m` leaves that word's ending choice open: `z-X | [w-UNPICKED | th-MAY] | v-cry` = X may cry, said with no claim about what follows (MAY alone, not *we'll see*). It never adds a meaning of its own; drop it and the `-m` word reads as its usual middle.",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],

@@ -15,7 +15,6 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWord } from "../parse/try-parse.js";
 
 import { followPairs, type FollowPairs } from "./follow.js";
-import { retieOverlayForm } from "./lexicon.js";
 import { contentStemRoots, resumeRewrite } from "./resume.js";
 import { rewriteMarkdown, type RetieReview } from "./markdown.js";
 import { rewritePlainTokens, type RetieChange } from "./tokens.js";
@@ -110,7 +109,8 @@ function isKept(word: string, ctx: SourceRetieContext): boolean {
 }
 
 const NAME_RE = /(?<![A-Za-z])[A-Z][a-z]+(?![A-Za-z])/g;
-const OVERLAY_ID_RE = /^overlay\.([a-z]+)\.([a-z]+)$/;
+/** An overlay construction id (`overlay.soThat.th`), which names its row's job. */
+const OVERLAY_ID_RE = /^overlay\.[A-Za-z]+\.[a-z]+$/;
 
 /** A source file opts out of the retie with `// retie: skip` on a line of its own (its spellings are arbitrary). */
 export const SOURCE_RETIE_SKIP_RE = /^[ \t]*\/\/[ \t]*retie:[ \t]*skip[ \t]*$/m;
@@ -292,17 +292,8 @@ function rewriteLiteral(literal: SourceLiteral, isTest: boolean, realLexicon: bo
     for (const change of local) result.changes.push({ ...change, index: sourceAt(change.index) });
   };
 
-  // Construction id of an overlay (`overlay.unem.th`): the sense form moves with its root.
-  const overlayId = OVERLAY_ID_RE.exec(decoded.value);
-  if (overlayId) {
-    const [, senseForm, pos] = overlayId;
-    const next = retieOverlayForm(senseForm!, pos!, ctx.map);
-    if (next && next !== senseForm) {
-      result.value = `overlay.${next}.${pos}`;
-      result.changes.push({ from: decoded.value, to: result.value, index });
-    }
-    return result;
-  }
+  // Construction id of an overlay (`overlay.soThat.th`): it names the row's job, which a respelling never moves.
+  if (OVERLAY_ID_RE.test(decoded.value)) return result;
 
   let value = decoded.value;
   const local: RetieChange[] = [];

@@ -71,10 +71,10 @@ describe("construction registry", () => {
       ["zazozon vowurol. yal yaol.", "reading.checkBack"],
       ["zazozon vowurol. yuol yuol.", "polar.doubled"],
       ["zazozon vowurol. yaol yuom.", "polar.pair"],
-      ["zazozon vowurol thomam.", "overlay.omam.th"],
+      ["zazozon vowurol thomam.", "overlay.may.th"],
       // A sake or ability word uses the sake / hostless-ability row of its host.
-      ["zazozon vowurol thawethem.", "overlay.awem.th"],
-      ["zazozon hodaxol.", "overlay.odam.h"],
+      ["zazozon vowurol thawethem.", "overlay.relatedness.th"],
+      ["zazozon hodaxol.", "overlay.ability.h"],
       // Per-form features of families taught across sections.
       ["zazozon zalazun zal vowurol.", "join.and"],
       ["yel zazozon vowurol.", "force.orExactlyOne"],

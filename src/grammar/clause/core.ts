@@ -279,9 +279,9 @@ export const grammar = {
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
     {
-      id: "overlay.ewem.h",
+      id: "overlay.like.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewem" }],
+      slots: [{ letters: ["h"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:h",

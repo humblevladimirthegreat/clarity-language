@@ -173,7 +173,7 @@ export const grammar = {
         ["zazozon vowurol uom thebamalazun.", "zazozon vowurol uom thebam."],
       ],
     },
-    // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame, which solver row 71 writes to the
+    // MIRATIVE, one row per ending (`overlay.mirative.th`, …). The reader gives it a frame, which solver row 71 writes to the
     // notes as row 54 does an attitude: the surprise is a remark of yours on the claim, and the claim is still yours.
     {
       id: "overlay.mirative.th",

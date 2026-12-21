@@ -404,8 +404,8 @@ export function adjectives(details: readonly MeaningDetail[] | undefined, tables
 
 /** The grammar row that places a time hinge on a noun, by the hinge's key (dependents.md#time-hinges, as-of.md#as-of). */
 const TIME_HINGE_ROWS: Readonly<Record<string, string>> = {
-  "overlay:clause_hinge:*:as-of.ledger": "overlay.enam.g",
-  "overlay:clause_hinge:*:after": "overlay.alam.g",
+  "overlay:clause_hinge:*:as-of.ledger": "overlay.asOfLedger.g",
+  "overlay:clause_hinge:*:after": "overlay.after.g",
 };
 
 /**
@@ -433,7 +433,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) {
-    // After its noun, the side `overlay.enam.g` (`genam`) and `overlay.alam.g` (`galam`) name; the other time hinges' literal.
+    // After its noun, the side `overlay.asOfLedger.g` (`genam`) and `overlay.after.g` (`galam`) name; the other time hinges' literal.
     const row = TIME_HINGE_ROWS[detail.key];
     if (row) onlyOnSide(row, "after", `a time hinge ${detail.key} on a noun`);
     return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));

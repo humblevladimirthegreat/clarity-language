@@ -35,7 +35,7 @@ describe("check-slots: slotMiss", () => {
   });
 
   it("reads a witness a member row shares with its set row as any member", () => {
-    const member = row([{ letters: ["th"], set: "overlay.evidential", root: "abel" }]);
+    const member = row([{ letters: ["th"], set: "overlay.evidential", root: "intuitionStrong" }]);
     assert.match(miss(member, "zazozon thugem vowurol.") ?? "", /holds no word/);
     assert.equal(miss(member, "zazozon thugem vowurol.", true), undefined);
   });

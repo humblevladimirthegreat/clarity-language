@@ -175,7 +175,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkTraitCites(f, families, add);
     }
     for (const m of file.memberEnglish ?? []) {
-      if (!membersOf(m.set).includes(m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
+      if (!membersOf(m.set).some((member) => memberKey(m.set, member) === m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
@@ -403,7 +403,8 @@ function checkSharedRows(rows: readonly ConstructionRow[], add: (row: string, me
       const keys = Object.keys(row.members);
       if (keys.length < 2) add(row.id, "a folded group names two or more members: write a lone member's row as written, not `members`");
       if (slot?.set) {
-        const members = membersOf(slot.set);
+        const set = slot.set;
+        const members = membersOf(set).map((member) => memberKey(set, member));
         for (const key of keys) if (!members.includes(key)) add(row.id, `members key ${key} is no member of ${slot.set}`);
       }
     }

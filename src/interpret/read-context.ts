@@ -21,7 +21,7 @@ import type {
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
@@ -179,8 +179,8 @@ function spanValues(word: LexWord): Record<string, string> {
 }
 
 /**
- * A word's values. A join-relation's job comes from the inventory of `tables`; with no tables it has no job and gives
- * its overlay's gloss, as any other overlay does.
+ * A word's values. A join-relation gives its overlay's job (`LexOverlay.job`), any other overlay its gloss. `tables`
+ * is read by no value now; its callers still pass it.
  */
 export function wordValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
@@ -204,9 +204,7 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -endingCode(word.ending).length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
-  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a join-relation's job by
-  const job = word.overlay?.kind === "join_relation" && tables ? jobOfForm(tables.inventory, "overlay.joinRelation", word.overlay.senseForm) : undefined;
-  if (job) values["job"] = job;
+  if (word.overlay?.kind === "join_relation") values["job"] = word.overlay.job;
   else if (word.overlay) values["gloss"] = word.overlay.gloss;
   if (word.ending && family.kind !== "say") values["ending"] = word.ending;
   // A plural `-x` on the word (plurality.md#associative).

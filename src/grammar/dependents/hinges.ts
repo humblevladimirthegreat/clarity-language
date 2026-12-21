@@ -14,9 +14,9 @@ export const grammar = {
   constructions: [
     // ---- the `/th/` hinges (dependents.md#hinges, #so-that) ----
     {
-      id: "overlay.ahum.th",
+      id: "overlay.because.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ahum" }],
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "because" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "nounCondition",
@@ -62,9 +62,9 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.ezem.th",
+      id: "overlay.although.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ezem" }],
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "although" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "although",
@@ -92,10 +92,10 @@ export const grammar = {
     },
     {
       // Taught in *So that*, anchored on #hinges.
-      id: "overlay.ovam.th",
+      id: "overlay.soThat.th",
       shape: "word",
       reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "ovam" }],
+      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "soThat" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -124,9 +124,9 @@ export const grammar = {
     },
     // ---- the `/h/` hinges (dependents.md#hinges, #time-hinges) ----
     {
-      id: "overlay.ezem.h",
+      id: "overlay.although.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ezem" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "although" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -144,9 +144,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.erom.h",
+      id: "overlay.while.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "erom" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "while" }],
       reads: {
         class: "detail:time",
         classKey: "overlay:clause_hinge:*:while",
@@ -174,9 +174,9 @@ export const grammar = {
       differ: [["zazozon vowurol herom blozulul.", "zazozon vowurol harum blozulul."]],
     },
     {
-      id: "overlay.arum.h",
+      id: "overlay.until.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "arum" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -189,9 +189,9 @@ export const grammar = {
       differ: [["zazozon vowurol harum blozulul.", "zazozon vowurol huvahum blozulul."]],
     },
     {
-      id: "overlay.uvahum.h",
+      id: "overlay.by.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "uvahum" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -204,9 +204,9 @@ export const grammar = {
       differ: [["zazozon vowurol huvahum blozulul.", "zazozon vowurol habam blozulul."]],
     },
     {
-      id: "overlay.abam.h",
+      id: "overlay.before.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "abam" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -218,9 +218,9 @@ export const grammar = {
       differ: [["zazozon vehohel habam blozulul.", "zazozon vehohel halam blozulul."]],
     },
     {
-      id: "overlay.alam.h",
+      id: "overlay.after.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "alam" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -240,9 +240,9 @@ export const grammar = {
     },
     // ---- the result hinge (more-hinges.md#result-hinge) ----
     {
-      id: "overlay.ahom.h",
+      id: "overlay.soResult.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "ahom" }],
+      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "soResult" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -274,9 +274,9 @@ export const grammar = {
     },
     // ---- the hinges on a noun (more-hinges.md#time-hinge-on-noun) ----
     {
-      id: "overlay.erom.g",
+      id: "overlay.while.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "erom" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "while" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
       status: "allowed",
       cite: [
@@ -292,9 +292,9 @@ export const grammar = {
       differ: [["zalazun dowurol gerom blozulul vayebel.", "zalazun dowurol herom blozulul vayebel."]],
     },
     {
-      id: "overlay.arum.g",
+      id: "overlay.until.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "arum" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
       status: "allowed",
       cite: [
@@ -309,9 +309,9 @@ export const grammar = {
       differ: [["zalazun dowurol garum blozulul vayebel.", "zalazun dowurol guvahum blozulul vayebel."]],
     },
     {
-      id: "overlay.uvahum.g",
+      id: "overlay.by.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "uvahum" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
       status: "allowed",
       cite: [
@@ -325,9 +325,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.abam.g",
+      id: "overlay.before.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "abam" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
       status: "allowed",
       cite: [
@@ -342,9 +342,9 @@ export const grammar = {
       differ: [["zalazun dowurol gabam blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
     },
     {
-      id: "overlay.alam.g",
+      id: "overlay.after.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "alam" }],
+      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
       // The realizer writes a time hinge on a noun with its adjectives, after the noun (`adjective`, `isTimeHinge`, src/realize/terms.ts).
       prefer: { preferSlot: "afterHost" },
@@ -372,7 +372,7 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        ezem: {
+        although: {
           cite: [
             { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
             { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word" },
@@ -380,7 +380,7 @@ export const grammar = {
           accept: [{ text: "zalazun dowurol gezem blozulul vayebel.", teach: true }],
           differ: [["zalazun dowurol gezem blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
         },
-        ovam: {
+        soThat: {
           reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
           cite: [{ anchor: "more-hinges.md#time-hinge-on-noun", quote: "That is the difference from `thovam`, which names your own aim." }],
           accept: [{ text: "zalazun dowurol govam bluvodal vayebel.", teach: true }],

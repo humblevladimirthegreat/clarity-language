@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/relations/of-and-locative.ts",
   constructions: [
     // ---- the of-relations (`lexicon-overlays.csv`, kind `of_relation`): every member on `/ɡ/`, five on `/h/` ----
-    // `overlay.ehugom.h` is anchored on `topic.md#topic-dependents`, so no `/h/` set row: that family writes its row,
+    // `overlay.about.h` is anchored on `topic.md#topic-dependents`, so no `/h/` set row: that family writes its row,
     // with the same `reads` as the five here (`hehugom` reads as `overlay:of_relation:h`).
     {
       id: "overlay.ofRelation.g",
@@ -44,9 +44,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.obom.h",
+      id: "overlay.partOf.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "obom" }],
+      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "partOf" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
@@ -71,13 +71,13 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        adam: { accept: [{ text: "zazozon hadam bledudal vobuvul.", teach: true }, "zazozon vobuvul hadam bledudal."] },
-        ulom: {
+        contents: { accept: [{ text: "zazozon hadam bledudal vobuvul.", teach: true }, "zazozon vobuvul hadam bledudal."] },
+        material: {
           cite: { anchor: "of-relations.md#of-relations", quote: "A [recipient](/hooks#landmark-test), a plain `/b/` word, can follow once the pair is complete." },
           accept: [{ text: "zazozon hulom blulol vaguyel.", teach: true }, "zazozon vaguyel hulom blulol.", "zazozon vaguyel hulom blulol bahelan."],
         },
-        aham: { accept: [{ text: "zalazun haham blazahol vowurol.", teach: true }, "zalazun vowurol haham blazahol."] },
-        uvam: { accept: [{ text: "zazozon huvam blalazun vubewol.", teach: true }, "zazozon vubewol huvam blalazun."] },
+        origin: { accept: [{ text: "zalazun haham blazahol vowurol.", teach: true }, "zalazun vowurol haham blazahol."] },
+        depiction: { accept: [{ text: "zazozon huvam blalazun vubewol.", teach: true }, "zazozon vubewol huvam blalazun."] },
       },
     },
 

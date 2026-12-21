@@ -58,6 +58,7 @@ describe("frequency priority", () => {
 
 describe("placement", () => {
   const overlay: OverlayRow = {
+    job: "fixture",
     senseForm: "alodom",
     pos: "th",
     emoji: "🗳️",

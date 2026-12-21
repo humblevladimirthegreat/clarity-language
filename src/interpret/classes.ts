@@ -12,6 +12,7 @@
 import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js";
 import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
 import { rowClasses, rowIdKeys } from "./read-rows.js";
+import { overlayConstructionId } from "../parse/construction-trace.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";
@@ -196,8 +197,8 @@ export function rowOf(key: string): ClassRow {
 
 // ── Construction ids → table keys (interpreter.md#classification-table) ─────
 
-/** Overlay rows a construction id names: `overlay.<senseForm>.<pos>` → its kind, PoS and gloss. */
-export type OverlayRef = { senseForm: string; pos: string; kind: string; gloss: string };
+/** Overlay rows a construction id names: `overlay.<job>.<pos>` → its kind, PoS and gloss. */
+export type OverlayRef = { job: string; pos: string; kind: string; gloss: string };
 
 /** The overlay key: a gloss override (`clause_hinge:*:while`) where the table has one, else `kind:pos`. */
 export function overlayClassKey(overlay: { kind: string; pos: string; gloss: string }): string {
@@ -218,6 +219,6 @@ const ID_KEYS = rowIdKeys();
  */
 export function constructionKey(id: string, overlays: Iterable<OverlayRef>): string | undefined {
   if (!id.startsWith("overlay.")) return ID_KEYS.get(id);
-  for (const o of overlays) if (`overlay.${o.senseForm}.${o.pos}` === id) return overlayClassKey(o);
+  for (const o of overlays) if (overlayConstructionId(o) === id) return overlayClassKey(o);
   return undefined;
 }

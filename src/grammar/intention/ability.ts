@@ -133,12 +133,12 @@ export const grammar = {
     },
     // ---- the special word `oda` (`overlay.ability`, one member) ----
     {
-      id: "overlay.odam.h",
+      id: "overlay.ability.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ability", root: "odam" }],
+      slots: [{ letters: ["h"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       // Row 61 serves all four forms: this word, the vowel in the verb or in a `/ɡ/` quality (`word.xFamily.ability`) and
-      // `oda` on `/w/` (`overlay.odam.w`), which the normal reading (normalize.ts) gives the vowel built into its
+      // `oda` on `/w/` (`overlay.ability.w`), which the normal reading (normalize.ts) gives the vowel built into its
       // adjective, and a verbless claim's one plain quality the verb's. The user's decisions of 2026-12-14
       // (ability-solver-row); the quality is a ruling of story rulings-knowing-frames (agent-rulings.tsv).
       solve: {
@@ -185,9 +185,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.odam.w",
+      id: "overlay.ability.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.ability", root: "odam" }],
+      slots: [{ letters: ["w"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:" }, { anchor: "can-and-cant.md#ability-fallback", quote: "or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat)" }],
@@ -199,9 +199,9 @@ export const grammar = {
     // (`hostlessAbilityVerb`, scope.ts) and the reader gives the clause no verb (read.ts), so row 61 encodes it as
     // `hodaxol` (the user's decision 6 of grammar-rulings, 2026-12-15).
     {
-      id: "overlay.odam.v",
+      id: "overlay.ability.v",
       shape: "word",
-      slots: [{ letters: ["v"], set: "overlay.ability", root: "odam" }],
+      slots: [{ letters: ["v"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       status: "allowed",
       cite: [
@@ -350,7 +350,7 @@ export const grammar = {
     judged: ["can-and-cant.md"],
     noise: [
       { anchor: "can-and-cant.md#can-and-cant", quote: "Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never.", why: "the page's introduction; *never* names a vowel's meaning, and #can-xa and #can-t-xe-xo-xu state the rule" },
-      { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.odam.h)" },
+      { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.ability.h)" },
       { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "(cue: `u` ≈ never, `e` ≈ not yet, `o` ≈ a dip)", why: "a cue; *never* names the vowel's meaning, which the section's scale sentence states" },
       { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "Put `e` or `u` in its place, and the sentence says *not yet* or *never*:", why: "*never* names the vowel's meaning in an example's lead-in, not a rule" },
       { anchor: "can-and-cant.md#beginner-ageben-to-english", quote: "*Ahelan can never run.*", why: "a Practice answer, an English gloss" },

@@ -120,6 +120,7 @@ describe("overlay csv", () => {
     const errors = validateOverlayPublishedHosts(
       [
         {
+          job: "fixture",
           senseForm: "ewonol",
           pos: "h",
           emoji: "⛅",

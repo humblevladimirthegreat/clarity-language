@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { memberCode } from "../parse/set-jobs.js";
+import type { OverlayPhasalJob } from "./sets.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
 import { checkShapeWitnesses, wordShapeCoverage } from "./check-word-shape.js";
@@ -506,11 +508,12 @@ describe("grammar row shared-table traits", () => {
   const link = (kind: string) => ({ class: "link", classKey: `anaphor:${kind}` });
   const shared: Partner = { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and" } };
   const number = { family: ["number" as const] };
-  const overlay = (member: string, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
+  // A phasal overlay row by its member's job (`alreadyLasting`), its witness spelled with the member's letters.
+  const overlay = (member: OverlayPhasalJob, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
     ...base,
     id: `overlay.${member}.h`,
     slots: [{ letters: ["h"], set: "overlay.phasal", root: member }],
-    accept: [`h${member} zazozon.`],
+    accept: [`h${memberCode("overlay.phasal", member)} zazozon.`],
     ...extra,
   });
 
@@ -541,11 +544,11 @@ describe("grammar row shared-table traits", () => {
       }),
       ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount", "offsetRow: except entry 1's amount is its partner, an offset: write `offset: true`, not its amount"],
     );
-    assert.deepEqual(run(overlay("avel"), overlay("aver"), overlay("awul", { summary: "s" })), [
-      'overlay.avel.h: overlay.avel.h, overlay.aver.h, overlay.awul.h differ only in their member: fold them in one row with `memberId: "overlay.{member}.h"` and `members`',
+    assert.deepEqual(run(overlay("alreadyLasting"), overlay("alreadyForNow"), overlay("stillLasting", { summary: "s" })), [
+      'overlay.alreadyLasting.h: overlay.alreadyLasting.h, overlay.alreadyForNow.h, overlay.stillLasting.h differ only in their member: fold them in one row with `memberId: "overlay.{member}.h"` and `members`',
     ]);
-    const folded: ConstructionRow = { ...overlay("avel"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ letters: ["h"], set: "overlay.phasal" }] };
-    assert.deepEqual(run({ ...folded, members: { avel: {}, zezel: {} } }, { ...folded, members: { avel: {} } }), [
+    const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ letters: ["h"], set: "overlay.phasal" }] };
+    assert.deepEqual(run({ ...folded, members: { alreadyLasting: {}, zezel: {} } }, { ...folded, members: { alreadyLasting: {} } }), [
       "overlay.phasal.h: members key zezel is no member of overlay.phasal",
       "overlay.phasal.h: a folded group names two or more members: write a lone member's row as written, not `members`",
     ]);
@@ -561,11 +564,11 @@ describe("grammar row shared-table traits", () => {
         { ...base, id: "sharedSkip", shape: "partner", partner: { ...shared, skip: ["z"] }, at: ["afterListJoin"] },
         { ...base, id: "sharedAlso", shape: "partner", partner: shared, at: ["afterListJoin", "afterJoin"] },
         { ...base, id: "standIn", shape: "partner", partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] }, amount: number } },
-        overlay("avel"),
+        overlay("alreadyLasting"),
         { ...base, id: "between" },
-        overlay("aver"),
-        overlay("awul", { reads: { class: "structure" } }),
-        { ...overlay("elol"), id: "overlay.elol.th" },
+        overlay("alreadyForNow"),
+        overlay("stillLasting", { reads: { class: "structure" } }),
+        { ...overlay("notYetSure"), id: "overlay.notYetSure.th" },
       ),
       [],
     );

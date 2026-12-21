@@ -31,6 +31,7 @@ describe("checkAmbiguity", () => {
       [],
       [
         {
+          job: "clues",
           senseForm: "al",
           pos: "h",
           emoji: "",

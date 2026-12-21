@@ -22,9 +22,9 @@ import { ENDING } from "./ending-jobs.js";
 import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 
-/** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
-export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
-  return `overlay.${overlay.senseForm}.${overlay.pos}`;
+/** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
+export function overlayConstructionId(overlay: { job: string; pos: string }): string {
+  return `overlay.${overlay.job}.${overlay.pos}`;
 }
 
 function isCstNode(element: CstElement): element is CstNode {

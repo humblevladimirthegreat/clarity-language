@@ -234,11 +234,11 @@ describe("shared tables", () => {
       cite: [cite],
       accept: ["h{member} zalazun."],
       reject: [],
-      members: { aver: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: ["zalazun haver."] }, avel: { reader: "note" } },
+      members: { alreadyForNow: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: ["zalazun haver."] }, alreadyLasting: { reader: "note" } },
     };
     const rows = expandRows([group]);
-    assert.deepEqual(rows.map((row) => row.id), ["overlay.aver.h", "overlay.avel.h"]);
-    assert.deepEqual(rows[0], { id: "overlay.aver.h", shape: "word", slots: [{ letters: ["h"], set: "overlay.phasal", root: "aver" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
+    assert.deepEqual(rows.map((row) => row.id), ["overlay.alreadyForNow.h", "overlay.alreadyLasting.h"]);
+    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.h", shape: "word", slots: [{ letters: ["h"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
     assert.deepEqual([rows[1]!.reader, rows[1]!.cite], ["note", [cite]]);
     const { memberId: _memberId, ...noId } = group;
     assert.throws(() => expandRows([noId]), /needs a memberId/);

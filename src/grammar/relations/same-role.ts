@@ -116,11 +116,11 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        abam: {
+        before: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`abam` = A comes before B, in time or in a moving line (*before*, *ahead of*)" },
           accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol abam vazuvol.", teach: true }],
         },
-        abal: {
+        sameRoleBefore: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`)" },
           accept: [{ text: "zazozon abal zahelan vowurol.", teach: true }],
         },
@@ -138,11 +138,11 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        alam: {
+        after: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`alam` = A comes after B (*after*, *behind*)" },
           accept: [{ text: "zazozon alam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }],
         },
-        alal: { accept: [{ text: "zazozon alal zahelan vowurol.", teach: true }] },
+        sameRoleAfter: { accept: [{ text: "zazozon alal zahelan vowurol.", teach: true }] },
       },
     },
     {
@@ -157,20 +157,20 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        erom: {
+        while: {
           cite: [{ anchor: "same-role-words.md#same-role-while", quote: "`erom` = A and B happen at the same time." }, { anchor: "same-role-words.md#same-role-while", quote: "Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`)." }],
           accept: [{ text: "zazozon vowurol erom vozuyel.", teach: true }, { text: "zazozon erom zahelan vozuyel.", teach: true }, { text: "zazozon vezuyol erom vowurol.", teach: true }],
         },
-        erol: {
+        whileOnly: {
           cite: { anchor: "same-role-words.md#same-role-while", quote: "`erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while*" },
           accept: [{ text: "zazozon vezuyol erol vowurol.", teach: true }],
         },
       },
     },
     {
-      id: "overlay.ewem.cite",
+      id: "overlay.like.cite",
       shape: "word",
-      slots: [{ set: "overlay.likeness", root: "ewem" }],
+      slots: [{ set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:cite",
@@ -188,9 +188,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.ewel.cite",
+      id: "overlay.likeClosed.cite",
       shape: "word",
-      slots: [{ set: "overlay.likeness", root: "ewel" }],
+      slots: [{ set: "overlay.likeness", root: "likeClosed" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:cite" },
       status: "allowed",
       cite: [

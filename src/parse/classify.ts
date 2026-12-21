@@ -23,7 +23,8 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
-import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
+import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
+import { memberJob } from "./set-jobs.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
@@ -93,7 +94,9 @@ export { overlayKey } from "./word-codes.js";
 
 function overlayFromRow(row: OverlayRow): LexOverlay {
   const grade = stanceGrade(row);
+  invariant(row.job, () => `overlay row ${row.pos}${row.senseForm} has no job`);
   return {
+    job: memberJob(overlaySetOf(row.kind) as OverlaySet, row.job),
     senseForm: row.senseForm,
     pos: row.pos,
     kind: row.kind,

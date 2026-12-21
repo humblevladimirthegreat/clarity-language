@@ -362,9 +362,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.oyom.g",
+      id: "overlay.stimulus.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.stimulus", root: "oyom" }],
+      slots: [{ letters: ["g"], set: "overlay.stimulus", root: "stimulus" }],
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:g", reach: "noun" },
       status: "allowed",
       cite: [

@@ -276,14 +276,14 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
     assert.equal(slotMatches({ set: "closed.pronoun", root: "awanx" }, lex("zawanx")), true);
     assert.equal(slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan"), undefined, undefined, tables), true);
     assert.throws(() => slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan")), /HOLDER_HOST_KINDS/);
-    assert.equal(slotMatches({ set: "overlay.sake", root: "obam" }, lex("thobatham")), true);
-    assert.equal(slotMatches({ set: "overlay.sake", root: "unam" }, lex("thobatham")), false);
+    assert.equal(slotMatches({ set: "overlay.sake", root: "physical" }, lex("thobatham")), true);
+    assert.equal(slotMatches({ set: "overlay.sake", root: "autonomy" }, lex("thobatham")), false);
   });
 
   it("reads a set member as a root by the set's part, as a set row's member row means it", () => {
     // `thevum`'s root is `evu`, its sense form `evum`: the member root is the sense form.
-    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "evum" }, lex("thevum")), true);
-    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "evul" }, lex("thevum")), false);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "memory" }, lex("thevum")), true);
+    assert.equal(slotMatches({ letters: ["th"], set: "overlay.evidential", root: "memoryStrong" }, lex("thevum")), false);
     // A root that is no member reads as before.
     assert.equal(slotMatches({ letters: ["th"], root: "evu" }, lex("thevum")), true);
   });

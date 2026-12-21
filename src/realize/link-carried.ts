@@ -9,11 +9,11 @@ import { preferOf } from "./rows.js";
 
 /**
  * The grammar row whose `implied: "carried"` leaves each carried frame unwritten, by the link's key (one row read for
- * each set: the first channel, `overlay.abel.th`, and the first notional word, `overlay.eyul.th`).
+ * each set: the first channel, `overlay.intuitionStrong.th`, and the first notional word, `overlay.notionalRehearse.th`).
  */
 const CARRIED_ROWS: Readonly<Record<string, string>> = {
-  "carry:channel": "overlay.abel.th",
-  "carry:notional": "overlay.eyul.th",
+  "carry:channel": "overlay.intuitionStrong.th",
+  "carry:notional": "overlay.notionalRehearse.th",
   "carry:holder": "word.xFamily.holder",
 };
 

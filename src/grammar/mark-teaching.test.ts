@@ -60,8 +60,8 @@ describe("markTeaching", () => {
   });
 
   it("finds a folded group's member by the row's memberId, and no other entry of an object", () => {
-    const group = `const rows = [{ id: "overlay.phasal.h", memberId: "overlay.{member}.h", members: { aver: { accept: ["zazozon haver."] } }, values: { aver: { accept: ["x."] } }, accept: [] }];\n`;
-    const result = markTeaching("fixture.ts", group, new Map([["overlay.aver.h", new Set(["zazozon haver."])], ["x", new Set(["x."])]]));
+    const group = `const rows = [{ id: "overlay.phasal.h", memberId: "overlay.{member}.h", members: { alreadyForNow: { accept: ["zazozon haver."] } }, values: { alreadyForNow: { accept: ["x."] } }, accept: [] }];\n`;
+    const result = markTeaching("fixture.ts", group, new Map([["overlay.alreadyForNow.h", new Set(["zazozon haver."])], ["x", new Set(["x."])]]));
     assert.equal(result.source, group.replace(`["zazozon haver."]`, `[{ text: "zazozon haver.", teach: true }]`));
     assert.deepEqual(result.unfound, ["x"]);
   });

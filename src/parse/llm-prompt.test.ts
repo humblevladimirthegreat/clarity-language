@@ -155,7 +155,7 @@ describe("selectExamples", () => {
     pair("z-cat | v-walk", common),
     pair("z-Azozon | th-CLUES-Alazun | v-walk", [...common, "word.xFamily.holder"], "the clue is Alazun's"),
     pair("[z-A | z-B | z-rank/more | g-big]", ["join.rankMore", "sentence.unit.zCoord"]),
-    pair("z-A | th-PATTERN | v-walk", [...common, "overlay.ubom.th"]),
+    pair("z-A | th-PATTERN | v-walk", [...common, "overlay.pattern.th"]),
   ];
 
   it("prefers rare shared features and covers new ones first", () => {

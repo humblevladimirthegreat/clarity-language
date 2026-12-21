@@ -18,7 +18,7 @@ const file: GrammarFile = {
     {
       id: "token.fixture",
       shape: "word",
-      slots: [{ letters: ["g", "h"], endings: ["named"], set: "overlay.joinRelation", root: "an" }],
+      slots: [{ letters: ["g", "h"], endings: ["named"], set: "overlay.joinRelation", root: "include" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", named: false },
       prefer: { preferSlot: "detailsBefore" },
@@ -64,7 +64,7 @@ describe("grammar block render", () => {
       "rows: 2 (src/grammar/fixture.ts)",
       "form gan / han = including | job include | set overlay.joinRelation",
       "row token.fixture | word | allowed",
-      "  slot: g|h root an {overlay.joinRelation} -n",
+      "  slot: g|h root include {overlay.joinRelation} -n",
       "  partner: after b [optional, adjacent, max 1]",
       "  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | -n / -ln marks no name",
       "  prefer: slot detailsBefore",

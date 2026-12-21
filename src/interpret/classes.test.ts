@@ -65,8 +65,8 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
       ["hook.el", "edge:hook"],
       ["hook.al", "edge:hook"],
       ["hook.uem", "wordFamily:hook"],
-      ["overlay.ohevem.w", "overlay:unpicked:w"],
-      ["overlay.ohevem.g", "overlay:unpicked:g"],
+      ["overlay.unpicked.w", "overlay:unpicked:w"],
+      ["overlay.unpicked.g", "overlay:unpicked:g"],
     ];
     assert.deepEqual(
       ids.map(([id]) => [id, constructionKey(id, overlays)]),

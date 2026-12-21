@@ -9,6 +9,7 @@ import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 import type { Series } from "./series-jobs.js";
+import type { JobSet, MemberJob } from "./set-jobs.js";
 
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
@@ -207,9 +208,20 @@ export type LexReading =
   | "number"
   | "unknown";
 
-/** The closed overlay row a word reads as: its form, part of speech, kind, gloss, and the section that teaches it. */
+/** An overlay sense set of the code table (`overlay.evidential`). */
+export type OverlaySet = Extract<JobSet, `overlay.${string}`>;
+
+/** An overlay row's job in its set (`clues`): one job is in one set, and with its PoS names one row. */
+export type OverlayJob = MemberJob<OverlaySet>;
+
+/**
+ * The closed overlay row a word reads as: its job, form, part of speech, kind, gloss, and the section that teaches it.
+ * A reader tests the job, never the sense form's letters, so a trade of the sense forms changes no reading.
+ */
 export type LexOverlay = {
-  /** The row's listed form (its `sense_form`). */
+  /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<pos>`) name. */
+  job: OverlayJob;
+  /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
   senseForm: string;
   pos: string;
   kind: OverlayKind;
