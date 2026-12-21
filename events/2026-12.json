@@ -119523,5 +119523,486 @@
       "id": "rulings-placement-and-cites",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T17:12:19.822Z",
+    "by": "user",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "pause-set",
+      "on": false
+    },
+    "seq": 6289,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:21.006Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-21T17:12:20.991Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 98,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 6290,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:24.125Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:12:24.113Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "taken-up"
+    },
+    "seq": 6291,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:26.086Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "park-cleared"
+    },
+    "seq": 6292,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:29.481Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6293,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:29.512Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6294,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:12:29.530Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "run-started"
+    },
+    "seq": 6295,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:42.239Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6296,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:43.626Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.42
+      },
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "cells": {
+          "opus/session": 2.42
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.42
+      }
+    },
+    "seq": 6297,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:43.684Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-21T17:31:43.637Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own.",
+            "text": "**The trial still fails beyond the trade.** With `forms-fixed-codes` landed, the trial's build fails in 11 jobs and the oracle in 2732 cases, and almost none of it is the trade itself. The closed act words, overlays, pronouns, hooks and hook compounds spell the ending in their inventories and are read by those letters (`forms-job-closed-sets`). The retie respells such words on the pages but not in `data/closed-words.csv`, `data/lexicon-overlays.csv` or `data/lexicon-compounds.csv`, and it respells a hook compound at the wrong letter. Name labels are spelled two ways, which the oracle counts as changed readings. The handoff's **Facts** lists each failure.\n   - (a) Wait again: this story's `after` adds `forms-job-closed-sets` and a new story, written on `main`, for the gaps no story holds (the retie respells the inventories whose members spell an ending and runs `grammar-exceptions`, a trade's steps regenerate the word grammar, one spelling of a name label and the oracle's expected side respelled to it, the letter tests left); then the trial runs a third time.\n   - (b) Narrow D1 to what the trial can show now: the fragment tags carry the trade (the retie's respellings, with one stale fixture tag), with the build and oracle failures named; land the tool fixes, and log the gaps as follow-ups of `forms-job-closed-sets`.\n   - (c) Fix the ending-set gaps here (the name labels, the oracle's expected side, the retie's inventories, the letter tests) as clusters of this story, and wait on `forms-job-closed-sets` for the rest.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      }
+    },
+    "seq": 6298,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:45.269Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:31:45.260Z",
+      "id": "forms-job-series",
+      "kind": "taken-up"
+    },
+    "seq": 6299,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:46.396Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6300,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:31:46.664Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "run-started"
+    },
+    "seq": 6301,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:40:40.184Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "phase-started"
+    },
+    "seq": 6302,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:40:41.782Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.4
+      },
+      "finished": "1",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "cells": {
+          "opus/session": 7.22,
+          "sonnet/session": 0.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.4
+      }
+    },
+    "seq": 6303,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:40:41.918Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "finishing"
+    },
+    "seq": 6304,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:40:41.967Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:40:41.957Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "28653edb15859fe0ee13a09c6f5c2a5015fd547d",
+      "step": "retro",
+      "tip": "a123729bc4416974a9fc5382148dbac9b001cca2"
+    },
+    "seq": 6305,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:41.975Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "cells": {
+          "opus/session": 1.12
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.12
+      }
+    },
+    "seq": 6306,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:42.014Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:46:42.004Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "28653edb15859fe0ee13a09c6f5c2a5015fd547d",
+      "step": "rebase",
+      "tip": "8ba10f90d2b4a629595e8d70dd304b8ff5864696"
+    },
+    "seq": 6307,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:42.128Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:46:42.116Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "28653edb15859fe0ee13a09c6f5c2a5015fd547d",
+      "step": "merge",
+      "tip": "6576b6ca57b7c82d2ed23e49293ba5a53ca4d2a4"
+    },
+    "seq": 6308,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:42.369Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:46:42.360Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+      "step": "fold",
+      "tip": "6576b6ca57b7c82d2ed23e49293ba5a53ca4d2a4"
+    },
+    "seq": 6309,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:42.785Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:46:42.774Z",
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+      "step": "cleanup",
+      "tip": "6576b6ca57b7c82d2ed23e49293ba5a53ca4d2a4"
+    },
+    "seq": 6310,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:43.228Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 17,
+        "files_changed": 37,
+        "lines": {
+          "backlog": {
+            "added": 87,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 102,
+            "moved": 3,
+            "removed": 59
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 39,
+            "moved": 5,
+            "removed": 110
+          },
+          "test": {
+            "added": 105,
+            "moved": 0,
+            "removed": 22
+          }
+        },
+        "lines_added": 334,
+        "lines_modified": 94,
+        "lines_removed": 194
+      },
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "done"
+    },
+    "seq": 6311,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-20",
+      "kind": "story"
+    }
   }
 ]
