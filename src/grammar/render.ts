@@ -42,6 +42,7 @@ import type {
   AtPosition,
   ConstructionRow,
   Count,
+  Ending,
   FailurePattern,
   FailureToken,
   DerivedFamilyRow,
@@ -86,7 +87,7 @@ export function blockSite(anchor: string): { page: string; id: string } {
 // ---------------------------------------------------------------- dense strings
 
 /** A row's endings as the default inventory spells them, for a reader; throws on a value that is no ending. */
-export const endingSpellings = (endings: readonly string[]): string[] =>
+export const endingSpellings = (endings: readonly Ending[]): string[] =>
   endings.map((e) => {
     invariant(isEnding(e), `${e} is no ending of ${ENDING_SET}`);
     return endingSpelling(e, defaultFormInventory());
@@ -191,7 +192,7 @@ function itemString(item: TemplateItem): string {
   if ("repeat" in item) return `(${itemString(item.repeat)})${count({ min: item.min ?? 1, max: item.max }) || "{1,1}"}`;
   if ("item" in item) return `(${itemString(item.item)} - ${item.except.map(slotString).join(" - ")})`;
   if (item.body) return `${item.name}:${bodyString(item.body)}${count(item)}`;
-  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : item.spell ? item.spell.join("|") : item.root ? "root" : "*";
+  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : item.spell ? item.spell.join("|") : item.endings ? endingSpellings(item.endings).join("|") : item.root ? "root" : "*";
   return `${item.name}:${what.includes(" ") ? `(${what})` : what}${count(item)}`;
 }
 

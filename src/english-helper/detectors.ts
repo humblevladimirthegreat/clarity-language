@@ -82,11 +82,11 @@ export const ROUTE_QUALIFIERS: Readonly<Record<Exclude<RouteClass, "kin">, strin
  * ([met](sakes.md#time-horizon-endings-on-met), [unmet](sakes.md#sake-changeability),
  * [ought](ought-for-a-sake.md#sake-force), [motive](for-a-sake.md#sake-preference)).
  */
-export const SAKE_ENDINGS: Readonly<Record<string, { l: string[]; r: string[] }>> = {
-  a: { l: ["lasting", "in the long run", "in the long term", "over time"], r: ["immediate", "immediately", "right now", "right away", "quick"] },
-  o: { l: ["lasting", "in the long run", "in the long term", "over time"], r: ["immediate", "immediately", "right now", "right away", "quick"] },
-  u: { l: ["irreversible", "for good", "permanently", "lasting"], r: ["passing", "for now", "right now", "for the moment"] },
-  e: { l: ["invited", "asked for"], r: ["worth a try", "try", "to see whether"] },
+export const SAKE_ENDINGS: Readonly<Record<string, { concrete: string[]; resume: string[] }>> = {
+  a: { concrete: ["lasting", "in the long run", "in the long term", "over time"], resume: ["immediate", "immediately", "right now", "right away", "quick"] },
+  o: { concrete: ["lasting", "in the long run", "in the long term", "over time"], resume: ["immediate", "immediately", "right now", "right away", "quick"] },
+  u: { concrete: ["irreversible", "for good", "permanently", "lasting"], resume: ["passing", "for now", "right now", "for the moment"] },
+  e: { concrete: ["invited", "asked for"], resume: ["worth a try", "try", "to see whether"] },
 };
 
 /**

@@ -6,6 +6,7 @@
 import type { OverlayKind } from "../lexicon-search.js";
 
 import { ENDING, endingCode } from "./ending-jobs.js";
+import type { Ending } from "./types.js";
 
 /** Where a graded `/th/` stance sits on the settled-to-passing scale. */
 export type StanceGrade = "settled" | "middle" | "passing";
@@ -15,7 +16,7 @@ export const STANCE_GRADE_BY_ENDING = {
   [ENDING.concrete]: "settled",
   [ENDING.abstract]: "middle",
   [ENDING.resume]: "passing",
-} as Readonly<Record<"l" | "m" | "r", StanceGrade>>;
+} as const satisfies Partial<Record<Ending, StanceGrade>>;
 
 /** The scale's endings. */
 const SCALE_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;
@@ -37,5 +38,5 @@ export function stanceGrade(row: { pos: string; kind: OverlayKind; senseForm: st
   if (row.pos !== "th" || !GRADED_STANCE_KINDS.has(row.kind)) return undefined;
   const code = row.senseForm.slice(-1);
   const ending = SCALE_ENDINGS.find((scale) => endingCode(scale) === code);
-  return ending === undefined ? undefined : STANCE_GRADE_BY_ENDING[ending as keyof typeof STANCE_GRADE_BY_ENDING];
+  return ending === undefined ? undefined : STANCE_GRADE_BY_ENDING[ending];
 }

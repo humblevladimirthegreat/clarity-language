@@ -419,7 +419,7 @@ describe("enforce-rows: the both-sides rows", () => {
       id: "stackedHookResume",
       shape: "partner",
       rejection: "stackedHookResume",
-      slots: [{ kind: "hook", vowels: ["oe"], endings: ["r"] }],
+      slots: [{ kind: "hook", vowels: ["oe"], endings: ["resume"] }],
       partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "a test row",
@@ -485,7 +485,7 @@ describe("enforce-rows: the rows on the word after", () => {
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }] },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "a" } }] },
       status: "open",
       note: "a test row",
       accept: [],
@@ -527,7 +527,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos, ending: senseForm.at(-1), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
-    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["m"] } satisfies Slot as Slot;
+    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["abstract"] } satisfies Slot as Slot;
     assert.equal(picks(asOf, hinge("henam", "h", "ena", "enam")), true);
     assert.equal(picks(asOf, hinge("henar", "h", "ena", "enar")), false);
     assert.equal(picks(asOf, hinge("hohem", "h", "ohe", "ohem")), false);
@@ -545,13 +545,13 @@ describe("enforce-rows: the rows on the word after", () => {
 
   it("raises an as-of row as restated on the host's ending, and still refuses an ending condition on the partner", () => {
     const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings }] satisfies Slot[] as Slot[];
-    const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["r"]) } satisfies ConstructionRow as ConstructionRow;
+    const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["resume"]) } satisfies ConstructionRow as ConstructionRow;
     const bound = { raw: "blohel", pos: "b", ending: "l", family: { kind: "content", roots: ["ohe"] } } as never;
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar"), after: bound }, tables)), "asOfResumeBound");
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henam", "h", "ena", "enam"), after: bound }, tables)), undefined);
-    assert.throws(() => readAfterRow(slotRow({}, { whenEnding: ["m"] }), { word: hinge("henam", "h", "ena", "enam") }, tables), /grammar row test.slot: /);
-    assert.throws(() => readAfterRow(slotRow({}, { unlessEnding: ["r"] }), { word: hinge("henam", "h", "ena", "enam") }, tables), /grammar row test.slot: /);
+    assert.throws(() => readAfterRow(slotRow({}, { whenEnding: ["abstract"] }), { word: hinge("henam", "h", "ena", "enam") }, tables), /grammar row test.slot: /);
+    assert.throws(() => readAfterRow(slotRow({}, { unlessEnding: ["resume"] }), { word: hinge("henam", "h", "ena", "enam") }, tables), /grammar row test.slot: /);
   });
 
   it("reads each number body field, and a body only on a number", () => {
@@ -588,7 +588,7 @@ describe("enforce-rows: the rows on the word after", () => {
 
   it("reads the rank and degree slots the rows restate", () => {
     const depth = { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } } satisfies Slot as Slot;
-    const blank = { letters: ["w"], endings: ["r"], body: { digits: { min: 0, max: 0 }, special: false } } satisfies Slot as Slot;
+    const blank = { letters: ["w"], endings: ["resume"], body: { digits: { min: 0, max: 0 }, special: false } } satisfies Slot as Slot;
     const cases: [Slot, string, boolean][] = [
       ...["th#2,3", "th#2.5", "th#2e3", "th#50%", "th#3e"].map((raw): [Slot, string, boolean] => [depth, raw, true]),
       ...["th#2", "throl", "w#2,3"].map((raw): [Slot, string, boolean] => [depth, raw, false]),
@@ -612,7 +612,7 @@ describe("enforce-rows: the rows on the word after", () => {
       [{ plural: true }, "zwal", false],
       [{ plural: false }, "zwal", true],
       [{ plural: false }, "zwalx", false],
-      [{ endings: ["l"], plural: true }, "zwalx", true],
+      [{ endings: ["concrete"], plural: true }, "zwalx", true],
     ];
     assert.deepEqual(
       cases.map(([slot, raw]) => picks(slot, parseWord(raw))),
@@ -654,9 +654,9 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
   };
 
   it("tagPlural, reserved.pointerSharePlural and pluralInterjection: the plural -x on the endings each row names raises", () => {
-    const tagPlural = wordRow("tagPlural", "tagPlural", [{ endings: ["m"], plural: true }]);
-    const pointerPlural = wordRow("reserved.pointerSharePlural", "pointerSharePlural", [{ endings: ["m"], plural: true }]);
-    const interjection = wordRow("pluralInterjection", "pluralInterjection", [{ letters: ["y"], endings: ["l", "m"], plural: true }]);
+    const tagPlural = wordRow("tagPlural", "tagPlural", [{ endings: ["abstract"], plural: true }]);
+    const pointerPlural = wordRow("reserved.pointerSharePlural", "pointerSharePlural", [{ endings: ["abstract"], plural: true }]);
+    const interjection = wordRow("pluralInterjection", "pluralInterjection", [{ letters: ["y"], endings: ["concrete", "abstract"], plural: true }]);
     const cases: [ConstructionRow, string, string | undefined][] = [
       // -mx on a tag raises, -lx, -rx, -nx and no -x do not.
       [tagPlural, "dwamx", "tagPlural"],
@@ -696,7 +696,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     );
     const series = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)["parser.JOIN_SERIES"]!.members;
     const row = wordRow("joinPlural", "joinPlural", [
-      { letters: ["z", "d", "b"], notEndings: ["r"], set: "parser.JOIN_SERIES", plural: true },
+      { letters: ["z", "d", "b"], notEndings: ["resume"], set: "parser.JOIN_SERIES", plural: true },
       { letters: ["g", "h", "w", "th", "x", "y"], set: "parser.JOIN_SERIES", plural: true },
     ]);
 
@@ -706,7 +706,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
         [],
       );
       assert.deepEqual(
-        joins.filter((j) => ["z", "d", "b"].includes(j.pos ?? "") && j.ending === "r" && j.reading !== "join").map((join) => join.raw),
+        joins.filter((j) => ["z", "d", "b"].includes(j.pos ?? "") && j.ending === "resume" && j.reading !== "join").map((join) => join.raw),
         [],
       );
     });
@@ -872,7 +872,7 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
     ({ id, shape: "word", rejection, slotsList: "rejected", slots, status: "open", note: "a test row", accept: [], reject: [] }) as ConstructionRow;
 
   it("reserved.pointerShareSelf as its row would state it: a self pointer's share raises, another's does not", () => {
-    const row = rejected("reserved.pointerShareSelf", "pointerShareSelf", [{ endings: ["m"], pointerVowel: ["o"] }]);
+    const row = rejected("reserved.pointerShareSelf", "pointerShareSelf", [{ endings: ["abstract"], pointerVowel: ["o"] }]);
     const dwuzom = word("dwuzom");
     assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: "z", pointerVowel: "o" })), "pointerShareSelf");
     const dwuzem = word("dwuzem");
@@ -880,10 +880,10 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
   });
 
   it("tagPairAssign and reserved.tagPairPlural as their rows would state them: a pair's -l, and a pair's -mx, raise", () => {
-    const assign = rejected("tagPairAssign", "tagPairAssign", [{ endings: ["l"], tagVowels: 2 }]);
+    const assign = rejected("tagPairAssign", "tagPairAssign", [{ endings: ["concrete"], tagVowels: 2 }]);
     assert.equal(raised(() => readWordRow(assign, word("zwael"), tables)), "tagPairAssign");
     assert.equal(raised(() => readWordRow(assign, word("zwal"), tables)), undefined);
-    const plural = rejected("reserved.tagPairPlural", "tagPlural", [{ endings: ["m"], tagVowels: 2, plural: true }]);
+    const plural = rejected("reserved.tagPairPlural", "tagPlural", [{ endings: ["abstract"], tagVowels: 2, plural: true }]);
     assert.equal(raised(() => readWordRow(plural, word("zwaemx"), tables)), "tagPlural");
     assert.equal(raised(() => readWordRow(plural, word("zwamx"), tables)), undefined);
   });

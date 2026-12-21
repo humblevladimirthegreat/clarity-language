@@ -55,7 +55,7 @@ The rows are the `solve` and `table` fields of the [grammar rows](grammar-tables
 Membership and closed universal to instance always run in a solver job, since the pages state them as what the sentence says. `widen` stays a switch, named in the answer, since a compound's head is the lexicon's.
 
 - **Ranks (row 17).** A rank one way and the other clash: `clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).`
-- **Ties (row 24).** Only a closed tie clashes with a rank of its two members: `clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).`
+- **Ties (row 24).** Only a closed tie clashes with a rank of its two members: `clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).`
 - **Places (row 32).** One member holds one place per scale, and a place below the top denies the top: `clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.` and `holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).`
 
 ### Holders and say words

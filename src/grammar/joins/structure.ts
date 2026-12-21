@@ -108,7 +108,7 @@ export const grammar = {
       shape: "partner",
       rejection: "joinDetail",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a", endings: ["l", "m"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a", endings: ["concrete", "abstract"] } },
       at: ["listLast"],
       predicate: "enforceRespectively",
       status: "allowed",
@@ -469,7 +469,7 @@ export const grammar = {
     {
       id: "reading.namedList",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      slots: [{ letters: ["z", "d", "b"], set: "parser.JOIN_SERIES", endings: ["named"] }],
       reads: {
         class: "structure",
         classKey: "reading:namedList",

@@ -15,7 +15,7 @@ export const grammar = {
       id: "word.ending.r",
       shape: "word",
       summary: "-r resume",
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classKey: "ending:r" },
       status: "allowed",
       cite: [
@@ -38,7 +38,7 @@ export const grammar = {
       shape: "binding",
       summary: "-r binds an earlier content word",
       anaphor: { kind: "content", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "Whole-stem resume" },
       // The realizer writes a resume pinned to one sense as `←` and the root in the sense it pins, with the pin marked
       // (`dodozerl` → `d-←dog.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
@@ -156,7 +156,7 @@ export const grammar = {
       shape: "binding",
       summary: "-r with no earlier match (the one you both know)",
       anaphor: { kind: "content", side: "unbound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link" },
       // The realizer writes a pinned resume with no earlier word of its sense as `←` and the root in the sense it pins,
       // with the pin marked (`zodozerm` → `z-←loyalty.pinned`), and a built word's by its whole word (`zuoxuvuvur` →
@@ -197,7 +197,7 @@ export const grammar = {
       summary: "number -r binds an earlier number",
       taughtAt: "number-markers.md#number-endings",
       anaphor: { kind: "number", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "A number resumed with `-r`" },
       status: "allowed",
       cite: [
@@ -217,7 +217,7 @@ export const grammar = {
       summary: "role -r binds an earlier role compound",
       taughtAt: "roles.md#role-compounds",
       anaphor: { kind: "role", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "Resume by role compound" },
       status: "allowed",
       cite: [
@@ -296,7 +296,7 @@ export const grammar = {
       id: "recastPlaceOnH",
       shape: "predicate",
       rejection: "recastPlaceOnH",
-      slots: [{ letters: ["h"], endings: ["r"] }],
+      slots: [{ letters: ["h"], endings: ["resume"] }],
       predicate: "enforceRecastPlace",
       status: "closed",
       decision: "D-102",
@@ -320,8 +320,8 @@ export const grammar = {
       rejection: "genericPlural",
       slotsList: "rejected",
       slots: [
-        { letters: ["z", "d", "b"], root: "eye", endings: ["n"], plural: true },
-        { seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true },
+        { letters: ["z", "d", "b"], root: "eye", endings: ["named"], plural: true },
+        { seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true },
       ],
       status: "allowed",
       message: "the generic pronoun already means people at large, so it takes no -x",

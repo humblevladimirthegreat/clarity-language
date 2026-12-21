@@ -199,7 +199,7 @@ export const grammar = {
       shape: "partner",
       rejection: "turnWordModifier",
       slots: [{ letters: ["w"] }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["y"], endings: ["n"] } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["y"], endings: ["named"] } },
       status: "open",
       note: "The person called is not more or less called.",
       advice: "Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).",

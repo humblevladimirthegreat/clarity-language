@@ -8,9 +8,9 @@
  * - `Who` whose stake it is: the `bl-` party after the sake word, else the turn's speaker (`sp("…")`; a question has
  *   no turn, so `speaker`),
  * - `Sake` the sake root (`uwa` competence), `Stance` the stance vowel (`a` met, `u` unmet), and `Ending` the ending
- *   (`l`, `m`, `r`: the time horizon on met, the changeability on unmet), kept as said.
+ *   by its job (`concrete`, `abstract`, `resume`: the time horizon on met, the changeability on unmet), kept as said.
  *
- * `holds(sake(nm("t:0.0",z),sp("A"),uwa,a,m)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
+ * `holds(sake(nm("t:0.0",z),sp("A"),uwa,a,abstract)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
@@ -21,7 +21,7 @@ import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Detail, Frame, Link, Reading, Term } from "./types.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
@@ -55,7 +55,7 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   const { root, stanceVowel, ending } = s.frame.values;
   const thing = tr.term(s.thing, "z", ctx);
   const who = s.frame.party ? tr.term(s.frame.party, "b", ctx) : tr.speaker(reading);
-  const text = `sake(${thing},${who},${name(root!)},${name(stanceVowel!)},${name(endingCode(ending as Ending))})`;
+  const text = `sake(${thing},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
   tr.rule(ctx, text, []);
   pool(tr, reading, text, reading.claim, 1);
   tr.use(s.detail, s.frame, ...reading.frames);
@@ -93,7 +93,7 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): voi
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const { root, stanceVowel, ending } = f.values;
   const who = f.party ? tr.term(f.party, "b", ctx) : tr.speaker(reading);
-  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(endingCode(ending as Ending))})`;
+  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
   tr.rule(ctx, text, []);
   tr.use(...reading.frames);
@@ -140,7 +140,7 @@ export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void
   const { root, stanceVowel, ending } = s.frame.values;
   // The party is read either way, so the links that say who it is are used.
   const who = s.frame.party ? tr.term(s.frame.party, "b", ctx) : tr.speaker(reading);
-  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(endingCode(ending as Ending))})`, []);
+  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`, []);
   else tr.notes.push({ reading: reading.id, frame: s.frame });
   tr.use(s.link, ...reading.frames);
   if (!accountReading(tr, reading, readingParts(reading))) return;
@@ -203,7 +203,7 @@ export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
 export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, usual?: Frame): void {
   const { root, stanceVowel, ending } = f.values;
   const who = f.party ? tr.term(f.party, "b", ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
-  const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(endingCode(ending as Ending))})`);
+  const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`);
   tr.rule(ctx, sake, []);
   tr.use(f);
   if (!usual) return;

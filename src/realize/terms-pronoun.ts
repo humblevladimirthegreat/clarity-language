@@ -95,7 +95,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
       return `${pos}-←${builtLeaf(values, pos, stem, tables.inventory).slice(pos.length + 1)}${pinMark(values)}`;
     }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
-    const known = leafOf(pos, values["root"], house ? ENDING.named : values["sense"] === "m" ? ENDING.abstract : ENDING.concrete, tables);
+    const known = leafOf(pos, values["root"], house ? ENDING.named : values["sense"] === ENDING.abstract ? ENDING.abstract : ENDING.concrete, tables);
     return `${pos}-←${known.slice(pos.length + 1)}${pinMark(values)}`;
   }
   // A role pointer on **-m** is a share, the part of the one it points to (pronouns.md#share: `dwuzem`, *what the
@@ -117,7 +117,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   if (values["sense"]) {
     const pinnedThing = referent(term.antecedent);
     if (pinnedThing?.kind !== "thing" || pinnedThing.named) throw noRule("a pinned resume of a term with no sense to pin");
-    const sensed = thingLeaf(pinnedThing, pos, values["sense"] === "m" ? ENDING.abstract : ENDING.concrete, tables);
+    const sensed = thingLeaf(pinnedThing, pos, values["sense"] === ENDING.abstract ? ENDING.abstract : ENDING.concrete, tables);
     return `${pos}-←${sensed.slice(sensed.indexOf("-") + 1)}${pinMark(values)}`;
   }
   if (values["ending"] === ENDING.concrete) {

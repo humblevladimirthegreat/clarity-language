@@ -9,6 +9,7 @@ import { join } from "node:path";
 
 import { parseCsv } from "../../../src/csv.js";
 import { FORM_TABLES, formsOf } from "../../../src/forms/tables.js";
+import { ENDING, endingCode } from "../../../src/parse/ending-jobs.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import type { Design } from "./cost.js";
@@ -61,7 +62,7 @@ export function resolvePins(design: Design, pins: readonly Pin[]): Pinned {
       case "nameRoot": {
         const row = parsePublishedCsv(readFileSync(join(REPO_ROOT, "data/lexicon-published.csv"), "utf8")).find((r) => r.concrete === p.sense);
         if (!row) throw new Error(`${PINS_FILE}: no published root with the sense ${p.sense}`);
-        out.forms.push({ form: row.root, why: p.why }, { form: `${row.root}n`, why: p.why });
+        out.forms.push({ form: row.root, why: p.why }, { form: `${row.root}${endingCode(ENDING.named)}`, why: p.why });
         break;
       }
       case "claritish": {

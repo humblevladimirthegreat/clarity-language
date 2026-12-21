@@ -74,7 +74,7 @@ export const grammar = {
       shape: "word",
       summary: "a clause whose verb is vuzuvem: there is …",
       reader: "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
-      slots: [{ letters: ["v"], root: "uzuve", endings: ["m"] }],
+      slots: [{ letters: ["v"], root: "uzuve", endings: ["abstract"] }],
       reads: { class: "structure", classKey: "reading:existence", classNote: "A clause whose verb is `vuzuvem`" },
       prefer: { preferSpelling: "vuzuvem" },
       status: "allowed",
@@ -201,7 +201,7 @@ export const grammar = {
       idKey: "slot:adj",
       shape: "word",
       summary: "hostless gorem: basically the same one already mentioned",
-      slots: [{ letters: ["g"], root: "ore", endings: ["m"] }],
+      slots: [{ letters: ["g"], root: "ore", endings: ["abstract"] }],
       status: "allowed",
       cite: [
         {

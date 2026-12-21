@@ -21,7 +21,7 @@ export const grammar = {
       feature: "name instance -ln",
       rejection: "nameInstanceSlot",
       letters: ["z", "d", "b", "x", "y"],
-      endings: ["ln"],
+      endings: ["nameInstance"],
       message: "-ln (span ^@) is one thing a name applies to: it fills /z/ /d/ /b/, sets the topic on /x/, calls on /y/, or stands as a citation, never on /ɡ/ /v/ /h/ /w/ /th/, and never on a pronoun root or a `gl-` word (`glolowon zaloln`)",
       cite: [
         { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
@@ -40,7 +40,7 @@ export const grammar = {
       shape: "word",
       summary: "content word",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["l", "m", "n", "ln", "r", "rl", "rm", "rn"] }],
+      slots: [{ endings: ["concrete", "abstract", "named", "nameInstance", "resume", "standInLocked", "standInOpen", "standInNamed"] }],
       reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges", classNote: "Read by its `lexReading`" },
       status: "allowed",
       cite: [
@@ -110,7 +110,7 @@ export const grammar = {
       shape: "word",
       summary: "-l concrete / literal",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["l"] }],
+      slots: [{ endings: ["concrete"] }],
       reads: { class: "label", classKey: "ending:l", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: [
@@ -126,7 +126,7 @@ export const grammar = {
       id: "word.ending.m",
       shape: "word",
       summary: "-m abstract / metaphor",
-      slots: [{ endings: ["m"] }],
+      slots: [{ endings: ["abstract"] }],
       reads: { class: "label", classKey: "ending:m" },
       status: "allowed",
       cite: [
@@ -153,7 +153,7 @@ export const grammar = {
       shape: "word",
       summary: "-n proper name",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["named"] }],
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
@@ -362,7 +362,7 @@ export const grammar = {
       summary: "conversation-length bid",
       reader: "A name joined to `-presence`, `-minutes`, `-ask`, or `-passing` is a hello (`SELF-…`) or a call (`y-X-…`) that also says how long the speaker can talk: `-presence` = I have time, we can stay; `-minutes` = I have a few minutes; `-ask` = I have one question or comment; `-passing` = just saying hi, not starting a talk. At a goodbye: leaving soon, about to leave, leaving now. It is the speaker's own time, a statement, never a question to the other person.",
       taughtAt: "conversation-length.md#conversation-length",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["named"] }],
       reads: { class: "frame:force", classKey: "lexReading:greeting" },
       status: "allowed",
       cite: [
@@ -395,7 +395,7 @@ export const grammar = {
       id: "word.ending.ln",
       shape: "word",
       summary: "-ln one thing the name applies to",
-      slots: [{ endings: ["ln"], letters: ["z", "d", "b", "x", "y"] }],
+      slots: [{ endings: ["nameInstance"], letters: ["z", "d", "b", "x", "y"] }],
       reads: {
         class: "label",
         classKey: "ending:ln",
@@ -434,7 +434,7 @@ export const grammar = {
       shape: "word",
       rejection: "nameInstanceSlot",
       slotsList: "rejected",
-      slots: [{ endings: ["ln"], letters: ["g", "v", "h", "w", "th"] }],
+      slots: [{ endings: ["nameInstance"], letters: ["g", "v", "h", "w", "th"] }],
       status: "open",
       note: "**-ln** names one thing that fills a role, and these slots take no participant",
       advice: "Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).",
@@ -449,7 +449,7 @@ export const grammar = {
       shape: "word",
       rejection: "joinNameInstance",
       slotsList: "rejected",
-      slots: [{ letters: ["z", "d", "b", "v", "x", "g", "h", "w", "th", "y"], set: "parser.JOIN_SERIES", endings: ["ln"] }],
+      slots: [{ letters: ["z", "d", "b", "v", "x", "g", "h", "w", "th", "y"], set: "parser.JOIN_SERIES", endings: ["nameInstance"] }],
       status: "open",
       note: "**-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one.",
       advice: "Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`).",

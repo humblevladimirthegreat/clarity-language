@@ -114,7 +114,7 @@ export const grammar = {
       id: "emotionTail",
       shape: "word",
       rejection: "emotionTail",
-      slots: [{ horizon: true, stanceVowel: ["e"] }, { horizon: true, endings: ["n"] }],
+      slots: [{ horizon: true, stanceVowel: ["e"] }, { horizon: true, endings: ["named"] }],
       slotsList: "rejected",
       status: "allowed",
       message: "the emotion tail goes on tha / tho / thu and ends in -r / -m / -l",

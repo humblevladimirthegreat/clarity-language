@@ -15,7 +15,7 @@ export const grammar = {
       id: "token.listVerb",
       shape: "word",
       summary: "list verb",
-      slots: [{ letters: ["v"], endings: ["n"], set: "overlay.listVerb" }],
+      slots: [{ letters: ["v"], endings: ["named"], set: "overlay.listVerb" }],
       reads: {
         class: "structure",
         classKey: "lexReading:listVerb",

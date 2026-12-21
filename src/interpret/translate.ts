@@ -79,7 +79,7 @@ const GENERIC = [
   ...viewClashes(),
   "% Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.",
   "clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).",
-  "clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).",
+  "clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).",
   "% A place on a scale (D22): one place per member and scale, and a place below the top denies the top.",
   "clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.",
   "holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).",
@@ -981,7 +981,7 @@ export class Translator {
    *   the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
    *   no `more(..)`, since the set it ranks in is unstated. The generic rules clash two places and deny the top.
-   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E `l` or `m` (comparatives.md#equatives); the unpicked
+   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E the ending's job, `concrete` or `abstract` (comparatives.md#equatives); the unpicked
    *   marker before `zoem` (knowing.md#when-unsure) gives the bare `zoem` tie, E `m`.
    * - R4c decision 4: a closed tie of two with a factor is `ratio(S, A, B, V)`, no tie (comparative-arity.md#factor);
    *   D21: pooled for questions, since `match()` compares the scale, the factor and the ending.

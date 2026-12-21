@@ -80,7 +80,7 @@ function readResumeSense(word: MorphWord): MorphWord {
   const family = word.family;
   const content = family.kind === "content" || (family.kind === "x" && family.xFamily === "compound");
   if (!content || (word.ending !== ENDING.standInLocked && word.ending !== ENDING.standInOpen)) return word;
-  const resumeSense = (word.ending === ENDING.standInLocked ? ENDING.concrete : ENDING.abstract) as NonNullable<MorphWord["resumeSense"]>;
+  const resumeSense = word.ending === ENDING.standInLocked ? ENDING.concrete : ENDING.abstract;
   return { ...word, ending: ENDING.resume, resumeSense };
 }
 

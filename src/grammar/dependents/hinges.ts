@@ -424,15 +424,15 @@ export const grammar = {
       id: "retiredDespiteHinge",
       shape: "partner",
       rejection: "retiredDespiteHinge",
-      slots: [{ letters: ["h"], root: "eze", endings: ["m"] }],
+      slots: [{ letters: ["h"], root: "eze", endings: ["abstract"] }],
       partner: {
         side: "after",
         need: "forbidden",
         adjacent: true,
         slot: {},
         except: [
-          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { kind: "standIn" } },
-          { host: { letters: ["h"], root: "eze", endings: ["m"] }, partner: { family: ["number"] } },
+          { host: { letters: ["h"], root: "eze", endings: ["abstract"] }, partner: { kind: "standIn" } },
+          { host: { letters: ["h"], root: "eze", endings: ["abstract"] }, partner: { family: ["number"] } },
         ],
       },
       status: "closed",

@@ -19,7 +19,8 @@
 import { type ClassifyTables, classify } from "../parse/classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { parseWord } from "../parse/word.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
 import { allTokens } from "../parse/tokens.js";
@@ -565,7 +566,8 @@ function checkFields(row: ConstructionRow, add: Add): void {
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
   if (row.prefer) checkPrefer(row.prefer, field);
   if (row.reads?.named === false && !(row.slots ?? []).some((s) => !s.endings || s.endings.some((e) => e === ENDING.named || e === ENDING.nameInstance))) {
-    field("reads named false goes on a row with a slot that may end in -n or -ln");
+    const inventory = defaultFormInventory();
+    field(`reads named false goes on a row with a slot that may end in -${endingSpelling(ENDING.named, inventory)} or -${endingSpelling(ENDING.nameInstance, inventory)}`);
   }
 }
 

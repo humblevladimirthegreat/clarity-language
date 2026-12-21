@@ -19,6 +19,6 @@ describe("JOIN_ARITY", () => {
   });
 
   it("puts the -r ending on one-vowel joins only", () => {
-    for (const c of JOIN_ARITY) if (c.ending === "r") assert.equal(c.series.length, 1, `z${c.series}r`);
+    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(c.series.length, 1, `z${c.series}r`);
   });
 });

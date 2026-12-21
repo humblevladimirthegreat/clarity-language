@@ -146,7 +146,7 @@ describe("word-kind traits", () => {
   const rest: ConstructionRow = { id: "reserved.kindSlot", shape: "word", complementOf: "kindSlot", status: "open", note: "n", accept: [], reject: [] };
 
   it("writes seats and endings as the slots an allowed list names", () => {
-    const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["l", "m"] }]);
+    const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["concrete", "abstract"] }]);
     assert.deepEqual(seated!.slots, [{ letters: ["z", "d", "b"] }]);
     assert.equal(seated!.slotsList, "allowed");
     assert.equal("seats" in seated!, false);
@@ -162,7 +162,7 @@ describe("word-kind traits", () => {
   });
 
   it("gives a complement of a twin whose slots are not an allowed list the twin's slots", () => {
-    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["l"] }], slotsList: "rejected" };
+    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["concrete"] }], slotsList: "rejected" };
     const [, comp] = expandRows([twin, rest]);
     assert.deepEqual(comp!.slots, twin.slots);
     assert.equal(comp!.slotsList, "rejected");

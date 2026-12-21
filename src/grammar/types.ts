@@ -18,14 +18,14 @@ export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
 /** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
 export type { JobId, SetName } from "./sets.generated.js";
-import type { JobId, SetName } from "./sets.generated.js";
+import type { JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.generated.js";
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 
 /** A part-of-speech letter. */
 export type Letter = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "y" | "x";
-/** A word ending or seam spelling (`l`, `m`, `n`, `r`, `x`, `ln`, …). */
-export type Ending = string;
+/** A word ending, by its job in `parser.WORD_ENDING_CONSTRUCTIONS` (`concrete`, `named`, `standInBack`, …). */
+export type Ending = ParserWordEndingConstructionsJob;
 
 /** A page sentence a row rests on. `quote` is compared with whitespace and Markdown emphasis removed. */
 export type Cite = { anchor: string; quote: string };
@@ -522,8 +522,10 @@ export type TemplatePosition = {
   name: string;
   /** The word or unit that may stand here. */
   slot?: Slot;
-  /** In a `word` template: the spellings this part may take (`x`, `mx`; an ending `l`). */
+  /** In a `word` template: the spellings this part may take (`x`, `mx`). */
   spell?: string[];
+  /** In a `word` template: the endings this part may take, by job, shown as the default inventory spells them. */
+  endings?: Ending[];
   /** In a `word` template: the part is a content root (`V(CV)+`). */
   root?: true;
   /** In a `word` template: the part is a number body. */
@@ -1277,7 +1279,7 @@ export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending:
 export type ArityCell = {
   /** The join vowel or vowel pair, a key of `JOIN_SERIES` (`a`, `ua`, …). */
   series: string;
-  ending: "l" | "m" | "n" | "r";
+  ending: Extract<Ending, "concrete" | "abstract" | "named" | "resume">;
   /** How many items come before the join. */
   items: 0 | 1;
   /** What the cell does, in the words of the page that teaches it (*closed add of one*). */

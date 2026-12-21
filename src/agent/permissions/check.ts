@@ -111,7 +111,7 @@ function senseLeaf(pos: string, sense: string | undefined, what: string, tables:
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
-  const word = leaf(pos, root, ENDING.concrete as Parameters<typeof leaf>[2], tables);
+  const word = leaf(pos, root, ENDING.concrete, tables);
   invariant(word !== undefined, () => `the root ${root} has no ${pos}- form`);
   return word;
 }

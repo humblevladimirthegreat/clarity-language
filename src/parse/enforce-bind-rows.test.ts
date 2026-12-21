@@ -37,7 +37,7 @@ describe("enforce-bind-rows", () => {
     const pinned = row("resumeSenseName", "resumeSenseName", { kind: "content", state: "pinnedName" });
     const anyTopic = row("anyTopic", "tagUnbound", { kind: "topic" });
     // The slots name the pronoun: tagUnbound as its row would state it, and a slot's pointer vowel read from the binding.
-    const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["l"] }]);
+    const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["concrete"] }]);
     const unsaid = row("pointerUnbound", "pointerUnbound", { kind: "pointer", state: "unbound" }, [{ pointerVowel: ["u"] }]);
     const cases: [ConstructionRow, AnaphorBind, string | undefined][] = [
       // A bound tag assigned again raises, with or without an antecedent; a plain assignment does not.

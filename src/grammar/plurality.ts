@@ -72,7 +72,7 @@ export const grammar = {
       shape: "word",
       summary: "name -x binds its associates to a joined list already named that holds the name",
       anaphor: { kind: "group", side: "bound" },
-      slots: [{ letters: ["z", "d", "b"], endings: ["n"], plural: true }],
+      slots: [{ letters: ["z", "d", "b"], endings: ["named"], plural: true }],
       reads: {
         class: "link",
         classNote: "A name's `-x` whose associates are a group already named in the conversation: the latest earlier `a`-joined list that holds the name, as one group with the name in it, `values.group` `list`. With no such list the associates stay open",
@@ -286,7 +286,7 @@ export const grammar = {
     {
       id: "reciprocal.each",
       shape: "word",
-      slots: [{ letters: ["h"], root: "ewu", endings: ["m", "l"], plural: false, notBl: true }],
+      slots: [{ letters: ["h"], root: "ewu", endings: ["abstract", "concrete"], plural: false, notBl: true }],
       reads: {
         class: "detail:adverb",
         classKey: "reading:reciprocal",
@@ -356,7 +356,7 @@ export const grammar = {
     {
       id: "word.softWe",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], root: "aya", endings: ["m"], plural: false }],
+      slots: [{ letters: ["z", "d", "b"], root: "aya", endings: ["abstract"], plural: false }],
       reads: {
         class: "label",
         classKey: "word:softWe",
@@ -430,7 +430,7 @@ export const grammar = {
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",
-      slots: [{ letters: ["y"], endings: ["l", "m"], plural: true }],
+      slots: [{ letters: ["y"], endings: ["concrete", "abstract"], plural: true }],
       slotsList: "rejected",
       status: "open",
       note: "An interjection addresses no one.",

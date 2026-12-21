@@ -12,7 +12,7 @@ const file: GrammarFile = {
       feature: "f",
       status: "closed",
       decision: "D-58",
-      exceptions: [{ id: "fixture.rule.x", status: "open", slot: { letters: ["z"], endings: ["l"] }, note: "No job yet" }],
+      exceptions: [{ id: "fixture.rule.x", status: "open", slot: { letters: ["z"], endings: ["concrete"] }, note: "No job yet" }],
       accept: [],
       reject: [],
     },

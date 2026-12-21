@@ -3,7 +3,7 @@
  * parts' letters joined give the word back exactly. The respeller (respell.ts) spells a word from these parts.
  */
 import { assertNever } from "../assert.js";
-import { endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
@@ -81,6 +81,12 @@ export class UnspelledWord extends Error {
 }
 
 /** Lays parts left to right, checking each at its offset in `raw`. */
+/** A word's ending as its code letters, a resume pinned to one sense written as the composed ending (`-rl`, `-rm`). */
+function writtenEnding(word: MorphWord): string {
+  if (word.resumeSense !== undefined) return endingCode(word.resumeSense === ENDING.concrete ? ENDING.standInLocked : ENDING.standInOpen);
+  return word.ending ? endingCode(word.ending) : "";
+}
+
 class Layout {
   readonly parts: WordPart[] = [];
   at = 0;
@@ -113,12 +119,12 @@ class Layout {
 
   /** The written length of the tail `ending` + resume sense + plural `x`. */
   tailLength(word: MorphWord): number {
-    return (word.ending ? endingCode(word.ending) : "").length + (word.resumeSense ?? "").length + (word.plural ? 1 : 0);
+    return writtenEnding(word).length + (word.plural ? 1 : 0);
   }
 
   /** The word's ending, with its resume sense as the composed ending written, and its plural `x`, which close the word. */
   tail(word: MorphWord): void {
-    if (word.ending) this.take("ending", endingCode(word.ending) + (word.resumeSense ?? ""));
+    if (word.ending) this.take("ending", writtenEnding(word));
     if (word.plural) this.take("plural", "x");
   }
 

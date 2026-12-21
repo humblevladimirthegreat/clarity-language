@@ -18,7 +18,7 @@ const file: GrammarFile = {
     {
       id: "token.fixture",
       shape: "word",
-      slots: [{ letters: ["g", "h"], endings: ["n"], set: "overlay.joinRelation", root: "an" }],
+      slots: [{ letters: ["g", "h"], endings: ["named"], set: "overlay.joinRelation", root: "an" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", named: false },
       prefer: { preferSlot: "detailsBefore" },
@@ -129,23 +129,23 @@ describe("grammar block render", () => {
   it("writes a slot and a template as one string each", () => {
     assert.equal(slotString({}), "*");
     assert.equal(slotString({ notKind: ["hook", "linker"] }), "not hook|linker");
-    assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["l", "m", "r"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
-    assert.equal(slotString({ letters: ["z"], roots: ["azo", "ulo"], endings: ["l"], plural: true }), "z root azo|ulo -l plural");
+    assert.equal(slotString({ letters: ["th"], set: "parser.HOLDER_HOST_KINDS", endings: ["concrete", "abstract", "resume"], seam: "x" }), "th {parser.HOLDER_HOST_KINDS} -l|m|r +x");
+    assert.equal(slotString({ letters: ["z"], roots: ["azo", "ulo"], endings: ["concrete"], plural: true }), "z root azo|ulo -l plural");
     assert.equal(slotString({ letters: ["d"], bracket: ["[", "("], plural: false }), "d span [|( !plural");
     assert.equal(slotString({ letters: ["x"], landmark: true, body: {} }), "x landmark body");
     assert.equal(slotString({ letters: ["th"], stanceVowel: ["a"], horizon: false }), "th stance a !horizon");
     assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");
-    assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true }), "th -n plural +x right eye");
-    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["n"] }), "-n left uwe|awa");
+    assert.equal(slotString({ letters: ["th"], seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true }), "th -n plural +x right eye");
+    assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["named"] }), "-n left uwe|awa");
     assert.equal(slotString({ letters: ["b"], bl: true }), "b bl");
     assert.equal(slotString({ letters: ["th"], family: ["content"], reading: ["overlay"], overlayKind: ["plan", "want"] }), "th family content reading overlay overlay plan|want");
     assert.equal(slotString({ letters: ["th"], seam: "x", holderKind: ["evidential"] }), "th holder on evidential +x");
     assert.equal(slotString({ letters: ["h"], family: ["say"], answer: ["a", "o"] }), "h family say answer a|o");
     assert.equal(slotString({ letters: ["x"], family: ["content"], notSet: "parser.LINKER_ENGLISH" }), "x !{parser.LINKER_ENGLISH} family content");
-    assert.equal(slotString({ letters: ["w"], endings: ["r"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
-    assert.equal(slotString({ endings: ["m"], pointerVowel: ["o"] }), "-m pointer o");
+    assert.equal(slotString({ letters: ["w"], endings: ["resume"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
+    assert.equal(slotString({ endings: ["abstract"], pointerVowel: ["o"] }), "-m pointer o");
     assert.equal(slotString({ letters: ["h"], part: ["g", "w"] }), "h part g|w");
-    assert.equal(slotString({ endings: ["l"], tagVowels: 2 }), "-l 2 tags");
+    assert.equal(slotString({ endings: ["concrete"], tagVowels: 2 }), "-l 2 tags");
     assert.equal(slotString({ tagVowels: 1 }), "1 tag");
     assert.equal(slotString({ unit: ["predicate"], hosts: false }), "unit predicate !hosts");
     assert.equal(slotString({ unit: ["h", "predicate"], hosts: true, letters: ["g"] }), "unit h|predicate hosts g");
@@ -167,7 +167,7 @@ describe("grammar block render", () => {
       { optional: act },
       { repeat: hook },
       { repeat: act, min: 0, max: 2 },
-      { item: hook, except: [{ endings: ["n"] }] },
+      { item: hook, except: [{ endings: ["named" as const] }] },
     ];
     assert.equal(
       templateString({ scope: "sentence", positions }),
@@ -280,7 +280,7 @@ describe("grammar block render", () => {
           id: "at.fixture",
           shape: "partner",
           rejection: "blNoHost",
-          slots: [{ kind: "hook", vowels: ["ae", "oe"], endings: ["n"], job: ["discourse"], notBl: true }],
+          slots: [{ kind: "hook", vowels: ["ae", "oe"], endings: ["named"], job: ["discourse"], notBl: true }],
           partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", skip: ["w"], agree: "letter", slot: { kind: "act" } },
           at: ["afterJoin", "afterLinker"],
           atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } } },
@@ -359,7 +359,7 @@ describe("grammar partner render", () => {
       partnerString({ side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} }),
       "both * [required, adjacent, skipping w before only, sides agree in letter]",
     );
-    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["l" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
+    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });

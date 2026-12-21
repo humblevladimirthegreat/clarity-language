@@ -14,7 +14,7 @@ import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossInd
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
-export type Ending = "l" | "m" | "n";
+export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
 
 /** A word's ending of any job (`ENDING`, src/parse/ending-jobs.ts), as the reader records it. */
 export type WordEnding = (typeof ENDING)[keyof typeof ENDING];

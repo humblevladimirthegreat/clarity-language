@@ -11,17 +11,17 @@ import { loadDefaultTables } from "./default-tables.js";
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
     const word = { raw: "aor", pos: undefined, ending: "r", family: { kind: "hook", form: "aor" } } as never;
-    assert.equal(slotMatches({ root: "ao", endings: ["r"] }, word), true);
-    assert.equal(slotMatches({ root: "ao", endings: ["l"] }, word), false);
+    assert.equal(slotMatches({ root: "ao", endings: ["resume"] }, word), true);
+    assert.equal(slotMatches({ root: "ao", endings: ["concrete"] }, word), false);
     assert.equal(slotMatches({ root: "oe" }, word), false);
   });
 
   it("reads the hook kind: any hook form, with its ending", () => {
     const hook = (form: string) => ({ raw: form, pos: undefined, ending: form.at(-1), family: { kind: "hook", form } }) as never;
     const content = { raw: "ban", pos: "b", ending: "n", family: { kind: "content", roots: ["ba"] } } as never;
-    assert.equal(slotMatches({ kind: "hook", endings: ["n"] }, content), false);
-    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "discourse"), true);
-    assert.equal(slotMatches({ kind: "hook", endings: ["n"], job: ["discourse"] }, hook("on"), "clause"), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["named"] }, content), false);
+    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "discourse"), true);
+    assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "clause"), false);
   });
 
   // A hooked join (`zerxual`): hook `er`, join series `u` with ending `l`.
@@ -116,9 +116,9 @@ describe("slot-match: the x-family parts and the bl- word", () => {
   });
 
   it("reads left and right roots as any root on that side", () => {
-    assert.equal(slotMatches({ leftRoots: ["uwe", "awa"], endings: ["n"] }, zuwethan), true);
+    assert.equal(slotMatches({ leftRoots: ["uwe", "awa"], endings: ["named"] }, zuwethan), true);
     assert.equal(slotMatches({ leftRoots: ["awa"] }, zuwethan), false);
-    assert.equal(slotMatches({ seam: "x", rightRoots: ["eye"], endings: ["n"] }, theyomeyenx), true);
+    assert.equal(slotMatches({ seam: "x", rightRoots: ["eye"], endings: ["named"] }, theyomeyenx), true);
     assert.equal(slotMatches({ rightRoots: ["eyo"] }, theyomeyenx), false);
     assert.equal(slotMatches({ rightRoots: ["eye"] }, zuwethan), false);
     assert.equal(slotMatches({ leftRoots: ["azozo"] }, noun), false);
@@ -135,8 +135,8 @@ describe("slot-match: the x-family parts and the bl- word", () => {
 describe("slot-match: a join's series", () => {
   it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
     const xon = { raw: "xon", pos: "x", ending: "n", family: { kind: "joinMarker", series: "o" } } as never;
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["n"] }, xon), true);
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["n"] }, xon), false);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["named"] }, xon), true);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["named"] }, xon), false);
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "n", family: { kind: "hook", form: "an" } } as never), false);
   });
 
@@ -181,8 +181,8 @@ describe("slot-match: a pointer's event vowel, a part and a tag's count", () => 
   });
 
   it("counts a tag's vowels: a pair names two, and a word that is no tag none", () => {
-    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwael), true);
-    assert.equal(slotMatches({ endings: ["l"], tagVowels: 2 }, zwal), false);
+    assert.equal(slotMatches({ endings: ["concrete"], tagVowels: 2 }, zwael), true);
+    assert.equal(slotMatches({ endings: ["concrete"], tagVowels: 2 }, zwal), false);
     assert.equal(slotMatches({ tagVowels: 1 }, noun), false);
   });
 });

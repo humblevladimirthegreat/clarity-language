@@ -13,7 +13,7 @@ import { pairException, pairFrame } from "./translate-pairs.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
-import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
+import { ENDING, isEnding } from "../parse/ending-jobs.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -208,8 +208,8 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
  */
 export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
   const { reach = "", part = "", answer = "", ending = "" } = say.values;
-  // The ending goes into the solver's `say(..)` term as its code letters, which `entryOf` reads back.
-  const v = { reach, part, answer, ending: isEnding(ending) ? endingCode(ending) : ending };
+  // The ending goes into the solver's `say(..)` term as its job, which `entryOf` reads back.
+  const v = { reach, part, answer, ending: isEnding(ending) ? ending : "" };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
   if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
   const hosted = say.hosted ? tr.term(say.hosted, "bl", { ...ctx, asserted: false }) : undefined;

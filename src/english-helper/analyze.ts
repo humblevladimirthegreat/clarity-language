@@ -867,7 +867,7 @@ function spellSakes(data: HelperData, slots: readonly Slot[], text: string): voi
   if (!vowel || !roots.length) return;
   const words = ` ${text.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ")} `;
   const said = (cues: readonly string[]) => cues.some((c) => words.includes(` ${c} `));
-  const ending = said(SAKE_ENDINGS[vowel]!.l) ? ENDING.concrete : said(SAKE_ENDINGS[vowel]!.r) ? ENDING.resume : ENDING.abstract;
+  const ending = said(SAKE_ENDINGS[vowel]!.concrete) ? ENDING.concrete : said(SAKE_ENDINGS[vowel]!.resume) ? ENDING.resume : ENDING.abstract;
   const owned = slots.some((slot) => slot.text.toLowerCase() === "my");
   const role = vowel === "a" || vowel === "u" ? (owned ? "g" : "w") : "th";
   for (const s of roots) {

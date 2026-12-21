@@ -221,8 +221,8 @@ function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): st
 /** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
-  if (slot.endings && !slot.endings.includes(word.ending ?? "")) return false;
-  if (slot.notEndings?.includes(word.ending ?? "")) return false;
+  if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
+  if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
   // A stand-in's root is its series (`blarl` is the `a` stand-in).
   if (slot.kind === "standIn") {
     if (!isStandIn(word)) return false;

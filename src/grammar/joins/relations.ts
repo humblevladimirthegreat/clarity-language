@@ -16,7 +16,7 @@ export const grammar = {
       id: "token.joinRelationG",
       shape: "word",
       summary: "join-relation on /ɡ/",
-      slots: [{ letters: ["g"], endings: ["n"], set: "overlay.joinRelation" }],
+      slots: [{ letters: ["g"], endings: ["named"], set: "overlay.joinRelation" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: {
         class: "detail:relation",
@@ -76,7 +76,7 @@ export const grammar = {
       id: "token.joinRelationH",
       shape: "word",
       summary: "join-relation on /h/ or /th/",
-      slots: [{ letters: ["h"], endings: ["n"], set: "overlay.joinRelation" }],
+      slots: [{ letters: ["h"], endings: ["named"], set: "overlay.joinRelation" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "lexReading:joinRelation", attaches: "clause", named: false },
       compare: "bySpelling",
@@ -246,7 +246,7 @@ export const grammar = {
       shape: "word",
       rejection: "wJoinRelation",
       // A join-relation's form on `/w/`: one of the ten list-verb vowels, then `-n` (`wan`).
-      slots: [{ letters: ["w"], set: "parser.JOIN_SERIES", endings: ["n"] }],
+      slots: [{ letters: ["w"], set: "parser.JOIN_SERIES", endings: ["named"] }],
       slotsList: "rejected",
       status: "open",
       note: "`/w/` is never a phrase-list item, so there is no package to name.",

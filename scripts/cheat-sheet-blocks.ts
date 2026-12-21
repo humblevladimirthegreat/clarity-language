@@ -44,7 +44,7 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
-import { endingSpelling } from "../src/parse/ending-jobs.js";
+import { ENDING, endingSpelling } from "../src/parse/ending-jobs.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
@@ -363,22 +363,25 @@ function boundaryRows(): string {
   );
 }
 
+/** An ending as the learner reads it, `-r`. */
+const ending = (job: Parameters<typeof endingSpelling>[0]): string => `-${endingSpelling(job, defaultFormInventory())}`;
+
 /** Learner names of the slots and of what reads each. */
-const SLOT_NAMES: Record<SlotId, { what: string; readBy: string }> = {
+const slotNames = (): Record<SlotId, { what: string; readBy: string }> => ({
   carriedFrame: { what: "Your frame: a channel, a holder, or NOTIONAL", readBy: "Your later statements with no frame of their own" },
   topic: { what: "The topic", readBy: "A topic pronoun" },
-  resume: { what: "The most recent word with each stem", readBy: "A resume on `-r`" },
+  resume: { what: "The most recent word with each stem", readBy: `A resume on \`${ending(ENDING.resume)}\`` },
   rolePointer: { what: "The latest sentence with someone in each part", readBy: "A role pointer" },
-  tag: { what: "Who each tag names", readBy: "A tag on `-r`" },
-  standInBack: { what: "The latest content of each kind", readBy: "A stand-in on `-rth`" },
-  hookResume: { what: "The latest landmark", readBy: "A hook on `-r`" },
-  asOfResume: { what: "The latest as-of pair of each letter", readBy: "An as-of word on `-r` (`henar`)" },
+  tag: { what: "Who each tag names", readBy: `A tag on \`${ending(ENDING.resume)}\`` },
+  standInBack: { what: "The latest content of each kind", readBy: `A stand-in on \`${ending(ENDING.standInBack)}\`` },
+  hookResume: { what: "The latest landmark", readBy: `A hook on \`${ending(ENDING.resume)}\`` },
+  asOfResume: { what: "The latest as-of pair of each letter", readBy: `An as-of word on \`${ending(ENDING.resume)}\` (\`henar\`)` },
   supposition: { what: "The NOTIONAL supposition", readBy: "A question with NOTIONAL" },
   sentenceBefore: { what: "The sentence before", readBy: "A sentence linker, a discourse hook, or a polar word" },
   answer: { what: "A question's blank", readBy: "The sentence right after the question" },
   listener: { what: "Who *you* is", readBy: "`zawan` (*you*) in a turn with no call" },
   addressees: { what: "Who *you all* is: everyone you have called", readBy: "`zawanx` (*you all*)" },
-};
+});
 
 const EVENT_NAMES: Record<EndEvent, string> = {
   newValue: "a new one",
@@ -405,7 +408,7 @@ function slotRows(): string {
   return table(
     ["What carries", "Read by", "Ends with", "Speakers", "Into a quote", "Into an aside", "Stage"],
     DISCOURSE_SLOTS.map((row) => {
-      const names = SLOT_NAMES[row.id];
+      const names = slotNames()[row.id];
       const ends = events.map((e) => endCell(e, row.endedBy[e])).filter((c): c is string => c !== undefined);
       const anchors = [...events.map((e) => row.endedBy[e].anchor), row.kept.anchor, row.quote.anchor, row.aside.anchor].filter(Boolean);
       return [

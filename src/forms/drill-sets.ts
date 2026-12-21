@@ -11,7 +11,7 @@ import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { endingCode, isEnding } from "../parse/ending-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
+import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
@@ -219,7 +219,7 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
       const part = members.find((other) => other !== member && member.startsWith(other));
       if (part === undefined) continue;
       const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && codeOf(slot.endings[0]!) === member));
-      const own = alone.find(({ row }) => row.reads?.classKey === `ending:${member}`) ?? alone[0];
+      const own = alone.find(({ row }) => row.reads?.classKey === `ending:${jobOfForm(inventory, set, member)}`) ?? alone[0];
       const row = own ? `${own.file}#${own.row.id}` : set;
       out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });
     }

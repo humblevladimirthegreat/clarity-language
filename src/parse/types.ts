@@ -8,7 +8,7 @@ import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
 import type { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
-import type { ParserWordEndingConstructionsMember } from "../grammar/sets.generated.js";
+import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
@@ -27,7 +27,10 @@ export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue
 export type Pos = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "x" | "y";
 
 /** Word endings, plus the name instance `-ln` and the stand-in clusters: the members of `parser.WORD_ENDING_CONSTRUCTIONS`. */
-export type Ending = ParserWordEndingConstructionsMember;
+export type Ending = ParserWordEndingConstructionsJob;
+
+/** The two sense endings, concrete and abstract (a left word's own ending, a resume pinned to one sense). */
+export type SenseEnding = Extract<Ending, "concrete" | "abstract">;
 
 /** Writing-style number marker symbols. */
 export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "_-";
@@ -109,7 +112,7 @@ export type MorphWordFamily =
       /** Role compound or role pointer: the label reach vowel(s) after `w` (`zwozuduyel`; role-parts.md#reach). Hook prefix: reach after the stem's `th` seam (`zuexavuvuthol`). Landmark facing: pair reach after `th` (`gazuhothel`; viewpoint.md#landmark-facing). */
       reachVowel?: ReachVowel;
       /** Emotion compose: sake horizon letter moved mid-word (how-you-feel.md#feeling-word). */
-      horizon?: "l" | "m" | "r";
+      horizon?: Extract<Ending, "concrete" | "abstract" | "resume">;
       /** Emotion compose urge: hook vowel(s) for what the feeling pulls toward (how-you-feel.md#feeling-word). */
       locus?: "a" | "e" | "o" | "u" | "ao" | "ae" | "oe" | "ua" | "uo" | "ue";
       /** Numeric prefix: the number body left of the seam (numeric-derivation.md). */
@@ -119,7 +122,7 @@ export type MorphWordFamily =
       /** Hook prefix: the extra-noun hook it spells, **-l** for the `x` seam, **-m** for `mx` (`uol`, `uom`; hook-compounds.md#hook-prefixes). */
       hook?: string;
       /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook. */
-      stemHook?: { leftEnding: "l" | "m"; hook: string };
+      stemHook?: { leftEnding: SenseEnding; hook: string };
       /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
       grade?: "l" | "m" | "r";
     }
@@ -129,7 +132,7 @@ export type MorphWordFamily =
   | {
       kind: "hookCompound";
       leftRoot: string;
-      leftEnding: "l" | "m";
+      leftEnding: SenseEnding;
       hook: string;
     }
   /**
@@ -179,7 +182,7 @@ export type MorphWord = {
   bl?: boolean;
   ending?: Ending;
   /** A content resume pinned to one sense of the stem: **-rl** concrete, **-rm** abstract (`ending` is then `r`; resume-sense.md#resume-sense). */
-  resumeSense?: "l" | "m";
+  resumeSense?: SenseEnding;
   plural?: boolean;
   /** What the word is built from. */
   family: MorphWordFamily;
@@ -255,7 +258,7 @@ export type LexWord = MorphWord & {
   /** Extra-noun hook fused after a cited left word (`awalalul`). */
   hookCompound?: {
     leftRoot: string;
-    leftEnding: "l" | "m";
+    leftEnding: SenseEnding;
     hook: string;
     /** The whole compound as spelled, left word and hook together (`owurolul`). */
     stem: string;

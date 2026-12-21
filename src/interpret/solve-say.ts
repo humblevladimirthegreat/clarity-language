@@ -11,7 +11,7 @@ import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
-import { ENDING, endingCode, endingOfCode } from "../parse/ending-jobs.js";
+import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /**
@@ -55,18 +55,18 @@ export type SayStanding = {
 };
 
 const ANSWERS = new Set(["a", "u", "o", "e"]);
-/** The endings a `sayAt` atom carries, as their code letters. */
-const ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume];
+/** The endings a `sayAt` atom carries, by job. */
+const ENDINGS: readonly string[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
 
 /** A `sayAt(s(I, Say), W, k(P, R[, X]), A, E, T)` atom as an entry; the rules write every one, so a malformed atom throws. */
 export function entryOf(atom: string): SayEntry {
   const [at, who, key, answer, ending, act] = splitAtom(atom).args;
-  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.some((e) => endingCode(e) === ending), () => `malformed sayAt atom: ${atom}`);
+  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.includes(ending!) && isEnding(ending), () => `malformed sayAt atom: ${atom}`);
   const [id, say] = splitAtom(at).args;
   invariant(id !== undefined && say !== undefined, () => `malformed say id in ${atom}`);
   const [part, reach, to] = splitAtom(key).args;
   invariant(part !== undefined && reach !== undefined, () => `malformed say key in ${atom}`);
-  return { key: at, reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending: endingOfCode(ending!), act, ...(to === undefined ? {} : { to }) };
+  return { key: at, reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending, act, ...(to === undefined ? {} : { to }) };
 }
 
 /**

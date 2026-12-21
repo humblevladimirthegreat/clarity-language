@@ -138,8 +138,8 @@ export const grammar = {
         adjacent: true,
         slot: { kind: "standIn" },
         except: [
-          { host: { kind: "hook", vowels: ["a", "ue", "e", "u", "oe"], endings: ["l"] }, partner: { kind: "standIn", root: "a" } },
-          { host: { kind: "hook", vowels: ["a", "e", "oe"], endings: ["m"] }, partner: { kind: "standIn", root: "a" } },
+          { host: { kind: "hook", vowels: ["a", "ue", "e", "u", "oe"], endings: ["concrete"] }, partner: { kind: "standIn", root: "a" } },
+          { host: { kind: "hook", vowels: ["a", "e", "oe"], endings: ["abstract"] }, partner: { kind: "standIn", root: "a" } },
         ],
       },
       status: "open",
@@ -197,11 +197,11 @@ export const grammar = {
       shape: "placement",
       // The set holds the `-l` and `-m` hooks; a titling `-n` hook (`aon`, `proper-names.md#titled-phrases`) is the
       // same hook on the name ending, with the same job.
-      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, { kind: "hook", job: ["extraNoun"], endings: ["n"] }],
+      slots: [{ set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, { kind: "hook", job: ["extraNoun"], endings: ["named"] }],
       placement: {
         scope: "clause",
         positions: [
-          { choice: [{ name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 }, { name: "hook", slot: { kind: "hook", job: ["extraNoun"], endings: ["n"] }, min: 1, max: 1 }] },
+          { choice: [{ name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 }, { name: "hook", slot: { kind: "hook", job: ["extraNoun"], endings: ["named"] }, min: 1, max: 1 }] },
           { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
         ],
       },
