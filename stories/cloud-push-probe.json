@@ -1,19 +1,106 @@
 {
   "cloud": {
-    "copied": "2026-12-21T14:31:18.402Z",
+    "copied": "2026-12-21T18:30:58.237Z",
     "fired": "2026-12-21T14:23:12.495Z",
+    "landingBegun": {
+      "at": "2026-12-21T18:30:58.309Z",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "merged",
+      "tip": "2eea0733bb87547170cbc5e51998e606cd3905df"
+    },
     "session": "cse_01Ly1cjrqGpcB4ijxZL4AZbm",
-    "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11",
+    "tip": "2eea0733bb87547170cbc5e51998e606cd3905df",
     "url": "https://claude.ai/code/cse_01Ly1cjrqGpcB4ijxZL4AZbm"
   },
   "created": "2026-12-21T13:37:28.602Z",
   "life": {
-    "phase": "1",
+    "changes": {
+      "commits": 11,
+      "files_changed": 3,
+      "lines": {
+        "backlog": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 24,
+          "moved": 0,
+          "removed": 1
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 24,
+      "lines_modified": 1,
+      "lines_removed": 1
+    },
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": false,
-    "status": "planned",
+    "sessions": [
+      "170ae1b0-e796-4537-a8a2-218e3bd5cabf"
+    ],
+    "spent": [
+      {
+        "id": "runner-1",
+        "step": "phase 1",
+        "usd": 0.76
+      },
+      {
+        "id": "runner-2",
+        "step": "retro"
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/process": 0.4
+        },
+        "id": "watcher-1",
+        "step": "rebase",
+        "usd": 0.4
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-21T14:23:53.292Z"
   },
   "priority": null,

@@ -120004,5 +120004,482 @@
       "id": "runner-follow-ups-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T17:46:47.878Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T17:46:47.867Z",
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "taken-up"
+    },
+    "seq": 6312,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:48.633Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6313,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T17:46:48.662Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "run-started"
+    },
+    "seq": 6314,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:12:34.756Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-21T18:12:34.660Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      },
+      "text": "(a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own."
+    },
+    "seq": 6315,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:22:11.282Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 6316,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T18:25:52.402Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "phase-started"
+    },
+    "seq": 6317,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:26:01.202Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.31
+      },
+      "finished": "1",
+      "id": "forms-job-series",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "cells": {
+          "opus/session": 10.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 10.31
+      }
+    },
+    "seq": 6318,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:30:58.237Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-copied",
+      "life": {
+        "end": {
+          "at": "2026-12-21T18:29:54.133Z",
+          "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+          "step": "rebase",
+          "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11"
+        },
+        "finished": [
+          "1"
+        ],
+        "phase": "1",
+        "phases": [
+          "1"
+        ],
+        "rest": true,
+        "spent": [
+          {
+            "id": "runner-1",
+            "step": "phase 1",
+            "usd": 0.76
+          },
+          {
+            "id": "runner-2",
+            "step": "retro"
+          }
+        ],
+        "status": "finishing",
+        "takenUp": "2026-12-21T14:23:53.292Z"
+      },
+      "tip": "2eea0733bb87547170cbc5e51998e606cd3905df"
+    },
+    "seq": 6319,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:30:58.334Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:30:58.309Z",
+      "id": "cloud-push-probe",
+      "kind": "cloud-landing-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "merged",
+      "tip": "2eea0733bb87547170cbc5e51998e606cd3905df"
+    },
+    "seq": 6320,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:31:01.048Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:31:01.021Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "rebase",
+      "tip": "9c7c319003f846d36b721be69cef2cefd6d9e540"
+    },
+    "seq": 6321,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:31:01.437Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:31:01.416Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "rebase",
+      "tip": "01e942bd03c80b8a4b250de97c5a3fc77a4788bd"
+    },
+    "seq": 6322,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:32:11.498Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "session-added",
+      "session": "170ae1b0-e796-4537-a8a2-218e3bd5cabf"
+    },
+    "seq": 6323,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:32:11.527Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:32:11.515Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "verify",
+      "tip": "9b469612058318c2df743cc5bdfed1afd5862f89"
+    },
+    "seq": 6324,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:38:13.803Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "phase-started"
+    },
+    "seq": 6325,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:38:15.712Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.85
+      },
+      "finished": "1",
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 96
+        },
+        "cells": {
+          "opus/session": 9.76,
+          "sonnet/session": 1.09
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 10.85
+      }
+    },
+    "seq": 6326,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:38:15.943Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "finishing"
+    },
+    "seq": 6327,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:38:16.040Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T18:38:16.021Z",
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "step-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "retro",
+      "tip": "7f7a5470a8de306d97eceae46ab19189500d554f"
+    },
+    "seq": 6328,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-20",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:39:52.585Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/process": 0.4
+        },
+        "step": "rebase",
+        "usd": 0.4
+      }
+    },
+    "seq": 6329,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:39:52.666Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:39:52.645Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "5f5dfb07298125c5cb3110531deb7749fe155eed",
+      "step": "merge",
+      "tip": "9b469612058318c2df743cc5bdfed1afd5862f89"
+    },
+    "seq": 6330,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:39:52.879Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:39:52.859Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "c9247af07d21f97d9480775a37e424e88101c382",
+      "step": "fold",
+      "tip": "9b469612058318c2df743cc5bdfed1afd5862f89"
+    },
+    "seq": 6331,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:39:53.603Z",
+    "by": "watcher",
+    "command": {
+      "at": "2026-12-21T18:39:53.579Z",
+      "id": "cloud-push-probe",
+      "kind": "step-begun",
+      "main": "c9247af07d21f97d9480775a37e424e88101c382",
+      "step": "cleanup",
+      "tip": "9b469612058318c2df743cc5bdfed1afd5862f89"
+    },
+    "seq": 6332,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:39:54.094Z",
+    "by": "watcher",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 3,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 24,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 24,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "cloud-push-probe",
+      "kind": "done"
+    },
+    "seq": 6333,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
   }
 ]
