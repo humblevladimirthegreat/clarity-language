@@ -4,7 +4,7 @@
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
 import { isActFrameKey } from "../parse/scope.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
+import { asSeries, SERIES, type Series } from "../parse/series-jobs.js";
 import type { Frame, Reading } from "./types.js";
 
 /** The kinds `statementKind` gives, `other` when no row fits. */
@@ -30,7 +30,10 @@ const NOTIONAL = "overlay:notional:th";
 const REHEARSE = "NOTIONAL-rehearse";
 
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
-const firstAct = (input: KindInput): Series | undefined => input.forces[0]?.values["series"];
+const firstAct = (input: KindInput): Series | undefined => {
+  const series = input.forces[0]?.values["series"];
+  return series === undefined ? undefined : asSeries(series);
+};
 const has = (input: KindInput, key: string): boolean => input.frames.some((frame) => frame.key === key);
 /** A command (`o`) or a prohibition (`u`) as the act you really make. */
 const directed = (input: KindInput): boolean => firstAct(input) === SERIES.rankMore || firstAct(input) === SERIES.not;

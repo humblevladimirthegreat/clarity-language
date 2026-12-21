@@ -401,7 +401,7 @@ OrdinaryCompound
 
 hookedJoin
   = hook:HookedJoinHook ("x" { return "x"; }) series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series], ["family.hook", hook]]); }
+    { return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]], ["family.hook", hook]]); }
 
 HookedJoinHook
   = hook:GeneratedHookedJoinHook &("x" { return "x"; })
@@ -411,13 +411,13 @@ HookedJoinHook
 
 joinMarker
   = series:("a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; } / "u" { return "u"; }) ending:("rth" { return "rth"; } / "rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; }) WordEnd
-    { return shapeFields([["ending", ({"rth":"standInBack","rl":"standInLocked","rm":"standInOpen","rn":"standInNamed"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rth":"standInBack","rl":"standInLocked","rm":"standInOpen","rn":"standInNamed"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"a":"and","o":"rankMore","e":"orExactlyOne","u":"not"})[series]]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rth" { return "rth"; }) WordEnd
-    { return shapeFields([["ending", ({"rth":"standInBack"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rth":"standInBack"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("ln" { return "ln"; }) WordEnd
-    { return shapeFields([["ending", ({"ln":"nameInstance"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"ln":"nameInstance"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]); }
 
 plainContent
   = "<" payload:ForeignPayload ">" ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })

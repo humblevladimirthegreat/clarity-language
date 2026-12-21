@@ -226,8 +226,8 @@ export const grammar = {
     {
       id: "hookedJoin.1",
       shape: {
-        parts: [{ name: "hook", shape: "HookedJoinHook" }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" }, "family.hook": { given: "hook" } },
+        parts: [{ name: "hook", shape: "HookedJoinHook" }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "series", set: "parser.JOIN_SERIES_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" }, "family.hook": { given: "hook" } },
       },
     },
     // A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and
@@ -237,16 +237,16 @@ export const grammar = {
     {
       id: "joinMarker.1",
       shape: {
-        parts: [{ name: "series", set: "parser.STAND_IN_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInLocked", "standInOpen", "standInNamed", "standInBack"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        parts: [{ name: "series", set: "parser.JOIN_SERIES_CONSTRUCTIONS", jobs: ["and", "rankMore", "orExactlyOne", "not"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInLocked", "standInOpen", "standInNamed", "standInBack"] }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" } },
         priority: 2,
       },
     },
     {
       id: "joinMarker.2",
       shape: {
-        parts: [{ name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        parts: [{ name: "series", set: "parser.JOIN_SERIES_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" } },
         priority: 1,
       },
     },
@@ -255,8 +255,8 @@ export const grammar = {
     {
       id: "joinMarker.3",
       shape: {
-        parts: [{ name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInBack"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        parts: [{ name: "series", set: "parser.JOIN_SERIES_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInBack"] }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" } },
         priority: 1,
       },
     },
@@ -265,8 +265,8 @@ export const grammar = {
     {
       id: "joinMarker.4",
       shape: {
-        parts: [{ name: "series", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { code: "series" } },
+        parts: [{ name: "series", set: "parser.JOIN_SERIES_CONSTRUCTIONS" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { unset: true }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" } },
       },
     },
 

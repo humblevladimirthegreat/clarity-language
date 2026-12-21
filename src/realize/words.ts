@@ -11,7 +11,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
-import { seriesCode } from "../parse/series-jobs.js";
+import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -29,6 +29,12 @@ export function isPlainEnding(value: string | undefined, among?: readonly WordEn
 export function viewEndingCode(value: string): string {
   if (!isEnding(value)) throw new Error(`no ending ${value} in the view`);
   return endingCode(value);
+}
+
+/** A view's series value (`values.series`) as code letters; throws on a value that is no series. */
+export function viewSeriesCode(value: string): string {
+  if (!isSeries(value)) throw new Error(`no series ${value} in the view`);
+  return seriesCode(value);
 }
 
 type Lexicon = {
@@ -118,6 +124,6 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const concrete = endingCode(ENDING.concrete);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook}x`;
-  const surface = `${front}${seriesCode(series)}${viewEndingCode(ending)}`;
+  const surface = `${front}${viewSeriesCode(series)}${viewEndingCode(ending)}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

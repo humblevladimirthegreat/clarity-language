@@ -19,7 +19,8 @@ import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext 
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
 import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
+import { jobsBySeries, SERIES } from "./series-jobs.js";
+import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -137,15 +138,18 @@ function xFeatures(word: LexWord, family: XFamily): string[] {
   return ids;
 }
 
+/** The stand-in job of each one-vowel series, for the `standIn.*` ids (`standIn.that`). */
+const STAND_IN_JOBS = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
+
 /** Features of a join-marker word that is no overlay: stand-in, restrictor, polar, act word or join. */
 function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "joinMarker" }>): string[] {
   const { series } = family;
-  if (word.reading === "standIn") return [`standIn.${series}`];
+  if (word.reading === "standIn") return [`standIn.${STAND_IN_JOBS.get(series)}`];
   if (word.reading === "standInBack") return [`standInBack.${series}`];
   if (word.reading === "restrictor") {
     // `-r` names no occasion, so its word traces the job of its own section (`har` *sometimes*, not *only when*).
-    const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series as keyof typeof RESTRICTOR_GROUP] : undefined;
-    return [`restrictor.${blank ?? RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
+    const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series] : undefined;
+    return [`restrictor.${blank ?? RESTRICTOR_GROUP[series]}`];
   }
   if (word.pos === "y") {
     // A polar word's series is one of the six `POLAR_GROUP` names; any other `/y/` join word is a force vowel.

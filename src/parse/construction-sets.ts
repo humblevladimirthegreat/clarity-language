@@ -1,9 +1,10 @@
 /**
  * The id inventories of the parser: the members of each construction group, under the group's own name and in its
- * order, as lists of id strings. The series maps of the join-marker words read their keys from these lists.
+ * order, as lists of id strings. A group whose members are a form table's (the endings, the series, the stand-ins, the
+ * force vowels) lists the table's spellings, and its row ids take each member's job (`join.rankMore`, `standIn.that`).
  */
 import { formsOf } from "../forms/tables.js";
-import { SERIES, type Series } from "./series-jobs.js";
+import type { Series } from "./series-jobs.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
@@ -86,45 +87,41 @@ export const HOOK_FORM_CONSTRUCTIONS = formsOf(HOOK_FORM_CONSTRUCTIONS_FORMS) as
  */
 export const RANGE_MEMBER_CONSTRUCTIONS = formsOf(RANGE_MEMBER_CONSTRUCTIONS_FORMS) as readonly ParserRangeMemberConstructionsMember[];
 
-/** Join fence series vowel (joins.md, comparatives.md). */
+/** Join fence series vowel (joins.md, comparatives.md): the table's spellings, which the `join.*` ids name by job. */
 export type JoinSeries = (typeof JOIN_SERIES_CONSTRUCTIONS)[number];
 
-/** The four single vowels: the stand-in series. */
-type Vowel = (typeof STAND_IN_CONSTRUCTIONS)[number];
+type PolarSeries = "inOrder" | "everythingBut" | "rankLess" | "andOr" | "equalRank" | "anythingBut";
 
-/**
- * Polar series → {@link POLAR_CONSTRUCTIONS} key. Keyed by series (`SERIES.andOr`), which the compiler sees as a string,
- * so the record is asserted to its letter-keyed type; the test `maps each series to a member of its group` checks it.
- */
-export const POLAR_GROUP = {
-  [SERIES.andOr]: "starter",
-  [SERIES.anythingBut]: "fuller",
-  [SERIES.inOrder]: "starter",
-  [SERIES.rankLess]: "starter",
-  [SERIES.everythingBut]: "fuller",
-  [SERIES.equalRank]: "fuller",
-} satisfies Partial<Record<Series, (typeof POLAR_CONSTRUCTIONS)[number]>> as Record<Exclude<JoinSeries, Vowel>, (typeof POLAR_CONSTRUCTIONS)[number]>;
+/** Polar series job → {@link POLAR_CONSTRUCTIONS} key: the six two-vowel series. */
+export const POLAR_GROUP: Readonly<Record<PolarSeries, (typeof POLAR_CONSTRUCTIONS)[number]>> = {
+  andOr: "starter",
+  anythingBut: "fuller",
+  inOrder: "starter",
+  rankLess: "starter",
+  everythingBut: "fuller",
+  equalRank: "fuller",
+};
 
-/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`; asserted as {@link POLAR_GROUP} is. */
-export const RESTRICTOR_GROUP = {
-  [SERIES.and]: "onlyWhen",
-  [SERIES.everythingBut]: "always",
-  [SERIES.not]: "set",
-  [SERIES.orExactlyOne]: "set",
-  [SERIES.andOr]: "set",
-  [SERIES.anythingBut]: "set",
-  [SERIES.rankMore]: "ranked",
-  [SERIES.inOrder]: "ranked",
-  [SERIES.equalRank]: "ranked",
-  [SERIES.rankLess]: "ranked",
-} satisfies Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]> as Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>;
+/** Restrictor series job → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`. */
+export const RESTRICTOR_GROUP: Readonly<Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
+  and: "onlyWhen",
+  everythingBut: "always",
+  not: "set",
+  orExactlyOne: "set",
+  andOr: "set",
+  anythingBut: "set",
+  rankMore: "ranked",
+  inOrder: "ranked",
+  equalRank: "ranked",
+  rankLess: "ranked",
+};
 
 /** The same for a restrictor on `-r`, which names no occasion: `har`, `her` and `hur` share one job, and `hor` ranks. */
-export const RESTRICTOR_BLANK_GROUP: Partial<Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
-  [SERIES.and]: "sometimes",
-  [SERIES.orExactlyOne]: "sometimes",
-  [SERIES.not]: "sometimes",
-  [SERIES.rankMore]: "ranked",
+export const RESTRICTOR_BLANK_GROUP: Readonly<Partial<Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>>> = {
+  and: "sometimes",
+  orExactlyOne: "sometimes",
+  not: "sometimes",
+  rankMore: "ranked",
 };
 
 /**

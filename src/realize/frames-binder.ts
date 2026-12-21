@@ -3,7 +3,7 @@
  * written by the list it closes, and a first mention's new-member frame, written by its noun on the frame's ending.
  */
 import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
+import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
 import { isPlainEnding } from "./words.js";
 import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
@@ -43,7 +43,7 @@ export function hostedNewMember(frame: MeaningFrame, details: readonly MeaningDe
 /** A list that brings in a new member (joins.md#everything-ua): an `a`-series list, or a one-vowel join's `-r` list. */
 function memberList(list: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const series = list.values["series"];
-  return series === SERIES.and || (list.values["ending"] === ENDING.resume && series !== undefined && ONE_VOWEL_SERIES.has(series));
+  return series === SERIES.and || (list.values["ending"] === ENDING.resume && series !== undefined && isSeries(series) && ONE_VOWEL_SERIES.has(series));
 }
 
 /** The series a join word writes with one vowel: *and*, *rank more*, *not*, *or exactly one*. */

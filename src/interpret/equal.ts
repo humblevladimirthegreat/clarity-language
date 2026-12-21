@@ -271,7 +271,7 @@ const actValues = ({ carried: _carried, ...values }: Record<string, string | und
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
 /** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
-const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && [SERIES.equalRank, SERIES.rankLess, SERIES.everythingBut].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
+const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ([SERIES.equalRank, SERIES.rankLess, SERIES.everythingBut] as readonly string[]).includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
 
 /**
  * A tone mark compares by its mark alone, where its frame sits being its reach: a free-standing mark colors each word

@@ -8,6 +8,7 @@ import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeMember, codeSets, spellCode } from "./word-codes.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { seriesCode } from "./series-jobs.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -77,13 +78,13 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
         return (tables?.inventory ? codeMember(codeSets("rootEnding"), code, tables.inventory)?.member : undefined) ?? code;
       };
     case "series":
-      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("series", word.family.series, tables) : undefined);
+      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("series", seriesCode(word.family.series), tables) : undefined);
     case "ending":
       return (word, tables) => spelled("ending", word.ending === undefined ? undefined : endingCode(word.ending), tables);
     // A join's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it; a join no
     // member holds on its role letter is its series and ending so spelled, which no member's spelling then matches.
     case "seriesEnding":
-      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", word.family.series + (word.ending ? endingCode(word.ending) : ""), tables, word.pos ?? "") : undefined);
+      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", seriesCode(word.family.series) + (word.ending ? endingCode(word.ending) : ""), tables, word.pos ?? "") : undefined);
     case "hook":
       return (word, tables) => spelled("hook", hookCode(word), tables);
     case "roleLetter":
@@ -191,7 +192,7 @@ export function checkSlot(id: string, slot: Slot): void {
   if (slot.notSet !== undefined && !SET_PARTS[slot.notSet]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.notSet} in a slot's notSet (no word part for it in SET_PARTS)`);
 }
 
-/** A word's root as a `Slot` reads it: a hook's vowels, a join's series (`o` in `xon`), a one-root content word's root. */
+/** A word's root as a `Slot` reads it: a hook's vowels, a join's series job (`rankMore` in `xon`), a one-root content word's root. */
 function slotRoot(word: LexWord): string | undefined {
   const family = word.family;
   if (family.kind === "hook") return family.form.slice(0, -1);
@@ -223,7 +224,7 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
   if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
   if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
-  // A stand-in's root is its series (`blarl` is the `a` stand-in).
+  // A stand-in's root is its series job (`blarl` is the `and` stand-in).
   if (slot.kind === "standIn") {
     if (!isStandIn(word)) return false;
     if (slot.root !== undefined && !(word.family.kind === "joinMarker" && word.family.series === slot.root)) return false;

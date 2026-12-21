@@ -163,7 +163,7 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       const to = at && (checkedBack(tr, at) ?? at);
       const force = to?.frames.find((f) => f.key === "edge:force");
       const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
-      if ([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut].includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
+      if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
       else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && answerable(to)) {
         out.used.push(l);
         out.answer = { to, sign: series === SERIES.inOrder ? 1 : -1 };

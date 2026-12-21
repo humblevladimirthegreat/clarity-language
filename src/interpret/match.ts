@@ -21,7 +21,7 @@ import { asMember, claimMemberLists, collective, compoundHeads, throughAnteceden
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
+import { asSeries, SERIES, type Series } from "../parse/series-jobs.js";
 
 export { throughAntecedent };
 
@@ -752,8 +752,9 @@ function standingOf(series: Series, index: number, size: number): Pick<ListStand
 export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   const out = new Map<Frame, ListStanding[]>();
   for (const list of reading.stanceLists ?? []) {
-    const series = list.values["series"];
-    invariant(series !== undefined, () => `stance list \`${list.key}\` has no join series`);
+    const value = list.values["series"];
+    invariant(value !== undefined, () => `stance list \`${list.key}\` has no join series`);
+    const series = asSeries(value);
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";
       const frames = nested ? frameMembers(member) : [member as Frame];
