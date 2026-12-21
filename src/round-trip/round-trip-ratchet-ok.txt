@@ -567,6 +567,7 @@ fill-ask-roles.md ec03a0e4e2 yel dodozel dogozel dar zazozon vayebel.
 firm-soft.md 35c1948082 yom vowurol.
 firm-soft.md 48069776b4 yur vowurol.
 firm-soft.md 569dbafb6f yor vowurol.
+firm-soft.md 75cebbacf4 yer.
 firm-soft.md 7fbce63e7a yum vowurol.
 firm-soft.md 90988156f6 yol vowurol.
 firm-soft.md aaedec790e yom vowurol zayan.
@@ -1083,13 +1084,10 @@ more-turn-words.md 13f47e042b welazem glugomam yuburol.
 more-turn-words.md 1499c88a8e yul yol dubogal vabuvul.
 more-turn-words.md 191f71a84f yol yal vowurol zawan.
 more-turn-words.md 1f76a9f49a yel yel zazozon vowurol.
-more-turn-words.md 21f9905c6b yam yel
 more-turn-words.md 25b8b05a43 yel yul ? zawan vudurul.
 more-turn-words.md 302f4495a6 yol yel vabuvul dubogal zawan.
-more-turn-words.md 31bba47908 yom yol
 more-turn-words.md 47836fb734 welazem yemem.
 more-turn-words.md 4a850e1c57 yom yol vehohel.
-more-turn-words.md 4b2b6917e3 yul yul
 more-turn-words.md 528484d52e yom yel vabuvul dubogal zawan.
 more-turn-words.md 52ee8bc8d3 yul yul vozuyul.
 more-turn-words.md 58466714e2 yal yel ?zar vegemal.
@@ -1104,10 +1102,12 @@ more-turn-words.md c9e10d370f yel zar vegemal.
 more-turn-words.md ccd53c9528 yol yol vabuvul dubogal.
 more-turn-words.md d939623449 yul vozuyul.
 more-turn-words.md d9677004e8 yel yal ?zar dubogal vabuvul.
+more-turn-words.md deef7effe5 yel yel.
 more-turn-words.md e07806d55f yul yel ? zawan vudurul.
 more-turn-words.md e18c0e5c4c yel yol ? zawan vudurul.
 more-turn-words.md e534ca6ab5 yol guyulom.
 more-turn-words.md f57408fdb7 yam yel ?zar vegemal.
+more-turn-words.md feeb578e17 yel yul.
 more-turn-words.md ffcb1b4582 glolamam yalazun.
 nested-dependents.md 01a0fe033a zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
 nested-dependents.md 4ebad043dc zazozon guzemel thahum blarl zalazun vowurol thahum blarl z…
@@ -2209,35 +2209,17 @@ tail-suffixes.md 7f3117080f zohahayel
 tail-suffixes.md a06401dd6b zahuyayel
 tail-suffixes.md b2a6f39897 zebahehal
 tail-suffixes.md d16b266fd7 zohahazel
-talking.md 001b259644 yol yal
 talking.md 03c3aa8275 yemel. yemem.
-talking.md 116a1a780a yul yur
 talking.md 1c01f4adc4 yel yaol
 talking.md 22a34a6e24 yel yuol
-talking.md 26b083d445 yol yol
-talking.md 2acabeb06b yul yel
-talking.md 2d6b06e242 yel yel
 talking.md 2dda4daf0b yel yoem
-talking.md 39df20b905 yal yol
-talking.md 3b4b573d0d yom yel
 talking.md 50e6c86d5a yel zarx vowurol.
-talking.md 534857e873 yal yer
-talking.md 5cbd5a23a8 yol yem
-talking.md 802ee15594 yom yom
-talking.md 8b592ba8d9 yal yal
-talking.md 8c87a7e940 yar yel
-talking.md 8fb37b63a3 yol yul
 talking.md 9052164f8d yel yuel
 talking.md a6bde7352b yel zar dar vayebel.
-talking.md b4b641aaea yal yul
-talking.md bca69cdfe8 yol yom
 talking.md bcf5bf4520 yel yael
 talking.md c8ccfe19f5 yel yaor
-talking.md d9c2aeceb9 yum yal
-talking.md dde5f196ca yor yal
 talking.md f4cd1b7b80 yel yol
 talking.md f9f06a9e08 yem yal
-talking.md fdd698cccb yal yem
 thanks-and-sorry.md 088bb5b4b2 thawethum blawan.
 thanks-and-sorry.md 0f3864fc16 thuwatham.
 thanks-and-sorry.md 2019f943e6 thawethur blawan.
