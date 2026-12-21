@@ -163,8 +163,11 @@ In priority order. Each cites its section above.
 | `forms-fragment-tags` | [Fragments](#fragments): the tag read by every tool and the site, the tagger and its `--write`; areas `language`, `tooling` |
 | `forms-fragment-hand-tags` | [Fragments](#fragments): the sequence tag (decision 6), the tagger's hand-tag input, the hand tags on what the tagger leaves; areas `language`, `tooling` |
 | `forms-fragment-check` | [Fragments](#fragments): the build check, sequence tags included, the notes on the tag; areas `language`, `tooling` |
-| `forms-fixed-codes` | The codes of the code-table sets kept apart from the tree's spellings, so a trade committed to a form table builds (decision 1 of `forms-fragment-trial.md#open-decisions`); areas `engine`, `tooling` |
-| `forms-fragment-trial` | [Fragments](#fragments): the trial retie of two word endings, after `forms-drill-follow-ups-2026-12-20` makes the ending set buildable and `forms-fixed-codes` keeps its codes fixed; area `tooling` |
+| `forms-fixed-codes` | The ending set's members named by their jobs, never by the tree's letters, so a trade of endings committed to a form table builds (decision 1 of `forms-fragment-trial.md#open-decisions`, built by decision 1 of `forms-fixed-codes.md#open-decisions`); areas `engine`, `tooling` |
+| `forms-fragment-trial` | [Fragments](#fragments): the trial retie of two word endings, after `forms-drill-follow-ups-2026-12-20` makes the ending set buildable and `forms-fixed-codes` names the endings by their jobs; area `tooling` |
+| `forms-job-series` | The series and series-ending sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
+| `forms-job-role-letters` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
+| `forms-job-closed-sets` | The closed-word, overlay-sense, pronoun and hook sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows and their functions, the overlap check |
 | `forms-words-spelled-once` | A word built from codes spelled in one step, the respeller's word step, under the tables' inventory, in place of a `spellCode` / `spellFront` at each builder ([the drill](#drill)); areas `language`, `engine` |
