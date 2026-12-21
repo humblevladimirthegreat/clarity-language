@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "42a42027a46ad421",
+  "sceneHash": "6737a78e6e69ea6b",
   "scenes": {
     "removeRunState": {
       "tree": {
@@ -454,7 +454,7 @@
             "refs/tips/bbb"
           ],
           "ok": true,
-          "out": "075eceb550afbb66be46229ce75e2e3237311540",
+          "out": "bc42cbf92f5a6a133e004f5871af06d0310392d2",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -634,7 +634,7 @@
             "refs/heads/run/w"
           ],
           "ok": true,
-          "out": "075eceb550afbb66be46229ce75e2e3237311540\trefs/heads/run/w\n",
+          "out": "bc42cbf92f5a6a133e004f5871af06d0310392d2\trefs/heads/run/w\n",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -659,7 +659,7 @@
             "origin/run/w^{commit}"
           ],
           "ok": true,
-          "out": "075eceb550afbb66be46229ce75e2e3237311540",
+          "out": "bc42cbf92f5a6a133e004f5871af06d0310392d2",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -667,10 +667,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "075eceb550afbb66be46229ce75e2e3237311540:docs/plans/run-state/w/record.json"
+            "bc42cbf92f5a6a133e004f5871af06d0310392d2:docs/plans/run-state/w/record.json"
           ],
           "ok": true,
-          "out": "{\n  \"version\": 17,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
+          "out": "{\n  \"version\": 17,\n  \"stories\": {\n    \"w\": {\n      \"life\": {\n        \"phase\": \"P2\",\n        \"spent\": [\n          {\n            \"step\": \"phase 1\",\n            \"points\": 2\n          },\n          {\n            \"step\": \"retro\",\n            \"points\": 1,\n            \"exit\": 0\n          }\n        ],\n        \"status\": \"finishing\"\n      },\n      \"priority\": null,\n      \"skipRetro\": false,\n      \"created\": null,\n      \"staged\": {}\n    }\n  },\n  \"epics\": {},\n  \"events\": []\n}",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -678,10 +678,10 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "075eceb550afbb66be46229ce75e2e3237311540:docs/plans/run-state/w/cloud.log"
+            "bc42cbf92f5a6a133e004f5871af06d0310392d2:docs/plans/run-state/w/cloud.log"
           ],
           "ok": false,
-          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in '075eceb550afbb66be46229ce75e2e3237311540'",
+          "out": "fatal: path 'docs/plans/run-state/w/cloud.log' does not exist in 'bc42cbf92f5a6a133e004f5871af06d0310392d2'",
           "reason": "other",
           "tree": "6bbee306e5f988ba"
         },
@@ -721,7 +721,7 @@
             "-b",
             "run/w",
             "<root>/.claude/worktrees/w",
-            "075eceb550afbb66be46229ce75e2e3237311540"
+            "bc42cbf92f5a6a133e004f5871af06d0310392d2"
           ],
           "ok": true,
           "out": "",
@@ -794,7 +794,7 @@
             "main^{commit}"
           ],
           "ok": true,
-          "out": "fcc9a2ebb8fb03aa1073628dc4c959925109398f",
+          "out": "035f0392c48ccb0ff291373b2a4cb1923bbdea17",
           "tree": "6bbee306e5f988ba"
         },
         {
@@ -819,7 +819,7 @@
             "main^{commit}"
           ],
           "ok": true,
-          "out": "fcc9a2ebb8fb03aa1073628dc4c959925109398f",
+          "out": "035f0392c48ccb0ff291373b2a4cb1923bbdea17",
           "tree": "6bbee306e5f988ba"
         },
         {

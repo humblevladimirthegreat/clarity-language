@@ -929,6 +929,7 @@ describe("what a long-lived process does about a store at another version", () =
         fire: never("fire"),
         routine: never("routine"),
         heldPollMs: 1,
+        optimize: { runLogged: never("the optimize's launcher"), measure: never("the optimize's measure") },
         restart: (_root, id, mark) => (restarts.push(`${id} ${mark}`), started),
         restartedFor,
       };

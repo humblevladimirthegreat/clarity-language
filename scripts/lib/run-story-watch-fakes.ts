@@ -107,7 +107,12 @@ export type WatchWorld = {
   merged: StoryRun[];
   worktrees: string[];
   lines: string[];
+  /** Each launcher the optimize after a landing ran, as `<cwd> <log> <command> <args>`. */
+  optimizes: string[];
 };
+
+/** The `spent` entry the fakes' measure of an optimize after a landing hands back. */
+export const LANDED_OPTIMIZE = { step: "optimize" as const, usd: 0.25 };
 
 /**
  * Fakes for the watcher: `ls-remote` answers each poll with the next of `tips` (the last one again once they run out,
@@ -118,7 +123,9 @@ export type WatchWorld = {
  * `real`, when set, is git itself (a scene's runners, `git-scene.ts`), in place of every answer below; each call is
  * still kept in `gitCalls`, and the throwaway folder of a branch commit goes after `worktree remove`, as git removes
  * it, since a replay removes nothing.
- * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default).
+ * `lsRemote`, when set, answers `ls-remote` in place of `tips`; `now` is the clock (12:00 by default). The optimize
+ * after a landing runs no launcher: it keeps each run in `optimizes` and exits `optimizeExit` (0 by default; null for
+ * one that did not start), and its measure hands back `LANDED_OPTIMIZE`.
  *
  * Git answers from what the test merged and pushed, as a real repo would: `merge-base --is-ancestor A main` holds only
  * for a commit the fake's `merge` merged (the start its run worktree was made from) and `A B` for `A` = `B`;
@@ -148,8 +155,10 @@ export function watchFakes(o: {
   lsRemote?: (args: string[]) => GitResult;
   now?: () => Date;
   real?: { git: GitRun; gitRaw: GitRun };
+  optimizeExit?: number | null;
 }): WatchWorld {
   const fires: string[] = [];
+  const optimizes: string[] = [];
   const gitCalls: string[][] = [];
   const merged: StoryRun[] = [];
   const worktrees: string[] = [];
@@ -267,8 +276,15 @@ export function watchFakes(o: {
     },
     routine: () => ROUTINE,
     heldPollMs: 1,
+    optimize: {
+      runLogged: async (cwd, log, command, args) => {
+        optimizes.push([cwd, log, command, ...args].join(" "));
+        return o.optimizeExit === undefined ? 0 : o.optimizeExit;
+      },
+      measure: () => () => LANDED_OPTIMIZE,
+    },
   };
-  return { deps, fires, gitCalls, merged, worktrees, lines };
+  return { deps, fires, gitCalls, merged, worktrees, lines, optimizes };
 }
 
 /** The phases of the plan a branch's state names. */

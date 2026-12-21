@@ -67,12 +67,13 @@ export const END_STEP_WORDS: Record<EndStep, string> = { audit: "auditing", retr
 
 /**
  * The end step a `finishing` story goes on at: the first of a refill's audit, the retro and the optimize (both
- * skipped under `skipRetro`) that `spent` does not record, else the merge. `spent` is the story state's record of the
- * end steps done; a `retro` entry with `skipped` (the retro gate skipped it) counts as the retro and the optimize done.
+ * skipped under `skipRetro`; the optimize too when `optimizes` is false, as for a cloud session's run) that `spent`
+ * does not record, else the merge. `spent` is the story state's record of the end steps done; a `retro` entry with
+ * `skipped` (the retro gate skipped it) counts as the retro and the optimize done.
  */
-export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep; skipped?: string | undefined }[], skipRetro: boolean): EndStep {
+export function nextEndStep(refill: boolean, spent: readonly { step: StoredStep; skipped?: string | undefined }[], skipRetro: boolean, optimizes = true): EndStep {
   const done = new Set<string>(spent.flatMap((e) => (e.step === "retro" && e.skipped !== undefined ? ["retro", "optimize"] : [e.step])));
-  const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", "optimize"] as const))];
+  const steps: EndStep[] = [...(refill ? (["audit"] as const) : []), ...(skipRetro ? [] : (["retro", ...(optimizes ? (["optimize"] as const) : [])] as const))];
   return steps.find((s) => !done.has(s)) ?? "merge";
 }
 

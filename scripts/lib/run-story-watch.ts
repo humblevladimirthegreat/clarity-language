@@ -6,7 +6,8 @@
 // tip. A tip the store holds already is not read again, so a watcher started a second time copies nothing twice. The
 // session's log lines that are new at a tip go to the watcher's own log. The landing is `landStory` of
 // `run-story-land.ts`, the code `npm run run-story -- <id> --land` lands once with; then it pushes `main` and deletes
-// the branch on `origin`. A stop on the branch, a tip whose record file cannot be read, or a failed landing is written
+// the branch on `origin`, and the watcher runs the plain optimize launcher on the retro's tips (`optimizeLanded` of
+// `run-story-optimize.ts`), which the cloud session left to it. A stop on the branch, a tip whose record file cannot be read, or a failed landing is written
 // into the story's `cloud` part and exits 3. Neither ever pulls or rebases `main`. The watcher of a held launch first
 // checks once a minute, locally, whether the launch may fire now, and fires it with the launch's own `fireStory`.
 // While it runs, its pid is in the story's pid file (`writeWatcherPid`); at each poll, a watcher whose pid file names
@@ -25,6 +26,7 @@ import type { Life } from "./run-queue-life.ts";
 import { remoteTip } from "./run-queue-procs.ts";
 import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { copyTip, landStory, recordStop, type WatchDeps } from "./run-story-land.ts";
+import { optimizeLanded } from "./run-story-optimize.ts";
 import { fireStory, launchBlock, startWatcher } from "./run-story-launch.ts";
 import { removeWatcherPid, replacedBy, writeWatcherPid } from "./run-story-record.ts";
 import { restartDecision, STORE_RESTART_ENV, takeRestartMark } from "./run-story-restart.ts";
@@ -154,8 +156,9 @@ async function fireWhenClear(root: Checkout, id: string, deps: WatchDeps): Promi
  * exit 3. A tip the store does not hold yet it copies (`copyTip`), and logs the session's new log lines and what the
  * copied lifecycle says. A stop or a park recorded after the session was fired (an older one is the lost session's,
  * which `--again` resumes) is written into `cloud.stop` and logged with the session URL: exit 3. So is a tip that
- * cannot be copied. `finishing` with the retro recorded lands the story (`landStory`). For a story that is not in the
- * cloud it exits 2, and once the story is no longer there (a landing by hand), 0.
+ * cannot be copied. `finishing` with the retro recorded lands the story (`landStory`), and a landing that exits 0
+ * having pushed `main` is followed by the optimize (`optimizeLanded`), whose outcome leaves the exit as it is. For a
+ * story that is not in the cloud it exits 2, and once the story is no longer there (a landing by hand), 0.
  *
  * A store call that finds the store at another version than this code ends it too (`restartDecision`): it starts
  * itself again as a fresh process and exits 0, or, when it is itself the fresh process of that error, logs both
@@ -265,7 +268,12 @@ async function watchBranch(root: Checkout, id: string, deps: WatchDeps): Promise
       deps.log(`watch: ${id} ${wait.parked ? "PARKED" : "STOPPED"}: ${wait.reason}; session ${cloud.url}; answer it, then npm run run-story -- ${id} --cloud --again`);
       return 3;
     }
-    // A cloud run lands only with its retro recorded, whatever the local `skipRetro` says.
-    if (!recorded && landable(life)) return landStory(root, id, deps);
+    // A cloud run lands only with its retro recorded, whatever the local `skipRetro` says. Once the landing has
+    // pushed main, which put the retro's tips file there, the watcher runs the plain launcher (`optimizeLanded`).
+    if (!recorded && landable(life)) {
+      const code = await landStory(root, id, deps);
+      if (code === 0 && (deps.push ?? true)) await optimizeLanded(root, id, deps);
+      return code;
+    }
   }
 }

@@ -2513,7 +2513,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "aabfeaf01235",
+    "hash": "e9a0a03fc9d0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2538,6 +2538,15 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-story-launch.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/run-story-optimize.test.ts": {
+    "hash": "b205f154e730",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -3881,7 +3890,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "9e8d8b109b12",
+    "hash": "4c9ce5e7f8a6",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
