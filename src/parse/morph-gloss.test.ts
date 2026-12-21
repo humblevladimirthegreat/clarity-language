@@ -205,7 +205,7 @@ const LINES: [string, string][] = [
   ["zazozon venumuthel blalazun", "z-Azozon | [v-misstate-th-pair | bl-Alazun]"],
   // role pointers gloss their role and event, not the referent
   ["zazozon vayebel dwuzor", "z-Azozon | v-see | d-←episode-agent.self"],
-  ["zazozon zalazun zal vowurol. zwuzerx vehohel", "[z-Azozon | z-Alazun | z-and] | v-walk . z-←episode-agent.same-x | v-sit"],
+  ["zazozon zalazun zal vowurol. zwuzerx vehohel.","[z-Azozon | z-Alazun | z-and] | v-walk . z-←episode-agent.same-x | v-sit"],
   ["zazozon vowurol. dwuher vayebel", "z-Azozon | v-walk . d-←episode-manner.same | v-see"],
   ["zazozon vowurol. dwuver vayebel", "z-Azozon | v-walk . d-←episode-event.same | v-see"],
   // numeric prefix glosses the number, the seam, then the stem

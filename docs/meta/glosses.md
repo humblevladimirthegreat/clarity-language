@@ -491,9 +491,9 @@ No note: *as I remember* already says whose memory it is. Do not render the over
 
 ### Numbered alternative + unmet pleasure
 
-> `xrowul zobevam grobal. zuwenx thodethur.`
+> `xrowul zobevam grobal. zuwenx vuzuvem thodethur.`
 >
-> x-starting-with | z-problem | g-1st . z-speaker-x | th-pleasure-unmet-passing
+> x-starting-with | z-problem | g-1st . z-speaker-x | v-exist | th-pleasure-unmet-passing
 >
 > "First problem: we're not enjoying this."
 

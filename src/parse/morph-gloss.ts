@@ -37,6 +37,7 @@ import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
 import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
 import { parseWithTables } from "./parse-core.js";
+import { ConstructionError } from "./enforce.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { gradesRestrictor } from "./mark-context.js";
@@ -82,7 +83,7 @@ export function morphGlossLine(text: string, tables: ClassifyTables, options: Mo
 function morphGlossLineIn(text: string, tables: ClassifyTables, options: MorphGlossOptions): string {
   const normalized = normalizeAgeben(text);
   const finalMark = text.trim().match(/[?!]$/)?.[0];
-  const { words, ctxByIndex, parsed } = analyzeLine(normalized, tables, options);
+  const { words, ctxByIndex, parsed } = analyzeLine(normalized, tables, options, text);
   const braces: number[] = [];
   /** Sentence mark after word index (`.` / `?` / `!`). */
   const marks = new Map<number, string>();
@@ -173,7 +174,7 @@ function lastLeafIndex(node: GlossNode): number | undefined {
 
 /** Each word's leaf gloss in its line context (inverse index input); `parsed`, the parse of `text`, saves parsing it again. */
 export function morphGlossWords(text: string, tables: ClassifyTables, parsed?: ParseResult): { raw: string; gloss: string }[] {
-  const { words, ctxByIndex } = analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {});
+  const { words, ctxByIndex } = analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {}, text);
   return words.map((word, i) => ({ raw: word.raw, gloss: wordGloss(word, tables, ctxByIndex[i] ?? {}) }));
 }
 
@@ -182,13 +183,13 @@ export function morphGlossWords(text: string, tables: ClassifyTables, parsed?: P
  * (the parse of `text`), it is used instead of parsing again. The mind map glosses its nodes with these.
  */
 export function morphGlossContexts(text: string, tables: ClassifyTables, parsed?: ParseResult): MorphGlossContext[] {
-  return withLexiconClosedRoots(tables.published, () => analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {}).ctxByIndex);
+  return withLexiconClosedRoots(tables.published, () => analyzeLine(normalizeAgeben(text), tables, parsed ? { parsed } : {}, text).ctxByIndex);
 }
 
 /** Per-word bracket marks for the gloss overlay (same tree as {@link morphGlossLine}). */
 export function morphGlossBrackets(text: string, tables: ClassifyTables): WordBrackets[] {
   const normalized = normalizeAgeben(text);
-  const { words, parsed } = analyzeLine(normalized, tables);
+  const { words, parsed } = analyzeLine(normalized, tables, {}, text);
   const braces: number[] = [];
   let wordIdx = 0;
   for (const { text: raw } of scanChunks(normalized, tables.inventory)) {
@@ -281,17 +282,34 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
   return `${prefix}${label}[${inner}]${close}`;
 }
 
+/** `text` parsed, or `full` (it with its final mark) when `text` lacks the period its last sentence needs. */
+function parseLine(text: string, full: string | undefined, tables: ClassifyTables): ParseResult {
+  try {
+    return parseWithTables(text, tables);
+  } catch (error) {
+    const mark = full?.normalize("NFC").trim();
+    if (error instanceof ConstructionError && error.rejection === "finalPeriod" && mark && mark !== text) return parseWithTables(mark, tables);
+    throw error;
+  }
+}
+
+/**
+ * The words of `text` (a line with its final mark taken off) and their contexts, from its parse. A text of two or more
+ * sentences ends its last with a period (speech-moves.md#turn-y), so when `text` is refused for the mark it lacks, the
+ * parse reads `full`, the line with its mark.
+ */
 function analyzeLine(
   text: string,
   tables: ClassifyTables,
   options: MorphGlossOptions = {},
+  full?: string,
 ): { words: LexWord[]; ctxByIndex: MorphGlossContext[]; parsed?: ParseResult | undefined } {
   const morphWords = parseWords(text, tables.wordParser, tables.inventory);
   const words = classifyAll(morphWords, tables);
 
   // A rejected sentence is glossed word by word unless `strict`; any other throw in the parse is a bug and rethrows.
   const parsed: ParseResult | undefined =
-    options.parsed ?? (options.strict ? parseWithTables(text, tables) : unlessRejected(() => parseWithTables(text, tables)));
+    options.parsed ?? (options.strict ? parseLine(text, full, tables) : unlessRejected(() => parseLine(text, full, tables)));
   // A listed citation is a same-role word only in a clause, which the parse knows (same-role-words.md).
   if (parsed) {
     visitResult(parsed, {
