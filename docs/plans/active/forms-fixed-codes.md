@@ -1,11 +1,11 @@
 # forms-fixed-codes: handoff
 
-**Status:** IN PROGRESS, 2026-12-21, phase 2 ended (C8 done: the flip; its run-time tail and C9 left).
-**Landable cut:** C7: no Done item holds through it (stage A is neutral); C8's commits are on the branch and leave the tests red until C9 ends.
+**Status:** IN PROGRESS, 2026-12-21, phase 2 ended (C8 and C9 done: the flip, its run-time tail and its test expectations; the gate's full tests and verify pass).
+**Landable cut:** C9: D1 holds through it.
 
 ## Work map
 
-- D1 (no engine code, row, form table reader or data file reads an ending by its letters; a word's ending typed as its job): C1 to C8 done; C9 (the run-time tail and the test expectations) left. Open.
+- D1 (no engine code, row, form table reader or data file reads an ending by its letters; a word's ending typed as its job): C1 to C9 done. Holds (C10's trade test confirms it).
 - D2 (the committed trade test of `concrete` and `named`): C10. Open.
 - D3 (messages, morph glosses and the cues of `data/claritish-flows.json` spell an ending with the tree's spelling): done in C2 to C8's files (`word.peggy` names no ending in a message, only in comments); `data/claritish-flows.json` in C11. Open.
 
@@ -19,16 +19,16 @@ Clusters:
 - C6 (D1, D3): landable (done, stage A).
 - C7 (D1, D3): landable (done, stage A).
 - C8 (D1, D3): not landable (done; the flip without its test expectations and run-time tail).
-- C9 (D1): landable (ends the flip: the full tests and verify pass).
+- C9 (D1): landable (done: the full tests and verify pass).
 - C10 (D2): landable (a new test).
 - C11 (D3): landable (the cues and their reader together).
 - C12 (D1, D3): landable (docs only).
 
-**Forecast:** 5 phases. P3: C9 (leaves by area), then C10 if it fits. P4: C11, C12 and the close.
+**Forecast:** 5 phases. P3: C10, C11, C12 and the close if they fit, else P4.
 
 ## Done items that hold
 
-none
+- D1: phase 2 (C9), the full `verify` PASS and `npm run engine-diff -- --diff --base 618db3cdf42450795892d860bbbaf3ab56d93d4d` (the fork from `main`) at 0 differences in parse, sub, read, solve and realize.
 
 ## Closed files
 
@@ -36,19 +36,17 @@ Stage A, each file whole (no later cluster has an edit for it; a test failure at
 
 Phase 2 (C8), each file whole unless C9 finds a run-time miss in it (fix it there, as an Incident): `src/parse/ending-jobs.ts`, `src/parse/types.ts`, `src/grammar/types.ts`, `src/realize/words.ts`, `src/parse/word-shape-rules.ts`, `src/parse/word-blocks.ts`, `src/parse/word.peggy`, `src/generated/word-parser.js` (generated), `src/grammar/shape-rows.ts`, `src/parse/overlay-grade.ts`, `src/parse/slot-match.ts`, `src/parse/word.ts`, `src/parse/gloss-leaf-sake.ts`, `src/parse/gloss-leaf-tag.ts`, `src/parse/gloss-leaf-resume.ts`, `src/parse/linkers.ts`, `src/parse/construction-sets.ts`, `src/forms/parts.ts`, `src/forms/drill-sets.ts`, `src/realize/terms-pronoun.ts`, `src/agent/permissions/check.ts`, `src/english-helper/detectors.ts`, `src/english-helper/analyze.ts`, `src/interpret/solve-say.ts`, `src/interpret/translate-say.ts`, `src/interpret/translate-sake.ts`, `src/interpret/translate-helpers.ts`, `src/interpret/translate.ts`, `src/interpret/classes.ts`, `src/grammar/every-program.ts`, `src/grammar/render.ts`, `src/grammar/check.ts`, `scripts/cheat-sheet-blocks.ts`, `scripts/lib/design-search/pins.ts`, `data/job-frequency.csv`, `data/design-search-backtest.json`, `docs/meta/solver.md`, and the row files of `src/grammar/` C8's literal script converted (`git show --stat` of the C8 commits lists them).
 
+Phase 2 (C9), each file whole: `src/parse/enforce-structure.ts`, `src/interpret/read-context.ts`, `src/parse/classify.ts`, `src/interpret/normalize.ts`, `src/interpret/evidence.ts`, `src/grammar/sakes/core.ts`, `src/grammar/sakes/stances.ts`, `src/grammar/sets.generated.ts` (generated), `src/parse/browser.ts`, `docs/grammar/.vitepress/components/GlossOverlay.vue`, `docs/grammar/.vitepress/components/InspectCard.vue`, `src/interpret/fixtures/solve-*.lp` and `src/grammar/fixtures/expand-rows.jsonl` (goldens), and the 44 test files C9 edited (`git diff --name-only af6497102..HEAD -- '*.test.ts'`).
+
 ## Clusters left
 
-1. **C9** (D1; owner first, then leaves by area): the phase-2 full verify ends `FAIL, 2900 new` (failed jobs: flashcards, lint agent summaries, grammar rows, lint ageben, round-trip variants, docs:publish, test; 1705 of them the round trip's *listed ok trips that are no longer ok*). Two parts:
-   - **The run-time tail** (owner, first, since it moves every other count): sites that still compare or join an ending as letters. Known: `zazozon hual vozuyel helam henam bl_#22,7.` (`docs/grammar/advanced/as-of.md`) parses on `main` and is now rejected by `bareRestrictor`'s predicate `enforceRestrictorOccasion` (`src/grammar/restrictors/occasions.ts:125-142`; find the predicate's code with `grep -rn enforceRestrictorOccasion src`); `npm run flashcards` throws `overlay <senseForm>: no example for any row` at `src/flashcards-overlays.ts:129`; `lint:agent-summaries` reports overlay words (`henam`, `genam`) as *-m on a root with no abstract sense* from `missingAbstractSense`/`hasOverlay` (`src/lint/ageben-words.ts:162`). Hunt the rest with `grep -rnE '\$\{[a-zA-Z.?!]*[eE]nding\}|\+ ?[a-zA-Z.]*\.ending\b' src --include='*.ts'` (tests left out): a code built from a word's ending takes `endingCode(ending)`, a code cut back takes `endingOfCode`. Probe each fix with `node scripts/parse.mjs` against the main checkout's output.
-   - **The test expectations** (leaves by area): the expectations that hold an ending letter, `ending: 'l'` → `'concrete'`, `horizon: 'm'` → `'abstract'` and the like (`src/parse/word.test.ts:88` and `src/parse/classify.test.ts` show the pattern), about 60 test files (`grep -rlE` over `src`, `scripts` for `ending.*"(l|m|n|r|ln|rl|rm|rn|rth)"` in `*.test.ts`); the solver fixtures under `src/interpret/fixtures/*.lp` (`say(…,l,…)` atoms, rewritten by their test's write flag); `src/grammar/fixtures/expand-rows.jsonl` (its rows' `endings` arrays); `src/parse/construction-sets.test.ts` builds `word.ending.<member>` from `WORD_ENDING_CONSTRUCTIONS`, which stays the spellings (`scripts/grammar-sets.ts` checks it against the form table): map each member through `endingOfCode`; `src/forms/respell.test.ts`'s trace strings (`ending:l`) are what the respeller prints, check which it now prints; `scripts/lib/design-search/dimensions.test.ts`. Then `npm run round-trip -- --lower` and the engine-diff check (**Decisions settled**).
-2. **C10** (D2; owner): the trade test, `src/forms/ending-trade.test.ts` (new): tables whose default inventory has `concrete` and `named` of `parser.WORD_ENDING_CONSTRUCTIONS` traded, as a tree trade does; `zazozol` and `zazozon` read as `zazozon` and `zazozol` read untraded, each with its job, and a say word's morph gloss on the traded ending has its label.
-3. **C11** (D3; owner or leaf): `data/claritish-flows.json` (43 cells whose `value` is `-m`, `-l`, `-r`, `-n`; the `{ending}` placeholders at lines 266-286, `"take": "ending"`), its reader `src/claritish-editor/sheet.ts` (it reads the `-x` letters from cheat-sheet table headers and "**-l** …" prose lines as text and fills `{ending}` with them; it never reads `word.ending`), `docs/meta/claritish-editor-data.md#flows`.
-4. **C12** (D1, D3; owner): `docs/meta/grammar-tables.md#code-table` (the `ending` part holds the job; `CodePart` text in `src/parse/code-table.ts`), `docs/meta/interpreter.md` where it names `ending:<letter>` keys, `docs/meta/glosses.md` if it names the say ending labels by letter, `docs/meta/solver.md` where it shows `say(..)` or `sake(..)` atoms with letters; the close.
+1. **C10** (D2; owner): the trade test, `src/forms/ending-trade.test.ts` (new): tables whose default inventory has `concrete` and `named` of `parser.WORD_ENDING_CONSTRUCTIONS` traded, as a tree trade does; `zazozol` and `zazozon` read as `zazozon` and `zazozol` read untraded, each with its job, and a say word's morph gloss on the traded ending has its label.
+2. **C11** (D3; owner or leaf): `data/claritish-flows.json` (43 cells whose `value` is `-m`, `-l`, `-r`, `-n`; the `{ending}` placeholders at lines 266-286, `"take": "ending"`), its reader `src/claritish-editor/sheet.ts` (it reads the `-x` letters from cheat-sheet table headers and "**-l** …" prose lines as text and fills `{ending}` with them; it never reads `word.ending`), `docs/meta/claritish-editor-data.md#flows`.
+3. **C12** (D1, D3; owner): `docs/meta/grammar-tables.md#code-table` (the `ending` part holds the job; `CodePart` text in `src/parse/code-table.ts`), `docs/meta/interpreter.md` where it names `ending:<letter>` keys, `docs/meta/glosses.md` if it names the say ending labels by letter, `docs/meta/solver.md` where it shows `say(..)` or `sake(..)` atoms with letters; the close.
 
 ## Open files
 
-- `src/flashcards-endings.ts:29`: `SCALE_READINGS` takes `STANCE_GRADE_BY_ENDING`, now keyed by job; check what its notes print as a key (the flashcards job fails).
-- `src/realize/acts.ts:55, 70, 86`, `src/parse/word-codes.ts:139, 172`: keep; each builds or cuts a code of another set (an act word, an overlay sense form) with the ending's code letters. The holder grade in `src/parse/classify.ts` (`seamHosts`, and the field `grade` of the parser's closed type file) keeps code letters the same way, as do the hook forms built in the closed interpreter steps and links files.
+none
 
 ## Facts
 
@@ -66,6 +64,10 @@ Phase 2 (C8), each file whole unless C9 finds a run-time miss in it (fix it ther
 - **`numeric.plural`** (`src/grammar/numeric-prefixes.ts`) lost its `endings: ["x"]`: the plural mark is no ending, and `wordRuleLines` threw on it.
 - **Kept as spellings:** `WORD_ENDING_CONSTRUCTIONS` (`src/parse/construction-sets.ts`) is the form table's spellings, as `scripts/grammar-sets.ts` checks; `src/grammar/plurality-dimensions.ts`'s `ending` values (`n`, `nx`) are parts of a `closed.pronoun` spelling the design search reads, the pronoun stories' to change.
 - **Approach check:** not called for this phase (no new root-cause idea; phase 2 is inside the forecast).
+- **Kept as code letters** (checked in C9, correct as they stand): `src/realize/acts.ts`, `src/parse/word-codes.ts`, the holder grade of `src/parse/classify.ts` (`seamHosts`, the field `grade`; `src/interpret/evidence.ts` reads it as a job through `endingOfCode`), the hook forms of the interpreter's steps and links. `src/flashcards-endings.ts`'s `SCALE_READINGS` is keyed by job and its cloze spells each ending with `endingSpelling`.
+- **The site** (`@parse-browser`, `src/parse/browser.ts`) exports `endingCode`; the gloss overlay's ending classes are `ending-<job>` and its chips and the inspect card show `endingCode(ending)`.
+- **Section stamps:** C8's row edits moved the rows' hashes of about 95 sections; phase 2 confirmed each with `grammar-rows -- --confirm` (no field a block shows changed).
+- **The engine diff:** compare with the fork from `main`, `--base 618db3cdf42450795892d860bbbaf3ab56d93d4d` (as of phase 2; after a rebase, `git merge-base main HEAD`): the checkout's own record is of an old commit.
 
 ## Decisions settled
 
