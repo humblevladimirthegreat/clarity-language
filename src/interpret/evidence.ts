@@ -27,7 +27,11 @@ export type Evidence = {
    * Absent when unpicked.
    */
   strength?: string;
-  /** The channel's `/b/` source (evidentiality.md#source), or the clause after its `blarl` (evidentiality.md#evidence-clause). */
+  /**
+   * The channel's `/b/` source (evidentiality.md#source), or the clause after its `blarl` (evidentiality.md#evidence-clause).
+   * Absent when the hosted term dates the event, a date label or a signed offset, which is no source
+   * (dated-channel.md#counting-from-now).
+   */
   source?: Term;
   /** `th#N`, how many hands the claim passed through, as `#N` (evidentiality.md#hand-depth). */
   hand?: string;
@@ -104,7 +108,15 @@ function pairOf(number: Placed, channels: readonly Placed[]): Placed | undefined
   return before.length ? before.reduce((a, b) => (position(b.frame) > position(a.frame) ? b : a)) : mine[0];
 }
 
-function entry(channel: Placed | undefined, numbers: readonly Placed[]): Evidence {
+/**
+ * A hosted term that dates the event, not a source: a date label (a `number` term whose stem marker is `_`, as `channelDate`
+ * reads it) or an offset from now (an `amount` detail marked `-` or `+`, zero included: `+0`), dated-channel.md#counting-from-now.
+ */
+const datesEvent = (term: Term): boolean =>
+  (term.kind === "number" && term.stem.marker === "_") ||
+  ("details" in term && !!term.details?.some((d) => d.kind === "amount" && (d.values["marker"] === "-" || d.values["marker"] === "+")));
+
+function entry(channel: Placed | undefined,numbers: readonly Placed[]): Evidence {
   const placed = channel ?? numbers[0]!;
   const owner = placed.owner;
   const party = owner.holder?.party;
@@ -121,7 +133,7 @@ function entry(channel: Placed | undefined, numbers: readonly Placed[]): Evidenc
     if (gloss) out.channel = gloss.split(".")[0]!;
     const strength = owner.seam ? seamGrade(frame) : frame.values["ending"];
     if (strength) out.strength = strength;
-    if (frame.hosted) out.source = frame.hosted;
+    if (frame.hosted && !datesEvent(frame.hosted)) out.source = frame.hosted;
     if (owner.seam) out.seam = true;
     out.frame = frame;
   }

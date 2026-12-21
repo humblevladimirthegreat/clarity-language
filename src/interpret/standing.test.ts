@@ -152,6 +152,8 @@ describe("standing: one case per row", () => {
     ["binder.every-kind", "zual gogozel vowurol.", 0, [], "yes"],
     ["binder.hooked-every", "zexual blezahol vowurol.", 0, [], "yes"],
     ["binder.everything", "zuam vowurol.", 0, ["scoped"], "no"],
+    ["binder.everything-closed", "zual vowurol.", 0, [], "yes"],
+    ["binder.everything-closed", "zazozon zual vowurol.", 0, [], "yes"],
     ["binder.no-kind", "zul gogozel vowurol.", 0, ["denied"], "denial"],
     ["binder.but", "zazozon thagom zuol bral vavurol.", 0, ["scoped"], "no"],
   ];

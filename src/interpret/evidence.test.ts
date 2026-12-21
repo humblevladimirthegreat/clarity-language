@@ -52,6 +52,9 @@ describe("evidenceOf", () => {
       ["zazozon thevum vowurol.", 0, ["MEMORY m speaker"]],
       // evidentiality.md#source, #hand-depth: REPORTED with its source and a hand number.
       ["zalazun thebam blazozon throdol vudurul.", 0, ["REPORTED m source=azozo hand=#2 speaker"]],
+      // dated-channel.md#counting-from-now: a dated offset (`blazurom grubal`, a day back) or a date label dates the event and is no source.
+      ["zalazun thevum blazurom grubal bazozon varal.", 0, ["MEMORY m speaker"]],
+      ["zazozon thevum bl_#22,7 vowurol.", 0, ["MEMORY m speaker"]],
       // number-roles.md#number-as-stance-by-marker: a likelihood goes with the channel; a weak channel's strength is r.
       ["zalazun thebar th+99 vudurul.", 0, ["REPORTED r likelihood=+99 speaker"]],
       // evidentiality.md#hand-depth: a stance number with no channel is an entry with no channel.
