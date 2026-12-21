@@ -8,7 +8,7 @@ import type { Backlog, Story, StoryState } from "./backlog.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedDump, seedRoot, seedState } from "./backlog-store-seed.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
-import { cloudHeldBy, cloudIds, cloudLines, cloudOf, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
+import { cloudCountLine, cloudHeldBy, cloudIds, cloudLines, cloudOf, cloudStopLine, type CloudView, cloudViews, inCloud, isHeld } from "./run-story-cloud.ts";
 import { writeWatcherPid } from "./run-story-record.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { Checkout, MainCheckout } from "./checkouts.ts";
@@ -308,5 +308,20 @@ describe("run-story-cloud", () => {
       "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00.000Z, watcher 42",
       "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00.000Z, watcher not watched, stop: fire failed: 500",
     ]);
+  });
+
+  it("marks each story the runner launched, fired or held, and words the count against cloudCap and the stop", () => {
+    const base: CloudView = { session: "s1", url: URL, fired: "2026-12-07T10:00:00Z", watcher: 42, id: "a", watching: true };
+    const waiting: CloudView = { session: null, url: null, fired: null, watcher: 42, id: "h", watching: true, held };
+    assert.deepEqual(cloudLines([{ ...base, byRunner: true }, { ...base, id: "b", byRunner: false }, { ...waiting, byRunner: true }]), [
+      "cloud: a https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen, launched by the runner",
+      "cloud: b https://example.test/s1, fired 2026-12-07T10:00:00Z, watcher 42, branch not seen",
+      "cloud: h held for x, y (epic e.md under way) since 2026-12-07T09:00:00.000Z, watcher 42, launched by the runner",
+    ]);
+    assert.equal(cloudCountLine(0, 2), "cloud: 0 stories of cloudCap 2");
+    assert.equal(cloudCountLine(1, 2, ["a"]), "cloud: 1 story of cloudCap 2, launched by the runner: a");
+    // At the cap or past it (a lowered cap), the cloud is full: the runner launches no more.
+    assert.equal(cloudCountLine(3, 2, ["a", "b"]), "cloud: 3 stories of cloudCap 2, full, launched by the runner: a, b");
+    assert.equal(cloudStopLine("the fire failed: HTTP 500"), "cloud: the runner's launches stopped: the fire failed: HTTP 500; set cloudCap to start them again");
   });
 });

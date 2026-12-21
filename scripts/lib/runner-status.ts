@@ -20,7 +20,7 @@ import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
-import { cloudIds, cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
+import { cloudCountLine, cloudIds, cloudLines, cloudStopLine, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
@@ -100,7 +100,11 @@ export type RunnerSlot = {
  * ask for, with who asked and why (`pendingReload`), null when none is pending. `lockError` is why the runner lock is not usable (its file and zod's issue paths, as
  * `readLockChecked` gives it), null when there is no lock or it reads; an unusable lock shows as not running. `stops` holds each open story whose state has a stop; `canResume` is true when there is one.
  * `parallel` is the settings' `parallel` (1 when unset); `workers` is the unit cap's line for it.
- * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive.
+ * `cloud` holds each story in the cloud, as the store says (`cloudViews`), sorted by id, with whether its watcher is alive
+ * and whether this run's runner launched it (`byRunner`: its id is in the lock's `cloudLaunched` while the runner runs).
+ * `cloudCap` is the settings' `cloudCap`, 0 when off; `cloudStop` is why the runner's cloud launches stopped (the
+ * lock's `cloud-stop` reason) while the runner runs, null otherwise. A stop the runner will clear at its next poll, since
+ * `cloudCap` was set after it, still shows: the lock is the runner's word.
  * `session` holds each story a session build has claimed (`claimViews`), sorted by id, with its last activity. `load` is the machine
  * load log's last sample (`at` its ISO time, `line` its `loadStatusLine`, `overloaded` the signals it tripped), null
  * with no sample. `usage` is the newest usage reading already on disk (`latestUsage`; no probe), null with none. `idle` holds each story the runner set down between steps with no stop recorded (a stop in another
@@ -131,7 +135,9 @@ export type RunnerStatus = {
   stops: ({ id: string } & StoryStop)[];
   parked: ({ id: string } & ParkView)[];
   canResume: boolean;
-  cloud: (CloudView & { story: RunnerSlot | null })[];
+  cloud: (CloudView & { story: RunnerSlot | null; byRunner: boolean })[];
+  cloudCap: number;
+  cloudStop: string | null;
   sessionBuilds: (ClaimView & { story: RunnerSlot | null })[];
   load: RunnerLoad | null;
   usage: RunnerUsage | null;
@@ -399,7 +405,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     const spec = specOf(id);
     return spec ? slotOf(spec, id, { step: null, stop: null, held: null, park: parkFor(id, spec.epic ?? null), since: sinceOf(id), wait: null }) : null;
   };
-  const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id) }));
+  const launched = new Set(lock?.cloudLaunched ?? []);
+  const cloud = cloudViews(root).map((view) => ({ ...view, story: storyOf(view.id), byRunner: launched.has(view.id) }));
   const sessionBuilds = claimViews(root, opts.git ? { git: opts.git, ...opts.claims } : opts.claims).map((view) => ({ ...view, story: storyOf(view.id) }));
   // A story in the cloud or claimed by a session build is taken elsewhere, so it is not idle.
   const taken = new Set([...inSlot, ...cloud.map((c) => c.id), ...sessionBuilds.map((c) => c.id)]);
@@ -424,6 +431,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     parked,
     canResume: stops.length > 0,
     cloud,
+    cloudCap: read?.cloudCap ?? 0,
+    cloudStop: lock?.cloudStop?.why ?? null,
     sessionBuilds,
     load: loadOf(root, parallel, opts.claims?.now ?? new Date(), env, opts.git),
     usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root, opts.claims?.now ?? new Date()),
@@ -518,8 +527,10 @@ function cap(env: NodeJS.ProcessEnv): number {
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), the advice on `parallel`
  * (`parallel: raise: …`) and the samples with no story under way (`no story under way: …`), then the memory guard's
  * stops of the last 24 hours when it made any (`memory guard: 2 stops (floor 2) in the last 24 h, the last at HH:MM`),
- * then, when stories are in the cloud,
- * one line for each (`cloudLines`), then, when session builds have claimed stories, the Session block, one line for
+ * then, while `cloudCap` is above 0 or the cloud holds a story the runner launched or its cloud launches stopped,
+ * the cloud's count against `cloudCap` (`cloudCountLine`: `cloud: 2 stories of cloudCap 3`) and the stop's reason
+ * while it stands (`cloudStopLine`), then, when stories are in the cloud,
+ * one line for each (`cloudLines`, ending `, launched by the runner` on one the runner launched), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
  */
 export function runnerLine(status: RunnerStatus, now: Date = new Date()): string {
@@ -532,7 +543,9 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const backup = backupBehindText(status.backupBehind);
   const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} in the last 24 h, the last at ${clock(status.load.guard.last)}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
-  const cloud = status.cloud.length ? cloudLines(status.cloud).map((l) => `\n${l}`).join("") : "";
+  const capped = status.cloudCap > 0 || status.cloudStop !== null || status.cloud.some((c) => c.byRunner);
+  const cloudHead = capped ? [cloudCountLine(status.cloud.length, status.cloudCap), ...(status.cloudStop ? [cloudStopLine(status.cloudStop)] : [])] : [];
+  const cloud = [...cloudHead, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
   return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;

@@ -26,7 +26,10 @@ import { type StoryFile, storyFileText } from "./backlog-files.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import type { Park } from "./backlog-schemas.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedDump, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, seedCloud, seedDump, seedRoot, seedSettings } from "./backlog-store-seed.ts";
+import { nextLines } from "./backlog-views.ts";
+import { NO_RUN_KEYS, NO_STANDING } from "./run-queue-settings.ts";
+import { lockPath, type RunnerLock, writeLock } from "./runner-lock.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, epicFile, storyId } from "./plan-paths.ts";
 import { inCloud } from "./run-story-cloud.ts";
 import { refillFileFront } from "./backlog-standing.ts";
@@ -649,5 +652,40 @@ describe("backlog: loadBacklog over a store", () => {
     assert.throws(() => loadBacklog(root, new Date()), /BACKLOG_STORE_DEFAULT=none/);
     seedRoot(root, [story("a")]);
     assert.deepEqual(loadBacklog(root, new Date()).stories.map((s) => s.id), ["a"]);
+  });
+});
+
+describe("backlog: next --explain's cloud lines", () => {
+  afterEach(cleanup);
+  const lines = (b: Backlog): string[] => nextLines(b, true).filter((l) => l.startsWith("cloud"));
+  /** A backlog of a local story and a lone cloud-safe one, with `cloudCap` set and a landed story's launch (`zz`, no file) in the cloud. */
+  const cloudBacklog = (cloudCap: number): Backlog => {
+    const b = checkout([story("aa"), lone("cc", { cloud: true })]);
+    seedSettings(b.root, { ...NO_STANDING, ...NO_RUN_KEYS, ceiling: 40, stories: 2, cloudCap });
+    seedCloud(b.root, "zz");
+    return b;
+  };
+  const runnerLock = (extra: Partial<RunnerLock>): void => writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: [], ...extra });
+
+  it("names nothing of the cloud while cloudCap is 0", () => {
+    assert.deepEqual(lines(cloudBacklog(0)), []);
+  });
+
+  it("counts the cloud against cloudCap, names the runner's launches still there and the story its cloud fill launches next", () => {
+    const b = cloudBacklog(2);
+    assert.deepEqual(lines(b), ["cloud: 1 story of cloudCap 2", "cloud next: cc (lone, p1)"]);
+    // A landed launch (`gone`) is in the lock, not in the cloud.
+    runnerLock({ cloudLaunched: ["gone", "zz"] });
+    assert.deepEqual(lines(b), ["cloud: 1 story of cloudCap 2, launched by the runner: zz", "cloud next: cc (lone, p1)"]);
+    seedCloud(b.root, "cc");
+    assert.deepEqual(lines(b), ["cloud: 2 stories of cloudCap 2, full, launched by the runner: zz"]);
+  });
+
+  it("says why the runner's cloud launches stopped while the runner runs, and not once it has stopped", () => {
+    const b = cloudBacklog(2);
+    runnerLock({ cloudLaunched: ["zz"], cloudStop: { seq: 1, why: "the fire failed: HTTP 500" } });
+    assert.deepEqual(lines(b), ["cloud: 1 story of cloudCap 2, launched by the runner: zz", "cloud: the runner's launches stopped: the fire failed: HTTP 500; set cloudCap to start them again"]);
+    rmSync(lockPath(root));
+    assert.deepEqual(lines(b), ["cloud: 1 story of cloudCap 2", "cloud next: cc (lone, p1)"]);
   });
 });

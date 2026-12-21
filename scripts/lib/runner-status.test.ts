@@ -5,12 +5,13 @@ import type { MainCheckout } from "./checkouts.ts";
 
 import { forgetStore } from "./backlog-store-for.ts";
 import { replay } from "./git-replay.ts";
-import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, write } from "./git-scenes/runner-status.ts";
+import { seedCloud } from "./backlog-store-seed.ts";
+import { GB, PLANNER, SCENES, SETTINGS, TWO, setUp, type StatusWorld, write } from "./git-scenes/runner-status.ts";
 import { type RunnerSettings } from "./run-queue-settings.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { runnerLogPath } from "./runner-lock.ts";
-import { listLogs, readLog, runnerLine } from "./runner-status.ts";
+import { lockPath, type RunnerLock, runnerLogPath, writeLock } from "./runner-lock.ts";
+import { listLogs, readLog, runnerLine, type RunnerStatus } from "./runner-status.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 /** The status cases outside a repo, replayed once for the tests below. */
@@ -255,6 +256,71 @@ describe("runner-status", () => {
       const { given, loaded } = cases().givenBacklog.result;
       assert.equal(given.stories[0]!.epic, "given.md");
       assert.equal(loaded.stories[0]!.epic, "e.md");
+    });
+  });
+
+  describe("the cloud against cloudCap", () => {
+    let root: MainCheckout;
+    let w: StatusWorld;
+    const URL = "https://example.invalid/s";
+    const FIRED = "2026-12-06T09:00:00Z";
+    const held = { by: ["s-run"], why: "epic e.md under way", since: "2026-12-06T09:30:00.000Z", ceiling: null };
+    /** The world `setUp` makes, with `cloudCap` set, a story the runner launched, one launched by hand and one the runner launched whose launch is held. */
+    const cloudWorld = (cloudCap: number, lock: Partial<RunnerLock>): void => {
+      w.settings = { ...SETTINGS, cloudCap };
+      w.reseed();
+      seedCloud(root, "s-auto", { session: "s1", url: URL, fired: FIRED });
+      seedCloud(root, "s-hand", { session: "s2", url: URL, fired: FIRED });
+      seedCloud(root, "s-wait", { held });
+      writeLock(root, { pid: process.pid, started: "2026-12-06T10:00:00.000Z", merged: [], stories: ["s-run"], ...lock });
+    };
+    const cloudLinesOf = (s: RunnerStatus): string[] => runnerLine(s).split("\n").filter((l) => l.startsWith("cloud: "));
+    beforeEach(() => {
+      root = tempCheckout("runner-status-");
+      // Outside a repo git finds no main checkout, for the load log and the usage, as the replayed cases' git does.
+      w = setUp(root, () => ({ ok: false, out: "fatal: not a git repository", reason: "other" }));
+    });
+    afterEach(() => {
+      forgetStore(root);
+      rmSync(root, { recursive: true, force: true });
+    });
+
+    it("prints the lines it printed before while cloudCap is 0 and the runner launched none", () => {
+      cloudWorld(0, {});
+      const s = w.status();
+      assert.deepEqual([s.cloudCap, s.cloudStop, s.cloud.map((c) => c.byRunner)], [0, null, [false, false, false]]);
+      assert.deepEqual(cloudLinesOf(s), [
+        `cloud: s-auto ${URL}, fired ${FIRED}, watcher not watched, branch not seen`,
+        `cloud: s-hand ${URL}, fired ${FIRED}, watcher not watched, branch not seen`,
+        "cloud: s-wait held for s-run (epic e.md under way) since 2026-12-06T09:30:00.000Z, watcher not watched",
+      ]);
+    });
+
+    it("counts every story in the cloud against cloudCap, marks the runner's launches and names why they stopped", () => {
+      // A story the runner launched that has landed (`s-gone`) is in the lock, not in the cloud.
+      cloudWorld(2, { cloudLaunched: ["s-auto", "s-gone", "s-wait"], cloudStop: { seq: 1, why: "the fire failed: HTTP 500" } });
+      const s = w.status();
+      assert.deepEqual([s.cloudCap, s.cloudStop], [2, "the fire failed: HTTP 500"]);
+      assert.deepEqual(s.cloud.map((c) => [c.id, c.byRunner]), [["s-auto", true], ["s-hand", false], ["s-wait", true]]);
+      assert.deepEqual(runnerLine(s).split("\n").slice(1), [
+        "cloud: 3 stories of cloudCap 2, full",
+        "cloud: the runner's launches stopped: the fire failed: HTTP 500; set cloudCap to start them again",
+        `cloud: s-auto ${URL}, fired ${FIRED}, watcher not watched, branch not seen, launched by the runner`,
+        `cloud: s-hand ${URL}, fired ${FIRED}, watcher not watched, branch not seen`,
+        "cloud: s-wait held for s-run (epic e.md under way) since 2026-12-06T09:30:00.000Z, watcher not watched, launched by the runner",
+      ]);
+    });
+
+    it("counts an empty cloud while cloudCap is above 0, and marks none and names no stop once the runner stops", () => {
+      w.settings = { ...SETTINGS, cloudCap: 3 };
+      w.reseed();
+      assert.deepEqual(cloudLinesOf(w.status()), ["cloud: 0 stories of cloudCap 3"]);
+      cloudWorld(3, { cloudLaunched: ["s-auto"], cloudStop: { seq: 1, why: "the .env lacks CLOUD_TOKEN" } });
+      rmSync(lockPath(root));
+      const s = w.status();
+      assert.deepEqual([s.running, s.cloudStop, s.cloud.map((c) => c.byRunner)], [false, null, [false, false, false]]);
+      assert.deepEqual(cloudLinesOf(s)[0], "cloud: 3 stories of cloudCap 3, full");
+      assert.equal(cloudLinesOf(s).some((l) => l.includes("launched by the runner") || l.includes("stopped")), false);
     });
   });
 

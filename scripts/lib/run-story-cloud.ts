@@ -179,18 +179,36 @@ export function cloudViews(from: Checkout | Backlog): CloudView[] {
 }
 
 /**
+ * The cloud's count against `cloudCap`, as `--status` and `next --explain` print it: every story in the cloud, held
+ * launches and launches by hand included (`cloud: 2 stories of cloudCap 3`), with `, full` once they number `cap` or
+ * more, so the runner launches no more, then `, launched by the runner: <id>, …` for `launched` when it names any.
+ */
+export function cloudCountLine(count: number, cap: number, launched: readonly string[] = []): string {
+  const full = count >= cap ? ", full" : "";
+  const by = launched.length ? `, launched by the runner: ${launched.join(", ")}` : "";
+  return `cloud: ${count} ${count === 1 ? "story" : "stories"} of cloudCap ${cap}${full}${by}`;
+}
+
+/** Why the runner's cloud launches stopped, as `--status` and `next --explain` print it while the runner runs. */
+export function cloudStopLine(why: string): string {
+  return `cloud: the runner's launches stopped: ${why}; set cloudCap to start them again`;
+}
+
+/**
  * One line per view (`--status`), or `cloud: none`. A fired story's line gives the branch's stage as its watcher last
  * copied it (`branch retro`, `branch stopped at P2`, `branch parked at P2`), the word the runner UI's cloud card shows
- * (`cloudStep`), or `branch not seen` before the watcher has copied it.
+ * (`cloudStep`), or `branch not seen` before the watcher has copied it. A story the runner launched (`byRunner`) ends
+ * with `, launched by the runner`.
  */
-export function cloudLines(views: CloudView[]): string[] {
+export function cloudLines(views: (CloudView & { byRunner?: boolean })[]): string[] {
   if (!views.length) return ["cloud: none"];
   return views.map((v) => {
     const watcher = v.watching ? `watcher ${v.watcher}` : "watcher not watched";
     const reason = effectiveStop(v);
     const branch = v.seen ? `branch ${cloudStep(v).word}` : "branch not seen";
     const stop = reason ? `, stop: ${reason}` : "";
-    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}`;
-    return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}`;
+    const by = v.byRunner ? ", launched by the runner" : "";
+    if (v.held) return `cloud: ${v.id} held for ${v.held.by.join(", ")} (${v.held.why}) since ${v.held.since}, ${watcher}${stop}${by}`;
+    return `cloud: ${v.id} ${v.url}, fired ${v.fired}, ${watcher}, ${branch}${stop}${by}`;
   });
 }
