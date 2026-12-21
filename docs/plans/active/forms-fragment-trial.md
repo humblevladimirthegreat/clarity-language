@@ -1,15 +1,17 @@
-**Status:** IN PROGRESS, 2026-12-21, phase 1 parked a fourth time, on *how the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`*; decisions 1 to 3 settled by the user, (a) each, decision 3 carried out on the branch.
+**Status:** IN PROGRESS, 2026-12-21, phase 1 ended with decision 4 carried out: D2 (the two tool fixes) added and holding, the story cut with `npm run backlog -- cut`, so its next phase is the cut's final phase, which lands C1 and moves D1 to the rest story.
 
-**Landable cut:** C1: no Done item holds through it yet, but its two tool fixes are complete and green (`npm run verify` PASS), and the branch holds nothing of the trial.
+**Landable cut:** C1: D2 holds through it.
 
 ## Work map
 
-- D1: C1, open. The trial ran a second time, after `forms-fixed-codes` landed, in a scratch worktree (`tmp/scratch/trial`, since removed): the trade of `concrete` (`l` → `n`) and `named` (`n` → `l`) in `src/grammar/forms/word-ending-constructions.ts`, then `npm run grammar-sets -- --write` and `npm run generate:word` folded into the same commit, `npm run forms -- --map HEAD~1`, `npm run retie-docs -- --forms <map> --write`, the 264 section stamps confirmed, the generators, `npm run build`; and `npm run engine-diff -- --forms FILE` on the untraded tree. Neither half holds: the build fails in 11 jobs and the oracle in 2732 cases, beyond the trade itself (under **Facts**).
-- C1 (D1): landable (the branch holds only the two tool fixes the trial needed, each tested, and the backlog files of decision 1; nothing of the trial).
+- D1: C2, open. The trial ran a second time, after `forms-fixed-codes` landed, in a scratch worktree (`tmp/scratch/trial`, since removed): the trade of `concrete` (`l` → `n`) and `named` (`n` → `l`) in `src/grammar/forms/word-ending-constructions.ts`, then `npm run grammar-sets -- --write` and `npm run generate:word` folded into the same commit, `npm run forms -- --map HEAD~1`, `npm run retie-docs -- --forms <map> --write`, the 264 section stamps confirmed, the generators, `npm run build`; and `npm run engine-diff -- --forms FILE` on the untraded tree. Neither half holds: the build fails in 11 jobs and the oracle in 2732 cases, beyond the trade itself (under **Facts**).
+- D2: C1, holds (the two tool fixes, commits `16d06b3e4` and `22dfbb17f`).
+- C1 (D2): landable (the branch holds only the two tool fixes the trial needed, each tested, and the backlog files of decisions 1, 3 and 4; nothing of the trial).
+- C2 (D1): not landable (the trial waits on `forms-job-closed-sets` and `forms-trade-retie-gaps`; it goes to the cut's rest story).
 
 ## Done items that hold
 
-None.
+- D2: phase 1, `npm test -- src/forms/map.test.ts scripts/lib/retie-forms.test.ts` (4/4 passed).
 
 ## Closed files
 
@@ -20,10 +22,11 @@ None.
 - `docs/backlog/done/forms-fixed-codes.md`
 - `docs/backlog/epics/forms-from-rows.md`
 - `docs/backlog/stories/forms-trade-retie-gaps.md`
+- `docs/backlog/stories/forms-fragment-trial.md` (D2 added; the cut phase trims its Definition of Done to D2)
 
 ## Clusters left
 
-- C1 (D1): once `forms-job-closed-sets` and `forms-trade-retie-gaps` are done (decision 4), rerun the trial by the steps under **Work map**, in a scratch worktree, nothing of it merged: `src/grammar/forms/word-ending-constructions.ts:7-9` (the two members), what `retie-docs --forms --write` rewrites (87265 respellings in 866 files, 8 heading ids, at the second run), and the candidate file `tmp/scratch/trial-candidate/candidate.json` of the run worktree (`{ "name": "trade concrete and named of the word endings", "trade": { "parser.WORD_ENDING_CONSTRUCTIONS": { "concrete": "n", "named": "l" } } }`; write it again if the worktree was made anew). Recheck each gap under **Facts**, and name each build failure that is not of the trade itself.
+- C2 (D1), for the cut's rest story: once `forms-job-closed-sets` and `forms-trade-retie-gaps` are done (decision 4 cut this story, so the rest story takes this), rerun the trial by the steps under **Work map**, in a scratch worktree, nothing of it merged: `src/grammar/forms/word-ending-constructions.ts:7-9` (the two members), what `retie-docs --forms --write` rewrites (87265 respellings in 866 files, 8 heading ids, at the second run), and the candidate file `tmp/scratch/trial-candidate/candidate.json` of the run worktree (`{ "name": "trade concrete and named of the word endings", "trade": { "parser.WORD_ENDING_CONSTRUCTIONS": { "concrete": "n", "named": "l" } } }`; write it again if the worktree was made anew). Recheck each gap under **Facts**, and name each build failure that is not of the trade itself.
 
 ## Open files
 
@@ -52,12 +55,4 @@ None.
 - Decision 1, *a trade committed to the tree moves the job codes* (blocking, Scope): the user's, (a). Carried out in phase 1's rest: story `forms-fixed-codes` written, this story's `after` names it, the epic's **Stories** row added.
 - Decision 2, *how the trial waits for `forms-fixed-codes`* (blocking, Scope): the user's, (a). `forms-fixed-codes` landed; the trial reran in phase 1's second rest.
 - Decision 3, *the trial still fails beyond the trade* (blocking, Scope): the user's, (a). Carried out in phase 1's third rest: story `forms-trade-retie-gaps` written (no priority, size 2, `after` `forms-fixed-codes`) with the gaps no story holds, each restated from **Facts**; this story's `after` adds `forms-job-closed-sets` and `forms-trade-retie-gaps`; the epic's **Stories** table has its row. The three files are on the run branch only.
-
-## Decisions for the user
-
-1. **How the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`.** Decision 3 makes this story wait on both, but `forms-trade-retie-gaps`, this story's new `after` and the epic's row are on the run branch only, as `forms-fixed-codes` was under decision 2: they reach `main` only with this story's merge, which needs D1. And `forms-trade-retie-gaps` rewrites the retie this branch fixed (`scripts/lib/retie-forms.ts`, `src/forms/map.ts`, closed here), so built on `main` without these fixes it lacks the heading-id moves and the written-table map, and meets this branch at its rebase.
-   - (a) Stay parked, as decision 2 did: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-trade-retie-gaps.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-trade-retie-gaps` a priority, and answer this decision once both stories are done; the runner then reruns the trial on this branch.
-   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold, tested), then cut it (`npm run backlog -- cut forms-fragment-trial "<reason>"`); the cut phase lands C1 with `forms-trade-retie-gaps` and the epic's rows, and the rest story takes D1 with `after` naming `forms-job-closed-sets` and `forms-trade-retie-gaps`; give `forms-trade-retie-gaps` a priority once it is on `main`.
-
-   **Class:** blocking, Scope.
-   **Recommendation (medium):** (b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes.
+- Decision 4, *how the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`* (blocking, Scope): the user's, (b). Carried out in phase 1's fourth rest: D2 added to the story for the two tool fixes (they hold), and `npm run backlog -- cut forms-fragment-trial` run, so the next phase is the cut's final phase: it lands C1 with `forms-trade-retie-gaps` and the epic's rows, and the rest story takes D1 with `after` naming `forms-job-closed-sets` and `forms-trade-retie-gaps`. `forms-trade-retie-gaps` gets its priority from the user once it is on `main`.

@@ -27,6 +27,7 @@ The trial runs in a scratch worktree (`git worktree add --detach tmp/scratch/tri
 ## Definition of Done
 
 - A trial in a scratch worktree trades `concrete` and `named` of `parser.WORD_ENDING_CONSTRUCTIONS` (both carry sequence tags with the plural) and runs `npm run retie-docs -- --forms MAP --write`. Under the traded inventory, the engines read every respelled doc example and row witness as the original reads under the default (`npm run engine-diff -- --forms FILE`), and the build fails only on checks of the trade itself, each named in the phase report; nothing of it is merged.
+- The two tool fixes the trial's steps needed hold, each with its test: `npm run forms -- --map` reads a written form table (`true` / `false` literals and the `written` flag, `src/forms/map.test.ts`), and `npm run retie-docs -- --forms MAP --write` moves the heading ids a respelled heading spells and relinks every link to them (`scripts/lib/retie-forms.test.ts`).
 
 ## Open decisions
 
