@@ -244,6 +244,11 @@ export type AgentLaunch = {
   resume?: string | undefined;
   /** How it is launched: `session` through a launch request to the driver session (`runAgentInSession`); absent or `process`, as a `claude -p` process. */
   transport?: Transport | undefined;
+  /**
+   * True once the step the agent runs for has ended (a watched step's `ended`, `run-queue-stop-now.ts`): its wait for
+   * a driver ends then, and it launches no more (`QueueRun.logged`). Absent for a launch no mark ends.
+   */
+  ended?: (() => boolean) | undefined;
 };
 
 /** Where an agent's result file goes in its checkout. */

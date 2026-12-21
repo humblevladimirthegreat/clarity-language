@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
 import { storyId } from "./lib/plan-paths.ts";
 import { DRIVER_WAIT } from "./lib/runner-lock.ts";
+import { setPause } from "./lib/story-cut.ts";
 import { limitsOf, until, world, type World } from "./lib/run-queue-world.ts";
 import { QueueRun } from "./run-queue.ts";
 
@@ -157,6 +158,27 @@ describe("run-queue: the driver session", () => {
     w.tickNow();
     assert.equal(await run, 0, w.lines.join("\n"));
     assert.deepEqual([w.agents.map((a) => a.role), w.merges, w.waitMarks], [["retro"], ["alpha"], [`alpha ${DRIVER_WAIT}`, "alpha -"]]);
+  });
+
+  it("ends the retro's wait for a driver within a poll on a pause now, launching no agent, and the retro runs from its start once the pause lifts", async () => {
+    const w = sessionWorld(["alpha"]);
+    w.afterPhase = (n) => n === 2 && (w.driverQuiet = NO_DRIVER);
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0);
+    setPause(w.root, "alpha", true, "user", true);
+    w.pollNow();
+    await until(() => w.ended.length > 0);
+    // The driver stays away: the wait's next poll ends it.
+    w.tickNow();
+    assert.equal(await run, 0, w.lines.join("\n"));
+    const held = w.story("alpha");
+    assert.deepEqual([w.agents, w.ended, w.waitMarks, held.status, held.stop], [[], ["alpha session"], [`alpha ${DRIVER_WAIT}`, "alpha -"], "finishing", undefined], w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: alpha retro does not start: its step has ended"), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha gives up its slot with its retro ended partway: it is paused now")), w.lines.join("\n"));
+    setPause(w.root, "alpha", false, "user");
+    w.driverQuiet = null;
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([w.agents.map((a) => a.role), w.merges, w.story("alpha").status], [["retro"], ["alpha"], "done"]);
   });
 
   it("waits for a driver before the optimize step, and runs it again from its start when the applier's launch was given up on the driver's side", async () => {

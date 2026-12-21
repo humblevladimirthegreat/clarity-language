@@ -18,6 +18,7 @@ import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, writeLock } from "./lib/runner-lock.ts";
 import { INDEX_LOCK_PAUSE_MS, QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
+import { seqOf } from "./lib/run-queue-taken-up.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
@@ -1195,5 +1196,29 @@ describe("run-queue commands", () => {
     const { entry } = tr.spend("alpha", false);
     assert.ok(lines.includes("run-queue: alpha audit: its lines were not annotated: its run id is missing (its record has no takenUp)"), lines.join("\n"));
     assert.equal(entry?.step, "audit");
+  });
+
+  it("seqOf takes a story up anew once an abort sent its record back with no takenUp: a later stamp, written, so its spend annotates", () => {
+    const w = world(["alpha"]);
+    const lines: string[] = [];
+    w.deps.log = (line) => lines.push(line);
+    const tr = new QueueRun(w.deps, { resume: false });
+    const first = seqOf(tr, "alpha");
+    assert.equal(tr.get("alpha").life.takenUp, new Date(first).toISOString());
+    assert.equal(seqOf(tr, "alpha"), first, "a story back in a slot keeps its place");
+    tr.apply({ kind: "aborted", id: "alpha" });
+    assert.equal(tr.get("alpha").life.takenUp, undefined);
+    const again = seqOf(tr, "alpha");
+    assert.ok(again > first, `${again} after ${first}`);
+    const takenUp = tr.get("alpha").life.takenUp;
+    assert.equal(takenUp, new Date(again).toISOString());
+    tr.begin("alpha", w.root, "audit");
+    const file = join(w.root, "tmp", "state", "full-runs.jsonl");
+    mkdirSync(dirname(file), { recursive: true });
+    const start = w.deps.now().toISOString();
+    writeFileSync(file, `${JSON.stringify({ proposal: "alpha.md", session: "s1", start, end: start, cost_usd: 1 })}\n`);
+    tr.spend("alpha", false);
+    assert.ok(!lines.some((l) => l.includes("not annotated")), lines.join("\n"));
+    assert.equal(JSON.parse(readFileSync(file, "utf8")).run_id, `alpha@${takenUp}`);
   });
 });
