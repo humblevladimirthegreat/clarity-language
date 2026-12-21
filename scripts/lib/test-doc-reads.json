@@ -4792,6 +4792,18 @@
     ],
     "tracked": true
   },
+  "src/forms/ending-trade.test.ts": {
+    "hash": "8cb9e18a16c5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/form-tag.test.ts": {
     "hash": "564f5c896427",
     "reads": [
