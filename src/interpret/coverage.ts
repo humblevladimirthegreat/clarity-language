@@ -145,6 +145,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
         return;
       }
       case "clause":
+        // The `/ɡ/` words on its stand-in word describe it, as a noun's (dependents.md#dependent-clauses: `darl gamahum`).
+        for (const d of t.details ?? []) detail(d, r, held);
         reading(t.reading);
         return;
       case "list": {

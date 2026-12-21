@@ -381,7 +381,7 @@ export function discourseTo(word: LexWord, here: Here): Partial<Link> {
 }
 
 export function addDetails(term: Term, details: Detail[]): void {
-  if (details.length === 0 || term.kind === "clause" || term.kind === "list" || term.kind === "quote") return;
+  if (details.length === 0 || term.kind === "list" || term.kind === "quote") return;
   term.details = [...(term.details ?? []), ...details];
 }
 

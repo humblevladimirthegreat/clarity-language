@@ -314,7 +314,12 @@ class Builder {
     if (term.kind === "clause") {
       this.drawnTerms.add(term);
       const nodes = this.reading(sink, term.reading, termAt(term), role);
-      if (nodes[0]) this.nodeOf.set(term, nodes[0].id);
+      if (nodes[0]) {
+        this.nodeOf.set(term, nodes[0].id);
+        // The `/ɡ/` words on its stand-in word describe the clause, as a noun's describe the noun (dependents.md#dependent-clauses).
+        const own = this.sink(nodes[0]);
+        term.details?.forEach((d) => this.detail(own, d));
+      }
       return nodes;
     }
     const wording = this.wording(termWords(term));

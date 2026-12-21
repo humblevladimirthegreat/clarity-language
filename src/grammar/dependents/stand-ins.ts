@@ -48,7 +48,7 @@ export const grammar = {
       accept: [
         { text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true },
         { text: "zazozon vayebel derl zalazun vowurol.", teach: true },
-        "zazozon vayebel darl gamahum zalazun vowurol.",
+        { text: "zazozon vayebel darl gamahum zalazun vowurol.", teach: true },
         { text: "zual gogozel vezuvel thahum blarl. zogozer guzemel.", teach: true },
         "zazozon vezuyol balazun darl. zodozel veruvol.",
         "zazozon vayebel derl. zalazun vowurol.",

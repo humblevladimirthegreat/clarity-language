@@ -158,6 +158,14 @@ Sometimes a whole sentence fills one role in another sentence. In *Azozon tells 
 
 Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
 
+Here `gamahum` *challenging* comes right after `darl`, so it describes what Azozon sees, the fact that Alazun walks:
+
+> `zazozon vayebel darl gamahum zalazun vowurol.`
+>
+> z-Azozon | v-see | [d-that-clause | g-challenge] | z-Alazun | v-walk
+>
+> "Azozon sees that Alazun walks, which is challenging."
+
 You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that} for *that …*). And where English drops the person who does its verb (*wants to walk*), write the name again as a `/z/` word. Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject).
 
 For English *whether*, change the stand-in's vowel to `e`{data-form=parser.STAND_IN_CONSTRUCTIONS.whether}: **`derl`**. Watch the vowel in this pair:

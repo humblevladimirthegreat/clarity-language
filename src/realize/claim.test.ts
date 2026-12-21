@@ -52,6 +52,10 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     // `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`; on -l the hook names nothing.
     for (const text of ["zazozon gadamul aon guzemel.", "zazozon gadamul aol guzemel."]) assert.deepEqual(realized(text), [text], text);
   });
+  it("writes a fraction predicate right after the subject, before a verb, and after a plain count predicate (measures-and-percent.md#fractions)", () => {
+    const texts = ["zodozelx gragel oel grazal grugel vehohel.", "zodozelx gragel oel grazal grabal grugel.", "zodozel grabal grugel vehohel."];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
 });
 
 /** The grammar's prefer rows with the `preferSlot` of each row in `slots` changed. */
