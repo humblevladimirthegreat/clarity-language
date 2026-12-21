@@ -47,9 +47,9 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resume-r | rows 60bf13d9bb05 | prose 1d2278ca0adb | confirmed by agent 2026-12-19, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
-row word.ending.r | word | allowed
+row word.ending.resume | word | allowed
   slot: -r
-  reads: link | key ending:r
+  reads: link | key ending:resume
   also cites: pronouns.md#resume-r, pronouns.md#resume-r, universals-domains.md#not-every
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zodozer vowurol. ; zogozel vowurol. zogozer guzemel.

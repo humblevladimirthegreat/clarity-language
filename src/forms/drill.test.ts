@@ -25,7 +25,7 @@ describe("forms drill sets", () => {
   it("holds back the composed endings, each named with the row that reads it, so the one-letter endings trade alone", () => {
     const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
     assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
-    assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.ln");
+    assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
     assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${h.member}`)));
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });

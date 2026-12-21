@@ -50,9 +50,9 @@ row word.reading.standInNamed | word | allowed
   also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth. ; zazozon vayebel daorn zahelan vehohel. ; gagugom zarn zalazun vehohel.
-row word.ending.rn | word | allowed
+row word.ending.standInNamed | word | allowed
   slot: z|d|b|v {parser.JOIN_SERIES} -rn
-  reads: link | key ending:rn
+  reads: link | key ending:standInNamed
   solve: fn sentenceTerm
   solve: fn ownActOf | [claim] holds(T) :- on(Id). % trace Id [deny] holds(neg(T)) :- on(Id). % trace Id
   also cites: review-advanced.md#advanced-pick-one, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs

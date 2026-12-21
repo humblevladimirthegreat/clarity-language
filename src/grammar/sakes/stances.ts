@@ -43,7 +43,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.l",
+      id: "sake.ending.e.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "invited prescription",
@@ -58,7 +58,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.m",
+      id: "sake.ending.e.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unasked prescription",
@@ -75,7 +75,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.r",
+      id: "sake.ending.e.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "tryout prescription",
@@ -122,7 +122,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.l",
+      id: "sake.ending.o.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -l",
@@ -139,7 +139,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.m",
+      id: "sake.ending.o.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -m",
@@ -153,7 +153,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.r",
+      id: "sake.ending.o.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -r",

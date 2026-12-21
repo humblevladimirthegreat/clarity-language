@@ -271,7 +271,7 @@ export const grammar = {
       { anchor: "predication.md#classification", quote: "Called classification: it puts someone in a category.", why: "the name of the construction; it rules out no form" },
       { anchor: "predication.md#in-progress", quote: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
       { anchor: "predication.md#in-progress", quote: "The same root as the verb reports the event without saying it is under way", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
-      { anchor: "predication.md#in-progress", quote: "Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.m`), backed there; no form is ruled out" },
+      { anchor: "predication.md#in-progress", quote: "Ending picks the sense as always: `-l` everyday event, `-m` its abstract sense", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.abstract`), backed there; no form is ruled out" },
       { anchor: "label-reach.md#identity-endings", quote: "Claim the match outright → `-l`; only *basically* → `-m`.", why: "advice on choosing the ending; both the `gorel` and the `gorem` pair are accepted" },
     ],
     pending: [

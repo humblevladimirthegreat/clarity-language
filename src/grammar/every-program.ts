@@ -212,12 +212,12 @@ export const grammar = {
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
-      id: "say.stated.l",
+      id: "say.stated.concrete",
       rule: { head: "stated(I)", body: ["live(I, W, A, concrete)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
-      id: "say.stated.m",
+      id: "say.stated.abstract",
       rule: { head: "stated(I)", body: ["live(I, W, A, abstract)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },

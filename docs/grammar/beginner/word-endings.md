@@ -59,9 +59,9 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #concrete-l | rows b66db672ad92 | prose aaa4ca84e53c | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
-row word.ending.l | word | allowed
+row word.ending.concrete | word | allowed
   slot: -l
-  reads: label | key ending:l
+  reads: label | key ending:concrete
   also cites: word-endings.md#concrete-l, word-endings.md#concrete-l
   accept: azozol
   teach: azozol
@@ -79,9 +79,9 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #abstract-m | rows 85f078aae3d8 | prose 9fd70640ff25 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
-row word.ending.m | word | allowed
+row word.ending.abstract | word | allowed
   slot: -m
-  reads: label | key ending:m
+  reads: label | key ending:abstract
   also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions, proper-names.md#countries-traditions
   accept: azozom
   teach: azozom ; anam ; zazozon gazabanam.
@@ -114,7 +114,7 @@ A root with no published abstract has no `-m`{data-form=parser.WORD_ENDING_CONST
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #named-n-beginner | rows 040c0ceb778e | prose a0742e88ee69 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/endings.ts)
-row word.ending.n | word | allowed
+row word.ending.named | word | allowed
   slot: -n
   also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns, proper-names.md#proper-name--n, proper-names.md#proper-name--n, proper-names.md#titled-phrases, proper-names.md#multipart-names
   accept: azozon
@@ -177,7 +177,7 @@ row sentence.unit.zCoord | placement | allowed
   accept: zazozon vowurol.
 row sentence.npPackage.Citation | placement | allowed
   template: [sentence] citation:* describer:g*
-  reads: label | key ending:n
+  reads: label | key ending:named
   also cites: word-endings.md#word-endings, word-endings.md#citation-forms, word-endings.md#named-n-beginner
   accept: azozon.
   teach: azozon. ; azozon

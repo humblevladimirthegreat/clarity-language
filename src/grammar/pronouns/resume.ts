@@ -12,11 +12,11 @@ export const grammar = {
   constructions: [
     // ---- pronouns.md#resume-r ----
     {
-      id: "word.ending.r",
+      id: "word.ending.resume",
       shape: "word",
       summary: "-r resume",
       slots: [{ endings: ["resume"] }],
-      reads: { class: "link", classKey: "ending:r" },
+      reads: { class: "link", classKey: "ending:resume" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -333,7 +333,7 @@ export const grammar = {
   prose: {
     judged: ["pronouns.md", "resume-sense.md"],
     noise: [
-      { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.r`" },
+      { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.resume`" },
       { anchor: "pronouns.md#generic-pronoun", quote: "English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening.", why: "describes English" },
       { anchor: "pronouns.md#beginner-fix-it", quote: "Generic *you* is **`eyen`**; **`awan`** is always the person actually listening.", why: "a practice answer" },
       { anchor: "resume-sense.md#resume-further", quote: "These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.", why: "a page overview" },

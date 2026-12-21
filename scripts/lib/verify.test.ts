@@ -184,9 +184,9 @@ describe("keyLocations", () => {
   it("lists every file:line behind one line-free key, once each", () => {
     const lines = [
       "Learning order: 1 construction(s) used before their home section",
-      "docs/grammar/beginner/phonology.md:64  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
-      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
-      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.l  →  phonology.md#word-edges",
+      "docs/grammar/beginner/phonology.md:64  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
+      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
+      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
     ];
     const job = { label: "lint ageben", ok: false, lines };
     const [key] = jobKeys(job).filter((k) => k.includes("ugorol"));

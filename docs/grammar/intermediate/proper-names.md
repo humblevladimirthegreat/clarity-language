@@ -110,9 +110,9 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 stamp: #name-instance--ln | rows fba68f60eb0f | prose 58190ad37586 | confirmed by agent 2026-12-19, prose unchanged
 rows: 3 (src/grammar/endings.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row word.ending.ln | word | allowed
+row word.ending.nameInstance | word | allowed
   slot: z|d|b|x|y -ln
-  reads: label | key ending:ln
+  reads: label | key ending:nameInstance
   also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln
   accept: zalazun dazozoln vayebel.
   teach: zalazun dazozoln vayebel. ; zalazun dozuyeln vayebel. ; zalazun dazozolnx vayebel. ; xazozoln zalazun dazozor vayebel. ; zazozoln vuzuvem. ; yazozoln.

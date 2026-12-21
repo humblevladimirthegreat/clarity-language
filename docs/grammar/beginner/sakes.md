@@ -105,7 +105,7 @@ row sake.stance.a | word | allowed
   also cites: sakes.md#met, sakes.md#word-shape
   accept: zohahal guwatham.
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
-row sake.ending.a.m | word | allowed
+row sake.ending.a.abstract | word | allowed
   slot: root ending.a.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#met, sakes.md#met
   accept: zohahal guwatham.
@@ -137,12 +137,12 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose 30ee9b9da3b4 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
 form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
-row sake.ending.a.l | word | allowed
+row sake.ending.a.concrete | word | allowed
   slot: root ending.a.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met, sakes.md#time-horizon-endings-on-met
   accept: zanal guwathal.
   teach: zanal guwathal. ; zewal gawethal.
-row sake.ending.a.r | word | allowed
+row sake.ending.a.resume | word | allowed
   slot: root ending.a.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met
   accept: zanal guwathar.
@@ -200,17 +200,17 @@ row sake.stance.u | word | allowed
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum. ; zanal godethur guwathal gal.
-row sake.ending.u.l | word | allowed
+row sake.ending.u.concrete | word | allowed
   slot: root ending.u.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
   teach: zanal guwathul.
-row sake.ending.u.m | word | allowed
+row sake.ending.u.abstract | word | allowed
   slot: root ending.u.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum.
-row sake.ending.u.r | word | allowed
+row sake.ending.u.resume | word | allowed
   slot: root ending.u.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zabowam wunathur goyom.
   teach: zanal godethur guwathal gal.

@@ -67,7 +67,7 @@ export const grammar = {
       reject: ["zazozon geaxavuvul.", "zazozon gouxavuvul."],
     },
     {
-      id: "reserved.hookPrefix.n",
+      id: "reserved.hookPrefix.named",
       feature: "n between hook vowels and the seam",
       status: "open",
       note: "It would need a job of the hook's **-n** inside a word.",
@@ -91,7 +91,7 @@ export const grammar = {
       reject: ["zazozon guenxavuvul."],
     },
     {
-      id: "reserved.hookPrefix.r",
+      id: "reserved.hookPrefix.resume",
       feature: "r between hook vowels and the seam",
       status: "closed",
       decision: "design-decisions.md#hooked-joins",

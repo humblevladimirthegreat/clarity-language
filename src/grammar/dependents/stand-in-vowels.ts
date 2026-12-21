@@ -60,11 +60,11 @@ export const grammar = {
       differ: [["zazozon vezuyol balazun durl vehohel.", "zazozon vezuyol balazun darl vehohel."]],
     },
     {
-      id: "word.ending.rm",
+      id: "word.ending.standInOpen",
       shape: "word",
       summary: "-rm stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInOpen"] }],
-      reads: { class: "link", classKey: "ending:rm" },
+      reads: { class: "link", classKey: "ending:standInOpen" },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
@@ -78,7 +78,7 @@ export const grammar = {
     // ---- stand-in-vowels.md#stand-in-back: the letters a stand-in takes ----
     // A stand-in on `/ɡ/` `/h/` `/w/` `/th/`, or a forward or back one on `/v/` (`enforceStandIn`,
     // src/parse/enforce-word.ts): split by status, `/ɡ/` closed (D-32), `/h/` `/w/` `/th/` and `/v/` open. On `/v/`
-    // only the named `-rn` has a reading (`word.ending.rn`). Any stand-in ending on `/y/`, and the back and named ones
+    // only the named `-rn` has a reading (`word.ending.standInNamed`). Any stand-in ending on `/y/`, and the back and named ones
     // on `/x/`, are closed with the forward `/x/` stand-in (D-82, `reserved.standInRole.yx`): neither letter marks a role.
     // A named stand-in in `-rn` takes two vowels too (`daorn`), so the `/ɡ/` `/h/` `/w/` `/th/` rows name those as well
     // (`oe` is `reserved.standInNamed.oe`'s): the parser read them on `/ɡ/` `/h/` `/th/` as the join word with its
@@ -340,11 +340,11 @@ export const grammar = {
       differ: [["zodozel veruvol. zazozon dodozer vayebel.", "zodozel veruvol. zazozon vayebel darth."]],
     },
     {
-      id: "word.ending.rth",
+      id: "word.ending.standInBack",
       shape: "word",
       summary: "-rth backward stand-in",
       slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] }],
-      reads: { class: "link", classKey: "ending:rth" },
+      reads: { class: "link", classKey: "ending:standInBack" },
       status: "allowed",
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
       accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
@@ -431,11 +431,11 @@ export const grammar = {
       differ: [["gagugom zarl zalazun vehohel.", "gagugom zarn zalazun vehohel."]],
     },
     {
-      id: "word.ending.rn",
+      id: "word.ending.standInNamed",
       shape: "word",
       summary: "-rn named stand-in",
       slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["standInNamed"] }],
-      reads: { class: "link", classKey: "ending:rn" },
+      reads: { class: "link", classKey: "ending:standInNamed" },
       solve: [
         {
           fn: "sentenceTerm",
@@ -567,7 +567,7 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in", quote: "No `/z/` word follows `dorl` here.", why: "describes the example above it" },
       { anchor: "stand-in-vowels.md#stand-in", quote: "Here the outer sentence has no plain `/b/`, so you write the sitter:", why: "describes the example that follows" },
       { anchor: "stand-in-vowels.md#stand-in", quote: "Now Ahelan's running is no part of what Azozon sees:", why: "says what the example that follows means" },
-      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "A stand-in comes in two forms, locked `-rl` when the next sentence is the whole content and open `-rm` when it gives only the gist or is not the only thing.", why: "recalls stand-in-vowels.md, whose `word.ending.rm` row states it" },
+      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "A stand-in comes in two forms, locked `-rl` when the next sentence is the whole content and open `-rm` when it gives only the gist or is not the only thing.", why: "recalls stand-in-vowels.md, whose `word.ending.standInOpen` row states it" },
       { anchor: "stand-in-roles.md#speech-act-verbs", quote: "These words have no such pair: each content type has one fixed form.", why: "the `-rn` words have no open form, and there is no spelling to rule out" },
       { anchor: "stand-in-roles.md#speech-act-verbs", quote: "In both of these, `zazozon` appears twice where English says only *to sit*.", why: "describes the examples above it" },
       { anchor: "stand-in-roles.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** only states that Alazun sits.", why: "a practice answer on the meaning of `vorn` and `varn`; no form is ruled out" },

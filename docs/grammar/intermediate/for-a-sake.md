@@ -48,17 +48,17 @@ row sake.stance.o | word | allowed
   also cites: for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
-row sake.ending.o.l | word | allowed
+row sake.ending.o.concrete | word | allowed
   slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
   teach: zuwen vezuyol thawethol. ; thawethol
-row sake.ending.o.m | word | allowed
+row sake.ending.o.abstract | word | allowed
   slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zewal gawethom.
-row sake.ending.o.r | word | allowed
+row sake.ending.o.resume | word | allowed
   slot: root ending.o.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethor.

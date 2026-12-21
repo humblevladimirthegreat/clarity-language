@@ -220,7 +220,7 @@ export const grammar = {
       differ: [["zanal guwatham.", "zanal guwathum."]],
     },
     {
-      id: "sake.ending.a.m",
+      id: "sake.ending.a.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -m",
@@ -236,7 +236,7 @@ export const grammar = {
       differ: [["zanal guwatham.", "zanal guwathal."]],
     },
     {
-      id: "sake.ending.a.l",
+      id: "sake.ending.a.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -l",
@@ -248,7 +248,7 @@ export const grammar = {
       differ: [["zanal guwathal.", "zanal guwathar."]],
     },
     {
-      id: "sake.ending.a.r",
+      id: "sake.ending.a.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -r",
@@ -272,7 +272,7 @@ export const grammar = {
       differ: [["zanal guwathum.", "zanal guwatham."]],
     },
     {
-      id: "sake.ending.u.l",
+      id: "sake.ending.u.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -l",
@@ -288,7 +288,7 @@ export const grammar = {
       differ: [["zanal guwathul.", "zanal guwathum."]],
     },
     {
-      id: "sake.ending.u.m",
+      id: "sake.ending.u.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -m",
@@ -303,7 +303,7 @@ export const grammar = {
       differ: [["zanal guwathum.", "zanal guwathur."]],
     },
     {
-      id: "sake.ending.u.r",
+      id: "sake.ending.u.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -r",

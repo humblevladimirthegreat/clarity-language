@@ -54,8 +54,9 @@ export const NUMBER_FEATURE_CONSTRUCTIONS = [
 
 /** The sake stances, each stance's endings, and the emotion reading: the `sake.*` ids. */
 export const SAKE_FEATURE_CONSTRUCTIONS = [
-  "stance.a", "stance.u", "stance.e", "stance.o", "ending.a.l", "ending.a.m", "ending.a.r", "ending.u.l", "ending.u.m",
-  "ending.u.r", "ending.e.l", "ending.e.m", "ending.e.r", "ending.o.l", "ending.o.m", "ending.o.r", "emotion",
+  "stance.a", "stance.u", "stance.e", "stance.o", "ending.a.concrete", "ending.a.abstract", "ending.a.resume",
+  "ending.u.concrete", "ending.u.abstract", "ending.u.resume", "ending.e.concrete", "ending.e.abstract", "ending.e.resume",
+  "ending.o.concrete", "ending.o.abstract", "ending.o.resume", "emotion",
 ] as const;
 
 /** The join series vowels: the members of the `join.*` ids, and the keys of {@link JoinSeries}. */

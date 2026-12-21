@@ -56,11 +56,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.ending.rl",
+      id: "word.ending.standInLocked",
       shape: "word",
       summary: "-rl stand-in",
       slots: [{ endings: ["standInLocked"] }],
-      reads: { class: "link", classKey: "ending:rl", classNote: "Stand-in for the dependent that follows" },
+      reads: { class: "link", classKey: "ending:standInLocked", classNote: "Stand-in for the dependent that follows" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },

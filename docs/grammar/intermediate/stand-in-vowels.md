@@ -60,9 +60,9 @@ form citeabal = before | job sameRoleBefore | set overlay.clauseHinge
 form citealal = after | job sameRoleAfter | set overlay.clauseHinge
 form citeerol = while | job whileOnly | set overlay.clauseHinge
 form gohevem / wohevem = UNPICKED | job unpicked | set overlay.unpicked
-row word.ending.rm | word | allowed
+row word.ending.standInOpen | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
-  reads: link | key ending:rm
+  reads: link | key ending:standInOpen
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorm vehohel.
   teach: zazozon vezuyol balazun dorm vehohel.
@@ -313,9 +313,9 @@ row word.reading.standInBack | word | allowed
   also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
   teach: zalazun vehohel. zazozon vezuyol darth. ; zazozon vowurol. zarth gunugem. ; zalazun vezuyol. zazozon vowurol thahum blarth. ; zazozon vezuyol darth. ; zalazun vezuyol. thahum blarth thagom zazozon vowurol.
-row word.ending.rth | word | allowed
+row word.ending.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
-  reads: link | key ending:rth
+  reads: link | key ending:standInBack
   accept: zalazun vehohel. zazozon vezuyol darth.
   teach: zalazun vehohel. zazozon vezuyol darth.
 row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS
