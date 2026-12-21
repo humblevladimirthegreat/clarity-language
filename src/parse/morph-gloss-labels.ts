@@ -123,6 +123,9 @@ function seriesKey(series: Series): string | undefined {
   return isSeries(series) ? seriesCode(series) : undefined;
 }
 
+/** A series as a message shows it: its code letters, or the value itself when it is no series. */
+const seriesShown = (series: Series): string => seriesKey(series) ?? String(series);
+
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
 export function listVerbLabel(series: Series): string {
   return labelOf(LIST_VERB, seriesKey(series), "list verb");
@@ -152,7 +155,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
       [SERIES.everythingBut]: ["reject-premise", "question-framing"],
     };
     const action = verbalDependent[series];
-    if (!action) throw new GlossLabelError(`no verbal dependent gloss label for "${series}"`);
+    if (!action) throw new GlossLabelError(`no verbal dependent gloss label for "${seriesShown(series)}"`);
     return action[0];
   }
 
@@ -234,10 +237,10 @@ export function fenceJoinLabel(
     if (series === SERIES.not) return `lest-clause${open}`;
     if (series === SERIES.and) return `that-clause${open}`;
     // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
-    throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
+    throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${endingCode(ending)}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === ENDING.standInBack && !STAND_IN_SERIES.has(series)) throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
+  if (ending === ENDING.standInBack && !STAND_IN_SERIES.has(series)) throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${endingCode(ending)}"`);
 
   if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
@@ -274,7 +277,7 @@ export function fenceJoinLabel(
   if (ctx.standaloneJoin && series === SERIES.anythingBut && ending === ENDING.abstract) return "anything-offered";
   const key = seriesKey(series);
   const job = key === undefined ? undefined : ((ctx.standaloneJoin ? joinJobStandalone(codeInventory())[key] : undefined) ?? joinSeriesOf(codeInventory())[key]?.job);
-  if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
+  if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${seriesShown(series)}"`);
   if (ending === ENDING.abstract) return `${job}.open`;
   if (ending === ENDING.named) return `${job}.named`;
   return job;
@@ -292,7 +295,7 @@ function restrictorLabel(
     if (series === SERIES.not) return "some-other-time";
     if (series === SERIES.rankMore) return fillAsk ? "when-best" : "preferred-time";
     if (series === SERIES.equalRank) return "equally-often";
-    throw new GlossLabelError(`no restrictor gloss label for "${series}-r"`);
+    throw new GlossLabelError(`no restrictor gloss label for "${seriesShown(series)}-r"`);
   }
   const open = ending === ENDING.abstract ? ".open" : "";
   if (series === SERIES.and) {
@@ -309,7 +312,7 @@ function restrictorLabel(
   if (series === SERIES.anythingBut) return `anytime-except${open}`;
   if (series === SERIES.inOrder) return `when-in-order${open}`;
   if (series === SERIES.rankLess) return `when-last${open}`;
-  throw new GlossLabelError(`no restrictor gloss label for "${series}"`);
+  throw new GlossLabelError(`no restrictor gloss label for "${seriesShown(series)}"`);
 }
 
 /** A numeric prefix's speech marker as its shorthand symbol (number-markers.md#writing-preferred-shorthand). */

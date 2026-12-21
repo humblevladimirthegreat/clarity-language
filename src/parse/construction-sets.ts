@@ -67,8 +67,8 @@ export const JOIN_SERIES_CONSTRUCTIONS = formsOf(JOIN_SERIES_CONSTRUCTIONS_FORMS
 /** The plural join: `join.plural`, which a join word with the plural carries besides its series. */
 export const JOIN_PLURAL_CONSTRUCTIONS = ["plural"] as const;
 
-/** The single-vowel `/y/` join words and the soft `-m` form: the `force.*` ids. */
-export const FORCE_CONSTRUCTIONS = [...formsOf(FORCE_VOWEL_FORMS), "soft"] as readonly ParserForceConstructionsMember[];
+/** The single-vowel `/y/` join words, by their series job, and the soft `-m` form: the `force.*` ids. */
+export const FORCE_CONSTRUCTIONS = [...FORCE_VOWEL_FORMS.members.map((member) => member.job), "soft"] as readonly ParserForceConstructionsMember[];
 
 /** The two groups of two-vowel `/y/` join words, keyed by {@link POLAR_GROUP}: the `polar.*` ids. */
 export const POLAR_CONSTRUCTIONS = ["starter", "fuller"] as const;

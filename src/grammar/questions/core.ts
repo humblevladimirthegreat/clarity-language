@@ -147,7 +147,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["concrete", "abstract", "resume"] }, min: 1, max: 1 },
+          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "orExactlyOne", endings: ["concrete", "abstract", "resume"] }, min: 1, max: 1 },
           { name: "sound", slot: { set: "parser.FORCE_CONSTRUCTIONS" }, min: 0, max: 1 },
           { name: "body", rest: true, min: 0, max: 0 },
         ],
@@ -225,7 +225,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "statement", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "a" }, min: 0, max: 1 },
+          { name: "statement", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "and" }, min: 0, max: 1 },
           { name: "fillers", rest: true, min: 1 },
         ],
       },

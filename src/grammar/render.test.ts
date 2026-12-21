@@ -359,7 +359,7 @@ describe("grammar partner render", () => {
       partnerString({ side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} }),
       "both * [required, adjacent, skipping w before only, sides agree in letter]",
     );
-    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "a" } }];
+    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "and" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });

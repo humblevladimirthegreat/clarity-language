@@ -27,6 +27,7 @@
  * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
  * than its verb's denial and the join between its clauses.
  */
+import { SERIES } from "../parse/series-jobs.js";
 import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";
 import { claimTerms, isEmptyClaim, termFrames } from "./translate-helpers.js";
@@ -80,7 +81,7 @@ export function sentenceTerm(tr: Translator, content: Reading, ctx: Ctx): Senten
 export type OwnAct = { content: Reading; sign: 1 | -1 };
 
 /** What a verb claims of its sentence when the speaker is its `/z/`, by its series vowels: `varn`, `vaorn`, `vuorn`. */
-const OWN_ACTS: Readonly<Record<string, 1 | -1>> = { a: 1, ao: 1, uo: -1 };
+const OWN_ACTS: Readonly<Record<string, 1 | -1>> = { [SERIES.and]: 1, [SERIES.inOrder]: 1, [SERIES.rankLess]: -1 };
 
 /**
  * Row 74: the reading's own act, when it is a plain statement (`plain`: no frame, wrap, channel or MAY choice on it)

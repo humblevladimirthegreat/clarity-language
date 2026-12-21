@@ -71,8 +71,8 @@ describe("slot-match: slotMatches", () => {
   it("reads the stand-in kind, with its series as the root", () => {
     const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
     const zexual = join("zexual", "z", "el", "ua", "l");
-    assert.equal(slotMatches({ kind: "standIn", root: "a" }, blarl), true);
-    assert.equal(slotMatches({ kind: "standIn", root: "e" }, blarl), false);
+    assert.equal(slotMatches({ kind: "standIn", root: "and" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "orExactlyOne" }, blarl), false);
     assert.equal(slotMatches({ kind: "standIn" }, zexual), false);
   });
 
@@ -136,8 +136,8 @@ describe("slot-match: the x-family parts and the bl- word", () => {
 describe("slot-match: a join's series", () => {
   it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
     const xon = { raw: "xon", pos: "x", ending: "named", family: { kind: "joinMarker", series: "o" } } as never;
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["named"] }, xon), true);
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["named"] }, xon), false);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] }, xon), true);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] }, xon), false);
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", form: "an" } } as never), false);
   });
 

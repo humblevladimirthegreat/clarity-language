@@ -259,7 +259,7 @@ export const grammar = {
     {
       id: "standIn.whether.blank",
       shape: "word",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       solve: {
         fn: "reportedQuestion",

@@ -5,6 +5,7 @@
  * only keeps it apart from its neighbors, and a letter that breaks the rule it should follow (an onset or
  * size vowel given up in a full cell) is not explained wrongly: each such letter gets a filler line.
  */
+import { seriesCode } from "./parse/series-jobs.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -205,7 +206,7 @@ function vowelGloss(table: Readonly<Record<string, string>>, key: string, what: 
   return gloss;
 }
 
-/** Vowel lines of a `/y/` word or a join word. */
+/** Vowel lines of a `/y/` word or a join word, by its series' letters. */
 function seriesLines(series: string, pos: string | undefined): LetterLine[] {
   if (pos === "y" && series.length === 1) return [{ letters: series, text: `act: ${vowelGloss(ACT_VOWELS, series, "act")}` }];
   if (pos === "y" && series.length === 2) {
@@ -238,7 +239,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   const { family } = parsed;
   let stanceEnding = false;
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
-  else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
+  else if (family.kind === "joinMarker") lines.push(...seriesLines(seriesCode(family.series), pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
     const vowels = family.form.slice(0, -endingCode(parsed.ending).length);
     if (context.pointBack && parsed.ending === ENDING.resume) {

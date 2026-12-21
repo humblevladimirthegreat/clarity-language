@@ -8,6 +8,7 @@ import type { LexWord, NumberMarker, NumberStem } from "../parse/types.js";
 import { wordFrames, type FrameEntry } from "./frames.js";
 import { TERM_KEYS, type TermKey } from "./term-keys.js";
 import { endingSpelling } from "../parse/ending-jobs.js";
+import { isSeries, seriesSpelling } from "../parse/series-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
@@ -225,7 +226,16 @@ export function stanceValue(word: LexWord): string | undefined {
 }
 
 export function seriesValue(word: LexWord): string | undefined {
-  return word.family.kind === "joinMarker" ? word.family.series : undefined;
+  return word.family.kind === "joinMarker" ? seriesLetters(word.family.series) : undefined;
+}
+
+/**
+ * A join's series as its letters: the default inventory's spelling of its job, or the letters themselves from a parser
+ * at an older commit (`--from`), which read the series by its letters.
+ */
+export function seriesLetters(series: string): string {
+  // fallback: a parser from before the series were read by job (`find --from`) holds the series' letters
+  return isSeries(series) ? seriesSpelling(series, defaultFormInventory()) : series;
 }
 
 export function pointerValue(word: LexWord): string | undefined {

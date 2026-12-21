@@ -108,7 +108,7 @@ export const grammar = {
       shape: "partner",
       rejection: "joinDetail",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a", endings: ["concrete", "abstract"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and", endings: ["concrete", "abstract"] } },
       at: ["listLast"],
       predicate: "enforceRespectively",
       status: "allowed",
@@ -139,7 +139,7 @@ export const grammar = {
       shape: "partner",
       rejection: "unpickedJoin",
       slots: [{ letters: ["w"], set: "overlay.unpicked" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe" } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "equalRank" } },
       at: ["listLast"],
       predicate: "isUnpickedJoinHost",
       status: "allowed",
@@ -158,7 +158,7 @@ export const grammar = {
       shape: "partner",
       rejection: "respectivePartner",
       slots: [{ letters: ["w"], set: "overlay.pairing" }],
-      count: { slot: { set: "parser.JOIN_SERIES", root: "a" }, min: 2, scope: "unitList" },
+      count: { slot: { set: "parser.JOIN_SERIES", root: "and" }, min: 2, scope: "unitList" },
       at: ["listLast"],
       predicate: "enforceRespectively",
       status: "allowed",
@@ -231,7 +231,7 @@ export const grammar = {
       id: "shared.distribute",
       shape: "partner",
       slots: [{ letters: ["g"] }],
-      sharedAfter: { series: "parser.JOIN_SERIES", root: "a" },
+      sharedAfter: { series: "parser.JOIN_SERIES", root: "and" },
       predicate: "classifySharedRole",
       reads: {
         class: "link",
@@ -317,7 +317,7 @@ export const grammar = {
       id: "shared.equative",
       shape: "partner",
       slots: [{ letters: ["g", "h"] }],
-      sharedAfter: { series: "parser.JOIN_SERIES", root: "oe" },
+      sharedAfter: { series: "parser.JOIN_SERIES", root: "equalRank" },
       predicate: "classifySharedRole",
       reads: {
         class: "link",
@@ -346,7 +346,7 @@ export const grammar = {
     {
       id: "joinSeries.inOrder",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "ao" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "inOrder" }],
       reads: { class: "structure", classKey: "joinSeries:inOrder", classNote: "A list term, in order" },
       status: "allowed",
       cite: [
@@ -365,7 +365,7 @@ export const grammar = {
     {
       id: "joinSeries.rankLess",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "uo" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "rankLess" }],
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:rankLess", reach: "clause" },
       status: "allowed",
       cite: [
@@ -383,7 +383,7 @@ export const grammar = {
     {
       id: "joinSeries.anythingBut",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "ue" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "anythingBut" }],
       reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:anythingBut", reach: "list" },
       solve: {
         fn: "Translator.body",
@@ -412,7 +412,7 @@ export const grammar = {
     {
       id: "joinSeries.andOr",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "ae" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "andOr" }],
       reads: { class: "structure", classKey: "joinSeries:andOr", classNote: "A list term" },
       status: "allowed",
       cite: [
@@ -429,7 +429,7 @@ export const grammar = {
     {
       id: "joinSeries.equalRank",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "oe" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "equalRank" }],
       reads: {
         class: "structure",
         classKey: "joinSeries:equalRank",

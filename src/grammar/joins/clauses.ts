@@ -70,7 +70,7 @@ export const grammar = {
     {
       id: "joinSeries.everythingBut",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "ua" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "everythingBut" }],
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:everythingBut", reach: "clause" },
       prefer: { implied: "carried", realize: "listGloss" },
       solve: [
@@ -153,7 +153,7 @@ export const grammar = {
     {
       id: "joinSeries.rankMore",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "o" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "rankMore" }],
       reads: { class: "structure", classKey: "joinSeries:rankMore", classNote: "A list term, rank" },
       solve: {
         fn: "Translator.ranked",
@@ -437,11 +437,11 @@ export const grammar = {
       shape: "word",
       rejection: "sequenceSeries",
       slots: [
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ue", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "ao", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "oe", endings: ["named"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["named"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["named"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["named"] },
       ],
       slotsList: "rejected",
       status: "open",

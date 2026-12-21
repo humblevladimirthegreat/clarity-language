@@ -6,7 +6,7 @@
 import { WRITTEN_SPAN } from "../parse/morph-gloss-labels.js";
 import { codeInventory } from "../parse/word-codes.js";
 import { ABILITY_STANCE, joinJobStandalone, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import type { FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
@@ -59,12 +59,10 @@ const FORCE_NAME: Readonly<Record<string, { firm: string; soft: string; forNow: 
   not: { firm: "prohibition", soft: "soft-prohibition", forNow: "hold-off" },
 };
 
-/** A force frame's act name from its `series` as spelled in `inventory` and its `ending`; undefined for a series no act word has. */
-function forceName(series: string, ending: string | undefined, inventory: FormInventory): string | undefined {
-  const job = jobOfFormIn(inventory, "form.forceVowel", series);
-  if (job === undefined) return undefined;
-  const name = FORCE_NAME[job];
-  if (name === undefined) throw new Error(`form.forceVowel job ${job} has no act name`);
+/** A force frame's act name from its `series` (a series job, which names the act word's `form.forceVowel` job) and its `ending`; undefined for a series no act word has. */
+function forceName(series: string, ending: string | undefined): string | undefined {
+  if (!Object.hasOwn(FORCE_NAME, series)) return undefined;
+  const name = FORCE_NAME[series]!;
   return ending === ENDING.abstract ? name.soft : ending === ENDING.resume ? name.forNow : name.firm;
 }
 
@@ -74,7 +72,7 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
   switch (frame.family) {
     case "force": {
       if (frame.key === "reading:greeting") return "greeting";
-      return v["series"] ? forceName(v["series"], v["ending"], inventory) : undefined;
+      return v["series"] ? forceName(v["series"], v["ending"]) : undefined;
     }
     case "say":
       return v["answer"] && SAY_ANSWER[v["answer"]] ? SAY_ANSWER[v["answer"]] : undefined;

@@ -75,7 +75,7 @@ export const grammar = {
       id: "standIn.that",
       shape: "word",
       summary: "darl / barl that",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "a" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "and" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
@@ -90,7 +90,7 @@ export const grammar = {
       id: "standIn.whether",
       shape: "word",
       summary: "derl whether",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [

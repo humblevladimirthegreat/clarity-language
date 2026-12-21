@@ -207,12 +207,12 @@ export const grammar = {
       shape: "word",
       rejection: "stackedJoinResume",
       slots: [
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "ao", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "ua", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "uo", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "ae", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "oe", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "ue", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "rankLess", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "andOr", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["resume"] },
+        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["resume"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -355,7 +355,7 @@ export const grammar = {
     {
       id: "joinSeries.not.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "u" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "not" }],
       reads: { class: "frame:polarity", family: "polarity", reach: "clause", classKey: "joinSeries:not:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -366,7 +366,7 @@ export const grammar = {
     {
       id: "joinSeries.and.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "a" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "and" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:and:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -377,7 +377,7 @@ export const grammar = {
     {
       id: "joinSeries.rankMore.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "o" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "rankMore" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:rankMore:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -388,7 +388,7 @@ export const grammar = {
     {
       id: "joinSeries.inOrder.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ao" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "inOrder" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:inOrder:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -399,7 +399,7 @@ export const grammar = {
     {
       id: "joinSeries.everythingBut.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ua" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "everythingBut" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:everythingBut:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -410,7 +410,7 @@ export const grammar = {
     {
       id: "joinSeries.rankLess.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "uo" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "rankLess" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:rankLess:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -421,7 +421,7 @@ export const grammar = {
     {
       id: "joinSeries.orExactlyOne.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "e" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "orExactlyOne" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:orExactlyOne:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -432,7 +432,7 @@ export const grammar = {
     {
       id: "joinSeries.andOr.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ae" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "andOr" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:andOr:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -443,7 +443,7 @@ export const grammar = {
     {
       id: "joinSeries.equalRank.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "oe" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "equalRank" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:equalRank:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -454,7 +454,7 @@ export const grammar = {
     {
       id: "joinSeries.anythingBut.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "ue" }],
+      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "anythingBut" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:anythingBut:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",

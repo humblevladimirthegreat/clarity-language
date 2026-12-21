@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { Series } from "../parse/series-jobs.js";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -51,7 +52,7 @@ const stubParse: FindParse = (text, t, options) => {
     if (isLexWord(node)) {
       const entry = node.at === undefined ? undefined : old.get(node.at);
       if (!entry || node.raw !== entry.twin || node.family.kind !== "joinMarker") return node;
-      if (!copies.has(node)) copies.set(node, { ...node, raw: entry.raw, family: { ...node.family, series: entry.series } });
+      if (!copies.has(node)) copies.set(node, { ...node, raw: entry.raw, family: { ...node.family, series: entry.series as Series } });
       return copies.get(node);
     }
     if (seen.has(node)) return node;

@@ -405,7 +405,7 @@ export const grammar = {
       id: "force.and",
       shape: "word",
       summary: "yal statement",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "and" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       solve: {
         takes: ["edge:force"],
@@ -444,7 +444,7 @@ export const grammar = {
       id: "force.orExactlyOne",
       shape: "word",
       summary: "yel question",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -463,7 +463,7 @@ export const grammar = {
       id: "force.rankMore",
       shape: "word",
       summary: "yol command",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "o" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "rankMore" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -485,7 +485,7 @@ export const grammar = {
       id: "force.not",
       shape: "word",
       summary: "yul prohibition",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "u" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "not" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [

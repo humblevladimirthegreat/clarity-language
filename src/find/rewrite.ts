@@ -15,6 +15,7 @@ import {
   numberStem,
   pointerValue,
   scopeValue,
+  seriesLetters,
   seriesValue,
   stanceValue,
 } from "./query.js";
@@ -162,10 +163,11 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
 
   if (family.kind === "joinMarker") {
     let at = prefix.length;
+    const series = seriesLetters(family.series);
     if (family.hook) {
       const written = writtenHookForm(family.hook);
       if (raw.slice(at, at + written.length) !== written || raw[at + written.length] !== "x") {
-        if (mapped(maps, "series", family.series) && mapped(maps, "series", family.series) !== family.series) {
+        if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
           failed = true;
         }
         if (mapped(maps, "form", family.hook) && mapped(maps, "form", family.hook) !== family.hook) {
@@ -176,9 +178,9 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
         at += written.length + 1;
       }
     }
-    if (raw.slice(at, at + family.series.length) === family.series) {
-      need("series", family.series, at);
-    } else if (mapped(maps, "series", family.series) && mapped(maps, "series", family.series) !== family.series) {
+    if (raw.slice(at, at + series.length) === series) {
+      need("series", series, at);
+    } else if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
       failed = true;
     }
   }

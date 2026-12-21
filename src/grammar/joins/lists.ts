@@ -16,7 +16,7 @@ export const grammar = {
     {
       id: "join.series",
       shape: "word",
-      memberEntries: { a: { summary: "and", taughtAt: "joins.md#and-lists-a" }, o: { summary: "rank", taughtAt: "joins.md#rank-o", reader: "`rank/more` closes a bracket that ranks its items on the word after it, earlier above later: `[z-X | z-Y | z-rank/more | g-tall]` = X is taller than Y. With one item, it is the top of all (the biggest)." }, ao: { summary: "route (first = start)", taughtAt: "rank-joins.md#route-ao" }, u: { summary: "none of", taughtAt: "joins.md#negation-u" }, ua: { summary: "everything but", taughtAt: "joins.md#everything-ua", reader: "Word order sets which of two quantities covers the other: a bracket closed by `everything` or `not`, or a noun that brings in a new one (*a cat*), covers whatever comes after it in its sentence, and any sentence a stand-in in that stretch points to. `[z-everything | g-dog] | d-cat | v-see` = every dog sees a cat (each may see a different cat); `d-cat | [z-everything | g-dog] | v-see` = there is one cat that every dog sees. `v-not` after the verb is inside them: `[z-everything | g-cat] | [v-sleep | v-not]` = each cat does not sleep. Who does what never changes." }, uo: { summary: "rank reversal", taughtAt: "rank-joins.md#invert-u-stacks" }, e: { summary: "choice", taughtAt: "joins.md#choice-e" }, ae: { summary: "and/or", taughtAt: "set-joins.md#and-or-and-denying-a-whole-list" }, oe: { summary: "equal rank", taughtAt: "comparatives.md#equatives-oe-shared-scale" }, ue: { summary: "anything but", taughtAt: "rank-joins.md#invert-u-stacks" } },
+      memberEntries: { and: { summary: "and", taughtAt: "joins.md#and-lists-a" }, rankMore: { summary: "rank", taughtAt: "joins.md#rank-o", reader: "`rank/more` closes a bracket that ranks its items on the word after it, earlier above later: `[z-X | z-Y | z-rank/more | g-tall]` = X is taller than Y. With one item, it is the top of all (the biggest)." }, inOrder: { summary: "route (first = start)", taughtAt: "rank-joins.md#route-ao" }, not: { summary: "none of", taughtAt: "joins.md#negation-u" }, everythingBut: { summary: "everything but", taughtAt: "joins.md#everything-ua", reader: "Word order sets which of two quantities covers the other: a bracket closed by `everything` or `not`, or a noun that brings in a new one (*a cat*), covers whatever comes after it in its sentence, and any sentence a stand-in in that stretch points to. `[z-everything | g-dog] | d-cat | v-see` = every dog sees a cat (each may see a different cat); `d-cat | [z-everything | g-dog] | v-see` = there is one cat that every dog sees. `v-not` after the verb is inside them: `[z-everything | g-cat] | [v-sleep | v-not]` = each cat does not sleep. Who does what never changes." }, rankLess: { summary: "rank reversal", taughtAt: "rank-joins.md#invert-u-stacks" }, orExactlyOne: { summary: "choice", taughtAt: "joins.md#choice-e" }, andOr: { summary: "and/or", taughtAt: "set-joins.md#and-or-and-denying-a-whole-list" }, equalRank: { summary: "equal rank", taughtAt: "comparatives.md#equatives-oe-shared-scale" }, anythingBut: { summary: "anything but", taughtAt: "rank-joins.md#invert-u-stacks" } },
       slots: [{ set: "parser.JOIN_SERIES" }],
       eachMember: true,
       memberId: "join.{member}",
@@ -35,7 +35,7 @@ export const grammar = {
     {
       id: "joinSeries.and",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "a" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "and" }],
       reads: {
         class: "structure",
         classKey: "joinSeries:and",
@@ -88,7 +88,7 @@ export const grammar = {
     {
       id: "joinSeries.orExactlyOne",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "e" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "orExactlyOne" }],
       reads: { class: "structure", classKey: "joinSeries:orExactlyOne", classNote: "A list term, choice" },
       status: "allowed",
       cite: [
@@ -108,7 +108,7 @@ export const grammar = {
     {
       id: "joinSeries.not",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", root: "u" }],
+      slots: [{ set: "parser.JOIN_SERIES", root: "not" }],
       reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:not" },
       solve: [
         { fn: "Translator.body",
@@ -648,7 +648,7 @@ export const grammar = {
     {
       id: "landmarkListDenial",
       shape: "word",
-      slots: [{ letters: ["b"], set: "parser.JOIN_SERIES", root: "u", bl: true }],
+      slots: [{ letters: ["b"], set: "parser.JOIN_SERIES", root: "not", bl: true }],
       predicate: "enforceLocks",
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",

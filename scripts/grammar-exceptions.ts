@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { endingSpelling } from "../src/parse/ending-jobs.js";
+import { seriesSpelling } from "../src/parse/series-jobs.js";
 import { splitAnchor } from "../src/grammar/check.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
@@ -115,7 +116,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;
-    const what = `\`${c.series}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    const what = `\`${seriesSpelling(c.series, defaultFormInventory())}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
     out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
   }
   return out;

@@ -250,7 +250,7 @@ export const grammar = {
       id: "shared.collective",
       shape: "partner",
       slots: [{ letters: ["g"] }],
-      sharedAfter: { series: "parser.JOIN_SERIES", root: "a" },
+      sharedAfter: { series: "parser.JOIN_SERIES", root: "and" },
       predicate: "classifySharedRole",
       reads: {
         class: "link",
