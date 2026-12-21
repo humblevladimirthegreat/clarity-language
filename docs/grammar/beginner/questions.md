@@ -23,10 +23,10 @@ Page shape read by code:
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
 - #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 17 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 35 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 34 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #fill-all: 14 grammar row cites (src/grammar/)
-- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 28 grammar row cites (src/grammar/)
+- #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 27 grammar row cites (src/grammar/)
 - #embedded-whether: 6 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
