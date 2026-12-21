@@ -24,6 +24,7 @@ import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { formSet } from "./series.js";
+import { type MemberJob, memberOfCodeIn } from "./set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
@@ -125,10 +126,15 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
   }
 }
 
-/** The hook's vowels, without its ending (`oel` → `oe`). */
-function hookVowels(word: LexWord): string | undefined {
-  return word.family.kind === "hook" ? word.family.form.slice(0, -1) : undefined;
+/** A hook word's member of `parser.HOOK_EXTRA_NOUN`, by its form (its code, `hookShape`, classify.ts); undefined on any other word. */
+function extraNounMember(word: LexWord): MemberJob<"parser.HOOK_EXTRA_NOUN"> | undefined {
+  return word.family.kind === "hook" ? memberOfCodeIn("parser.HOOK_EXTRA_NOUN", word.family.form) : undefined;
 }
+
+/** The *to* hooks that close a *from … to* unit (`closesFromTo`), on **-l** and **-m**. */
+const FROM_TO_ENDS: ReadonlySet<MemberJob<"parser.HOOK_EXTRA_NOUN">> = new Set(["toward", "inTheDirectionOf"] as const);
+/** The *from* hooks that open a *from … to* unit (`closesFromTo`), on **-l** and **-m**. */
+const FROM_TO_STARTS: ReadonlySet<MemberJob<"parser.HOOK_EXTRA_NOUN">> = new Set(["from", "awayFrom"] as const);
 
 /**
  * `oel` + `/b/` right after an `ul` extra noun closes one *from … to* unit, not a range (digit-strings.md#time):
@@ -139,7 +145,9 @@ function closesFromTo(units: Unit[], index: number): boolean {
   const from = units[index - 2];
   if (unit?.kind !== "hook" || from?.kind !== "hook" || !isBNoun(units[index - 1]) || !isBNoun(units[index + 1])) return false;
   const plain = (w: LexWord) => w.ending === ENDING.concrete || w.ending === ENDING.abstract;
-  return hookVowels(unit.word) === "oe" && plain(unit.word) && hookVowels(from.word) === "u" && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
+  const end = extraNounMember(unit.word);
+  const start = extraNounMember(from.word);
+  return end !== undefined && FROM_TO_ENDS.has(end) && plain(unit.word) && start !== undefined && FROM_TO_STARTS.has(start) && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
 }
 
 /** A unit as a partner on the next unit reads it (`unitPartnerFound`): a noun phrase's level, and whether it is a landmark. */
