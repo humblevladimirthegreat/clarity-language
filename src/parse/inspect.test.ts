@@ -32,7 +32,7 @@ describe("inspectText", () => {
     assert.ok(first?.kind === "word");
     assert.deepEqual(
       { pos: first.word.pos, ending: first.word.ending, gloss: first.gloss, chips: first.chips, punct: result.tokens.at(-1), sentenceWarning: result.sentenceWarning },
-      { pos: "z", ending: "n", gloss: "Azozon", chips: ["/z/", "-n named", "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
+      { pos: "z", ending: "named", gloss: "Azozon", chips: ["/z/", "-n named", "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
     );
   });
 

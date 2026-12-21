@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { CONSTRUCTIONS } from "../grammar/registry.js";
 import * as lists from "./construction-sets.js";
+import { endingOfCode } from "./ending-jobs.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
@@ -15,7 +16,9 @@ describe("construction sets", () => {
   });
 
   it("lists in each group ids of the row registry, under the group's prefix", () => {
-    const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${key}`).filter((id) => !CONSTRUCTIONS.has(id)));
+    // The ending group keeps the form table's spellings; its row ids take the job.
+    const member = (name: keyof typeof PREFIXES, key: string) => (name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : key);
+    const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${member(name, key)}`).filter((id) => !CONSTRUCTIONS.has(id)));
     assert.deepEqual(missing, []);
   });
 
