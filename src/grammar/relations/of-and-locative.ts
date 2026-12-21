@@ -51,9 +51,14 @@ export const grammar = {
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
-      cite: { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
-      accept: [{ text: "zazozon vudurol hobom bleguval.", teach: true }, "zazozon hobom bleguval vudurol."],
+      cite: [
+        { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
+        { anchor: "of-relations.md#of-relations", quote: "Like any [adverb](/clause#adverbs-h), the pair may go anywhere in the sentence, and the usual place is right before the verb." },
+      ],
+      accept: [{ text: "zazozon hobom bleguval vudurol.", teach: true }, "zazozon vudurol hobom bleguval."],
       reject: [],
+      // the pair says the same before the verb and after it; the realizer writes it before, as the page does
+      same: [["zazozon hobom bleguval vudurol.", "zazozon vudurol hobom bleguval."]],
     },
     {
       id: "overlay.ofRelation.h",
@@ -66,13 +71,13 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        adam: { accept: [{ text: "zazozon vobuvul hadam bledudal.", teach: true }] },
+        adam: { accept: [{ text: "zazozon hadam bledudal vobuvul.", teach: true }, "zazozon vobuvul hadam bledudal."] },
         ulom: {
           cite: { anchor: "of-relations.md#of-relations", quote: "A [recipient](/hooks#landmark-test), a plain `/b/` word, can follow once the pair is complete." },
-          accept: [{ text: "zazozon vaguyel hulom blulol.", teach: true }, "zazozon vaguyel hulom blulol bahelan."],
+          accept: [{ text: "zazozon hulom blulol vaguyel.", teach: true }, "zazozon vaguyel hulom blulol.", "zazozon vaguyel hulom blulol bahelan."],
         },
-        aham: { accept: [{ text: "zalazun vowurol haham blazahol.", teach: true }] },
-        uvam: { accept: [{ text: "zazozon vubewol huvam blalazun.", teach: true }] },
+        aham: { accept: [{ text: "zalazun haham blazahol vowurol.", teach: true }, "zalazun vowurol haham blazahol."] },
+        uvam: { accept: [{ text: "zazozon huvam blalazun vubewol.", teach: true }, "zazozon vubewol huvam blalazun."] },
       },
     },
 

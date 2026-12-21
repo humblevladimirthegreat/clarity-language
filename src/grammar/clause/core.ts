@@ -291,19 +291,25 @@ export const grammar = {
       prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
-        { anchor: "clause.md#extra-nouns", quote: "`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps" },
+        { anchor: "clause.md#extra-nouns", quote: "`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps." },
+        { anchor: "clause.md#extra-nouns", quote: "Like any adverb, the pair may go anywhere in the sentence, and the usual place is right before the verb:" },
+        { anchor: "clause.md#extra-nouns", quote: "With the pair after the verb, `zodozel vezuvel hewem blazozon.` says the same." },
         { anchor: "clause.md#extra-nouns", quote: "Some words name a relation that needs a second person or thing (*like …*: like whom?)." },
         // The reader's `eachOtherRelations` (read.ts): the word may sit anywhere in the clause.
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
-        { anchor: "clause.md#extra-nouns", quote: "`/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon)." },
+        { anchor: "clause.md#extra-nouns", quote: "`/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon)." },
         { anchor: "relations.md#likeness", quote: "*like* a model = relation word `hewem` + the model in a `bl-` word right after it (hosted pair); the event or thing is real, the `bl-` word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck)." },
         { anchor: "relations.md#likeness", quote: "Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`)." },
         { anchor: "relations.md#likeness", quote: "Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed." },
         { anchor: "fill-ask-jobs.md#how", quote: "Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?*" },
       ],
-      accept: [{ text: "zodozel vezuvel hewem blazozon.", teach: true }, { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "yel hewem blar zazozon vowurol.", teach: true }, { text: "zazozon vowurol hewem blarl zadozal vazuvol.", teach: true }],
+      accept: [{ text: "zodozel hewem blazozon vezuvel.", teach: true }, "zodozel vezuvel hewem blazozon.", { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "yel hewem blar zazozon vowurol.", teach: true }, { text: "zazozon vowurol hewem blarl zadozal vazuvol.", teach: true }],
       reject: [],
-      same: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem."]],
+      // the pair says the same before the verb and after it; the realizer writes it before, as the page does
+      same: [
+        ["zodozel hewem blazozon vezuvel.", "zodozel vezuvel hewem blazozon."],
+        ["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem."],
+      ],
       differ: [["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal hewem bladozal vowurol."]],
     },
 

@@ -430,7 +430,7 @@ Doubling is what two words of the same kind do:
 - **free**: either order says the same, as with two remarks, or two words that call people by name.
 
 ### Extra nouns (`/b/`) {#extra-nouns}
-<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action (`zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
+<!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #extra-nouns | rows 9445eac5f2aa | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
@@ -561,13 +561,15 @@ A `/w/` word still goes before the host, so the host and its `bl-`{data-form=for
 >
 > "very like Azozon"
 
-`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps:
+`hewem` is an adverb here, so *like Azozon* describes how the dog sleeps. Like any adverb, the pair may go anywhere in the sentence, and the usual place is right before the verb:
 
-> `zodozel vezuvel hewem blazozon.`
+> `zodozel hewem blazozon vezuvel.`
 >
-> z-dog | v-sleep | [h-like | bl-Azozon]
+> z-dog | [h-like | bl-Azozon] | v-sleep
 >
 > "A dog sleeps like Azozon."
+
+With the pair after the verb, `zodozel vezuvel hewem blazozon.` says the same.
 
 A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word needs its host right before it. Anywhere else, the sentence isn't well formed. A plain `/b/` word is never a host's partner, so the receiver can stand next to any word. To choose between them, ask what the noun does: if it receives something, use plain `b`{data-form=form.roleLetter.extraNoun}, and if it completes the relation word before it, use `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}.
 
@@ -712,10 +714,10 @@ z-Ahelan | [w-very | h-haste] | v-pay | b-Azozon
 *Ahelan pays Azozon very hastily.*
 :::
 
-**3.** `zalazun deboral vumewel hewem blazozon.`
+**3.** `zalazun deboral hewem blazozon vumewel.`
 
 ::: details Show answer
-z-Alazun | d-bell | v-find | [h-like | bl-Azozon]
+z-Alazun | d-bell | [h-like | bl-Azozon] | v-find
 
 *Alazun finds a bell, like Azozon.*
 :::

@@ -28,7 +28,7 @@ Inbound links: npm run page-refs -- of-relations.md
 
 ### Of relations (*part of*, *cup of*, *made of*, *from*) {#of-relations}
 <a id="noun-relations"></a>
-<!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event: `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word in the work's phrase → their yes = `hwevam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul blanaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
+<!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event, the `/h/` pair goes anywhere an adverb may, usually right before the verb (`zazozon hobom bleguval vudurol`); `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word in the work's phrase → their yes = `hwevam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul blanaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #of-relations | rows e3bb47daf5da | prose 5ffdc80b6b26 | confirmed by agent 2026-12-18, prose unchanged
 rows: 6 (src/grammar/relations/of-and-locative.ts)
@@ -126,16 +126,16 @@ The shape is the hosted pair you met with [*like*](/relations#likeness): a relat
 >
 > "Azozon sees a book about Alazun."
 
-The same six roots also apply to an event. Start the relation word with `/h/`, and the pair goes with the act. Compare the fourth row below with `zalazun gaham blazahol vowurol.` above: with `gaham` after the noun, the city is where Alazun is from, and with `haham` after the verb, the pair goes with the walk.
+The same six roots also apply to an event. Start the relation word with `/h/`, and the pair goes with the act. Like any [adverb](/clause#adverbs-h), the pair may go anywhere in the sentence, and the usual place is right before the verb. Compare the fourth row below with `zalazun gaham blazahol vowurol.` above: with `gaham` after the noun, the city is where Alazun is from, and with `haham`, the pair goes with the walk.
 
 | Ageben | English |
 |--------|---------|
-| `zazozon vudurol hobom bleguval` | *Azozon dances as part of a game* |
-| `zazozon vobuvul hadam bledudal` | *Azozon pours, filling something with tea* |
-| `zazozon vaguyel hulom blulol` | *Azozon crafts out of wood* |
-| `zalazun vowurol haham blazahol` | *Alazun walks, originating from the city* |
-| `zazozon vubewol huvam blalazun` | *Azozon paints, depicting Alazun* |
-| `zazozon vezuyol hehugom blalazun` | *Azozon talks about Alazun* |
+| `zazozon hobom bleguval vudurol` | *Azozon dances as part of a game* |
+| `zazozon hadam bledudal vobuvul` | *Azozon pours, filling something with tea* |
+| `zazozon hulom blulol vaguyel` | *Azozon crafts out of wood* |
+| `zalazun haham blazahol vowurol` | *Alazun walks, originating from the city* |
+| `zazozon huvam blalazun vubewol` | *Azozon paints, depicting Alazun* |
+| `zazozon hehugom blalazun vezuyol` | *Azozon talks about Alazun* |
 
 On an event, `hadam` names what the act puts in as the filling, `huvam` what the act makes a picture of, and `hehugom` what the clause concerns. For `hehugom`, the English depends on the act. With an act of saying, knowing or making, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is what the act is about, as in the last row.
 
@@ -148,6 +148,8 @@ The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word of a pa
 > z-Azozon | v-tell | [h-about | bl-Alazun] | b-Ahelan
 >
 > "Azozon tells Ahelan about Alazun."
+
+The pair sits after the verb here, and `zazozon hehugom blalazun vezuyol bahelan.`, with the pair in its usual place, says the same.
 
 For *a piece of* a mass, put the substance first and `gozowum` right after it. With no `/b/`, the whole it was cut from is left open.
 
@@ -342,10 +344,10 @@ z-Alazun | [d-camera | [g-depiction | bl-Ahelan]] | v-find
 *Alazun finds a photo of Ahelan.*
 :::
 
-**5.** `zahelan bazozon vezuyol hehugom blezahol.`
+**5.** `zahelan hehugom blezahol vezuyol bazozon.`
 
 ::: details Show answer
-z-Ahelan | b-Azozon | v-tell | [h-about | bl-station]
+z-Ahelan | [h-about | bl-station] | v-tell | b-Azozon
 
 *Ahelan tells Azozon about the station.*
 :::
