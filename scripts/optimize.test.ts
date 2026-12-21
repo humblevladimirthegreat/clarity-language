@@ -6,8 +6,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { replayAsync } from "./lib/git-replay.ts";
+import type { GitRun } from "./lib/git-run.ts";
 import { Fake, SCENES, SESSION, tipsIn, worktreeOf } from "./lib/git-scenes/optimize.ts";
-import { TIPS_DIR, findTips, optimize } from "./optimize.ts";
+import { type Deps, TIPS_DIR, findTips, optimize } from "./optimize.ts";
 
 const lockOf = (root: string): string => join(root, "tmp", "state", "optimize.lock");
 
@@ -88,7 +89,7 @@ describe("optimize", () => {
     assert.equal(existsSync(lockOf(root)), false);
   });
 
-  it("applies in place: no lock, worktree, landing or cleanup, only the applier on the checkout's own branch, on the model the deps give", async () => {
+  it("applies in place: no worktree, landing or cleanup, only the applier on the checkout's own branch, on the model the deps give", async () => {
     const { result, root } = await replayAsync(SCENES, "inPlace");
     const { code, fake } = result;
     assert.equal(code, 0);
@@ -147,6 +148,41 @@ describe("optimize", () => {
     assert.equal(fake.sleeps, 2);
     assert.deepEqual(fake.lines, ["optimize: waiting for the lock, held by pid 4242", `optimize: nothing to apply (no ${TIPS_DIR}/tips-from_alpha*.md)`]);
     assert.equal(existsSync(lock), false);
+  });
+
+  it("in place takes the main checkout's lock too: a second applier waits until the first is done", async () => {
+    // Two run worktrees of one main checkout, each on its run branch with the tips file, applying at once.
+    const onBranch: GitRun = () => ({ ok: true, out: "run/alpha" });
+    const [first, second] = ["wt-a", "wt-b"].map((wt) => new Fake(join(root, wt), onBranch)) as [Fake, Fake];
+    for (const fake of [first, second]) tipsIn(fake.root, "tips-from_alpha.md");
+    const order: string[] = [];
+    let release = (): void => {};
+    const gate = new Promise<void>((done) => (release = done));
+    const inPlace = (fake: Fake, name: string, pid: number): Deps => {
+      const base = fake.deps();
+      return {
+        ...base,
+        pid,
+        inPlace: true,
+        main: root,
+        agent: async (launch) => {
+          order.push(`${name} starts`);
+          await gate;
+          order.push(`${name} ends`);
+          return base.agent(launch);
+        },
+      };
+    };
+    second.live.add(777);
+    // The second's first look finds the lock held, and only then lets the first's applier end.
+    second.onSleep = () => release();
+    const runs = [optimize("alpha", inPlace(first, "first", 777)), optimize("alpha", inPlace(second, "second", 778))];
+    assert.deepEqual(await Promise.all(runs), [0, 0]);
+    assert.deepEqual(order, ["first starts", "first ends", "second starts", "second ends"]);
+    assert.equal(second.lines[0], "optimize: waiting for the lock, held by pid 777");
+    assert.ok(second.sleeps > 0);
+    assert.equal(existsSync(lock), false);
+    assert.ok(![first, second].some((f) => existsSync(lockOf(f.root))), "no lock in a run worktree");
   });
 
   it("takes the lock from a dead process", async () => {

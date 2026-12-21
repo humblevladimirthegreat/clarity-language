@@ -63,6 +63,8 @@ export const BRANCH_SPENT = [{ id: "runner-1", step: P1, points: 2 }, { id: "run
 export const RUNNER_3 = { id: "runner-3", step: "retro" as const, points: 2 };
 /** The usage a landing's merge records as watcher. */
 export const OPTIMIZE = { step: "optimize" as const, points: 1 };
+/** `w` at P2 with its retro recorded with exit 0, as a cloud session's retro that ran records it. */
+export const RETRO_RAN: StoryState = { phase: "P2", spent: [{ step: P1, points: 2 }, { step: "retro", points: 1, exit: 0 }] };
 /** `w` at P2 with a skipped retro entry, which has no exit. */
 export const SKIPPED: StoryState = { phase: "P2", spent: [{ step: P1, points: 2 }, { step: "retro", points: 0, usd: 0, skipped: "small: $3.10, no incident" }] };
 /** The time a watcher copied the tip the record holds. */
@@ -186,7 +188,7 @@ function watched(tips: Record<string, Tip>) {
     };
     const w = world(l, { ends: 5, onPause, mergeFn: async () => record() });
     const code = await watchStory(l.root, "w", w.deps);
-    return { code, steps, w, tips: l.tips, cloud: cloudOf(l.root, "w") };
+    return { code, steps, w, tips: l.tips, cloud: cloudOf(l.root, "w"), spent: spentOf(l.root) };
   });
 }
 
@@ -364,8 +366,8 @@ export const SCENES = defineScenes("run-story-land", {
       }
     },
   },
-  /** The watcher's landing: tip `aaa` running, `ccc` finishing with the retro unrecorded, then `bbb` with it recorded. */
-  watches: watched({ aaa: { record: onBranch(RUNNING, "running") }, ccc: { record: onBranch({ phase: "P2", spent: [{ step: P1, points: 2 }] }) }, bbb: { record: onBranch(RETRO) } }),
+  /** The watcher's landing: tip `aaa` running, `ccc` finishing with the retro unrecorded, then `bbb` with it recorded, exit 0. */
+  watches: watched({ aaa: { record: onBranch(RUNNING, "running") }, ccc: { record: onBranch({ phase: "P2", spent: [{ step: P1, points: 2 }] }) }, bbb: { record: onBranch(RETRO_RAN) } }),
   /** The watcher's landing: tip `aaa` running, then `bbb` finishing with a skipped retro. */
   watchesSkipped: watched({ aaa: { record: onBranch(RUNNING, "running") }, bbb: { record: onBranch(SKIPPED) } }),
   /** `landStory` of the run the record copied at `aaa`, with `origin`'s `run/w` at `bbb`, pushed after the copy. */

@@ -12,12 +12,12 @@ import type { Cloud } from "./backlog-record.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
 import { seedCloud, seedState } from "./backlog-store-seed.ts";
 import { replay, replayAsync } from "./git-replay.ts";
-import { BRANCH_SPENT, DEAD_PID, OPTIMIZE, PACK, RUN_STATE_DIR, RUNNER_3, SCENES, SKIPPED } from "./git-scenes/run-story-land.ts";
+import { BRANCH_SPENT, DEAD_PID, OPTIMIZE, PACK, RETRO_RAN, RUN_STATE_DIR, RUNNER_3, SCENES, SKIPPED } from "./git-scenes/run-story-land.ts";
 import type { Life } from "./run-queue-life.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import { landStory } from "./run-story-land.ts";
-import { lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
+import { LANDED_OPTIMIZE, lone, PHASES, put, RETRO, watchFakes, type WatchWorld } from "./run-story-watch-fakes.ts";
 import { LANDING_SETTINGS } from "../run-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -33,20 +33,25 @@ describe("run-story landing", () => {
   const STOPPED = /^watch: w landing STOPPED: .*; session https:\/\/claude\.ai\/code\/session_w$/s;
   const REFUSED = /^git push origin main refused; the merge stays on the local main: remote: origin takes no pushes now\s+To .*\n ! \[remote rejected\] main -> main \(pre-receive hook declined\)/;
 
-  it("lands at finishing with the retro recorded: merge, push main, delete the branch, out of the cloud, exit 0", async () => {
-    // seen.step: null while running, retro at finishing with the retro unrecorded, optimize once it is.
-    const { result: r } = await replayAsync(SCENES, "watches");
+  it("lands at finishing with the retro recorded, then runs the plain optimize launcher, recorded in spent: exit 0", async () => {
+    // seen.step: null while running, retro at finishing with the retro unrecorded, merge once it is: a cloud session runs no optimize.
+    const { result: r, root } = await replayAsync(SCENES, "watches");
     assert.equal(r.code, 0, r.w.lines.join("\n"));
-    assert.deepEqual(r.steps, [null, "retro", "optimize"]);
-    assert.deepEqual(r.w.merged.map((run) => [run.life.status, run.life.spent]), [["finishing", RETRO.spent]]);
+    assert.deepEqual(r.steps, [null, "retro", "merge"]);
+    assert.deepEqual(r.w.merged.map((run) => [run.life.status, run.life.spent]), [["finishing", RETRO_RAN.spent]]);
     assert.deepEqual(r.w.worktrees, [`w ${r.tips["bbb"]}`], "the run worktree is made from the tip the record copied");
     assert.deepEqual(pushes(r.w), ["push origin main", "push origin --delete run/w"]);
     assert.equal(r.cloud, null);
     noMainRewrite(r.w.gitCalls);
+    // Only once the landing has pushed main and taken the story out of the cloud.
+    const landed = r.w.lines.findIndex((l) => l.startsWith("watch: w landed: "));
+    assert.ok(landed >= 0 && r.w.lines.slice(landed + 1).join("\n") === "watch: w optimize started in the main checkout, log tmp/logs/queue/optimize-w.log\nwatch: w optimize exit 0, log tmp/logs/queue/optimize-w.log", r.w.lines.join("\n"));
+    assert.deepEqual(r.w.optimizes, [`${root} ${join(root, "tmp", "logs", "queue", "optimize-w.log")} npm run -s optimize -- w`]);
+    assert.deepEqual(r.spent!.at(-1), { ...LANDED_OPTIMIZE, id: "watcher-1" });
   });
 
-  it("lands at finishing with a skipped retro recorded: seen.step reads merge, and the merge gets the skipped entry", async () => {
-    // A skipped retro entry has no exit: the runner's merge runs no retro agent and no optimize for it.
+  it("lands at finishing with a skipped retro recorded: seen.step reads merge, the merge gets the skipped entry, and no optimize runs", async () => {
+    // A skipped retro entry has no exit: neither the runner's merge nor the watcher after it runs an optimize for it.
     const { result: r } = await replayAsync(SCENES, "watchesSkipped");
     assert.equal(r.code, 0, r.w.lines.join("\n"));
     assert.deepEqual(r.steps, [null, "merge"]);
@@ -55,6 +60,8 @@ describe("run-story landing", () => {
     assert.deepEqual(pushes(r.w), ["push origin main", "push origin --delete run/w"]);
     assert.equal(r.cloud, null);
     noMainRewrite(r.w.gitCalls);
+    assert.deepEqual([r.w.optimizes, r.w.lines.at(-1)], [[], "watch: w no optimize: the retro gate skipped its retro (small: $3.10, no incident)"]);
+    assert.ok(!r.spent!.some((e) => e.step === "optimize"));
   });
 
   it("lands the run its record holds, never reading the branch, and each landing step adds one event", async () => {

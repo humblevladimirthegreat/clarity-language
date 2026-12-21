@@ -24,7 +24,7 @@ describe("run-queue single story", () => {
   const lastSpent = (w: World): unknown => w.store.events().flatMap((e) => (e.command.kind === "spend-recorded" ? [e.command.spent] : [])).at(-1);
   const pushes = (w: World): string[][] => w.mainGit.filter((a) => a[0] === "push");
 
-  it("runs a todo story to finishing, pushing after the take-up, each phase and the end, with the retro and the optimize and no merge", async () => {
+  it("runs a todo story to finishing, pushing after the take-up, each phase and the end, with the retro, no optimize and no merge", async () => {
     const w = world(["alpha"]);
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);
@@ -32,12 +32,15 @@ describe("run-queue single story", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.deepEqual(trail(w), ["push run/alpha", "push run/alpha", "push run/alpha", "push run/alpha"], "no commit of its state, and a push at each");
     const steps = ["taken-up", "planned", "run-started", "phase-started", "phase-ended", "phase-started", "phase-ended"];
-    assert.deepEqual(kinds(w), [...steps, "finishing", "step-begun", "spend-recorded", "step-begun", "spend-recorded", "step-begun"], "the retro, the optimize and the rebase each begun ahead");
+    assert.deepEqual(kinds(w), [...steps, "finishing", "step-begun", "spend-recorded", "step-begun"], "the retro and the rebase each begun ahead, and no optimize");
     assert.ok(w.agents.some((a) => a.role === "retro"));
-    assert.ok(w.detached.some((d) => d.includes("optimize -- --model opus --in-place alpha")));
+    // The watcher runs the plain launcher once the landing has pushed main (`optimizeLanded`).
+    assert.ok(!w.detached.some((d) => d.includes("optimize")), w.detached.join("\n"));
+    assert.ok(w.lines.includes("run-queue: alpha runs no optimize in the cloud; its watcher runs it once the landing has pushed main"), w.lines.join("\n"));
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
     assert.deepEqual(w.merges, []);
-    assert.ok(w.story("alpha").spent!.some((e) => e.step === "retro"));
+    const spent = w.story("alpha").spent!;
+    assert.ok(spent.some((e) => e.step === "retro" && e.exit === 0) && !spent.some((e) => e.step === "optimize"), "the retro recorded with its exit, no optimize");
   });
 
   /** Runs `w` in the cloud and checks it skipped the retro and the optimize for `skipped`, logged as `line`, then pushed. */

@@ -73,8 +73,9 @@ export const cli = defineCli({
         "missing; then the runner's steps on the one story, with --resume semantics (a recorded stop is cleared and\n" +
         "logged), in the clone, which is the main checkout and the run worktree at once, on `run/<id>` (from\n" +
         "`origin/run/<id>` when the branch is there, a re-fire after a lost session, else `origin/main`); push the branch\n" +
-        "after the plan, each phase and at the end; at `finishing` run the audit, the retro and the optimize, push and\n" +
-        "exit 0; a stop or a park is recorded, pushed, and exits 3. Its output goes to the runner's log\n" +
+        "after the plan, each phase and at the end; at `finishing` run the audit and the retro, or the retro gate's skip,\n" +
+        "and no optimize (the watcher runs it after the landing), push and exit 0; a stop or a park is recorded, pushed,\n" +
+        "and exits 3. Its output goes to the runner's log\n" +
         "(tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to\n" +
         "docs/plans/run-state/<id>/cloud.log on the branch",
     },
@@ -84,7 +85,9 @@ export const cli = defineCli({
         "the story's watcher, local, which the launch starts: poll `run/<id>` on `origin` every 5 minutes and log its\n" +
         "status, phase and any stop; land the story when it says `finishing` with the retro recorded (the existing\n" +
         "`merge` under the merge lock, then push `main`, delete `origin/run/<id>`, take the story out of the cloud,\n" +
-        "exit 0); a stop on the branch or a failed landing is recorded, keeps the story in the cloud and exits 3",
+        "then, after a retro that exited 0, run `npm run optimize -- <id>` (tmp/logs/queue/optimize-<id>.log), recorded\n" +
+        "in the story's `spent`, whose failure is only logged; exit 0); a stop on the branch or a failed landing is\n" +
+        "recorded, keeps the story in the cloud and exits 3",
     },
     land: {
       type: "boolean",
@@ -273,7 +276,8 @@ export function launchDeps(root: string, run: GitRun = git): LaunchDeps {
  * as `watcher`, the one writer a cloud story's run takes outside its session; a claimed story's as `session`. The
  * landing of a claimed story also records its cost (`recordSessionBuildCost`), reads the runner's settings in the store for
  * the retro gate's `skipRetro` (false while the store holds none), writes the retro pack with the runner's `retroPack`, and backs the
- * store up (`backupMain`).
+ * store up (`backupMain`). The optimize a watcher runs after a landing goes through the runner's `runLogged`, and its
+ * measure through a `QueueRun`'s `begin` and `spend`, as the runner's own optimize.
  */
 function watchDeps(root: MainCheckout, push = true): WatchDeps {
   const settings = LANDING_SETTINGS;
@@ -309,6 +313,15 @@ function watchDeps(root: MainCheckout, push = true): WatchDeps {
       skipRetro: () => storedSettings(root)?.skipRetro ?? false,
       retroPack: (id, cwd, since) => retroPack(queueRun("session"), id, cwd, since),
       backup: (at) => backupLine(backupMain(at)),
+    },
+    // The optimize after a landing, measured as the runner measures its own: `begin`, then `spend` unwritten.
+    optimize: {
+      runLogged: base.runLogged,
+      measure: (id, cwd) => {
+        const tr = queueRun("watcher");
+        tr.begin(id, cwd, "optimize");
+        return () => tr.spend(id, false).entry;
+      },
     },
   };
 }

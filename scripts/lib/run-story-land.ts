@@ -26,6 +26,7 @@ import type { GitResult } from "./git-run.ts";
 import { reportIncidents, reportOutcome } from "./run-queue-state.ts";
 import { runOf } from "./run-queue-store.ts";
 import { readBranchFile } from "./run-story-branch.ts";
+import type { LandedOptimizeDeps } from "./run-story-optimize.ts";
 import { claimOf } from "./run-story-claim.ts";
 import { cloudOf } from "./run-story-cloud.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
@@ -72,6 +73,8 @@ export type WatchDeps = {
   restartedFor?: string | null;
   /** What only the landing of a claimed story does (`SessionLandingDeps`); a claimed story's landing throws without it. */
   session?: SessionLandingDeps;
+  /** The launcher the watcher runs once a cloud story's landing has pushed `main` (`optimizeLanded`). */
+  optimize: LandedOptimizeDeps;
 };
 
 /** What the landing of a story a session build claimed does outside its own logic. */

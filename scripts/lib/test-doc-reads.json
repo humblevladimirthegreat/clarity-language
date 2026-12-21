@@ -2513,7 +2513,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-land.test.ts": {
-    "hash": "aabfeaf01235",
+    "hash": "e9a0a03fc9d0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2538,6 +2538,15 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-story-launch.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/run-story-optimize.test.ts": {
+    "hash": "b205f154e730",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2607,7 +2616,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "bdea66c681c7",
+    "hash": "9f533aebc6fb",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3537,7 +3546,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "3e71c1fe6e82",
+    "hash": "e261c2608417",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3597,7 +3606,7 @@
     "tracked": true
   },
   "scripts/run-queue-cloud.test.ts": {
-    "hash": "7d40ce5aa4b3",
+    "hash": "996e3299a6c8",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3881,7 +3890,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "9e8d8b109b12",
+    "hash": "4c9ce5e7f8a6",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
