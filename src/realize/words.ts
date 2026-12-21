@@ -11,6 +11,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
+import { seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
@@ -117,6 +118,6 @@ export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: st
   if (!series || !ending) return undefined;
   const concrete = endingCode(ENDING.concrete);
   const front = hook === undefined ? pos : `${pos}${hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook}x`;
-  const surface = `${front}${series}${viewEndingCode(ending)}`;
+  const surface = `${front}${seriesCode(series)}${viewEndingCode(ending)}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

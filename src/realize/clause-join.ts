@@ -8,6 +8,7 @@
 import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
+import { SERIES } from "../parse/series-jobs.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
@@ -21,7 +22,13 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * clauses. The realizer writes the label itself, as `lists.ts` does a join's; `spell` keeps only a line that glosses
  * back to it.
  */
-const SEQUENCE: Record<string, string> = { a: "and-then", e: "or-else", u: "and-then-not", ae: "and-or-else", uo: "and-before-that" };
+const SEQUENCE: Record<string, string> = {
+  [SERIES.and]: "and-then",
+  [SERIES.orExactlyOne]: "or-else",
+  [SERIES.not]: "and-then-not",
+  [SERIES.andOr]: "and-or-else",
+  [SERIES.rankLess]: "and-before-that",
+};
 
 /**
  * A join word with no clause before it, which stands for a clause of its own (joins.md#clause-joins: `xal.` *nothing

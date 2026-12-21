@@ -7,7 +7,8 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { codeInventory } from "../parse/word-codes.js";
-import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
+import { jobOfFormIn } from "../forms/inventory.js";
+import { isSeries, SERIES } from "../parse/series-jobs.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
@@ -73,7 +74,7 @@ export type ListStyle = {
 function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
-  if (!series || !Object.values(membersByJob(codeInventory(), "parser.JOIN_SERIES")).includes(series)) throw noRule(`a join of series ${series ?? "?"}`);
+  if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
   return fenceJoinLabel(series, ending as GlossEnding, pos as GlossPos, ctx, tables.inventory);
 }
 
@@ -256,7 +257,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   function isKind(part: (typeof parts)[number], i: number): boolean {
     const values = joins[i];
     const shared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
-    return values?.["series"] === "ua" && values["ending"] === ENDING.named && !part.members.length && shared.some((d) => d.key === "slot:adj");
+    return values?.["series"] === SERIES.everythingBut && values["ending"] === ENDING.named && !part.members.length && shared.some((d) => d.key === "slot:adj");
   }
 
   function partPieces(part: (typeof parts)[number], i: number): string[] {

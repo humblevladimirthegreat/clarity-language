@@ -4,6 +4,7 @@
  */
 import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { SERIES } from "../parse/series-jobs.js";
 import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { adverb, landmarkOf, marked, ownFrames, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
@@ -69,7 +70,7 @@ function respectivelyLists(view: MeaningReading): Set<MeaningTerm> {
       continue;
     }
     const partners = link.partners ?? [];
-    const candidates = lists.filter((t) => !partners.includes(t) && t.kind === "list" && t.values["series"] === "a");
+    const candidates = lists.filter((t) => !partners.includes(t) && t.kind === "list" && t.values["series"] === SERIES.and);
     if (partners.length !== 1 || !lists.includes(partners[0]!) || candidates.length !== 1) {
       throw new Unrealized("missingValue", "a respectively link that does not name which list it closes");
     }

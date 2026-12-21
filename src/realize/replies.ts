@@ -5,6 +5,7 @@
  */
 import { carriedParts, claimTerms, type MeaningDetail, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { preferOf } from "./rows.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** Whether a reply leaves out the parts it carries from the sentence before: its row's `implied` is `carried`. */
 function carriedImplied(): boolean {
@@ -37,7 +38,7 @@ export function saidPart(view: MeaningReading): MeaningReading {
   // denied verb is: its landmark comes from the sentence before.
   const landmarks = new Set<object>(before.claim.details.flatMap(({ hosted }) => (!hosted ? [] : hosted.kind === "list" ? [hosted, ...hosted.members] : [hosted])));
   const deniedPlace = claim.details.find(
-    (detail) => own(detail) && detail.hosted?.kind === "list" && detail.hosted.values["series"] === "u" && detail.hosted.members.length > 0 && detail.hosted.members.every((m) => landmarks.has(m)),
+    (detail) => own(detail) && detail.hosted?.kind === "list" && detail.hosted.values["series"] === SERIES.not && detail.hosted.members.length > 0 && detail.hosted.members.every((m) => landmarks.has(m)),
   );
   const answered = new Map(claim.predicate.filter(own).flatMap((term) => {
     const frame = answeredRestrictor(term, before);

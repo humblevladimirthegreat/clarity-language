@@ -6,6 +6,7 @@
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
+import { seriesCode } from "../parse/series-jobs.js";
 import type { MeaningTerm } from "./meaning.js";
 import { viewEndingCode, type WordEnding } from "./words.js";
 
@@ -32,7 +33,7 @@ const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.st
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: string, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending || !(isEnding(ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${pos}${series}${viewEndingCode(ending)}`);
+  const gloss = standInGlosses(tables).get(`${pos}${seriesCode(series)}${viewEndingCode(ending)}`);
   return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
 }
 

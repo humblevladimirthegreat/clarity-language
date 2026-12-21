@@ -7,6 +7,7 @@ import { actCodeJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
+import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
 import { isPlainEnding, leaf, viewEndingCode } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
@@ -38,6 +39,12 @@ function actGlossOf(surface: string, tables: ClassifyTables): string | undefined
   return map.get(surface);
 }
 
+/** An act word's or a polar word's code (`yol`), its series' code and its ending's, when the pair spells one. */
+function actForm(series: string | undefined, ending: string | undefined): string | undefined {
+  if (!isSeries(series) || !ending || !actCodeJob(seriesCode(series), viewEndingCode(ending))) return undefined;
+  return `y${seriesCode(series)}${viewEndingCode(ending)}`;
+}
+
 /**
  * An act word (speech-moves.md#speech-act-beginner, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now): `y`,
  * the act's vowel and the ending that stands behind it, offers it softly or holds it for now. The question type
@@ -52,7 +59,7 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
-  const form = series && ending && actCodeJob(series, viewEndingCode(ending)) ? `y${series}${viewEndingCode(ending)}` : undefined;
+  const form = actForm(series, ending);
   const gloss = form && actGlossOf(form, tables);
   if (!gloss) throw noRule(`an act word of series ${series ?? "?"} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
@@ -67,7 +74,7 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   const { series, ending, gloss, ...rest } = link.values ?? {};
   void gloss;
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
-  const form = series && ending && actCodeJob(series, viewEndingCode(ending)) ? `y${series}${viewEndingCode(ending)}` : undefined;
+  const form = actForm(series, ending);
   const found = form && actGlossOf(form, tables);
   if (!found) throw noRule(`a polar word of series ${series ?? "?"} on -${ending ?? "?"}`);
   return found;
@@ -82,8 +89,8 @@ export type ActOrder = "statement" | "question" | "command";
  */
 function actJob(values: Readonly<Record<string, string>>): string | undefined {
   const { series, ending } = values;
-  if (series === undefined || ending === undefined) return undefined;
-  const found = actCodeJob(series, viewEndingCode(ending));
+  if (!isSeries(series) || ending === undefined) return undefined;
+  const found = actCodeJob(seriesCode(series), viewEndingCode(ending));
   return found && `${found.set}.${found.job}`;
 }
 
