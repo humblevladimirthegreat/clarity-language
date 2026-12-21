@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { alive, DRIVER_WAIT, isRunning, lockPath, lockText, mergeLockPath, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
+import { alive, DRIVER_WAIT, holderAlive, isRunning, lockPath, lockText, mergeLockPath, pidStartLine, pidStartOf, processStartTicks, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
 
 const roots: string[] = [];
 
@@ -215,6 +215,33 @@ describe("runner lock", () => {
     const logs: string[] = [];
     assert.equal(await withMergeLock(root, async () => readFileSync(file, "utf8").split("\n")[0], { log: (l) => logs.push(l), pid: 7, pollMs: 1 }), "7");
     assert.deepEqual(logs, [`run-queue: merge lock ${join("tmp", "state", "queues", "merge.lock")} names pid ${process.pid}, which is not alive; taking it over`]);
+  });
+
+  it("judges a lock's holder by its pid-start ticks where the file has them, else by the file's last write", { skip: !existsSync("/proc/self/stat") && "no /proc" }, async () => {
+    const hourAgo = Date.now() - 3_600_000;
+    assert.equal(holderAlive(process.pid, 500, hourAgo, () => 500), true, "the ticks match: the wall clock since the write changes nothing");
+    assert.equal(holderAlive(process.pid, 500, hourAgo, () => 501), false, "a reused pid starts at another tick");
+    assert.equal(holderAlive(process.pid, 500, hourAgo, () => null), true, "with no start to read, the signal alone decides");
+    assert.equal(holderAlive(2 ** 30, 500, hourAgo, () => 500), false, "a dead pid");
+    assert.equal(holderAlive(process.pid, undefined, hourAgo), false, "no ticks: alive with since, so started after a write an hour ago");
+    assert.equal(pidStartLine(4242, () => 77), "pid-start 77\n");
+    assert.equal(pidStartLine(4242, () => null), "");
+    assert.equal(pidStartOf("4242\nsince x\npid-start 77\n"), 77);
+    assert.equal(pidStartOf("4242\nsince x\n"), undefined);
+    const root = tempRoot();
+    const file = mergeLockPath(root);
+    const ticks = processStartTicks(process.pid);
+    const waited: string[] = [];
+    let release = (): void => {};
+    const holding = withMergeLock(root, () => new Promise<void>((done) => (release = done)), { log: () => {}, pollMs: 1 });
+    assert.equal(readFileSync(file, "utf8").split("\n")[2], `pid-start ${ticks}`);
+    utimesSync(file, new Date(hourAgo), new Date(hourAgo));
+    const second = withMergeLock(root, async () => "second", { log: (l) => waited.push(l), pid: 7, pollMs: 1 });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(waited, [`run-queue: merge lock held by pid ${process.pid}; waiting`], "an hour-old lock whose ticks match is held");
+    release();
+    await holding;
+    assert.equal(await second, "second");
   });
 
   it("records each holder's start as a pid-start line, through a hand-over", () => {

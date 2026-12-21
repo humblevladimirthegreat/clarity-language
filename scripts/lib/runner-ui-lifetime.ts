@@ -10,7 +10,7 @@ import { linkSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { alive } from "./runner-lock.ts";
+import { alive, holderAlive } from "./runner-lock.ts";
 
 /** The signals that end the server, in both modes. */
 export const END_SIGNALS = ["SIGTERM", "SIGINT", "SIGHUP"] as const;
@@ -51,7 +51,14 @@ export function endChildren(): number {
 // ── The instance file ──
 
 /** A read-only server as its instance file names it: its pid, its port, and when it started serving. */
-export type Instance = { pid: number; port: number; startedAt: string };
+/** A read-only server: its pid, port and start, and its start ticks (`processStartTicks`) where they could be read. */
+export type Instance = { pid: number; port: number; startedAt: string; pidStart?: number };
+
+/** A liveness test of an instance's server, `holderAlive`'s shape: its pid, its `startedAt` in epoch ms, its ticks if any. */
+type InstanceAlive = (pid: number, since: number, pidStart: number | undefined) => boolean;
+
+/** The default `InstanceAlive`: `holderAlive`, the ticks deciding where the file has them. */
+const instanceAlive: InstanceAlive = (pid, since, pidStart) => holderAlive(pid, pidStart, since);
 
 /** The read-only server's instance file in the checkout at `root`. */
 export function instancePath(root: string): string {
@@ -75,18 +82,19 @@ function readInstance(file: string): Instance | null {
     if (!(e instanceof SyntaxError)) throw e;
     return null;
   }
-  const { pid, port, startedAt } = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
+  const { pid, port, startedAt, pidStart } = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
   if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0 || typeof port !== "number" || typeof startedAt !== "string" || Number.isNaN(Date.parse(startedAt))) return null;
-  return { pid, port, startedAt };
+  return typeof pidStart === "number" && Number.isInteger(pidStart) && pidStart >= 0 ? { pid, port, startedAt, pidStart } : { pid, port, startedAt };
 }
 
 /**
- * The live read-only server of the checkout at `root`: its instance file's, while that pid is alive and its process
- * started no later than the file says (`alive`, so a reused pid reads as gone); else null.
+ * The live read-only server of the checkout at `root`: its instance file's, while that pid is alive and is the
+ * process that wrote it (`holderAlive`: its `pidStart` ticks, or for a file with none, started no later than
+ * the file says), so a reused pid reads as gone; else null.
  */
-export function liveInstance(root: string, isAlive: (pid: number, since: number) => boolean = alive): Instance | null {
+export function liveInstance(root: string, isAlive: InstanceAlive = instanceAlive): Instance | null {
   const found = readInstance(instancePath(root));
-  return found && isAlive(found.pid, Date.parse(found.startedAt)) ? found : null;
+  return found && isAlive(found.pid, Date.parse(found.startedAt), found.pidStart) ? found : null;
 }
 
 /**
@@ -94,7 +102,7 @@ export function liveInstance(root: string, isAlive: (pid: number, since: number)
  * its place and linked there in one step, which fails while a file is there, so two starts never both hold it; a
  * file whose server is gone is replaced. Gives the server that holds it: `me`, or the live one.
  */
-export function claimInstance(root: string, me: Instance, isAlive: (pid: number, since: number) => boolean = alive): Instance {
+export function claimInstance(root: string, me: Instance, isAlive: InstanceAlive = instanceAlive): Instance {
   const file = instancePath(root);
   mkdirSync(dirname(file), { recursive: true });
   const written = `${file}.${me.pid}`;

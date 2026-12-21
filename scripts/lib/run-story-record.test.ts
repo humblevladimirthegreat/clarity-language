@@ -9,11 +9,13 @@ import {
   landingLockPath,
   liveWatchers,
   removeWatcherPid,
+  replacedBy,
   takeLandingLock,
   watcherPid,
   watcherPidPath,
   writeWatcherPid,
 } from "./run-story-record.ts";
+import { processStartTicks } from "./runner-lock.ts";
 
 const DEAD_PID = 2 ** 30; // above the kernel's largest pid (/proc/sys/kernel/pid_max), so no process has it
 
@@ -50,18 +52,37 @@ describe("run-story-record", () => {
     writeFileSync(file, `${process.pid}\nsince 2026-12-07T08:00:00Z\n`);
     const hourAgo = new Date(Date.now() - 3_600_000);
     utimesSync(file, hourAgo, hourAgo);
-    assert.equal(landingLive(root, "a"), false, "this process started after the lock's last write");
+    assert.equal(landingLive(root, "a"), false, "no ticks, and this process started after the lock's last write");
     const taken = takeLandingLock(root, "a", process.pid, "2026-12-07T12:00:00Z");
     assert.ok(taken.ok);
     assert.equal(taken.tookOver, process.pid);
+    assert.equal(readFileSync(file, "utf8"), `${process.pid}\nsince 2026-12-07T12:00:00Z\npid-start ${processStartTicks(process.pid)}\n`);
+    utimesSync(file, hourAgo, hourAgo);
+    assert.equal(landingLive(root, "a"), true, "the ticks match: a wall clock that moved since the write changes nothing");
   });
 
-  it("counts a watcher whose pid was reused since its pid file's last write as dead", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
-    writeWatcherPid(root, "w", process.pid);
+  it("judges a watcher by the start ticks its pid file records, whatever the file's age; a file with none by its last write", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+    const ticks = processStartTicks(process.pid)!;
     const hourAgo = new Date(Date.now() - 3_600_000);
+    writeWatcherPid(root, "w", process.pid);
+    assert.equal(readFileSync(watcherPidPath(root, "w"), "utf8"), `${process.pid}\npid-start ${ticks}\n`);
     utimesSync(watcherPidPath(root, "w"), hourAgo, hourAgo);
-    assert.deepEqual(liveWatchers(root), [], "this process started after the file's last write");
+    assert.deepEqual(liveWatchers(root), [{ id: "w", pid: process.pid }], "the ticks match: a wall clock that moved since the write changes nothing");
+    writeFileSync(watcherPidPath(root, "w"), `${process.pid}\npid-start ${ticks + 1}\n`);
+    assert.deepEqual(liveWatchers(root), [], "other ticks: a reused pid");
+    writeFileSync(watcherPidPath(root, "w"), `${process.pid}\n`);
+    utimesSync(watcherPidPath(root, "w"), hourAgo, hourAgo);
+    assert.deepEqual(liveWatchers(root), [], "no ticks, and this process started after the file's last write");
     assert.equal(watcherPid(root, "w"), process.pid);
+  });
+
+  it("a watcher is replaced only by another live watcher its pid file names", { skip: !existsSync("/proc/self/stat") && "no /proc" }, () => {
+    assert.equal(replacedBy(root, "w", 4242), null, "no pid file");
+    writeWatcherPid(root, "w", process.pid);
+    assert.equal(replacedBy(root, "w", process.pid), null, "the file names this watcher");
+    assert.equal(replacedBy(root, "w", 4242), process.pid, "the file names another, live");
+    writeWatcherPid(root, "w", DEAD_PID);
+    assert.equal(replacedBy(root, "w", 4242), null, "the one it names is dead");
   });
 
   it("bug H: reads a landing lock whose first line is no pid as naming none, held while it is being written", () => {
