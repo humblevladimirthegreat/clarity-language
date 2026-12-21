@@ -137,16 +137,18 @@ export const grammar = {
       reject: [],
       differ: [["yem zazozon vowurol.", "yel zazozon vowurol."]],
     },
-    // `yel` or `yem` with no body (`addReadingConstructions`, construction-trace.ts: `yel` / `yem` only, not `yer`).
+    // A question word with no body (`addReadingConstructions`, construction-trace.ts, by `isAskingAct`, scope.ts), with any
+    // ending, and optionally a second act word for how it sounds (more-turn-words.md#doubled-act, #stacked-acts).
     {
       id: "reading.bareQuestion",
       shape: "placement",
-      summary: "yel. / yem. with no body: Huh? / Hm?",
+      summary: "yel. / yem. / yer. with no body: Huh? / Hm? / Just checking?",
       at: ["turn"],
       placement: {
         scope: "sentence",
         positions: [
-          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["l", "m"] }, min: 1, max: 1 },
+          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["l", "m", "r"] }, min: 1, max: 1 },
+          { name: "sound", slot: { set: "parser.FORCE_CONSTRUCTIONS" }, min: 0, max: 1 },
           { name: "body", rest: true, min: 0, max: 0 },
         ],
       },
@@ -156,8 +158,18 @@ export const grammar = {
         { anchor: "questions.md#question", quote: "With no body at all, the question is about what was just said." },
         { anchor: "questions.md#question", quote: "`yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*" },
         { anchor: "questions.md#question", quote: "No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?*" },
+        { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` is a bare question too, about what was just said: *Just checking?* or *Wait, really?*" },
+        { anchor: "more-turn-words.md#doubled-act", quote: "With no body, a doubled question word presses about what was just said, as a single one asks: `yel yel.` is *What?!*" },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "A pair with no body is a bare question when its first word asks, about what was just said, and the second still says how it sounds: `yel yul.` hopes for *no* (*Not really?*)." },
       ],
-      accept: [{ text: "yel.", teach: true }, { text: "yem.", teach: true }],
+      accept: [
+        { text: "yel.", teach: true },
+        { text: "yem.", teach: true },
+        { text: "yer.", teach: true },
+        { text: "yel yel.", teach: true },
+        { text: "yel yul.", teach: true },
+        "yem yel.",
+      ],
       reject: [],
       differ: [["yel.", "yel zazozon vowurol."]],
     },

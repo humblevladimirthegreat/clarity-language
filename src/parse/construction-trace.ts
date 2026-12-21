@@ -548,8 +548,8 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
   result.utterances.forEach((utterance, utteranceIndex) => {
     const force = actWord(utterance.left);
     // An act word and a polar word with no body are a check-back, the act applied to that answer
-    // (polar-inventory.md#check-backs); the question or *I wonder* word with neither a body nor a polar word is a bare
-    // question.
+    // (polar-inventory.md#check-backs); an asking act word first (`isAskingAct`: a question word, or *I wonder*) with
+    // neither a body nor a polar word is a bare question.
     if (utterance.bodies.length === 0 && force && utterance.left.polars.length > 0) out.add("reading.checkBack");
     else if (utterance.bodies.length === 0 && isAskingAct(force, tables.inventory)) out.add("reading.bareQuestion");
     // Two polar words side by side (questions.md#polar-particle): the same word twice insists, two different ones are

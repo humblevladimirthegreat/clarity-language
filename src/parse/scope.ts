@@ -647,12 +647,17 @@ export function turnEnded(utterance: Utterance, cite = false): boolean {
 }
 
 /**
- * Whether an act word asks: the question turn word or the polar *I wonder* word, each a bare question with no body and
- * no polar word (questions.md#question), and a turn under which the speaker's own say asks the listener.
+ * Whether an act word asks: the question turn word, the for-now question word (*just checking*, firm-soft.md#act-for-now)
+ * or the polar *I wonder* word, each a bare question with no body and no polar word (questions.md#question), and a turn
+ * under which the speaker's own say asks the listener.
  */
 export function isAskingAct(word: LexWord | undefined, inventory: FormInventory): boolean {
   if (!word) return false;
-  return jobOfFormIn(inventory, "closed.turn", word.raw) === "question" || jobOfFormIn(inventory, "closed.polar", word.raw) === "wonder";
+  return (
+    jobOfFormIn(inventory, "closed.turn", word.raw) === "question" ||
+    jobOfFormIn(inventory, "closed.stance", word.raw) === "justChecking" ||
+    jobOfFormIn(inventory, "closed.polar", word.raw) === "wonder"
+  );
 }
 
 /**

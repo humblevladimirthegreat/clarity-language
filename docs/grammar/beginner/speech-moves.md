@@ -40,7 +40,7 @@ Inbound links: npm run page-refs -- speech-moves.md
 To start a new speech move (one statement, question, command, or other act), use a `/y/` word: with one you call someone, react, or say whether you are stating, asking, commanding, or forbidding. To keep going with the move you started, use `/x/`.
 
 ### Turn (`/y/`): start a new speech move {#turn-y}
-<!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. -->
+<!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. Every sentence ends with a period; only a text of one sentence may leave it off, so the last of two or more sentences takes its period too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #turn-y | rows ee4fecec42f2 | prose adffa38d6f34 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/speech/turns.ts)
@@ -54,6 +54,8 @@ row turnMidSentence | predicate | allowed | rejects turnMidSentence
 -->
 
 A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
+
+Every sentence ends with a period. Only a text of a single sentence may leave it off, so when two or more sentences follow each other, the last one takes its period too.
 
 > `zodozel vowurol.`
 >

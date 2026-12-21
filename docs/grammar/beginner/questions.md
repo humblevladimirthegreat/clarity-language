@@ -41,7 +41,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 
 
 ### Ask (`yel` / `yem`) {#question}
-<!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
+<!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period, like any sentence; only one alone in its text may leave it off. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #question | rows 748ab395ee98 | prose c229fb008c2c | confirmed by agent 2026-12-17, prose unchanged
 rows: 3 (src/grammar/questions/core.ts)
@@ -106,7 +106,7 @@ Soft **`yem`** asks the same question more gently: wondering rather than pressin
 >
 > "Is Alazun sleeping, I wonder?"
 
-End a written question with a period, like any sentence.
+End a written question with a period, like any sentence. Only a question that stands alone, with no other sentence in the text, may leave it off.
 
 With no body at all, the question is about what was just said. `yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*
 
