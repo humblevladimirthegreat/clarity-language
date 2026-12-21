@@ -59,7 +59,7 @@ export const grammar = {
         ["zazozon gozuyel.", "zazozon vozuyel."],
       ],
     },
-    // The scope stage gives `lexReading:ability` a frame only on `/h/` (`wordFrames`, scope.ts); see Fields in R4.md.
+    // The scope stage gives `lexReading:ability` a frame only on `/h/` (`wordFrames`, scope.ts); see docs/meta/grammar-tables.md#rows.
     {
       id: "word.reading.ability",
       shape: "word",
@@ -249,7 +249,7 @@ export const grammar = {
     },
     // ---- intention adverbs ----
     // `TOKEN_TABLE.clauseAdverb` (classes.ts) names ability's class key for every intention adverb (try, a say word,
-    // RESIDUE, FORMER); the frame each opens comes from its overlay id (Fields in R4.md).
+    // RESIDUE, FORMER); the frame each opens comes from its overlay id (docs/meta/grammar-tables.md#rows).
     {
       id: "token.clauseAdverb",
       shape: "word",

@@ -440,15 +440,17 @@ Short drills for Advanced. Try each item before opening **Show answer**.
 | *guard* | `agayul` |
 | *anchor* | `awul` |
 | *storm* | `ozulul` |
+| *sit* | `vehohel` |
+| *Alazun* | `alazun` |
 
 #### English → Ageben {#advanced-english-to-ageben}
 
-**1.** *Everyone on the ship walks.*
+**1.** *The guard sits at the ship. Alazun sits at the boat. Everyone there walks.* (*there* is the boat)
 
 ::: details Show answer
-`zaexual blahaval vowurol.`
+`zagayul vehohel el blahaval. zalazun vehohel el blubaval. zerxual vowurol.`
 
-[z-on-x-everything | bl-ship] | v-walk
+z-guard | v-sit | [at | bl-ship] . z-Alazun | v-sit | [at | bl-boat] . z-there-x-everything | v-walk
 :::
 
 **2.** *Everyone against the guard walks.*

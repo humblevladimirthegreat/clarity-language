@@ -409,10 +409,7 @@ export const grammar = {
   },
   summaries: {
     judged: ["questions.md"],
-    noise: [
-      { anchor: "questions.md#fill-ask", quote: "*Someone.*).", why: "the end of the example's gloss, split off after *Who walks?*; it states no rule" },
-      { anchor: "questions.md#polar-particle", quote: "`yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word.", why: "a contrast that sorts three words into their families (the act word `yul`, the `u` join); each rule is its own section's and none is read or ruled out here" },
-    ],
+    noise: [],
     pending: [],
   },
 } satisfies GrammarFile;
