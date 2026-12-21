@@ -987,6 +987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no edit under `data/`
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -2135,6 +2136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, 16 heredoc calls across both owners and C2, none timed out, no deny-stdin-read or diagnose-background fire
   - rulings-knowing-channels 2026-12-20: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the 17 heredoc calls (owner and C4 leaf) all returned at once
   - rulings-placement-and-cites 2026-12-21: helped, `diagnose-background` fired 4 times in the leaves (C1 1, C2 2, C3 1), and after each the leaf waited on the moved task's output once (C1 41, C2 48 and the `engine-diff --wait` at 59, C3 94), with no rerun; no heredoc ran to its timeout
+  - cloud-push-probe 2026-12-21: not exercised, no `deny-stdin-read` or `diagnose-background` fire
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2651,6 +2653,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: no effect, fired once per owner (P1 near call 19, P2 near call 29), and each still made a 3-turn one-lookup chain later (P1 calls 38-40, 62k; P2 calls 72-74, 57k)
   - rulings-knowing-channels 2026-12-20: no effect, the fire came at P1 call 17; the owner's later one-lookup chains still cost about 147k flagged (calls 32-34, 143-145, 147-149) inside 13 one-search turns at calls 138-150
   - rulings-placement-and-cites 2026-12-21: helped, `lookup-chain` fired for P1's owner at the calls 12-14 chain (16:18) and at calls 38-41 (16:48); after the first fire it batched its reads (calls 15-17 and 30-31), and no flagged chain came after either fire
+  - cloud-push-probe 2026-12-21: no effect, the `lookup-chain` nudge fired once (14:24:58, after call 8); the owner's later lookups (calls 12, 14, 15) still came one per turn, about 20k weighted, the chain too small to save much
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2798,6 +2801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: helped, the three `until grep` wait loops (C1 41, C2 48, C3 94) each ended on the verify line within about 2 min, and none ran its full 170 s
+  - cloud-push-probe 2026-12-21: not exercised, no worker
 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
@@ -2943,6 +2947,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: promote, after their fires both owners made one-lookup chains of 50k or more (P1 calls 38-40, 62k; P2 calls 72-74, 57k); not applied: a second fire per agent is outside the *Unattended* envelope (*at most once per agent*), so it stays deferred for the user
   - rulings-knowing-channels 2026-12-20: promote, P1's one-lookup chains after its 19:40 `lookup-chain` fire cost about 147k weighted (calls 32-34 39k, 143-145 53k, 147-149 55k), over the 50k trigger; as its entry says, a second fire is outside the *Unattended* envelope, so it goes to the user; not applied: it stays deferred, for the user
   - rulings-placement-and-cites 2026-12-21: helped, the second `lookup-chain` fire came at P1's calls 38-41 at 113k, and the owner's one-lookup chains after it cost 0
+  - cloud-push-probe 2026-12-21: not exercised, trigger not met: the chains after the fire cost about 20k, under 50k
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3758,6 +3763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no worker
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4009,6 +4015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, the one `guard-long-read` fire refused C1's whole Read of `of-relations.md` (call 9), a page and not a saved tool output; C1 then read lines 14-140
+  - cloud-push-probe 2026-12-21: not exercised, no subagent; `guard-long-read` did not fire
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4051,6 +4058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no session build; peak context 59k
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4469,6 +4477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no store version raised
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4579,6 +4588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, C3's one diff read the phase's base record, with a 2.3 min gap after it, under the 5-minute trigger
   - rulings-knowing-channels 2026-12-20: not exercised, C4's `engine-diff -- --diff` copied the parent checkout's record ("copied"), computing no fork base
   - rulings-placement-and-cites 2026-12-21: not exercised, C2's and C3's `engine-diff -- --diff` took the parent checkout's record, and C2's 3.3-minute diff wait was off the critical path
+  - cloud-push-probe 2026-12-21: not exercised, no leaf, no `engine-diff`
 
 ### OPT-116 Phase owner reads the own-phase print once, whole
 
@@ -4619,6 +4629,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: helped, the resumed owner's first procedure call named `apply-user-decision` (the story holds four **User decision** lines), and it never pulled `conducting#open-decisions` later
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no resume after user decisions
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4639,6 +4650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no `*.test.ts` edited
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4659,6 +4671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, `run-queue-settings.ts` not edited
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -4678,6 +4691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, its probe matched only the leaves' `diagnose-background` fires; no phase owner ran a runner test file
+  - cloud-push-probe 2026-12-21: not exercised, no runner test files run
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -4696,6 +4710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no session build
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -4712,6 +4727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: helped, the fires came after each owner's opening (P1 near call 19, P2 near call 29), not at call 3
   - rulings-knowing-channels 2026-12-20: helped, the `lookup-chain` fire came at P1 call 17, after the opening (calls 1-4), not at call 3
   - rulings-placement-and-cites 2026-12-21: helped, `lookup-chain` first fired at P1's calls 12-14 chain after the opening, not at call 3, and no one-lookup chain came after the fire
+  - cloud-push-probe 2026-12-21: helped, the `lookup-chain` nudge fired after the opening (around call 9, not at call 3 on the opening's calls 1 to 3)
 
 ### OPT-123 Delegate a large-context owner's reader hunt by turn count
 
@@ -4728,6 +4744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: no effect, P1 made 12 lookup turns past 150k (calls 34-45, about 400k), but most chained several searches into one command, so below the one-search trigger
   - rulings-knowing-channels 2026-12-20: promote, P1 at 228k-238k context made 13 one-search lookup turns in a row (calls 138-150, hunting where `scope.ts` handles a number member), about 340k weighted, over the 10-turn and 200k trigger; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
   - rulings-placement-and-cites 2026-12-21: not exercised, P1's owner peaked at 141k of context, below the 150k trigger
+  - cloud-push-probe 2026-12-21: not exercised, context never passed 150k
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -4743,6 +4760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no forms drill
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -4758,6 +4776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, no test file deleted
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -4773,6 +4792,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, phase 1 read no implementation file whole; it wrote a one-cluster map
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -4787,3 +4807,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - cloud-push-probe 2026-12-21: not exercised, a docs-only cluster with no `npm test` file to scope
