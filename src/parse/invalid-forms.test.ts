@@ -229,7 +229,7 @@ const ROWS: Row[] = [
   { invalid: "zahelan veruvol. yael yuel yaol.", rejection: "polarOrder", valid: "zahelan veruvol. yael yuel." },
   { invalid: "zahelan veruvol. yaol yalazun yuol.", rejection: "polarOrder", valid: "zahelan veruvol. yalazun yaol yuol." },
   { invalid: "zazozon d(zalazun vowurol) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol th(zalazun vowurol)." },
-  { invalid: "zazozon vowurol th[sic].", rejection: "spanSlot", valid: "zalazun v<google> dazozon." },
+  { invalid: "zazozon vowurol th[odoze].", rejection: "spanSlot", valid: "zalazun v<google> dazozon." },
   { invalid: "zazozon b(hugowul) vezuyol.", rejection: "spanSlot", valid: "zazozon vezuyol h(hugowul)." },
   { invalid: "x(hugowul) zalen vowurol.", rejection: "spanSlot", valid: "x@<Sam> zalen vowurol." },
   { invalid: "y(hugowul).", rejection: "ySpanType", valid: "y[azozon]." },

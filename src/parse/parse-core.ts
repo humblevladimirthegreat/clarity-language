@@ -6,7 +6,7 @@
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "./ambiguity.js";
-import { ConstructionError, diagnoseParseError, enforceAsideTopics, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
+import { ConstructionError, diagnoseParseError, enforceAsideTopics, enforceCiteInsides, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
 import { enforceTones } from "./enforce-word.js";
 import type { ClassifyTables } from "./classify.js";
 import { resolve } from "./resolve.js";
@@ -57,6 +57,7 @@ export function shapeSentenceFailure(error: unknown, images: readonly string[]):
 
 function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): ParseResult {
   enforceSpanClosers(text, tables.inventory);
+  enforceCiteInsides(text, tables);
   enforceIslandEdges(text, tables.inventory);
   const toned = enforceTones(tokenizeUtterance(text, tables));
   const tokens = toned.tokens;

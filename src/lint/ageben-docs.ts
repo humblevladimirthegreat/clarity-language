@@ -308,7 +308,8 @@ export function walkAgebenSpans(text: string, visit: AgebenSpanVisitor): void {
       }
       return;
     }
-    visit.text(span.text, span.index);
+    // A table cell writes `|` as `\|`, and Ageben has no backslash, so an inline span reads it as the `|` it shows.
+    visit.text(span.text.replaceAll("\\|", "|"), span.index);
   });
 
   // HTML <code> (used where a span holds `<…>`, which Vue would read as a tag).

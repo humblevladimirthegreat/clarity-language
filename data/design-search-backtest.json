@@ -154,6 +154,11 @@
       "why": "The spoken open, close and resume were inventory (TYPE and EDGE vowels, three close words), but a candidate cannot add members."
     },
     {
+      "entry": "A cite's wording",
+      "tag": "not encodable",
+      "why": "Any wording would drop a rejection row, but it was turned down for what the editorial `#` tells a reader, which no term counts."
+    },
+    {
       "entry": "Stacked vowels",
       "tag": "not encodable",
       "why": "The order was scored by pitch-close pairs, which no term counts (the listener cost counts letters one apart)."

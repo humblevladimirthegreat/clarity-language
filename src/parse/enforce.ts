@@ -19,8 +19,11 @@ import { REJECTIONS } from "../grammar/registry.js";
 import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
+import { isAgebenRootShape, isPlaceRootShape } from "../root-shape.js";
 import { spanInside } from "./span-scan.js";
 import { segmentUtterance } from "./tokenize.js";
+import { unlessRejected } from "./try-parse.js";
+import { parseWord } from "./word.js";
 import {
   B,
   Bang,
@@ -115,6 +118,41 @@ export function enforceSpanClosers(text: string, inventory: FormInventory): void
 
 /** A close-all `|` written before the editorial `#` just inside a closing bracket (`d[…|#]`), as the whole mark. */
 const REVERSED_CLOSE_MARKS = /(?<![#|])\|#[\])]/;
+
+/**
+ * A cite's and an aside's close marks are `#`, `|` or `#|`, once, just inside the closing bracket, so a word inside
+ * either that the word grammar refuses and that holds a `#` or a `|` is a doubled or stray mark (`d[abezum##]`,
+ * `d[abe|zum]`), with `#` or without. A cite's words are Ageben unless its close carries `#`: each word the word grammar
+ * refuses is a bare spelling of a well-formed root (`d[odoze]`, phonotactics.md#phonotactics), or the cite is no
+ * Ageben (`d[tree]`; span-nesting.md#close-forms-complete-editorial-close-all). Words that are Ageben but no sentence
+ * stay the reader's (`fragmentParts`, read-terms.ts), and an aside's words are read as its own text there. Runs on the
+ * text, before its words are read, at every depth; an opaque payload (`<…>`) keeps its spelling.
+ */
+export function enforceCiteInsides(text: string, tables: ClassifyTables): void {
+  for (const segment of segmentUtterance(text, tables.inventory)) {
+    if (segment.kind === "word") enforceSpanInside(segment.text, tables);
+  }
+}
+
+/** {@link enforceCiteInsides} on one word: when it is a cite or an aside, on each word inside it. */
+function enforceSpanInside(text: string, tables: ClassifyTables): void {
+  const word = unlessRejected(() => parseWord(text, tables.wordParser));
+  const family = word?.family;
+  if (family?.kind !== "writingSpan" || family.bracket === "<") return;
+  const { text: inside, close } = spanInside(family.payload);
+  const refused: string[] = [];
+  for (const segment of segmentUtterance(inside, tables.inventory)) {
+    if (segment.kind !== "word") continue;
+    if (unlessRejected(() => parseWord(segment.text, tables.wordParser))) enforceSpanInside(segment.text, tables);
+    else if (/[#|]/.test(segment.text)) throw new ConstructionError("closeMarkStray", `"${text}"`);
+    else refused.push(segment.text);
+  }
+  // A `>` outside an opaque payload is wording `<…>` cannot hold, so a cite quotes it as written
+  // (say-people-places.md#literal-content: `d[code > 1]`).
+  if (family.bracket !== "[" || close.includes("#") || refused.some((spelling) => spelling.includes(">"))) return;
+  const foreign = refused.find((spelling) => !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
+  if (foreign !== undefined) throw new ConstructionError("citeNotAgeben", `"${foreign}" in "${text}"`);
+}
 
 /** Word- and slot-level checks over the token stream, before the sentence grammar runs. */
 export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {

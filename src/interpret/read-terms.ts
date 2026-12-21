@@ -201,7 +201,8 @@ function quoteReadings(word: LexWord, here: Here, quiet = false, fragment?: Frag
  * A cite's words that are no sentence (spans.md#writing: `d[onuren alazun]`, "Ahelan sang the words “Onuren Alazun.”"),
  * in written order: words that fill no slot, so no sentence holds them (each a bare word with no role letter, a name or
  * a citation form, kept by its spelling), and an aside among them read as its own text, inside the cite's box
- * (span-nesting.md#nesting: `d[ th(hugowul) azozon ]`). Words that are no Ageben (`d[odoze]`) are all spellings, as
+ * (span-nesting.md#nesting: `d[ th(hugowul) azozon ]`). Words that are no Ageben word, a bare root (`d[odoze]`) or the
+ * wording the parser lets through (`enforceCiteInsides`: under `#`, `d[abez#]`, or with a `>`), are all spellings, as
  * written. `undefined` for any other words the parser rejects (a role letter, a turn word or an end mark makes them a
  * sentence, as `d[xezem zazozon vehohel.]` is, sentence-linkers.md#past-a-period) and for an aside that does not parse,
  * so the cite stays unread.

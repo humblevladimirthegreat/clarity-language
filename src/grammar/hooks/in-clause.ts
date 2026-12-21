@@ -136,9 +136,9 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.POINT_BACK_HOOKS", job: ["resume"] }],
       reads: { class: "link", edge: "hookJob:resume", classKey: "hookJob:resume", classNote: "`-r` hook: points back to a landmark (see [links](#links))" },
-      // The realizer writes a point-back hook after the verb, where an extra noun goes. In a body with no verb, last after
-      // the predicate, the parser rejects it (`zazozon guzemel ar.`, though in-clause-hooks.md#hook-resume puts it after
-      // the predicate), so the realizer moves it before the predicate (`PLACEMENT_FALLBACKS`, body-order.ts).
+      // The realizer writes a point-back hook after the verb, where an extra noun goes, and in a body with no verb after
+      // the predicate (in-clause-hooks.md#hook-resume): subject + predicate + hook is a claim, not a short reply
+      // (`markPredicateAdj`, sentence-build.ts). Before the predicate it reads the same (the `same` pair), as an `/h/` word may.
       prefer: { preferSlot: "resumes" },
       solve: {
         fn: "resumedDetails",
@@ -168,8 +168,14 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", quote: "No landmark in play → the place you both already know, as resume `-r` with no earlier word (`zalazun vehohel er.` as a first sentence)." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "key = a landmark (a `bl-` word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first)" },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r` looks first for the latest landmark that a hook with its own vowels named." },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "A sentence with no verb that has a subject, a predicate and a hook with `-r` after them is a claim of its own, not a [short reply](/fill-ask-jobs#short-replies)" },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "No verb: the hook comes after the predicate, and subject + predicate + hook is a claim, not a short reply" },
       ],
       accept: [
+        { text: "zazozon vowurol al blohahal. zalazun guzemel ar.", teach: true },
+        "zazozon guzemel ar.",
+        "zazozon gadamul guzemel er.",
+        "zazozon ar guzemel.",
         { text: "zazozon vehohel el blohahal. zalazun vehohel er.", teach: true },
         { text: "zodozel vezuvel al blohahal. zodozer veruvol ur.", teach: true },
         { text: "zodozel vezuvel al blohahal. zogozel vezuvel ar.", teach: true },
@@ -181,6 +187,7 @@ export const grammar = {
         "zazozon vehohel ael blehohel. zalazun vehohel el blohahal. zahelan vehohel aer.",
       ],
       reject: [],
+      same: [["zazozon vowurol al blohahal. zalazun guzemel ar.", "zazozon vowurol al blohahal. zalazun ar guzemel."]],
     },
     // The three stacked point-back hooks, each in the job `resume`. No `reads`: a `hook.*` row's `reads.classKey` would
     // become the id's table key (classes.ts), and today these ids keep `wordFamily:hook`.
