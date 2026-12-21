@@ -68,6 +68,7 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
+import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sides } from "./enforce-rows.js";
@@ -218,9 +219,10 @@ export function enforceAsideTopics(
 /** Clause- and discourse-level checks on a parsed and resolved result. */
 /**
  * `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). `afterSentence`: a
- * sentence stands right before the text (`ParseOptions.afterSentence`).
+ * sentence stands right before the text (`ParseOptions.afterSentence`). `spanClosed`: the text is a cite's or an aside's
+ * words, whose close ends the last sentence.
  */
-export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false): void {
+export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false, spanClosed = cite): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
     const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
@@ -247,14 +249,19 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     }
     enforceForcePair(left, tables);
     enforceTurnWordMods(left, tables);
-    // One statement, command or prohibition word with no body and no polar word states, orders or forbids nothing (the
-    // row `actNoBody`); a question word alone asks about what was just said (`reading.bareQuestion`, questions.md#question).
-    // A pair of act words with no body still parses: the pages name each pair that way (`yal yel`, more-turn-words.md).
+    // Act words with no body and no polar word, the first (the act) a statement, command or prohibition word, state, order
+    // or forbid nothing (the row `actNoBody`); a question word first asks about what was just said, a second word saying
+    // how it sounds (`reading.bareQuestion`, questions.md#question).
     const real = actWord(left);
-    if (real && !left.leadForce && !bodies.length && !left.polars.length && real.family.kind === "joinMarker" && real.family.series !== "e") {
+    if (real && !bodies.length && !left.polars.length && real.family.kind === "joinMarker" && real.family.series !== "e") {
       throw new ConstructionError("actNoBody", real.raw);
     }
   }
+  // Only a text of one sentence may leave its final period off (the row `finalPeriod`, speech-moves.md#turn-y); a cite's
+  // or an aside's close ends its last turn.
+  const last = result.utterances.at(-1);
+  const sentences = result.utterances.reduce((count, { bodies }) => count + Math.max(1, bodies.length), 0);
+  if (last && sentences > 1 && !turnEnded(last, spanClosed)) throw new ConstructionError("finalPeriod", `the last of ${sentences} sentences`);
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
   visitResult(result, structureVisitor(tables, places));
   visitResult(result, {

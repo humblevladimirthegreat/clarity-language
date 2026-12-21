@@ -9,6 +9,7 @@ import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import {
   classifyAgebenSpan,
   emptySpanStats,
+  isActWordMention,
   lintAgebenSpans,
   unhostedJoins,
   wordSpanConstructions,
@@ -182,6 +183,18 @@ describe("lintAgebenSpans", () => {
     assert.equal(lintAgebenSpans("`vowurol glorel`", tables)[0]?.kind, "phrase");
     assert.deepEqual(lintAgebenSpans("<!-- lint: fragment -->`vowurol glorel`", tables), []);
     assert.equal(lintAgebenSpans("<!-- lint: skip -->`wo zo yo`", tables)[0]?.kind, "bad-marker");
+  });
+
+  it("checks a period-less run of act and polar words as words only, a mention of the run", () => {
+    const used: string[] = [];
+    const stats = emptySpanStats();
+    assert.deepEqual(lintAgebenSpans("`yal yel` `yel yul`", tables, stats, (id) => used.push(id)), []);
+    assert.equal(stats.phrase, 2);
+    assert.ok(used.includes("token.force") && !used.some((id) => id.startsWith("sentence.")));
+    assert.ok(isActWordMention("yal yel", tables));
+    assert.ok(!isActWordMention("yal yel.", tables));
+    assert.ok(!isActWordMention("yel zazawan vazawal", tables));
+    assert.ok(!isActWordMention("yel", tables));
   });
 
   it("traces fragments with context supplied around them", () => {

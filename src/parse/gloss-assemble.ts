@@ -102,6 +102,15 @@ function render(pieces: Piece[], choice: number[]): string {
   return out;
 }
 
+/**
+ * A gloss line marks no period after its last sentence, but a text of two or more sentences ends its last with one
+ * (speech-moves.md#turn-y), so a line with a sentence mark gets its final period.
+ */
+function closeLastSentence(line: string, pieces: Piece[]): string {
+  const last = pieces.at(-1);
+  return last && !("mark" in last) && pieces.some((piece) => "mark" in piece) ? `${line}.` : line;
+}
+
 /** Pick one alternative per piece so the whole line re-glosses to `target`. */
 export function resolve(pieces: Piece[], tables: ClassifyTables, finish: (words: string[]) => string[], target?: string): string[] {
   const slots = pieces.filter((p): p is { alts: string[] } => "alts" in p);
@@ -113,7 +122,7 @@ export function resolve(pieces: Piece[], tables: ClassifyTables, finish: (words:
   if (target === undefined) return finish(words());
   let tries = 0;
   for (;;) {
-    const line = render(pieces, choice);
+    const line = closeLastSentence(render(pieces, choice), pieces);
     try {
       if (normalizeMorphLine(morphGlossLine(line, tables)) === target) return [line];
     } catch (error) {

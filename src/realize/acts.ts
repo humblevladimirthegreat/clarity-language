@@ -188,7 +188,7 @@ export function interjectionGloss(frame: MeaningFrame, tables: ClassifyTables): 
 }
 
 /**
- * Whether a frame key is an act word's: `edge:force`, or `reading:bareQuestion`, a `yel` or `yem` with no body
+ * Whether a frame key is an act word's: `edge:force`, or `reading:bareQuestion`, a question word with no body
  * (questions.md#question), which the reader keys apart but is still the turn's act.
  */
 export const isActKey = (key: string): boolean => key === "edge:force" || key === "reading:bareQuestion";

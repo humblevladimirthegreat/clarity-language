@@ -44,8 +44,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #turn-words-further: 1 grammar row cite (src/grammar/)
-- #doubled-act: 1 construction home, 1 pair-table rule, 14 grammar row cites (src/grammar/)
-- #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 29 grammar row cites (src/grammar/)
+- #doubled-act: 1 construction home, 1 pair-table rule, 16 grammar row cites (src/grammar/)
+- #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 31 grammar row cites (src/grammar/)
 - #stacked-endings: 1 grammar row cite (src/grammar/)
 - #command-property: 6 grammar row cites (src/grammar/)
 - #describe-turn-word: 2 construction homes, 2 rejections, 13 grammar row cites (src/grammar/)
@@ -59,7 +59,7 @@ Inbound links: npm run page-refs -- more-turn-words.md
 The act words that open a turn can do more than name a single act. Saying an act word twice makes the act more insistent. Two different act words in a row say what you really do and how it sounds, and one rule reads every pair, the rhetorical question and the quiz among them. A command word before an adjective asks the listener to be in a state, such as careful or quiet, and a call or a reaction can take an adjective before it, a reaction a degree word too. Last, one table sets out how each kind of turn word insists, beyond a louder voice.
 
 ### Doubling an act word {#doubled-act}
-<!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. A doubled act word = a more insistent act, also in a calm voice. -->
+<!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. No body: `yel yel.` = *What?!*, pressing about what was just said; a doubled statement, command or prohibition word needs its body. A doubled act word = a more insistent act, also in a calm voice. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #doubled-act | rows 9581897c11b5 | prose 780467f98dd1 | confirmed by agent 2026-12-18, prose changed
 rows: 1 (src/grammar/speech/more-turns.ts)
@@ -117,12 +117,20 @@ The body after the two words is the one you'd write after a single act word, in 
 
 Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*. `yal` is usually left out, but `yal yal` is always written, because the emphasis is in the repeat: `yal yal zazozon vowurol.` (*I'm telling you, Azozon walks.*)
 
+With no body, a doubled question word presses about what was just said, as a single one asks: `yel yel.` is *What?!* A doubled statement, command or prohibition word needs its body, since alone it states, orders or forbids nothing.
+
+> `yel yel.`
+>
+> y-question | y-question
+>
+> "What?!"
+
 English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only the opening act word. A `/y/` word after the body [starts a new turn](/speech-moves#turn-y), so a second `yul` placed after `vozuyul` would open another turn instead of adding emphasis to this one.
 
 **Compare with:** a doubled act word makes the act itself more insistent, not your voice louder, so it also fits a calm voice.
 
 ### Stacking two act words {#stacked-acts}
-<!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol` after a claim), which asks the listener to confirm. -->
+<!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). No body: a pair whose first word asks asks about what was just said (`yel yul.` = *Not really?*); a pair whose first word states, commands or forbids needs a body. `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol` after a claim), which asks the listener to confirm. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stacked-acts | rows 070d65f511e5 | prose 871d67cf6903 | confirmed by agent 2026-12-16, prose unchanged
 rows: 6 (src/grammar/speech/more-turns.ts)
@@ -184,6 +192,14 @@ One rule reads every pair:
 - The first word is always written, even `yal`. Without the `yal` of `yal yol`, the second word would be the act, and the turn would be a plain command.
 
 A stack has two act words at most, with nothing between them. The rest of the [turn's opening](/speech-moves#turn-edge) (a call, a reaction or a hook) goes before the first act word: `yalazun yol yel vabuvul dubogal.` (*Alazun, could you punch the box?*)
+
+When its first word asks, a pair with no body asks about what was just said, and the second word still says how it sounds: `yel yul.` hopes for *no* (*Not really?*). A pair whose first word states, commands or forbids needs a body, since that first word is the act and has nothing to act on.
+
+> `yel yul.`
+>
+> y-question | y-prohibition
+>
+> "Not really?"
 
 Here's a plain command, and then the same command sounding like a question:
 

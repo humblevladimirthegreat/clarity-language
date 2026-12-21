@@ -55,11 +55,13 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(scope!.frames.map((f) => f.key), ["edge:force"]);
   });
 
-  it("`yel` or `yem` with no body is a bare question; another act or a body keeps the act edge (questions.md#question)", () => {
+  it("a question word with no body is a bare question; another act or a body keeps the act edge (questions.md#question)", () => {
     const [bare] = scopeOf("y-question");
     assert.deepEqual(bare!.frames.map((f) => f.key), ["reading:bareQuestion"]);
     const [working] = scopeOf("y-working-question");
-    assert.deepEqual(working!.frames.map((f) => f.key), ["edge:force"]);
+    assert.deepEqual(working!.frames.map((f) => f.key), ["reading:bareQuestion"]);
+    const [stacked] = scopeOf("y-question | y-prohibition");
+    assert.deepEqual(stacked!.frames.map((f) => f.key), ["reading:bareQuestion", "edge:force"]);
     const [doubled] = scopeOf("y-question | y-question");
     assert.deepEqual(doubled!.frames.map((f) => `${f.key} ${f.member ?? ""}`), ["reading:bareQuestion repeat", "edge:force repeat"]);
     const [asked] = scopeOf("y-question | z-Azozon | v-walk");
@@ -273,7 +275,8 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
     // A greeting is a sentence its period ends; the gloss writes none for the last sentence.
-    const sentences = (gloss: string) => parse(`${glossToAgeben(gloss, tables, index)}.`, tables).resolve?.scope ?? [];
+    // A spelled line of two or more sentences already ends with its period (speech-moves.md#turn-y).
+    const sentences = (gloss: string) => parse(glossToAgeben(gloss, tables, index).replace(/[^.]$/, "$&."), tables).resolve?.scope ?? [];
     const [greeting] = sentences("Azozon");
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
     assert.deepEqual(sentences("y-question | z-wh | v-walk . y-statement | Azozon").map((s) => s.frames.map((f) => f.key)), [["edge:force"], ["edge:force"]]);
@@ -284,7 +287,9 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("azozon."), ["reading:greeting"]);
     assert.deepEqual(frames("azozon"), []);
     assert.deepEqual(frames("alon golowon"), []);
-    assert.deepEqual(frames("zazozon vowurol. azozon"), []);
+    // A text of two sentences ends its last with a period, so a name after a sentence greets (speech-moves.md#turn-y).
+    assert.throws(() => parse("zazozon vowurol. azozon", tables), /needs its period/);
+    assert.deepEqual(frames("zazozon vowurol. azozon."), ["reading:greeting"]);
     // In a cite's words the cite's close ends the last sentence, so a quoted citation greets (`d[azozon]`).
     assert.deepEqual((parse("azozon", tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
     const out = new Set<string>();

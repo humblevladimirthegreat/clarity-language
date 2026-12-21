@@ -346,11 +346,11 @@ export const grammar = {
       reject: ["yol yalazun vowurol.", "yol yemel vowurol."],
       prefer: { preferSlot: "actWords", realize: "actOrder" },
     },
-    // A statement, command or prohibition word as a whole turn, with no body and no polar word after it (`enforceResult`,
-    // enforce.ts). Only a question word stands alone (`reading.bareQuestion`: `yel.`, `yem.`); a check-back has its polar
-    // word (`yal yaol.`), and a one-citation turn its citation (`yul azozon.`). A pair of act words with no body is not
-    // rejected: the pages name each pair by itself (`yal yel`, more-turn-words.md#stacked-acts), and the docs lint parses
-    // such a mention as a sentence.
+    // A turn of act words with no body and no polar word after them whose first word states, commands or forbids
+    // (`enforceResult`, enforce.ts): the first word is the act, with nothing to act on. Only a question word stands alone
+    // (`reading.bareQuestion`: `yel.`, `yem.`, `yer.`, `yel yel.`); a check-back has its polar word (`yal yaol.`), and a
+    // one-citation turn its citation (`yul azozon.`). A page that names a pair by itself (`yal yel`) is a mention, which
+    // the docs lint checks as words only (`isActWordMention`, src/lint/ageben-docs.ts).
     {
       id: "actNoBody",
       shape: "predicate",
@@ -358,11 +358,31 @@ export const grammar = {
       predicate: "enforceResult",
       status: "open",
       site: "speech-moves.md#speech-act-statement-question-command",
-      note: "No page says what a statement, command or prohibition word does with no body: nothing is stated, ordered or forbidden. Only the question word alone has a reading (`yel.`, *Huh?*).",
+      note: "No page says what a statement, command or prohibition word does with no body, alone or before a second act word: nothing is stated, ordered or forbidden. Only a question word with no body has a reading (`yel.`, *Huh?*; `yel yel.`, *What?!*).",
       advice: "Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).",
-      message: "a statement, command or prohibition word needs a body after it (`yol vowurol.`); alone it states, orders or forbids nothing, and only a question word stands alone (`yel.`, *Huh?*)",
-      accept: ["yol vowurol.", "yel.", "zazozon vowurol. yal yaol.", "yul azozon."],
-      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol."],
+      message: "a statement, command or prohibition word needs a body after it (`yol vowurol.`); alone, or before another act word, it states, orders or forbids nothing, and only a question word stands alone (`yel.`, *Huh?*)",
+      accept: ["yol vowurol.", "yel.", "zazozon vowurol. yal yaol.", "yul azozon.", "yel yel.", "yal yel zazozon vowurol."],
+      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol.", "yal yal.", "yal yel.", "yol yel."],
+    },
+    // A text of two or more sentences ends its last with a period, whatever its act; only a text of one sentence may leave
+    // it off (`enforceResult`, enforce.ts; speech-moves.md#turn-y). The parser lets only a text's last sentence go
+    // without one (`sentence.document.EOF`, endings.ts).
+    {
+      id: "finalPeriod",
+      shape: "predicate",
+      rejection: "finalPeriod",
+      predicate: "enforceResult",
+      status: "allowed",
+      message: "the last of two or more sentences needs its period (`zazozon vowurol. zalazun vowurol.`); only a text of one sentence may leave it off",
+      cite: [
+        { anchor: "speech-moves.md#turn-y", quote: "Every sentence ends with a period." },
+        { anchor: "speech-moves.md#turn-y", quote: "Only a text of a single sentence may leave it off, so when two or more sentences follow each other, the last one takes its period too." },
+        { anchor: "speech-moves.md#turn-y", quote: "Every sentence ends with a period; only a text of one sentence may leave it off, so the last of two or more sentences takes its period too." },
+        { anchor: "questions.md#question", quote: "Only a question that stands alone, with no other sentence in the text, may leave it off." },
+        { anchor: "questions.md#question", quote: "A written question ends in a period, like any sentence; only one alone in its text may leave it off." },
+      ],
+      accept: [{ text: "zodozel vowurol.", teach: true }, { text: "yel zazozon vowurol.", teach: true }, "yel zazozon vowurol", "zazozon vowurol", "zazozon vowurol. zalazun vowurol.", "zazozon vowurol. yel zazozon vowurol."],
+      reject: ["zazozon vowurol. yel zazozon vowurol", "zazozon vowurol. zalazun vowurol"],
     },
     {
       id: "token.force",
@@ -433,7 +453,7 @@ export const grammar = {
         { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Vowel picks the act as before (`a` statement, `e` question, `o` command, `u` prohibition) → four pairs: `yal` / `yam` (*for what it's worth*), `yel` / `yem` (wonder, gentle ask), `yol` / `yom` (request, *please*), `yul` / `yum` (*please don't*)." },
         { anchor: "firm-soft.md#act-for-now", quote: "Third act-word ending `-r` = you hold the act for now and expect to revisit it; goes on all four act vowels." },
-        { anchor: "firm-soft.md#act-for-now", quote: "`yer` working question (*just checking*): asked to proceed, expect to re-ask." },
+        { anchor: "firm-soft.md#act-for-now", quote: "`yer` working question (*just checking*): asked to proceed, expect to re-ask; with no body, `yer.` = *Just checking?* / *Wait, really?* about what was just said." },
       ],
       accept: [{ text: "yel zodozel vowurol.", teach: true }, "yem zodozel vowurol.", "yer zodozel vowurol.", { text: "yer zazozon vowurol.", teach: true }, { text: "yem zalazun vowurol.", teach: true }],
       reject: [],

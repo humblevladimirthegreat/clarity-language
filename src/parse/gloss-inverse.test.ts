@@ -108,7 +108,7 @@ describe("glossToAgeben", () => {
   // Each row: a gloss no doc line spells, and the line the bare index spells it as, which glosses back to it.
   it("spells a gloss with no doc line to copy from, and the line glosses back to it", () => {
     const cases: [string, string][] = [
-      ["z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see", "zalazun dragel vayebel. zazozon drager vayebel"],
+      ["z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see", "zalazun dragel vayebel. zazozon drager vayebel."],
       ["[z-Azozon | z-Alazun | z-rank/more | g-amount] | v-walk", "zazozon zalazun zol gral vowurol"],
       ["[z-tea | g-one-12th-of] | v-sit", "zedudal g-12 vehohel"],
       ["x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk", "xazozon haram henar vowurol"],

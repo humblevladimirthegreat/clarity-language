@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
-- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 15 grammar row cites (src/grammar/)
+- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 17 grammar row cites (src/grammar/)
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 35 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #fill-all: 14 grammar row cites (src/grammar/)
@@ -41,9 +41,9 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 
 
 ### Ask (`yel` / `yem`) {#question}
-<!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
+<!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period, like any sentence; only one alone in its text may leave it off. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question | rows 748ab395ee98 | prose c229fb008c2c | confirmed by agent 2026-12-17, prose unchanged
+stamp: #question | rows bc5fa9988b80 | prose e38f28490e62 | confirmed by agent 2026-12-21, prose changed
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -59,12 +59,12 @@ row force.soft | word | allowed
   accept: yem zazozon vowurol.
   teach: yem zalazun vezuvel.
 row reading.bareQuestion | placement | allowed
-  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
+  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
-  also cites: questions.md#question, questions.md#question
+  also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yel.
-  teach: yel. ; yem.
+  teach: yel. ; yem. ; yer. ; yel yel. ; yel yul.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*
@@ -106,7 +106,7 @@ Soft **`yem`** asks the same question more gently: wondering rather than pressin
 >
 > "Is Alazun sleeping, I wonder?"
 
-End a written question with a period, like any sentence.
+End a written question with a period, like any sentence. Only a question that stands alone, with no other sentence in the text, may leave it off.
 
 With no body at all, the question is about what was just said. `yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*
 

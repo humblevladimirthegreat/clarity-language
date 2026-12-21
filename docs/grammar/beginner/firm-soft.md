@@ -24,7 +24,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #firm-or-soft-act: 3 closed words, 21 grammar row cites (src/grammar/)
-- #act-for-now: 4 closed words, 16 grammar row cites (src/grammar/)
+- #act-for-now: 4 closed words, 17 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- firm-soft.md
 -->
@@ -134,7 +134,7 @@ A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said b
 When there's no act word because the body defaults to a statement, the hook goes before the body: `zalazun vowurol. al zazozon vowurol.` (*Alazun walks. Additionally, Azozon walks.*)
 
 ### For now (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) {#act-for-now}
-<!-- Agent summary: Third act-word ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
+<!-- Agent summary: Third act-word ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = you hold the act for now and expect to revisit it; goes on all four act vowels. `yar` provisional statement (*as things stand*): still a statement, held until something better comes. `yer` working question (*just checking*): asked to proceed, expect to re-ask; with no body, `yer.` = *Just checking?* / *Wait, really?* about what was just said. `yor` command for now: do this until told otherwise. `yur` hold off (*don't … yet*). Contrast: `yul vowurol.` forbids outright; `yur vowurol.` forbids for now. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to. Each `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} word takes its vowel's default word order: `yar` / `yur` verb late, `yer` verb second, `yor` verb first. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #act-for-now | rows 8e55e912770e | prose 5ee9976dcccb | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/speech/turns.ts)
@@ -187,6 +187,14 @@ Use `yer` for a question you ask so that you can proceed, when you expect to ask
 > y-working-question | z-Azozon | v-walk
 >
 > "Just checking, does Azozon walk?"
+
+With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*
+
+> `yer.`
+>
+> y-working-question
+>
+> "Just checking?"
 
 *For now* can sound gentle in English, but `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} isn't the soft ending. A command for now is still a command, and the other person is to do it until you tell them otherwise:
 
