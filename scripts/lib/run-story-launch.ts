@@ -14,11 +14,13 @@
 // goes onto the branch first, and a watcher is started only when none is alive. The cancel takes a story that never
 // fired out of the cloud (`cloud-ended`) and ends its watcher's process group. A claimed story (`run-story <id> --session`)
 // counts as under way for the slot checks and is never launched; a released claim's story, past `todo` with its
-// handoff on the local `run/<id>`, launches from that branch, which the launch pushes.
+// handoff on the local `run/<id>`, launches from that branch, which the launch pushes. The runner's cloud fill
+// launches with the same code (`runnerLaunch`), which never holds: a story the slot checks keep back is passed over.
 import { spawn } from "node:child_process";
 import { appendFileSync, closeSync, mkdirSync, openSync } from "node:fs";
 import { dirname, relative } from "node:path";
 
+import { assertNever } from "../../src/assert.ts";
 import { type Backlog, cloudReadiness, loadBacklog, type Story } from "./backlog.ts";
 import type { Command } from "./backlog-commands.ts";
 import { allUnderWay, underWayNow } from "./backlog-queue.ts";
@@ -54,9 +56,9 @@ export type StoryArgs =
 /** Who the launch's and the cancel's writes are by, as the `backlog` command line names its writer: an agent inside a Claude Code session, else the user. */
 const writer = (): Who => (process.env["CLAUDECODE"] ? "agent" : "user");
 
-/** Sends `command` to the backlog's store of the checkout at `root` as the command line's writer. A refusal changes nothing and throws its line. */
-function send(root: Checkout, command: Command): void {
-  const result = storeFor(root).apply(command, writer());
+/** Sends `command` to the backlog's store of the checkout at `root` as `by`, the command line's writer when left out. A refusal changes nothing and throws its line. */
+function send(root: Checkout, command: Command, by: Who = writer()): void {
+  const result = storeFor(root).apply(command, by);
   if (!result.ok) throw new Error(result.refusal);
 }
 
@@ -194,6 +196,11 @@ export type LaunchDeps = {
    * its output trimmed (`git`).
    */
   status(cwd: string, ...args: string[]): GitResult;
+  /**
+   * Who the launch's store records are by (`cloud-launched`, `cloud-fired`, and `cloud-ended` on a failure): the
+   * command line's writer when left out, the runner for its own launches (`runnerLaunch`).
+   */
+  by?: Who;
 };
 
 /**
@@ -208,8 +215,8 @@ export function uncommittedStory(root: Checkout, id: string, git: GitRun): strin
   return `${file} has uncommitted changes, which the cloud would not see: commit it, then launch again`;
 }
 
-/** What `fireStory` needs: the fire, git, the clock and the routine's keys. */
-export type FireDeps = Pick<LaunchDeps, "fire" | "git" | "now" | "routine">;
+/** What `fireStory` needs: the fire, git, the clock, the routine's keys, and who its store records are by. */
+export type FireDeps = Pick<LaunchDeps, "fire" | "git" | "now" | "routine" | "by">;
 
 /** `fireStory`'s answer: the session's URL, or why it failed with its exit code (2 refused before the fire, 1 the fire). */
 export type FireOutcome = { ok: true; url: string } | { ok: false; why: string; code: number };
@@ -271,17 +278,17 @@ export async function fireStory(root: Checkout, id: string, ceiling: number | nu
   if (watcher !== undefined) writeWatcherPid(root, id, watcher);
   let done = false;
   try {
-    send(root, { kind: "cloud-launched", id });
+    send(root, { kind: "cloud-launched", id }, deps.by);
     const sent = await pushAndFire(root, id, ceiling === null ? id : `${id} --ceiling ${ceiling}`, routine, deps);
     if (!sent.ok) return sent;
     // A cancel while the fire was out took the story out of the cloud, but its session runs now: it is marked again.
-    if (cloudOf(root, id) === null) send(root, { kind: "cloud-launched", id });
-    send(root, { kind: "cloud-fired", id, session: sent.fired.session, url: sent.fired.url, fired: deps.now().toISOString() });
+    if (cloudOf(root, id) === null) send(root, { kind: "cloud-launched", id }, deps.by);
+    send(root, { kind: "cloud-fired", id, session: sent.fired.session, url: sent.fired.url, fired: deps.now().toISOString() }, deps.by);
     done = true;
     return { ok: true, url: sent.fired.url };
   } finally {
     if (!done) {
-      if (!had) send(root, { kind: "cloud-ended", id });
+      if (!had) send(root, { kind: "cloud-ended", id }, deps.by);
       if (watcher !== undefined) removeWatcherPid(root, id, watcher);
     }
   }
@@ -298,49 +305,107 @@ function ensureWatcher(root: Checkout, id: string, live: number | null, deps: La
 }
 
 /**
- * Launches story `args.id` in the cloud: the checks (exit 2), a story file with uncommitted changes (`uncommittedStory`,
- * exit 2, since the cloud sees only pushed commits), the routine's `.env` keys (exit 2, a held launch's
- * included, since its later fire needs them), then either the hold (`cloud-launched` with `held`, a watcher, exit 0,
- * nothing pushed or fired) or `fireStory` (a refused push exit 2, a failed fire exit 1, never retried) and a watcher
- * unless the story's watcher is alive. Before the story is first marked, its pid file names the old watcher when it is
- * alive, else the launch's own pid until `startWatcher` writes its watcher's, so a status poll of the runner UI in
- * between starts no second watcher. Returns the exit code.
+ * What a launch came to: `fired`, with the session's URL; `held`, a launch by hand that the slot checks keep back,
+ * marked held with its watcher started, with their reason and the stories it waits for; `passed`, the runner's launch
+ * of such a story (`runnerLaunch`), which writes nothing; `refused` for its story (the checks, a story file with
+ * uncommitted changes), nothing written; `stopped`, with why and its exit code: a missing `.env` key or a refused
+ * push of `main` or `run/<id>` (2), or a failed fire (1), the story left as it was.
  */
-export async function launch(root: Checkout, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
-  const { id, again, ceiling } = args;
+export type LaunchOutcome =
+  | { kind: "fired"; url: string }
+  | { kind: "held"; why: string; by: string[] }
+  | { kind: "passed"; why: string; by: string[] }
+  | { kind: "refused"; why: string }
+  | { kind: "stopped"; why: string; code: number };
+
+/** What a launch by hand comes to (`launchByHand`): it holds a story the slot checks keep back, never passes it over. */
+export type HandOutcome = Exclude<LaunchOutcome, { kind: "passed" }>;
+
+/** What the runner's launch comes to (`runnerLaunch`): it passes over a story the slot checks keep back, never holds it. */
+export type RunnerOutcome = Exclude<LaunchOutcome, { kind: "held" }>;
+
+/** One launch's story, whether it is `--again`, and its ceiling. */
+type LaunchArgs = Pick<Extract<StoryArgs, { mode: "launch" }>, "id" | "again" | "ceiling">;
+
+/**
+ * The launch's checks of story `args.id`, before anything is written: `refused` by `launchBlock` or for a story file
+ * with uncommitted changes (`uncommittedStory`, since the cloud sees only pushed commits); `stopped` for a missing
+ * `.env` key of the routine (a held launch's too, since its later fire needs them); `passed` with the slot checks'
+ * hold; null when the story may fire now.
+ */
+function launchChecks(root: Checkout, args: LaunchArgs, deps: LaunchDeps): Extract<LaunchOutcome, { kind: "refused" | "stopped" | "passed" }> | null {
+  const { id, again } = args;
   const block = launchBlock(root, loadBacklog(root, new Date()), id, { again }, deps.git);
-  if (block !== null && "refuse" in block) {
-    deps.log(`run-story: ${id} not launched: ${block.refuse}`);
-    return 2;
-  }
+  if (block !== null && "refuse" in block) return { kind: "refused", why: block.refuse };
   const uncommitted = uncommittedStory(root, id, deps.status);
-  if (uncommitted !== null) {
-    deps.log(`run-story: ${id} not launched: ${uncommitted}`);
-    return 2;
-  }
+  if (uncommitted !== null) return { kind: "refused", why: uncommitted };
   const routine = deps.routine();
-  if (typeof routine === "string") {
-    deps.log(`run-story: ${id} not launched: ${routine}`);
-    return 2;
-  }
+  if (typeof routine === "string") return { kind: "stopped", why: routine, code: 2 };
+  return block === null ? null : { kind: "passed", ...block.hold };
+}
+
+/**
+ * Fires story `id` (`fireStory`, never retried) and starts its watcher unless the story's watcher is alive. Before the
+ * story is first marked, its pid file names the old watcher when it is alive, else the launch's own pid until
+ * `startWatcher` writes its watcher's, so a status poll of the runner UI in between starts no second watcher.
+ */
+async function fireLaunch(root: Checkout, id: string, ceiling: number | null, deps: LaunchDeps): Promise<Extract<LaunchOutcome, { kind: "fired" | "stopped" }>> {
   const live = liveWatcher(root, id);
-  if (block !== null) {
-    const { why, by } = block.hold;
-    if (live === null) writeWatcherPid(root, id, process.pid);
-    send(root, { kind: "cloud-launched", id, held: { by, why, since: deps.now().toISOString(), ceiling } });
-    const names = by.join(", ");
-    deps.log(`run-story: ${id} held for ${names} (${why}); the watcher fires it once ${names} lands`);
-    ensureWatcher(root, id, live, deps);
-    return 0;
-  }
   const fired = await fireStory(root, id, ceiling, deps, live === null ? process.pid : undefined);
-  if (!fired.ok) {
-    deps.log(`run-story: ${id} not launched: ${fired.why}`);
-    return fired.code;
-  }
+  if (!fired.ok) return { kind: "stopped", why: fired.why, code: fired.code };
   deps.log(`run-story: ${id} fired, session ${fired.url}`);
   ensureWatcher(root, id, live, deps);
-  return 0;
+  return { kind: "fired", url: fired.url };
+}
+
+/**
+ * Launches story `args.id` in the cloud by hand: the checks (`launchChecks`), then either the hold (`cloud-launched`
+ * with `held`, a watcher, nothing pushed or fired) or the fire (`fireLaunch`).
+ */
+export async function launchByHand(root: Checkout, args: LaunchArgs, deps: LaunchDeps): Promise<HandOutcome> {
+  const { id, ceiling } = args;
+  const checked = launchChecks(root, args, deps);
+  if (checked === null) return fireLaunch(root, id, ceiling, deps);
+  if (checked.kind !== "passed") return checked;
+  const { why, by } = checked;
+  const live = liveWatcher(root, id);
+  if (live === null) writeWatcherPid(root, id, process.pid);
+  send(root, { kind: "cloud-launched", id, held: { by, why, since: deps.now().toISOString(), ceiling } }, deps.by);
+  const names = by.join(", ");
+  deps.log(`run-story: ${id} held for ${names} (${why}); the watcher fires it once ${names} lands`);
+  ensureWatcher(root, id, live, deps);
+  return { kind: "held", why, by };
+}
+
+/**
+ * `run-story <id> --cloud`: the launch by hand (`launchByHand`), its outcome as the exit code: 0 fired or held, 2
+ * refused for its story or stopped before the fire (a missing `.env` key, a refused push), 1 a failed fire.
+ */
+export async function launch(root: Checkout, args: Extract<StoryArgs, { mode: "launch" }>, deps: LaunchDeps): Promise<number> {
+  const outcome = await launchByHand(root, args, deps);
+  switch (outcome.kind) {
+    case "fired":
+    case "held":
+      return 0;
+    case "refused":
+      deps.log(`run-story: ${args.id} not launched: ${outcome.why}`);
+      return 2;
+    case "stopped":
+      deps.log(`run-story: ${args.id} not launched: ${outcome.why}`);
+      return outcome.code;
+    default:
+      return assertNever(outcome, "launch outcome");
+  }
+}
+
+/**
+ * The runner's launch of story `id` (its cloud fill, queues.md#slots): the launch's own checks and fire, with
+ * `ceiling` as its `--ceiling` and its store records the runner's (`by`). It never holds: a story the slot checks keep
+ * back comes back `passed`, with nothing written. It logs only the fire's lines, through `deps.log`.
+ */
+export async function runnerLaunch(root: Checkout, id: string, ceiling: number, deps: LaunchDeps): Promise<RunnerOutcome> {
+  const runner: LaunchDeps = { ...deps, by: "runner" };
+  return launchChecks(root, { id, again: false, ceiling }, runner) ?? fireLaunch(root, id, ceiling, runner);
 }
 
 export type CancelDeps = {

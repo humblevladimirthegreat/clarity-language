@@ -62,7 +62,7 @@ import { assertNever } from "../src/assert.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
-import { pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
+import { type PickContext, pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
@@ -127,6 +127,9 @@ import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EX
 import { addUsd, loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
 import { notePending } from "./lib/missing-prices.ts";
 import { usageReport, seqOf, advance, stopped, halt } from "./lib/run-queue-taken-up.ts";
+import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
+import { runnerLaunch } from "./lib/run-story-launch.ts";
+import { launchDeps } from "./run-story.ts";
 
 // ── Dependencies ──
 
@@ -207,6 +210,11 @@ export type Deps = {
    * under the session transport before each agent launch (queues.md#the-driver-session).
    */
   driver(): string | null;
+  /**
+   * The runner's cloud launches (`CloudFill`, queues.md#slots): the launch with the launch's own code, and the lock's
+   * lines of the stories it fired and of why its launches stopped. Left out (a cloud run, a landing), no cloud fills.
+   */
+  cloud?: CloudFillDeps;
 };
 
 /** `n` stories, as the merged count of a log line: `1 story`, `2 stories`. */
@@ -324,6 +332,8 @@ export class QueueRun {
   private cloudLines: string[] = [];
   /** Who this run's commands are applied as (`apply`): the runner, or the watcher for its landing. */
   readonly writer: Who;
+  /** The local runner's cloud fill, run before its slots fill (`fill`, `raised`). */
+  readonly cloud: CloudFill;
 
   /**
    * The settings come from `base.settings()`, read again at each check; `resume` clears the stopped story's stop, and
@@ -342,6 +352,7 @@ export class QueueRun {
     this.fired = options.fired ?? null;
     this.defaultCeiling = options.defaultCeiling ?? DEFAULT_CEILING_MAX;
     this.runnerFiles = new Set(base.runnerCode());
+    this.cloud = new CloudFill(base.cloud);
     this.refreshLimits();
   }
 
@@ -654,6 +665,9 @@ export class QueueRun {
       for (;;) {
         await this.deps.tick(PARALLEL_POLL_MS);
         if (!live) return null;
+        // The cloud fills first, at the poll that reads `parallel`.
+        await this.cloud.step(this);
+        if (!live) return null;
         const parallel = this.settings.parallel;
         const backlog = loadBacklog(this.deps.root, this.deps.now());
         const claims = this.claims(backlog);
@@ -683,6 +697,8 @@ export class QueueRun {
    * run's ends. A stopped story is never picked unless `--resume` clears its stop (`pickNext`, `resumable`).
    */
   async fill(): Promise<number | null> {
+    // The cloud fills before the local slots (`CloudFill`): a story in the cloud takes no local room.
+    await this.cloud.step(this);
     for (;;) {
       const busy = this.busy.length;
       const backlog = loadBacklog(this.deps.root, this.deps.now());
@@ -956,17 +972,27 @@ export class QueueRun {
 
   /** `pickStory`'s read of `backlog` with this runner's slots, settings and `--resume`: what `pickNext` and `mayStart` both go by. */
   private pickRead(backlog: Backlog): PickRead {
-    return pickStory(backlog, {
-      busy: this.busy.map((s) => storyOf(this.get(s.id))),
+    return pickStory(backlog, this.pickContext(backlog));
+  }
+
+  /**
+   * What the slot pick (`pickRead`) and the cloud fill's (`cloudPick`) read besides `backlog`: this runner's slots,
+   * with the cloud launches in flight counted as busy, its settings, `cloudCap` among them, and `--resume`.
+   */
+  pickContext(backlog: Backlog): PickContext {
+    const { parallel, prioritize, cloudCap } = this.settings;
+    return {
+      busy: [...this.busy.map((s) => s.id), ...this.cloud.inFlight].map((id) => storyOf(this.get(id))),
       stateOf: (s) => this.stateOf(s.id),
-      parallel: this.settings.parallel,
-      prioritize: this.settings.prioritize,
+      parallel,
+      prioritize,
       forceNext: forceNextOf(this, backlog),
       focusEpic: focusEpicOf(this),
+      cloudCap,
       resumable: (s) => this.resumable(s.id),
       resume: this.resume,
       aborted: (s) => readAbort(this.deps.root, s.id) !== null,
-    });
+    };
   }
 
   /**
@@ -1476,7 +1502,9 @@ async function main(): Promise<void> {
   };
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
-  const deps = queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap });
+  // The cloud fill launches with the launch's own deps, its lines in the runner's log; a reload's child keeps the stop.
+  const cloud: CloudFillDeps = { launch: (id, ceiling, log) => runnerLaunch(checkout, id, ceiling, { ...launchDeps(REPO_ROOT), log }), launched: held.cloudLaunched, stop: held.cloudStop, carried: held.lock.cloudStop ?? null };
+  const deps: Deps = { ...queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap }), cloud };
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
