@@ -3,7 +3,7 @@
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `scripts/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, relative, join } from "node:path";
 import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
@@ -259,7 +259,7 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
   const check = async (): Promise<{ what: string; issues: string[]; gate: boolean; ended: boolean }> => {
     const issues = handoffCheck(cwd, id);
     if (issues.length) return { what: "the handoff check", issues, gate: false, ended: false };
-    const gated = await watched(tr, id, { transport: ending, what: "its gate" }, (ended) => phaseGate(tr, id, cwd, ended));
+    const gated = await watched(tr, id, { transport: ending, what: "its gate" }, (ended) => phaseGate(tr, id, cwd, ended, phase));
     // A gate that passed before its end came keeps its pass.
     return { what: "the gate", issues: gated.value, gate: true, ended: gated.ended !== null && gated.value.length > 0 };
   };
@@ -471,9 +471,10 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
  * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
  * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and each new verify error in a closed
  * file or naming no file (`closedFileErrors`); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
- * no test starts after the verify, and the gate fails with `GATE_ENDED`.
+ * no test starts after the verify, and the gate fails with `GATE_ENDED`. Each test failure it drops as not the branch's is
+ * logged, and with `phase` also added to that phase's report as a `- Gate:` line, where the ledger's probes read it.
  */
-export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ended: () => boolean = () => false): Promise<string[]> {
+export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ended: () => boolean = () => false, phase?: PhaseName): Promise<string[]> {
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
   if (ended()) return [GATE_ENDED];
@@ -486,7 +487,7 @@ export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ende
     tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
     return verifyIssues;
   }
-  const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended), id, read(TEST_LOG));
+  const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended, phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`)), id, read(TEST_LOG));
   if (tests === "ended") return [GATE_ENDED];
   return [...tests, ...verifyIssues];
 }
@@ -494,8 +495,12 @@ export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ende
 /** The suffix of the detached checkout of `main` the gate reruns failing tests in; it ends in `.baseline`, so it is no unit worktree. */
 const GATE_MAIN_SUFFIX = ".gate.baseline";
 
-/** The real runs of the gate's test reruns (`gateTestIssues`) for run worktree `cwd`: `npm test -- files`, and a snapshot of local `main` (`makeSnapshot`). */
-function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean): GateTestDeps {
+/**
+ * The real runs of the gate's test reruns (`gateTestIssues`) for run worktree `cwd`: `npm test -- files`, and a snapshot
+ * of local `main` (`makeSnapshot`). Each line it logs (a dropped failure) is also added to the phase report `report`
+ * when there is one.
+ */
+function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean, report: string | null): GateTestDeps {
   return {
     cwd,
     run: (checkout, files) => tr.deps.npm(checkout, "test", ...files),
@@ -512,7 +517,10 @@ function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean): Gat
       }
     },
     ended,
-    log: (line) => tr.deps.log(line),
+    log: (line) => {
+      tr.deps.log(line);
+      if (report !== null && existsSync(report)) appendFileSync(report, `- Gate: ${line}\n`);
+    },
   };
 }
 
