@@ -45,7 +45,7 @@ import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { markerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -220,6 +220,13 @@ export function numberBodyKey(stem: NumberStem): string {
   return [groups.join(","), stem.digitlessExp ?? "", stem.calendarOrdinal ? "#" : ""].join("|");
 }
 
+/** An overlay word's body less the sense ending it is written with in `inventory` (-l, -m, -n, -r as it spells them); as it is when none. */
+function withoutWrittenEnding(body: string, inventory: FormInventory): string {
+  const written = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map((ending) => endingSpelling(ending, inventory));
+  const longest = written.filter((form) => body.length > form.length && body.endsWith(form)).sort((a, b) => b.length - a.length)[0];
+  return longest === undefined ? body : body.slice(0, -longest.length);
+}
+
 /**
  * The whole stem of a word: its letters between the role letter and the ending (`odoga` of
  * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
@@ -237,7 +244,7 @@ export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
   // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
-  else if ("overlay" in word && word.overlay && /[lmnr]$/.test(body)) body = body.slice(0, -1);
+  else if ("overlay" in word && word.overlay) body = withoutWrittenEnding(body, inventory);
   // So does a pronoun read as its job's code (`pronounShape`, classify.ts): a written `-x` its code lacks comes off with
   // its written ending (`zawanx` read as `awan`, `awa`).
   else if (word.family.kind === "content" && /[mn]x$/.test(body)) body = body.slice(0, -2);

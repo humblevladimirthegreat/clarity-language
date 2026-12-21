@@ -460,7 +460,7 @@ export function splitPosPrefixedQuery(query: string): { pos: string | null; stem
   if (q.length < 2) return { pos: null, stem: q };
   const pos = q.startsWith("th") ? "th" : q[0]!;
   const stem = q.slice(pos.length);
-  if (POS_PREFIXES.has(pos) && /^[aeiou].*[lmnr]$/.test(stem)) {
+  if (POS_PREFIXES.has(pos) && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
     return { pos, stem };
   }
   return { pos: null, stem: q };
