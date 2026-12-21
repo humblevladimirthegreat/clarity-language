@@ -43,7 +43,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period, like any sentence; only one alone in its text may leave it off. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question | rows 748ab395ee98 | prose c229fb008c2c | confirmed by agent 2026-12-17, prose unchanged
+stamp: #question | rows bc5fa9988b80 | prose e38f28490e62 | confirmed by agent 2026-12-21, prose changed
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -59,12 +59,12 @@ row force.soft | word | allowed
   accept: yem zazozon vowurol.
   teach: yem zalazun vezuvel.
 row reading.bareQuestion | placement | allowed
-  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m) body:…{0,0}
+  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
-  also cites: questions.md#question, questions.md#question
+  also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts
   accept: yel.
-  teach: yel. ; yem.
+  teach: yel. ; yem. ; yer. ; yel yel. ; yel yul.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*

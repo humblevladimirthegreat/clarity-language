@@ -42,8 +42,8 @@ To start a new speech move (one statement, question, command, or other act), use
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. Every sentence ends with a period; only a text of one sentence may leave it off, so the last of two or more sentences takes its period too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #turn-y | rows ee4fecec42f2 | prose adffa38d6f34 | confirmed by agent 2026-12-17, prose unchanged
-rows: 1 (src/grammar/speech/turns.ts)
+stamp: #turn-y | rows 384cbc9affda | prose 2346cdc88cb3 | confirmed by agent 2026-12-21, prose changed
+rows: 2 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
@@ -51,6 +51,12 @@ row turnMidSentence | predicate | allowed | rejects turnMidSentence
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.
+row finalPeriod | predicate | allowed | rejects finalPeriod
+  predicate: enforceResult (kept as code)
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, questions.md#question
+  accept: zodozel vowurol.
+  teach: zodozel vowurol.
+  reject: zazozon vowurol. yel zazozon vowurol
 -->
 
 A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
@@ -250,7 +256,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 02c9352ef3a7 | prose 9b029b383f23 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #speech-act-statement-question-command | rows 7ebc992b907e | prose 9b029b383f23 | confirmed by agent 2026-12-21, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
 form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -264,7 +270,7 @@ row sentence.leftEdge.Force | placement | allowed
   reject: yol yalazun vowurol.
 row actNoBody | predicate | open | rejects actNoBody
   predicate: enforceResult (kept as code)
-  note: No page says what a statement, command or prohibition word does with no body: nothing is stated, ordered or forbidden. Only the question word alone has a reading (`yel.`, *Huh?*).
+  note: No page says what a statement, command or prohibition word does with no body, alone or before a second act word: nothing is stated, ordered or forbidden. Only a question word with no body has a reading (`yel.`, *Huh?*; `yel yel.`, *What?!*).
   advice: Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).
   accept: yol vowurol.
   reject: yal.
@@ -302,7 +308,7 @@ row force.u | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped
