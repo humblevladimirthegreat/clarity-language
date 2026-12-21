@@ -300,7 +300,7 @@ function landmarkTail(units: readonly Unit[], tables: ClassifyTables): boolean {
 const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean => unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
 
 /**
- * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words: the last `/ɡ/` is the clause's predicate (a
+ * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words and point-back hooks: the last `/ɡ/` is the clause's predicate (a
  * stacked hinge before it joins it, `predicateAdjs` in ast-walk.ts), as in the bare `zazozon gamahum.`
  * ({@link disambiguateClause}), which splits it off only when nothing follows (predication.md#property-is-adj). A dependent's clause is not disambiguated, so a bare one is marked here too.
  * When the last `/ɡ/` has its own `bl-` word (`zalazun gorel blazozon.`), hook and landmark pairs after it describe that
@@ -314,7 +314,9 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   const item = part.items[0]!;
   if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length === 0) return clause;
   const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
-  if (!rest.every((unit) => unit.kind === "h") && !(ownLandmark && landmarkTail(rest, tables))) return clause;
+  // A point-back hook after it keeps the `/ɡ/` the predicate: `zazozon guzemel ar.` is a claim (in-clause-hooks.md#hook-resume).
+  const pointBack = (unit: Unit): boolean => unit.kind === "hook" && unit.word.ending === "r";
+  if (!rest.every((unit) => unit.kind === "h" || pointBack(unit)) && !(ownLandmark && landmarkTail(rest, tables))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === ENDING.named) return clause;
   clause.predicateAdj = item.package.adjs.at(-1)!;

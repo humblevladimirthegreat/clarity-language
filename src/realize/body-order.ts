@@ -87,8 +87,6 @@ export const PLACEMENT_FALLBACKS: Readonly<Partial<Record<BodyPosition, { to: re
   late: { to: ["stanceList"], page: "clause.md#stance-th" },
   /** The predicate before the verb: a `/ɡ/` word right after the verb has no reading. */
   predicate: { to: ["detailsBefore"], page: "predication.md#property-is-adj" },
-  /** A point-back hook before the predicate: last in the body, a hook with nothing after it hosts nothing. */
-  resumes: { to: ["detailsBefore"], page: "in-clause-hooks.md#hook-resume" },
   /** An extra-noun hook first in the body, as a titled `-n` hook with nothing before it, which after a unit titles that unit. */
   detailsAfter: { to: ["detailsFront"], page: "hooks.md#discourse-hooks" },
 };
