@@ -4252,14 +4252,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-104 Gate only on test failures that are new against main
 
 - **Tier:** unattended
-- **Applied:** 2026-12-16, `88b6295bc`, `tips-from_rulings-close-tables-refactor.md` #1
+- **Applied:** 2026-12-21, `345a7768d`, story `decisions-fork-point-and-merge.md` decision 3, with `8762427ea` (its tips file `tips-from_rulings-close-tables-refactor.md` #1 came in at `88b6295bc`)
 - **Cause:** in `rulings-close-tables-refactor` the phase-3 gate's full `npm test` failed in 22 files that replay git recordings, because `main` had raised the store to version 10 without re-recording them; the story touched none of them, and the fix session spent 436k weighted tokens and about 8 critical-path minutes, plus a second gate run (medium confidence: it recurs only when `main` lands broken)
-- **Change:** `scripts/lib/run-queue-phases.ts` (`phaseGate`: when the full `npm test` fails, rerun the files `testFailureLines` names on a detached checkout of `main`, drop those that fail there too and log each as a baseline failure) and `scripts/lib/phase-gate.ts` (`testIssue` names the baseline files); once promoted it goes to the user, since it is the runner's machinery
+- **Change:** `scripts/lib/gate-test-reruns.ts` (`gateTestIssues`, which `phaseGate` in `scripts/lib/run-queue-phases.ts` calls when the full `npm test` fails: rerun the failing files once on the branch and drop each failing test that passes, then rerun the files left on a detached checkout of `main`, with no rebase, and drop each failing test that also fails there, matched by test and not by file; one line per dropped test, `run-queue: <id>: <test> also fails on main; not the branch's` or `… passed on a rerun; not the branch's`, logged and added to the phase's report as `- Gate:`) and `scripts/lib/phase-gate.ts` (`sortGateFailures`, and `testIssue` names the dropped tests apart)
 - **Expected:** about 436k weighted tokens and 8 critical-path minutes per run whose gate meets failures `main` has too
 - **Watch:** gates and fix sessions: whether a gate failed, or a fix session was spent, on test failures that `main` has too
 - **Harm:** a gate that passes a failure the story caused, because the same file also fails on `main` for another reason
-- **Probe:** `report /gate.{0,60}(from|on) .main/i`
-- **Status:** dormant (was deferred: a later retro finds a gate or fix session spent on test failures that `main` has too)
+- **Probe:** `report /^- Gate: run-queue: .* (also fails on main|passed on a rerun); not the branch's/`
+- **Status:** trial
 - **Runs:**
   - rulings-pages-and-data 2026-12-17: not exercised, probe matched nothing
   - gap-classes-member-claims 2026-12-17: not exercised, probe matched nothing
