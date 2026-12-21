@@ -17,7 +17,8 @@ import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { runnerIdleIds, storeReads } from "./runner-status.ts";
 import { elsewhere } from "./run-story-claim.ts";
-import { cloudCounted, cloudCountLine, cloudStopLine } from "./run-story-cloud.ts";
+import { cloudCounted } from "./run-story-cloud.ts";
+import { cloudCountLine, cloudStopLine } from "../runner-ui/cloud-view.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));

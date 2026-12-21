@@ -2,7 +2,8 @@
  * The runner UI page's cloud helpers, with no DOM: what a story in the cloud shows on its card (its backlog row's stage
  * is `live-stories.ts`'s), and the wording and request of the buttons that launch, rerun or cancel it. `cards.ts` draws what these return; the tests
  * import this module directly. A cloud record's `held` is the launch's hold (a launch waiting on the slot checks), not
- * the `held` of the story's record, which only an older runner wrote.
+ * the `held` of the story's record, which only an older runner wrote. The cloud's head (its count against `cloudCap`
+ * and why the runner's cloud launches stopped) is worded here too, for the page and `--status` alike.
  */
 
 import type { CloudState, CloudView } from "../lib/runner-api.ts";
@@ -63,13 +64,15 @@ export function cloudStep(record: CloudView): Stage {
 }
 
 /**
- * The rows of a cloud card after its `status` row (the badge, which the page draws first): any stop, what a held record
+ * The rows of a cloud card after its `status` row (the badge, which the page draws first): `launched by the runner`
+ * when the runner launched it (`byRunner`), any stop, what a held record
  * waits for and since when, its session (none before it fires), when it was fired, and its watcher. The branch's
  * status is the badge's title and its phase the badge's word (`cloudStep`), so no row repeats either.
  */
-export function cloudRows(record: CloudView): CardRow[] {
+export function cloudRows(record: CloudView & { byRunner?: boolean }): CardRow[] {
   const stop = effectiveStop(record);
   const rows: CardRow[] = [];
+  if (record.byRunner) rows.push(["by", { text: "launched by the runner" }]);
   if (stop !== null) rows.push(stopRow(stop));
   if (record.held) {
     rows.push(heldRow(record.held.by, record.held.why));
@@ -139,4 +142,37 @@ export function cloudAction(story: CloudStory): CloudAction | null {
     path: "cloud",
     body: { id: story.id, again },
   };
+}
+
+// ---- The cloud's head ----
+
+/** What the cloud's head reads of the status: whether each story in the cloud is the runner's launch, the count, the cap and the stop. */
+export type CloudHeadStatus = { cloud: readonly { byRunner: boolean }[]; cloudCount: number; cloudCap: number; cloudStop: string | null };
+
+/**
+ * The cloud's head lines, in `--status`'s words, or null while `cloudCap` is 0, no story in the cloud is the runner's
+ * launch and its cloud launches have not stopped, so the cloud shows as it did before `cloudCap`: `count` against
+ * `cloudCap` (`cloudCountLine`: `cloud: 3 stories of cloudCap 2, full`), and `stop`, why the runner's cloud launches
+ * stopped (`cloudStopLine`), null while they have not.
+ */
+export function cloudHead(status: CloudHeadStatus): { count: string; stop: string | null } | null {
+  const capped = status.cloudCap > 0 || status.cloudStop !== null || status.cloud.some((c) => c.byRunner);
+  if (!capped) return null;
+  return { count: cloudCountLine(status.cloudCount, status.cloudCap), stop: status.cloudStop === null ? null : cloudStopLine(status.cloudStop) };
+}
+
+/**
+ * The cloud's count against `cloudCap`, as `--status` and `next --explain` print it: every story in the cloud, held
+ * launches and launches by hand included (`cloud: 2 stories of cloudCap 3`), with `, full` once they number `cap` or
+ * more, so the runner launches no more, then `, launched by the runner: <id>, …` for `launched` when it names any.
+ */
+export function cloudCountLine(count: number, cap: number, launched: readonly string[] = []): string {
+  const full = count >= cap ? ", full" : "";
+  const by = launched.length ? `, launched by the runner: ${launched.join(", ")}` : "";
+  return `cloud: ${count} ${count === 1 ? "story" : "stories"} of cloudCap ${cap}${full}${by}`;
+}
+
+/** Why the runner's cloud launches stopped, as `--status` and `next --explain` print it while the runner runs. */
+export function cloudStopLine(why: string): string {
+  return `cloud: the runner's launches stopped: ${why}; set cloudCap to start them again`;
 }

@@ -189,7 +189,7 @@ export type SlotLiveView = z.infer<typeof slotLiveSchema>;
  * newest usage reading on disk (`today` the 7-day points used since 06:00 local time), null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
- * `session` each story a session build has claimed; `live` each slot story's live readouts. Each `cloud` and `session` entry carries its `story`: the facts a
+ * `session` each story a session build has claimed; `live` each slot story's live readouts. Each `cloud` entry says whether this run's runner launched it (`byRunner`). Each `cloud` and `session` entry carries its `story`: the facts a
  * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
  * its stop and hold are its record's or its claim's, so the story's own are left null.
  */
@@ -206,7 +206,13 @@ export const statusBodySchema = z.object({
   parallel: z.number(),
   stops: z.array(stopSchema.extend({ id: z.string() })),
   canResume: z.boolean(),
-  cloud: z.array(cloudViewSchema.extend({ story: statusSlotSchema.nullable() })),
+  cloud: z.array(cloudViewSchema.extend({ story: statusSlotSchema.nullable(), byRunner: z.boolean() })),
+  /** The open stories in the cloud the runner counts against `cloudCap`: held launches and launches by hand included, a done story's leftover record not. */
+  cloudCount: z.number(),
+  /** The settings' `cloudCap`, 0 when off. */
+  cloudCap: z.number(),
+  /** Why the runner's cloud launches stopped, while the runner runs and the stop stands; null otherwise. */
+  cloudStop: z.string().nullable(),
   sessionBuilds: z.array(sessionBuildViewSchema.extend({ story: statusSlotSchema.nullable() })),
   load: z
     .object({
@@ -529,7 +535,7 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro`, `transport` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and `contextThreshold`: an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
+   * `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap`, `contextThreshold` and `cloudCap`: an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
    * checks the values and names a bad one (a 409).
    */
   settings: z.object({
@@ -544,6 +550,7 @@ const ACTION_SCHEMAS = {
     haltOnPark: z.unknown().optional(),
     phaseCap: z.unknown().optional(),
     contextThreshold: z.unknown().optional(),
+    cloudCap: z.unknown().optional(),
   }),
   stop: z.object({ when: z.enum(STOP_WHENS, { error: `when must be one of ${STOP_WHENS.join(", ")}` }) }),
   /** `on: false` takes a reload back; absent asks for one. */
