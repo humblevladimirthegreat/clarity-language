@@ -75,7 +75,7 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
       "zazozon zual vezuvel thohem blarl zalazun guzemel.",
       "thevumayan zazozon zual vezuvel.",
     ]) {
-      assert.deepEqual(left(text), ["noRow joinSeries:ua"], text);
+      assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
     }
   });
 });
@@ -122,7 +122,7 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
       "zual gwubezuyol vezuvel.",
       "zual gwedanam blayan vezuvel thohem guzemel.",
     ]) {
-      assert.deepEqual(left(text), ["noRow joinSeries:ua"], text);
+      assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
     }
   });
 });

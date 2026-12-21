@@ -200,7 +200,7 @@ describe("lintAgebenSpans", () => {
   it("traces fragments with context supplied around them", () => {
     const used = new Set<string>();
     assert.deepEqual(lintAgebenSpans("<!-- lint: fragment -->`zam zal`", tables, undefined, (id) => used.add(id)), []);
-    assert.ok(used.has("join.a"));
+    assert.ok(used.has("join.and"));
     assert.equal(lintAgebenSpans("<!-- lint: fragment -->`zul zul zo`", tables)[0]?.kind, "fragment");
   });
 

@@ -45,7 +45,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("hooked-joins.md:9: a free hook after a join is a detail of the clause, not the join's bound; its landmark is a new member", () => {
     const reading = one("z-everything | v-sleep | [at | bl-house]");
-    assert.deepEqual(reading.frames.map((f) => f.key), ["joinSeries:ua", "slot:newMember"]);
+    assert.deepEqual(reading.frames.map((f) => f.key), ["joinSeries:everythingBut", "slot:newMember"]);
     assert.deepEqual(reading.claim.details.map((d) => [d.hosted?.kind, d.hosted === reading.frames[1]!.hosted]), [["thing", true]]);
   });
 
@@ -404,11 +404,11 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("universals-domains.md:242 and :254: *every dog sees a cat* and *a cat, every dog sees* differ in order (joins.md#everything-ua)", () => {
     const each = one("[[z-everything | g-dog] | z-tag.A] | [d-cat | d-tag.O] | v-see");
-    assert.deepEqual(each.frames.map((f) => f.key), ["joinSeries:ua", "slot:newMember"]);
-    assert.deepEqual(each.order.map((o) => `${o.over.key}>${o.under.key}`), ["joinSeries:ua>slot:newMember"]);
+    assert.deepEqual(each.frames.map((f) => f.key), ["joinSeries:everythingBut", "slot:newMember"]);
+    assert.deepEqual(each.order.map((o) => `${o.over.key}>${o.under.key}`), ["joinSeries:everythingBut>slot:newMember"]);
     assert.deepEqual([each.claim.roles.d?.kind, each.frames[1]!.hosted === each.claim.roles.d], ["thing", true]);
     const single = one("[d-cat | d-tag.O] | [[z-everything | g-dog] | z-tag.A] | v-see");
-    assert.deepEqual(single.order.map((o) => `${o.over.key}>${o.under.key}`), ["slot:newMember>joinSeries:ua"]);
+    assert.deepEqual(single.order.map((o) => `${o.over.key}>${o.under.key}`), ["slot:newMember>joinSeries:everythingBut"]);
   });
 
   it("want-and-decide.md:48: WANT before PLAN, text order", () => {

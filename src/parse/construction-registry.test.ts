@@ -76,8 +76,8 @@ describe("construction registry", () => {
       ["zazozon vowurol thawethem.", "overlay.awem.th"],
       ["zazozon hodaxol.", "overlay.odam.h"],
       // Per-form features of families taught across sections.
-      ["zazozon zalazun zal vowurol.", "join.a"],
-      ["yel zazozon vowurol.", "force.e"],
+      ["zazozon zalazun zal vowurol.", "join.and"],
+      ["yel zazozon vowurol.", "force.orExactlyOne"],
       ["zazozon vowurol hual.", "restrictor.always"],
       // A restrictor on `-r` traces the job of its own section, and `hul` the set group's.
       ["zalazun veruvol har.", "restrictor.sometimes"],

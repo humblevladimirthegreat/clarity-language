@@ -68,10 +68,10 @@ export const grammar = {
     },
     // The `ua` member of the join series: a binder frame that reaches to the end of its sentence (`FRAME_KEYS`, scope.ts).
     {
-      id: "joinSeries.ua",
+      id: "joinSeries.everythingBut",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ua" }],
-      reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:ua", reach: "clause" },
+      reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:everythingBut", reach: "clause" },
       prefer: { implied: "carried", realize: "listGloss" },
       solve: [
         {
@@ -80,7 +80,7 @@ export const grammar = {
           table: {
             row: 8,
             title: "Closed every kind; *no K* with the head denied",
-            keys: "`joinSeries:ua` + `shared:kind`; `joinSeries:u:kind` (frame:binder), step `universalInstance`; with leftovers, `universalRange`",
+            keys: "`joinSeries:everythingBut` + `shared:kind`; `joinSeries:not:kind` (frame:binder), step `universalInstance`; with leftovers, `universalRange`",
             anchors: "`universals-domains.md#universals-domains-generics`, `usually-vs-must.md#general-claims`",
             program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22. *Every K but X* (`zazozon zual gogozel vezuvel.`) adds `X != x` per leftover, each a name or a literal; under a say word that covers it, the whole is `T[every(K, but(x, ..))]`",
           },
@@ -91,7 +91,7 @@ export const grammar = {
           table: {
             row: 88,
             title: "*Everything*, *everything but X*: any kind",
-            keys: "`joinSeries:ua` with no `shared:kind`, step `universalRange`",
+            keys: "`joinSeries:everythingBut` with no `shared:kind`, step `universalRange`",
             anchors: "`joins.md#everything-ua`, `universals-domains.md#universals-domains-generics`, `rank-joins.md#invert-u-stacks`",
             program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).` with `K` a local variable: the things the log puts in some kind, the one predicate every kind shares. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role",
           },
@@ -105,7 +105,7 @@ export const grammar = {
           table: {
             row: 10,
             title: "Open every kind",
-            keys: "`joinSeries:ua` (`zuam`) + `shared:kind`",
+            keys: "`joinSeries:everythingBut` (`zuam`) + `shared:kind`",
             anchors: "`universals-domains.md#not-every`",
             program: "`{ holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id).`; with `switch(defaults)` the same body derives `holds(T[X])`",
           },
@@ -151,17 +151,17 @@ export const grammar = {
     // ---- Rank (`o`) ----
     // The `o` member of the join series: a rank join (`CLASSES`, classes.ts).
     {
-      id: "joinSeries.o",
+      id: "joinSeries.rankMore",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "o" }],
-      reads: { class: "structure", classKey: "joinSeries:o", classNote: "A list term, rank" },
+      reads: { class: "structure", classKey: "joinSeries:rankMore", classNote: "A list term, rank" },
       solve: {
         fn: "Translator.ranked",
         heads: [{ term: "more(S, A, B)", over: "pair" }],
         table: {
           row: 17,
           title: "*More cats than dogs* with no counts; a rank of two or more (R4c decisions 1 to 3)",
-          keys: "`joinSeries:o` with a shared scale word",
+          keys: "`joinSeries:rankMore` with a shared scale word",
           anchors: "`comparative-arity.md#amount-scale`, `comparatives.md#comparatives`, `comparative-arity.md#manner-scale`",
           program: "`holds(more(amount, cats, dogs))`: data, answered only when asked as said, with no link to stated counts. The scale S keeps its `/w/` degree (`dt(Key, Word, none, w(..))`). Three or more give `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to high, so each later name ranks higher. A rank one way and the other clash: `clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).` With a verb (`zazozon zahelan zol hahunom velunel.`) the scale is the `/h/` word and each member's act holds as row 11's. Beyond two names with no verb, only with no frame: `zom` and a denied rank stay left",
         },

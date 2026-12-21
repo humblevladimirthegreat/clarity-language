@@ -14,7 +14,7 @@ const reply = (rates: unknown): CallResult => ({ text: "", structured: { rates }
 
 describe("design-search frequency estimates", () => {
   it("briefs a key with its section's summary, its gloss and its band", () => {
-    const [b] = keyBriefs(["joinSeries:a"]);
+    const [b] = keyBriefs(["joinSeries:and"]);
     assert.equal(b!.band, "beginner");
     assert.ok(b!.summary.length > 20);
     assert.match(b!.gloss, /list term/i);
@@ -57,7 +57,7 @@ describe("design-search frequency estimates", () => {
     const marker = join(bin, "called");
     writeFileSync(join(bin, "claude"), `#!/bin/sh\ntouch ${marker}\nexit 1\n`);
     chmodSync(join(bin, "claude"), 0o755);
-    const run = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/job-frequency.ts"), "--dry-run", "--keys", "joinSeries:a"], {
+    const run = spawnSync(process.execPath, ["--import", "tsx", join(REPO_ROOT, "scripts/job-frequency.ts"), "--dry-run", "--keys", "joinSeries:and"], {
       cwd: REPO_ROOT,
       encoding: "utf8",
       env: { ...process.env, PATH: `${bin}:${process.env["PATH"]}` },

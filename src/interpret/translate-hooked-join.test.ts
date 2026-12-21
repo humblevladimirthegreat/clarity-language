@@ -43,6 +43,6 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
   });
 
   it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
-    for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:ua"], text);
+    for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
   });
 });

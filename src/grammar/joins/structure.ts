@@ -344,10 +344,10 @@ export const grammar = {
 
     // ---- the join series of rank-joins.md and set-joins.md: class and frame keys (the word rows are lists.ts's) ----
     {
-      id: "joinSeries.ao",
+      id: "joinSeries.inOrder",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ao" }],
-      reads: { class: "structure", classKey: "joinSeries:ao", classNote: "A list term, in order" },
+      reads: { class: "structure", classKey: "joinSeries:inOrder", classNote: "A list term, in order" },
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#route-ao", quote: "write the items in that order and close the list with **`ao`**. The first item is then where the sequence starts, not the winner." },
@@ -363,10 +363,10 @@ export const grammar = {
       differ: [["zodozel zogozel zaol garolem.", "zodozel zogozel zol garolem."], ["zazozon zalazun zaol", "zazozon zalazun zaom"]],
     },
     {
-      id: "joinSeries.uo",
+      id: "joinSeries.rankLess",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "uo" }],
-      reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:uo", reach: "clause" },
+      reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:rankLess", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "**`uo`** reverses a ranking" },
@@ -381,17 +381,17 @@ export const grammar = {
       differ: [["zodozel zogozel zuol garolem.", "zodozel zogozel zol garolem."]],
     },
     {
-      id: "joinSeries.ue",
+      id: "joinSeries.anythingBut",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ue" }],
-      reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:ue", reach: "list" },
+      reads: { class: "frame:polarity", family: "polarity", classKey: "joinSeries:anythingBut", reach: "list" },
       solve: {
         fn: "Translator.body",
         rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
         table: {
           row: 25,
           title: "`ue` (*anything but*) denies each listed item (R4c-3, D7)",
-          keys: "`joinSeries:ue` (frame:polarity, list reach)",
+          keys: "`joinSeries:anythingBut` (frame:polarity, list reach)",
           anchors: "`set-joins.md#set-joins-with-one-item-or-none`",
           program: "Row 2 with a verb: `holds(neg(T[item])) :- on(Id).` per listed item (`zalazun dobodel duel vagedal.`); the outside item that holds adds no rule, as open `aem`. Marks the frame used. With no verb, a fragment ([the edge](#the-edge))",
         },
@@ -410,10 +410,10 @@ export const grammar = {
       differ: [["zedudal zogudal zuel", "zedudal zogudal zuem"]],
     },
     {
-      id: "joinSeries.ae",
+      id: "joinSeries.andOr",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "ae" }],
-      reads: { class: "structure", classKey: "joinSeries:ae", classNote: "A list term" },
+      reads: { class: "structure", classKey: "joinSeries:andOr", classNote: "A list term" },
       status: "allowed",
       cite: [
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item" },
@@ -427,12 +427,12 @@ export const grammar = {
       differ: [["zazozon vowurol veruvol vael.", "zazozon vowurol veruvol vel."], ["zazozon vowurol veruvol vael.", "zazozon vowurol veruvol vaem."]],
     },
     {
-      id: "joinSeries.oe",
+      id: "joinSeries.equalRank",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "oe" }],
       reads: {
         class: "structure",
-        classKey: "joinSeries:oe",
+        classKey: "joinSeries:equalRank",
         classNote: "A list term; with a shared scale a tie, `tie(S, A, B, E)` per ordered pair; closed `-l` clashes with rank `o` on the same scale; with a verb each member's act holds (D17)",
       },
       solve: {
@@ -444,7 +444,7 @@ export const grammar = {
         table: {
           row: 24,
           title: "Tie: `zoel` / `zoem` (R4c-2, D17)",
-          keys: "`joinSeries:oe` + `shared:equative` (link)",
+          keys: "`joinSeries:equalRank` + `shared:equative` (link)",
           anchors: "`comparatives.md#equatives`",
           program: "`holds(tie(S, A, B, E)) :- on(Id).` for each ordered pair A ≠ B, E `l` or `m`, so three or more are tied pairwise; no `isa(X, K)` for any member. The unpicked marker before `zoem` (`knowing.md#when-unsure`) gives the bare `zoem` tie, E `m`, which D21 `sameRank` matches against a `zoem` question as it does a bare `zoem`. Closed only: `clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).` With a verb, each member's act holds (row 11) and the tie is on the `/h/` scale. A closed tie of two with a factor (`comparative-arity.md#factor`, R4c decision 4) is `ratio(S, A, B, V)`, no tie and no clash; `hrudol` (*half as*) is the same ratio the other way round. `ratio` answers a question only with the same scale and ending, and the same factor and order or the inverse factor with the members swapped (*half as big* the other way round): `match()` compares a list's SHARED words and its ending (D21) and lets a ratio fit its inverse",
         },

@@ -26,7 +26,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("polarity: a standalone /th/ join pairs by text order", () => {
     const [reading] = read("th-not | z-Azozon | v-walk | th-MAY");
-    assert.deepEqual([families(reading!), frame(reading!, "polarity").key], [["polarity", "stance"], "joinSeries:u:standalone"]);
+    assert.deepEqual([families(reading!), frame(reading!, "polarity").key], [["polarity", "stance"], "joinSeries:not:standalone"]);
   });
 
   it("say and binder: the say word's own fields are values", () => {
@@ -309,7 +309,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const hosted = hinge!.frames.find((f) => f.family === "hinge")?.hosted;
     assert.equal(hosted?.kind, "list");
     assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "concrete" }]);
-    const binder = hinge!.frames.find((f) => f.key === "joinSeries:ua");
+    const binder = hinge!.frames.find((f) => f.key === "joinSeries:everythingBut");
     assert.equal(binder?.words[0]?.raw, "blual");
     assert.equal(binder?.hosted, hosted);
     // The adjective after it is its shared kind, as after `zual` in a role (say-amounts.md: *every day*).
@@ -317,7 +317,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const list = time!.claim.details[0]?.hosted;
     assert.equal(list?.kind, "list");
     assert.deepEqual(list?.kind === "list" && list.sharedDetails?.map((d) => [d.words[0]?.raw, d.values["role"]]), [["gazurom", "kind"]]);
-    assert.equal(time!.frames.find((f) => f.key === "joinSeries:ua")?.hosted, list);
+    assert.equal(time!.frames.find((f) => f.key === "joinSeries:everythingBut")?.hosted, list);
   });
 
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
@@ -521,8 +521,8 @@ describe("reader (R9): a `/th/` join that closes stance words reads as one stanc
 
   it("verb-and-stance-joins.md#standalone-stance-joins: `thal` and `thual` alone are stance frames under their own keys", () => {
     for (const [gloss, key] of [
-      ["z-Azozon | v-walk | th-and", "joinSeries:a:standalone"],
-      ["z-Azozon | v-walk | th-everything-but", "joinSeries:ua:standalone"],
+      ["z-Azozon | v-walk | th-and", "joinSeries:and:standalone"],
+      ["z-Azozon | v-walk | th-everything-but", "joinSeries:everythingBut:standalone"],
     ] as const) {
       const reading = one(gloss);
       assert.deepEqual([reading.stanceLists, families(reading), frame(reading, "stance").key, reading.unread], [undefined, ["stance"], key, []]);
@@ -538,12 +538,12 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     // The denial rides in the binder, not on the list.
     assert.deepEqual(
       [families(reading), binder.key, binder.inner?.map((f) => `${f.family} ${f.key}`), binder.hosted === z, z.members, z.frames, z.shared.map((r) => r.role), z.sharedDetails?.map((d) => d.values["role"]), reading.links.map((l) => l.key), reading.unread],
-      [["binder"], "joinSeries:u:kind", ["polarity joinSeries:u"], true, [], undefined, ["kind"], ["kind"], ["shared:kind"], []],
+      [["binder"], "joinSeries:not:kind", ["polarity joinSeries:not"], true, [], undefined, ["kind"], ["kind"], ["shared:kind"], []],
     );
   });
 
   it("universals-domains.md:54: with no verb, `zul godozel` is the same binder; `zodozel zul` stays a list denial", () => {
-    assert.equal(frame(one("[z-no | g-dog]"), "binder").key, "joinSeries:u:kind");
+    assert.equal(frame(one("[z-no | g-dog]"), "binder").key, "joinSeries:not:kind");
     const not = one("[z-dog | z-not] | v-walk");
     assert.deepEqual([families(not), asList(not.claim.roles.z).frames?.map((f) => f.family)], [[], ["polarity"]]);
   });

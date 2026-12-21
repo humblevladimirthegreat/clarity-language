@@ -49,19 +49,19 @@
 
   "hookJob:zone": 0,
 
-  "joinSeries:a": 0,
+  "joinSeries:and": 0,
 
-  "joinSeries:o": 0,
+  "joinSeries:rankMore": 0,
 
-  "joinSeries:u": 0,
+  "joinSeries:not": 0,
 
-  "joinSeries:u:kind": 0,
+  "joinSeries:not:kind": 0,
 
-  "joinSeries:u:standalone": 0,
+  "joinSeries:not:standalone": 0,
 
-  "joinSeries:ua": 0,
+  "joinSeries:everythingBut": 0,
 
-  "joinSeries:uo": 0,
+  "joinSeries:rankLess": 0,
 
   "lexReading:ability": 0,
 

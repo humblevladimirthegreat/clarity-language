@@ -339,14 +339,14 @@ export const grammar = {
           { name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES", root: "u" }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:u" },
+      reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:not" },
       solve: [
         { fn: "Translator.body",
           rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
           table: {
             row: 75,
             title: "A denied place claim: each landmark denied, nothing said of where the thing is",
-            keys: "`joinSeries:u` on the landmark list of a verbless claim's first place detail (frame:polarity, list reach)",
+            keys: "`joinSeries:not` on the landmark list of a verbless claim's first place detail (frame:polarity, list reach)",
             anchors: "`hooks.md#extra-noun`",
             program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`)",
           },

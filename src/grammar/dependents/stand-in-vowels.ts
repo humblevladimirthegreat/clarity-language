@@ -6,9 +6,9 @@ export const grammar = {
   file: "src/grammar/dependents/stand-in-vowels.ts",
   constructions: [
     // ---- stand-in-vowels.md#stand-in: the forward stand-ins (classify.ts `standInKind`) ----
-    // `standIn.a` and `standIn.e` are homed on dependents.md (stand-ins.ts); `o` and `u` are this page's.
+    // `standIn.that` and `standIn.whether` are homed on dependents.md (stand-ins.ts); `o` and `u` are this page's.
     {
-      id: "standIn.o",
+      id: "standIn.to",
       shape: "word",
       summary: "dorl to",
       taughtAt: "stand-in-vowels.md#stand-in",
@@ -41,7 +41,7 @@ export const grammar = {
       ],
     },
     {
-      id: "standIn.u",
+      id: "standIn.lest",
       shape: "word",
       summary: "durl lest",
       taughtAt: "stand-in-vowels.md#stand-in",

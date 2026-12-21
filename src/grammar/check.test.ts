@@ -869,13 +869,13 @@ describe("grammar row fields", () => {
 describe("grammar row coverage", () => {
   const registries: CoverageRegistries = {
     construction: [
-      { id: "join.a", anchors: ["fixture.md#ends"] },
+      { id: "join.and", anchors: ["fixture.md#ends"] },
       { id: "join.b", anchors: ["elsewhere.md#x"] },
     ],
     rejection: [{ id: "sentenceEndMark", anchors: ["fixture.md#ends"] }],
     class: [
-      { id: "joinSeries:a", anchors: ["fixture.md#ends"] },
-      { id: "joinSeries:a", anchors: ["fixture.md#other"] },
+      { id: "joinSeries:and", anchors: ["fixture.md#ends"] },
+      { id: "joinSeries:and", anchors: ["fixture.md#other"] },
     ],
     pair: [{ id: "hinge×say", anchors: ["elsewhere.md#y", "fixture.md#other"] }],
   };
@@ -883,9 +883,9 @@ describe("grammar row coverage", () => {
   it("lists every id anchored on the page, once, with whether a row names it", () => {
     const file: GrammarFile = { ...fileWith(base), pairExceptions: [{ over: { anyOf: ["say", "sake"] }, under: "hinge", rules: "noRow", cite: [{ anchor: "fixture.md#other" }] }] };
     assert.deepEqual(coverage("fixture.md", [file], registries), [
-      { kind: "construction", id: "join.a", named: false },
+      { kind: "construction", id: "join.and", named: false },
       { kind: "rejection", id: "sentenceEndMark", named: true },
-      { kind: "class", id: "joinSeries:a", named: false },
+      { kind: "class", id: "joinSeries:and", named: false },
       { kind: "pair", id: "hinge×say", named: true },
     ]);
   });

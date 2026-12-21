@@ -220,7 +220,7 @@ describe("translate: encoding", () => {
   });
 
   it("R1-9: standalone thul or thal keeps the claim and notes its frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
-    for (const [text, key] of [["zazozon vowurol thul.", "joinSeries:u:standalone"], ["zazozon vowurol thal.", "joinSeries:a:standalone"]]) {
+    for (const [text, key] of [["zazozon vowurol thul.", "joinSeries:not:standalone"], ["zazozon vowurol thal.", "joinSeries:and:standalone"]]) {
       const t = program(text!);
       assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m, text);
       assert.deepEqual(t.notes.map((n) => n.frame.key), [key], text);
@@ -237,7 +237,7 @@ describe("translate: encoding", () => {
     const t = program("zual gogozel vezuvelx.");
     assert.deepEqual(t.readings, []);
     assert.doesNotMatch(t.program, /ezuve/);
-    assert.deepEqual(t.left.map((l) => [l.reading, l.reason, l.key]), [["t:0.0", "noRow", "joinSeries:ua"]]);
+    assert.deepEqual(t.left.map((l) => [l.reading, l.reason, l.key]), [["t:0.0", "noRow", "joinSeries:everythingBut"]]);
   });
 
   it("closed world: a candidate per ground term, under switch(closed)", () => {

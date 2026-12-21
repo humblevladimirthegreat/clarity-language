@@ -78,7 +78,7 @@ describe("translation prompt core", () => {
   it("writes reader notes in gloss notation, not maintainer slash notation", () => {
     const readers = constructionReaders(tables);
     assert.deepEqual(
-      ["word.xFamily.holder", "number.calendar", "join.o", "sentence.zCoordPart.bar"].filter((id) => !readers.has(id)),
+      ["word.xFamily.holder", "number.calendar", "join.rankMore", "sentence.zCoordPart.bar"].filter((id) => !readers.has(id)),
       [],
     );
     assert.deepEqual(
@@ -154,12 +154,12 @@ describe("selectExamples", () => {
     pair("z-dog | v-walk", common),
     pair("z-cat | v-walk", common),
     pair("z-Azozon | th-CLUES-Alazun | v-walk", [...common, "word.xFamily.holder"], "the clue is Alazun's"),
-    pair("[z-A | z-B | z-rank/more | g-big]", ["join.o", "sentence.unit.zCoord"]),
+    pair("[z-A | z-B | z-rank/more | g-big]", ["join.rankMore", "sentence.unit.zCoord"]),
     pair("z-A | th-PATTERN | v-walk", [...common, "overlay.ubom.th"]),
   ];
 
   it("prefers rare shared features and covers new ones first", () => {
-    const picked = selectExamples({ constructions: [...common, "word.xFamily.holder", "join.o"], labels: ["CLUES"] }, pool, { count: 2 });
+    const picked = selectExamples({ constructions: [...common, "word.xFamily.holder", "join.rankMore"], labels: ["CLUES"] }, pool, { count: 2 });
     assert.deepEqual(picked.map((p) => p.gloss).sort(), ["[z-A | z-B | z-rank/more | g-big]", "z-Azozon | th-CLUES-Alazun | v-walk"]);
   });
 
@@ -179,7 +179,7 @@ describe("selectExamples", () => {
   });
 
   it("stops at the minimum when nothing else shares a rare feature", () => {
-    const picked = selectExamples({ constructions: [...common, "join.o"], labels: [] }, pool, { count: 4 });
+    const picked = selectExamples({ constructions: [...common, "join.rankMore"], labels: [] }, pool, { count: 4 });
     assert.deepEqual(picked.map((p) => p.gloss), ["[z-A | z-B | z-rank/more | g-big]", "z-dog | v-walk"]);
   });
 

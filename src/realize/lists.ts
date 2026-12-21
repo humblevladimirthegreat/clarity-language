@@ -132,12 +132,12 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
 
 /**
  * The denial a sentence-initial `xun` puts on its clause's verb (sentence-linkers.md#continue-x): one member, no join
- * of its own, and only the `joinSeries:u` frame the reader marks `values.from` = `linker`. The linker word says it,
+ * of its own, and only the `joinSeries:not` frame the reader marks `values.from` = `linker`. The linker word says it,
  * so the list writes its member alone, with no `vul`.
  */
 export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const frames = term.frames ?? [];
-  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
+  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:not" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
 }
 
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */

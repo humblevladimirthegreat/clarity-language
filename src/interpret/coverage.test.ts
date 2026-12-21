@@ -50,7 +50,7 @@ describe("coverage: every word lands in exactly one place", () => {
     const readings = readParse(result, { tables });
     const keys = (id: string): string[] => allReadings(readings).find((r) => r.id === id)!.frames.map((f) => f.key);
     assert.deepEqual(keys("t:0.0"), ["edge:force"], "the act word is the sentence's (joins.md#clause-joins)");
-    assert.deepEqual(keys("t:0.0/m2"), ["joinSeries:ua"], "the first member's binder reaches the last member, and no member holds the act word");
+    assert.deepEqual(keys("t:0.0/m2"), ["joinSeries:everythingBut"], "the first member's binder reaches the last member, and no member holds the act word");
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.missing), []);
     assert.deepEqual(raws(cover.doubled), []);
@@ -60,7 +60,7 @@ describe("coverage: every word lands in exactly one place", () => {
     const result = parse("zual gwozeduyol veduyol xam zazozon gwozeduyol.", tables);
     const readings = readParse(result, { tables });
     const last = allReadings(readings).find((r) => r.id === "t:0.0/m1")!;
-    last.frames.push({ ...last.frames.find((f) => f.key === "joinSeries:ua")! });
+    last.frames.push({ ...last.frames.find((f) => f.key === "joinSeries:everythingBut")! });
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.doubled), ["zual"]);
   });

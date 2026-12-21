@@ -17,7 +17,7 @@ export function alwaysNotAsNever(here: Here, clauseFrames: readonly Frame[]): vo
   if (claim.verb || more || kind?.kind !== "list" || kind.values["series"] !== SERIES.not || kind.values["ending"] !== ENDING.concrete) return;
   if (kind.members.length !== 1 || kind.parts.length !== 1 || kind.shared.length || kind.sharedDetails?.length || kind.bound) return;
   const denial = kind.frames?.length === 1 ? kind.frames[0]! : undefined;
-  if (!denial || denial.key !== "joinSeries:u" || !kind.join) return;
+  if (!denial || denial.key !== "joinSeries:not" || !kind.join) return;
   const always = clauseFrames.filter((f) => f.key === "lexReading:restrictor");
   const frame = always.length === 1 ? always[0]! : undefined;
   const word = frame?.words.length === 1 ? frame.words[0]! : undefined;

@@ -20,17 +20,17 @@ import { SERIES } from "../parse/series-jobs.js";
 export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Frames): Denials | Why {
   // R4c-3 (D7): `ue` (*anything but*) denies each listed item, as `u` does; the outside item adds no rule. Row 75: a `u`
   // join on a verbless place claim's landmark denies the place claim, as one on a role or a predicate does.
-  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:u") || denies(t, "joinSeries:ue")));
+  const denials = deniableTerms(claim).filter((t): t is ListTerm => t.kind === "list" && (denies(t, "joinSeries:not") || denies(t, "joinSeries:anythingBut")));
   // R4c-4 (D9): two `u` lists in one clause deny every pairing, on a plain claim only.
   const second = denials[1];
-  const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:u") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
-  if (denials.length > 2 || (second && (!denials.every(listedOnly) || frames.universal || frames.because || frames.hinge || frames.restrictor || frames.zone || ctx.deny))) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+  const listedOnly = (t: ListTerm): boolean => denies(t, "joinSeries:not") && !(t.parts.length > 1 && t.parts.at(-1)!.members.length === 0);
+  if (denials.length > 2 || (second && (!denials.every(listedOnly) || frames.universal || frames.because || frames.hinge || frames.restrictor || frames.zone || ctx.deny))) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   // An empty verb list, `vul` with no items (`zazozon godozel vul.`), denies nothing and claims nothing: left, as `…er`
   // with no items and a verb is, so it never counts as kept. `var` (*does something*) is no denial.
   const verbs = claim.verb?.kind === "list" ? claim.verb : undefined;
-  if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values["ending"] !== ENDING.resume) return { construction: "join.u", key: denies(verbs, "joinSeries:ue") ? "joinSeries:ue" : "joinSeries:u", reason: "noRow" };
+  if (verbs && denials.includes(verbs) && !verbs.members.length && verbs.values["ending"] !== ENDING.resume) return { construction: "join.not", key: denies(verbs, "joinSeries:anythingBut") ? "joinSeries:anythingBut" : "joinSeries:not", reason: "noRow" };
   const denial = denials[0];
-  for (const d of denials) tr.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:ue"));
+  for (const d of denials) tr.use(...(d.frames ?? []).filter((f) => f.key === "joinSeries:anythingBut"));
   // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
   const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
@@ -50,7 +50,7 @@ export function orGate(tr: Translator, reading: Reading, claim: Claim, frames: F
   // no seam MAY.
   const becauseOr = !!frames.because && !(frames.may || frames.restrictor || frames.hinge || becauseDenied(reading));
   if (ors.length > 1 || (ors.length && (denial || frames.universal || frames.restrictor || frames.hinge || (frames.because && !becauseOr) || frames.although || frames.zone || (ctx.wrap && !plainView(ctx.wrap)) || frames.mayHost || ctx.deny || frames.likely))) return noJoinRow(`joinSeries:${ors[0]!.values["series"]}`);
-  if (ctx.deny && denial) return noJoinRow("joinSeries:u");
+  if (ctx.deny && denial) return noJoinRow("joinSeries:not");
   // R3-1 row 5: MAY over an or list gates it, as over a hinge.
   if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];
   // R4b-18, R4b-19: plain MAY over members or over a whole-list denial gates them, as over an *or* list. Any other
@@ -76,7 +76,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // A collective verb (`-x`) says something of the group, not of each member: no per-member rule.
   if (collective(claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
   const list = f.hosted;
-  const none = f.key === "joinSeries:u:kind";
+  const none = f.key === "joinSeries:not:kind";
   const closed = list && universalInstance(list, none ? SERIES.not : SERIES.everythingBut);
   // Rows 8 and 88: closed `zual` with leftovers or with no kind (*every K but X*, *everything*, *everything but X*).
   const range = !closed && !none && list ? universalRange(list) : undefined;
@@ -95,7 +95,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
   if (frames.may && (open || lone)) return { construction: "frameCombination", reason: "noRow" };
   const sign = none ? -1 : 1;
-  if (denied.denial && (none || denied.whole)) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+  if (denied.denial && (none || denied.whole)) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   // Row 88: with no kind, the kind is any kind the log puts a thing in, the local variable `K`.
   const k = instance ? thingKind(tr, instance) : "K";
   if (instance) tr.kinds.set(name(instance.root), instance);
@@ -185,9 +185,9 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   // R4a-2: inside a holder's view, the items are the holder's views. A say word reaches the whole denied list as one
   // act, so under it the head and each item are written inside the say word, as in a plain view
   // (permission-consent.md#say-reach).
-  if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
+  if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.not", key: "joinSeries:not", reason: "noRow" };
   if (inner.series === SERIES.orExactlyOne && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
-  if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:u");
+  if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:not");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
     tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
@@ -203,7 +203,7 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
 export function bodyZone(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, open: boolean): Zone | Why | undefined {
   const zone = frames.zone ? zoneOf(tr, reading, frames.zone, { ...ctx, choice: false }) : undefined;
   if (!zone || "reason" in zone) return zone;
-  if ((zone.say && (frames.universal || frames.restrictor || frames.hinge)) || (frames.universal && (frames.universal.key !== "joinSeries:ua" || open))) return zoneNoRow(frames);
+  if ((zone.say && (frames.universal || frames.restrictor || frames.hinge)) || (frames.universal && (frames.universal.key !== "joinSeries:everythingBut" || open))) return zoneNoRow(frames);
   return zone;
 }
 

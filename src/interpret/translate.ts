@@ -548,7 +548,7 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
       for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
@@ -596,7 +596,7 @@ export class Translator {
       else if (PHASE_KEYS.has(f.key) && !say && !out.phase) out.phase = f;
       else
       if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
-      else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
+      else if ((f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (standaloneJoin(f)) out.standalone.push(f);

@@ -310,7 +310,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
  * judgment* (`polarity`), or a join of another series alone on `/th/` (`thal`, `thuel`, `stance`).
  */
 export function isStandaloneJoin(frame: MeaningFrame): boolean {
-  if (frame.family === "polarity") return frame.key === "joinSeries:u:standalone";
+  if (frame.family === "polarity") return frame.key === "joinSeries:not:standalone";
   return frame.family === "stance" && /^joinSeries:[a-z]+:standalone$/.test(frame.key);
 }
 
@@ -351,7 +351,7 @@ export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: F
   if (slots.stanceList.length) throw new Unrealized("noRule", "a standalone stance join and a stance list");
   const join = standaloneJoinGloss(slots.view, index, slots.tables);
   if (coversLater(slots.view, index)) slots.early.push({ index, pieces: [join] });
-  // The row is the frame's own: its key with dots for colons (`joinSeries:u:standalone`, `joinSeries.u.standalone`).
+  // The row is the frame's own: its key with dots for colons (`joinSeries:not:standalone`, `joinSeries.not.standalone`).
   else positionWords(slots, frame.key.replaceAll(":", ".")).push(join);
   return true;
 }

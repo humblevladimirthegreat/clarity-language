@@ -22,7 +22,7 @@ export function clauseListValues(join: LexWord, tables: ClassifyTables | undefin
 
 /**
  * The clause after `xun` with its verb denied, as `vul` after it would deny it: a list with the values of `vul`
- * (`series` `u`, `ending` `l`) and the `joinSeries:u` frame. The denial is the clause list's `xun` read on its
+ * (`series` `u`, `ending` `l`) and the `joinSeries:not` frame. The denial is the clause list's `xun` read on its
  * next clause, so it has no join word of its own: `xun` keeps one place, the clause list's join (interpreter.md#reader-rules),
  * and the denial compares as the word its values spell ({@link impliedDenial}). A verbless `/ɡ/` member gets an empty
  * denial, as `zalazun gonumuthal vul.` reads.
@@ -33,7 +33,7 @@ export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker 
   const values = { series: SERIES.not, ending: ENDING.concrete };
   const verb = reading.claim.verb;
   const members = verb ? [verb] : [];
-  const frame = { ...frameOf("joinSeries:u", join, here), words: [], values: { ...values, ...(linker ? { from: "linker" } : {}) } };
+  const frame = { ...frameOf("joinSeries:not", join, here), words: [], values: { ...values, ...(linker ? { from: "linker" } : {}) } };
   reading.claim.verb = { kind: "list", members, shared: [], values, parts: [{ members, values: { ...values } }], frames: [frame] };
 }
 
@@ -45,7 +45,7 @@ export function denyThenNot(reading: Reading, join: LexWord, here: Here, linker 
 export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | undefined {
   const { values } = list;
   if (list.join || list.parts.some((p) => p.join) || values["series"] !== SERIES.not || values["ending"] !== ENDING.concrete) return undefined;
-  if (!list.frames?.some((f) => f.key === "joinSeries:u" && f.words.length === 0)) return undefined;
+  if (!list.frames?.some((f) => f.key === "joinSeries:not" && f.words.length === 0)) return undefined;
   const first = list.members[0];
   return `${first?.kind === "thing" && first.head.pos === "g" ? "g" : "v"}ul`;
 }

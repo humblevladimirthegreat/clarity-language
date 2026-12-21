@@ -32,7 +32,7 @@ export type SelfAnswer = { tried: Record<SelfCheck, number>; misses: SelfAnswerM
 
 /**
  * The key a miss counts under: the reading's first frame key; for a reading with none, a clause list's join
- * (`joinSeries:a` for `xal`), else `plain`.
+ * (`joinSeries:and` for `xal`), else `plain`.
  */
 export function selfAnswerKey(reading: Reading): string {
   const clauses = reading.claim.clauses;
@@ -87,7 +87,7 @@ function denialUndecided(reading: Reading): boolean {
     (f) =>
       f.key.startsWith("overlay:may:") ||
       (f.key === "overlay:clause_hinge:th" && !ASSERTING_HINGES.has(String(f.values["gloss"]))) ||
-      (f.key === "joinSeries:ua" && roles.some(memberless)) ||
+      (f.key === "joinSeries:everythingBut" && roles.some(memberless)) ||
       f.key === "lexReading:number:th",
   );
 }

@@ -1,9 +1,9 @@
 // The rows of joins.md, And-lists to Negation (JN1): what the engines do today.
 //
-// Five groups. The set row over `parser.JOIN_SERIES` gives one row per join series (`join.a` … `join.uo`, the ten
+// Five groups. The set row over `parser.JOIN_SERIES` gives one row per join series (`join.and` … `join.rankLess`, the ten
 // `JOIN_SERIES_CONSTRUCTIONS` ids, five of them taught on rank-joins.md and set-joins.md); its members' readings differ
 // (a structure key, a polarity frame, a binder frame), so each member's class key is a class row of its own in the file
-// of the page that teaches it (`joinSeries.a`, `.e`, `.u` here). The join word rows say what a join token is. The list
+// of the page that teaches it (`joinSeries.and`, `.e`, `.u` here). The join word rows say what a join token is. The list
 // shape rows are the parser's phrase lists (np-rules.ts, vp-rules.ts, modifier-rules.ts): items, then the join at the
 // list's end. The standalone rows are a part with no items. The two rejection rows are the parser's list checks
 // (`enforceLeadingFence`, `enforceOnePerRole`), kept as code: no field holds them (see the run-state file).
@@ -33,12 +33,12 @@ export const grammar = {
       differ: [["zazozon zalazun z{member}l vowurol.", "zazozon zalazun z{other}l vowurol."]],
     },
     {
-      id: "joinSeries.a",
+      id: "joinSeries.and",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "a" }],
       reads: {
         class: "structure",
-        classKey: "joinSeries:a",
+        classKey: "joinSeries:and",
         classNote: "A list term, set *and*; on a verb list, a claim per verb (`verb-and-stance-joins.md#vp-clause-forms`). Every list term keeps its last join's values in `values`, and each of its parts (fences, `list-structure.md#fence-nesting`) keeps its own join's values and the SHARED words right after that join (`shared`), since each fence's join says what that fence does. A standalone join read as a plain term (a `bl-` landmark, `zexual blual`, `hooked-joins.md#hooked-joins-endings`) keeps its series in `values.series`",
       },
       solve: [
@@ -46,7 +46,7 @@ export const grammar = {
           table: {
             row: 11,
             title: "Membership; *respectively* pairs by index",
-            keys: "`joinSeries:a`, steps `memberList`, `claimMemberLists`, `collective`, `openCount`",
+            keys: "`joinSeries:and`, steps `memberList`, `claimMemberLists`, `collective`, `openCount`",
             anchors: "`joins.md#and-lists-a`, `list-structure.md#respectively`",
             program: "The claim keeps its list term, and `holds(T[X]) :- member(ls(Id, z), X, G), on(Id).`; paired, `holds(T[X, Y]) :- member(ls(Id, z), X, G), member(ls(Id, d), Y, G), on(Id).` A verbless place claim's landmark list is one of the claim's lists, as it is to a denial (row 75): `holds(be(z(A), w(dt(.., X, w)))) :- member(ls(Id, place), X, G), on(Id).` (`zazozon el blohahal blezahol blal.`). Two unpaired lists, a collective `-x` verb, and a counted object with no `/h/` per-member count (`hrubal bleyel`) get no `member` facts",
           },
@@ -55,9 +55,9 @@ export const grammar = {
           table: {
             row: 43,
             title: "Joined verbs claim each verb, with the shared noun (R4d-9)",
-            keys: "`joinSeries:a` on a verb list (a claim per verb); `reading:verbSharedNoun` (link)",
+            keys: "`joinSeries:and` on a verb list (a claim per verb); `reading:verbSharedNoun` (link)",
             anchors: "`verb-and-stance-joins.md#vp-clause-forms`",
-            program: "Per verb V_k of a `val` list on a plain claim, `holds(V_k(z(..), d(..), …)) :- on(Id).` with the clause's roles and each shared unit (`zazozon vowurol veruvol val.`); an open `vam` list claims each listed verb, as row 11 claims each listed member of an open `zam` list (`zazozon vowurol veruvol vam.`). A verb's own object stays its own, a first mention there written as `nm(Id, Rk)`, its role and the verb's place, so two verbs' first mentions are two individuals (`zazozon dabedal vugudol daledel vozedal val.`: `nm(Id, d1)`, `nm(Id, d2)`), and a shared object is row 27's `verbShared` link (`zazozon vugudol vozedal val dabedal.`). A member list in a role takes row 11 per verb. The verb list is an accounting part (`list joinSeries:a`), so a verb list no row reads is left",
+            program: "Per verb V_k of a `val` list on a plain claim, `holds(V_k(z(..), d(..), …)) :- on(Id).` with the clause's roles and each shared unit (`zazozon vowurol veruvol val.`); an open `vam` list claims each listed verb, as row 11 claims each listed member of an open `zam` list (`zazozon vowurol veruvol vam.`). A verb's own object stays its own, a first mention there written as `nm(Id, Rk)`, its role and the verb's place, so two verbs' first mentions are two individuals (`zazozon dabedal vugudol daledel vozedal val.`: `nm(Id, d1)`, `nm(Id, d2)`), and a shared object is row 27's `verbShared` link (`zazozon vugudol vozedal val dabedal.`). A member list in a role takes row 11 per verb. The verb list is an accounting part (`list joinSeries:and`), so a verb list no row reads is left",
           },
         },
       ],
@@ -86,10 +86,10 @@ export const grammar = {
       ],
     },
     {
-      id: "joinSeries.e",
+      id: "joinSeries.orExactlyOne",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "e" }],
-      reads: { class: "structure", classKey: "joinSeries:e", classNote: "A list term, choice" },
+      reads: { class: "structure", classKey: "joinSeries:orExactlyOne", classNote: "A list term, choice" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#choice-e", quote: "With closed `-l` (`zel`), the listener picks exactly one of the listed items. English *or* sometimes allows both, and `zel` never does." },
@@ -106,17 +106,17 @@ export const grammar = {
     // The `u` join is a polarity frame that reaches its own list (`FRAME_KEYS`, scope.ts); the reader orders each
     // `u` list over the clause's denials (read-joins.ts) and the solver denies every pairing of two `u` lists.
     {
-      id: "joinSeries.u",
+      id: "joinSeries.not",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "u" }],
-      reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:u" },
+      reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:not" },
       solve: [
         { fn: "Translator.body",
           rules: [{ head: "holds(neg(T[k]))", body: ["on(Id)"], kind: "holds" }],
           table: {
             row: 2,
             title: "Denial on a verb or a term: each item denied, the rest of the clause stands",
-            keys: "`joinSeries:u` (frame:polarity, list reach)",
+            keys: "`joinSeries:not` (frame:polarity, list reach)",
             anchors: "`joins.md#negation-u`, `verb-and-stance-joins.md#vp-clause-forms`",
             program: "`holds(neg(T[item])) :- on(Id).` for each item; open `-m` denies the same items",
           },
@@ -126,16 +126,16 @@ export const grammar = {
           table: {
             row: 4,
             title: "Whole-list denial (*not both*)",
-            keys: "`joinSeries:u` over a closed list as its one item",
+            keys: "`joinSeries:not` over a closed list as its one item",
             anchors: "`set-joins.md#and-or-and-denying-a-whole-list`",
             program: "`clash(notall(Id)) :- fits(i(Id, 1), P1), holds(P1), fits(i(Id, 2), P2), holds(P2), on(Id).` Between clauses *not both* is a term and no clash: a denied *and* group is row 62's `holds(neg(grp(Id, K)))`, and every clause of the group but one held denies the last (`zalazun veruvol xal zahelan vezuvel xul zazozon vowurol.` with `zalazun veruvol.` said: `neg(ezuve(z(ahela)))`)",
           },
         },
-        { takes: ["joinSeries:u:standalone"], rules: [], noRule: true,
+        { takes: ["joinSeries:not:standalone"], rules: [], noRule: true,
           table: {
             row: 16,
             title: "Standalone `thul`, `thum`, `thur`",
-            keys: "`joinSeries:u` on `/th/` (frame:polarity)",
+            keys: "`joinSeries:not` on `/th/` (frame:polarity)",
             anchors: "`verb-and-stance-joins.md#standalone-stance-joins`",
             program: "Row 1, with the frame kept in `Translation.notes` so a reply can mention it (`zazozon vowurol thul.`)",
           },
@@ -145,7 +145,7 @@ export const grammar = {
           table: {
             row: 18,
             title: "A denied conditional: the link fails, nothing else is claimed",
-            keys: "`joinSeries:u` on `/th/` in a stance list whose one item is the hinge (frame:polarity, list reach)",
+            keys: "`joinSeries:not` on `/th/` in a stance list whose one item is the hinge (frame:polarity, list reach)",
             anchors: "`verb-and-stance-joins.md#stance-join-before-barl`, `say-reasons.md#arguments`",
             program: "`holds(neg(if(c(Id), o(Id)))) :- on(Id).` (likewise `onlyif`, `iff`), no `holds` of the condition or the outcome, and no rule of rows 5 to 7 (`zalazun vehohel thohem thul blarl zazozon vowurol.`). It clashes through the fits facts with a conditional that says at least as much. Inside a holder's view, `view(H, neg(if(..)))` (Holders row 4)",
           },
@@ -155,7 +155,7 @@ export const grammar = {
           table: {
             row: 26,
             title: "Two denial lists in one clause (R4c-4, D9)",
-            keys: "`joinSeries:u` (frame:polarity)",
+            keys: "`joinSeries:not` (frame:polarity)",
             anchors: "`joins.md#negation-u`",
             program: "For each pair (a, b) of the two lists' items, `holds(neg(T[a][b])) :- on(Id).` (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Both plain `u` lists of listed items, on a claim with no universal, hinge, *because*, restrictor or zone",
           },

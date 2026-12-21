@@ -55,7 +55,7 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       return "wordFamily:say";
     case "joinMarker":
       if (word.reading !== "join") break;
-      if (pos === "th" && family.series === SERIES.not && closes?.length === 0) return "joinSeries:u:standalone";
+      if (pos === "th" && family.series === SERIES.not && closes?.length === 0) return "joinSeries:not:standalone";
       return `joinSeries:${family.series}`;
     case "tag":
       return "wordFamily:tag";

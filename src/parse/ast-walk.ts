@@ -141,7 +141,7 @@ export function predicateAdjs(clause: Clause, adjs: readonly GPackage[]): GPacka
 
 /**
  * *No K*: a `zul` fence with no items + the kind on shared `/ɡ/` (universals-domains.md#universals-domains-generics): the
- * same shape as *every K*, so its kind is the shared kind and its fence a binder (`joinSeries:u:kind`).
+ * same shape as *every K*, so its kind is the shared kind and its fence a binder (`joinSeries:not:kind`).
  */
 export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
   const join = part.join;

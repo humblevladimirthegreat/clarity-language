@@ -89,7 +89,7 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
     inner.key === `joinSeries:${list.values["series"]}` && !inner.hosted && !inner.party && !inner.content && !inner.inner?.length && !inner.details?.length;
   // A tone mark on the join word (tone-marks.md#showing-your-tone: `?zual godozel`) is the list's own frame, which the
   // join word writes too.
-  if (!(frame.inner ?? []).every((inner) => ownTone(inner, list) || (frame.key === "joinSeries:u:kind" && ownDenial(inner)))) return undefined;
+  if (!(frame.inner ?? []).every((inner) => ownTone(inner, list) || (frame.key === "joinSeries:not:kind" && ownDenial(inner)))) return undefined;
   if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
   return ROLES.find((r) => roles[r] === frame.hosted);
 }
@@ -190,7 +190,7 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
  * its hosted noun is no role, predicate word or hosted phrase of this member, and the earlier member's noun writes it,
  * so it writes no word here. A join's binder handed on the same way (evidentiality.md#deduced: `zual gwozeduyol veduyol
  * xam zazozon gwozeduyol.`, *every teacher* in the second member's view) keeps no list, since its list is the earlier
- * member's: it is implied there when its row says so (`joinSeries.ua`'s `implied: "carried"`, read for every join's
+ * member's: it is implied there when its row says so (`joinSeries.everythingBut`'s `implied: "carried"`, read for every join's
  * binder).
  */
 function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
@@ -200,7 +200,7 @@ function reachesOver(frame: MeaningFrame, slots: FrameSlots): boolean {
   const { view } = slots;
   const hosted = frame.hosted;
   if (!/\/m\d+$/.test(view.id)) return false;
-  if (join) return !hosted && preferOf("joinSeries.ua").implied === "carried";
+  if (join) return !hosted && preferOf("joinSeries.everythingBut").implied === "carried";
   // A join's new member keeps no list here either, since its list is the earlier member's, which writes it
   // (joins.md#unspecified-member-r-phrase: `zar vowurol xam zazozon vezuvel.`).
   if (!hosted && frame.values["series"] !== undefined) return true;

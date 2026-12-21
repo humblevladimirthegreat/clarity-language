@@ -152,7 +152,7 @@ export function negativeBody(claim: Claim): ListTerm | undefined {
   const lists = claimTerms(claim).filter((t): t is ListTerm => t.kind === "list");
   const only = lists.length === 1 ? lists[0]! : undefined;
   if (!only || only.parts.length !== 1 || only.members.length !== 1 || only.shared.length || only.bound) return undefined;
-  return only.frames?.length && only.frames.every((f) => f.key === "joinSeries:u") ? only : undefined;
+  return only.frames?.length && only.frames.every((f) => f.key === "joinSeries:not") ? only : undefined;
 }
 
 export function isEmptyClaim(claim: Claim): boolean {
@@ -168,7 +168,7 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
 function thulDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values["ending"] === ENDING.concrete && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:not" && only.values["ending"] === ENDING.concrete && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   return member && !("kind" in member && member.kind === "stanceList") ? (member as Frame) : undefined;
 }
 
@@ -278,7 +278,7 @@ export function fragment(reading: Reading): Why | undefined {
     : reading.links.find((l) => l.kind === "standIn" || l.kind === "hookResume" || (l.key === "edge:hook" && !c.roles.z && !c.details.length));
   if (dangling) return { construction: "fragment", key: dangling.key, reason: "fragment" };
   if (c.details.length) return undefined;
-  const f = c.roles.z?.kind === "list" ? termFrames(c.roles.z).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:u") : undefined;
+  const f = c.roles.z?.kind === "list" ? termFrames(c.roles.z).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:not") : undefined;
   return f ? { construction: "fragment", key: f.key, reason: "fragment" } : undefined;
 }
 
@@ -373,7 +373,7 @@ export function existenceClaim(reading: Reading): Claim | undefined {
   const z = c.roles.z;
   if (!z || c.roles.d || c.roles.b || c.predicate.length || c.details.length || c.clauses || !isExistenceVerb(c.verb)) return undefined;
   const fresh = z.kind === "thing" && !z.named && reading.frames.some((f) => f.key === "slot:newMember" && f.hosted === z);
-  const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && f.hosted === z);
+  const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && f.hosted === z);
   return fresh || every ? { roles: { z }, predicate: [], details: [] } : undefined;
 }
 

@@ -12,7 +12,7 @@ export const grammar = {
       shape: "partner",
       slots: [{ letters: ["g"] }],
       sharedAfter: { series: "parser.KIND_SERIES" },
-      reads: { class: "link", classKey: "shared:kind", classNote: "The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:u:kind`)" },
+      reads: { class: "link", classKey: "shared:kind", classNote: "The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:not:kind`)" },
       // Row 89 reads the shared word's shape: a role compound in the kind's place names the set by its event.
       solve: {
         fn: "Translator.body",
@@ -20,7 +20,7 @@ export const grammar = {
         table: {
           row: 89,
           title: "*Everyone we know*: closed every bounded by a role compound",
-          keys: "`joinSeries:ua` + `shared:kind` on a role compound, step `universalDomain`",
+          keys: "`joinSeries:everythingBut` + `shared:kind` on a role compound, step `universalDomain`",
           anchors: "`universals-domains.md#kind-domains`, `universals-domains.md#not-every`, `roles.md#role-compounds`, `roles.md#the-undergoer-d`",
           program: "`holds(T[X]) :- holds(C[X]), on(Id).`, `C[X]` the claim *PARTY VERB X* as a plain claim writes it: the verb the compound's stem, `X` on its part's role. Pair reach `e` on part `d` with its `bl-` word on `/z/` (`zual gwedanam blayan vezuvel.`: `ana(z(we(0)),d(X))`); reach `u` on part `z` or `d` with no `bl-` word (*whoever*, `zual gwuzowurol vezuvel.`: `owuro(z(X))`). Each leftover adds `X != x` and the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(set(P, C))]`, `P` the part and `C` the claim without the member, with leftovers `T[every(set(P, C), but(x, ..))]`. Only on a plain claim or a say word, as row 88",
         },
@@ -75,18 +75,18 @@ export const grammar = {
     // *No K*: closed `zul` with no items + a shared `/ɡ/` kind binds as *every K* does; its denial rides in the binder
     // (`isNoKindFence`, ast-walk.ts; the frame `scope.ts`; the reader's `noKindBinder`, read-joins.ts).
     {
-      id: "scope.joinSeries.u.kind",
+      id: "scope.joinSeries.not.kind",
       shape: "partner",
       slots: [{ root: "u", endings: ["concrete"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
-      reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:u:kind" },
+      reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:not:kind" },
       solve: {
         fn: "Translator.body",
         rules: [{ head: "clash(none(Id))", body: ["holds(isa(X, K))", "on(Id)"], kind: "clash" }],
         table: {
           row: 9,
           title: "*No K* with no verb: the kind is denied",
-          keys: "`joinSeries:u:kind` + `shared:kind`",
+          keys: "`joinSeries:not:kind` + `shared:kind`",
           anchors: "`universals-domains.md#universals-domains-generics`",
           program: "`clash(none(Id)) :- holds(isa(X, K)), on(Id).` (`zul godozel vuzuvem.`)",
         },
@@ -321,10 +321,10 @@ export const grammar = {
         },
       ],
       forms: [
-        { key: "joinSeries:ua", reach: "clause", anchor: "joins.md#everything-ua", note: "*Every K* / *everything but X* (`universals-domains.md#universals-domains-generics`); reaches from where it stands to the end of its sentence. On `/th/` after stance words (`thual`, *every ground but these*), it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`)" },
-        { key: "joinSeries:u:kind", reach: "clause", anchor: "universals-domains.md#universals-domains-generics", note: "*No K*: a `zul` fence (any role level) with no items and the kind on shared `/ɡ/`, \"the same shape with `u`\" as *every K* (`zul gogozel vehohel.`; with no verb, *there is no K*: `zul godozel vuzuvem.`). The fence binds as `ua` does and hosts its list; the `u` denial is the frame's `inner` (a `joinSeries:u` polarity frame on the same word), not a frame on the list term. Its shared word is `shared:kind`" },
+        { key: "joinSeries:everythingBut", reach: "clause", anchor: "joins.md#everything-ua", note: "*Every K* / *everything but X* (`universals-domains.md#universals-domains-generics`); reaches from where it stands to the end of its sentence. On `/th/` after stance words (`thual`, *every ground but these*), it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`)" },
+        { key: "joinSeries:not:kind", reach: "clause", anchor: "universals-domains.md#universals-domains-generics", note: "*No K*: a `zul` fence (any role level) with no items and the kind on shared `/ɡ/`, \"the same shape with `u`\" as *every K* (`zul gogozel vehohel.`; with no verb, *there is no K*: `zul godozel vuzuvem.`). The fence binds as `ua` does and hosts its list; the `u` denial is the frame's `inner` (a `joinSeries:not` polarity frame on the same word), not a frame on the list term. Its shared word is `shared:kind`" },
         { key: "slot:newMember", reach: "clause", anchor: "joins.md#everything-ua", note: "**Added.** A `/z/`, `/d/` or plain `/b/` phrase that brings in a new member (decided 2026-11-17): a lone first-mention noun, concrete `-l` or abstract `-m` (`word-endings.md#concrete-l`, `#abstract-m`), a root or an `x` compound, a tag may name it, or a \"new one\" pointer in `-l` (`pronouns.md#a-new-one`; settled 2026-11-19, `joins.md#new-member-in-a-statement`: it stands for the noun it copies written out, and after a name it is a new thing the name applies to; `sameReadings` spells the frame's word as the antecedent's head written out), and its adjectives (a number among them, `numbers.md`) sit inside the phrase; an and-list of such nouns, fenced or not, scoped as one phrase at its position; a phrase whose join is the unspecified member `-r` on any one-vowel join, `a`, `e`, `o` or `u` (`zar`, `zer`, `zor`, `zur`, and `-rx` groups; `joins.md#unspecified-member-r-phrase`; the `e`, `o`, `u` joins settled 2026-12-17, the page's table counting every join in `-r`). A hook's landmark counts (*at a house*). Not a new member (decided 2026-11-17): a fill-ask blank, which asks (`questions.md#fill-ask`; the resolve stage's ask gaps, so two blanks make no pair), a measure phrase, an `-m` unit noun carrying a `/ɡ/` number, which gives an amount (`measures-and-percent.md#units`; a counted `-l` noun and an `-m` noun with no number keep the frame), and the phrases on either side of a titling `-n` hook, a name's wording (`proper-names.md#titled-phrases`). A role phrase of a verb-list item is one of that item's reading, in the item's own scope record; one every verb shares is the clause's. The frame keeps the phrase's first word and hosts its term (the role's, or the hook's landmark). An earlier clause-join member's frame reaches each later member (a binder reaches to the end of its sentence): the later member's reading holds it too, hosting the term the earlier member read, the same object. No construction id (see [construction ids](#construction-ids)): the scope stage gives the key from the phrase" },
-        { key: "joinSeries:uo", reach: "clause", anchor: "rank-joins.md#invert-u-stacks", note: "Ranked counterpart of `ua`; frame by default. On `/th/` after stance words, it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`)" },
+        { key: "joinSeries:rankLess", reach: "clause", anchor: "rank-joins.md#invert-u-stacks", note: "Ranked counterpart of `ua`; frame by default. On `/th/` after stance words, it sits in their [stance list](#terms) (`verb-and-stance-joins.md#stance-joins`)" },
       ],
       boundaryColumn: "binder",
     },

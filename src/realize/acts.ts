@@ -212,14 +212,14 @@ export const isStatementAct = (frame: MeaningFrame, tables: ClassifyTables): boo
 const IMPLIED_ACTS: Readonly<Record<string, (frame: MeaningFrame, tables: ClassifyTables) => boolean>> = { statementAct: isStatementAct };
 
 /**
- * Whether `frame` is the act `force.a` leaves implied when no act word is written (its `implied`), so it is left out;
+ * Whether `frame` is the act `force.and` leaves implied when no act word is written (its `implied`), so it is left out;
  * none is, with no `implied`. Throws, naming the act, on an `implied` the realizer cannot tell.
  */
 function impliedAct(frame: MeaningFrame, tables: ClassifyTables): boolean {
-  const implied = preferOf("force.a").implied;
+  const implied = preferOf("force.and").implied;
   if (implied === undefined) return false;
   const isImplied = IMPLIED_ACTS[implied];
-  if (!isImplied) throw new Error(`realizer rows: force.a implies ${implied}, an act the realizer cannot tell`);
+  if (!isImplied) throw new Error(`realizer rows: force.and implies ${implied}, an act the realizer cannot tell`);
   return isImplied(frame, tables);
 }
 

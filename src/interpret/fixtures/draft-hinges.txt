@@ -6,7 +6,7 @@
 # A = Azozon walks, B = Alazun sits.
 
 # R4e-3 with a channel: hg1 (solve-hinges.txt) + hg11: clash, once D8 says what the denied channel in the same stance
-# list adds (now: hg11 left noRow joinSeries:u).
+# list adds (now: hg11 left noRow joinSeries:not).
 @ hg11
 zalazun vehohel thanam thohem thul blarl zazozon vowurol.
 = That Alazun sits doesn't follow from Azozon walking.

@@ -220,7 +220,7 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
   else if (v.part === "z" || v.part === "d" || v.part === "b") {
     const filler = reading.claim.roles[v.part];
-    const fence = reading.frames.find((f) => f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind")?.hosted;
+    const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
     who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;
     if (hosted && !to) return bad;

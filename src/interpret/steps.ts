@@ -120,7 +120,7 @@ export function asMember(member: Term, list: ListTerm): Term {
 
 /**
  * Closed `zual` + kind, no leftovers (universals-domains.md#universals-domains-generics): the instance it stands for.
- * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:u:kind` binder): the instance its denial covers.
+ * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:not:kind` binder): the instance its denial covers.
  */
 export function universalInstance(target: Term, series: Series = SERIES.everythingBut): Term | undefined {
   if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== ENDING.concrete) return undefined;

@@ -402,7 +402,7 @@ export const grammar = {
     // One row per act vowel; the soft ending's `force.soft` is questions.md's. A set row over
     // `parser.FORCE_CONSTRUCTIONS` would write `force.soft` too, so the four are written out (run-state R1).
     {
-      id: "force.a",
+      id: "force.and",
       shape: "word",
       summary: "yal statement",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
@@ -441,7 +441,7 @@ export const grammar = {
       prefer: { implied: "statementAct" },
     },
     {
-      id: "force.e",
+      id: "force.orExactlyOne",
       shape: "word",
       summary: "yel question",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "e" }],
@@ -460,7 +460,7 @@ export const grammar = {
       differ: [["yel zodozel vowurol.", "zodozel vowurol."]],
     },
     {
-      id: "force.o",
+      id: "force.rankMore",
       shape: "word",
       summary: "yol command",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "o" }],
@@ -482,7 +482,7 @@ export const grammar = {
       differ: [["yol vowurol.", "yul vowurol."], ["yol vowurol.", "yom vowurol."], ["yor vowurol.", "yom vowurol."]],
     },
     {
-      id: "force.u",
+      id: "force.not",
       shape: "word",
       summary: "yul prohibition",
       slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "u" }],

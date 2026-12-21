@@ -34,7 +34,7 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
     // The denial is the clause list's `xun` read again: no join word, and a frame with no words (one place for `xun`).
     assert.deepEqual(
       [verb.join, verb.parts.map((p) => p.join), verb.values, verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)), verb.frames?.map((f) => [f.key, f.values, f.words.length])],
-      [undefined, [undefined], { series: "u", ending: "concrete" }, ["vowurol"], [["joinSeries:u", { series: "u", ending: "concrete" }, 0]]],
+      [undefined, [undefined], { series: "u", ending: "concrete" }, ["vowurol"], [["joinSeries:not", { series: "u", ending: "concrete" }, 0]]],
     );
   });
 
@@ -83,7 +83,7 @@ describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` read
     const [, not] = readText("zazozon vehohel. xun zazozor vowurol.", tables);
     const verb = not?.claim.verb;
     if (verb?.kind !== "list") throw new Error("the clause after a sentence-initial xun is not denied");
-    assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "concrete" }, [["joinSeries:u", 0]]]);
+    assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "concrete" }, [["joinSeries:not", 0]]]);
     const result = parse("zazozon vehohel. xun zazozor vowurol.", tables);
     const cover = coverage(result, readParse(result, { tables }));
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);

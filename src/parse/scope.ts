@@ -106,22 +106,22 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "overlay:phasal:th": FROM_ROWS,
   "overlay:attempt:h": FROM_ROWS,
   "overlay:want:th": FROM_ROWS,
-  "joinSeries:u": FROM_ROWS,
-  "joinSeries:u:standalone": FROM_ROWS,
-  "joinSeries:a:standalone": FROM_ROWS,
-  "joinSeries:o:standalone": FROM_ROWS,
-  "joinSeries:ao:standalone": FROM_ROWS,
-  "joinSeries:ua:standalone": FROM_ROWS,
-  "joinSeries:uo:standalone": FROM_ROWS,
-  "joinSeries:e:standalone": FROM_ROWS,
-  "joinSeries:ae:standalone": FROM_ROWS,
-  "joinSeries:oe:standalone": FROM_ROWS,
-  "joinSeries:ue:standalone": FROM_ROWS,
-  "joinSeries:ua": FROM_ROWS,
-  "joinSeries:u:kind": FROM_ROWS,
+  "joinSeries:not": FROM_ROWS,
+  "joinSeries:not:standalone": FROM_ROWS,
+  "joinSeries:and:standalone": FROM_ROWS,
+  "joinSeries:rankMore:standalone": FROM_ROWS,
+  "joinSeries:inOrder:standalone": FROM_ROWS,
+  "joinSeries:everythingBut:standalone": FROM_ROWS,
+  "joinSeries:rankLess:standalone": FROM_ROWS,
+  "joinSeries:orExactlyOne:standalone": FROM_ROWS,
+  "joinSeries:andOr:standalone": FROM_ROWS,
+  "joinSeries:equalRank:standalone": FROM_ROWS,
+  "joinSeries:anythingBut:standalone": FROM_ROWS,
+  "joinSeries:everythingBut": FROM_ROWS,
+  "joinSeries:not:kind": FROM_ROWS,
   "slot:newMember": FROM_ROWS,
-  "joinSeries:uo": FROM_ROWS,
-  "joinSeries:ue": FROM_ROWS,
+  "joinSeries:rankLess": FROM_ROWS,
+  "joinSeries:anythingBut": FROM_ROWS,
   "ask:yesNo": FROM_ROWS,
   "ask:fillAsk": FROM_ROWS,
   "ask:rhetorical": FROM_ROWS,
@@ -331,7 +331,7 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
     // question a standalone `-r` join is a fill-ask for the grounds, a blank and no frame
     // (verb-and-stance-joins.md#standalone-stance-joins).
     if (pos !== "th" || unit.closes?.length !== 0) return [];
-    if (family.series === SERIES.not) return [frame("joinSeries:u:standalone", word)].filter((f) => f !== undefined);
+    if (family.series === SERIES.not) return [frame("joinSeries:not:standalone", word)].filter((f) => f !== undefined);
     if (blanks.has(word)) return [];
     return [frame(`joinSeries:${family.series}:standalone`, word)].filter((f) => f !== undefined);
   }
@@ -633,7 +633,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {
           // *No K* (`zul` + kind) binds as *every K* does; its denial rides in the binder.
-          const binder = frame("joinSeries:u:kind", join);
+          const binder = frame("joinSeries:not:kind", join);
           if (binder) frames.push(binder);
         }
       }

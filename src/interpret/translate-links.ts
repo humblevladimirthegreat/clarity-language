@@ -297,7 +297,7 @@ function clauseJob(list: ListTerm): ClauseJob | undefined {
 export function verbDenial(claim: Claim): ListTerm | undefined {
   const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
   const d = lists[0];
-  return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:u") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
+  return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:not") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
 }
 
 /** Whether each `then` step inside `node` runs between clauses: no *or* list, denial or `xun` list is a step's end. */

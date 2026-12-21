@@ -317,12 +317,12 @@ const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolea
 
 /**
  * The later member of a `xun` join (*and then not*, joins.md#clause-joins): the reader gives it a verb that is a `u`
- * list of one verb with no join word, and a wordless `joinSeries:u` frame on that list. The verb it denies, or undefined.
+ * list of one verb with no join word, and a wordless `joinSeries:not` frame on that list. The verb it denies, or undefined.
  */
 export function thenNotVerb(reading: Reading | undefined): Extract<Term, { kind: "thing" }> | undefined {
   const verb = reading?.claim.verb;
   if (verb?.kind !== "list" || verb.join || verb.values["series"] !== SERIES.not || verb.members.length !== 1) return undefined;
-  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:u" && !f.words.length)) return undefined;
+  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:not" && !f.words.length)) return undefined;
   const denied = verb.members[0]!;
   return denied.kind === "thing" ? denied : undefined;
 }
@@ -380,7 +380,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "binder",
-    key: "joinSeries:ua",
+    key: "joinSeries:everythingBut",
     when: (frame, _all, reading) => isEvery(frame.hosted) && fillsRole(reading, frame.hosted),
     anchors: ["joins.md#everything-ua"],
     why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it, in a role or as its first place detail's landmark, asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
@@ -394,7 +394,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "polarity",
-    key: "joinSeries:u",
+    key: "joinSeries:not",
     when: (frame, _all, reading) =>
       !frame.words.length && reading?.claim.verb?.kind === "list" && (reading.claim.verb.frames ?? []).includes(frame) && thenNotVerb(reading) !== undefined,
     anchors: ["joins.md#clause-joins", "clause-sequence.md#clause-sequence"],

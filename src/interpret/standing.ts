@@ -154,9 +154,9 @@ export const STANDING: readonly StandingRow[] = [
   { name: "force.question.content", family: "force", key: "edge:force", place: "content", when: (f, r) => firstForce(f, r) && f.values["series"] === SERIES.orExactlyOne, does: "asked", anchors: [BOXES, ACTS], why: "Asking whether a telling happened says nothing about its `darl` content." },
   { name: "force.later", family: "force", key: "edge:force", when: (f, r) => !firstForce(f, r), does: "transparent", anchors: ["more-turn-words.md#stacked-acts", "more-turn-words.md#doubled-act"], why: "In two act words the first is what you really do; the second only says how it sounds, and a doubled one grows more insistent." },
   // polarity
-  { name: "polarity.negation", family: "polarity", key: "joinSeries:u", does: "denied", anchors: ["joins.md#negation-u"], why: "To deny the event, the `u` join goes on the verb; on a list it denies its items." },
-  { name: "polarity.negation.content", family: "polarity", key: "joinSeries:u", place: "content", does: "unsaid", anchors: [BOXES, "joins.md#negation-u"], why: "A denied telling says nothing about its `darl` content: it is neither claimed nor denied." },
-  { name: "polarity.standalone", family: "polarity", key: "joinSeries:u:standalone", does: "transparent", anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], why: "A standalone `/th/` join (`thul`) closes the stance words before it; it does not deny the claim." },
+  { name: "polarity.negation", family: "polarity", key: "joinSeries:not", does: "denied", anchors: ["joins.md#negation-u"], why: "To deny the event, the `u` join goes on the verb; on a list it denies its items." },
+  { name: "polarity.negation.content", family: "polarity", key: "joinSeries:not", place: "content", does: "unsaid", anchors: [BOXES, "joins.md#negation-u"], why: "A denied telling says nothing about its `darl` content: it is neither claimed nor denied." },
+  { name: "polarity.standalone", family: "polarity", key: "joinSeries:not:standalone", does: "transparent", anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], why: "A standalone `/th/` join (`thul`) closes the stance words before it; it does not deny the claim." },
   // say
   { name: "say", family: "say", key: "wordFamily:say", does: "ruled", anchors: ["permission-consent.md#say-words"], why: "A say word tells who has a say over an act and what they say, not that the act happens." },
   // stance
@@ -216,12 +216,12 @@ export const STANDING: readonly StandingRow[] = [
   // binder
   { name: "binder.new-member", family: "binder", key: "slot:newMember", when: singular, does: "transparent", anchors: [NEW_MEMBER], why: "A noun mentioned for the first time says the claim holds of one such thing." },
   { name: "binder.new-members", family: "binder", key: "slot:newMember", when: (f) => !singular(f), does: "scoped", anchors: [NEW_MEMBER], why: "A plural or numbered first-mention noun binds several, and the claim is about them." },
-  { name: "binder.every-kind", family: "binder", key: "joinSeries:ua", when: (f) => !!f.hosted && !!universalInstance(f.hosted), does: "transparent", anchors: [UNIVERSALS], why: "*Every K*, closed with no leftovers, holds of each K in the situation." },
-  { name: "binder.hooked-every", family: "binder", key: "joinSeries:ua", when: hookedClosed, does: "transparent", anchors: ["hooked-joins.md#hooked-joins"], why: "A closed `zual` bounded by a hook covers everything the hook bounds." },
-  { name: "binder.everything-closed", family: "binder", key: "joinSeries:ua", when: (f) => everyList(f, ENDING.concrete) && !(f.hosted && universalInstance(f.hosted)) && !hookedClosed(f), does: "transparent", anchors: ["joins.md#everything-ua"], why: "A closed `zual`, bare or with items, holds of everything but the items before it." },
-  { name: "binder.everything", family: "binder", key: "joinSeries:ua", when: (f) => everyList(f, ENDING.abstract), does: "scoped", anchors: ["joins.md#everything-ua"], why: "An open `zuam` leaves exceptions open: the claim is about a scope." },
-  { name: "binder.no-kind", family: "binder", key: "joinSeries:u:kind", does: "denied", anchors: [UNIVERSALS], why: "*No K* is `zul` and a kind: it denies the claim of each K." },
-  { name: "binder.but", family: "binder", key: "joinSeries:uo", does: "scoped", anchors: ["rank-joins.md#invert-u-stacks"], why: "A `uo` binder ranks who counts: the claim is about a scope." },
+  { name: "binder.every-kind", family: "binder", key: "joinSeries:everythingBut", when: (f) => !!f.hosted && !!universalInstance(f.hosted), does: "transparent", anchors: [UNIVERSALS], why: "*Every K*, closed with no leftovers, holds of each K in the situation." },
+  { name: "binder.hooked-every", family: "binder", key: "joinSeries:everythingBut", when: hookedClosed, does: "transparent", anchors: ["hooked-joins.md#hooked-joins"], why: "A closed `zual` bounded by a hook covers everything the hook bounds." },
+  { name: "binder.everything-closed", family: "binder", key: "joinSeries:everythingBut", when: (f) => everyList(f, ENDING.concrete) && !(f.hosted && universalInstance(f.hosted)) && !hookedClosed(f), does: "transparent", anchors: ["joins.md#everything-ua"], why: "A closed `zual`, bare or with items, holds of everything but the items before it." },
+  { name: "binder.everything", family: "binder", key: "joinSeries:everythingBut", when: (f) => everyList(f, ENDING.abstract), does: "scoped", anchors: ["joins.md#everything-ua"], why: "An open `zuam` leaves exceptions open: the claim is about a scope." },
+  { name: "binder.no-kind", family: "binder", key: "joinSeries:not:kind", does: "denied", anchors: [UNIVERSALS], why: "*No K* is `zul` and a kind: it denies the claim of each K." },
+  { name: "binder.but", family: "binder", key: "joinSeries:rankLess", does: "scoped", anchors: ["rank-joins.md#invert-u-stacks"], why: "A `uo` binder ranks who counts: the claim is about a scope." },
 ];
 
 /**
