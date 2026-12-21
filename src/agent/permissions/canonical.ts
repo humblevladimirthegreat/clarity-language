@@ -10,9 +10,10 @@ import type { ClassifyTables } from "../../parse/classify.js";
 import { project, type MeaningReading } from "../../realize/meaning.js";
 import { realize } from "../../realize/realize.js";
 import { readTurns } from "./check.js";
+import { ENDING } from "../../parse/ending-jobs.js";
 
 /** The say word's endings in the text's order: the rules, a person, nobody. */
-const ENDING_ORDER = ["l", "m", "r"];
+const ENDING_ORDER: string[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
 
 /** A call rides on a say record: it names who is addressed, not the act (docs/meta/agent-permissions.md#canonical-text). */
 const RIDERS = { frame: (f: { family: string }) => f.family === "call" };

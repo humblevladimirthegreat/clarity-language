@@ -14,6 +14,7 @@ import { unlessRejected } from "../../parse/try-parse.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { rootOf } from "../../realize/words.js";
 import { ACTION_SENSES, checkPermission, readTurns, type ActionClass, type CheckOptions, type PermissionResult, type ToolCall } from "./check.js";
+import { ENDING, endingCode } from "../../parse/ending-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */
 export type AskStateOptions = CheckOptions & Pick<ToolCall, "kind" | "folders">;
@@ -40,7 +41,7 @@ function actionOf(verb: Term | undefined, tables: ClassifyTables): ActionClass |
 }
 
 /** The name word a named term is (`azozon`), as a call names its agent. */
-const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && t.values?.["ending"] === "n" ? `${t.root}n` : undefined);
+const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && t.values?.["ending"] === ENDING.named ? `${t.root}${endingCode(ENDING.named)}` : undefined);
 
 const payloadOf = (t: Term | undefined): string | undefined => (t?.kind === "literal" ? t.payload : undefined);
 

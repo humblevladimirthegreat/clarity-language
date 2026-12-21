@@ -9,6 +9,7 @@ import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
 import { parseWord, WordParseError } from "../parse/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type AgebenLintKind = "parse" | "unknown-root";
 
@@ -153,7 +154,7 @@ export function lintAgebenToken(
 
   // A resume (-r) of a stem outside the lexicon is fine when its antecedent appears earlier in the block.
   const missing = unknownLexiconContentRoots(word, known, tables.inventory).filter(
-    (root) => !(word.ending === "r" && resumeStems.has(root)),
+    (root) => !(word.ending === ENDING.resume && resumeStems.has(root)),
   );
   if (missing.length > 0) {
     return { kind: "unknown-root", detail: `not in the lexicon: ${missing.join(", ")}` };

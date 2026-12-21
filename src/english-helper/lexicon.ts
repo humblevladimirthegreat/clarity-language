@@ -9,6 +9,8 @@
  */
 import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow, RoleLetter } from "../lexicon-search.js";
+import { ENDING } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 
 export const LEXICON_TIERS = ["root", "alias", "compound", "overlay"] as const;
 export type LexiconTier = (typeof LEXICON_TIERS)[number];
@@ -111,8 +113,8 @@ export function lookupLexicon(index: LexiconIndex, words: readonly string[]): Le
 }
 
 /** The ending a sense side takes: **-l** for the concrete sense, **-m** for the abstract one. */
-export function sideEnding(side: LexiconSuggestion["side"]): "l" | "m" | undefined {
-  return side === "concrete" ? "l" : side === "abstract" ? "m" : undefined;
+export function sideEnding(side: LexiconSuggestion["side"]): Ending | undefined {
+  return side === "concrete" ? ENDING.concrete : side === "abstract" ? ENDING.abstract : undefined;
 }
 
 /** Root tier suggestions by root form: the published row a house-cast name is built on (*Azawan* → `azawa`). */

@@ -7,6 +7,8 @@ import { wordConstructions } from "../parse/construction-trace.js";
 import type { LexWord, NumberMarker, NumberStem } from "../parse/types.js";
 import { wordFrames, type FrameEntry } from "./frames.js";
 import { TERM_KEYS, type TermKey } from "./term-keys.js";
+import { endingSpelling } from "../parse/ending-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -274,7 +276,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
     case "role":
       return [word.pos ?? ""];
     case "ending":
-      return [word.ending ?? ""];
+      return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];
     case "root":
       if (family.kind === "content") return family.roots;
       if (family.kind === "x") return [...family.leftRoots, ...(family.rightRoots ?? [])];

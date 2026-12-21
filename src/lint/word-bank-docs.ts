@@ -16,6 +16,7 @@ import { collectExamples } from "../find/examples.js";
 import { practiceRanges } from "./practice-sections.js";
 import { normalizeEnglish } from "../lexicon-published-lint.js";
 import { bankRows, practiceBank, findRootsTable, decodeEntities, isForeignPayload, foreignPayload, drillStartOf, vocabUses, bankRoots } from "./word-bank-tables.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 export type WordBankFinding = {
   line: number;
@@ -117,7 +118,7 @@ const specialBankEnglish = closedDerived(
 );
 
 function specialPronounEnglish(morph: ReturnType<typeof parseWord>): string | undefined {
-  if (morph.ending !== "n" || morph.family.kind !== "content" || morph.family.roots.length !== 1) return undefined;
+  if (morph.ending !== ENDING.named || morph.family.kind !== "content" || morph.family.roots.length !== 1) return undefined;
   return specialBankEnglish()[morph.family.roots[0]!];
 }
 
@@ -130,7 +131,7 @@ function allowedSenses(
   const word = classify(morph, tables);
   add(all, senseLabel(word, tables)?.split("-x-").join("-"));
   // **-ln** is one thing the name applies to: *an Azawan* (proper-names.md#name-instance--ln).
-  if (morph.ending === "ln") {
+  if (morph.ending === ENDING.nameInstance) {
     const name = senseLabel(word, tables)?.replace(/\.instance$/, "").split("-x-").join("-");
     add(all, name && `a ${name}`);
     add(all, name && `an ${name}`);
@@ -148,7 +149,7 @@ function allowedSenses(
         add(hostLemmas, pub.abstract);
       }
       const packed =
-        ending === "m" ? pub.posEnglish.abstract : pub.posEnglish.concrete;
+        ending === ENDING.abstract ? pub.posEnglish.abstract : pub.posEnglish.concrete;
       if (morph.pos) add(all, packed[morph.pos]);
       for (const lemma of Object.values(pub.posEnglish.concrete)) add(all, lemma);
       for (const lemma of Object.values(pub.posEnglish.abstract)) add(all, lemma);
@@ -173,9 +174,9 @@ function allowedSenses(
 
   const senseForm =
     morph.family.kind === "content" && morph.family.roots.length === 1 && ending
-      ? morph.family.roots[0]! + ending
+      ? morph.family.roots[0]! + endingCode(ending)
       : morph.family.kind === "joinMarker" && ending
-        ? morph.family.series + ending
+        ? morph.family.series + endingCode(ending)
         : null;
 
   for (const row of tables.overlays.values()) {

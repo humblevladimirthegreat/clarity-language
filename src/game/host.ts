@@ -15,6 +15,7 @@ import { greetingDrafts, whichDrafts } from "./generate.js";
 import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */
 export const UNMADE = "";
@@ -54,7 +55,7 @@ const POINTER_ROLES: Record<string, "agent" | "patient" | "recipient"> = { z: "a
 const isPointer = (word: LexWord) => word.family.kind === "x" && word.family.xFamily === "pointer";
 
 function pointerRole(word: LexWord): "agent" | "patient" | "recipient" | undefined {
-  if (word.family.kind !== "x" || word.family.reachVowel !== "u" || word.family.pointerVowel !== "e" || word.ending !== "r") return undefined;
+  if (word.family.kind !== "x" || word.family.reachVowel !== "u" || word.family.pointerVowel !== "e" || word.ending !== ENDING.resume) return undefined;
   return POINTER_ROLES[word.family.part ?? ""];
 }
 
@@ -183,7 +184,7 @@ function resolveTerm(term: Term, reach: Reach): Resolution {
       // No entity is the turn's *we* yet: looked for by its root, as a name in a role.
       return byRoot(reach, contentRoot(term.word)!, true, adjsOf(term), false);
     case "thing":
-      return byRoot(reach, term.root, term.named, adjsOf(term), term.head.ending === "l");
+      return byRoot(reach, term.root, term.named, adjsOf(term), term.head.ending === ENDING.concrete);
     case "pronoun": {
       const word = term.word;
       if (isPointer(word)) {
@@ -197,7 +198,7 @@ function resolveTerm(term: Term, reach: Reach): Resolution {
       const root = to.kind === "thing" ? to.root : contentRoot(word)!;
       // The generic pronoun is looked for as a name, as it was in a role before it was a pronoun of its sort.
       const named = to.kind === "thing" ? to.named : to.kind === "pronoun" && to.sort === "generic";
-      return byRoot(reach, root, named, adjsOf(to), word.ending === "l");
+      return byRoot(reach, root, named, adjsOf(to), word.ending === ENDING.concrete);
     }
     case "blank":
     case "literal":

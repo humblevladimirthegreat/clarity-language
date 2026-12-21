@@ -5,6 +5,7 @@
  */
 
 import { parseCsv } from "./csv.js";
+import { ENDING, endingCode } from "./parse/ending-jobs.js";
 
 export const ROLE_LETTERS = ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] as const;
 
@@ -437,12 +438,15 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
 }
 
 export function senseFormRoot(senseForm: string): string {
-  const match = senseForm.match(/^(.+)([lmnr])$/);
+  const match = senseForm.match(new RegExp(`^(.+)(${SENSE_FORM_ENDINGS().join("|")})$`));
   return match ? match[1]! : senseForm;
 }
 
+/** The one-letter endings a sense form can end in, as the letters of its code. */
+const SENSE_FORM_ENDINGS = (): string[] => [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map(endingCode);
+
 export function senseFormEnding(senseForm: string): string | null {
-  const match = senseForm.match(/([lmnr])$/);
+  const match = senseForm.match(new RegExp(`(${SENSE_FORM_ENDINGS().join("|")})$`));
   return match ? match[1]! : null;
 }
 
@@ -504,8 +508,8 @@ export function attachOverlays(rows: PublishedRow[], overlays: OverlayRow[]): Ma
     }
 
     const keys: Array<[string, string]> = [
-      [`${row.root}\0l`, "l"],
-      ...(row.abstract ? [[`${row.root}\0m`, "m"] as [string, string]] : []),
+      [`${row.root}\0${endingCode(ENDING.concrete)}`, ENDING.concrete],
+      ...(row.abstract ? [[`${row.root}\0${endingCode(ENDING.abstract)}`, ENDING.abstract] as [string, string]] : []),
     ];
 
     for (const [key] of keys) {

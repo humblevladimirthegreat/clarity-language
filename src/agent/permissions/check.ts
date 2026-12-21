@@ -16,6 +16,7 @@ import { project } from "../../realize/meaning.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, rootOf, wordLeaf } from "../../realize/words.js";
 import { questionFor, type Question } from "./question.js";
+import { ENDING } from "../../parse/ending-jobs.js";
 
 /** What a tool call does: read a file, write one, run a command, send a message. */
 export type ActionClass = "read" | "write" | "run" | "send";
@@ -110,7 +111,7 @@ function senseLeaf(pos: string, sense: string | undefined, what: string, tables:
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
-  const word = leaf(pos, root, "l", tables);
+  const word = leaf(pos, root, ENDING.concrete as Parameters<typeof leaf>[2], tables);
   invariant(word !== undefined, () => `the root ${root} has no ${pos}- form`);
   return word;
 }
@@ -228,7 +229,7 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
       return { verdict: "deny", basis: "forbidden" };
     case "open":
       // Their call is the agent's own choice only when someone said it: the tacit ending is nobody's say.
-      return s.holds.some((h) => h.ending !== "r") ? { verdict: "allow", basis: "choice" } : quiet;
+      return s.holds.some((h) => h.ending !== ENDING.resume) ? { verdict: "allow", basis: "choice" } : quiet;
     case "none":
     case "unsettled":
       return quiet;

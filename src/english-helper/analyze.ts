@@ -19,6 +19,8 @@ import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type Lexicon
 import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
+import { ENDING, endingCode, endingSpelling } from "../parse/ending-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 
 /** Every tier, best first. */
 export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synonym", "broader", "route", "live", "gap"] as const;
@@ -365,14 +367,14 @@ const BEFORE_ITEM = new Set<WordClass>(["determiner", "auxiliary", "modal", "adv
 function spellJoinVowel(data: HelperData, job: JobSuggestion, terms: readonly TaggedTerm[], end: number, roleOf: (k: number) => string | undefined): void {
   if (!job.link.startsWith(JOINS_PAGE) || !/^[aeiou]{1,2}$/.test(job.form)) return;
   const vowel = job.form;
-  const ending = M_JOIN_VOWELS.has(vowel) ? "m" : "l";
-  job.form = `role letter + ${vowel} + -${ending}`;
+  const ending = M_JOIN_VOWELS.has(vowel) ? ENDING.abstract : ENDING.concrete;
+  job.form = `role letter + ${vowel} + -${endingSpelling(ending, defaultFormInventory())}`;
   let k = end;
   while (k < terms.length && (ARTICLES.has(terms[k]!.normal) || BEFORE_ITEM.has(terms[k]!.cls))) k++;
   if (k >= terms.length) return;
   const role = spellRole(roleOf(k) ?? "");
   if (!/^[zdbvg]$/.test(role)) return;
-  const word = `${role}${vowel}${ending}`;
+  const word = `${role}${vowel}${endingCode(ending)}`;
   if (!data.wordParses || data.wordParses(word)) job.phrase = word;
 }
 
@@ -387,7 +389,8 @@ const nameRoots = new WeakMap<LexiconIndex, Map<string, LexiconSuggestion>>();
 function nameRoot(data: HelperData, t: TaggedTerm): LexiconSuggestion | undefined {
   let byForm = nameRoots.get(data.lexicon);
   if (!byForm) nameRoots.set(data.lexicon, (byForm = rootsByForm(data.lexicon)));
-  return t.normal.endsWith("n") ? byForm.get(t.normal.slice(0, -1)) : undefined;
+  const named = endingCode(ENDING.named);
+  return t.normal.endsWith(named) ? byForm.get(t.normal.slice(0, -named.length)) : undefined;
 }
 
 /** Tiers whose form is a root or compound stem, so role letter + form + ending spells a word. */
@@ -395,15 +398,15 @@ const SPELLED_TIERS = new Set<LexiconSuggestion["tier"]>(["root", "compound", "s
 
 function asRootSuggestion(data: HelperData, s: LexiconSuggestion, role: string | undefined, name = false): RootSuggestion {
   const out: RootSuggestion = { ...s, kind: "lexicon", ...(role ? { role } : {}), ...(role && ROLE_LINKS[role] ? { roleLink: ROLE_LINKS[role] } : {}), ...(name ? { name: true } : {}) };
-  const ending = name ? "n" : sideEnding(s.side);
+  const ending = name ? ENDING.named : sideEnding(s.side);
   if (role && ending && SPELLED_TIERS.has(s.tier)) {
-    const word = `${spellRole(role)}${s.form}${ending}`;
+    const word = `${spellRole(role)}${s.form}${endingCode(ending)}`;
     if (!data.wordParses || data.wordParses(word)) out.word = word;
   }
   if (role && s.tier === "alias" && s.senses) {
     const sides = (["concrete", "abstract"] as const).flatMap((side) => {
       const sense = s.senses![side];
-      const word = `${spellRole(role)}${s.form}${sideEnding(side)}`;
+      const word = `${spellRole(role)}${s.form}${endingCode(sideEnding(side)!)}`;
       return sense && (!data.wordParses || data.wordParses(word)) ? [{ side, sense, word }] : [];
     });
     if (sides.length) out.sideWords = sides;
@@ -465,7 +468,7 @@ function compoundSuggestions(data: HelperData, modifier: { term: TaggedTerm; slo
   const ending = sideEnding(head.side);
   if (!ending) return [];
   const stem = `${left.form}x${head.form}`;
-  const form = `${spellRole(role)}${stem}${ending}`;
+  const form = `${spellRole(role)}${stem}${endingCode(ending)}`;
   if (data.wordParses && !data.wordParses(form)) return [];
   const part = (english: string, s: RootSuggestion) => ({ english, form: s.form, emoji: s.emoji, sense: s.sense });
   return [{ kind: "live", tier: "live", form, stem, role, parts: [part(modifier.term.normal, left), part(head.sense, head)], link: COMPOUND_LINKS.live }];
@@ -512,7 +515,7 @@ function roleSuggestions(data: HelperData, t: TaggedTerm, role: string | undefin
     const stems = [...(modRoot ? [{ stem: `${modRoot.form}x${root.form}`, modifier: { english: modifier!.normal, root: modRoot.form } }] : []), { stem: root.form }];
     for (const { stem, modifier: mod } of stems) {
       for (const practiced of [true, false]) {
-        const form = `${role}w${practiced ? "o" : "u"}z${stem}${ending}`;
+        const form = `${role}w${practiced ? "o" : "u"}z${stem}${endingCode(ending)}`;
         if (data.wordParses && !data.wordParses(form)) continue;
         out.push({
           kind: "role",
@@ -864,11 +867,11 @@ function spellSakes(data: HelperData, slots: readonly Slot[], text: string): voi
   if (!vowel || !roots.length) return;
   const words = ` ${text.toLowerCase().replace(/[^\p{L}\p{N}' ]+/gu, " ").replace(/\s+/g, " ")} `;
   const said = (cues: readonly string[]) => cues.some((c) => words.includes(` ${c} `));
-  const ending = said(SAKE_ENDINGS[vowel]!.l) ? "l" : said(SAKE_ENDINGS[vowel]!.r) ? "r" : "m";
+  const ending = said(SAKE_ENDINGS[vowel]!.l) ? ENDING.concrete : said(SAKE_ENDINGS[vowel]!.r) ? ENDING.resume : ENDING.abstract;
   const owned = slots.some((slot) => slot.text.toLowerCase() === "my");
   const role = vowel === "a" || vowel === "u" ? (owned ? "g" : "w") : "th";
   for (const s of roots) {
-    const word = `${role}${s.form}th${vowel}${ending}`;
+    const word = `${role}${s.form}th${vowel}${endingCode(ending)}`;
     if (data.wordParses && !data.wordParses(word)) continue;
     s.phrase = role === "w" ? `${word} goyem` : word;
   }

@@ -19,6 +19,7 @@ import {
   stanceValue,
 } from "./query.js";
 import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
+import { endingCode } from "../parse/ending-jobs.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
 export type MapField = (typeof MAP_FIELDS)[number];
@@ -188,7 +189,7 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
   }
 
   if (family.kind === "hookCompound") {
-    const at = prefix.length + family.leftRoot.length + family.leftEnding.length;
+    const at = prefix.length + family.leftRoot.length + endingCode(family.leftEnding).length;
     if (raw.slice(at, at + family.hook.length) === family.hook) {
       need("form", family.hook, at, family.hook);
     } else if (mapped(maps, "form", family.hook) && mapped(maps, "form", family.hook) !== family.hook) {
