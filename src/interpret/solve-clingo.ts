@@ -68,11 +68,12 @@ async function solve(program: string, models: number, args: string[]): Promise<R
     const result = (await (await clingo()).run(program, models, args)) as {
       Result: string;
       Error?: string;
-      Call?: ({ Witnesses?: { Value: string[]; Costs?: number[] }[] } | null)[];
+      Call?: ({ Witnesses?: { Value?: string[]; Costs?: number[] }[] } | null)[];
       Models?: { More?: string };
     };
     if (result.Result === "ERROR") return { ok: false, why: `The solver failed: ${result.Error ?? "unknown error"}.` };
-    const found = result.Call?.[0]?.Witnesses ?? [];
+    // fallback: under a core-guided or hierarchical `--opt-strategy`, clingo-wasm also prints bound entries (`Lower`) with no `Value`.
+    const found = (result.Call?.[0]?.Witnesses ?? []).filter((w): w is { Value: string[]; Costs?: number[] } => w.Value !== undefined);
     // fallback: a program with no `#minimize` prints no costs.
     const costs = found.map((w) => w.Costs ?? []);
     return { ok: true, unsat: result.Result === "UNSATISFIABLE", witnesses: found.map((w) => w.Value), costs, more: result.Models?.More === "yes" };
