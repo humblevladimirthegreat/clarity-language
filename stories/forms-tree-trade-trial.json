@@ -4,9 +4,9 @@
     "status": "todo"
   },
   "priority": {
-    "at": "2026-12-21T21:38:16.078Z",
-    "by": "runner",
-    "value": 0.001
+    "at": "2026-12-21T22:11:58.146Z",
+    "by": "ui",
+    "value": 6
   },
   "skipRetro": false,
   "staged": {}

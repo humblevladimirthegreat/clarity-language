@@ -122672,5 +122672,548 @@
       "id": "forms-fragment-trial",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T21:46:30.991Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 6438,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T21:46:31.153Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:46:31.141Z",
+      "id": "forms-job-closed-sets",
+      "kind": "taken-up"
+    },
+    "seq": 6439,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:46:32.059Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-closed-sets",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6440,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:46:32.088Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-closed-sets",
+      "kind": "run-started"
+    },
+    "seq": 6441,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:47:37.316Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 6442,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:05:57.632Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 3,
+      "id": "forms-job-closed-sets",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: four fields flipped one by one (act words and the job-keyed row machinery C2, overlay senses C3 ~97k with the registry ids tied to the parse trace, pronouns C4 ~30k, hooks ~290 sites in 66 files: stage A C5 ~150k by two leaves, then the flip C6 with a per-set member design and its tests C7), then the trade test, learner spellings, docs and the close; the sibling stories forms-fixed-codes (~370 sites) and forms-job-series (~250) each ran 3",
+      "to": 5
+    },
+    "seq": 6443,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:06:22.855Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-closed-sets",
+      "kind": "phase-started"
+    },
+    "seq": 6444,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:06:33.339Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.71
+      },
+      "finished": "1",
+      "id": "forms-job-closed-sets",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 4.71
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.71
+      }
+    },
+    "seq": 6445,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:09:44.286Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-cap",
+      "kind": "phase-started"
+    },
+    "seq": 6446,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:09:52.568Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.31
+      },
+      "finished": "1",
+      "id": "cloud-cap",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 6.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.31
+      }
+    },
+    "seq": 6447,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:09:55.769Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-cap",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 6448,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:11:58.146Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 6449,
+    "subject": {
+      "id": "forms-tree-trade-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:51:03.361Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-closed-sets",
+      "kind": "phase-started"
+    },
+    "seq": 6450,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T22:53:12.707Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 100
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6451,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T22:53:28.378Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.82
+      },
+      "finished": "2",
+      "id": "forms-job-closed-sets",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 7.82
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.82
+      }
+    },
+    "seq": 6452,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:01:37.255Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-cap",
+      "kind": "phase-started"
+    },
+    "seq": 6453,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:01:39.103Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 13.3
+      },
+      "finished": "2",
+      "id": "cloud-cap",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 13.3
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 13.3
+      }
+    },
+    "seq": 6454,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:01:39.245Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-cap",
+      "kind": "finishing"
+    },
+    "seq": 6455,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:01:39.277Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T23:01:39.267Z",
+      "id": "cloud-cap",
+      "kind": "step-begun",
+      "main": "1326c143c2b4666a4faca09ace8f9b16d9578dce",
+      "step": "retro",
+      "tip": "5e9bc270fd1e32c9ddc538c4da96479c3ac86937"
+    },
+    "seq": 6456,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:54.648Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-cap",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 99
+        },
+        "cells": {
+          "opus/session": 1.29
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.29
+      }
+    },
+    "seq": 6457,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:54.683Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T23:05:54.674Z",
+      "id": "cloud-cap",
+      "kind": "step-begun",
+      "main": "1326c143c2b4666a4faca09ace8f9b16d9578dce",
+      "step": "rebase",
+      "tip": "80340739ccbc92fdd1e7354ae67a235f9d981226"
+    },
+    "seq": 6458,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:54.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T23:05:54.821Z",
+      "id": "cloud-cap",
+      "kind": "step-begun",
+      "main": "1326c143c2b4666a4faca09ace8f9b16d9578dce",
+      "step": "merge",
+      "tip": "ddb78fac2681312c1f998d81a11e5fbb2f69a55c"
+    },
+    "seq": 6459,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:55.048Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T23:05:55.037Z",
+      "id": "cloud-cap",
+      "kind": "step-begun",
+      "main": "356f4cdef98c33140025ac7ff02caaf50701e3f9",
+      "step": "fold",
+      "tip": "ddb78fac2681312c1f998d81a11e5fbb2f69a55c"
+    },
+    "seq": 6460,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:55.547Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T23:05:55.537Z",
+      "id": "cloud-cap",
+      "kind": "step-begun",
+      "main": "356f4cdef98c33140025ac7ff02caaf50701e3f9",
+      "step": "cleanup",
+      "tip": "ddb78fac2681312c1f998d81a11e5fbb2f69a55c"
+    },
+    "seq": 6461,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T23:05:56.090Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 42,
+        "lines": {
+          "backlog": {
+            "added": 90,
+            "moved": 0,
+            "removed": 79
+          },
+          "code": {
+            "added": 750,
+            "moved": 17,
+            "removed": 138
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 22,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 105,
+            "moved": 0,
+            "removed": 95
+          },
+          "test": {
+            "added": 573,
+            "moved": 0,
+            "removed": 19
+          }
+        },
+        "lines_added": 1540,
+        "lines_modified": 221,
+        "lines_removed": 334
+      },
+      "id": "cloud-cap",
+      "kind": "done"
+    },
+    "seq": 6462,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
   }
 ]

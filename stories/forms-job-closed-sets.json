@@ -1,7 +1,71 @@
 {
   "created": "2026-12-21T13:28:56.271Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.71
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.82
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "3",
+    "phases": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rest": false,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 4.71
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.71
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 99
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 7.82
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.82
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-21T21:46:31.141Z"
   },
   "priority": {
     "at": "2026-12-21T13:28:56.271Z",
@@ -17,6 +81,15 @@
       "phase": null,
       "reason": "about 15 sets of four parts (whole words, overlay senses, pronoun roots, hooks), read from CSVs and form tables: one context a part or two, no single count yet",
       "to": 3
+    },
+    {
+      "after": null,
+      "at": "2026-12-21T22:05:57.632Z",
+      "by": "agent",
+      "from": 3,
+      "phase": "1",
+      "reason": "map forecast: four fields flipped one by one (act words and the job-keyed row machinery C2, overlay senses C3 ~97k with the registry ids tied to the parse trace, pronouns C4 ~30k, hooks ~290 sites in 66 files: stage A C5 ~150k by two leaves, then the flip C6 with a per-set member design and its tests C7), then the trade test, learner spellings, docs and the close; the sibling stories forms-fixed-codes (~370 sites) and forms-job-series (~250) each ran 3",
+      "to": 5
     }
   ],
   "skipRetro": false,
