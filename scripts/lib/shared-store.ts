@@ -2,7 +2,8 @@
  * The clone's shared stores of tool records: a folder in the common git directory, one JSON file per inputs key
  * (`inputsKey` of engine-diff-record.ts), so a record one checkout made serves every checkout and branch of the
  * clone whose commit has the same key. `engine-diff/` holds `engine-diff` saves, `verify-full/` full verifies,
- * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against. A tool that computes a missing record holds
+ * `sweep-accounting/` the `sweep` counts `sweep --diff` compares against, `variant-fork/` the `round-trip variants`
+ * keys at a fork from `main` that `verify` names as inherited. A tool that computes a missing record holds
  * the store's compute lock (`underFlock` on LOCK_NAME) and looks in the store again first, so checkouts that miss the
  * same key at once compute it once.
  */
@@ -31,6 +32,9 @@ export const VERIFY_STORE: SharedStore = { name: "verify-full", keep: 20 };
 
 /** `sweep` counts of a commit, the base a `sweep --diff` compares against (sweep-base.ts). */
 export const SWEEP_STORE: SharedStore = { name: "sweep-accounting", keep: 12 };
+
+/** The `round-trip variants` job's failing keys at a fork from `main`, which `verify` names as inherited (variant-fork-record.ts). */
+export const VARIANT_FORK_STORE: SharedStore = { name: "variant-fork", keep: 12 };
 
 /** The folder of `store` for the clone `root` belongs to, in its common git directory; undefined outside git. */
 export function sharedStoreDir(root: string, store: SharedStore, git: GitRun = STORE_GIT): string | undefined {

@@ -29,6 +29,7 @@ import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
 import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
+import { ForkRecordError, forkVariantKeys, VARIANTS_JOB } from "./lib/variant-fork-record.ts";
 import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
@@ -42,6 +43,8 @@ const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
 const BUILD_LOG = tmpPath("logs", "build-last.log");
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
+/** The line, with their count, over the new `round-trip variants` keys the fork from main fails too (`splitInherited`). */
+export const INHERITED_HEADING = "inherited from main (the fork point fails them too):";
 /** How long a full run takes, for its start line. */
 const FULL_RUN_TIME = "about 2 min; a cold cache or a busy machine can pass 5";
 /** Places listed under one new lint key; the rest are counted. */
@@ -74,6 +77,10 @@ export const cli = defineCli({
     "the end of tmp/logs/verify-last.log. A full run prints a start line at once and, while it runs, the log gains the\n" +
     "cheat-sheet step's output and then the build's status lines, one per job as it finishes, so a run in the background\n" +
     "shows progress.\n\n" +
+    "A new `round-trip variants` key that the fork of HEAD from main fails too is listed apart, under `inherited from\n" +
+    "main (the fork point fails them too):`, and is no new error. The fork's keys are read only when the job has a new\n" +
+    "key, from the clone's shared store, `variant-fork/` in the common git directory, under the fork's engine-inputs key;\n" +
+    "on a miss they are computed once, in a snapshot of the fork under a heavy slot (scripts/lib/variant-fork-record.ts).\n\n" +
     "A full run (not --fast, --changed or --since) also writes tmp/state/verify-last-full.json: its raw keys and the HEAD\n" +
     "it started on, unless tracked files outside docs/backlog/, docs/plans/ and tmp/ were changed then (it removes a\n" +
     "stale record). Every such record is also filed in the clone's shared store, `verify-full/` in the common git\n" +
@@ -175,7 +182,9 @@ export const cli = defineCli({
       value: "REV",
       help:
         "--changed, plus the paths that differ between HEAD and its merge base with REV, so a committed branch (or a\n" +
-        "rebase) is checked against what it adds to REV",
+        "rebase) is checked against what it adds to REV. It also fails on each test file among those paths with no\n" +
+        "current record in scripts/lib/test-doc-reads.json (as `npm run -s test-doc-reads` judges one), naming the\n" +
+        "`npm run test-doc-reads -- --write FILE…` that records them; other unrecorded tests of the checkout do not count",
     },
     last: { type: "boolean", help: "alone: print the last run's new errors again, all of them, without building" },
     wait: {
@@ -190,6 +199,7 @@ export const cli = defineCli({
     0: ["PASS: no error new since the baseline", "the baseline saved or reused", "--last printed the list", "--wait printed the baseline's line"],
     1: [
       "FAIL: an error new since the baseline",
+      "FAIL: with --since, a changed test file with no current doc-reads record",
       "the build never reached its jobs (no baseline saved)",
       "--last found no list of new keys in the last run's log",
       "a full run asked for in a unit worktree",
@@ -356,16 +366,58 @@ function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
   return diff.out.split("\0").filter(Boolean);
 }
 
+/** The recorded doc-reads map (scripts/lib/test-doc-reads.json), empty when there is none. */
+function docReadsMap(): DocReads {
+  // fallback: optional data: a checkout with no record yet records no test.
+  return existsSync(DOC_READS) ? (JSON.parse(readFileSync(DOC_READS, "utf8")) as DocReads) : {};
+}
+
+/** The hash the doc-reads map stores for test file `test` of this checkout. */
+const testHash = (test: string): string => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));
+
 /** The tests that read any of the changed paths, from the recorded map; `unrecorded` collects the ones run for want of a current record. */
 function docTestsFor(unrecorded: string[]): (paths: readonly string[]) => string[] {
   return (paths) => {
     if (paths.length === 0) return [];
-    const map = existsSync(DOC_READS) ? (JSON.parse(readFileSync(DOC_READS, "utf8")) as DocReads) : {};
     const files = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
-    const found = docTests(map, files, (test) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8")), paths);
+    const found = docTests(docReadsMap(), files, testHash, paths);
     unrecorded.push(...found.unrecorded);
     return found.tests;
   };
+}
+
+/**
+ * --since: the changed paths that are test files (`testFiles`) with no current doc-reads record, judged as `npm run -s
+ * test-doc-reads` judges one: no entry that covers the whole checkout (`tracked`), or one of another source hash.
+ */
+export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlySet<string>, map: DocReads, hashOf: (test: string) => string): string[] {
+  return [...new Set(paths)].filter((path) => testFiles.has(path) && (!map[path]?.tracked || map[path].hash !== hashOf(path))).sort();
+}
+
+/**
+ * New keys split by the record of the fork from main: a `round-trip variants` key the record holds is inherited from
+ * main, not the branch's own. `read` gives the record's keys (undefined: no record), and runs only when a new key is
+ * the job's, so a run with none pays nothing.
+ */
+export async function splitInherited(fresh: readonly ErrorKey[], read: () => Promise<readonly ErrorKey[] | undefined>): Promise<{ fresh: ErrorKey[]; inherited: ErrorKey[] }> {
+  if (!fresh.some((key) => jobOf(key) === VARIANTS_JOB)) return { fresh: [...fresh], inherited: [] };
+  const atFork = new Set(await read());
+  const inherited = fresh.filter((key) => jobOf(key) === VARIANTS_JOB && atFork.has(key));
+  return { fresh: fresh.filter((key) => !inherited.includes(key)), inherited };
+}
+
+/** The keys at the fork from main for `splitInherited`, with the line that says where they came from, or a warning when there is no record. */
+async function forkKeysFor(notes: string[]): Promise<readonly ErrorKey[] | undefined> {
+  try {
+    const found = await forkVariantKeys(REPO_ROOT);
+    notes.push(found ? found.line : `no fork from main, so no ${VARIANTS_JOB} key is inherited`);
+    return found?.keys;
+  } catch (error) {
+    // fallback: model input that is reported: with no record every new key of the job counts as new, and the warning says why.
+    if (!(error instanceof ForkRecordError)) throw error;
+    notes.push(`warning: no record of the ${VARIANTS_JOB} keys at the fork from main (${error.message}); each new key of the job counts as new`);
+    return undefined;
+  }
 }
 
 /**
@@ -752,9 +804,16 @@ async function main(options: VerifyOptions): Promise<void> {
   if (read.text !== null) baseline = JSON.parse(read.text) as Baseline;
   const baselineRan = baseline.ran ? new Set(baseline.ran) : undefined;
   const result = compare(keys, baseline.keys, ran, options.allowGenerate ? generatePages() : undefined, baselineRan);
-  const pass = result.fresh.length === 0 && missed.length === 0;
+  // A new `round-trip variants` key the fork from main fails too is main's, not this change's.
+  const forkNotes: string[] = [];
+  const { fresh, inherited } = await splitInherited(result.fresh, () => forkKeysFor(forkNotes));
+  // --since: a test file the branch changed needs a current doc-reads record.
+  const unrecorded = changed && options.since !== undefined ? unrecordedChanged(changed.paths, new Set(globSync(TEST_PATTERNS, { cwd: REPO_ROOT })), docReadsMap(), testHash) : [];
+  const pass = fresh.length === 0 && missed.length === 0 && unrecorded.length === 0;
   const parts = [
-    `${result.fresh.length} new`,
+    `${fresh.length} new`,
+    ...(inherited.length ? [`${inherited.length} inherited from main`] : []),
+    ...(unrecorded.length ? [`${unrecorded.length} changed test file(s) with no doc-reads record`] : []),
     `${result.resolved.length} resolved`,
     `${baseline.keys.length - result.resolved.length - result.unchecked} baseline still open`,
   ];
@@ -778,21 +837,29 @@ async function main(options: VerifyOptions): Promise<void> {
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
   // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
-  const unbaselinedNotes = [...new Set(result.unbaselined.map(jobOf))].map((job) => {
-    const count = result.unbaselined.filter((k) => jobOf(k) === job).length;
+  const unbaselinedOwn = result.unbaselined.filter((k) => !inherited.includes(k));
+  const unbaselinedNotes = [...new Set(unbaselinedOwn.map(jobOf))].map((job) => {
+    const count = unbaselinedOwn.filter((k) => jobOf(k) === job).length;
     return `${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`;
   });
-  const ordered = byJobOrder(result.fresh);
+  const ordered = byJobOrder(fresh);
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
-  if (result.fresh.length > shown) console.log(`  ... ${result.fresh.length - shown} more new; all of them: npm run verify -- --last`);
+  if (fresh.length > shown) console.log(`  ... ${fresh.length - shown} more new; all of them: npm run verify -- --last`);
   const reruns = [rerunLine(ordered, testFiles), metaDocsRerunLine(ordered, locations)].filter((line): line is string => line !== null);
   for (const line of reruns) console.log(`  ${line}`);
-  const fixes = changed && !unit ? staleBlockFixes(result.fresh) : [];
+  const fixes = changed && !unit ? staleBlockFixes(fresh) : [];
   for (const line of fixes) console.log(`  ${line}`);
+  // Indented under their heading, so no reader of the log's closing list takes an inherited key for a new one.
+  const kept = [
+    ...forkNotes,
+    ...(inherited.length ? [`${INHERITED_HEADING} ${inherited.length}`, ...keyLines(inherited, assertions, locations, Infinity).lines.map((l) => `  ${l}`)] : []),
+    ...(unrecorded.length ? [`${unrecorded.length} test file(s) this branch changed with no current doc-reads record: ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
+  ];
+  for (const line of kept) console.log(`  ${line}`);
   // The whole list, uncapped, closes the log; --last prints it again.
   const all = keyLines(ordered, assertions, locations, Infinity).lines;
-  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${result.fresh.length})\n${[...all, ...reruns, ...fixes, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
+  appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${fresh.length})\n${[...all, ...reruns, ...fixes, ...kept, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
   for (const line of unbaselinedNotes) console.log(`  ${line}`);
   if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
   process.exit(pass ? 0 : 1);

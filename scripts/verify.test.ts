@@ -7,8 +7,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
+import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob } from "./verify.ts";
+import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, splitInherited, unrecordedChanged } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -114,6 +115,34 @@ describe("verify's job runner", () => {
     assert.deepEqual([lintJobsAtOnce(false, {}), lintJobsAtOnce(true, {})], [4, 1]);
     assert.equal(lintJobsAtOnce(true, { VERIFY_LINT_JOBS: "2" }), 2);
     assert.throws(() => lintJobsAtOnce(false, { VERIFY_LINT_JOBS: "0" }), /VERIFY_LINT_JOBS must be a whole number/);
+  });
+});
+
+describe("verify's new keys", () => {
+  const held = "round-trip variants | rose | held at the fork";
+  const own = "round-trip variants | rose | the branch's own";
+  const lint = "lint anchors | docs/x.md | dead link";
+
+  it("lists a round-trip variants key the fork's record holds as inherited, and keeps one it lacks as new", async () => {
+    let reads = 0;
+    const split = await splitInherited([lint, held, own], async () => (reads++, [held, lint]));
+    assert.deepEqual(split, { fresh: [lint, own], inherited: [held] });
+    assert.equal(reads, 1);
+  });
+
+  it("reads no record when no new key is the job's, and keeps every key new with no record", async () => {
+    let reads = 0;
+    assert.deepEqual(await splitInherited([lint], async () => (reads++, [lint])), { fresh: [lint], inherited: [] });
+    assert.equal(reads, 0);
+    assert.deepEqual(await splitInherited([own], async () => undefined), { fresh: [own], inherited: [] });
+  });
+
+  it("--since: names each changed test file with no current doc-reads record, and only those", () => {
+    const tests = new Set(["a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts"]);
+    const map: DocReads = { "a.test.ts": { hash: "ha", reads: [], tracked: true }, "b.test.ts": { hash: "old", reads: [], tracked: true }, "c.test.ts": { hash: "hc", reads: [] } };
+    const changed = ["src/x.ts", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "gone.test.ts"];
+    assert.deepEqual(unrecordedChanged(changed, tests, map, (test) => `h${test[0]}`), ["b.test.ts", "c.test.ts", "d.test.ts"]);
+    assert.deepEqual(unrecordedChanged(["src/x.ts"], tests, map, () => "none"), []);
   });
 });
 

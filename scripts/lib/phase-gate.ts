@@ -6,7 +6,7 @@
  * error that names no file counts, since it may be any file's. Its `test` keys are left to `npm test`.
  */
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { testFailureLines } from "./build-output.ts";
+import { parseTestFailures, testFailureLines } from "./build-output.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 
 /** The line that opens the full list of new keys at the end of `tmp/logs/verify-last.log` (`verify.ts`, `--last`). */
@@ -79,12 +79,80 @@ export function closedFileErrors(log: string, handoff: string): { failing: strin
   return { failing, held };
 }
 
-/** The gate's issue for a failing `npm test`, quoting its failing tests from the text `log` of the test log in checkout `root` (null: none). */
-export function testIssue(log: string | null, root: string): string {
-  const lines = log === null ? [] : testFailureLines(log, root);
+/**
+ * A failing test as the gate matches it across checkouts: the test file that declares it, relative to its checkout's
+ * root, and its name; `lines` is its block of `testFailureLines`, which the gate's issue quotes.
+ */
+export type GateFailure = { file: string; name: string; lines: string[] };
+
+/** The failing tests of the test log text `log` in checkout `root`; empty when the log lists none (a crash before the list). */
+export function gateFailures(log: string, root: string): GateFailure[] {
+  const failures = parseTestFailures(log, root);
+  if (!failures.length) return [];
+  // testFailureLines gives one block per failure, in order, each opening with `✖ ` (its other lines are indented).
+  const blocks: string[][] = [];
+  for (const line of testFailureLines(log, root)) {
+    if (line.startsWith("✖ ")) blocks.push([line]);
+    else blocks[blocks.length - 1]!.push(line);
+  }
+  return failures.map((f, i) => ({ file: f.testFile, name: f.name, lines: blocks[i]! }));
+}
+
+/** A rerun of failing test files: whether it passed, and the failing tests its log lists. */
+export type TestRerun = { passed: boolean; failures: readonly GateFailure[] };
+
+/** A failed full `npm test`'s failures, sorted by its reruns (`sortGateFailures`): those left to fix, and the two kinds that are not the branch's. */
+export type SortedFailures = { kept: GateFailure[]; passedOnRerun: GateFailure[]; alsoOnMain: GateFailure[] };
+
+const sameTest = (a: GateFailure, b: GateFailure): boolean => a.file === b.file && a.name === b.name;
+
+/**
+ * Sorts the branch's failing tests `branch` (the full `npm test`'s) by the rerun of their files on the branch, `rerun`,
+ * and the rerun on `main` of the files still failing, `main` (null: it did not run). A failure passed on the rerun when
+ * the rerun passed, or when it listed failures and not this one (a rerun that failed with no list vouches for none). Of
+ * the rest, a failure is `main`'s too when `main`'s rerun lists the same test (its file and name), not merely its file.
+ */
+export function sortGateFailures(branch: readonly GateFailure[], rerun: TestRerun, main: TestRerun | null): SortedFailures {
+  const out: SortedFailures = { kept: [], passedOnRerun: [], alsoOnMain: [] };
+  for (const failure of branch) {
+    const passed = rerun.passed || (rerun.failures.length > 0 && !rerun.failures.some((f) => sameTest(f, failure)));
+    if (passed) out.passedOnRerun.push(failure);
+    else if (main?.failures.some((f) => sameTest(f, failure))) out.alsoOnMain.push(failure);
+    else out.kept.push(failure);
+  }
+  return out;
+}
+
+/** How the gate's log line and issue name a failing test. */
+export function gateTestName(failure: GateFailure): string {
+  return `"${failure.name}" in ${failure.file}`;
+}
+
+/** The runner's log line for a failing test of story `id` the gate drops (`sortGateFailures`) as not the branch's. */
+export function droppedTestLine(id: string, failure: GateFailure, why: "rerun" | "main"): string {
+  return `run-queue: ${id}: ${gateTestName(failure)} ${why === "main" ? "also fails on main" : "passed on a rerun"}; not the branch's`;
+}
+
+/**
+ * The gate's issue for a failing `npm test`, quoting its failing tests from the text `log` of the test log in checkout
+ * `root` (null: none). With `sorted`, the reruns' sorting of them, it quotes only the failures left (`kept`), and names
+ * apart the ones dropped as not the branch's; the log then holds the branch's rerun of the failing files.
+ */
+export function testIssue(log: string | null, root: string, sorted?: SortedFailures): string {
+  const lines = sorted ? sorted.kept.flatMap((f) => f.lines) : log === null ? [] : testFailureLines(log, root);
   const shown = lines.slice(0, TEST_LINES).join(" / ");
   const more = lines.length > TEST_LINES ? ` (… ${lines.length - TEST_LINES} more lines)` : "";
-  return `the full \`npm test\` fails${shown ? `: ${shown}${more}` : ""}; its output is in \`${TEST_LOG}\``;
+  const dropped = sorted ? droppedNote(sorted) : "";
+  return `the full \`npm test\` fails${shown ? `: ${shown}${more}` : ""}; ${sorted ? "the rerun's" : "its"} output is in \`${TEST_LOG}\`${dropped}`;
+}
+
+/** The part of a test issue that names the failures the gate dropped; empty when it dropped none. */
+function droppedNote({ passedOnRerun, alsoOnMain }: SortedFailures): string {
+  const parts = [
+    ...(passedOnRerun.length ? [`${passedOnRerun.map(gateTestName).join(", ")} passed on a rerun`] : []),
+    ...(alsoOnMain.length ? [`${alsoOnMain.map(gateTestName).join(", ")} also fail${alsoOnMain.length === 1 ? "s" : ""} on main`] : []),
+  ];
+  return parts.length ? `; left out as not the branch's: ${parts.join("; ")}` : "";
 }
 
 /** The gate's issue for verify's new errors in closed files, or for a verify that left no list of them. */
