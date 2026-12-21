@@ -238,7 +238,7 @@ export const grammar = {
       advice: "Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).",
       message: "an offset from now (`blugorum grugel`, `blral`) goes only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant, so a dated claim says how you know it",
       cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it." },
         { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
         { anchor: "dated-channel.md#counting-from-now", quote: "To date a MAY claim, put the offset on a channel word beside it" },
         { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
