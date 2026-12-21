@@ -24,7 +24,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #firm-or-soft-act: 3 closed words, 21 grammar row cites (src/grammar/)
-- #act-for-now: 4 closed words, 16 grammar row cites (src/grammar/)
+- #act-for-now: 4 closed words, 17 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- firm-soft.md
 -->

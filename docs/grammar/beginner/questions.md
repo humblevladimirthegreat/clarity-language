@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
-- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 15 grammar row cites (src/grammar/)
+- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 35 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #fill-all: 14 grammar row cites (src/grammar/)
