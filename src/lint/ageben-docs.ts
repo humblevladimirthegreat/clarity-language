@@ -16,6 +16,7 @@ import { visitResult } from "../parse/ast-walk.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { classifyTokenBranch } from "../parse/tokens.js";
 import { parseWord } from "../parse/word.js";
+import { actWordJob } from "../parse/word-codes.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { traceFragment, traceTemplate, TraceError } from "./template-trace.js";
 import { fixPromptRanges } from "./practice-items.js";
@@ -28,7 +29,9 @@ import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeE
  *
  * Every code span gets exactly one class, and no class skips silently:
  * - **sentence**: ends in `.` / `?` / `!` and starts with an Ageben word → must parse as a sentence.
- * - **phrase**: two or more words, all Ageben-shaped, no final mark → must parse (or be marked a fragment).
+ * - **phrase**: two or more words, all Ageben-shaped, no final mark → must parse (or be marked a fragment). A phrase of
+ *   act and polar words alone, with no body (`yal yel`), names the run rather than saying it: a mention, checked as
+ *   words only ({@link isActWordMention}).
  * - **template**: has `…` / `...` or an all-caps placeholder (`A am B`, `DIR th ANCHOR`) → slots are filled
  *   with sample words and it must parse ([template-trace.ts](template-trace.ts)).
  * - **word**: one word → the per-word lint ({@link lintAgebenMarkdown}) covers it.
@@ -163,6 +166,18 @@ export function unhostedJoins(result: ParseResult): { host: LexWord; join: LexWo
   return out;
 }
 
+/**
+ * A period-less run of act and polar words with no body (`yal yel`, `yel yul`): a page names the pair, it does not say
+ * it, so the span is checked as words only. A run with a final period is a sentence and parses (`yal yel.` is refused,
+ * `actNoBody`).
+ */
+export function isActWordMention(text: string, tables: ClassifyTables): boolean {
+  const trimmed = text.trim();
+  if (/[.?!]$/.test(trimmed)) return false;
+  const words = spanWords(trimmed);
+  return words.length > 1 && words.every((word) => actWordJob(word, tables.inventory) !== undefined);
+}
+
 /** Receives each sentence span that parses, with its parse; `moved` when it follows `<!-- lint: moved -->`. */
 export type SentenceSink = (text: string, index: number, result: ParseResult, moved?: boolean) => void;
 
@@ -192,6 +207,10 @@ function lintSpanText(
     return;
   }
   if (cls !== "sentence" && cls !== "phrase") return;
+  if (cls === "phrase" && isActWordMention(text, tables)) {
+    for (const word of spanWords(text)) for (const id of wordSpanConstructions(word, tables)) used?.(id, index, text.trim());
+    return;
+  }
   const parsed = parseSpan(text, index, tables, used);
   if (typeof parsed !== "string") {
     if (cls === "sentence") sentences?.(text.trim(), index, parsed);

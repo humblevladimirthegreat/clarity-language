@@ -6405,7 +6405,7 @@
     "tracked": true
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "3a34895b1009",
+    "hash": "aa59be9b1746",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

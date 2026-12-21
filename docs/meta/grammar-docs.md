@@ -663,7 +663,7 @@ After editing Markdown under `docs/grammar/`, run **`npm run build`**: it checks
 | Span | Class | Check |
 |------|-------|-------|
 | Ends in `.` / `?` / `!` and starts with an Ageben word | sentence | full sentence parse (word order, fences, joins) |
-| Two or more Ageben words, no final mark | phrase | full parse |
+| Two or more Ageben words, no final mark | phrase | full parse; a run of act and polar words alone with no body (`yal yel`, naming a pair) is a mention, checked as words only |
 | One word | word | word parse + lexicon roots |
 | Contains `…` / `...` or an all-caps placeholder (`A am B`, `DIR th ANCHOR`) | template | slots filled with sample words; must parse, and is traced (placeholders alone, like `ROOT`, count as English) |
 | No Ageben-shaped word | English | not parsed |
