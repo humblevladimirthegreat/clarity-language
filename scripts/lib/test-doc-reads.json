@@ -365,7 +365,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "f8479285eaa7",
+    "hash": "314f88a928cb",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -373,7 +373,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "10272b3e5da5",
+    "hash": "d20d58d45e0f",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1941,7 +1941,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-content.test.ts": {
-    "hash": "fd7ecd2c6155",
+    "hash": "9663c4afd39e",
     "reads": [
       "package.json",
       "tsconfig.json"
