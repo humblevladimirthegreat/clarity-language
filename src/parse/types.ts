@@ -182,6 +182,11 @@ export type MorphWord = {
   /** A content resume pinned to one sense of the stem: **-rl** concrete, **-rm** abstract (`ending` is then `r`; resume-sense.md#resume-sense). */
   resumeSense?: SenseEnding;
   plural?: boolean;
+  /**
+   * The `closed.pronoun` member the word is (`speaker` for `zuwen`), set by `pronounShape` (classify.ts), whose root,
+   * ending and plural are then its job's (pronoun-parts.ts). A reader tests the job, never the word's letters.
+   */
+  pronoun?: MemberJob<"closed.pronoun">;
   /** What the word is built from. */
   family: MorphWordFamily;
 };

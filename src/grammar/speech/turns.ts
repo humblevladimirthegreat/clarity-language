@@ -196,7 +196,7 @@ export const grammar = {
     {
       id: "link.listener",
       shape: "predicate",
-      slots: [{ set: "closed.pronoun", root: "awan" }],
+      slots: [{ set: "closed.pronoun", root: "listener" }],
       predicate: "buildHeadTerm",
       reads: {
         class: "link",

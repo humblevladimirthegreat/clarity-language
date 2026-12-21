@@ -24,7 +24,9 @@ import {
   type HookCompoundParts,
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
-import { memberJob } from "./set-jobs.js";
+import { memberJob, memberOfCode } from "./set-jobs.js";
+import { type PronounParts, pronounParts } from "./pronoun-parts.js";
+import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
@@ -258,11 +260,10 @@ export const isNamedNounStandIn = (word: LexWord): boolean => word.reading === "
 export const fillsStandIn = (word: LexWord): boolean => word.reading === "standIn" || isNamedNounStandIn(word);
 
 /**
- * Soft *we*, `ayam` in a noun role (collectives.md#addressing-several-people): the handshake root on `-m` with no `-x`,
+ * Soft *we*, the `softWe` pronoun in a noun role (collectives.md#addressing-several-people),
  * the *we* term with a hedge on whether you really share the act, never a first mention of a kind.
  */
-export const isSoftWe = (word: LexWord): boolean =>
-  isNounLetter(word.pos) && word.ending === ENDING.abstract && !word.plural && word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.handshake;
+export const isSoftWe = (word: LexWord): boolean => isNounLetter(word.pos) && word.pronoun === "softWe";
 
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;
@@ -759,48 +760,47 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
 }
 
 /**
- * A pronoun (a `rootEnding` set of the code table, `closed.pronoun`) takes the root, ending and plural `-x` of its
- * job's code (`readCode`), so the gloss, the rows and the reader read its job, and a trade that gives the job a
- * spelling with or without `-x` reads no plural. `raw` keeps the word as written; undefined for any other word, or one
- * already written as its code.
+ * A pronoun (a `rootEnding` set of the code table, `closed.pronoun`) holds its job (`pronoun`), found by its spelling,
+ * and takes the root, ending and plural `-x` that job names (pronoun-parts.ts), so the gloss, the rows and the reader
+ * read its job, and a trade that gives the job a spelling with or without `-x` reads no plural. `raw` keeps the word as
+ * written; undefined for any other word.
  */
 function pronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "content" || family.roots.length !== 1) return undefined;
-  const code = pronounCodeOf(word, family.roots[0]!, tables);
-  return code && withPronounCode(word, code, { kind: "content", roots: [code.root] });
+  const job = pronounJobOf(word, family.roots[0]!, tables);
+  if (job === undefined) return undefined;
+  const parts = pronounParts(job);
+  return { ...withPronounParts(word, parts, { kind: "content", roots: [parts.root] }), pronoun: job };
 }
 
 /**
  * A holder or a viewpoint lateral whose anchor, written as its noun would be (`theyom` + `ayan`, `hewuhoth` + `awan`;
- * holder.md#naming-a-holder, viewpoint.md#a-side-of-a-facing-person), is a pronoun takes the pronoun's code as
- * `pronounShape` does: the anchor's root, and the word's ending and plural `-x`, which are the anchor's.
+ * holder.md#naming-a-holder, viewpoint.md#a-side-of-a-facing-person), is a pronoun takes the parts of the pronoun's job
+ * as `pronounShape` does: the anchor's root, and the word's ending and plural `-x`, which are the anchor's. The word is
+ * no pronoun, so it holds no `pronoun`; undefined when it is already written as those parts.
  */
 function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "x" || (family.xFamily !== "holder" && family.xFamily !== "lateral") || family.rightRoots?.length !== 1) return undefined;
-  const code = pronounCodeOf(word, family.rightRoots[0]!, tables);
-  return code && withPronounCode(word, code, { ...family, rightRoots: [code.root] });
+  const job = pronounJobOf(word, family.rightRoots[0]!, tables);
+  if (job === undefined) return undefined;
+  const parts = pronounParts(job);
+  if (parts.root === family.rightRoots[0] && parts.ending === word.ending && parts.plural === Boolean(word.plural)) return undefined;
+  return withPronounParts(word, parts, { ...family, rightRoots: [parts.root] });
 }
 
-/** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
-type PronounCode = { root: string; ending: typeof ENDING.abstract | typeof ENDING.named; plural: boolean };
-
-/** The code of a pronoun on `root` with the word's ending and plural, where the code is not how the word is written. */
-function pronounCodeOf(word: MorphWord, root: string, tables: ClassifyTables): PronounCode | undefined {
+/** The job of the pronoun on `root` with the word's ending and plural, as the tables' inventory spells it. */
+function pronounJobOf(word: MorphWord, root: string, tables: ClassifyTables): ClosedPronounJob | undefined {
   if (word.resumeSense) return undefined;
   const found = readCode(codeSets("rootEnding"), `${root}${word.ending ? endingCode(word.ending) : ""}${word.plural ? "x" : ""}`, tables.inventory);
-  if (found === undefined) return undefined;
-  const split = /^(.*[aeiou])([mn])(x?)$/.exec(found);
-  invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${found}`);
-  const code: PronounCode = { root: split[1]!, ending: endingOfCode(split[2]!) as PronounCode["ending"], plural: split[3] === "x" };
-  return code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural) ? code : undefined;
+  return found === undefined ? undefined : memberOfCode("closed.pronoun", found);
 }
 
-/** The word with a pronoun code's ending and plural, and `family` built on the code's root. */
-function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["family"]): MorphWord {
+/** The word with a pronoun's ending and plural, and `family` built on its root. */
+function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWord["family"]): MorphWord {
   const { plural: _, ...rest } = word;
-  return { ...rest, ...(code.plural ? { plural: true } : {}), family, ending: code.ending };
+  return { ...rest, ...(parts.plural ? { plural: true } : {}), family, ending: parts.ending };
 }
 
 /**

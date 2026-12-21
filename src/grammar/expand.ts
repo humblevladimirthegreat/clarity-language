@@ -30,6 +30,7 @@ const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>([
   "closed.turn",
   "closed.stance",
   "closed.polar",
+  "closed.pronoun",
   ...JOB_SETS.filter((set) => set.startsWith("overlay.")),
   "parser.LIVE_CHANNELS",
   "parser.MEMORY_CHANNELS",

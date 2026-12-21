@@ -72,10 +72,12 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
       return (word) => (word.family.kind === "joinMarker" && (row.after === undefined || row.after.includes(word.pos ?? "")) ? word.raw : undefined);
     case "sense":
       return overlayForm;
-    // A one-root content word's root, ending and plural `-x` (`awanx` in `zawanx`), its code (`pronounShape`,
-    // classify.ts) as the tables' inventory spells the member that holds it.
+    // A pronoun's member (`pronounShape`, classify.ts: `listener` in `zawan`) as the tables' inventory spells it; a
+    // one-root content word that is no member, its root, ending and plural `-x` as codes, which no member's spelling matches.
     case "rootEnding":
       return (word, tables) => {
+        const inventory = tables?.inventory && Object.hasOwn(tables.inventory.sets, row.set) ? tables.inventory : defaultFormInventory();
+        if (word.pronoun !== undefined) return formOfJob(inventory, "closed.pronoun", word.pronoun);
         if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
         const code = `${word.family.roots[0]}${word.ending ? endingCode(word.ending) : ""}${row.plural && word.plural ? "x" : ""}`;
         return (tables?.inventory ? codeMember(codeSets("rootEnding"), code, tables.inventory)?.member : undefined) ?? code;
