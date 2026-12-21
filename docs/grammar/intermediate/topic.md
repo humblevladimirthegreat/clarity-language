@@ -123,11 +123,12 @@ A topic word marks the change of topic by itself, and no other word is needed fo
 ### The topic pronoun {#topic-pronoun}
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = designated, the topic as one unit; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om blalen vowurol.`, always `blalen` after `om`, whatever role the owned thing has. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence; a quote keeps its own topic, so in a cite with no `/x/` word inside it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes). One line: key = the topic, selector = the current one, window = the topic stretch, fallback = none. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} keep the ordinary senses: `zalel` a star, `zalem` visibility. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic-pronoun | rows 8aa4f083bc28 | prose 04299a72c288 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #topic-pronoun | rows b32ecf25442b | prose 04299a72c288 | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/topic.ts)
+form alen = the topic | job topic | set closed.pronoun
 form ale
 row resolve.topic.bound | binding | allowed
-  slot: z|d|b root ale -n
+  slot: z|d|b root topic {closed.pronoun}
   depends on: antecedent
   reads: link | key anaphor:topic
   also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-groups, topic.md#topic-dependents, topic.md#topic-question, universals-domains.md#generic-neighbors, topic.md#topic, topic.md#topic-pronoun
@@ -140,7 +141,7 @@ row topicUnbound | predicate | allowed | rejects topicUnbound
   teach: xazozon zalen vowurol. ; zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
   reject: hehugom blazozon zalazun vowurol. zalen veruvol. (topicUnbound)
 row topicOfTopic | word | open | rejects topicOfTopic
-  slot: z|d|b|x root ale -r ; x root ale -n
+  slot: z|d|b|x root ale -r ; x root topic {closed.pronoun}
   note: The topic pronoun is the topic itself, so there is nothing to set or return to.
   advice: To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.
   also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, tag-pronouns.md#naming-with-a-tag

@@ -346,19 +346,19 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.roleLetter.joiner} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.roleLetter.joiner}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 89cf584c5ae9 | prose 579f1b82bfa7 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #addressing-several-people | rows 3fa3dbdacf6f | prose 579f1b82bfa7 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
-form aya
+form ayam = soft we, shall we | job softWe | set closed.pronoun
 row link.addressees | predicate | allowed
-  slot: root awanx {closed.pronoun}
+  slot: root youAll {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
   also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 row word.softWe | word | allowed
-  slot: z|d|b root aya -m !plural
+  slot: z|d|b root softWe {closed.pronoun}
   reads: label | key word:softWe
   also cites: collectives.md#addressing-several-people
   accept: zayam vowurol.
