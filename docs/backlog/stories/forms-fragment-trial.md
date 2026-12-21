@@ -4,7 +4,9 @@
   "after": [
     "forms-drill-follow-ups-2026-12-20",
     "forms-fragment-check",
-    "forms-fixed-codes"
+    "forms-fixed-codes",
+    "forms-job-closed-sets",
+    "forms-trade-retie-gaps"
   ],
   "related": [],
   "effort": "high",
