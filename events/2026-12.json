@@ -118081,5 +118081,303 @@
       "id": "cloud-optimize-after-landing",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T15:05:54.711Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:05:54.685Z",
+      "id": "decisions-agent-context",
+      "kind": "taken-up"
+    },
+    "seq": 6223,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:58.010Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-agent-context",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6224,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:58.219Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-agent-context",
+      "kind": "run-started"
+    },
+    "seq": 6225,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:06:40.062Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "phase-started"
+    },
+    "seq": 6226,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:20:41.477Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-agent-context",
+      "kind": "phase-started"
+    },
+    "seq": 6227,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:20:43.151Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.87
+      },
+      "finished": "1",
+      "id": "decisions-agent-context",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 2.87
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.87
+      }
+    },
+    "seq": 6228,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:20:43.293Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-agent-context",
+      "kind": "finishing"
+    },
+    "seq": 6229,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:20:43.325Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:20:43.315Z",
+      "id": "decisions-agent-context",
+      "kind": "step-begun",
+      "main": "c5eab73dd0828a009eb051a5ba03ebbd6dba7b70",
+      "step": "retro",
+      "tip": "091eea761bef02d87b0a130f9f446180ff5e0ca7"
+    },
+    "seq": 6230,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:51.874Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-agent-context",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 0.61
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.61
+      }
+    },
+    "seq": 6231,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:51.929Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:22:51.912Z",
+      "id": "decisions-agent-context",
+      "kind": "step-begun",
+      "main": "c5eab73dd0828a009eb051a5ba03ebbd6dba7b70",
+      "step": "rebase",
+      "tip": "b77b53baf8e623e263b71a83819bff07c33138d9"
+    },
+    "seq": 6232,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:52.112Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:22:52.091Z",
+      "id": "decisions-agent-context",
+      "kind": "step-begun",
+      "main": "c5eab73dd0828a009eb051a5ba03ebbd6dba7b70",
+      "step": "merge",
+      "tip": "9febee73bf543a511dacf27ad6b5ce8dd1ad280d"
+    },
+    "seq": 6233,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:52.419Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:22:52.402Z",
+      "id": "decisions-agent-context",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "fold",
+      "tip": "9febee73bf543a511dacf27ad6b5ce8dd1ad280d"
+    },
+    "seq": 6234,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:53.249Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:22:53.234Z",
+      "id": "decisions-agent-context",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "cleanup",
+      "tip": "9febee73bf543a511dacf27ad6b5ce8dd1ad280d"
+    },
+    "seq": 6235,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:53.819Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 16,
+        "lines": {
+          "backlog": {
+            "added": 80,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 92,
+            "moved": 0,
+            "removed": 22
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 8,
+            "moved": 0,
+            "removed": 8
+          },
+          "other": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 113,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 298,
+        "lines_modified": 51,
+        "lines_removed": 51
+      },
+      "id": "decisions-agent-context",
+      "kind": "done"
+    },
+    "seq": 6236,
+    "subject": {
+      "id": "decisions-agent-context",
+      "kind": "story"
+    }
   }
 ]
