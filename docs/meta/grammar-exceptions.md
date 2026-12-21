@@ -54,7 +54,7 @@ Templates: a position that takes what its item takes, except the words a slot pi
 | Where | Row | Exception |
 |-------|-----|-----------|
 | [hooks.md#discourse-hooks](../grammar/beginner/hooks.md#discourse-hooks) | `sentence.leftEdge.Hook` | call: except act, {closed.polar} |
-| [hooks.md#discourse-hooks](../grammar/beginner/hooks.md#discourse-hooks) | `sentence.leftEdge.Hook` | polar: except root yem {closed.polar} |
+| [hooks.md#discourse-hooks](../grammar/beginner/hooks.md#discourse-hooks) | `sentence.leftEdge.Hook` | polar: except root wonder {closed.polar} |
 
 ### Scope order (14)
 
