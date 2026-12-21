@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { replayAsync } from "./git-replay.ts";
 import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
+import { storyId } from "./plan-paths.ts";
 import { mergeLockPath } from "./runner-lock.ts";
 import { narrow } from "./run-queue-life.ts";
 import type { World } from "./run-queue-world.ts";
@@ -120,10 +121,14 @@ describe("merge: the merge lock and a recorded retro", () => {
     const { result: { w, first, second, held } } = await replayAsync(SCENES, "lockTwice");
     assert.equal(first?.message, "npm run fold-run-state wt/alpha failed, so the run worktree and its run state are kept; resume to fold again");
     assert.equal(second, null);
-    const waits = w.store.events().flatMap((e) => (e.command.kind === "merge-waited" ? [e.command.ms] : []));
-    assert.equal(waits.length, 2);
-    // Both are Date.now() differences, and the merge's wait starts before the log the scene waits for, so each wait is
-    // at least what the scene held the lock for, however loaded the machine.
+    const events = w.store.events({ kind: "story", id: storyId("alpha") });
+    const waits = events.flatMap((e) => (e.command.kind === "merge-waited" ? [e.command.ms] : []));
+    // On a miss, which pass lost its record: its wait not logged (one held line), or logged and not recorded.
+    const kinds = events.map((e) => (e.command.kind === "step-begun" ? `step-begun ${e.command.step}` : e.command.kind));
+    const heldLines = w.lines.filter((l) => l.includes("merge lock held"));
+    assert.equal(waits.length, 2, `waits ${waits.join(", ")}, held ${held.join(", ")}\nevents: ${kinds.join(", ")}\nheld lines:\n${heldLines.join("\n")}`);
+    // Both are timed by the monotonic clock, the wait rounded up and the hold down, and the merge's wait starts before
+    // the log the scene waits for, so each wait is at least what the scene held the lock for, however loaded the machine.
     waits.forEach((ms, i) => assert.ok(ms >= held[i]!, `waits ${waits.join(", ")}, held ${held.join(", ")}`));
     assert.equal(doneLife(w).mergeWaitMs, waits[0]! + waits[1]!);
   });

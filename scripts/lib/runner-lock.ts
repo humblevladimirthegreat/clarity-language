@@ -272,13 +272,16 @@ function takeoverGuard(file: string): "taken" | "held" | "crashed" {
  * reused since the lock's last write) is logged and taken over, under the takeover guard (`takeoverGuard`), so of two
  * waiters only one removes it; `onTakeover`, a test hook, runs between the guard's re-read and the removal. The lock
  * is removed after `fn` only while it still names `pid`. `fn` is given how long the call waited before it took the
- * lock, in ms: from the call to the take when it waited at least once, else 0. `onWait` is called once, with the time,
+ * lock, in whole ms rounded up by the monotonic clock: from the call to the take when it waited at least once (so at
+ * least 1), else 0. `onWait` is called once, with the time,
  * when the call first waits on a live holder.
  */
 export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => Promise<T>, opts: { log(line: string): void; pid?: number; pollMs?: number; onTakeover?: () => void; onWait?(since: Date): void }): Promise<T> {
   const file = mergeLockPath(root);
   const pid = opts.pid ?? process.pid;
-  const called = Date.now();
+  // The wait is timed by the monotonic clock: a synced wall clock steps back and forth by hundreds of ms (WSL2 under
+  // load), so a wait timed by it can come out at or below 0 and go unrecorded, or seconds too long.
+  const called = performance.now();
   mkdirSync(dirname(file), { recursive: true });
   let waiting = false;
   let waited = false;
@@ -328,7 +331,7 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
       rmSync(`${file}.takeover`, { force: true });
     }
   }
-  const waitedMs = waited ? Date.now() - called : 0;
+  const waitedMs = waited ? Math.ceil(performance.now() - called) : 0;
   try {
     return await fn(waitedMs);
   } finally {
