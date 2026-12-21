@@ -275,6 +275,8 @@ A `/b/` names whose stake the act serves, not whose reason it is. The same `bl-`
 
 The `/b/` doesn't change who owns the noun. On `/ɡ/` the noun is still yours: `zewal gawethal blalazun` is *my gift, good for Alazun*. Someone else's thing is `gegunum` plus `/b/`, as in `zanal gegunum blazozon` *the book is Azozon's*, or `goyom`.
 
+The `/b/` after a sake word names whose stake it is, not when the act happens, so a time measure such as *three hours ago*, or a date, isn't a sentence there. To say when, keep the sake word and put a [time hinge](/dependents#time-hinges) on the clause.
+
 A sake word on the clause, with or without a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.
 
 > `yel zazozon vowurol thobatham.`

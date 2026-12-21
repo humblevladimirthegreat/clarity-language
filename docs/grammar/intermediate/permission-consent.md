@@ -120,6 +120,8 @@ English *may* and *must* often report the say of someone outside the act: a rule
 >
 > "Alazun lets Azozon walk."
 
+That `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is who says it, not when, so a time measure such as *three hours ago*, or a date, isn't a sentence after a say word. To say when, keep the say word and put a [time hinge](/dependents#time-hinges) on the clause.
+
 On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the say comes from the rules:
 
 > `zahelan vehohel hwuval.`

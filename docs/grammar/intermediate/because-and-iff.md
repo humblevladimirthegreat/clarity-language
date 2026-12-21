@@ -157,6 +157,8 @@ English *because of Alazun* names a person, but a noun after a condition hinge n
 
 A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun.
 
+A time measure such as *three hours ago*, or a date, isn't a condition either, so it isn't a sentence right after one of these hinges, `thahum` included. To say when the condition holds, put a [time hinge](/dependents#time-hinges) inside the sentence after `blarl`.
+
 A stance word inside the sentence after `blarl` belongs to that sentence, and so does a word there that says whose view the claim is ([which word covers which](/clause#which-covers-which)). Put MAY there, and the reason you give is the guess:
 
 > `zazozon vowurol thahum blarl zalazun thomam vezuvel.`

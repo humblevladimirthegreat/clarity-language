@@ -379,7 +379,7 @@ English *despite* takes a noun instead of a clause (*despite Alazun*). Use the s
 >
 > "Azozon walks despite Alazun."
 
-As with *although*, the obstacle is taken as fact, and you add no second word for it.
+As with *although*, the obstacle is taken as fact, and you add no second word for it. The noun is the obstacle, an act or a thing, so a time measure such as *three hours ago*, or a date, isn't a sentence there.
 
 **Compare with:** *whereas* sets two facts side by side and expects nothing either way. It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it. Here is one sentence with each letter:
 
@@ -513,6 +513,8 @@ English *in order to* drops the person who sits. Ageben still names them in the 
 > z-speaker | v-walk | [th-so-that | bl-that-clause] | z-speaker | v-sit
 >
 > "I walk in order to sit."
+
+The outcome is an event, so a time measure such as *three hours later*, or a date, isn't a sentence after `thovam`. To say when the outcome should come, put a [time hinge](#time-hinges) inside the sentence after `blarl`.
 
 Whose aim is it? An aim is in someone's mind, so the hinge is your stance, like *because*: the aim it names is yours, the speaker's. With someone else as the subject, it's your aim for their act, the way a coach has an aim for a player's practice.
 
