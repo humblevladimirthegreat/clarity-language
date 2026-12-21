@@ -34,3 +34,5 @@ The sites the trial named: `src/parse/resolve.ts` (`word.ending === "l"` at abou
 
    **Class:** blocking, Maintainability.
    **Recommendation (medium):** (a). It changes no row key and no reading, so the solver, the classification table and the round trip stay as they are, and each letter test keeps working; (b) is the cleaner end state but rewrites about 150 tests and every key that holds a letter, which is where a model is most likely to read a test wrong.
+
+   **User decision (2026-12-21):** (b) Jobs, never letters: every engine test of a code-table member names the member's job (`SET.JOB`) through a lookup, and the code as a letter goes away.
