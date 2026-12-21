@@ -1,5 +1,5 @@
 {
-  "ceiling": 98,
+  "ceiling": 99,
   "contextThreshold": null,
   "fableOverride": false,
   "focusEpic": "max-cloud.md",
@@ -13,6 +13,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": null,
+  "stories": 3,
   "transport": "session"
 }

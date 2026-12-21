@@ -121312,5 +121312,474 @@
       "id": "cloud-rebase-between-phases",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T19:21:02.825Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:21:02.815Z",
+      "id": "cloud-mark-every-story",
+      "kind": "taken-up"
+    },
+    "seq": 6373,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:21:03.421Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6374,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:21:03.443Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "run-started"
+    },
+    "seq": 6375,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:40:21.359Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "phase-started"
+    },
+    "seq": 6376,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:40:29.580Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 13.31
+      },
+      "finished": "2",
+      "id": "forms-job-series",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 13.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 13.31
+      }
+    },
+    "seq": 6377,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:40:35.830Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 6378,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T20:57:54.021Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 99
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6379,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T20:57:54.153Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-stop",
+      "underWay": 2,
+      "when": "after-story"
+    },
+    "seq": 6380,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T20:58:37.387Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stories": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6381,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T21:03:53.215Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-21T21:03:53.166Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      },
+      "text": "(b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes."
+    },
+    "seq": 6382,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:15:53.027Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "phase-started"
+    },
+    "seq": 6383,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:15:54.886Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.51
+      },
+      "finished": "1",
+      "id": "cloud-mark-every-story",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 4.51
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.51
+      }
+    },
+    "seq": 6384,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:15:55.106Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "finishing"
+    },
+    "seq": 6385,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:15:55.159Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:15:55.145Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "0dce44fb74d3a6829d9597400b0403186235ba16",
+      "step": "retro",
+      "tip": "0c8992be7b8e935821d7a8bbbf7b0b81e7c6adf5"
+    },
+    "seq": 6386,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:03.133Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 0.84
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.84
+      }
+    },
+    "seq": 6387,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:03.162Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:19:03.153Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "f4deb64ba0889b7ce7208062bfa5d15ef2bd8186",
+      "step": "rebase",
+      "tip": "8f6d66e1cee45c7891fea8c6768eebb969684403"
+    },
+    "seq": 6388,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:03.274Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:19:03.261Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "f4deb64ba0889b7ce7208062bfa5d15ef2bd8186",
+      "step": "rebase",
+      "tip": "074fc94f095fbd04abcff67c3cfd93d420ee0820"
+    },
+    "seq": 6389,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:06.210Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-mark-every-story",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6390,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:06.260Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:19:06.250Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "f4deb64ba0889b7ce7208062bfa5d15ef2bd8186",
+      "step": "merge",
+      "tip": "0878adce1315f29c6f91a209ba32067b48cbf309"
+    },
+    "seq": 6391,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:06.462Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:19:06.452Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "fold",
+      "tip": "0878adce1315f29c6f91a209ba32067b48cbf309"
+    },
+    "seq": 6392,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:06.852Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:19:06.842Z",
+      "id": "cloud-mark-every-story",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "cleanup",
+      "tip": "0878adce1315f29c6f91a209ba32067b48cbf309"
+    },
+    "seq": 6393,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:07.246Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 41,
+        "lines": {
+          "backlog": {
+            "added": 99,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 31,
+            "moved": 0,
+            "removed": 20
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 6
+          },
+          "other": {
+            "added": 697,
+            "moved": 0,
+            "removed": 697
+          },
+          "test": {
+            "added": 73,
+            "moved": 0,
+            "removed": 62
+          }
+        },
+        "lines_added": 906,
+        "lines_modified": 785,
+        "lines_removed": 786
+      },
+      "id": "cloud-mark-every-story",
+      "kind": "done"
+    },
+    "seq": 6394,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
   }
 ]
