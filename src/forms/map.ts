@@ -31,10 +31,12 @@ export type SpellingInventory = { sets: Record<string, Record<string, string>>; 
 
 const TABLES_DIR = "src/grammar/forms";
 
-/** A literal's value: strings, arrays and plain objects only, through `satisfies`, `as` and parentheses. */
+/** A literal's value: strings, booleans, arrays and plain objects only, through `satisfies`, `as` and parentheses. */
 function literalValue(node: ts.Expression, where: (node: ts.Node) => string): unknown {
   if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) || ts.isParenthesizedExpression(node)) return literalValue(node.expression, where);
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
   if (ts.isArrayLiteralExpression(node)) return node.elements.map((element) => literalValue(element, where));
   if (ts.isObjectLiteralExpression(node)) {
     const out: Record<string, unknown> = {};
@@ -71,9 +73,13 @@ export function formTableOfSource(text: string, path: string): FormTable {
     if (!ts.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
       if (!declaration.initializer) continue;
-      const value = literalValue(declaration.initializer, where) as { name?: unknown; members?: unknown };
-      if (typeof value.name !== "string" || !Array.isArray(value.members)) throw new Error(`forms map: ${where(declaration)} is no form table`);
-      tables.push({ name: value.name as FormTable["name"], members: value.members.map((member) => checkedMember(member, path)) });
+      const value = literalValue(declaration.initializer, where) as { name?: unknown; written?: unknown; members?: unknown };
+      const keysOk = Object.keys(value).every((key) => ["name", "written", "members"].includes(key));
+      if (typeof value.name !== "string" || !Array.isArray(value.members) || !keysOk || (value.written !== undefined && value.written !== true)) {
+        throw new Error(`forms map: ${where(declaration)} is no form table`);
+      }
+      const members = value.members.map((member) => checkedMember(member, path));
+      tables.push(value.written ? { name: value.name as FormTable["name"], written: true, members } : { name: value.name as FormTable["name"], members });
     }
   }
   if (tables.length !== 1) throw new Error(`forms map: ${path} declares ${tables.length} form tables, not one`);

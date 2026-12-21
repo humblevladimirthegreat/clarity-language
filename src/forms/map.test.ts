@@ -26,6 +26,9 @@ describe("forms map", () => {
       "form.y": { long: "dazo", end: "zo" },
     });
     assert.throws(() => formTableOfSource("export const X = { name: NAME, members: [] };", "x.ts"), /x\.ts:1 is no literal/);
+    const glyphs = formTableOfSource('export const G = {\n  name: "form.g",\n  written: true,\n  members: [{ job: "dot", form: "." }],\n} as const;\n', "g.ts");
+    assert.deepEqual(glyphs, { name: "form.g", written: true, members: [{ job: "dot", form: "." }] });
+    assert.throws(() => formTableOfSource('export const G = { name: "form.g", written: false, members: [] };', "g.ts"), /g\.ts:1 is no form table/);
   });
 
   const overlay = (senseForm: string, pos: string): OverlayRow => ({ senseForm, pos, kind: "want" }) as OverlayRow;
