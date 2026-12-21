@@ -21,7 +21,7 @@ import { gradesRestrictor } from "./mark-context.js";
 import { ENDING } from "./ending-jobs.js";
 import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
-import { hookCode } from "./hook-members.js";
+import { extraNounCode, hookCode } from "./hook-members.js";
 
 /** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
 export function overlayConstructionId(overlay: { job: string; pos: string }): string {
@@ -132,7 +132,7 @@ function xFeatures(word: LexWord, family: XFamily): string[] {
   if (family.xFamily === "role") roleFeatures(word, family, ids);
   // A hook prefix teaches its hook, and any label reach after the stem (hook-compounds.md#hook-prefixes).
   if (family.xFamily === "hookPrefix") {
-    if (family.hook) ids.push(`hook.${family.hook}`);
+    if (family.hook) ids.push(`hook.${extraNounCode(family.hook)}`);
     if (family.reachVowel) ids.push(`scope.vowel.${family.reachVowel}`);
   }
   if (family.xFamily === "pointer") pointerFeatures(word, family, ids);
@@ -164,7 +164,7 @@ function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "join
 /** Per-form features of a family whose forms are taught in different sections. */
 function featureConstructions(word: LexWord): string[] {
   const { family } = word;
-  if (word.hookCompound) return [`hook.${word.hookCompound.hook}`];
+  if (word.hookCompound) return [`hook.${extraNounCode(word.hookCompound.hook)}`];
   if (family.kind === "number") {
     const ids = numberFeatures(family.stem);
     if (family.writingEndingMark) ids.push(`number.writingMark.${family.writingEndingMark}`);
@@ -179,7 +179,7 @@ function featureConstructions(word: LexWord): string[] {
     return ids;
   }
   if (family.kind === "hook") return [`hook.${hookCode(family.members)}`];
-  if (family.kind === "hookCompound") return [`hook.${family.hook}`];
+  if (family.kind === "hookCompound") return [`hook.${extraNounCode(family.hook)}`];
   if (family.kind === "joinMarker" && !word.overlay) return joinMarkerFeatures(word, family);
   return [];
 }

@@ -59,7 +59,7 @@ const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseFo
  * a slot's `vowels` read.
  */
 const hookCode = (word: LexWord): string | undefined =>
-  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? hookMembersCode(word.family.members) : undefined;
+  word.family.kind === "joinMarker" ? word.family.hook && hookMembersCode(word.family.hook) : word.family.kind === "hook" ? hookMembersCode(word.family.members) : undefined;
 
 /** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
 const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: string): string | undefined =>
@@ -189,7 +189,7 @@ function joinSeam(word: LexWord): string | undefined {
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
-  const end = hook.slice(-1);
+  const end = hookMembersCode(hook).slice(-1);
   return end === endingCode(ENDING.resume) || end === endingCode(ENDING.abstract) || end === endingCode(ENDING.concrete) ? `${end}x` : undefined;
 }
 

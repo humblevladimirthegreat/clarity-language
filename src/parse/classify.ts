@@ -421,7 +421,7 @@ export function hookCompoundGloss(
       ? published.abstract || published.concrete
       : published.concrete || published.abstract);
   if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
-  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook, tables.inventory)}` };
+  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
 }
 
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {

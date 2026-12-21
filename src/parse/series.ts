@@ -6,6 +6,7 @@ import { invariant } from "../assert.js";
 import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 import type { ParserJoinSeriesJob } from "../grammar/sets.generated.js";
 import type { LexWord, NumberStem } from "./types.js";
+import { hookCode } from "./hook-members.js";
 
 /** Each join series job's name in word cards. */
 const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {
@@ -48,9 +49,9 @@ export const scaleSeries = formSet("parser.SCALE_SERIES");
 /** Series whose shared `/ɡ/` names a kind or domain: `ua` everything but, `ue` anything but (list-structure.md#a-word-for-the-whole-list). */
 export const kindSeries = formSet("parser.KIND_SERIES");
 
-/** A hooked join's hook, as its free form (`ol`, `om`, `or`; hooked-joins.md#hooked-joins); undefined on any other word. */
+/** A hooked join's hook, as its code (hook-members.ts; `ol`, `om`, `or`, hooked-joins.md#hooked-joins); undefined on any other word. */
 export function joinHook(word: LexWord | undefined): string | undefined {
-  return word?.family.kind === "joinMarker" ? word.family.hook : undefined;
+  return word?.family.kind === "joinMarker" && word.family.hook ? hookCode(word.family.hook) : undefined;
 }
 
 /** Hooks whose free **-r** points back (in-clause-hooks.md#hook-resume), so a hooked join may take `r` before its seam. */

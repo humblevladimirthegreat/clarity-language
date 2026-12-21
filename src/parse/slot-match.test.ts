@@ -29,7 +29,7 @@ describe("slot-match: slotMatches", () => {
 
   // A hooked join (`zerxual`): hook `er`, join series `everythingBut` (`ua`) with ending `l`.
   const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
-    ({ raw, pos, ending: endingOfCode(ending), bl, family: { kind: "joinMarker", hook, series } }) as never;
+    ({ raw, pos, ending: endingOfCode(ending), bl, family: { kind: "joinMarker", hook: hook === undefined ? undefined : hookMembersOfCode(hook), series } }) as never;
 
   it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
     assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "everythingBut", "l")), false);

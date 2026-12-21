@@ -4,18 +4,17 @@
  */
 
 import { type FormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
-import type { ParserExtraNounHooksJob, ParserExtraNounHooksMember } from "../grammar/sets.generated.js";
+import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { formSet } from "./series.js";
 import { ENDING, endingCode, endingOfCode } from "./ending-jobs.js";
-import type { MorphWord, MorphWordFamily } from "./types.js";
+import type { ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
+import { isMemberJob, memberSpelling } from "./set-jobs.js";
+import { invariant } from "../assert.js";
 
 /** A hook compound's left ending, **-l** or **-m**: the type its family gives it. */
 type LeftEnding = Extract<MorphWordFamily, { kind: "hookCompound" }>["leftEnding"];
-
-/** One extra-noun hook spelling of the default inventory's `parser.EXTRA_NOUN_HOOKS`. */
-export type ExtraNounHook = ParserExtraNounHooksMember;
 
 /** The extra-noun hook spellings in the given inventory (stacked vowels before simplex), from their form table. */
 export const extraNounHooks = formSet("parser.EXTRA_NOUN_HOOKS");
@@ -44,12 +43,12 @@ const HOOK_DERIVED_GLOSS: Readonly<Record<ParserExtraNounHooksJob, string>> = {
   awayFrom: "recede",
 };
 
-/** A hook compound split into its parts: the left root, its ending (**-l** or **-m**), and the hook. */
+/** A hook compound split into its parts: the left root, its ending (**-l** or **-m**), and the hook, by job. */
 export type HookCompoundParts = {
   leftRoot: string;
   leftEnding: LeftEnding;
-  hook: string;
-  /** Citation stem: left root + left ending + hook (no role letter). */
+  hook: ExtraNounMember;
+  /** Citation stem as written: left root + left ending + hook (no role letter). */
   stem: string;
 };
 
@@ -58,9 +57,10 @@ export function isExtraNounHook(form: string, inventory: FormInventory): boolean
   return jobOfFormIn(inventory, "parser.EXTRA_NOUN_HOOKS", form) !== undefined;
 }
 
-/** The event a hook compound with this hook names (`HOOK_DERIVED_GLOSS`), by the hook's job in the given inventory. */
-export function derivedHookGloss(hook: string, inventory: FormInventory): string {
-  return HOOK_DERIVED_GLOSS[jobOfForm(inventory, "parser.EXTRA_NOUN_HOOKS", hook) as ParserExtraNounHooksJob];
+/** The event a hook compound with this hook names (`HOOK_DERIVED_GLOSS`), by the hook's job. */
+export function derivedHookGloss(hook: ExtraNounMember): string {
+  invariant(isMemberJob("parser.EXTRA_NOUN_HOOKS", hook), () => `a hook compound's hook is an extra-noun hook: ${hook}`);
+  return HOOK_DERIVED_GLOSS[hook];
 }
 
 /**
@@ -80,7 +80,7 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
     const leftEnding = endingOfCode(leftCode) as LeftEnding;
     const leftRoot = leftCite.slice(0, -1);
     if (!isAgebenRootShape(leftRoot) || leftRoot.length !== 5) continue;
-    return { leftRoot, leftEnding, hook, stem: `${leftRoot}${endingCode(leftEnding)}${hook}` };
+    return { leftRoot, leftEnding, hook: jobOfForm(inventory, "parser.EXTRA_NOUN_HOOKS", hook) as ParserExtraNounHooksJob, stem: `${leftRoot}${endingCode(leftEnding)}${hook}` };
   }
   return null;
 }
@@ -93,12 +93,12 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
 export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory): HookCompoundParts | null {
   if (word.family.kind === "hookCompound") {
     const hook = word.family.hook;
-    if (!isExtraNounHook(hook, inventory)) return null;
+    if (!isMemberJob("parser.EXTRA_NOUN_HOOKS", hook)) return null;
     return {
       leftRoot: word.family.leftRoot,
       leftEnding: word.family.leftEnding,
       hook,
-      stem: `${word.family.leftRoot}${endingCode(word.family.leftEnding)}${hook}`,
+      stem: `${word.family.leftRoot}${endingCode(word.family.leftEnding)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
     };
   }
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return null;

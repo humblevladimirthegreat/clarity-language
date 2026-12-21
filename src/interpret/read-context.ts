@@ -26,7 +26,7 @@ import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { hookCode } from "../parse/hook-members.js";
+import { extraNounCode, hookCode } from "../parse/hook-members.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -190,7 +190,7 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   if (family.kind === "joinMarker") {
     values["series"] = family.series;
     // A hooked join's or restrictor's hook: which relation to the landmark bounds it (hooked-joins.md#hooked-joins).
-    if (family.hook) values["hook"] = family.hook;
+    if (family.hook) values["hook"] = hookCode(family.hook);
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
@@ -467,15 +467,15 @@ const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "
  */
 export function builtValues(word: LexWord): Record<string, string> {
   const fused = word.hookCompound ?? (word.family.kind === "hookCompound" ? word.family : undefined);
-  if (fused) return { built: "hookCompound", hook: fused.hook };
+  if (fused) return { built: "hookCompound", hook: extraNounCode(fused.hook) };
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
   if (family.part) values["part"] = family.part;
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
-  if (family.hook) values["hook"] = family.hook;
-  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}`;
+  if (family.hook) values["hook"] = extraNounCode(family.hook);
+  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${extraNounCode(family.stemHook.hook)}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");

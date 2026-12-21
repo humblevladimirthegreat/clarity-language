@@ -573,7 +573,7 @@ export function sensePieces(
       return [ctx.hookJob === "span" ? hookLabel(hookCode(family.members), ctx, codeInventory()) : hookLabel(word.raw, ctx, tables.inventory)];
     case "joinMarker": {
       const label = joinMarkerLabel(word, ctx, tables.inventory);
-      return [family.hook ? `${hookedJoinHookLabel(spellCode(codeSets("hook"), family.hook, tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
+      return [family.hook ? `${hookedJoinHookLabel(spellCode(codeSets("hook"), hookCode(family.hook), tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {

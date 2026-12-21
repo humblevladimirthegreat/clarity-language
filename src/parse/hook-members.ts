@@ -66,6 +66,11 @@ export function hookCode(members: HookMembers): string {
   throw new Error(`a hook word in no hook set: ${JSON.stringify(members)}`);
 }
 
+/** The code of an extra-noun hook (a hook prefix's, a hook compound's): its job's default spelling (`al` for `in`). */
+export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): string {
+  return memberCode("parser.HOOK_EXTRA_NOUN", job);
+}
+
 /** The code of `members` in the set `key` names: its member's default spelling there, or undefined when not in it. */
 export function hookCodeIn(members: HookMembers, key: HookMemberKey): string | undefined {
   const job = members[key];

@@ -164,7 +164,7 @@ function allowedSenses(
   }
   const hooked = readHookCompound(morph, (root) => tables.published.has(root), tables.inventory);
   if (hooked) {
-    add(all, derivedHookGloss(hooked.hook, tables.inventory));
+    add(all, derivedHookGloss(hooked.hook));
     const listed = tables.compounds.get(hooked.stem);
     if (listed) {
       add(all, listed.concrete);

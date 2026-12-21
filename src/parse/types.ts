@@ -12,6 +12,9 @@ import type { Series } from "./series-jobs.js";
 import type { JobSet, MemberJob } from "./set-jobs.js";
 import type { HookMembers } from "./hook-members.js";
 
+/** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
+export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
+
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
  * undergoer, `b` the extra party), or a quality of the event (`h` manner, `g` state, `th` stance, `w` extent,
@@ -118,10 +121,10 @@ export type MorphWordFamily =
       numberStem?: NumberStem;
       /** Numeric prefix: the `mx` seam, approximately that number (`zragemxezuyel`). */
       approx?: boolean;
-      /** Hook prefix: the extra-noun hook it spells, **-l** for the `x` seam, **-m** for `mx` (`uol`, `uom`; hook-compounds.md#hook-prefixes). */
-      hook?: string;
-      /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook. */
-      stemHook?: { leftEnding: SenseEnding; hook: string };
+      /** Hook prefix: the extra-noun hook it spells, by job, **-l** for the `x` seam, **-m** for `mx` (`uol`, `uom`; hook-compounds.md#hook-prefixes). */
+      hook?: ExtraNounMember;
+      /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook, by job. */
+      stemHook?: { leftEnding: SenseEnding; hook: ExtraNounMember };
       /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
       grade?: "l" | "m" | "r";
     }
@@ -130,18 +133,19 @@ export type MorphWordFamily =
    * `al`; hook-members.ts): a reader asks for the set its position reads, never the word's letters.
    */
   | { kind: "hook"; members: HookMembers }
-  /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's free form. */
+  /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's job. */
   | {
       kind: "hookCompound";
       leftRoot: string;
       leftEnding: SenseEnding;
-      hook: string;
+      hook: ExtraNounMember;
     }
   /**
-   * Join word. `hook`: a hooked join's extra-noun hook, as its free form (`ol`, `om`, `or`): the hook bounds the
-   * join's set, and its landmark is the `bl-` word right after (`zexual blawahal`, hooked-joins.md#hooked-joins).
+   * Join word. `hook`: a hooked join's hook, by its members (hook-members.ts; an extra-noun or a range hook: `ol`, `om`,
+   * `or`, `oer`): the hook bounds the join's set, and its landmark is the `bl-` word right after (`zexual blawahal`,
+   * hooked-joins.md#hooked-joins).
    */
-  | { kind: "joinMarker"; series: Series; hook?: string }
+  | { kind: "joinMarker"; series: Series; hook?: HookMembers }
   /** Written span: its bracket, the text inside it, and its marks (`@` a name, `^@` one bearer of a name). */
   | {
       kind: "writingSpan";
@@ -277,7 +281,7 @@ export type LexWord = MorphWord & {
   hookCompound?: {
     leftRoot: string;
     leftEnding: SenseEnding;
-    hook: string;
+    hook: ExtraNounMember;
     /** The whole compound as spelled, left word and hook together (`owurolul`). */
     stem: string;
   };

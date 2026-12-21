@@ -3,7 +3,6 @@
 import { joinSeriesOf } from "./series.js";
 import { codeInventory } from "./word-codes.js";
 import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, STAND_IN_SERIES, type ClassifyTables } from "./classify.js";
-import { type ExtraNounHook } from "./hook-compounds.js";
 import { type PublishedRow } from "../lexicon-search.js";
 import { CLOSED } from "../closed-roots.js";
 import { assertNever, invariant } from "../assert.js";
@@ -16,6 +15,7 @@ import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-mark
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { memberSpelling } from "./set-jobs.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -576,13 +576,13 @@ function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables
   const roots = family.rightRoots ?? [];
   const stem = family.stemHook
     ? hookCompoundGloss(
-        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}` },
+        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook, stem: `${roots[0]}${endingCode(family.stemHook.leftEnding)}${memberSpelling("parser.HOOK_EXTRA_NOUN", family.stemHook.hook, tables.inventory)}` },
         word.pos,
         tables,
       ).concrete
     : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
   const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
-  return [`${labelOf(hookExtraNoun(tables.inventory), family.hook, "hook prefix")}-x-${stem}${reach}`];
+  return [`${labelOf(hookExtraNoun(tables.inventory), family.hook ? memberSpelling("parser.HOOK_EXTRA_NOUN", family.hook, tables.inventory) : "", "hook prefix")}-x-${stem}${reach}`];
 }
 
 /** A sake word's host, stance and grain, or with an emotion horizon its urge and duration too. */
