@@ -937,18 +937,18 @@ export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranke
 /** The members of the `parser.SAKE_FEATURE_CONSTRUCTIONS` set. */
 export type ParserSakeFeatureConstructionsMember =
   | "emotion"
-  | "ending.a.l"
-  | "ending.a.m"
-  | "ending.a.r"
-  | "ending.e.l"
-  | "ending.e.m"
-  | "ending.e.r"
-  | "ending.o.l"
-  | "ending.o.m"
-  | "ending.o.r"
-  | "ending.u.l"
-  | "ending.u.m"
-  | "ending.u.r"
+  | "ending.a.abstract"
+  | "ending.a.concrete"
+  | "ending.a.resume"
+  | "ending.e.abstract"
+  | "ending.e.concrete"
+  | "ending.e.resume"
+  | "ending.o.abstract"
+  | "ending.o.concrete"
+  | "ending.o.resume"
+  | "ending.u.abstract"
+  | "ending.u.concrete"
+  | "ending.u.resume"
   | "stance.a"
   | "stance.e"
   | "stance.o"
@@ -1789,9 +1789,9 @@ export const GRAMMAR_SETS = {
   },
   "parser.SAKE_FEATURE_CONSTRUCTIONS": {
     members: [
-      "emotion", "ending.a.l", "ending.a.m", "ending.a.r", "ending.e.l", "ending.e.m", "ending.e.r", "ending.o.l",
-      "ending.o.m", "ending.o.r", "ending.u.l", "ending.u.m", "ending.u.r", "stance.a", "stance.e", "stance.o",
-      "stance.u",
+      "emotion", "ending.a.abstract", "ending.a.concrete", "ending.a.resume", "ending.e.abstract", "ending.e.concrete",
+      "ending.e.resume", "ending.o.abstract", "ending.o.concrete", "ending.o.resume", "ending.u.abstract",
+      "ending.u.concrete", "ending.u.resume", "stance.a", "stance.e", "stance.o", "stance.u",
     ],
   },
   "parser.SCALE_SERIES": {
