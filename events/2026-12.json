@@ -117741,5 +117741,345 @@
       "id": "decisions-fork-point-and-merge",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T14:51:21.732Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "park-cleared"
+    },
+    "seq": 6208,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:24.153Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6209,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:59:17.276Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "phase-started"
+    },
+    "seq": 6210,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:59:19.302Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.93
+      },
+      "finished": "1",
+      "id": "cloud-optimize-after-landing",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 0.93
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.93
+      }
+    },
+    "seq": 6211,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:59:19.620Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "finishing"
+    },
+    "seq": 6212,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:59:19.688Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:59:19.668Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "7a88464571bdbe8a26a4d5dd3344869a7c329eb8",
+      "step": "retro",
+      "tip": "431c02367e24fe1a63bf7b9e1d01bba30607d178"
+    },
+    "seq": 6213,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:03:40.572Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 1.23
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.23
+      }
+    },
+    "seq": 6214,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:03:40.604Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:03:40.593Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "7a88464571bdbe8a26a4d5dd3344869a7c329eb8",
+      "step": "rebase",
+      "tip": "5afc5c75c95e7066a3b953febca84845a5231922"
+    },
+    "seq": 6215,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:03:40.708Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:03:40.696Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "7a88464571bdbe8a26a4d5dd3344869a7c329eb8",
+      "step": "rebase",
+      "tip": "38693fe68b1b765bd2a9c09690e39595df055b6c"
+    },
+    "seq": 6216,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:03:42.466Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:03:42.454Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "7a88464571bdbe8a26a4d5dd3344869a7c329eb8",
+      "step": "verify",
+      "tip": "ddba66bfe5d960bc5442e291b5b93483357855a5"
+    },
+    "seq": 6217,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:48.266Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6218,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:48.324Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:05:48.312Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "7a88464571bdbe8a26a4d5dd3344869a7c329eb8",
+      "step": "merge",
+      "tip": "ddba66bfe5d960bc5442e291b5b93483357855a5"
+    },
+    "seq": 6219,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:48.525Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:05:48.514Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "c5eab73dd0828a009eb051a5ba03ebbd6dba7b70",
+      "step": "fold",
+      "tip": "ddba66bfe5d960bc5442e291b5b93483357855a5"
+    },
+    "seq": 6220,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:48.943Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:05:48.931Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "step-begun",
+      "main": "c5eab73dd0828a009eb051a5ba03ebbd6dba7b70",
+      "step": "cleanup",
+      "tip": "ddba66bfe5d960bc5442e291b5b93483357855a5"
+    },
+    "seq": 6221,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:05:49.414Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 26,
+        "lines": {
+          "backlog": {
+            "added": 84,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 163,
+            "moved": 0,
+            "removed": 33
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 12,
+            "moved": 0,
+            "removed": 6
+          },
+          "other": {
+            "added": 26,
+            "moved": 0,
+            "removed": 43
+          },
+          "test": {
+            "added": 124,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 409,
+        "lines_modified": 71,
+        "lines_removed": 98
+      },
+      "id": "cloud-optimize-after-landing",
+      "kind": "done"
+    },
+    "seq": 6222,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
   }
 ]

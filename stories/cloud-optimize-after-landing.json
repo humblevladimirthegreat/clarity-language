@@ -1,39 +1,76 @@
 {
   "created": "2026-12-21T13:30:33.616Z",
   "life": {
+    "changes": {
+      "commits": 12,
+      "files_changed": 26,
+      "lines": {
+        "backlog": {
+          "added": 84,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 163,
+          "moved": 0,
+          "removed": 33
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 12,
+          "moved": 0,
+          "removed": 6
+        },
+        "other": {
+          "added": 26,
+          "moved": 0,
+          "removed": 43
+        },
+        "test": {
+          "added": 124,
+          "moved": 0,
+          "removed": 16
+        }
+      },
+      "lines_added": 409,
+      "lines_modified": 71,
+      "lines_removed": 98
+    },
     "costs": [
       {
         "model": "opus",
         "phase": "1",
         "units": 0,
         "usd": 6.97
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.93
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2026-12-21T14:23:00.827Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": false,
-            "at": "2026-12-21T14:38:47.093Z",
-            "text": "The stray cloud-push-probe watchers are stopped and about 19 GB is free again; run the full verify and land."
-          },
-          "confidence": null,
-          "n": 1,
-          "recommendation": null,
-          "text": "**`npm run verify` (the phase's one full verify, run with `HEAVY_MIN_FREE_MB=8000`) was stopped by the memory guard, which saw 2.5 GB left. Some 40 `npm run run-story -- --watch cloud-push-probe` processes hold about 11 GB, and the runner UI starts one more each minute while that launch is held; a full verify needs about 12 GB. I was in no cluster: all four (C1 to C4) are committed, every Done item holds, and nothing is uncommitted. Once those watchers are stopped, the landing needs only the full verify and the `git rm` of the handoff.** (from the phase report, which gave no options)."
-        }
-      ],
-      "lifted": "2026-12-21T14:38:47.093Z",
-      "phase": "1"
-    },
-    "phase": "1",
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "spent": [
       {
         "after": {
@@ -52,9 +89,73 @@
         "shared": true,
         "step": "phase 1",
         "usd": 6.97
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 0.93
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.93
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 1.23
+        },
+        "exit": 0,
+        "id": "runner-4",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.23
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-21T13:36:35.816Z"
   },
   "priority": {
