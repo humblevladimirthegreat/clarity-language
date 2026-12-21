@@ -36,7 +36,9 @@ import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
-import { closedFileErrors, TEST_LOG, testIssue, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
+import { closedFileErrors, TEST_LOG, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
+import { gateTestIssues, type GateTestDeps } from "./gate-test-reruns.ts";
+import { makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
 import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
@@ -484,8 +486,34 @@ export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ende
     tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
     return verifyIssues;
   }
-  const tests = (await tr.deps.npm(cwd, "test")) ? [] : [testIssue(read(TEST_LOG), cwd)];
+  const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended), id, read(TEST_LOG));
+  if (tests === "ended") return [GATE_ENDED];
   return [...tests, ...verifyIssues];
+}
+
+/** The suffix of the detached checkout of `main` the gate reruns failing tests in; it ends in `.baseline`, so it is no unit worktree. */
+const GATE_MAIN_SUFFIX = ".gate.baseline";
+
+/** The real runs of the gate's test reruns (`gateTestIssues`) for run worktree `cwd`: `npm test -- files`, and a snapshot of local `main` (`makeSnapshot`). */
+function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean): GateTestDeps {
+  return {
+    cwd,
+    run: (checkout, files) => tr.deps.npm(checkout, "test", ...files),
+    readLog: (checkout) => (existsSync(join(checkout, TEST_LOG)) ? readFileSync(join(checkout, TEST_LOG), "utf8") : null),
+    has: (checkout, file) => existsSync(join(checkout, file)),
+    onMain: async (body) => {
+      const main = tr.deps.git(cwd, "rev-parse", "--verify", "main^{commit}");
+      if (!main.ok) throw new Error(`the gate cannot read main's commit in ${cwd} to rerun its failing tests there`);
+      const checkout = makeSnapshot(cwd, main.out.trim(), tr.deps.git, GATE_MAIN_SUFFIX);
+      try {
+        return await body(checkout);
+      } finally {
+        removeSnapshot(cwd, tr.deps.git, GATE_MAIN_SUFFIX);
+      }
+    },
+    ended,
+    log: (line) => tr.deps.log(line),
+  };
 }
 
 /** The issue of a gate a mark ended at once (`phaseGate`), which runs again when the story goes on. */
