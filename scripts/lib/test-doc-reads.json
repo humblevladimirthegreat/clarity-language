@@ -7002,7 +7002,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "58d05e9e0daf",
+    "hash": "bc06459a4ace",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7261,7 +7261,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "ad4d4035ed1d",
+    "hash": "e3feae08583b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
