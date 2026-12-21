@@ -181,6 +181,24 @@ describe("log", () => {
     );
     assert.deepEqual(who(all), ["call alazu@0", "lastCall alazu@0"]);
   });
+
+  // A call reaches only its own turn (sentence-linkers.md#past-a-period): another speaker's bare body, which the parse
+  // puts in the call's utterance, takes no call frame and is not addressed by the call.
+  it("a call does not carry onto another speaker's turn in the same utterance", () => {
+    const log = buildLog(
+      [
+        { speaker: "Ahelan", at: 0, text: "yazozon zawan d<src/b.ts> varuyol hwuvam." },
+        { speaker: "Policy", at: 1, text: "zazozon varuyol d<src/a.ts> hwuval." },
+      ],
+      tables,
+    );
+    const calls = log.entries.map((e) => e.readings.map((r) => r.frames.filter((f) => f.key === "edge:vocative").length));
+    assert.deepEqual(calls, [[1], [0]]);
+    assert.deepEqual(
+      log.entries.map((e) => e.addressees && `${e.addressees.by} ${e.addressees.to.map((a) => (a.kind === "speaker" ? a.speaker : `call@${a.turn}`)).join(",")}`),
+      ["call call@0", "otherSpeaker Ahelan"],
+    );
+  });
 });
 
 describe("readQuestion: the question is its own turn", () => {

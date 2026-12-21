@@ -886,6 +886,9 @@ export function greetingHead(left: LeftEdge, body: BodyClause, cite = false): Le
  * `blanks` are the resolve stage's fill-ask blanks, which bring no new member in. `tones` are the marks
  * `enforceTones` kept: a free-standing one at the start of its sentence is a whole-clause attitude frame
  * (tone-marks.md#showing-your-tone). `cite`: the text is a cite's words, whose last sentence the cite's close ends.
+ * `speakers` names who says each sentence, in text order (one per body, or per bodiless utterance), as for
+ * `carriedFrames` (carry.ts). A call reaches only its own turn (sentence-linkers.md#past-a-period), so a body whose
+ * speaker is not the speaker of its utterance's first sentence takes the edge without its call. Unset: one speaker.
  */
 export function clauseScopes(
   utterances: Utterance[],
@@ -893,17 +896,24 @@ export function clauseScopes(
   blanks: ReadonlySet<LexWord> = new Set(),
   tones: readonly ToneRecord[] = [],
   cite = false,
+  speakers?: readonly string[],
 ): ClauseScope[] {
   const out: ClauseScope[] = [];
+  let sentence = 0;
   utterances.forEach((utterance, utteranceIndex) => {
+    const first = sentence;
+    sentence += Math.max(utterance.bodies.length, 1);
     const toned = turnTones(utterance, tones);
     const edge = [...toned.edge, ...edgeFrames(utterance.left, utterance.bodies.length === 0, turnEnded(utterance, cite), tables)];
+    const uncalled = edge.filter((f) => f.key !== "edge:vocative");
     // A turn with no body (a bare question, a call): one record for its edge frames, matched by utterance.
     if (utterance.bodies.length === 0) out.push({ ...scopeOf({ units: [] }, utteranceIndex, edge, tables, blanks), bodiless: true });
-    utterance.bodies.forEach((body: BodyClause) => {
+    utterance.bodies.forEach((body: BodyClause, bodyIndex) => {
       const head = greetingHead(utterance.left, body, cite);
       const greeting = head ? frame("reading:greeting", head) : undefined;
-      collectClause(body.clause, utteranceIndex, greeting ? [...edge, greeting] : edge, tables, blanks, out, toned.body);
+      // Another speaker's body in the same utterance is a turn of its own, which the call does not reach.
+      const own = speakers === undefined || speakers[first + bodyIndex] === speakers[first] ? edge : uncalled;
+      collectClause(body.clause, utteranceIndex, greeting ? [...own, greeting] : own, tables, blanks, out, toned.body);
     });
   });
   return out.filter((scope) => scope.frames.length > 0);
