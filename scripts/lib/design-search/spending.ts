@@ -46,16 +46,25 @@ export function spentLine(step: string, estimateUsd: number, spentUsd: number): 
   return `${step}: spent ${usd(spentUsd)}, estimated ${usd(estimateUsd)}`;
 }
 
-// Fitted from the 2026-12-20 fixture's call log (5 calls, 6,373 prompt characters each): each call billed 4,193 input
-// tokens, all but 2 of them a 1 h cache write, 108 output tokens with no thinking, one iteration though `num_turns` was
-// 2, and about $0.0004 on a helper model besides.
+// Fitted from two fixtures' call logs, two call sizes: the 2026-12-20 fixture (3 keys, 5 calls of 6,373 prompt
+// characters) billed 4,193 input tokens a call, and the 2026-12-21 one (40 keys, 5 calls of about 62,760 characters)
+// 26,887. All but 2 of them were a 1 h cache write, with no thinking in the output, one iteration though `num_turns` was
+// 2. A helper model spent besides, about $0.00037 on the small call and $0.0027 on the large one, so its share grows
+// with the prompt. The two sizes give the overhead and the characters a token apart, and the helper's two terms.
 
 /** Input tokens a `claude -p` call carries besides its system prompt and prompt. */
-const CALL_OVERHEAD = 2600;
+const CALL_OVERHEAD = 1630;
 /** Characters a token, for a prompt's length. */
-const CHARS_PER_TOKEN = 4;
-/** Dollars a call spends on the CLI's helper model besides the model asked for. */
-const HELPER_USD_PER_CALL = 0.0004;
+const CHARS_PER_TOKEN = 2.48;
+/** Dollars a call spends on the CLI's helper model besides the model asked for, whatever its prompt. */
+const HELPER_USD_PER_CALL = 0.0001;
+/** Dollars the helper model spends a prompt character. */
+const HELPER_USD_PER_CHAR = 4.1e-8;
+
+/** The helper model's estimated dollars on one call of this many prompt characters. */
+export function helperUsd(promptChars: number): number {
+  return HELPER_USD_PER_CALL + HELPER_USD_PER_CHAR * promptChars;
+}
 
 /** A call's estimated tokens: its prompt's characters (system prompt included) as input with the overhead, and the step's output guess. */
 export function callTokens(promptChars: number, output: number): { input: number; output: number } {
@@ -68,14 +77,14 @@ export type PlannedCall = { promptChars: number; output: number };
 /**
  * The estimated dollars of some planned calls: the one estimator every prompt-priced step calls. A cold `claude -p`
  * call writes its whole input to the 1 h cache, so the input is priced as that write (`weight`'s 2×), the output at
- * its weight, at the model's token-report rate, with the helper model's share per call.
+ * its weight, at the model's token-report rate, with the helper model's share of each call (`helperUsd`).
  */
 export function estimateCallUsd(model: string, calls: readonly PlannedCall[]): number {
   const price = pricePerToken(model);
   let usdTotal = 0;
   for (const c of calls) {
     const t = callTokens(c.promptChars, c.output);
-    usdTotal += weight({ cache_creation: { ephemeral_1h_input_tokens: t.input }, output_tokens: t.output }) * price + HELPER_USD_PER_CALL;
+    usdTotal += weight({ cache_creation: { ephemeral_1h_input_tokens: t.input }, output_tokens: t.output }) * price + helperUsd(c.promptChars);
   }
   return usdTotal;
 }
