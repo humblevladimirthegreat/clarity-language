@@ -64,13 +64,13 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #may | rows ea78a99157a7 | prose 6c777e0adfc1 | first stamp by agent 2026-12-12
+stamp: #may | rows 6d152a74916d | prose 6c777e0adfc1 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
 form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
-row overlay.omam.th | word | allowed
-  slot: th root omam {overlay.may}
+row overlay.may.th | word | allowed
+  slot: th root may {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:th
   also cites: knowing.md#may, knowing.md#may
   accept: zahelan thomam vagamul.
@@ -190,10 +190,10 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} set: use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. On a scale such as settled-to-passing, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reading: put the unpicked marker `wohevem` (`w`{data-form=form.roleLetter.nextDescriber} + joker root `oheve` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a word on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} stays the form when simply unsure. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #when-unsure | rows da0cfdeb5245 | prose e1ccf0edd523 | confirmed by agent 2026-12-21, prose changed
+stamp: #when-unsure | rows e3f4412566d0 | prose e1ccf0edd523 | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
-row overlay.ohevem.w | word | allowed
+row overlay.unpicked.w | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:w | attaches to the word
   also cites: knowing.md#when-unsure, knowing.md#when-unsure
