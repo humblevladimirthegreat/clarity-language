@@ -162,10 +162,10 @@ clause.md 58f0c39997 thewemum thevemem zodozel vowurol.
 clause.md 6c68d88054 dogozel zodozel vayebel.
 clause.md 74469516ca zazozon daral varal balazun.
 clause.md 7dc16fc40c zodozel hadurom vowurol.
+clause.md 7ebd09e83f zodozel hewem blazozon vezuvel.
 clause.md 82a5d7a709 zodozel dogozel gonumul vayebel.
 clause.md 9141854bfd zogozel dodozel vayebel.
 clause.md a79619d7ec welazem hewem blazozon
-clause.md c80aa6cd75 zodozel vezuvel hewem blazozon.
 clause.md cbebe089cd zodozel dogozel vayebel.
 clause.md de5eea2529 zodozel vowurol.
 clause.md ea051b1cf3 zodozel hevemem vowurol.
@@ -777,6 +777,7 @@ in-clause-hooks.md 0030ef2b46 zodozel vezuvel al blohahal. zodozer veruvol ur.
 in-clause-hooks.md 11a24e6e5a zuvayal am zazozon ul zalazun
 in-clause-hooks.md 12221dc81d zazozon danal aol blabewol varuyol. zalazun varuyol aor.
 in-clause-hooks.md 13076f6296 zalazun wemem al zazozon vowurol.
+in-clause-hooks.md 1fb8a62c6a zazozon vowurol al blohahal. zalazun guzemel ar.
 in-clause-hooks.md 20cba42cde zuvayal al zazozon al zalazun vowurol.
 in-clause-hooks.md 3259ad5a43 zodozel zul
 in-clause-hooks.md 3ec00bc300 zazozon vowurol uel blohahal. zalazun vowurol uer.
@@ -1229,17 +1230,18 @@ numeric-derivation.md d9b9c8e070 zazozon drabadoxezuyol vayebel.
 numeric-derivation.md da5a02c2cf zalazun drabaxobewom varuyol.
 numeric-derivation.md e4473c1313 zazozon durahal g_12 vayebel.
 numeric-derivation.md e569e09fd5 zazozon drawuxolamal vayebel.
-of-relations.md 092d6f111a zazozon vobuvul hadam bledudal
+of-relations.md 066326a87e zazozon hehugom blalazun vezuyol
 of-relations.md 0a0a98896b zuwen dugewel guvam blayan vobohal hwevam blalazun.
-of-relations.md 0feea3e0a9 zazozon vubewol huvam blalazun
-of-relations.md 21ab6e2b08 zalazun vowurol haham blazahol
+of-relations.md 1a37b2b5da zazozon hulom blulol vaguyel
 of-relations.md 2a09d3d2ea zazozon dobodel gozowum vayebel.
+of-relations.md 35e5e77558 zalazun haham blazahol vowurol
 of-relations.md 3767c455fe zual gobom bluvayal vezuvel.
-of-relations.md 54f07a5589 zazozon vaguyel hulom blulol
 of-relations.md 5e6700d14d zual gaham blanaham vowurol.
 of-relations.md 6b5dda8ecd zazozon dugewel guvam blayan vayebel.
 of-relations.md 6da982967c zual ul blanaham vowurol.
-of-relations.md 95d411af2a zazozon vudurol hobom bleguval
+of-relations.md 76bf1990c8 zazozon hobom bleguval vudurol
+of-relations.md a3c3ec34cd zazozon hadam bledudal vobuvul
+of-relations.md abaecc6b4b zazozon huvam blalazun vubewol
 of-relations.md bd0124c165 zazozon dedodal gadam bledudal vayebel.
 of-relations.md de980e8e15 zazozon glehugom blezahem dugewel guvam blodozel vayebel.
 of-relations.md e055db3b03 zalazun gaham blazahol vowurol.
