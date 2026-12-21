@@ -7,7 +7,6 @@ import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
-import type { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 
 /**
@@ -35,11 +34,8 @@ export type SenseEnding = Extract<Ending, "concrete" | "abstract">;
 /** Writing-style number marker symbols. */
 export type WritingMarker = "+" | "-" | "#" | "#-" | "_" | "+-" | "_-";
 
-/** Speech-style number marker: a member of `form.numberMarker` (r + V, including digraphs). */
-export type SpeechMarker = (typeof NUMBER_MARKER_FORMS.members)[number]["form"];
-
-/** A number's marker, in its written or its spoken form. */
-export type NumberMarker = WritingMarker | SpeechMarker;
+/** A number's marker: the written symbol (a spoken marker parses to its symbol). */
+export type NumberMarker = WritingMarker;
 
 /** One digit group inside a number stem (mantissa ± exponent, percent closers). */
 export type NumberGroup = {

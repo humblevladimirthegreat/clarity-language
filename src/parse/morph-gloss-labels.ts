@@ -374,8 +374,8 @@ export function numericKindLabel(stem: NumberStem, inventory?: FormInventory): s
     if (stem.marker === "-" && (exp === "e-" || exp === "-e-" || exp === "-")) return "quasi";
     if (stem.marker === "#" && (exp === "e-" || exp === "-")) return "origin";
     if (stem.marker === "#" && exp === "e") return "telos";
-    if ((stem.marker === "+" || stem.marker === "ra") && !exp) return "poly";
-    if ((stem.marker === "-" || stem.marker === "ru") && !exp) return "de";
+    if (stem.marker === "+" && !exp) return "poly";
+    if (stem.marker === "-" && !exp) return "de";
   }
   return numericBodyLabel(stem) ?? numberLabel(stem, undefined, inventory);
 }

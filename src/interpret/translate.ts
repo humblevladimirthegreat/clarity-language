@@ -1065,7 +1065,7 @@ export class Translator {
     if (factor) {
       if (ending !== ENDING.concrete || n !== 2 || claim.verb) return undefined;
       // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
-      const inverse = ["-", "ru"].includes(wordStem(factor)?.marker ?? "");
+      const inverse = wordStem(factor)?.marker === "-";
       const v = this.value(factor);
       if (inverse && !/^v\(-/.test(v)) return undefined;
       const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];

@@ -15,12 +15,12 @@ export const NUMBER_SYLLABLES: NumberSyllables = {
 };
 
 export function markerToSpeech(marker: NumberMarker): string {
-  if (marker === "+" || marker === "ra") return "ra";
-  if (marker === "-" || marker === "ru") return "ru";
-  if (marker === "#" || marker === "ro") return "ro";
-  if (marker === "#-" || marker === "ruo") return "ruo";
-  if (marker === "_-" || marker === "rue") return "rue";
-  if (marker === "+-" || marker === "rua") return "rua";
+  if (marker === "+") return "ra";
+  if (marker === "-") return "ru";
+  if (marker === "#") return "ro";
+  if (marker === "#-") return "ruo";
+  if (marker === "_-") return "rue";
+  if (marker === "+-") return "rua";
   return "re";
 }
 
@@ -164,7 +164,7 @@ export function numberStemToSpeechStressed(stem: NumberStem, table = NUMBER_SYLL
     return { text, stress };
   }
 
-  if (stem.marker === "_" || stem.marker === "re") {
+  if (stem.marker === "_") {
     // Code: last character of each field.
     for (const [i, group] of stem.groups.entries()) {
       if (i > 0) text += separator;
