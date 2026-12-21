@@ -11,7 +11,7 @@ import { throughAntecedent } from "../interpret/match.js";
 import { defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
-import { greetingDrafts, whichDrafts } from "./generate.js";
+import { greetingDrafts, placeHook, whichDrafts } from "./generate.js";
 import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
@@ -36,10 +36,10 @@ function contentRoot(word: LexWord): string | undefined {
 /** Where a thing is, as a hook and a landmark (`al` + its room when it is loose there). */
 export function whereIs(world: World, id: EntityId): { hook: string; landmark: EntityId } | undefined {
   const place = entity(world, id).place;
-  if (place.rel === "room") return { hook: "al", landmark: place.room };
-  if (place.rel === "in") return { hook: "al", landmark: place.of };
-  if (place.rel === "at") return { hook: "el", landmark: place.of };
-  return { hook: "ol", landmark: place.by };
+  if (place.rel === "room") return { hook: placeHook("in"), landmark: place.room };
+  if (place.rel === "in") return { hook: placeHook("in"), landmark: place.of };
+  if (place.rel === "at") return { hook: placeHook("at"), landmark: place.of };
+  return { hook: placeHook("for"), landmark: place.by };
 }
 
 function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
@@ -47,7 +47,7 @@ function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId
   if (!where) return false;
   if (where.landmark === landmark) return true;
   // *In the room* also holds of what sits at a table in that room.
-  return hook === "al" && roomOf(world, id) === landmark;
+  return hook === placeHook("in") && roomOf(world, id) === landmark;
 }
 
 /** A pointer word's role (pronouns.md#role-pointers): only the plain `/u e/ -r` pointers are read. */

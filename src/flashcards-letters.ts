@@ -20,6 +20,7 @@ import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
 import { ENDING, endingCode, endingSpelling } from "./parse/ending-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
+import { memberCode, type JobSet, type MemberJob } from "./parse/set-jobs.js";
 import type { Ending } from "./parse/types.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
@@ -155,11 +156,24 @@ const POLAR_ANSWERS: Readonly<Record<string, string>> = { o: "the claim or the o
 const ACT_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "firm", [ENDING.abstract]: "soft", [ENDING.resume]: "for now" };
 /** Join vowels (joins.md#join-type-vowel-series): how much list is left. */
 const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "rank (stays)", e: "choice (one)", u: "*not* (gone)" };
+/** A hook member's vowels: its code without the ending it is spelled with. */
+function hookVowels<S extends JobSet>(set: S, member: MemberJob<S>, ending: Ending): string {
+  const code = memberCode(set, member);
+  const end = endingCode(ending);
+  invariant(code.endsWith(end), `${set} ${member} does not end in ${end}`);
+  return code.slice(0, -end.length);
+}
 /** Discourse hooks at the front of a sentence (hooks.md#discourse-hooks, discourse-hooks.md): the vowel, then the ending. */
-const HOOK_VOWELS: Readonly<Record<string, string>> = { a: "add", o: "still A (say it another way)", e: "replaced", u: "undo (take out)", ao: "add, ranked upward", ae: "add one sample" };
+const HOOK_MEMBER_GLOSSES: readonly [MemberJob<"closed.discourseHook">, string][] = [
+  ["add", "add"], ["reword", "still A (say it another way)"], ["replace", "replaced"], ["except", "undo (take out)"], ["goFurther", "add, ranked upward"], ["instance", "add one sample"],
+];
+const HOOK_VOWELS: Readonly<Record<string, string>> = Object.fromEntries(HOOK_MEMBER_GLOSSES.map(([member, gloss]) => [hookVowels("closed.discourseHook", member, ENDING.concrete), gloss]));
 const HOOK_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "one point", [ENDING.abstract]: "one of several you could say there", [ENDING.resume]: "points back to an earlier stretch of talk" };
 /** An extra-noun hook's vowels, as before a `bl-` word, which a point-back hook keeps (in-clause-hooks.md#hook-resume). */
-const POINT_BACK_VOWELS: Readonly<Record<string, string>> = { a: "in", e: "at", u: "from", o: "for", ae: "on", ao: "using", ue: "through" };
+const POINT_BACK_GLOSSES: readonly [MemberJob<"closed.pointBackHook">, string][] = [
+  ["inThere", "in"], ["there", "at"], ["fromThere", "from"], ["forThat", "for"], ["onIt", "on"], ["withIt", "using"], ["throughThere", "through"],
+];
+const POINT_BACK_VOWELS: Readonly<Record<string, string>> = Object.fromEntries(POINT_BACK_GLOSSES.map(([member, gloss]) => [hookVowels("closed.pointBackHook", member, ENDING.resume), gloss]));
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */
 const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Record<string, string>> }>> = {
   sake: { name: "sake stance", vowels: { a: "met / serves", o: "motive", e: "prescription", u: "unmet / detracts" } },

@@ -11,6 +11,7 @@ import { listGroup, whatIsItLikeDraft, type Draft as ReplyDraft } from "../inter
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
+import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */
@@ -26,8 +27,14 @@ export const NOUN_ENGLISH: Record<string, string> = {
 /** Things English counts as stuff, not one of a kind (*some wood*). */
 const MASS_NOUNS = new Set(["wood", "water", "money"]);
 
+/** The code of a place hook the game writes or reads, by its member of the extra-noun hooks (hooks.md#extra-noun). */
+export const placeHook = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberCode("parser.HOOK_EXTRA_NOUN", member);
+
 /** Hooks the generator writes, by English (hooks.md#extra-noun). */
-export const HOOK_ENGLISH: Record<string, string> = { el: "at", al: "in", ul: "from", ol: "for" };
+const HOOK_MEMBER_ENGLISH: Partial<Record<MemberJob<"parser.HOOK_EXTRA_NOUN">, string>> = { at: "at", in: "in", from: "from", for: "for" };
+export const HOOK_ENGLISH: Record<string, string> = Object.fromEntries(
+  Object.entries(HOOK_MEMBER_ENGLISH).map(([member, english]) => [placeHook(member as MemberJob<"parser.HOOK_EXTRA_NOUN">), english]),
+);
 
 /** Fixed lines: glosses spelled at build time, with their English. */
 export const FIXED = {

@@ -6,6 +6,8 @@
  */
 import type { ClauseFeatures, TaggedTerm } from "./tag.js";
 import type { RouteClass } from "./wordnet-index.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 
 export type DetectorHit = {
   /** Detector id (`past`, `modal-can`, …). */
@@ -212,17 +214,32 @@ const BOUNDED_JOIN: Readonly<Record<string, string>> = {
   anyone: "er", anybody: "er", anything: "er",
   nobody: "al", nothing: "al",
 };
-/** The extra-noun hook a preposition names, as written before the seam (`m` for a zone; extra-noun-hooks.md#extra-noun-intermediate). */
-const SEAM_HOOK: Readonly<Record<string, string>> = {
-  in: "a", inside: "a", amid: "am", among: "am", on: "ae", over: "aem", at: "e", near: "em", by: "aom",
-  toward: "oe", towards: "oe", from: "u", "away from": "um", "out of": "ua", through: "ue",
-  for: "o", with: "ao", using: "ao", against: "uo",
+/** An extra-noun hook's code, by its member. */
+const extraNounHookCode = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberCode("parser.HOOK_EXTRA_NOUN", member);
+/** A hook as written before the seam: a concrete hook drops its ending, a zone keeps its `m` (extra-noun-hooks.md#extra-noun-intermediate). */
+function seamForm(code: string): string {
+  const concrete = endingCode(ENDING.concrete);
+  return code.endsWith(concrete) ? code.slice(0, -concrete.length) : code;
+}
+/** The extra-noun hook a preposition names, as written before the seam. */
+const SEAM_HOOK_MEMBER: Readonly<Record<string, MemberJob<"parser.HOOK_EXTRA_NOUN">>> = {
+  in: "in", inside: "in", amid: "amid", among: "amid", on: "on", over: "over", at: "at", near: "near", by: "by",
+  toward: "toward", towards: "toward", from: "from", "away from": "awayFrom", "out of": "outOf", through: "through",
+  for: "for", with: "using", using: "using", against: "against",
 };
+const SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(extraNounHookCode(member))]),
+);
 
 /** The bare restrictor each English time word spells (restrictors.md). */
 const BOUNDED_RESTRICTOR: Readonly<Record<string, string>> = { never: "al", always: "ual", sometimes: "ar" };
-/** The time hook a preposition names on an `/h/` hooked join (hooked-joins.md#hooked-joins-time). */
-const TIME_SEAM_HOOK: Readonly<Record<string, string>> = { since: "u", until: "oe", till: "oe", during: "a", throughout: "ue", around: "em", at: "e" };
+/** The time hook a preposition names on an `/h/` hooked join, as written before the seam (hooked-joins.md#hooked-joins-time). */
+const TIME_SEAM_HOOK_MEMBER: Readonly<Record<string, MemberJob<"parser.TIME_HOOKS">>> = {
+  since: "from", until: "toward", till: "toward", during: "in", throughout: "through", around: "near", at: "at",
+};
+const TIME_SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(TIME_SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(memberCode("parser.TIME_HOOKS", member))]),
+);
 
 /** A closed join with its open twin (`zexual` / `zexuam`), or the one form. */
 function withOpen(form: string): string {
@@ -274,8 +291,8 @@ export function detectHook(c: HookContext): DetectorHit[] {
     return [{ id: "same-role-hook", label: `*${c.word}* between two phrases in one role: what follows keeps ${keeps}`, links: [same, ...HOOK_LINKS.sameRole] }];
   }
   const out: DetectorHit[] = [];
-  if (c.next?.cls === "question" || c.stranded) out.push({ id: "hook-blank", label: `*${c.word}* + a question word: the hook + blank \`blar\` (\`el blar\` *where?*, \`aol blar\` *with what?*)`, links: [...HOOK_LINKS.blank] });
-  else if (c.next && RESUME_TARGETS.has(c.next.normal)) out.push({ id: "hook-resume", label: `*${c.word} ${c.next.normal}*: the hook points back with -r (\`aer\` *on it*)`, links: [...HOOK_LINKS.resume] });
+  if (c.next?.cls === "question" || c.stranded) out.push({ id: "hook-blank", label: `*${c.word}* + a question word: the hook + blank \`blar\` (\`${extraNounHookCode("at")} blar\` *where?*, \`${extraNounHookCode("using")} blar\` *with what?*)`, links: [...HOOK_LINKS.blank] });
+  else if (c.next && RESUME_TARGETS.has(c.next.normal)) out.push({ id: "hook-resume", label: `*${c.word} ${c.next.normal}*: the hook points back with -r (\`${memberCode("closed.pointBackHook", "onIt")}\` *on it*)`, links: [...HOOK_LINKS.resume] });
   if (c.bounds) {
     const form = hookedJoinSpelling(c.bounds.word, c.word, c.bounds.role);
     const spelled = form ? `${withOpen(form)} + the landmark as a \`bl-\` word` : "the hook's vowels, `x`, the join, then the landmark as a `bl-` word";
@@ -285,7 +302,7 @@ export function detectHook(c: HookContext): DetectorHit[] {
     const spelled = form ? withOpen(form) : "the hook's vowels, `x`, the restrictor";
     out.push({ id: "hooked-join-time", label: `*${c.restrictor} … ${c.word} …*: an \`/h/\` hooked join bounds the times: ${spelled}, then the time as a \`bl-\` word (a sentence after \`blarl\`)`, links: [...HOOK_LINKS.hookedJoinTime] });
   }
-  if (c.afterFrom && GOAL_WORDS.has(c.word)) out.push({ id: "from-to", label: "*from … to*: one unit, `ul` + the source first, then `el` (reached) or `oel` (toward) + the goal", links: [...HOOK_LINKS.fromTo] });
+  if (c.afterFrom && GOAL_WORDS.has(c.word)) out.push({ id: "from-to", label: `*from … to*: one unit, \`${extraNounHookCode("from")}\` + the source first, then \`${extraNounHookCode("at")}\` (reached) or \`${extraNounHookCode("toward")}\` (toward) + the goal`, links: [...HOOK_LINKS.fromTo] });
   else if (c.hook && c.before?.role === "b") out.push({ id: "hook-on-landmark", label: `right after the landmark *${c.before.text}*: the hook describes *${c.before.text}*, not the clause`, links: [...HOOK_LINKS.landmark] });
   else if (c.hook && c.before && (c.before.role === "z" || c.before.role === "d")) {
     out.push({ id: "hook-on-noun", label: `after *${c.before.text}*: right after that noun the hook describes it (*the guard in a bank*); elsewhere it describes the event`, links: [...HOOK_LINKS.onNoun] });

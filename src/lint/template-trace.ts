@@ -16,6 +16,7 @@
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
+import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
 export class TraceError extends Error {}
@@ -25,6 +26,9 @@ const SLOT_RE = /…|\.\.\.|[A-Z][A-Z0-9₀-₉]*/g;
 /** A character that continues a word (so a slot next to it is part of that word). */
 const WORD_CHAR_RE = /[a-z0-9#+_~@=±-]/;
 
+/** The hooks a `HOOK` slot is filled with. */
+const HOOK_FILLERS: readonly MemberJob<"closed.discourseHook">[] = ["add", "addOpen", "except", "replace", "reword", "instance"];
+
 /** Sample fillers, spelled from the closed roots of the lexicon being read. */
 const fillers = closedDerived(() => {
   const swan = CLOSED.swan;
@@ -33,7 +37,7 @@ const fillers = closedDerived(() => {
     swan,
     word: [`z${swan}n`, `v${walk}l`, `g${swan}l`, `b${swan}n`, `z${swan}n v${walk}l`, `d${swan}n`, `h${swan}l`, `w${swan}l`],
     named: {
-      HOOK: ["al", "am", "ul", "el", "ol", "ael"],
+      HOOK: HOOK_FILLERS.map((member) => memberCode("closed.discourseHook", member)),
       BODY: [`z${swan}n v${walk}l`, `v${walk}l`],
       LINKER: ["xal", "xel"],
       JOIN: ["zal", "zel", "zol"],
