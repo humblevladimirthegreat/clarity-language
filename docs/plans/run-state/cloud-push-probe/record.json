@@ -3,13 +3,33 @@
   "stories": {
     "cloud-push-probe": {
       "life": {
-        "status": "planned",
+        "status": "finishing",
+        "spent": [
+          {
+            "id": "runner-1",
+            "step": "phase 1",
+            "usd": 0.76
+          },
+          {
+            "id": "runner-2",
+            "step": "retro"
+          }
+        ],
         "takenUp": "2026-12-21T14:23:53.292Z",
         "phases": [
           "1"
         ],
         "phase": "1",
-        "rest": false
+        "rest": true,
+        "finished": [
+          "1"
+        ],
+        "end": {
+          "step": "rebase",
+          "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+          "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11",
+          "at": "2026-12-21T18:29:54.133Z"
+        }
       },
       "priority": null,
       "skipRetro": false,
@@ -48,6 +68,114 @@
           "1"
         ],
         "small": false
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T18:29:54.133Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "run-started",
+        "id": "cloud-push-probe"
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T18:29:54.136Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "phase-started",
+        "id": "cloud-push-probe"
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T18:29:54.137Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "phase-ended",
+        "id": "cloud-push-probe",
+        "spent": {
+          "step": "phase 1",
+          "usd": 0.76
+        },
+        "finished": "1",
+        "next": null
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T18:29:54.139Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "finishing",
+        "id": "cloud-push-probe"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-21T18:29:54.140Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "step-begun",
+        "id": "cloud-push-probe",
+        "step": "retro",
+        "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+        "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11",
+        "at": "2026-12-21T18:29:54.133Z"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T18:29:54.141Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "spend-recorded",
+        "id": "cloud-push-probe",
+        "spent": {
+          "step": "retro"
+        }
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-21T18:29:54.142Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "cloud-push-probe"
+      },
+      "command": {
+        "kind": "step-begun",
+        "id": "cloud-push-probe",
+        "step": "rebase",
+        "main": "06d06f7b0439f6d77d05a8cefed60a0c8886d8fd",
+        "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11",
+        "at": "2026-12-21T18:29:54.133Z"
       }
     }
   ]
