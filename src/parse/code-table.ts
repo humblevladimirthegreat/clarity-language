@@ -5,7 +5,11 @@
  * word, the slot readers of `SET_PARTS` (slot-match.ts) and the spelling the realizer and the glosser write
  * (`spellCode`, word-codes.ts) all read their set's row here, so a set comes to be read by code by gaining a row. The
  * ending set is read by job instead (ending-jobs.ts): a word's ending is its job (`concrete`), never letters, and its
- * code is only the ending part of another set's code (`endingCode`).
+ * code is only the ending part of another set's code (`endingCode`). So are the join series and the series sets that
+ * name it by `same` (series-jobs.ts): a join word's series is its job (`rankMore`), rows name a series member by it
+ * (`memberKey`), and its code is only the series part of another set's code (`seriesCode`). A `seriesEnding` or `word`
+ * set spelled whole of a series and an ending (`parser.TIME_JOINS`, the act words) gives its word the parts its job
+ * names (series-parts.ts), never those its letters spell; `src/forms/series-trade.test.ts` commits a trade of both.
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";

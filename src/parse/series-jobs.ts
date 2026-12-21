@@ -1,7 +1,8 @@
 /**
- * The join series by job (grammar-tables.md#code-table): a join word's series (`family.series`), and the series part of
- * a code built from it (a restrictor's, an act word's), is named by its job through these lookups, never by the letters
- * an inventory spells it with, so a trade of the series' form table moves spellings and no reading. The jobs are those
+ * The join series by job (grammar-tables.md#code-table): a join word's series (`family.series`) is named by its job
+ * through these lookups, never by the letters an inventory spells it with, so a trade of the series' form table moves
+ * spellings and no reading (`src/forms/series-trade.test.ts`); a word spelled whole of a series and an ending (a bare
+ * restrictor, an act word) takes the series its job names (series-parts.ts). The jobs are those
  * of `parser.JOIN_SERIES_CONSTRUCTIONS`, which the other series sets (`parser.KIND_SERIES`, `parser.RANK_SERIES`,
  * `parser.STAND_IN_CONSTRUCTIONS`, …) name by `same`. Uses no Node API, since the site bundles the parser.
  */
@@ -52,8 +53,8 @@ export function seriesJob(series: string): SeriesJob {
 }
 
 /**
- * A series' code letters, for a code or key built from parts (a restrictor's `ual`, an act word's `yol`): the default
- * inventory's spelling of its job.
+ * A series' code letters, for a code or key built from parts (an overlay sense form's `an`, the solver's `sa` atom):
+ * the default inventory's spelling of its job.
  */
 export function seriesCode(series: Series): string {
   return formOfJob(defaultFormInventory(), SERIES_SET, seriesJob(series));
