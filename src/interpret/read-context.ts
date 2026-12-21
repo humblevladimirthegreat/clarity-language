@@ -24,7 +24,7 @@ import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -200,7 +200,7 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -word.ending.length);
+  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -endingCode(word.ending).length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a join-relation's job by
@@ -475,7 +475,7 @@ export function builtValues(word: LexWord): Record<string, string> {
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   if (family.hook) values["hook"] = family.hook;
-  if (family.stemHook) values["stemHook"] = `${family.stemHook.leftEnding}${family.stemHook.hook}`;
+  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");

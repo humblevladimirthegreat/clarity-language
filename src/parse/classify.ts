@@ -794,7 +794,7 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
   const family = word.family;
   if (family.kind !== "hook") return undefined;
   const code = readCode(codeSets("hook"), word.raw, tables.inventory);
-  return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: code.slice(-1) as Ending };
+  return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: endingOfCode(code.slice(-1)) };
 }
 
 /**

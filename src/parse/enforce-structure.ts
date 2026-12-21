@@ -71,7 +71,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !respectivelyEndings(codeInventory()).has(part.join!.ending ?? "")) {
+    if (joinModifiers.length > 0 && !respectivelyEndings(codeInventory()).has(part.join!.ending ? endingCode(part.join!.ending) : "")) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -455,7 +455,7 @@ function beforeVerb(units: Unit[], at: number): boolean {
  */
 export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
   if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
-  if (!timeJoins(codeInventory()).has(word.family.series + (word.ending ?? ""))) throw new ConstructionError("bareRestrictor", word.raw);
+  if (!timeJoins(codeInventory()).has(word.family.series + (word.ending ? endingCode(word.ending) : ""))) throw new ConstructionError("bareRestrictor", word.raw);
 }
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
