@@ -1113,12 +1113,15 @@ describe("runner-ui page", () => {
   });
 
   it("gives a story under way Pause, Pause now, Cut, Cut now and Abort, each confirming with its Landable cut: line, and Resume and a pressed Cut once paused or cut", () => {
-    const slot = { id: "s", status: "running", paused: false, cut: null, landable: "C3: D1 and D2 hold through it" };
+    const slot = { id: "s", status: "running", step: null, paused: false, cut: null, landable: "C3: D1 and D2 hold through it" };
     const texts = (controls: { action: { text: string } }[]) => controls.map((c) => c.action.text);
     assert.deepEqual(texts(stopControls(slot, false)), ["Pause", "Pause now", "Cut", "Cut now", "Abort"]);
     assert.deepEqual(texts(stopControls(slot, true)), ["Pause", "Pause now", "Cut", "Abort"], "an idle story has no phase to end now");
     assert.deepEqual(texts(stopControls({ ...slot, landable: "none (C2's parser change is still without its page)" }, false)), ["Pause", "Pause now", "Cut", "Abort"]);
-    assert.deepEqual(texts(stopControls({ ...slot, status: "finishing" }, false)), [], "a merge once begun runs on");
+    assert.deepEqual(texts(stopControls({ ...slot, status: "finishing", step: "merge" }, false)), [], "a merge once begun runs on");
+    const retro = stopControls({ ...slot, status: "finishing", step: "retro" }, false);
+    assert.deepEqual(texts(retro), ["Pause now"], "a finishing story before its merge can be paused now, as `backlog pause --now` takes it");
+    assert.deepEqual([retro[0]!.action.path, retro[0]!.action.body], ["pause", { id: "s", on: true, now: true }]);
     for (const c of stopControls(slot, false)) assert.match(c.action.confirm!, /Landable cut: C3: D1 and D2 hold through it|lands at C3/);
     assert.match(stopControls({ ...slot, landable: null }, false)[0]!.action.confirm!, /has no Landable cut: line yet/);
     const [pause, pauseNow, cut, now, abort] = stopControls(slot, false);

@@ -1069,7 +1069,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
     const transport = sessionTransport(tr);
-    const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its audit", ends: holdsWork }, () => tr.deps.agent({ role: "auditor", id, ...checkerAgent(s), cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...transport }));
+    const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its audit", ends: holdsWork }, (stopped) => tr.deps.agent({ role: "auditor", id, ...checkerAgent(s), cwd, prompt: auditorPrompt(story.spec.standing ?? story.spec.epic ?? "", id, added, cwd), ...transport, ended: stopped }));
     queueRunSession(tr, id, run.session);
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     // An audit a mark ended before it finished records no outcome, so it runs again from its start.
@@ -1153,7 +1153,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
   const transport = sessionTransport(tr);
   // An abort's retro is never ended: its mark comes first (`stopNowOf`), and an abort is no pause now (`holdsWork`).
-  const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its retro", ends: holdsWork }, () => tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...transport }));
+  const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its retro", ends: holdsWork }, (stopped) => tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...transport, ended: stopped }));
   tr.deps.log(`run-queue: retro for ${id} exit ${run.exit}, log ${run.log}`);
   // A retro a mark ended before it finished records no exit, so it runs again from its start (its journal names it).
   if (ended !== null && run.exit !== 0) return endStepEnded(tr, id, "its retro", ended);
@@ -1222,7 +1222,7 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   // Ended by a mark (`watched`), it launches no more: the end sweeps `npm run optimize` and its applier.
   const { value: exit, ended } = await watched(tr, id, { transport: session ?? "process", what: "its optimize", ends: holdsWork }, async (stopped) => {
     for (;;) {
-      if (transport.length) await tr.driverFor(id, "the optimization applier");
+      if (transport.length) await tr.driverFor(id, "the optimization applier", stopped);
       if (stopped()) return null;
       const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);

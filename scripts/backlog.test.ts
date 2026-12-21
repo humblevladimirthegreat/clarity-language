@@ -1175,7 +1175,8 @@ describe("backlog: backup and restore", () => {
     assert.deepEqual(r.restoreCalls, asked);
     assert.equal(r.made, false);
     assert.deepEqual(r.backup, refused([`backlog: there is no backlog store at ${join(at, ".git", "backlog", "store.db")} and no snapshot at refs/backlog/state in this clone or on origin: \`npm run backlog -- migrate --write\` makes an empty store`], 2));
-    assert.deepEqual(r.backupCalls, [asked[0], "ls-files -z -- :(glob)docs/backlog/**/*.state.json", ...asked.slice(1)], "and writes no snapshot");
+    // The backup's open asks origin with ls-remote, where the restore fetches, so it writes no snapshot ref.
+    assert.deepEqual(r.backupCalls, [asked[0], "ls-files -z -- :(glob)docs/backlog/**/*.state.json", asked[1], "ls-remote origin refs/backlog/state"], "and writes no snapshot");
   });
 });
 

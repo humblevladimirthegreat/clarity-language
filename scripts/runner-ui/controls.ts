@@ -1,7 +1,7 @@
 /**
  * The runner UI page's controls: the settings inputs (the checkboxes and the standing keys a run seldom changes folded
  * under **Show more**), the stop, reload and stop-after buttons, **Pause all now**, Start and Resume, and the **At next
- * reload** command, refreshed from each status poll; `page.ts` wires their events, but for **Pause all now**'s, here.
+ * reload** command, refreshed from each status poll; `page.ts` wires their events.
  */
 import { statusStopNotes } from "./status-panel.ts";
 import { byId, press } from "./dom.ts";
@@ -27,14 +27,8 @@ export const resumeButton = byId<HTMLButtonElement>("resume");
 export const reloadButton = byId<HTMLButtonElement>("reload");
 export const stopButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-stop]")];
 export const stopAfterMark = byId<HTMLButtonElement>("stop-after-mark");
-/**
- * **Pause all now**: `parallel` 0, as `run-queue --parallel 0 --now` sets it (the server's `pause-all-now`, which asks
- * the end at once only of a live runner). It confirms first, and the answer shows as every write's does.
- */
-const pauseAllNowButton = byId<HTMLButtonElement>("pause-all-now");
-pauseAllNowButton.addEventListener("click", () => {
-  if (confirm("Pause all now? parallel goes to 0, and the steps of the stories in the slots end at once: each gives up its slot idle, its work kept, with no pause mark. Raise parallel to carry them on.")) void post("pause-all-now", {});
-});
+/** **Pause all now**: `parallel` 0, as `run-queue --parallel 0 --now` sets it (`page.ts` wires its press). */
+export const pauseAllNowButton = byId<HTMLButtonElement>("pause-all-now");
 /** The time picker's label, orange while `stopAt` is set, titled with its note as `stopNotes` words it (`stopping at today 18:00`). */
 const stopAtLabel = byId<HTMLLabelElement>("stop-at-label");
 /** The label's **stop at** words: a press while `stopAt` is set clears it (`page.ts`). */

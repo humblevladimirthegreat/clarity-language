@@ -49,14 +49,8 @@ const writeStates = (): Record<string, boolean> =>
 const quiet = { warn: console.warn, error: console.error, info: console.info };
 console.warn = console.error = console.info = () => {};
 
-// A status that reads draws the panel and the controls, which test inputs by class: the window's, put back after.
-const globals = globalThis as Record<string, unknown>;
-const foundClasses = { HTMLInputElement: globals["HTMLInputElement"], HTMLSelectElement: globals["HTMLSelectElement"] };
-Object.assign(globals, { HTMLInputElement: window.HTMLInputElement, HTMLSelectElement: window.HTMLSelectElement });
-
 after(() => {
   Object.assign(console, quiet);
-  Object.assign(globals, foundClasses);
 });
 
 describe("runner-ui read-only page", () => {

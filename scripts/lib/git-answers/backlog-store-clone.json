@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "4d9de23a4cb5212d",
+  "sceneHash": "b1f25ddc50b9671b",
   "scenes": {
     "oldStory": {
       "tree": {
@@ -142,14 +142,12 @@
           "runner": "gitRaw",
           "cwd": "<root>",
           "args": [
-            "fetch",
-            "--no-tags",
+            "ls-remote",
             "origin",
-            "refs/backlog/state:refs/backlog/state"
+            "refs/backlog/state"
           ],
-          "ok": false,
-          "out": "fatal: couldn't find remote ref refs/backlog/state",
-          "reason": "no-such-ref",
+          "ok": true,
+          "out": "",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -204,6 +202,30 @@
           "runner": "gitRaw",
           "cwd": "<root>",
           "args": [
+            "ls-remote",
+            "origin",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "9442ec23d290a100a26c642a710f2073408d5fd4\trefs/backlog/state\n",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/backlog/state"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "908e8ea19b2b6b83"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
             "fetch",
             "--no-tags",
             "origin",
@@ -247,93 +269,6 @@
           ],
           "ok": true,
           "out": "refs/backlog/state 9442ec23d290a100a26c642a710f2073408d5fd4\n",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "update-ref",
-            "-d",
-            "refs/backlog/state"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "commit-tree",
-            "HEAD^{tree}",
-            "-m",
-            "another writer's snapshot"
-          ],
-          "ok": true,
-          "out": "aea5fddd2861f27073d2c313df4936511d919179",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--git-common-dir"
-          ],
-          "ok": true,
-          "out": ".git\n",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--",
-            ":(glob)docs/backlog/**/*.state.json"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            "refs/backlog/state"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "update-ref",
-            "refs/backlog/state",
-            "aea5fddd2861f27073d2c313df4936511d919179"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "908e8ea19b2b6b83"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "fetch",
-            "--no-tags",
-            "origin",
-            "refs/backlog/state:refs/backlog/state"
-          ],
-          "ok": false,
-          "out": "From <origin>\n ! [rejected] refs/backlog/state -> refs/backlog/state  (non-fast-forward)",
-          "reason": "other",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -401,10 +336,9 @@
           "runner": "gitRaw",
           "cwd": "<root>",
           "args": [
-            "fetch",
-            "--no-tags",
+            "ls-remote",
             "origin",
-            "refs/backlog/state:refs/backlog/state"
+            "refs/backlog/state"
           ],
           "ok": false,
           "out": "fatal: '<root>/gone' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",

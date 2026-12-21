@@ -99,6 +99,9 @@ describe("conduct arguments", () => {
     assert.match(buildPrompt(parseArgs(["x", "2"]), UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. Your session id/);
     const rest = buildPrompt(parseArgs(["x", "1", "--rest"]), UUID, started);
     assert.match(rest, /Start from the handoff .* This is the rest of phase 1: .* recorded in the story file under its \*\*User decision\*\* line\./);
+    assert.match(buildPrompt({ ...parseArgs(["x", "1"]), handoff: true }, UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. Your session id/);
+    const restHandoff = buildPrompt({ ...parseArgs(["x", "2", "--rest"]), handoff: true }, UUID, started);
+    assert.match(restHandoff, /This is the rest of phase 2: .* recorded under its \*\*User decision\*\* line, in the handoff's \*\*Decisions for the user\*\* or the story file's \*\*Open decisions\*\*\. Your session id/);
     const fix = buildPrompt(parseArgs(["x", "2", "--fix-handoff"]), UUID, started, ["no section *Facts*", "`a.ts` is under both"]);
     assert.match(fix, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase's handoff `docs\/plans\/active\/x\.md` fails the handoff check \(`npm run -s handoff-check -- docs\/plans\/active\/x\.md docs\/backlog\/stories\/x\.md`\): no section \*Facts\*; `a\.ts` is under both\. Fix the handoff alone/);
     const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);

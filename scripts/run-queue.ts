@@ -400,7 +400,9 @@ export class QueueRun {
    * pass through here. An agent that started subagents then has them listed. Under the session transport an agent
    * launches only once a driver session is there: till then its story waits in its slot (`driverFor`). An agent whose
    * launch the driver session's side gave up (`AgentRun.driver`) is no fault of the story's and records nothing: the
-   * story waits for a driver again, and the agent launches again from its start.
+   * story waits for a driver again, and the agent launches again from its start. A launch whose step has ended
+   * (`AgentLaunch.ended`, a mark that ends its watched step) launches no more: it settles at once with exit 1 and no
+   * result, as an ended agent does.
    */
   logged(base: Deps): Deps {
     const elapsed = (since: Date) => duration(base.now().getTime() - since.getTime());
@@ -424,7 +426,11 @@ export class QueueRun {
       agent: async (launch) => {
         const what = `${launch.id} ${launch.role}${launch.tag ? `[${launch.tag}]` : ""}`;
         for (;;) {
-          if (launch.transport === "session") await this.driverFor(launch.id, `the ${launch.role}`);
+          if (launch.transport === "session") await this.driverFor(launch.id, `the ${launch.role}`, launch.ended);
+          if (launch.ended?.()) {
+            log(`run-queue: ${what} does not start: its step has ended`);
+            return { session: "", exit: 1, result: null, log: agentLogPath(launch, base.root) };
+          }
           const since = base.now();
           log(`run-queue: ${what} starts (${launch.model}, ${launch.effort}), log ${relative(base.root, agentLogPath(launch, base.root))}`);
           const run = await base.agent(launch);
@@ -885,9 +891,11 @@ export class QueueRun {
   /**
    * Waits in story `id`'s slot until a driver session is there to take `what`'s launch (`deps.driver`), with nothing
    * recorded (queues.md#the-driver-session); at once while one is. The caller asks under the session transport only.
+   * A watched step's launch gives its `ended`: the wait ends too at the first poll after it is true, and the caller,
+   * reading it again, launches nothing.
    */
-  async driverFor(id: string, what: string): Promise<void> {
-    for (let quiet = this.deps.driver(); quiet !== null; quiet = this.deps.driver()) await this.waitInSlot(id, DRIVER_WAIT, `${quiet}; ${what} launches once its heartbeat is fresh`);
+  async driverFor(id: string, what: string, ended: () => boolean = () => false): Promise<void> {
+    for (let quiet = this.deps.driver(); quiet !== null && !ended(); quiet = this.deps.driver()) await this.waitInSlot(id, DRIVER_WAIT, `${quiet}; ${what} launches once its heartbeat is fresh`);
     this.waitOver(id);
   }
 

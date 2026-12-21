@@ -15,12 +15,14 @@ import { storyReport } from "./run-usage.ts";
 /**
  * The order story `id` was first taken up: its record's `takenUp`, in milliseconds, kept across a reload and
  * `--resume`. A story with none is given one now and written through the store (`writeTakenUp`). Only a story the
- * mode may write the state of is written (`RunMode.mayWriteState`).
+ * mode may write the state of is written (`RunMode.mayWriteState`). The order known from an earlier take-up holds only
+ * while the record keeps its `takenUp`: an abort since (`backlog abort`, from another process) sent the record back
+ * with none, so the story is taken up anew, with a new stamp after the old one and a run id of its own.
  */
 export function seqOf(tr: QueueRun, id: string): number {
   const known = tr.seqs.get(id);
-  if (known !== undefined) return known;
   const takenUp = tr.get(id).life.takenUp;
+  if (known !== undefined && (takenUp !== undefined || !tr.mode.mayWriteState(id))) return known;
   let seq = takenUp === undefined ? NaN : Date.parse(takenUp);
   if (Number.isNaN(seq)) {
     seq = nextTakenUp(tr);
