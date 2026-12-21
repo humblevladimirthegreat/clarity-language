@@ -8,6 +8,7 @@
   "effort": "high",
   "size": 3,
   "defer_until": null,
+  "reload": true,
   "areas": [
     "engine",
     "tooling"
