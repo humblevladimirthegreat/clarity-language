@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- of-relations.md
 <a id="noun-relations"></a>
 <!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event, the `/h/` pair goes anywhere an adverb may, usually right before the verb (`zazozon hobom bleguval vudurol`); `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word in the work's phrase → their yes = `hwevam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul blanaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #of-relations | rows e3bb47daf5da | prose 5ffdc80b6b26 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #of-relations | rows 2341b086b3d3 | prose b3b7c861a93a | confirmed by agent 2026-12-21, prose changed
 rows: 6 (src/grammar/relations/of-and-locative.ts)
 form gobom / hobom = part-of | job partOf | set overlay.ofRelation
 form gadam / hadam = contents | job contents | set overlay.ofRelation
@@ -50,32 +50,33 @@ row overlay.obom.h | word | allowed
   slot: h root obom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
   prefer: slot detailsBefore
-  accept: zazozon vudurol hobom bleguval.
-  teach: zazozon vudurol hobom bleguval.
+  also cites: of-relations.md#of-relations
+  accept: zazozon hobom bleguval vudurol.
+  teach: zazozon hobom bleguval vudurol.
 row overlay.adam.h | word | allowed
   slot: h root adam {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
-  accept: zazozon vobuvul hadam bledudal.
-  teach: zazozon vobuvul hadam bledudal.
+  accept: zazozon hadam bledudal vobuvul.
+  teach: zazozon hadam bledudal vobuvul.
 row overlay.ulom.h | word | allowed
   slot: h root ulom {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
   also cites: of-relations.md#of-relations
-  accept: zazozon vaguyel hulom blulol.
-  teach: zazozon vaguyel hulom blulol.
+  accept: zazozon hulom blulol vaguyel.
+  teach: zazozon hulom blulol vaguyel.
 row overlay.aham.h | word | allowed
   slot: h root aham {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
-  accept: zalazun vowurol haham blazahol.
-  teach: zalazun vowurol haham blazahol.
+  accept: zalazun haham blazahol vowurol.
+  teach: zalazun haham blazahol vowurol.
 row overlay.uvam.h | word | allowed
   slot: h root uvam {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:h
-  accept: zazozon vubewol huvam blalazun.
-  teach: zazozon vubewol huvam blalazun.
+  accept: zazozon huvam blalazun vubewol.
+  teach: zazozon huvam blalazun vubewol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #of-relations | rows d9e75196e71b | prose 5ffdc80b6b26 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #of-relations | rows d9e75196e71b | prose b3b7c861a93a | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/topic.ts)
 form hehugom = about | job about | set overlay.ofRelation
 row overlay.ehugom.h | word | allowed

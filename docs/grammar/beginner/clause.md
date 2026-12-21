@@ -432,7 +432,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 9445eac5f2aa | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows 5e3d18c0327f | prose 3f527f5506b9 | confirmed by agent 2026-12-21, prose changed
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.bCoord | placement | allowed
@@ -467,9 +467,9 @@ row overlay.ewem.h | word | allowed
   slot: h root ewem {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:h
   prefer: slot detailsBefore | realizer likenessDetail
-  also cites: clause.md#extra-nouns, relations.md#likeness, clause.md#extra-nouns, relations.md#likeness, relations.md#likeness, relations.md#likeness, fill-ask-jobs.md#how
-  accept: zodozel vezuvel hewem blazozon.
-  teach: zodozel vezuvel hewem blazozon. ; welazem hewem blazozon ; zazozon hewem bladozal vowurol. ; zazozon zalazun zal hewem vowurol. ; yel hewem blar zazozon vowurol. ; zazozon vowurol hewem blarl zadozal vazuvol.
+  also cites: clause.md#extra-nouns, clause.md#extra-nouns, clause.md#extra-nouns, relations.md#likeness, clause.md#extra-nouns, relations.md#likeness, relations.md#likeness, relations.md#likeness, fill-ask-jobs.md#how
+  accept: zodozel hewem blazozon vezuvel.
+  teach: zodozel hewem blazozon vezuvel. ; welazem hewem blazozon ; zazozon hewem bladozal vowurol. ; zazozon zalazun zal hewem vowurol. ; yel hewem blar zazozon vowurol. ; zazozon vowurol hewem blarl zadozal vazuvol.
 row reserved.blAfterRole | word | closed | rejects blNoHost
   slot: b
   predicate: enforceLocks (kept as code)
@@ -494,7 +494,7 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 0af198074d5e | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows 0af198074d5e | prose 3f527f5506b9 | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
@@ -505,7 +505,7 @@ row sentence.gPackage.B | placement | allowed
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows bb1c797712c1 | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows bb1c797712c1 | prose 3f527f5506b9 | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
@@ -515,7 +515,7 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows f39ab780fe5f | prose 0045ac2eafed | confirmed by agent 2026-12-18, prose unchanged
+stamp: #extra-nouns | rows f39ab780fe5f | prose 3f527f5506b9 | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.ewel.h | word | allowed

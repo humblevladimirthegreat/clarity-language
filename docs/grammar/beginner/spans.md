@@ -371,7 +371,7 @@ rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
   prefer: slot detailsAfter | realizer asideDetail
-  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos, spans.md#asides-th, spans.md#asides-th, spans.md#asides-th, spans.md#pos, spans.md#pos
+  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos, spans.md#asides-th, spans.md#asides-th, spans.md#asides-th, spans.md#pos, spans.md#pos, spans.md#asides-th, spans.md#asides-th
   accept: zazozon vowurol th(zemem gelazem).
   teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul). ; zodozel vezuvel th(zazozon vezuyol).
   reject: zazozon d(zalazun vezuvel) vayebel.

@@ -30,8 +30,8 @@ Two marks written just inside a span's closing bracket change how it closes: one
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
 <!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). `#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark once, just inside the bracket: a doubled `#` or a stray `|` among the words is refused, with `#` or without. An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #close-forms-complete-editorial-close-all | rows 10b1bebfae9b | prose e933e79f202e | confirmed by agent 2026-12-18, prose unchanged
-rows: 2 (src/grammar/spans/core.ts)
+stamp: #close-forms-complete-editorial-close-all | rows 5535d23e98b1 | prose 7a3edd98638e | confirmed by agent 2026-12-21, prose changed
+rows: 4 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
   also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting
@@ -44,6 +44,21 @@ row closeMarkOrder | predicate | allowed | rejects closeMarkOrder
   accept: zazozon d[abezum#|] vezuyol.
   teach: zazozon d[abezum#|] vezuyol.
   reject: zazozon d[abezum|#] vezuyol.
+row closeMarkStray | predicate | closed | rejects closeMarkStray
+  predicate: enforceCiteInsides (kept as code)
+  decision: design-decisions.md#cite-wording
+  advice: Write each close mark once, just inside the closing bracket (`d[abezum#]`), and quote a foreign word in `<…>`.
+  also cites: span-nesting.md#close-forms-complete-editorial-close-all
+  accept: zazozon d[abezum#] vezuyol.
+  teach: zazozon d[abezum#] vezuyol.
+  reject: zazozon d[abezum##] vezuyol.
+row citeNotAgeben | predicate | closed | rejects citeNotAgeben
+  predicate: enforceCiteInsides (kept as code)
+  decision: design-decisions.md#cite-wording
+  advice: Mark faulty or cut-off wording `#` (`d[tree#]`), or quote a foreign word in `<…>` (`d<tree>`).
+  also cites: spans.md#y-spans, spans.md#y-spans
+  accept: zazozon d[tree#] vezuyol.
+  reject: zazozon d[tree] vezuyol.
 -->
 
 When you quote someone whose words were cut off or faulty, as in *Azozon said “flaw…”*, you want to keep the words as said and show that they are flawed. A closing bracket normally ends one span, with its wording complete. The mark **`#`**, written just inside the closing bracket, keeps the wording as written but shows that it is cut off, trails off, or is faulty. Watch the closing bracket in this pair:
