@@ -194,6 +194,29 @@ export const grammar = {
       ],
     },
     {
+      // An exponent with its own digits on a date, on any role letter and whatever the date's fields (`_#5e3`,
+      // `_#0e3`, `_#22,7e3`). The digitless exponent is the row above. The kind twin is `numeric.body.calendarMarker`
+      // (numeric-prefixes.ts), which reserves every `roe` body before a kind.
+      id: "number.reserved.dateExponent",
+      shape: "word",
+      rejection: "dateExponent",
+      slotsList: "rejected",
+      slots: [{ family: ["number"], body: { markers: ["roe"], exponent: {} } }],
+      status: "open",
+      note: "A date's fields are a day, a month and a year, and no page says which of them an exponent would scale, so no reading is guessable.",
+      advice: "Write the date's fields with their digits alone (`h_#22,7`), and the year as one group (`h_#22,7,2026`).",
+      message: "a date, `roe`, takes no exponent with digits (`g_#5e3`, `h_#22,7e3`): write its fields with their digits alone (`h_#22,7`, `h_#22,7,2026`)",
+      cite: [{ anchor: "special-values.md#special-values", quote: "Nor does a date take an exponent with digits, so `h_#22,7e3` is not a word." }],
+      accept: ["h_#22,7 zazozon vowurol."],
+      reject: [
+        "zazozon g_#5e3 vayebel.",
+        "zazozon g_#0e3 vayebel.",
+        "zazozon vayebel h_#22e3.",
+        "zazozon vayebel h_#22,7e3.",
+        "zazozon thebam bl_#22,7e3 vowurol.",
+      ],
+    },
+    {
       // D-61, widened to the label below zero: any exponent on `_-`, on any role letter. The slots are a digitless
       // exponent with no digit group (`_-e`, `_-e-`, `_-0e`, `_-1e`, `_-e3`), a digitless tail after digits (`_-3e`) and
       // an exponent with digits (`_-5e3`). `_-` takes no letters (D-62), so its `e` is no code character either.
