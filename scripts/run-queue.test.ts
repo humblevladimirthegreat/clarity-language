@@ -297,17 +297,18 @@ describe("run-queue loop", () => {
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, ended: true }).slice(3), [...conduct, "--rest", "--ended", "--transport", "session", "--final"]);
   });
 
-  it("takes a split from the final phase's DONE: marks it, stages the parent's priority plus 0.001 or none, and adds it to each dependent's after before the merge", async () => {
+  it("takes a split from the final phase's DONE: marks it with the parent's cloud, stages the parent's priority plus 0.001 or none, and adds it to each dependent's after before the merge", async () => {
     for (const parentPriority of [true, false]) {
       const w = world(["alpha", "beta"], { settings: { phaseCap: 2 } });
       w.usage = [10];
       w.limits = limitsOf({ ceiling: 98, stories: 1 }, { phaseCap: 2 });
+      putStory(w.root, storyOf("alpha", { cloud: true }));
       // Two stories wait on alpha: one in its epic, and beta in an epic of its own.
       putStory(w.root, storyOf("alpha-2", { epic: "alpha-epic.md", priority: 5, after: ["alpha"] }));
       putStory(w.root, storyOf("beta", { priority: 2, after: ["alpha"] }));
       w.onPhase = (cwd, _id, phase) => {
         if (phase !== "2") return undefined;
-        writeStoryFileOf(runCheckout(cwd), storyOf("alpha-rest", { epic: "alpha-epic.md", from: "alpha", priority: null }));
+        writeStoryFileOf(runCheckout(cwd), storyOf("alpha-rest", { epic: "alpha-epic.md", from: "alpha", priority: null, cloud: false }));
         // A parent with no priority: the user took it off mid-run.
         if (!parentPriority) sendCommand(w.root, { kind: "priority-set", subject: { kind: "story", id: "alpha" }, value: null }, "user");
         return "- Split: `alpha-rest`\n";
@@ -316,7 +317,7 @@ describe("run-queue loop", () => {
       assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
       assert.equal(w.story("alpha").status, "done");
       const rest = w.story("alpha-rest");
-      assert.deepEqual([rest.capSplit, rest.from, rest.priority], [true, "alpha", parentPriority ? 1.001 : null]);
+      assert.deepEqual([rest.capSplit, rest.cloud, rest.from, rest.priority], [true, true, "alpha", parentPriority ? 1.001 : null]);
       if (parentPriority) assert.equal(storeFor(w.root).story(storyId("alpha-rest"))?.priority?.by, "runner");
       assert.deepEqual([w.story("alpha-2").after, w.story("beta").after], [["alpha", "alpha-rest"], ["alpha", "alpha-rest"]]);
       assert.ok(branchCommits(w).some((c) => c.message === "alpha: alpha-rest, split from it at the phase cap, added to the after of alpha-2, beta"));

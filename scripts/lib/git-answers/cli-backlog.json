@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "2975936bec4b9c8a",
+  "sceneHash": "7c1b6eab25bd0d71",
   "scenes": {
     "doctor": {
       "tree": {
@@ -80,7 +80,7 @@
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
-          "tree": "1ee4320f3191200b"
+          "tree": "297ad7168d4d3a5b"
         },
         {
           "runner": "git",
@@ -92,7 +92,7 @@
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
-          "tree": "1ee4320f3191200b"
+          "tree": "297ad7168d4d3a5b"
         },
         {
           "runner": "git",
@@ -105,7 +105,7 @@
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
-          "tree": "b6bba03e38d3e3c1"
+          "tree": "ab8cbb8f67bd4a6b"
         },
         {
           "runner": "git",
@@ -117,7 +117,7 @@
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",
           "reason": "other",
-          "tree": "b6bba03e38d3e3c1"
+          "tree": "ab8cbb8f67bd4a6b"
         }
       ]
     },
@@ -326,7 +326,7 @@
           "ok": false,
           "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
           "reason": "other",
-          "tree": "4af3d07454989da6"
+          "tree": "fbaf93bcd9673b48"
         },
         {
           "runner": "git",
@@ -337,7 +337,7 @@
           ],
           "ok": true,
           "out": "run/a",
-          "tree": "4af3d07454989da6"
+          "tree": "fbaf93bcd9673b48"
         },
         {
           "runner": "git",
@@ -349,7 +349,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "4af3d07454989da6"
+          "tree": "fbaf93bcd9673b48"
         },
         {
           "runner": "git",
@@ -362,7 +362,7 @@
           "ok": false,
           "out": "fatal: path 'docs/backlog/stories/d.md' exists on disk, but not in 'main'",
           "reason": "other",
-          "tree": "bd241fc35ea11352"
+          "tree": "33533d3e648ebcba"
         },
         {
           "runner": "git",
@@ -373,7 +373,7 @@
           ],
           "ok": true,
           "out": "run/a",
-          "tree": "bd241fc35ea11352"
+          "tree": "33533d3e648ebcba"
         },
         {
           "runner": "git",
@@ -385,7 +385,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "bd241fc35ea11352"
+          "tree": "33533d3e648ebcba"
         },
         {
           "runner": "git",
@@ -398,7 +398,7 @@
           "ok": false,
           "out": "fatal: path 'docs/backlog/stories/c.md' exists on disk, but not in 'main'",
           "reason": "other",
-          "tree": "bd241fc35ea11352"
+          "tree": "33533d3e648ebcba"
         },
         {
           "runner": "git",
@@ -409,7 +409,7 @@
           ],
           "ok": true,
           "out": "main",
-          "tree": "bd241fc35ea11352"
+          "tree": "33533d3e648ebcba"
         }
       ]
     },
@@ -3522,7 +3522,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7d0c955699e94cb4"
+          "tree": "66a25b3fb1ad1d46"
         },
         {
           "runner": "git",
@@ -3538,7 +3538,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "7d0c955699e94cb4"
+          "tree": "66a25b3fb1ad1d46"
         },
         {
           "runner": "git",
@@ -3548,8 +3548,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "76f77a101bc9d62f80cc2e6d34efcc4cf72c9e97",
-          "tree": "7d0c955699e94cb4"
+          "out": "4f4f3ca17109277a9ab369964dc13773de229bf0",
+          "tree": "66a25b3fb1ad1d46"
         },
         {
           "runner": "git",
@@ -3561,7 +3561,7 @@
           ],
           "ok": true,
           "out": "refill follow-ups-urgent-refill-2026-12-09: written for follow-ups.md",
-          "tree": "7d0c955699e94cb4"
+          "tree": "66a25b3fb1ad1d46"
         }
       ]
     }

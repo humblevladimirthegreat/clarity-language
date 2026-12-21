@@ -27,7 +27,7 @@ function cutWorld(): { w: ReturnType<typeof world>; release: () => void } {
   const w = world(["alpha"], { phases: 2 });
   w.usage = [10];
   w.limits = limitsOf({ ceiling: 98, stories: 1 });
-  putStory(w.root, storyOf("alpha", { body: TWO_ITEMS }));
+  putStory(w.root, storyOf("alpha", { body: TWO_ITEMS, cloud: true }));
   w.handoffHook = (id) => landableHandoff(id);
   return { w, release: w.gate("alpha", "2") };
 }
@@ -118,7 +118,7 @@ describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", ()
     assert.equal(readCut(w.root, "alpha"), null);
   });
 
-  it("on a cut now with a commit named for the landable cluster, resets to it, writes the rest as a story and merges with no owner", async () => {
+  it("on a cut now with a commit named for the landable cluster, resets to it, writes the rest as a story with the parent's cloud and merges with no owner", async () => {
     const { w, release } = cutWorld();
     w.gitHook = (_cwd, args) => (args[0] === "log" && args.includes("main..HEAD") ? { ok: true, out: "bbb\talpha C2: half of it\naaa\talpha C1: the first part\n" } : null);
     const run = new QueueRun(w.deps, { resume: false }).run();
@@ -132,7 +132,7 @@ describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", ()
     const wt = w.deps.worktree("alpha");
     assert.ok(w.git.some((g) => g.cwd === wt && g.args.join(" ") === "reset --hard aaa"), JSON.stringify(w.git.map((g) => g.args)));
     const rest = w.story("alpha-rest");
-    assert.deepEqual([rest.from, rest.capSplit, rest.epic], ["alpha", true, "alpha-epic.md"]);
+    assert.deepEqual([rest.from, rest.capSplit, rest.epic, rest.cloud], ["alpha", true, "alpha-epic.md", true]);
     assert.match(rest.body, /^Split from `alpha` when the user cut it on 2026-12-05 \(scope grew\)/);
     assert.match(rest.body, /## Definition of Done\n\n- The second part is done,\n {2}with a second line\.\n\n## Clusters left\n\n1\. C2 \(D2\): the second part\n\n## Facts\n\n- The second part reads `x`\./);
     assert.equal(w.story("alpha").status, "done");

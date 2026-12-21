@@ -29,8 +29,8 @@ const AUDITS = ["auto", "review"] as const satisfies readonly StoryAudit[];
 
 /**
  * The frontmatter of a story file: every key it may hold, and no other. A left-out link list reads as `[]`, a left-out
- * `size` or `defer_until` as null; a flag is left out when it is not set. `effort` is left out only on a done story,
- * which `validateFiles` checks.
+ * `size` or `defer_until` as null; a flag is left out when it is not set. `effort` and `cloud` are left out only on a
+ * done story, which `validateFiles` checks.
  */
 export const storyFileSchema = z.strictObject({
   /** The epic's file name (`name.md`), or null for a lone story. */
@@ -57,7 +57,10 @@ export const storyFileSchema = z.strictObject({
   defer_until: z.string().regex(ISO_DATE).nullable().default(null),
   /** `true` has the runner reload on its new code after this story merges. */
   reload: z.boolean().exactOptional(),
-  /** `true` marks the story safe to run in a cloud session. */
+  /**
+   * `true` marks the story safe to run in a cloud session, `false` one that is not (`backlog.md#frontmatter-fields`);
+   * required on a story not done, which `validateFiles` checks.
+   */
   cloud: z.boolean().exactOptional(),
   /** `true` marks a story whose change reaches across much of the repo, so it runs alone. */
   global: z.boolean().exactOptional(),
@@ -114,7 +117,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   size: "`size` must be a number of units or null",
   defer_until: "`defer_until` must be an ISO date or null",
   reload: "`reload` must be true or false, or left out",
-  cloud: "`cloud` must be true or false, or left out",
+  cloud: "`cloud` must be true or false",
   global: "`global` must be true or false, or left out",
   areas: `\`areas\` must be a list of area names (${AREAS.join(", ")}), or left out`,
   kind: "`kind` must be a kind's name, or left out",
@@ -324,7 +327,7 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
 /**
  * The problems the files alone show, as messages (`docs/meta/procedures/backlog.md#commands-and-checks`): a file that
  * does not parse, an id that is not a plan file name or not unique, a frontmatter `id` that is not the file name, a
- * link to no story, an open story with no `effort`, an open story whose epic is in no epic folder or with no areas, the
+ * link to no story, an open story with no `effort` or no `cloud`, an open story whose epic is in no epic folder or with no areas, the
  * refill rules, and a cycle of `after` links. A
  * story counts as done when its file sits in `done/`.
  */
@@ -351,6 +354,7 @@ export function validateFiles(files: BacklogFiles): string[] {
     for (const [key, ids] of links) for (const id of ids) if (!known.has(id)) out.push(`story \`${s.id}\`: \`${key}\` names \`${id}\`, no story`);
     if (s.done) continue;
     if (s.effort === undefined) out.push(`story \`${s.id}\`: no \`effort\`, one of ${EFFORTS.join(", ")} (\`backlog.md#frontmatter-fields\`, \`planning.md#choosing-effort\`)`);
+    if (s.cloud === undefined) out.push(`story \`${s.id}\`: no \`cloud\`, true when it is safe to run in the cloud and false when it is not (\`backlog.md#frontmatter-fields\`)`);
     const epic = s.epic === null ? null : epicOf(s.epic);
     if (s.epic !== null && !epic!.found) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` is in no epic folder`);
     else if (s.epic !== null && epic!.status === null) out.push(`story \`${s.id}\`: epic \`${epicFile(s.epic)}\` has no **Status:** keyword (READY or REFINING)`);

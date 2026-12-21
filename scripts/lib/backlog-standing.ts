@@ -354,11 +354,12 @@ export function refillRefusal(backlog: Backlog, epic: string, scope: RefillScope
 
 /**
  * The front matter of the file of a refill story the writer adds for standing epic `epic`: no epic, `standing` naming
- * it, `effort`, the effort its owner runs at (`refillEffort`), `size`, its forecast in phases (null: one phase), and
+ * it, `effort`, the effort its owner runs at (`refillEffort`), `size`, its forecast in phases (null: one phase),
+ * `cloud: false`, since a refill writes its stories into the local store that a cloud session never touches, and
  * `scope: "urgent"` for an urgent refill (left out for a full one).
  */
 export function refillFileFront(epic: string, size: number | null = null, effort: Effort = "high", scope: RefillScope = "full"): Omit<StoryFile, "id" | "body" | "done"> {
-  return { epic: null, standing: epicFile(epic), ...(scope === "urgent" ? { scope } : {}), after: [], related: [], effort, size, defer_until: null, kind: REFILL_KIND };
+  return { epic: null, standing: epicFile(epic), ...(scope === "urgent" ? { scope } : {}), after: [], related: [], effort, size, defer_until: null, cloud: false, kind: REFILL_KIND };
 }
 
 /**

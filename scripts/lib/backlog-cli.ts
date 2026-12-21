@@ -194,7 +194,8 @@ export const cli = defineCli({
         },
         opportunity: { type: "string", value: "KEY", help: "a standing epic's story field: the optimization ledger opportunity it fixes" },
         reload: { type: "boolean", help: "sets `reload`: the runner reloads after it merges" },
-        cloud: { type: "boolean", help: "sets `cloud`: it is safe to run in the cloud" },
+        cloud: { type: "boolean", help: "sets `cloud` true: it is safe to run in the cloud (`backlog.md#frontmatter-fields`); this or --no-cloud is required" },
+        "no-cloud": { type: "boolean", help: "sets `cloud` false: it is not safe to run in the cloud; this or --cloud is required" },
         global: { type: "boolean", help: "sets `global`: it runs only with parallel 1, alone" },
         areas: {
           type: "string",
@@ -216,6 +217,7 @@ export const cli = defineCli({
           "not a story id, or the story exists",
           "no such epic, one with no **Status:** keyword, or a kind or `--audit auto` its `## Kinds` does not allow",
           "no --effort",
+          "neither --cloud nor --no-cloud, or both",
           "no --areas, and no **Areas:** line on its epic",
           "--after names no story",
           STORE_REFUSED,
@@ -723,6 +725,7 @@ export function backlogArgs(line: Line): BacklogArgs {
     case "new": {
       const f = line.flags;
       if (f.effort === undefined) refuse(`give --effort, the effort its phase owners run at: ${EFFORTS.join(", ")} (\`planning.md#choosing-effort\`)`);
+      if (f.cloud === f["no-cloud"]) refuse(`give --cloud or --no-cloud, ${f.cloud ? "not both" : "whether it is safe to run in the cloud"} (\`backlog.md#frontmatter-fields\`)`);
       return {
         command: "new",
         id: line.args.id,
