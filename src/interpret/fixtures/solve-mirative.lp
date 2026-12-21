@@ -15,7 +15,7 @@ clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
 clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
-clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
 % A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
 clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
 holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
@@ -77,11 +77,11 @@ withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, 
 withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
-stated(I) :- live(I, W, A, l).
-stated(I) :- live(I, W, A, m).
+stated(I) :- live(I, W, A, concrete).
+stated(I) :- live(I, W, A, abstract).
 anyStated :- stated(I).
 cand(I, W, A) :- live(I, W, A, E), stated(I).
-cand(I, W, A) :- live(I, W, A, r), not anyStated.
+cand(I, W, A) :- live(I, W, A, resume), not anyStated.
 beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
 beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
 beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
@@ -101,8 +101,8 @@ fired("t:0.1",owuro(z(azozo))) :- on("t:0.1").
 on("t:0.2").
 holds(owuro(z(azozo))) :- on("t:0.2").
 fired("t:0.2",owuro(z(azozo))) :- on("t:0.2").
-holds(sake(owuro(z(azozo)),alazu,uda,u,m)) :- on("t:0.2").
-fired("t:0.2",sake(owuro(z(azozo)),alazu,uda,u,m)) :- on("t:0.2").
+holds(sake(owuro(z(azozo)),alazu,uda,u,abstract)) :- on("t:0.2").
+fired("t:0.2",sake(owuro(z(azozo)),alazu,uda,u,abstract)) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
 holds(owuro(z(alazu))) :- on("t:0.3").

@@ -27,7 +27,7 @@ clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
 clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
-clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
 % A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
 clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
 holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
@@ -89,11 +89,11 @@ withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, 
 withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
-stated(I) :- live(I, W, A, l).
-stated(I) :- live(I, W, A, m).
+stated(I) :- live(I, W, A, concrete).
+stated(I) :- live(I, W, A, abstract).
 anyStated :- stated(I).
 cand(I, W, A) :- live(I, W, A, E), stated(I).
-cand(I, W, A) :- live(I, W, A, r), not anyStated.
+cand(I, W, A) :- live(I, W, A, resume), not anyStated.
 beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
 beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
 beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
@@ -103,65 +103,65 @@ sayHolds(I) :- cand(I, W, A), not beaten(I).
 
 % t:0.0
 on("t:0.0").
-holds(say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.0").
-fired("t:0.0",say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.0").
+holds(say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
-holds(say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.1").
-fired("t:0.1",say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.1").
+holds(say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
-holds(say(alazu,v,u,a,m,owuro(z(azozo)))) :- on("t:0.2").
-fired("t:0.2",say(alazu,v,u,a,m,owuro(z(azozo)))) :- on("t:0.2").
+holds(say(alazu,v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.2").
+fired("t:0.2",say(alazu,v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
-holds(say(ahela,v,u,u,m,owuro(z(azozo)))) :- on("t:0.3").
-fired("t:0.3",say(ahela,v,u,u,m,owuro(z(azozo)))) :- on("t:0.3").
+holds(say(ahela,v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.3").
+fired("t:0.3",say(ahela,v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.3").
 % t:0.4
 on("t:0.4").
-holds(say(sp("a"),v,u,a,m,owuro(z(azozo)))) :- on("t:0.4").
-fired("t:0.4",say(sp("a"),v,u,a,m,owuro(z(azozo)))) :- on("t:0.4").
+holds(say(sp("a"),v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.4").
+fired("t:0.4",say(sp("a"),v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.4").
 % t:0.5
 on("t:0.5").
-holds(say(sp("a"),v,u,u,m,owuro(z(azozo)))) :- on("t:0.5").
-fired("t:0.5",say(sp("a"),v,u,u,m,owuro(z(azozo)))) :- on("t:0.5").
+holds(say(sp("a"),v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.5").
+fired("t:0.5",say(sp("a"),v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.5").
 % t:0.6
 on("t:0.6").
-holds(say(unsaid,v,u,u,r,owuro(z(azozo)))) :- on("t:0.6").
-fired("t:0.6",say(unsaid,v,u,u,r,owuro(z(azozo)))) :- on("t:0.6").
+holds(say(unsaid,v,u,u,resume,owuro(z(azozo)))) :- on("t:0.6").
+fired("t:0.6",say(unsaid,v,u,u,resume,owuro(z(azozo)))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(say(alazu,v,u,e,l,owuro(z(azozo)))) :- on("t:0.7").
-fired("t:0.7",say(alazu,v,u,e,l,owuro(z(azozo)))) :- on("t:0.7").
+holds(say(alazu,v,u,e,concrete,owuro(z(azozo)))) :- on("t:0.7").
+fired("t:0.7",say(alazu,v,u,e,concrete,owuro(z(azozo)))) :- on("t:0.7").
 % t:0.8
 on("t:0.8").
-holds(say(rules,v,u,o,l,owuro(z(azozo)))) :- on("t:0.8").
-fired("t:0.8",say(rules,v,u,o,l,owuro(z(azozo)))) :- on("t:0.8").
+holds(say(rules,v,u,o,concrete,owuro(z(azozo)))) :- on("t:0.8").
+fired("t:0.8",say(rules,v,u,o,concrete,owuro(z(azozo)))) :- on("t:0.8").
 % t:0.9
 on("t:0.9").
-holds(say(alazu,v,u,o,m,owuro(z(azozo)))) :- on("t:0.9").
-fired("t:0.9",say(alazu,v,u,o,m,owuro(z(azozo)))) :- on("t:0.9").
+holds(say(alazu,v,u,o,abstract,owuro(z(azozo)))) :- on("t:0.9").
+fired("t:0.9",say(alazu,v,u,o,abstract,owuro(z(azozo)))) :- on("t:0.9").
 % t:0.10
 on("t:0.10").
-holds(say(sp("a"),v,o,a,m,owuro(z(azozo)))) :- on("t:0.10").
-fired("t:0.10",say(sp("a"),v,o,a,m,owuro(z(azozo)))) :- on("t:0.10").
+holds(say(sp("a"),v,o,a,abstract,owuro(z(azozo)))) :- on("t:0.10").
+fired("t:0.10",say(sp("a"),v,o,a,abstract,owuro(z(azozo)))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
-holds(say(rules,v,o,o,l,owuro(z(azozo)))) :- on("t:0.11").
-fired("t:0.11",say(rules,v,o,o,l,owuro(z(azozo)))) :- on("t:0.11").
+holds(say(rules,v,o,o,concrete,owuro(z(azozo)))) :- on("t:0.11").
+fired("t:0.11",say(rules,v,o,o,concrete,owuro(z(azozo)))) :- on("t:0.11").
 % t:0.12
 on("t:0.12").
-holds(say(ahela,v,u,o,m,owuro(z(azozo)))) :- on("t:0.12").
-fired("t:0.12",say(ahela,v,u,o,m,owuro(z(azozo)))) :- on("t:0.12").
+holds(say(ahela,v,u,o,abstract,owuro(z(azozo)))) :- on("t:0.12").
+fired("t:0.12",say(ahela,v,u,o,abstract,owuro(z(azozo)))) :- on("t:0.12").
 % t:0.13
 on("t:0.13").
-holds(say(unsaid,v,u,a,r,owuro(z(azozo)))) :- on("t:0.13").
-fired("t:0.13",say(unsaid,v,u,a,r,owuro(z(azozo)))) :- on("t:0.13").
+holds(say(unsaid,v,u,a,resume,owuro(z(azozo)))) :- on("t:0.13").
+fired("t:0.13",say(unsaid,v,u,a,resume,owuro(z(azozo)))) :- on("t:0.13").
 % t:0.14
 on("t:0.14").
-holds(nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.14").
-fired("t:0.14",nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.14").
+holds(nolonger(say(sp("a"),v,u,a,abstract,owuro(z(azozo))))) :- on("t:0.14").
+fired("t:0.14",nolonger(say(sp("a"),v,u,a,abstract,owuro(z(azozo))))) :- on("t:0.14").
 % t:0.15
 on("t:0.15").
-holds(nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.15").
-fired("t:0.15",nolonger(say(sp("a"),v,u,a,m,owuro(z(azozo))))) :- on("t:0.15").
+holds(nolonger(say(sp("a"),v,u,a,abstract,owuro(z(azozo))))) :- on("t:0.15").
+fired("t:0.15",nolonger(say(sp("a"),v,u,a,abstract,owuro(z(azozo))))) :- on("t:0.15").

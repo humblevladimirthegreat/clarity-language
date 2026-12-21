@@ -31,7 +31,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("say and binder: the say word's own fields are values", () => {
     const [reading] = read("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not");
-    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "v", answer: "a", ending: "m" }]);
+    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "v", answer: "a", ending: "abstract" }]);
   });
 
   it("plain details: an adjective, adverb or degree word's root is a value", () => {
@@ -296,11 +296,11 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   it("a join word on -r hosted by a hinge or a relation is the unspecified member `zar` reads as, and resumes nothing (joins.md#unspecified-member-r-phrase)", () => {
     const shape = (term: Term | undefined): unknown => (term?.kind === "list" ? [term.members.length, term.parts.length, term.values] : term?.kind);
     const role = shape(readText("zar vowurol.", tables)[0]!.claim.roles.z);
-    assert.deepEqual(role, [0, 1, { series: "a", ending: "r" }]);
+    assert.deepEqual(role, [0, 1, { series: "a", ending: "resume" }]);
     for (const text of ["thahum blar", "zazozon vowurol thahum blar."]) assert.deepEqual(shape(readText(text, tables)[0]!.frames[0]?.hosted), role, text);
     assert.deepEqual(shape(readText("zazozon vowurol hehugom blar.", tables)[0]!.claim.details[0]?.hosted), role);
     // Another series keeps its own vowel; a content word on -r is still a resume.
-    assert.deepEqual(shape(readText("zazozon vowurol thahum bler.", tables)[0]!.frames[0]?.hosted), [0, 1, { series: "e", ending: "r" }]);
+    assert.deepEqual(shape(readText("zazozon vowurol thahum bler.", tables)[0]!.frames[0]?.hosted), [0, 1, { series: "e", ending: "resume" }]);
     assert.equal(shape(readText("zodozel vowurol. zazozon vowurol thahum blodozer.", tables)[1]!.frames.find((f) => f.family === "hinge")?.hosted), "pronoun");
   });
 
@@ -308,7 +308,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const [hinge] = readText("zazozon vowurol thahum blual.", tables);
     const hosted = hinge!.frames.find((f) => f.family === "hinge")?.hosted;
     assert.equal(hosted?.kind, "list");
-    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "l" }]);
+    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "concrete" }]);
     const binder = hinge!.frames.find((f) => f.key === "joinSeries:ua");
     assert.equal(binder?.words[0]?.raw, "blual");
     assert.equal(binder?.hosted, hosted);
@@ -782,7 +782,7 @@ describe("reader: links that point back past a period", () => {
       const details = [...r.claim.details, ...r.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : []))];
       return details.find((d) => d.key === "lexReading:joinRelation")?.values;
     };
-    assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "n", series: "u" }]);
+    assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "named", series: "u" }]);
   });
 
   it("join-relations.md#join-relations: a join-relation's and a discourse hook's job come from the read's inventory, none with no tables", () => {
@@ -805,14 +805,14 @@ describe("reader: links that point back past a period", () => {
 
   it("interpreter.md#links: a linker, polar word or stand-in link carries its word's gloss, series and ending; a discourse hook its row's job", () => {
     const valuesOf = (text: string, key: string, at = -1) => allReadings(readText(text, tables)).at(at)!.links.find((l) => l.key === key)?.values;
-    assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "m", gloss: "therefore" });
+    assert.deepEqual(valuesOf("zalazun veruvol. xahom zalazun vezuvel.", "unit:linker"), { ending: "abstract", gloss: "therefore" });
     assert.deepEqual(valuesOf("zalazun veruvol. el zalazun vezuvel.", "edge:hook"), { job: "replace" });
     assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { job: "goFurther" });
     // A discourse hook on -n (`an` at the front) is rejected (discourse-hooks.md#discourse), so every edge hook has a row.
     assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { job: "except" });
-    assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "r", gloss: "yes-for-now" });
-    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "rl", gloss: "that-clause" });
-    assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "rth", gloss: "that-same-claim" });
+    assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "resume", gloss: "yes-for-now" });
+    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "standInLocked", gloss: "that-clause" });
+    assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "standInBack", gloss: "that-same-claim" });
   });
 });
 
@@ -886,7 +886,7 @@ describe("reader (C13): values the realizer reads", () => {
 
   it("bars.md: a holder-seam bar's frame carries its channel's gloss, `built: holder` and the holder as its party", () => {
     const [bar] = keyed(readText("zazozon thabemalazun zol guzemel.", tables), "slot:bar") as Frame[];
-    assert.deepEqual([bar?.values, bar?.party?.kind === "thing" && bar.party.root], [{ gloss: "INTUITION", ending: "n", pos: "th", built: "holder" }, "alazu"]);
+    assert.deepEqual([bar?.values, bar?.party?.kind === "thing" && bar.party.root], [{ gloss: "INTUITION", ending: "named", pos: "th", built: "holder" }, "alazu"]);
   });
 
   it("bars.md#bars: a holder word before a PLAN or WANT bar is held in the bar's frame, and the ranking stays the speaker's", () => {
@@ -915,7 +915,7 @@ describe("reader (C13): values the realizer reads", () => {
     const [, second] = readText("zalazun vezuyol. zazozon vowurol thahum blarth.", tables);
     const hinge = second!.frames.find((f) => f.family === "hinge");
     assert.ok(hinge?.hosted?.kind === "pronoun");
-    assert.deepEqual(hinge.hosted.values, { series: "a", ending: "rth" });
+    assert.deepEqual(hinge.hosted.values, { series: "a", ending: "standInBack" });
   });
 });
 
@@ -998,8 +998,8 @@ describe("reader (C14): values the realizer reads", () => {
 
   it("topic.md#topic: a topic word's link keeps its noun's root and ending, and a built noun's stem", () => {
     const valuesOf = (text: string) => readText(text, tables).at(-1)!.links.find((l) => l.kind === "linker")?.values;
-    assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "n", root: "azozo" });
-    assert.deepEqual(valuesOf("xemowur."), { ending: "r", root: "emowu" });
+    assert.deepEqual(valuesOf("xazozon zazozon vowurol."), { ending: "named", root: "azozo" });
+    assert.deepEqual(valuesOf("xemowur."), { ending: "resume", root: "emowu" });
     assert.equal(valuesOf("xwuzeduyol.")?.["built"], "role");
     assert.equal(valuesOf("zalazun vezuvel. xavedam zodozel veruvol.")?.["root"], undefined);
   });

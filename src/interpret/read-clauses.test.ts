@@ -27,13 +27,13 @@ function clauses(text: string): { list: Extract<Term, { kind: "list" }>; member:
 describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`", () => {
   it("reads `xun` as the sequence and denies the next clause's verb", () => {
     const { list, member } = clauses("zazozon vehohel xun zazozor vowurol.");
-    assert.deepEqual([list.join?.raw, list.values, member(0).claim.verb?.kind], ["xun", { series: "a", ending: "n" }, "thing"]);
+    assert.deepEqual([list.join?.raw, list.values, member(0).claim.verb?.kind], ["xun", { series: "a", ending: "named" }, "thing"]);
     const verb = member(1).claim.verb;
     if (verb?.kind !== "list") throw new Error("the verb after xun is not denied");
     // The denial is the clause list's `xun` read again: no join word, and a frame with no words (one place for `xun`).
     assert.deepEqual(
       [verb.join, verb.parts.map((p) => p.join), verb.values, verb.members.map((m) => (m.kind === "thing" ? m.head.raw : m.kind)), verb.frames?.map((f) => [f.key, f.values, f.words.length])],
-      [undefined, [undefined], { series: "u", ending: "l" }, ["vowurol"], [["joinSeries:u", { series: "u", ending: "l" }, 0]]],
+      [undefined, [undefined], { series: "u", ending: "concrete" }, ["vowurol"], [["joinSeries:u", { series: "u", ending: "concrete" }, 0]]],
     );
   });
 
@@ -48,12 +48,12 @@ describe("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul`",
   it("gives a verbless member an empty denial, as `zalazun gonumuthal vul.` reads", () => {
     const verb = clauses("zazozon vehohel xun zalazun gonumuthal.").member(1).claim.verb;
     if (verb?.kind !== "list") throw new Error("the member after xun is not denied");
-    assert.deepEqual([verb.members.length, verb.values], [0, { series: "u", ending: "l" }]);
+    assert.deepEqual([verb.members.length, verb.values], [0, { series: "u", ending: "concrete" }]);
   });
 
   it("leaves other clause joins as they were", () => {
     const { list, member } = clauses("zazozon vehohel xan zazozor vowurol.");
-    assert.deepEqual([list.values, member(1).claim.verb?.kind], [{ series: "a", ending: "n" }, "thing"]);
+    assert.deepEqual([list.values, member(1).claim.verb?.kind], [{ series: "a", ending: "named" }, "thing"]);
   });
 });
 
@@ -82,7 +82,7 @@ describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` read
     const [, not] = readText("zazozon vehohel. xun zazozor vowurol.", tables);
     const verb = not?.claim.verb;
     if (verb?.kind !== "list") throw new Error("the clause after a sentence-initial xun is not denied");
-    assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "l" }, [["joinSeries:u", 0]]]);
+    assert.deepEqual([verb.values, verb.frames?.map((f) => [f.key, f.words.length])], [{ series: "u", ending: "concrete" }, [["joinSeries:u", 0]]]);
     const result = parse("zazozon vehohel. xun zazozor vowurol.", tables);
     const cover = coverage(result, readParse(result, { tables }));
     assert.deepEqual([cover.missing, cover.doubled], [[], []]);

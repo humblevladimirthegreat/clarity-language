@@ -62,7 +62,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
     const text = "zahelan wohevem thomam vagamul.";
     const reading = logOf([text]).readings[0]!;
     const may = reading.frames.find((f) => f.key === "overlay:may:th")!;
-    assert.deepEqual(may.values, { gloss: "MAY", unpicked: "m" }, "no `ending`: the follow-up member is not claimed");
+    assert.deepEqual(may.values, { gloss: "MAY", unpicked: "abstract" }, "no `ending`: the follow-up member is not claimed");
     assert.deepEqual(may.details?.map((d) => `${d.kind} ${d.key}`), ["unpicked overlay:unpicked:w"]);
     assert.deepEqual(reading.unread, []);
     const marked = program(text);
@@ -72,8 +72,8 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
 
   it("the unpicked marker before the tie or a hooked join sits on that join's part (comparatives.md#equatives-oe-shared-scale)", () => {
     for (const [text, values] of [
-      ["zazozon zalazun wohevem zoem gamahum.", { series: "oe", unpicked: "m" }],
-      ["zazozon wohevem zexam blohahal vowurol.", { series: "a", hook: "el", unpicked: "m" }],
+      ["zazozon zalazun wohevem zoem gamahum.", { series: "oe", unpicked: "abstract" }],
+      ["zazozon wohevem zexam blohahal vowurol.", { series: "a", hook: "el", unpicked: "abstract" }],
     ] as const) {
       const reading = logOf([text]).readings[0]!;
       const list = reading.claim.roles.z;
@@ -89,8 +89,8 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
   it("the unpicked marker before the tie gives the bare zoem tie (knowing.md#when-unsure, row 24)", () => {
     const marked = program("zazozon zalazun wohevem zoem gamahum.");
     assert.deepEqual(marked.left, []);
-    assert.equal(marked.program, program("zazozon zalazun zoem gamahum.").program, "the same tie(…,m) as the bare zoem");
-    assert.match(marked.program, /holds\(tie\(dt\("slot:adj","gamahum"\),azozo,alazu,m\)\)/);
+    assert.equal(marked.program, program("zazozon zalazun zoem gamahum.").program, "the same tie(…,abstract) as the bare zoem");
+    assert.match(marked.program, /holds\(tie\(dt\("slot:adj","gamahum"\),azozo,alazu,abstract\)\)/);
   });
 
   it("the /ɡ/ unpicked marker beside a stand-in sits on its standIn link (stand-in-vowels.md#stand-in)", () => {
@@ -100,7 +100,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
     ] as const) {
       const reading = logOf([text]).readings[0]!;
       const standIn = reading.links.find((l) => l.kind === "standIn")!;
-      assert.equal(standIn.values?.["unpicked"], "rm", text);
+      assert.equal(standIn.values?.["unpicked"], "standInOpen", text);
       assert.equal(standIn.values?.["ending"], undefined, `${text}: the -rm member is not claimed`);
       assert.deepEqual(standIn.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), [`unpicked overlay:unpicked:g ${marker}`], text);
       assert.deepEqual(reading.unread, [], text);
@@ -269,11 +269,11 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
   });
 
   it("row 4: who has the say, by part and ending; pair reach e on z keeps its bl- word as to(X)", () => {
-    assert.match(program("zazozon vowurol hwuval.").program, /^holds\(say\(rules,v,u,a,l,owuro\(z\(azozo\)\)\)\) :- on/m);
-    assert.match(program("zazozon vowurol hwuvam blalazun.").program, /^holds\(say\(alazu,v,u,a,m,owuro\(z\(azozo\)\)\)\) :- on/m);
-    assert.match(program("zazozon vowurol hwuvam.").program, /^holds\(say\(sp\("a"\),v,u,a,m,/m);
-    assert.match(program("zalazun vezuvel hwuvur.").program, /^holds\(say\(unsaid,v,u,u,r,/m);
-    assert.match(program("zuwen vowurol hwezal blahelan.").program, /^holds\(say\(sp\("a"\),z,e,a,l,owuro\(z\(sp\("a"\)\)\),to\(ahela\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuval.").program, /^holds\(say\(rules,v,u,a,concrete,owuro\(z\(azozo\)\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuvam blalazun.").program, /^holds\(say\(alazu,v,u,a,abstract,owuro\(z\(azozo\)\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuvam.").program, /^holds\(say\(sp\("a"\),v,u,a,abstract,/m);
+    assert.match(program("zalazun vezuvel hwuvur.").program, /^holds\(say\(unsaid,v,u,u,resume,/m);
+    assert.match(program("zuwen vowurol hwezal blahelan.").program, /^holds\(say\(sp\("a"\),z,e,a,concrete,owuro\(z\(sp\("a"\)\)\),to\(ahela\)\)\) :- on/m);
     assert.doesNotMatch(program("zazozon vowurol hwuval.").program, /^holds\(owuro/m);
   });
 

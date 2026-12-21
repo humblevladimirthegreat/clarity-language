@@ -75,7 +75,7 @@ describe("frameLabel", () => {
   it("a frame with no finer name takes its family's", () => {
     const frame: Frame = { family: "unknown", construction: "x", key: "x", anchor: "", words: [], values: {} };
     assert.deepEqual(
-      [frame, { ...frame, family: "hinge", values: { gloss: "only-if" } }, { ...frame, family: "binder", values: { series: "a", ending: "m" } }].map((f) => frameLabel(f as Frame, tables.inventory)),
+      [frame, { ...frame, family: "hinge", values: { gloss: "only-if" } }, { ...frame, family: "binder", values: { series: "a", ending: "abstract" } }].map((f) => frameLabel(f as Frame, tables.inventory)),
       ["frame", "only if", "open list"],
     );
   });

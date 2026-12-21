@@ -37,7 +37,7 @@ clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
 clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
-clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
 % A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
 clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
 holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
@@ -99,11 +99,11 @@ withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, 
 withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
-stated(I) :- live(I, W, A, l).
-stated(I) :- live(I, W, A, m).
+stated(I) :- live(I, W, A, concrete).
+stated(I) :- live(I, W, A, abstract).
 anyStated :- stated(I).
 cand(I, W, A) :- live(I, W, A, E), stated(I).
-cand(I, W, A) :- live(I, W, A, r), not anyStated.
+cand(I, W, A) :- live(I, W, A, resume), not anyStated.
 beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
 beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
 beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
@@ -113,52 +113,52 @@ sayHolds(I) :- cand(I, W, A), not beaten(I).
 
 % t:0.0
 on("t:0.0").
-holds(say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.0").
-fired("t:0.0",say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.0").
+holds(say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.0").
+fired("t:0.0",say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
-holds(say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.1").
-fired("t:0.1",say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.1").
+holds(say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.1").
+fired("t:0.1",say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(owuro(z(azozo))) :- on("t:0.2").
 fired("t:0.2",owuro(z(azozo))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
-holds(say(alazu,v,u,a,m,owuro(z(azozo)))) :- on("t:0.3").
-fired("t:0.3",say(alazu,v,u,a,m,owuro(z(azozo)))) :- on("t:0.3").
+holds(say(alazu,v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.3").
+fired("t:0.3",say(alazu,v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.3").
 % t:0.4
 on("t:0.4").
-holds(say(ahela,v,u,u,m,owuro(z(azozo)))) :- on("t:0.4").
-fired("t:0.4",say(ahela,v,u,u,m,owuro(z(azozo)))) :- on("t:0.4").
+holds(say(ahela,v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.4").
+fired("t:0.4",say(ahela,v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.4").
 % t:0.5
 on("t:0.5").
-holds(say(alazu,d,u,a,m,ayebe(z(azozo),d(alazu)))) :- on("t:0.5").
-fired("t:0.5",say(alazu,d,u,a,m,ayebe(z(azozo),d(alazu)))) :- on("t:0.5").
+holds(say(alazu,d,u,a,abstract,ayebe(z(azozo),d(alazu)))) :- on("t:0.5").
+fired("t:0.5",say(alazu,d,u,a,abstract,ayebe(z(azozo),d(alazu)))) :- on("t:0.5").
 % t:0.6
 on("t:0.6").
-holds(say(rules,v,u,o,l,owuro(z(azozo)))) :- on("t:0.6").
-fired("t:0.6",say(rules,v,u,o,l,owuro(z(azozo)))) :- on("t:0.6").
+holds(say(rules,v,u,o,concrete,owuro(z(azozo)))) :- on("t:0.6").
+fired("t:0.6",say(rules,v,u,o,concrete,owuro(z(azozo)))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(say(sp("a"),v,o,a,m,owuro(z(azozo)))) :- on("t:0.7").
-fired("t:0.7",say(sp("a"),v,o,a,m,owuro(z(azozo)))) :- on("t:0.7").
+holds(say(sp("a"),v,o,a,abstract,owuro(z(azozo)))) :- on("t:0.7").
+fired("t:0.7",say(sp("a"),v,o,a,abstract,owuro(z(azozo)))) :- on("t:0.7").
 % t:0.8
 on("t:0.8").
-holds(say(sp("a"),v,u,u,m,owuro(z(azozo)))) :- on("t:0.8").
-fired("t:0.8",say(sp("a"),v,u,u,m,owuro(z(azozo)))) :- on("t:0.8").
+holds(say(sp("a"),v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.8").
+fired("t:0.8",say(sp("a"),v,u,u,abstract,owuro(z(azozo)))) :- on("t:0.8").
 % t:0.9
 on("t:0.9").
 holds(ezuyo(z(alazu))) :- on("t:0.9").
 fired("t:0.9",ezuyo(z(alazu))) :- on("t:0.9").
 % t:0.10
 on("t:0.10").
-holds(say(rules,v,u,a,l,owuro(z(azozo)))) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
-fired("t:0.10",say(rules,v,u,a,l,owuro(z(azozo)))) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
-used("t:0.10",say(rules,v,u,a,l,owuro(z(azozo))),P) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
-holds(neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,l,P))), on("t:0.10").
-fired("t:0.10",neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,l,P))), on("t:0.10").
-used("t:0.10",neg(ezuyo(z(alazu))),neg(say(rules,v,u,a,l,P))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,l,P))), on("t:0.10").
+holds(say(rules,v,u,a,concrete,owuro(z(azozo)))) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
+fired("t:0.10",say(rules,v,u,a,concrete,owuro(z(azozo)))) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
+used("t:0.10",say(rules,v,u,a,concrete,owuro(z(azozo))),P) :- fits(c("t:0.10"),P), holds(P), on("t:0.10").
+holds(neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,concrete,P))), on("t:0.10").
+fired("t:0.10",neg(ezuyo(z(alazu)))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,concrete,P))), on("t:0.10").
+used("t:0.10",neg(ezuyo(z(alazu))),neg(say(rules,v,u,a,concrete,P))) :- fits(P,o("t:0.10")), holds(neg(say(rules,v,u,a,concrete,P))), on("t:0.10").
 % t:0.11
 on("t:0.11").
 holds(ezuyo(z(alazu))) :- on("t:0.11").
@@ -169,72 +169,72 @@ holds(isa(azozo,odoze)) :- on("t:0.12").
 fired("t:0.12",isa(azozo,odoze)) :- on("t:0.12").
 % t:0.13
 on("t:0.13").
-holds(say(rules,v,u,a,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.13").
-fired("t:0.13",say(rules,v,u,a,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.13").
-used("t:0.13",say(rules,v,u,a,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.13").
+holds(say(rules,v,u,a,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.13").
+fired("t:0.13",say(rules,v,u,a,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.13").
+used("t:0.13",say(rules,v,u,a,concrete,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.13").
 % t:0.14
 on("t:0.14").
-holds(say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.14").
-fired("t:0.14",say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.14").
-used("t:0.14",say(rules,v,u,u,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.14").
+holds(say(rules,v,u,u,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.14").
+fired("t:0.14",say(rules,v,u,u,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.14").
+used("t:0.14",say(rules,v,u,u,concrete,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.14").
 % t:0.15
 on("t:0.15").
-holds(say(rules,v,u,a,l,owuro(z(every(odoze))))) :- on("t:0.15").
-fired("t:0.15",say(rules,v,u,a,l,owuro(z(every(odoze))))) :- on("t:0.15").
-holds(say(rules,v,u,a,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.15").
-fired("t:0.15",say(rules,v,u,a,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.15").
-used("t:0.15",say(rules,v,u,a,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.15").
+holds(say(rules,v,u,a,concrete,owuro(z(every(odoze))))) :- on("t:0.15").
+fired("t:0.15",say(rules,v,u,a,concrete,owuro(z(every(odoze))))) :- on("t:0.15").
+holds(say(rules,v,u,a,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.15").
+fired("t:0.15",say(rules,v,u,a,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.15").
+used("t:0.15",say(rules,v,u,a,concrete,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.15").
 % t:0.16
 on("t:0.16").
-holds(say(rules,v,u,u,l,owuro(z(every(odoze))))) :- on("t:0.16").
-fired("t:0.16",say(rules,v,u,u,l,owuro(z(every(odoze))))) :- on("t:0.16").
-holds(say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
-fired("t:0.16",say(rules,v,u,u,l,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
-used("t:0.16",say(rules,v,u,u,l,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.16").
+holds(say(rules,v,u,u,concrete,owuro(z(every(odoze))))) :- on("t:0.16").
+fired("t:0.16",say(rules,v,u,u,concrete,owuro(z(every(odoze))))) :- on("t:0.16").
+holds(say(rules,v,u,u,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
+fired("t:0.16",say(rules,v,u,u,concrete,owuro(z(X)))) :- holds(isa(X,odoze)), on("t:0.16").
+used("t:0.16",say(rules,v,u,u,concrete,owuro(z(X))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.16").
 % t:0.17
 on("t:0.17").
-holds(say(rules,v,u,a,l,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
-fired("t:0.17",say(rules,v,u,a,l,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
-holds(say(rules,v,u,a,l,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
-fired("t:0.17",say(rules,v,u,a,l,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
+holds(say(rules,v,u,a,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,concrete,owuro(z(ls("t:0.17",z))))) :- on("t:0.17").
+holds(say(rules,v,u,a,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,concrete,owuro(z(X)))) :- member(ls("t:0.17",z),X,G), on("t:0.17").
 % t:0.18
 on("t:0.18").
-holds(say(rules,v,u,u,l,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
-fired("t:0.18",say(rules,v,u,u,l,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
-holds(say(rules,v,u,u,l,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
-fired("t:0.18",say(rules,v,u,u,l,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
+holds(say(rules,v,u,u,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
+fired("t:0.18",say(rules,v,u,u,concrete,owuro(z(ls("t:0.18",z))))) :- on("t:0.18").
+holds(say(rules,v,u,u,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
+fired("t:0.18",say(rules,v,u,u,concrete,owuro(z(X)))) :- member(ls("t:0.18",z),X,G), on("t:0.18").
 % t:0.19
 on("t:0.19").
-holds(say(ls("t:0.19",b),b,u,a,r,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
-fired("t:0.19",say(ls("t:0.19",b),b,u,a,r,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
-holds(say(X,b,u,a,r,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
-fired("t:0.19",say(X,b,u,a,r,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
+holds(say(ls("t:0.19",b),b,u,a,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
+fired("t:0.19",say(ls("t:0.19",b),b,u,a,resume,ezuyo(z(azozo),b(ls("t:0.19",b))))) :- on("t:0.19").
+holds(say(X,b,u,a,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
+fired("t:0.19",say(X,b,u,a,resume,ezuyo(z(azozo),b(X)))) :- member(ls("t:0.19",b),X,G), on("t:0.19").
 % t:0.20
 on("t:0.20").
-clash(say(rules,v,u,o,l,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
-fired("t:0.20",say(rules,v,u,o,l,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
-used("t:0.20",say(rules,v,u,o,l,notall("t:0.20")),say(rules,v,u,o,l,P1)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
-used("t:0.20",say(rules,v,u,o,l,notall("t:0.20")),say(rules,v,u,o,l,P2)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,l,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,l,P2)), on("t:0.20").
+clash(say(rules,v,u,o,concrete,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,concrete,P2)), on("t:0.20").
+fired("t:0.20",say(rules,v,u,o,concrete,notall("t:0.20"))) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,concrete,P2)), on("t:0.20").
+used("t:0.20",say(rules,v,u,o,concrete,notall("t:0.20")),say(rules,v,u,o,concrete,P1)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,concrete,P2)), on("t:0.20").
+used("t:0.20",say(rules,v,u,o,concrete,notall("t:0.20")),say(rules,v,u,o,concrete,P2)) :- fits(i("t:0.20",1),P1), holds(say(rules,v,u,o,concrete,P1)), fits(i("t:0.20",2),P2), holds(say(rules,v,u,o,concrete,P2)), on("t:0.20").
 % t:0.21
 on("t:0.21").
-holds(say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
-fired("t:0.21",say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
+holds(say(rules,v,u,a,concrete,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
+fired("t:0.21",say(rules,v,u,a,concrete,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
-holds(say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
-fired("t:0.22",say(rules,v,u,a,l,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
+holds(say(rules,v,u,a,concrete,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
+fired("t:0.22",say(rules,v,u,a,concrete,if(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.22").
 % t:0.23
 on("t:0.23").
-holds(say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.23").
-fired("t:0.23",say(rules,v,u,a,l,may(owuro(z(azozo))))) :- on("t:0.23").
+holds(say(rules,v,u,a,concrete,may(owuro(z(azozo))))) :- on("t:0.23").
+fired("t:0.23",say(rules,v,u,a,concrete,may(owuro(z(azozo))))) :- on("t:0.23").
 % t:0.24
 on("t:0.24").
-holds(say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
-fired("t:0.24",say(rules,v,u,a,l,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
+holds(say(rules,v,u,a,concrete,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
+fired("t:0.24",say(rules,v,u,a,concrete,against(owuro(z(azozo)),plan(sp("a"))))) :- on("t:0.24").
 % t:0.25
 on("t:0.25").
-holds(say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
-fired("t:0.25",say(rules,v,u,a,l,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
+holds(say(rules,v,u,a,concrete,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
+fired("t:0.25",say(rules,v,u,a,concrete,because(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
 
 % Fits, from match().
 fits(c("t:0.10"),ezuyo(z(alazu))).

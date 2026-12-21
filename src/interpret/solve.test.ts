@@ -396,7 +396,7 @@ describe("solve: holders over restrictors, denials, say words and hinges (R4a-1 
   });
 
   it("R4a-13: a holder over a say word: a ban and a grant clash in the view (k51 + k52), and the ban answers no", async () => {
-    assert.deepEqual(await atoms(["k51", "k52"]), [["view(alazu,say(rules,v,u,u,l,owuro(z(azozo))))", ["t:0.0", "t:0.1"], "In Alazun's view these cannot all hold: t:0.0, t:0.1."]]);
+    assert.deepEqual(await atoms(["k51", "k52"]), [["view(alazu,say(rules,v,u,u,concrete,owuro(z(azozo))))", ["t:0.0", "t:0.1"], "In Alazun's view these cannot all hold: t:0.0, t:0.1."]]);
     assert.deepEqual(await atoms(["k39", "k51"]), []);
     const a = await follows(b(["k52"]), q(fixture("holders").get("k51")!), base);
     assert.deepEqual([a.verdict, a.because], ["no", ["t:0.0"]]);
@@ -536,7 +536,7 @@ describe("solve: the turn's people and say words over frames (R4a-7 to R4a-12)",
 
   it("R4a-12 (D1): a say word over a hinge, because, MAY or a zone is data: neither half follows", async () => {
     for (const label of ["k37", "k47", "k48", "k49", "k50"]) assert.equal((await follows(p([label, "k38"]), allow, base)).verdict, "unknown", label);
-    assert.match(translate(p(["k47"]), { lexicon: tables }).program, /^holds\(say\(rules,v,u,a,l,if\(ezuyo\(z\(alazu\)\),owuro\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(translate(p(["k47"]), { lexicon: tables }).program, /^holds\(say\(rules,v,u,a,concrete,if\(ezuyo\(z\(alazu\)\),owuro\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal((await follows(p(["k50"]), q("zalazun vezuyol."), base)).verdict, "unknown");
   });
 });

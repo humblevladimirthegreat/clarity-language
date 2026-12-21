@@ -20,14 +20,14 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
     const t = translate(logOf("zohahal guwatham."), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(isa\(nm\("t:0\.0",z\),ohaha\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",z\),sp\("a"\),uwa,a,m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",z\),sp\("a"\),uwa,a,abstract\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zohahal guwatham."], "zohahal guwatham."), "yes");
   });
 
   it("the `bl-` word after the sake word is whose stake it is", async () => {
     const t = translate(logOf("zohahal guwatham blazozon."), { lexicon: tables });
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",z\),azozo,uwa,a,m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",z\),azozo,uwa,a,abstract\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zohahal guwatham blazozon."], "zohahal guwatham blazozon."), "yes");
   });
 
@@ -42,7 +42,7 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, [], text);
       assert.match(t.program, /^holds\(ezuyo\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-      assert.match(t.program, new RegExp(`^holds\\(sake\\(ezuyo\\(z\\(azozo\\)\\),${who},awe,${vowel},m\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.match(t.program, new RegExp(`^holds\\(sake\\(ezuyo\\(z\\(azozo\\)\\),${who},awe,${vowel},abstract\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
       assert.equal(await ask([text], "zazozon vezuyol."), "yes", text);
     }
   });
@@ -51,7 +51,7 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     const text = "zazozon vezuyol thawethom theyomazozon.";
     const t = translate(logOf(text), { lexicon: tables });
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(view\(azozo,sake\(ezuyo\(z\(azozo\)\),azozo,awe,"o",m\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(view\(azozo,sake\(ezuyo\(z\(azozo\)\),azozo,awe,"o",abstract\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(ezuyo/m);
     assert.equal(await ask([text], "zazozon vezuyol."), "unknown");
     assert.equal(await ask([text], "zazozon vezuyol theyomazozon."), "yes");
@@ -62,8 +62,8 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     const t = translate(logOf(text), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(ezuyo\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",m\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(t.program, /^always\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",abstract\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^always\(sake\(ezuyo\(z\(azozo\)\),sp\("a"\),awe,"o",abstract\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^always\(ezuyo/m);
     assert.equal(await ask([text], "zazozon vezuyol."), "yes");
   });
@@ -80,7 +80,7 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     for (const [text, who, vowel] of [["thawetham.", 'sp("B")', "a"], ["thawethum.", 'sp("B")', "u"], ["thawethum blawan.", 'sp("A")', "u"], ["thawethum blalazun.", "alazu", "u"], ["thawetham blalazun.", "alazu", "a"]] as const) {
       const t = sake("zalazun dodozel vayebel.", text);
       assert.deepEqual(t.left, [], text);
-      assert.ok(t.program.includes(`holds(sake(${act},${who},awe,${vowel},m)) :- on("t:0.1").`), text);
+      assert.ok(t.program.includes(`holds(sake(${act},${who},awe,${vowel},abstract)) :- on("t:0.1").`), text);
     }
     // Opening a conversation it claims nothing, as a polar word with no reading before it.
     const alone = translate(logOf("thawethum blawan."), { lexicon: tables });
@@ -93,7 +93,7 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     for (const [text, act, who] of [["zazozon vezuyol thawethem.", "ezuyo\\(z\\(azozo\\)\\)", 'sp\\("a"\\)'], ["zalazun vabuyol thawethem blazozon.", "abuyo\\(z\\(alazu\\)\\)", "azozo"], ["zahelan vozuyel thobathel blwuzor.", "ozuye\\(z\\(ahela\\)\\)", "ahela"]] as const) {
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, [], text);
-      assert.match(t.program, new RegExp(`^holds\\(sake\\(${act},${who},\\w+,e,[lmr]\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
+      assert.match(t.program, new RegExp(`^holds\\(sake\\(${act},${who},\\w+,e,(?:concrete|abstract|resume)\\)\\) :- on\\("t:0\\.0"\\)\\.$`, "m"), text);
       assert.doesNotMatch(t.program, new RegExp(`^holds\\(${act}\\)`, "m"), text);
     }
     assert.equal(await ask(["zalazun vabuyol thawethem blazozon."], "zalazun vabuyol thawethem blazozon."), "yes");
@@ -103,7 +103,7 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
   it("a first mention in the act is its kind, not asserted", () => {
     const t = translate(logOf("zazozon vezuyol dowal thawethem."), { lexicon: tables });
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\),d\(owa\)\),sp\("a"\),awe,e,m\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(sake\(ezuyo\(z\(azozo\),d\(owa\)\),sp\("a"\),awe,e,abstract\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(isa\(nm/m);
   });
 

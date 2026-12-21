@@ -103,7 +103,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const share = readings[1]!.claim.roles.d;
     assert.ok(share?.kind === "pronoun" && share.share && !share.antecedent);
     assert.ok(share.share.of === readings[0]!.claim.roles.z && share.share.event === readings[0]);
-    assert.deepEqual([share.values?.["part"], share.values?.["ending"]], ["z", "m"]);
+    assert.deepEqual([share.values?.["part"], share.values?.["ending"]], ["z", "abstract"]);
     // The person, on `-r`, stays an antecedent.
     const person = readText("zazozon dalazun vabuvul. zahelan dwuzer vayebel.", tables)[1]!.claim.roles.d;
     assert.ok(person?.kind === "pronoun" && !person.share && person.antecedent?.kind === "thing" && person.antecedent.root === "azozo");
