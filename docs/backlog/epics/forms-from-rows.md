@@ -168,6 +168,7 @@ In priority order. Each cites its section above.
 | `forms-job-series` | The series and series-ending sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-job-role-letters` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-job-closed-sets` | The closed-word, overlay-sense, pronoun and hook sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
+| `forms-degree-words` | The degree words' meaning stated once: read by their form-table job, or held back from the drill's trade with the row that says why (its decision 1), so the drill's one set that differs is settled; areas `language`, `engine`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
 | `forms-word-shapes` | [Word shapes from rows](#word-shapes): the classification, the word-shape rows and their functions, the overlap check |
 | `forms-words-spelled-once` | A word built from codes spelled in one step, the respeller's word step, under the tables' inventory, in place of a `spellCode` / `spellFront` at each builder ([the drill](#drill)); areas `language`, `engine` |
