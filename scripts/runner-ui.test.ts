@@ -266,6 +266,13 @@ describe("runner-ui server", () => {
     assert.equal(storedSettings(root)!.cloudCap, null);
   });
 
+  it("D1: bounds the page's cloudCap input by MAX_CLOUD_CAP, which the page cannot import", () => {
+    const page = readFileSync(new URL("./runner-ui/index.html", import.meta.url), "utf8");
+    const input = /<input id="cloud-cap"[^>]*>/.exec(page)?.[0] ?? "";
+    assert.match(input, new RegExp(` min="0" max="${MAX_CLOUD_CAP}" `), input || "no cloud-cap input on the page");
+    assert.match(page, new RegExp(`: 0 to ${MAX_CLOUD_CAP}, 0 launches none`), "the field's title names the same maximum");
+  });
+
   it("marks a story for stopAfter or forceNext, moves the mark, clears it on the marked story only, and refuses an unknown or done story", async () => {
     mkdirSync(join(root, STORIES_DIR), { recursive: true });
     const story = (id: string, status: Story["status"]): Story => ({ id: storyId(id), status, epic: null, priority: 1, size: null, defer_until: null, after: [], related: [], body: `# ${id}\n` });

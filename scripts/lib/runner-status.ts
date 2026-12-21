@@ -21,7 +21,7 @@ import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudCounted, cloudIds, cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
-import { cloudCountLine, cloudStopLine } from "../runner-ui/cloud-view.ts";
+import { cloudHead } from "../runner-ui/cloud-view.ts";
 import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
@@ -532,8 +532,8 @@ function cap(env: NodeJS.ProcessEnv): number {
  * (`parallel: raise: …`) and the samples with no story under way (`no story under way: …`), then the memory guard's
  * stops of the last 24 hours when it made any (`memory guard: 2 stops (floor 2) in the last 24 h, the last at HH:MM`),
  * then, while `cloudCap` is above 0 or the cloud holds a story the runner launched or its cloud launches stopped,
- * the cloud's count against `cloudCap` (`cloudCountLine`: `cloud: 2 stories of cloudCap 3`) and the stop's reason
- * while it stands (`cloudStopLine`), then, when stories are in the cloud,
+ * the cloud's head as the runner UI shows it (`cloudHead`): its count against `cloudCap` (`cloud: 2 stories of cloudCap 3`) and the stop's reason
+ * while it stands, then, when stories are in the cloud,
  * one line for each (`cloudLines`, ending `, launched by the runner` on one the runner launched), then, when session builds have claimed stories, the Session block, one line for
  * each claim (`claimLines`).
  */
@@ -547,9 +547,9 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const backup = backupBehindText(status.backupBehind);
   const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} in the last 24 h, the last at ${clock(status.load.guard.last)}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
-  const capped = status.cloudCap > 0 || status.cloudStop !== null || status.cloud.some((c) => c.byRunner);
-  const cloudHead = capped ? [cloudCountLine(status.cloudCount, status.cloudCap), ...(status.cloudStop ? [cloudStopLine(status.cloudStop)] : [])] : [];
-  const cloud = [...cloudHead, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
+  const head = cloudHead(status);
+  const headLines = head ? [head.count, ...(head.stop ? [head.stop] : [])] : [];
+  const cloud = [...headLines, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
   return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
