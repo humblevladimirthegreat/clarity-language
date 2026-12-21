@@ -234,7 +234,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 
 `npm run optimize -- <name | tips path>` (`scripts/optimize.ts`; its arguments, lines and exit codes are in `--help`):
 
-1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it.
+1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it, in place or not, so no two appliers work at once. A lock whose pid is gone is taken.
 2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
 4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off), as a `claude -p` process, or with `--transport session` as a subagent of [the driver session](queues.md#the-driver-session), where its agent file's `omitClaudeMd` turns `AGENTS.md` off. Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
@@ -245,7 +245,9 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** Its summary line, then one line per opportunity marked to notify.
 
-With `--in-place`, steps 1, 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch).
+With `--in-place`, steps 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch). It still takes the main checkout's lock (step 1), so a run's applier and the plain launcher's never work at once.
+
+Two callers start it unasked. The runner runs it `--in-place` in a local story's run worktree, before the merge ([retro and optimize](queues.md#retro-and-optimize)). A story run in the cloud gets no optimize in its session: its watcher runs the plain launcher, `npm run optimize -- <id>`, once the landing has pushed `main` and put the retro's tips file there ([the watcher and the landing](cloud-runs.md#the-watcher-and-the-landing)).
 
 A failure leaves the branch and the worktree for the user; `npm run optimize -- --help` lists each exit code with its cases.
 

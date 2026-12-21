@@ -6,8 +6,9 @@
 // main; runs the optimization-applier agent there; lands the branch (up to five tries of: rebase onto main,
 // `npm run verify -- --since <old base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout);
 // folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
-// a run worktree, the applier works on that checkout's branch, and there is no lock, worktree of its own, landing or
-// cleanup; the run's merge lands the commits. Its lines and exit codes are in its help.
+// a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
+// works on that checkout's branch, with no worktree of its own, landing or cleanup; the run's merge lands the
+// commits. Its lines and exit codes are in its help.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -35,8 +36,13 @@ export type Deps = {
   /** The main checkout: the lock, the tips file and the merge are its. With `inPlace`, the run worktree the launcher was started in. */
   root: string;
   /**
-   * Apply in `root` itself, on its branch: no lock, no worktree of its own, no landing and no cleanup. The checkout's
-   * own merge lands the commits afterwards (the run queue's, before its rebase onto main).
+   * The main checkout, whose `tmp/state/optimize.lock` every launcher takes, in place too; `root` when absent. With
+   * `inPlace` it is not `root`, so a run worktree's applier waits for the main checkout's and for every other one's.
+   */
+  main?: string;
+  /**
+   * Apply in `root` itself, on its branch: no worktree of its own, no landing and no cleanup, but the lock of `main`.
+   * The checkout's own merge lands the commits afterwards (the run queue's, before its rebase onto main).
    */
   inPlace?: boolean;
   /** The model the applier launches on; `opus` when absent. */
@@ -252,10 +258,12 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   return code;
 }
 
-/** The whole launcher: takes the lock, runs the steps, frees the lock; returns the exit code. */
+/**
+ * The whole launcher: takes the main checkout's lock (`main`, in place too), runs the steps, frees the lock; returns
+ * the exit code.
+ */
 export async function optimize(arg: string, deps: Deps): Promise<number> {
-  if (deps.inPlace) return apply(arg, deps);
-  const lock = join(deps.root, tmpRel("state", "optimize.lock"));
+  const lock = join(deps.main ?? deps.root, tmpRel("state", "optimize.lock"));
   await takeLock(lock, deps);
   try {
     return await apply(arg, deps);
@@ -274,8 +282,9 @@ export const cli = defineCli({
     "in-place": {
       type: "boolean",
       help:
-        "run in the checkout the command starts in (a run worktree): the applier works on its branch, and there is no\n" +
-        "lock, worktree of its own, landing or cleanup; the run's merge lands the commits",
+        "run in the checkout the command starts in (a run worktree): it takes the main checkout's lock as any launcher\n" +
+        "does, the applier works on the checkout's branch, and there is no worktree of its own, landing or cleanup; the\n" +
+        "run's merge lands the commits",
     },
     model: { type: "string", value: "MODEL", default: "opus", help: "the model the applier agent runs on" },
     transport: {
@@ -351,9 +360,11 @@ async function main(): Promise<void> {
       process.exit(130);
     });
   }
-  const root = inPlace ? REPO_ROOT : mainCheckout();
+  const main = mainCheckout();
+  const root = inPlace ? REPO_ROOT : main;
   const deps: Deps = {
     root,
+    main,
     inPlace,
     model,
     transport,
