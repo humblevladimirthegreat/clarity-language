@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import type { Story } from "./backlog.ts";
+import { decide } from "./backlog-decide.ts";
+import { forgetStore } from "./backlog-store-for.ts";
+import { seedRoot } from "./backlog-store-seed.ts";
+import { mainCheckout } from "./checkouts.ts";
 import { replay } from "./git-replay.ts";
+import { STORIES_DIR, storyId } from "./plan-paths.ts";
 import {
   ANSWERED,
   BARE_TEXT,
@@ -146,5 +155,27 @@ describe("decide", () => {
     assert.deepEqual(out.lines[0], `answered decision 1 of story ${REPRO}, by user`);
     assert.deepEqual([out.errors, out.code, answers], [[], 0, 0]);
     assert.equal(text, withLine(REPRO_TEXT, "**Recommendation (medium):** (a). It keeps decision 1's choice.", `**User decision (${DAY}):** (a). It keeps decision 1's choice.`));
+  });
+
+  it("refuses a story whose questions sit under a **Decisions:** lead, the reason naming Open decisions", () => {
+    const id = storyId("2026-12-04-lead");
+    const root = mkdtempSync(join(tmpdir(), "decide-lead-"));
+    try {
+      mkdirSync(join(root, ".git"));
+      mkdirSync(join(root, STORIES_DIR), { recursive: true });
+      const text = "---\nepic: e.md\n---\n\nThe part.\n\n**Decisions:**\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** (a).\n";
+      writeFileSync(join(root, STORIES_DIR, `${id}.md`), text);
+      const at = mainCheckout(root);
+      const story: Story = { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n" };
+      seedRoot(at, [story], {}, { "e.md": 1 });
+      try {
+        const r = decide(at, { target: id, n: 1, answer: { accept: true } }, "user", { git: () => ({ ok: true, out: "" }) as never, now: () => new Date(), pause: () => {} });
+        assert.deepEqual(r, { ok: false, reason: `story \`${id}\` is not parked and has no Open decisions section` });
+      } finally {
+        forgetStore(at);
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
