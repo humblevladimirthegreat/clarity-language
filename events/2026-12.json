@@ -115481,5 +115481,780 @@
       "id": "rulings-knowing-channels",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-20T20:37:47.354Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T20:37:47.343Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "taken-up"
+    },
+    "seq": 6096,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:37:49.833Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6097,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:37:49.863Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "run-started"
+    },
+    "seq": 6098,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:16.374Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "phase-started"
+    },
+    "seq": 6099,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:18.197Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.69
+      },
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 2.69
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 2.69
+      }
+    },
+    "seq": 6100,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:18.243Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-20T20:45:18.202Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(b). It frees exactly the act-word mentions that the pair refusal would break, and keeps every other example's parse check, so no broken example reaches a learner unseen. (a) and (c) give the learner nothing in return for the checks they drop.",
+            "text": "**How the docs lint reads a period-less span, now that it is measured.** Story decision 3 took (a), *a backticked form with no final period is a mention, checked as words only*, on the condition that a count show it leaves no sentence-shaped example unchecked. The count over `docs/grammar/` shows it stops the parse check on all 1,685 period-less spans the lint parses today: 106 whole sentences (listed in the handoff's Facts), 362 other spans with a verb or act word, 1,100 phrases, and the only page examples of `sentence.leftEdge.W` and `sentence.vpItemUnit.hCoord`. The pair refusal of decision 2 breaks only 64 of them (act-word runs led by a statement, command or prohibition word).\n   - (a) As decided: every period-less span is checked as words only; the two constructions get sentence examples, and the 106 sentences go unchecked.\n   - (b) Narrower: a period-less span made only of act words and polar words, with no body, is a mention and is checked as words only; every other period-less span parses as today.\n   - (c) As (a), and each of the 106 whole sentences gets its final period, so it stays checked; the 1,462 other spans go unchecked.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (b). It frees exactly the act-word mentions that the pair refusal would break, and keeps every other example's parse check, so no broken example reaches a learner unseen. (a) and (c) give the learner nothing in return for the checks they drop."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "rulings-bare-acts-and-questions",
+        "kind": "story"
+      }
+    },
+    "seq": 6101,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:19.762Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-20T20:45:19.754Z",
+      "id": "design-search-spend-measure",
+      "kind": "taken-up"
+    },
+    "seq": 6102,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:20.543Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6103,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:45:20.562Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "run-started"
+    },
+    "seq": 6104,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:58:36.238Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "phase-started"
+    },
+    "seq": 6105,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:58:37.753Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.61
+      },
+      "id": "design-search-spend-measure",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 2.61
+        },
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 2.61
+      }
+    },
+    "seq": 6106,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-20T20:58:37.796Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-20T20:58:37.758Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(d). It measures a call as large as the full run's for a seventh of (a)'s cost. (b) fits to the very number the check measures against, and (c) leaves the guard's estimate below what the run spends.",
+            "text": "**How to fit the estimator past the fixture.** The fixture's 5 calls all have the same size, so its log can only fit the call overhead and the characters per token together. With the fit it gives, the full run's dry run estimates $2.22 against the $3.02 that run spent (it was $1.23 before). The fixture's own estimate went from $0.05 to $0.10, against $0.09 spent.\n   - (a) Spend about $3.50 on a logged full run (`--out` a tmp file) and fit from its 30 calls.\n   - (b) Fit from the fixture plus the 2026-12-17 run's recorded $3.02, with no spend.\n   - (c) Land at $2.22 and drop D2.\n   - (d) Spend about $0.50 on a logged 40-key fixture (5 calls of 40 keys) and fit from both call sizes.\n\n   **Class:** blocking, Spending.\n   **Recommendation (medium):** (d). It measures a call as large as the full run's for a seventh of (a)'s cost. (b) fits to the very number the check measures against, and (c) leaves the guard's estimate below what the run spends."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "design-search-spend-measure",
+        "kind": "story"
+      }
+    },
+    "seq": 6107,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:54:43.950Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-21T12:54:43.905Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      },
+      "text": "(a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1."
+    },
+    "seq": 6108,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:55:33.534Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-21T12:55:33.493Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-bare-acts-and-questions",
+        "kind": "story"
+      },
+      "text": "(b). It frees exactly the act-word mentions that the pair refusal would break, and keeps every other example's parse check, so no broken example reaches a learner unseen. (a) and (c) give the learner nothing in return for the checks they drop."
+    },
+    "seq": 6109,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:04.504Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-21T12:56:04.461Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "design-search-spend-measure",
+        "kind": "story"
+      },
+      "text": "(d). It measures a call as large as the full run's for a seventh of (a)'s cost. (b) fits to the very number the check measures against, and (c) leaves the guard's estimate below what the run spends."
+    },
+    "seq": 6110,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:29.323Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-21T12:56:29.312Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 98,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 6111,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:33.944Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "park-cleared"
+    },
+    "seq": 6112,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:35.346Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6113,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:35.361Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "park-cleared"
+    },
+    "seq": 6114,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:56:36.771Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6115,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T12:58:36.203Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 98
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6116,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T13:06:43.464Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6117,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:06:45.017Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.1
+      },
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 2.1
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.1
+      }
+    },
+    "seq": 6118,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:06:45.062Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-21T13:06:45.026Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on.",
+            "text": "**How the trial waits for `forms-fixed-codes`.** Decision 1 makes this story wait on `forms-fixed-codes`, but that story's file, this story's new `after` and the epic's row are on the run branch only. They reach `main` only with this story's merge, which needs D1, and the story's one Done item cannot hold first, so a cut has no Done item to land at.\n   - (a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with the backlog files, and the rest story takes D1 with `after` naming `forms-fixed-codes`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      }
+    },
+    "seq": 6119,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:06:48.225Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "park-cleared"
+    },
+    "seq": 6120,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:06:49.817Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6121,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:12:11.182Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "phase-started"
+    },
+    "seq": 6122,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:12:13.224Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.08
+      },
+      "finished": "1",
+      "id": "design-search-spend-measure",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 1.08
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.08
+      }
+    },
+    "seq": 6123,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:12:13.416Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "finishing"
+    },
+    "seq": 6124,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:12:13.455Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:12:13.443Z",
+      "id": "design-search-spend-measure",
+      "kind": "step-begun",
+      "main": "4954d2b26dde5ccf24a5a50d19fea323a94d682c",
+      "step": "retro",
+      "tip": "f22fbe4f20fb9ac76e4f9329347688244c9cb0cc"
+    },
+    "seq": 6125,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:55.698Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-spend-measure",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 0.58
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.58
+      }
+    },
+    "seq": 6126,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:55.726Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:13:55.712Z",
+      "id": "design-search-spend-measure",
+      "kind": "step-begun",
+      "main": "4954d2b26dde5ccf24a5a50d19fea323a94d682c",
+      "step": "rebase",
+      "tip": "b3394c9b64635c1a260c10957b9570540312a128"
+    },
+    "seq": 6127,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:55.814Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:13:55.804Z",
+      "id": "design-search-spend-measure",
+      "kind": "step-begun",
+      "main": "4954d2b26dde5ccf24a5a50d19fea323a94d682c",
+      "step": "merge",
+      "tip": "7979eef7a58255153bcb43473eb0c28be7211c0f"
+    },
+    "seq": 6128,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:55.959Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:13:55.949Z",
+      "id": "design-search-spend-measure",
+      "kind": "step-begun",
+      "main": "8cb4cf31c68e1a8b8abe8d6b054b7ef43a777a43",
+      "step": "fold",
+      "tip": "7979eef7a58255153bcb43473eb0c28be7211c0f"
+    },
+    "seq": 6129,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:56.547Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:13:56.537Z",
+      "id": "design-search-spend-measure",
+      "kind": "step-begun",
+      "main": "8cb4cf31c68e1a8b8abe8d6b054b7ef43a777a43",
+      "step": "cleanup",
+      "tip": "7979eef7a58255153bcb43473eb0c28be7211c0f"
+    },
+    "seq": 6130,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:13:56.973Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 12,
+        "lines": {
+          "backlog": {
+            "added": 68,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 125,
+            "moved": 0,
+            "removed": 46
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 33,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 231,
+        "lines_modified": 35,
+        "lines_removed": 54
+      },
+      "id": "design-search-spend-measure",
+      "kind": "done"
+    },
+    "seq": 6131,
+    "subject": {
+      "id": "design-search-spend-measure",
+      "kind": "story"
+    }
   }
 ]

@@ -7,18 +7,24 @@
         "phase": "1",
         "units": 0,
         "usd": 3.83
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.1
       }
     ],
     "finished": [],
     "park": {
-      "at": "2026-12-20T17:29:28.866Z",
+      "at": "2026-12-21T13:06:45.026Z",
       "by": "phase",
       "decisions": [
         {
           "confidence": "medium",
           "n": 1,
-          "recommendation": "(a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1.",
-          "text": "**A trade committed to the tree moves the job codes.** The story's premise is that a tree trade plus `retie-docs --forms --write` leaves a build that fails only on checks of the trade itself. The oracle passes in memory (202407 same), but the engines read code-table sets by the default inventory's spelling and test those codes as letters (`src/parse/resolve.ts` `word.ending === \"l\"`, `SAY_ENDING` keyed `l`/`m`/`r`, `word.peggy` rules), so in the traded tree every such test reads the other job (`zazozol` parsed as *swan*), and the build fails in 13 jobs.\n   - (a) Fix the codes first: a new story makes the codes independent of the tree's spellings (each code-table member keeps a fixed code, or the engines test jobs, never letters), and this story waits on it, then reruns the trial.\n   - (b) Respell the code literals too: the trial's retie also respells the engines' code literals and the data cells (`data/claritish-flows.json`), by hand in the scratch worktree, to see what else breaks.\n   - (c) Take the oracle as the trial: reword D1 to the in-memory oracle result plus the retie's dry-run counts, land the two tool fixes, and log the tree-trade failures as follow-ups.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Applying a trade the design search recommends is a tree trade, so it has to build; (b) would prove nothing that lasts, since the next trade breaks the same literals, and (c) drops the build half of D1."
+          "recommendation": "(a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on.",
+          "text": "**How the trial waits for `forms-fixed-codes`.** Decision 1 makes this story wait on `forms-fixed-codes`, but that story's file, this story's new `after` and the epic's row are on the run branch only. They reach `main` only with this story's merge, which needs D1, and the story's one Done item cannot hold first, so a cut has no Done item to land at.\n   - (a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with the backlog files, and the rest story takes D1 with `after` naming `forms-fixed-codes`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on."
         }
       ],
       "phase": "1"
@@ -46,6 +52,38 @@
         "shared": true,
         "step": "phase 1",
         "usd": 3.83
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 2.1
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.1
       }
     ],
     "status": "running",
