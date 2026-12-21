@@ -6857,7 +6857,7 @@
     "tracked": true
   },
   "src/parse/classify.test.ts": {
-    "hash": "fcb989acd313",
+    "hash": "ae2d82e60586",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7125,7 +7125,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss-labels.test.ts": {
-    "hash": "796f7bdcc104",
+    "hash": "de21f8051bf6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7261,7 +7261,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "cab0b55c391a",
+    "hash": "710c16c3030d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7352,7 +7352,7 @@
     "tracked": true
   },
   "src/parse/word.test.ts": {
-    "hash": "518a57776a53",
+    "hash": "a3ab30e14c3f",
     "reads": [
       "tsconfig.json"
     ],
