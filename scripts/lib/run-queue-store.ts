@@ -47,12 +47,13 @@ export function addLogLines(file: string, lines: readonly string[], max: number)
  * Commits a cloud run's two branch files, story `id`'s record and its log (`runRecordFile`, `runLogFile`), in the run
  * tree `cwd`: those of the two that are there are staged, and the ones that differ from the branch's last commit are
  * committed, those paths alone, so nothing else in the tree rides along. Null when it committed or neither changed;
- * else the message of the git step that failed.
+ * else the message of the git step that failed. The stage is forced (`add -f`): the repo ignores `*.log`, and git
+ * refuses a whole `add` that names an ignored path, so without it the log would keep the record from ever committing.
  */
 export function commitRunFiles(git: GitRun, cwd: RunCheckout, id: string): string | null {
   const paths = [runRecordFile(cwd, id), runLogFile(cwd, id)].filter((file) => existsSync(file)).map((file) => relative(cwd, file));
   if (!paths.length) return null;
-  const add = git(cwd, "add", "--", ...paths);
+  const add = git(cwd, "add", "-f", "--", ...paths);
   if (!add.ok) return add.out.trim();
   const staged = git(cwd, "diff", "--cached", "--name-only", "-z", "HEAD", "--", ...paths);
   if (!staged.ok) return staged.out.trim();

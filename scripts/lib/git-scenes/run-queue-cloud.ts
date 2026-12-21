@@ -15,8 +15,11 @@ import { world, writeWorldFiles } from "../run-queue-world.ts";
 /** What the origin's `pre-receive` hook prints when it refuses a push. */
 export const REFUSAL = "origin is read-only";
 
-/** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version this runner loaded. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+/**
+ * Main's files: what git ignores (the world's run worktrees, the runner's `tmp/`, and `*.log` as the repo does, which
+ * the branch's log file must be committed past), and the store version this runner loaded.
+ */
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n*.log\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's own files: its lock, logs and run records" },

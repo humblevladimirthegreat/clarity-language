@@ -133,6 +133,7 @@ describe("run-queue single story", () => {
     assert.deepEqual(r.w.pauses.filter((ms) => ms === PUSH_PAUSE_MS).length, PUSH_RETRIES);
     const failed = r.w.lines.filter((l) => l.startsWith("run-queue: push failed")).map((l) => l.trimEnd());
     assert.deepEqual(failed, Array<string>(3 + 1 + PUSH_RETRIES).fill(`run-queue: push failed: remote: ${REFUSAL}`), "the take-up's, each phase's, then the end's and its retries, each naming git's first line");
+    assert.deepEqual(r.w.lines.filter((l) => l.startsWith("run-queue: committing")), [], "the record and the log, which the repo ignores as *.log, commit each time");
   });
 });
 
