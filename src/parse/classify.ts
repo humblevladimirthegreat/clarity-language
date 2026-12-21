@@ -25,6 +25,7 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
 import { memberJob, memberOfCode } from "./set-jobs.js";
+import { hookCode, hookMembersOfSpelling, sameHookMembers } from "./hook-members.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
@@ -804,20 +805,21 @@ function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWor
 }
 
 /**
- * A hook word of a `hook` set of the code table takes its job's code (`readCode`), its form and its ending. Every
- * rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so, against
- * the default inventory, and a trade that respells it changes no reading. The hook sets spell a hook word whole, so its
- * code is read from the word as written (`raw`), not from the form the word parser gives: that form is the row
- * `HookForm.1`'s code, whose ending the parser of an inventory that trades the endings already reads as its code (`al`
- * as `ar` when **-r** is written **-l**), which read again as written would name another hook. A hooked join's hook
- * needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps
- * the word as written; undefined for any other word, or one already written as its code.
+ * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), found by
+ * the word as written in the tables' inventory, and the ending of its first member's code. Every rule, gloss and reader
+ * of a hook reads the member of the set its position reads, so a trade of one set changes no reading of another. The
+ * hook sets spell a hook word whole, so its members are read from the word as written (`raw`), not from the letters the
+ * word parser gives (the row `HookForm.1`'s codes, whose ending the parser of an inventory that trades the endings
+ * already reads as its code: `al` as `ar` when **-r** is written **-l**). A hooked join's hook needs no shape: the word
+ * parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
+ * undefined for any other word, or one whose members are already those.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "hook") return undefined;
-  const code = readCode(codeSets("hook"), word.raw, tables.inventory);
-  return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: endingOfCode(code.slice(-1)) };
+  const members = hookMembersOfSpelling(word.raw, tables.inventory);
+  if (sameHookMembers(members, family.members) || Object.keys(members).length === 0) return undefined;
+  return { ...word, family: { kind: "hook", members }, ending: endingOfCode(hookCode(members).slice(-1)) };
 }
 
 /**

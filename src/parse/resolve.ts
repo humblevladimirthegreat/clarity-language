@@ -47,6 +47,7 @@ import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbl
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { hookCode } from "./hook-members.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -764,7 +765,7 @@ function hostsTime(host: LexWord | undefined): boolean {
 
 /** A hook's vowels, without its ending (`aol` → `ao`). */
 function hookVowels(word: LexWord): string {
-  return word.family.kind === "hook" ? word.family.form.slice(0, -1) : "";
+  return word.family.kind === "hook" ? hookCode(word.family.members).slice(0, -1) : "";
 }
 
 /**

@@ -8,6 +8,7 @@ import { seriesCode } from "../parse/series-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
+import { hookCode } from "../parse/hook-members.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.
@@ -222,7 +223,7 @@ export function wordParts(word: MorphWord): WordPart[] {
       numberParts(layout, word, family.stem, family.writingEndingMark);
       break;
     case "hook":
-      layout.take("hook", family.form);
+      layout.take("hook", hookCode(family.members));
       break;
     case "hookCompound":
       prefix(layout, word);

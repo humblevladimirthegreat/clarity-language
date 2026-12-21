@@ -10,6 +10,7 @@ import { TERM_KEYS, type TermKey } from "./term-keys.js";
 import { endingSpelling } from "../parse/ending-jobs.js";
 import { isSeries, seriesSpelling } from "../parse/series-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
+import { hookCode } from "../parse/hook-members.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -191,7 +192,7 @@ function markerValues(stem: NumberStem | undefined): string[] {
 export function formValues(word: LexWord): string[] {
   const { family } = word;
   const forms: string[] = [];
-  if (family.kind === "hook") forms.push(family.form);
+  if (family.kind === "hook") forms.push(hookCode(family.members));
   if (family.kind === "hookCompound") forms.push(family.hook);
   if (family.kind === "joinMarker" && family.hook) forms.push(family.hook);
   if (family.kind === "x" && family.hook) forms.push(family.hook);

@@ -19,6 +19,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, Unit } from "./types.js";
+import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
 
@@ -128,7 +129,7 @@ function raised(run: () => void): string | undefined {
 }
 
 describe("enforce-rows: the dispatcher", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
 
   it("every parser row that is no word row says where it runs, at a position or over a scope the parser has a site for", () => {
     const unsited = PARSER_ROWS.map((id) => rows.find((r) => r.id === id)!).filter(
@@ -390,7 +391,7 @@ describe("enforce-rows: the opening of a later clause", () => {
 
 describe("enforce-rows: the both-sides rows", () => {
   const word = (raw: string, pos: string | undefined) => ({ raw, pos, ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
-  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", form: "oer" } } as never;
+  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("oer") } } as never;
 
   // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
   it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
@@ -440,7 +441,7 @@ describe("enforce-rows: the both-sides rows", () => {
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
-    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", form: "al" } } as never;
+    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode("al") } } as never;
     const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides, tables)), "hookSameRole");
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true }, tables)), undefined);
@@ -450,7 +451,7 @@ describe("enforce-rows: the both-sides rows", () => {
 });
 
 describe("enforce-rows: the unit-list hook rows", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
 
   it("rejects a clause-job ae hook, and a resume hook with a noun phrase right after it", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "clause" })), "hookSameRoleStack");
@@ -480,7 +481,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("holds no rule for a host and partner pair its except names", () => {
-    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
     const standIn = (raw: string, series: string) => ({ raw, pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series } }) as never;
     const row = {
       id: "hookStandIn",

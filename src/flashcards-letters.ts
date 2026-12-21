@@ -22,6 +22,7 @@ import { ENDING, endingCode, endingSpelling } from "./parse/ending-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
 import { memberCode, type JobSet, type MemberJob } from "./parse/set-jobs.js";
 import type { Ending } from "./parse/types.js";
+import { hookCode } from "./parse/hook-members.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
 export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };
@@ -255,7 +256,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
   else if (family.kind === "joinMarker") lines.push(...seriesLines(seriesCode(family.series), pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
-    const vowels = family.form.slice(0, -endingCode(parsed.ending).length);
+    const vowels = hookCode(family.members).slice(0, -endingCode(parsed.ending).length);
     if (context.pointBack && parsed.ending === ENDING.resume) {
       lines.push({ letters: vowels, text: `hook: ${vowelGloss(POINT_BACK_VOWELS, vowels, "point-back hook")}` }, { letters: shown(ENDING.resume), text: "points back to the landmark already named" });
       return lines;

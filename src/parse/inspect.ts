@@ -30,6 +30,7 @@ import { shownExpected } from "./expected-list.js";
 import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { seriesSpelling, type Series } from "./series-jobs.js";
+import { hookCode } from "./hook-members.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
 const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory());
@@ -301,7 +302,7 @@ function familyChips(family: MorphWordFamily): string[] {
       return chips;
     }
     case "hook":
-      return [`hook ${family.form}`];
+      return [`hook ${hookCode(family.members)}`];
     case "hookCompound":
       return [`hook-compound ${family.hook}`, `stem ${family.leftRoot}`];
     case "joinMarker":
@@ -386,7 +387,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     rows.push({ label: "marker", value: String(family.stem.marker) });
     if (family.stem.digitlessExp) rows.push({ label: "exponent", value: family.stem.digitlessExp });
   } else if (family.kind === "hook") {
-    rows.push({ label: "form", value: family.form });
+    rows.push({ label: "form", value: hookCode(family.members) });
   } else if (family.kind === "hookCompound") {
     rows.push({ label: "left", value: family.leftRoot + family.leftEnding });
     rows.push({ label: "fused hook", value: family.hook });

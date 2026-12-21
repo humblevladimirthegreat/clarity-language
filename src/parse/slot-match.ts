@@ -16,6 +16,7 @@ import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
+import { hookCode as hookMembersCode } from "./hook-members.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -54,11 +55,11 @@ const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm ?? word.hostOverlay?.senseForm;
 
 /**
- * A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook's form: its code (`hookShape`,
- * classify.ts), which a slot's `vowels` read.
+ * A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook word's code (hook-members.ts), which
+ * a slot's `vowels` read.
  */
 const hookCode = (word: LexWord): string | undefined =>
-  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.form : undefined;
+  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? hookMembersCode(word.family.members) : undefined;
 
 /** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
 const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: string): string | undefined =>
@@ -212,7 +213,7 @@ export function checkSlot(id: string, slot: Slot): void {
 /** A word's root as a `Slot` reads it: a hook's vowels, a join's series job (`rankMore` in `xon`), a one-root content word's root. */
 function slotRoot(word: LexWord): string | undefined {
   const family = word.family;
-  if (family.kind === "hook") return family.form.slice(0, -1);
+  if (family.kind === "hook") return hookMembersCode(family.members).slice(0, -1);
   if (family.kind === "joinMarker") return family.series;
   if (family.kind === "content" && family.roots.length === 1) return family.roots[0];
   return undefined;

@@ -49,6 +49,7 @@ import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, S
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING } from "./ending-jobs.js";
+import { hookCode } from "./hook-members.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -567,9 +568,9 @@ export function sensePieces(
   }
   switch (family.kind) {
     case "hook":
-      // A hook's form is its code (`hookShape`, classify.ts): a range reads it as the code inventory spells it, as the
-      // range is found (`isSpanHook`); any other job reads the word as written in the tables' inventory.
-      return [ctx.hookJob === "span" ? hookLabel(family.form, ctx, codeInventory()) : hookLabel(word.raw, ctx, tables.inventory)];
+      // A range reads a hook's code (hook-members.ts) as the code inventory spells it, as the range is found
+      // (`isSpanHook`); any other job reads the word as written in the tables' inventory.
+      return [ctx.hookJob === "span" ? hookLabel(hookCode(family.members), ctx, codeInventory()) : hookLabel(word.raw, ctx, tables.inventory)];
     case "joinMarker": {
       const label = joinMarkerLabel(word, ctx, tables.inventory);
       return [family.hook ? `${hookedJoinHookLabel(spellCode(codeSets("hook"), family.hook, tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];

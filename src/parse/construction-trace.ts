@@ -21,6 +21,7 @@ import { gradesRestrictor } from "./mark-context.js";
 import { ENDING } from "./ending-jobs.js";
 import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
+import { hookCode } from "./hook-members.js";
 
 /** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
 export function overlayConstructionId(overlay: { job: string; pos: string }): string {
@@ -177,7 +178,7 @@ function featureConstructions(word: LexWord): string[] {
     if (family.bracket === "<") ids.push("word.family.foreign");
     return ids;
   }
-  if (family.kind === "hook") return [`hook.${family.form}`];
+  if (family.kind === "hook") return [`hook.${hookCode(family.members)}`];
   if (family.kind === "hookCompound") return [`hook.${family.hook}`];
   if (family.kind === "joinMarker" && !word.overlay) return joinMarkerFeatures(word, family);
   return [];
@@ -603,7 +604,7 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
         for (const units of lists) {
           for (const u of units) {
             if (u.kind !== "hook" || u.word.family.kind !== "hook") continue;
-            const form = u.word.family.form;
+            const form = hookCode(u.word.family.members);
             if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.add(form);
             else otherHookForms.add(form);
           }

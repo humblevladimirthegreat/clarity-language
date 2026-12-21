@@ -26,6 +26,7 @@ import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { hookCode } from "../parse/hook-members.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -200,8 +201,8 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
-  // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -endingCode(word.ending).length);
+  // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges), from its code (hook-members.ts); its ending is `ending`.
+  if (family.kind === "hook" && word.ending) values["series"] = hookCode(family.members).slice(0, -endingCode(word.ending).length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
   if (word.overlay?.kind === "join_relation") values["job"] = word.overlay.job;

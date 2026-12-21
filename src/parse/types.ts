@@ -10,6 +10,7 @@ import type { StanceGrade } from "./overlay-grade.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 import type { Series } from "./series-jobs.js";
 import type { JobSet, MemberJob } from "./set-jobs.js";
+import type { HookMembers } from "./hook-members.js";
 
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
@@ -124,8 +125,11 @@ export type MorphWordFamily =
       /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
       grade?: "l" | "m" | "r";
     }
-  /** Hook word, by its `form` as spelled (`oer`). */
-  | { kind: "hook"; form: string }
+  /**
+   * Hook word, by its member in each hook set its spelling is in, by job (`{ discourseHook: "add", extraNoun: "in" }` for
+   * `al`; hook-members.ts): a reader asks for the set its position reads, never the word's letters.
+   */
+  | { kind: "hook"; members: HookMembers }
   /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's free form. */
   | {
       kind: "hookCompound";

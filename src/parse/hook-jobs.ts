@@ -24,10 +24,11 @@ import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { formSet } from "./series.js";
-import { type MemberJob, memberOfCodeIn } from "./set-jobs.js";
+import type { MemberJob } from "./set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { hookCode } from "./hook-members.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -73,9 +74,9 @@ export const spanVowels = formSet("parser.SPAN_VOWELS");
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  // A hook's form is its code (`hookShape`, classify.ts): a member that spells a range hook in the default inventory is
-  // one wherever a trade puts it.
-  return spanVowels(codeInventory()).has(word.family.form.slice(0, -1));
+  // A hook's code (hook-members.ts): a member that spells a range hook in the default inventory is one wherever a trade
+  // puts it.
+  return spanVowels(codeInventory()).has(hookCode(word.family.members).slice(0, -1));
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
@@ -126,9 +127,9 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
   }
 }
 
-/** A hook word's member of `parser.HOOK_EXTRA_NOUN`, by its form (its code, `hookShape`, classify.ts); undefined on any other word. */
+/** A hook word's member of `parser.HOOK_EXTRA_NOUN` (hook-members.ts); undefined on any other word. */
 function extraNounMember(word: LexWord): MemberJob<"parser.HOOK_EXTRA_NOUN"> | undefined {
-  return word.family.kind === "hook" ? memberOfCodeIn("parser.HOOK_EXTRA_NOUN", word.family.form) : undefined;
+  return word.family.kind === "hook" ? word.family.members.extraNoun : undefined;
 }
 
 /** The *to* hooks that close a *from … to* unit (`closesFromTo`), on **-l** and **-m**. */

@@ -9,17 +9,18 @@ import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { hookMembersOfCode } from "./hook-members.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its root and its last letter as its ending", () => {
-    const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", form: "aor" } } as never;
+    const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("aor") } } as never;
     assert.equal(slotMatches({ root: "ao", endings: ["resume"] }, word), true);
     assert.equal(slotMatches({ root: "ao", endings: ["concrete"] }, word), false);
     assert.equal(slotMatches({ root: "oe" }, word), false);
   });
 
   it("reads the hook kind: any hook form, with its ending", () => {
-    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
     const content = { raw: "ban", pos: "b", ending: "named", family: { kind: "content", roots: ["ba"] } } as never;
     assert.equal(slotMatches({ kind: "hook", endings: ["named"] }, content), false);
     assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "discourse"), true);
@@ -81,7 +82,7 @@ describe("slot-match: slotMatches", () => {
     const linker = { raw: "xodol", pos: "x", ending: "concrete", family: { kind: "content", roots: ["odo"] } } as never;
     const noun = { raw: "zalazun", pos: "z", ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
     const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "and" } } as never;
-    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", form: "al" } } as never;
+    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode("al") } } as never;
     assert.equal(slotMatches({ kind: "linker" }, linker), true);
     assert.equal(slotMatches({ kind: "linker" }, noun), false);
     const neither = { notKind: ["hook" as const, "linker" as const] };
@@ -139,11 +140,11 @@ describe("slot-match: a join's series", () => {
     const xon = { raw: "xon", pos: "x", ending: "named", family: { kind: "joinMarker", series: "rankMore" } } as never;
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] }, xon), true);
     assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] }, xon), false);
-    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", form: "an" } } as never), false);
+    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", members: hookMembersOfCode("an") } } as never), false);
   });
 
   const series = (raw: string, letter: string) => ({ raw, pos: letter, ending: endingOfCode(raw.at(-1)!), family: { kind: "joinMarker", series: seriesOfCode(raw.slice(1, -1)) } }) as never;
-  const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", form: "ual" } } as never;
+  const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode("ual") } } as never;
 
   it("reads a kind join's series as its member of parser.KIND_SERIES", () => {
     assert.equal(slotMatches({ letters: ["z"], set: "parser.KIND_SERIES" }, series("zual", "z")), true);
@@ -194,7 +195,7 @@ describe("slot-match: a unit's kind and what it hosts", () => {
   const gadamul = { raw: "gadamul", pos: "g", ending: "concrete", family: { kind: "content", roots: ["adamu"] } } as never;
   const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as never;
   const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as never;
-  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "resume", family: { kind: "hook", form: "or" } }, modifiers: [], job: "resume" } as never;
+  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("or") } }, modifiers: [], job: "resume" } as never;
   const np = { kind: "np", coord: { level: "z", parts: [] } } as never;
 
   it("reads a unit's kind, and the slot's word fields on the unit's own word", () => {
