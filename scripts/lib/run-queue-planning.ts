@@ -168,7 +168,7 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
  */
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
-  // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in.
+  // A cloud run rebases only before a fresh phase (`CloudMode.rebaseBeforePhase`); the landing's rebase takes the rest in.
   if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.

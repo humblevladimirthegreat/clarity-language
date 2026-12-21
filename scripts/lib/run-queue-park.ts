@@ -53,8 +53,8 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
 export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const parked = phaseOf(tr.get(id).life);
-  // A cloud run never rewrites the branch it pushed; the landing's rebase takes main in. A refused rebase records a
-  // stop, and the park stays.
+  // A cloud run rebases only before a fresh phase (`CloudMode.rebaseBeforePhase`); the landing's rebase takes the rest
+  // in. A refused rebase records a stop, and the park stays.
   if (tr.mode.rebasesOnResume && parked !== undefined) await rebaseOntoMain(tr, id, cwd, rebaseStep(parked, true));
   if (parkOf(tr.get(id).life) !== undefined) tr.apply({ kind: "park-cleared", id });
   tr.spend(id);

@@ -242,7 +242,7 @@ Every agent (auditor, run merger, retro) logs to `tmp/logs/queue/<id>-<role>.log
 ### Phases and rebases
 <!-- when: task=merge-run -->
 
-Before each fresh phase of a local run, when `main` has moved, the runner does the [rebase between phases](runs.md#rebase-between-phases): `git rebase main` in the run worktree, the [run merger](#the-run-merger) on a conflict, a stop with git's message on any other failure, and no verify. A tracked change left in the worktree puts it off to a later phase.
+Before each fresh phase, when `main` has moved, the runner does the [rebase between phases](runs.md#rebase-between-phases): `git rebase main` in the run worktree, the [run merger](#the-run-merger) on a conflict, a stop with git's message on any other failure, and no verify. A tracked change left in the worktree puts it off to a later phase. A cloud session first brings its clone's `main` to `origin/main`, and pushes the rebased branch with a lease ([in the session](cloud-runs.md#in-the-session)).
 
 The owner whose phase reports `DONE` deletes the handoff. When it leaves the handoff in the tree, and when a resume finds one after the story's last phase reported `DONE`, the runner `git rm`s it and its run-state folder in one commit in the run worktree, logs it, and sets the story to `finishing`. In that commit it adds the *landed* clause to the epic's Status line; for a lone story, with no epic to take the clause, the log says that no clause was written. No decisions move: the story's are in the [agent decisions ledger](backlog.md#agent-decisions) already.
 
