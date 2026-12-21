@@ -116913,5 +116913,833 @@
       "id": "rulings-bare-acts-and-questions",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T13:36:35.827Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:36:35.816Z",
+      "id": "cloud-optimize-after-landing",
+      "kind": "taken-up"
+    },
+    "seq": 6166,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:37.074Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6167,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:37.102Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "run-started"
+    },
+    "seq": 6168,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:37:28.602Z",
+    "by": "user",
+    "command": {
+      "held": {
+        "by": [
+          "cloud-optimize-after-landing"
+        ],
+        "ceiling": null,
+        "since": "2026-12-21T13:37:28.590Z",
+        "why": "same epic as cloud-optimize-after-landing"
+      },
+      "id": "cloud-push-probe",
+      "kind": "cloud-launched"
+    },
+    "seq": 6169,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:38:06.114Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 3,
+      "id": "forms-fixed-codes",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "phase-1 map: stage A (C1 lookups, C2-C7 six leaves converting about 230 typed and as many untyped ending tests in about 150 engine files), the flip C8 (generator, types, about 40 row files, ids and keys), C9 the test expectations of about 60 test files and the run-time misses, C10 the trade test, C11-C12 cues and docs; the flip's run-time debugging drove the extra phases",
+      "to": 5
+    },
+    "seq": 6170,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:40:35.437Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 3
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6171,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T13:40:43.448Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:40:43.436Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "taken-up"
+    },
+    "seq": 6172,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:40:44.650Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6173,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:40:44.673Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "run-started"
+    },
+    "seq": 6174,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:43:12.207Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 3,
+      "id": "decisions-fork-point-and-merge",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1 (verify's fork-point record, ~70k) and C2 (OPT-104 in the gate, ~26k) go to leaves at once; C3 (the doc-reads record) and C4 (docs and ledger) are small; all five decisions settled, so one phase holds it",
+      "to": 1
+    },
+    "seq": 6175,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:05:15.108Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6176,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T14:22:58.456Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "phase-started"
+    },
+    "seq": 6177,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:00.807Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.97
+      },
+      "id": "cloud-optimize-after-landing",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 93
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 6.97
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.97
+      }
+    },
+    "seq": 6178,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:00.918Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-21T14:23:00.827Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": null,
+            "n": 1,
+            "recommendation": null,
+            "text": "**`npm run verify` (the phase's one full verify, run with `HEAVY_MIN_FREE_MB=8000`) was stopped by the memory guard, which saw 2.5 GB left. Some 40 `npm run run-story -- --watch cloud-push-probe` processes hold about 11 GB, and the runner UI starts one more each minute while that launch is held; a full verify needs about 12 GB. I was in no cluster: all four (C1 to C4) are committed, every Done item holds, and nothing is uncommitted. Once those watchers are stopped, the landing needs only the full verify and the `git rm` of the handoff.** (from the phase report, which gave no options)."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "cloud-optimize-after-landing",
+        "kind": "story"
+      }
+    },
+    "seq": 6179,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:08.378Z",
+    "by": "user",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-launched"
+    },
+    "seq": 6180,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:09.003Z",
+    "by": "user",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-launched"
+    },
+    "seq": 6181,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:10.126Z",
+    "by": "user",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-launched"
+    },
+    "seq": 6182,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:10.329Z",
+    "by": "user",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-launched"
+    },
+    "seq": 6183,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:10.535Z",
+    "by": "user",
+    "command": {
+      "fired": "2026-12-21T14:23:10.516Z",
+      "id": "cloud-push-probe",
+      "kind": "cloud-fired",
+      "session": "cse_01Ly1cjt8Zv61AFnxJCq4vWd",
+      "url": "https://claude.ai/code/cse_01Ly1cjt8Zv61AFnxJCq4vWd"
+    },
+    "seq": 6184,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:10.741Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-stopped",
+      "reason": "the fire failed: git push origin run/cloud-push-probe refused: remote: \nremote: Create a pull request for 'run/cloud-push-probe' on GitHub by visiting:        \nremote:      https://github.com/humblevladimirthegreat/clarity-language/pull/new/run/cloud-push-probe        \nremote: \nTo https://github.com/humblevladimirthegreat/clarity-language.git\n ! [remote rejected]     e2863f495642dff594b8bce981d0556678d039db -> run/cloud-push-probe (cannot lock ref 'refs/heads/run/cloud-push-probe': reference already exists)\nerror: failed to push some refs to 'https://github.com/humblevladimirthegreat/clarity-language.git'"
+    },
+    "seq": 6185,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:10.874Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-copied",
+      "life": {
+        "status": "todo"
+      },
+      "tip": "69d26985bd5b6f3df594b107096ee833c17a095e"
+    },
+    "seq": 6186,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:11.963Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-stopped",
+      "reason": "the fire failed: git push origin run/cloud-push-probe refused: To https://github.com/humblevladimirthegreat/clarity-language.git\n ! [remote rejected]     28026553d077995939561a5c7e9676fc48332837 -> run/cloud-push-probe (cannot lock ref 'refs/heads/run/cloud-push-probe': is at 28026553d077995939561a5c7e9676fc48332837 but expected 69d26985bd5b6f3df594b107096ee833c17a095e)\nerror: failed to push some refs to 'https://github.com/humblevladimirthegreat/clarity-language.git'"
+    },
+    "seq": 6187,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:12.006Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-copied",
+      "life": {
+        "status": "todo"
+      },
+      "tip": "28026553d077995939561a5c7e9676fc48332837"
+    },
+    "seq": 6188,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:23:12.514Z",
+    "by": "user",
+    "command": {
+      "fired": "2026-12-21T14:23:12.495Z",
+      "id": "cloud-push-probe",
+      "kind": "cloud-fired",
+      "session": "cse_01Ly1cjrqGpcB4ijxZL4AZbm",
+      "url": "https://claude.ai/code/cse_01Ly1cjrqGpcB4ijxZL4AZbm"
+    },
+    "seq": 6189,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:28:40.948Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-copied",
+      "life": {
+        "phase": "1",
+        "phases": [
+          "1"
+        ],
+        "rest": false,
+        "status": "planned",
+        "takenUp": "2026-12-21T14:23:53.292Z"
+      },
+      "tip": "c4d46c91ff87fc1b4d9157963ef363a67e7fd5bb"
+    },
+    "seq": 6190,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:31:18.402Z",
+    "by": "watcher",
+    "command": {
+      "id": "cloud-push-probe",
+      "kind": "cloud-copied",
+      "life": {
+        "phase": "1",
+        "phases": [
+          "1"
+        ],
+        "rest": false,
+        "status": "planned",
+        "takenUp": "2026-12-21T14:23:53.292Z"
+      },
+      "tip": "7608cbe3873e81bfe6b1052649161ae5599d4a11"
+    },
+    "seq": 6191,
+    "subject": {
+      "id": "cloud-push-probe",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:38:47.173Z",
+    "by": "user",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-21T14:38:47.093Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "cloud-optimize-after-landing",
+        "kind": "story"
+      },
+      "text": "The stray cloud-push-probe watchers are stopped and about 19 GB is free again; run the full verify and land."
+    },
+    "seq": 6192,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:42:20.747Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "phase-started"
+    },
+    "seq": 6193,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:43:01.822Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 20.71
+      },
+      "finished": "1",
+      "id": "forms-fixed-codes",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 19.54,
+          "sonnet/session": 1.17
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 20.71
+      }
+    },
+    "seq": 6194,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:43:06.712Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 6195,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:46:23.320Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "phase-started"
+    },
+    "seq": 6196,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:46:26.220Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.87
+      },
+      "finished": "1",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 7.87
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.87
+      }
+    },
+    "seq": 6197,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:46:26.431Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "finishing"
+    },
+    "seq": 6198,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:46:26.481Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:46:26.469Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "618db3cdf42450795892d860bbbaf3ab56d93d4d",
+      "step": "retro",
+      "tip": "de1fa245b887a5c89541acea55a4097a16c76cfd"
+    },
+    "seq": 6199,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:05.832Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 1.22
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.22
+      }
+    },
+    "seq": 6200,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:05.885Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:51:05.866Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "618db3cdf42450795892d860bbbaf3ab56d93d4d",
+      "step": "rebase",
+      "tip": "25271bcceace7675f90842cd6b6bd83a70f98c20"
+    },
+    "seq": 6201,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:06.098Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:51:06.080Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "618db3cdf42450795892d860bbbaf3ab56d93d4d",
+      "step": "rebase",
+      "tip": "dcdec7466dee6eabb8fd0fee8bdebf050b2f83d1"
+    },
+    "seq": 6202,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:10.572Z",
+    "by": "runner",
+    "command": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6203,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:10.681Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:51:10.650Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "618db3cdf42450795892d860bbbaf3ab56d93d4d",
+      "step": "merge",
+      "tip": "58850d1b52a1f6ecaa500d5b88bf27ef34cfbee3"
+    },
+    "seq": 6204,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:11.083Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:51:11.053Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "51bbf96d476e4cd341234936851cc2487e95a10c",
+      "step": "fold",
+      "tip": "58850d1b52a1f6ecaa500d5b88bf27ef34cfbee3"
+    },
+    "seq": 6205,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:12.525Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T14:51:12.477Z",
+      "id": "decisions-fork-point-and-merge",
+      "kind": "step-begun",
+      "main": "51bbf96d476e4cd341234936851cc2487e95a10c",
+      "step": "cleanup",
+      "tip": "58850d1b52a1f6ecaa500d5b88bf27ef34cfbee3"
+    },
+    "seq": 6206,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T14:51:13.255Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 19,
+        "lines": {
+          "backlog": {
+            "added": 101,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 449,
+            "moved": 0,
+            "removed": 23
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 10
+          },
+          "other": {
+            "added": 143,
+            "moved": 0,
+            "removed": 137
+          },
+          "test": {
+            "added": 201,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 904,
+        "lines_modified": 95,
+        "lines_removed": 173
+      },
+      "id": "decisions-fork-point-and-merge",
+      "kind": "done"
+    },
+    "seq": 6207,
+    "subject": {
+      "id": "decisions-fork-point-and-merge",
+      "kind": "story"
+    }
   }
 ]

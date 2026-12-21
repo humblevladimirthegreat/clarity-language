@@ -1,7 +1,124 @@
 {
   "created": "2026-12-20T12:08:27.668Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 10,
+      "files_changed": 19,
+      "lines": {
+        "backlog": {
+          "added": 101,
+          "moved": 0,
+          "removed": 1
+        },
+        "code": {
+          "added": 449,
+          "moved": 0,
+          "removed": 23
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 10,
+          "moved": 0,
+          "removed": 10
+        },
+        "other": {
+          "added": 143,
+          "moved": 0,
+          "removed": 137
+        },
+        "test": {
+          "added": 201,
+          "moved": 0,
+          "removed": 2
+        }
+      },
+      "lines_added": 904,
+      "lines_modified": 95,
+      "lines_removed": 173
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.87
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 7.87
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.87
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 1.22
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.22
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "id": "runner-3",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-21T13:40:43.436Z"
   },
   "priority": {
     "at": "2026-12-20T12:47:28.073Z",
@@ -17,6 +134,15 @@
       "phase": null,
       "reason": "the user's picks put the inherited-key comparison into verify beside the fork-point record, and build OPT-104's gate rerun: two runner and verify code changes plus three doc changes",
       "to": 3
+    },
+    {
+      "after": null,
+      "at": "2026-12-21T13:43:12.207Z",
+      "by": "agent",
+      "from": 3,
+      "phase": "1",
+      "reason": "map forecast: C1 (verify's fork-point record, ~70k) and C2 (OPT-104 in the gate, ~26k) go to leaves at once; C3 (the doc-reads record) and C4 (docs and ledger) are small; all five decisions settled, so one phase holds it",
+      "to": 1
     }
   ],
   "skipRetro": false,
