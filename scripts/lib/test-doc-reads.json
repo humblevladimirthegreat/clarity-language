@@ -7253,6 +7253,13 @@
     ],
     "tracked": true
   },
+  "src/parse/set-jobs.test.ts": {
+    "hash": "7922ca3b6347",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/slot-match.test.ts": {
     "hash": "3057782e1333",
     "reads": [
@@ -7684,7 +7691,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "b6dee6c30cbb",
+    "hash": "57f184eb8cc7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
