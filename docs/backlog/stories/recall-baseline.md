@@ -7,6 +7,7 @@
   "model": "opus",
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "areas": [
     "learner"
   ]

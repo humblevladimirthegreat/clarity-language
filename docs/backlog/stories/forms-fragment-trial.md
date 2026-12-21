@@ -10,6 +10,7 @@
   "effort": "high",
   "size": 1,
   "defer_until": null,
+  "cloud": true,
   "areas": [
     "tooling"
   ]

@@ -11,7 +11,8 @@
   "effort": "xhigh",
   "model": "opus",
   "size": 4,
-  "defer_until": null
+  "defer_until": null,
+  "cloud": true
 }
 ---
 The `/ɡ/` swap, as designed in `simplify-joins.md#adjective-swap`: a plain `/ɡ/` word describes the noun after it (`gonumul zodozel` = an angry dog) and a `gl-` word the noun before it (`zodozel glonumul`), so `l` after a role letter always binds left, as in `bl-`. Word order changes; no reading does. The verbless predicate stays the last plain `/ɡ/` word (`zazozon gamahum.`); a word that describes a list after its join is spelled `gl-` (`zodozel zogozel zal glamahum`) until `simplify-joins-front-joins` moves it before the join. The attachment table from `simplify-clause-words-attachment` and story 1's head-side trait are updated to the new sides. The front-joins story runs right after this one; no release between them.
