@@ -27,6 +27,7 @@ Where the launcher starts:
 
 - **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#ending-the-run)).
 - **In a queue**, the queue runs it with `--in-place` in the run worktree after a retro that exits 0, and waits for it before the merge ([queues.md](queues.md#the-loop), step 7). Its fixes go in on the run's branch and reach `main` with the story's merge. When the [retro gate](queues.md#the-loop) skips the retro, no optimize runs.
+- **In the cloud**, the session runs none; the story's watcher runs the plain launcher once the landing has pushed `main` ([the watcher and the landing](cloud-runs.md#the-watcher-and-the-landing)).
 
 Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
 
