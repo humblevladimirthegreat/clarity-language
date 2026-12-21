@@ -1,5 +1,12 @@
 {
   "created": "2026-12-20T14:02:39.304Z",
+  "cut": {
+    "at": "2026-12-21T21:25:07.135Z",
+    "by": "agent",
+    "phase": "2",
+    "reason": "decision 4 (b): land the two tool fixes (D2) at C1; the rest story takes D1, the trial, after forms-job-closed-sets and forms-trade-retie-gaps",
+    "rest": "story"
+  },
   "life": {
     "costs": [
       {
@@ -25,31 +32,34 @@
         "phase": "1",
         "units": 0,
         "usd": 1.42
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.18
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.2
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2026-12-21T18:55:40.290Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-21T21:03:53.166Z",
-            "text": "(b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes.",
-          "text": "**How the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`.** Decision 3 makes this story wait on both, but `forms-trade-retie-gaps`, this story's new `after` and the epic's row are on the run branch only, as `forms-fixed-codes` was under decision 2: they reach `main` only with this story's merge, which needs D1. And `forms-trade-retie-gaps` rewrites the retie this branch fixed (`scripts/lib/retie-forms.ts`, `src/forms/map.ts`), so built on `main` without these fixes it lacks the heading-id moves and the written-table map, and meets this branch at its rebase.\n   - (a) Stay parked, as decision 2 did: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-trade-retie-gaps.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-trade-retie-gaps` a priority, and answer this decision once both stories are done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold, tested), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with `forms-trade-retie-gaps` and the epic's rows, and the rest story takes D1 with `after` naming `forms-job-closed-sets` and `forms-trade-retie-gaps`; give `forms-trade-retie-gaps` a priority once it is on `main`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes."
-        }
-      ],
-      "lifted": "2026-12-21T21:03:53.166Z",
-      "phase": "1"
+    "end": {
+      "at": "2026-12-21T21:38:16.306Z",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "retro",
+      "tip": "6aeb71dc0c5c99f3c805f32bf989cb3375156d55"
     },
-    "phase": "1",
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "2",
     "phases": [
-      "1"
+      "1",
+      "2"
     ],
     "rest": true,
     "spent": [
@@ -166,9 +176,59 @@
         "shared": true,
         "step": "phase 1",
         "usd": 1.42
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "id": "runner-8",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.18
+        },
+        "id": "runner-9",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.18
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.2
+        },
+        "id": "runner-10",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.2
       }
     ],
-    "status": "running",
+    "status": "finishing",
     "takenUp": "2026-12-20T17:09:33.947Z"
   },
   "priority": {
@@ -177,5 +237,11 @@
     "value": 0
   },
   "skipRetro": false,
-  "staged": {}
+  "staged": {
+    "forms-tree-trade-trial": {
+      "at": "2026-12-21T21:38:16.078Z",
+      "by": "runner",
+      "value": 0.001
+    }
+  }
 }

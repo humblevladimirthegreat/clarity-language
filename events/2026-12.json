@@ -121781,5 +121781,577 @@
       "id": "cloud-mark-every-story",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T21:19:13.363Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-merge-counted"
+    },
+    "seq": 6395,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:15.031Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "park-cleared"
+    },
+    "seq": 6396,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:19:19.248Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6397,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:24:48.094Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-degree-words",
+        "kind": "story"
+      },
+      "value": 2.5
+    },
+    "seq": 6398,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:25:07.167Z",
+    "by": "agent",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "cut-set",
+      "mark": {
+        "at": "2026-12-21T21:25:07.135Z",
+        "by": "agent",
+        "reason": "decision 4 (b): land the two tool fixes (D2) at C1; the rest story takes D1, the trial, after forms-job-closed-sets and forms-trade-retie-gaps",
+        "rest": "story"
+      }
+    },
+    "seq": 6399,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:25:33.479Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6400,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:30:54.600Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "phase-started"
+    },
+    "seq": 6401,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:30:56.591Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 7.19
+      },
+      "finished": "3",
+      "id": "forms-job-series",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 7.19
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 7.19
+      }
+    },
+    "seq": 6402,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:30:56.833Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "finishing"
+    },
+    "seq": 6403,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:30:56.894Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:30:56.878Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "retro",
+      "tip": "9a43f000815ded0a3faa8a9779a3faeed401daba"
+    },
+    "seq": 6404,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:31:38.498Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.18
+      },
+      "finished": "1",
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.18
+      }
+    },
+    "seq": 6405,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:31:40.649Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "cut-set",
+      "mark": {
+        "at": "2026-12-21T21:25:07.135Z",
+        "by": "agent",
+        "phase": "2",
+        "reason": "decision 4 (b): land the two tool fixes (D2) at C1; the rest story takes D1, the trial, after forms-job-closed-sets and forms-trade-retie-gaps",
+        "rest": "story"
+      }
+    },
+    "seq": 6406,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:37:53.635Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.8
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.8
+      }
+    },
+    "seq": 6407,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:37:53.674Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:37:53.658Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "rebase",
+      "tip": "ffdfdd85811f2a4a6de21a56075f13c950aed928"
+    },
+    "seq": 6408,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:37:53.777Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:37:53.768Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "rebase",
+      "tip": "a5d60153c97016f6160c3d43f88f855e450e74e6"
+    },
+    "seq": 6409,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:37:56.061Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:37:56.051Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "verify",
+      "tip": "ba6e38beab1001ebea6bb5cac6d0fa56140c5fd3"
+    },
+    "seq": 6410,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:38:14.407Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6411,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:38:16.078Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "priority-staged",
+      "story": "forms-tree-trade-trial",
+      "value": 0.001
+    },
+    "seq": 6412,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:38:16.104Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.2
+      },
+      "finished": "2",
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.2
+      }
+    },
+    "seq": 6413,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:38:16.272Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "finishing"
+    },
+    "seq": 6414,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:38:16.318Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:38:16.306Z",
+      "id": "forms-fragment-trial",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "retro",
+      "tip": "6aeb71dc0c5c99f3c805f32bf989cb3375156d55"
+    },
+    "seq": 6415,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:05.082Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "session-added",
+      "session": "a99dde69bc5288e0a"
+    },
+    "seq": 6416,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:44.818Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 0.34
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.34
+      }
+    },
+    "seq": 6417,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:44.866Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:40:44.857Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
+      "step": "merge",
+      "tip": "179810e247a1799ed41a05a395f7c02248cd76e2"
+    },
+    "seq": 6418,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:45.249Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:40:45.240Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "b1deaa894b0e72ea533141a71be21aeef28bed25",
+      "step": "fold",
+      "tip": "179810e247a1799ed41a05a395f7c02248cd76e2"
+    },
+    "seq": 6419,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:45.588Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T21:40:45.577Z",
+      "id": "forms-job-series",
+      "kind": "step-begun",
+      "main": "b1deaa894b0e72ea533141a71be21aeef28bed25",
+      "step": "cleanup",
+      "tip": "179810e247a1799ed41a05a395f7c02248cd76e2"
+    },
+    "seq": 6420,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T21:40:46.361Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 26,
+        "files_changed": 195,
+        "lines": {
+          "backlog": {
+            "added": 99,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1250,
+            "moved": 0,
+            "removed": 782
+          },
+          "data": {
+            "added": 21,
+            "moved": 0,
+            "removed": 21
+          },
+          "generated": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "grammar": {
+            "added": 154,
+            "moved": 0,
+            "removed": 154
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 102,
+            "moved": 0,
+            "removed": 76
+          },
+          "test": {
+            "added": 536,
+            "moved": 0,
+            "removed": 258
+          }
+        },
+        "lines_added": 2165,
+        "lines_modified": 1283,
+        "lines_removed": 1294
+      },
+      "id": "forms-job-series",
+      "kind": "done"
+    },
+    "seq": 6421,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
   }
 ]
