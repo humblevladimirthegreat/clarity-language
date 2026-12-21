@@ -1,5 +1,6 @@
 /** The stock units of a measure phrase: their roots and the test for a unit word, shared by the parser and the reader. */
 import type { LexWord } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /**
  * The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`)
@@ -13,5 +14,5 @@ export const STOCK_UNIT_ROOTS: ReadonlySet<string> = new Set([
 
 /** A stock unit word: a stock unit's root on **-m** (`ozerom`, *meter*; measures-and-percent.md#stock-units). */
 export function isUnitWord(word: LexWord): boolean {
-  return word.ending === "m" && word.reading === "ordinary" && word.family.kind === "content" && STOCK_UNIT_ROOTS.has(word.family.roots.join(""));
+  return word.ending === ENDING.abstract && word.reading === "ordinary" && word.family.kind === "content" && STOCK_UNIT_ROOTS.has(word.family.roots.join(""));
 }

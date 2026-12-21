@@ -7,6 +7,7 @@ import { linkerEnglish } from "./linkers.js";
 import { type Filler, type Anchor, type Ctx, wholeStem, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
 import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
@@ -144,8 +145,8 @@ export function referentKey(ctx: Ctx, word: LexWord, seen = new Set<LexWord>()):
     return referentKey(ctx, bind.antecedent, seen);
   }
   const family = word.family;
-  if (word.ending === "n" || (word.ending === "r" && family.kind === "content")) {
-    return `${word.ending === "n" ? "name" : "the"}:${wholeStem(word, ctx.inventory)}${word.plural ? "+x" : ""}`; // form: the English article of a gloss label, no Ageben form
+  if (word.ending === ENDING.named || (word.ending === ENDING.resume && family.kind === "content")) {
+    return `${word.ending === ENDING.named ? "name" : "the"}:${wholeStem(word, ctx.inventory)}${word.plural ? "+x" : ""}`; // form: the English article of a gloss label, no Ageben form
   }
   return `at:${word.at ?? -1}`;
 }
@@ -164,7 +165,7 @@ function pinPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePar
   // With no filler the pointer is bound to the predicate and names its part of that event; a `g` pointer names the
   // state of the participant it is bound to; `v` names the event itself (role-parts.md#content-of-the-event).
   if (part === "g" || (!filler && part !== "v")) bind.namesPart = true;
-  if (pronoun.ending !== "r") ctx.referents.set(pronoun, `${pronoun.ending}:${pronoun.at ?? -1}`);
+  if (pronoun.ending !== ENDING.resume) ctx.referents.set(pronoun, `${pronoun.ending}:${pronoun.at ?? -1}`);
   else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${part}@${host.at ?? -1}`);
 }
 

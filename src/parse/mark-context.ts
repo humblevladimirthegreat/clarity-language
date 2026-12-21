@@ -93,6 +93,7 @@ import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
 // A cycle (enforce-rows.ts imports enforce.ts, which imports this file): `partnerHolds` is called only while marking, never at load.
 import { partnerHolds } from "./enforce-rows.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -159,7 +160,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      if (!barSeries(codeInventory()).has(joinSeries(tok)) || (ending !== "l" && ending !== "m")) return undefined;
+      if (!barSeries(codeInventory()).has(joinSeries(tok)) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -525,7 +526,7 @@ function isSameRolePairAt(tokens: IToken[], at: number): boolean {
   if (word?.reading !== "sameRole" || !tokenIs(tokens[at]!, HookPlain)) return false;
   const next = tokens[at + 1];
   const blank = next?.payload as LexWord | undefined;
-  return !!next && tokenIs(next, ...PAIR_BLANKS) && blank?.ending === "r";
+  return !!next && tokenIs(next, ...PAIR_BLANKS) && blank?.ending === ENDING.resume;
 }
 
 /**

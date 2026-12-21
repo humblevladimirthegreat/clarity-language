@@ -11,6 +11,7 @@ import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -24,7 +25,7 @@ function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook:
   const hook = joinHook(word);
   if (!hook) return;
   if (!(word.bl && afterHook)) enforceWordRow("hookedJoinSlot", word, tables);
-  if (hook.endsWith("r")) enforceWordRow("hookedJoinPointBack", word, tables);
+  if (hook.endsWith(endingCode(ENDING.resume))) enforceWordRow("hookedJoinPointBack", word, tables);
   if (word.pos !== "h") return;
   enforceWordRow("hookedJoinRestrictor", word, tables);
   enforceWordRow("hookedJoinTime", word, tables);
@@ -184,7 +185,7 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
   }
   const clauses = clauseSentences(words, sentenceOf);
   words.forEach((word, i) => {
-    if (!clauses.has(sentenceOf[i]!) || word.reading === "sameRole" || (word.ending !== "n" && word.ending !== "r")) return;
+    if (!clauses.has(sentenceOf[i]!) || word.reading === "sameRole" || (word.ending !== ENDING.named && word.ending !== ENDING.resume)) return;
     if (isSameRoleRoot(word, tables)) throw new ConstructionError("sameRoleEnding", word.raw);
   });
 }
@@ -273,7 +274,7 @@ function tokenWord(token: IToken | undefined): LexWord | undefined {
 
 /** **-ln** and span `^@` name one thing a name applies to: a noun slot, an `/x/` topic, a `/y/` call, or a citation only (proper-names.md#name-instance--ln). */
 function enforceNameInstance(word: LexWord): void {
-  if (word.ending !== "ln") return;
+  if (word.ending !== ENDING.nameInstance) return;
   if (word.gl || (word.pos && !wordRuleAllows("nameInstanceSlot", word.pos))) throw new ConstructionError("nameInstanceSlot", word.raw);
   const roots = word.family.kind === "content" ? word.family.roots : [];
   if (roots.some((root) => rolePronounRoots().has(root) || root === CLOSED.star || root === CLOSED.person)) {
@@ -333,7 +334,7 @@ export function enforceErrorBound(word: LexWord, tokens: IToken[], i: number, ta
 
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
 export function isUnpickedJoinHost(join: LexWord | undefined): boolean {
-  if (join?.family.kind !== "joinMarker" || join.ending !== "m") return false;
+  if (join?.family.kind !== "joinMarker" || join.ending !== ENDING.abstract) return false;
   return Boolean(join.family.hook) || join.family.series === "oe";
 }
 
@@ -347,7 +348,7 @@ function enforceUnpickedJoin(word: LexWord, join: LexWord): void {
 function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): void {
   const pair = word.gl ? `${word.raw} ${standIn?.raw ?? ""}` : `${standIn?.raw ?? ""} ${word.raw}`;
   if (!standIn || !isStandIn(standIn)) throw new ConstructionError("unpickedStandIn", pair.trim());
-  if (standIn.ending !== "rm") throw new ConstructionError("unpickedEnding", pair);
+  if (standIn.ending !== ENDING.standInOpen) throw new ConstructionError("unpickedEnding", pair);
 }
 
 /**

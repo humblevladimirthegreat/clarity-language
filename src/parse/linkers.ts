@@ -8,6 +8,7 @@ import { type FormInventory, membersByJob, perInventory } from "../forms/invento
 import { labelOf } from "./morph-gloss-tables.js";
 import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -47,7 +48,7 @@ export const clearingLinkers = formSet("parser.CLEARING_LINKERS");
 
 /** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
 export function isSequenceLinker(word: LexWord): boolean {
-  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === "n" && (word.family.series === "a" || word.family.series === "u");
+  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === "a" || word.family.series === "u");
 }
 
 /** What a `/x/` content word does to the topic (topic.md#topic); `none` for the other published linkers. */
@@ -68,12 +69,12 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   if (word.pos !== "x") return "none";
   if (isTopicSpan(word)) return "introduce";
   // A role compound or any other `x` compound is an ordinary noun, so it sets a topic like one (`xaxedehol`, topic.md#topic).
-  if (isTopicCompound(word)) return word.ending === "r" ? "return" : "introduce";
+  if (isTopicCompound(word)) return word.ending === ENDING.resume ? "return" : "introduce";
   // A sentence-initial `xan` or `xun` reads as *next* (`xevewom`), so it clears the topic too (sentence-linkers.md#continue-x).
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
   const root = word.family.roots.length === 1 ? word.family.roots[0]! : undefined;
   if (root !== undefined && clearingLinkers(inventory).has(root + word.ending)) return "clear";
   if (linkerEnglish(word, inventory)) return "none";
-  return word.ending === "r" ? "return" : "introduce";
+  return word.ending === ENDING.resume ? "return" : "introduce";
 }

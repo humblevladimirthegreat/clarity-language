@@ -16,6 +16,7 @@ import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Unit } from "./types.js";
 import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "./number-body.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -29,11 +30,11 @@ export const PREDICATES: Record<string, WordPredicate> = {
   // A same-role word: the classifier reads the root that way only in a clause (same-role-words.md), and no slot field names a reading.
   isSameRoleWord: (word) => word.reading === "sameRole",
   // `-n` on the neutral root (D-69): no slot field names a closed root.
-  retiredSomeone: (word) => word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.neutral && word.ending === "n",
+  retiredSomeone: (word) => word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.neutral && word.ending === ENDING.named,
   // `/th/` on the record or scroll root, any ending but `-n` (D-42): no slot field names a closed root, and a slot names one root.
   retiredChannelRoot: (word) => {
     const root = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
-    return word.pos === "th" && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== "n";
+    return word.pos === "th" && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== ENDING.named;
   },
   // A `/th/` likelihood with `%` or over 100 (number-roles.md#number-as-stance-by-marker): no slot field bounds the value
   // of a body with a point, an exponent or groups.

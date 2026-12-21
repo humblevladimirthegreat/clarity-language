@@ -12,6 +12,7 @@ import type { LexWord, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
 import { codeSets, readCode } from "./word-codes.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =
@@ -490,12 +491,12 @@ const WRITING_SPAN_BY_POS: Partial<Record<string, AgebenTokenType>> = { z: Writi
 function isForceWord(word: LexWord): boolean {
   if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
   // **-n** on `/y/` calls someone; `yan` / `yaen` / … read as a call, which enforce refuses (`turnSeriesCall`).
-  return word.family.series.length === 1 && word.ending !== "n";
+  return word.family.series.length === 1 && word.ending !== ENDING.named;
 }
 
 function isPolarWord(word: LexWord): boolean {
   if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
-  return word.family.series.length > 1 && word.ending !== "n";
+  return word.family.series.length > 1 && word.ending !== ENDING.named;
 }
 
 /**
@@ -573,7 +574,7 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
     if (isPolarWord(word)) return { type: Polar, branch: "polar" };
     if (isForceWord(word)) return { type: Force, branch: "force" };
     // -n (a name) and -r (a resume, read through its antecedent) call someone; -l / -m give the reaction itself.
-    if (word.ending === "l" || word.ending === "m") return { type: Interjection, branch: "yInterjection" };
+    if (word.ending === ENDING.concrete || word.ending === ENDING.abstract) return { type: Interjection, branch: "yInterjection" };
     return { type: Vocative, branch: "yVocative" };
   }
 
@@ -584,7 +585,7 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
   if (pos === "w" && word.overlay?.kind === "pairing") return { type: WPairing, branch: "content" };
   // Tag **-l**, or a single tag **-n** (a pseudonym), can name the phrase before it (tag-pronouns.md#naming-with-a-tag);
   // a **-lx** too, so that after a phrase enforce rejects it as `tagPlural` (`zodozelx zwalx`), and alone it is `zwalx`.
-  const assigns = word.ending === "l" || (word.ending === "n" && family.kind === "tag" && family.vowels.length === 1 && !word.plural);
+  const assigns = word.ending === ENDING.concrete || (word.ending === ENDING.named && family.kind === "tag" && family.vowels.length === 1 && !word.plural);
   const tag = family.kind === "tag" && assigns && pos ? TAG_BY_POS[pos] : undefined;
   if (tag) return { type: tag, branch: "tagAssign" };
   if (pos === "g" && word.gl) return { type: GGl, branch: "content" };

@@ -28,6 +28,7 @@ import type {
   Utterance,
   VpCoord,
 } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";
@@ -113,7 +114,7 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
     part.items.length === 0 &&
     join?.family.kind === "joinMarker" &&
     join.family.series === "ua" &&
-    join.ending === "n" &&
+    join.ending === ENDING.named &&
     part.shared.some(isSharedGPackage)
   );
 }
@@ -148,7 +149,7 @@ export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
     join?.family.kind === "joinMarker" &&
     join.reading === "join" &&
     join.family.series === "u" &&
-    join.ending === "l" &&
+    join.ending === ENDING.concrete &&
     part.shared.some(isSharedGPackage)
   );
 }
@@ -162,8 +163,8 @@ export function isGreeting(clause: Clause): boolean {
   if (more.length > 0 || part!.join || item?.kind !== "package") return false;
   const { head, adjs, glAdjs, adjCoord } = item.package;
   // A full name greets too (`SELFn galuden.`): only family-name `/ɡ/` words on **-n** (proper-names.md#multipart-names).
-  const familyName = (adj: GPackage) => adj.word.ending === "n" && !adj.hosted && adj.modifiers.length === 0;
-  return !head.pos && head.ending === "n" && !adjCoord && adjs.every(familyName) && glAdjs.every(familyName);
+  const familyName = (adj: GPackage) => adj.word.ending === ENDING.named && !adj.hosted && adj.modifiers.length === 0;
+  return !head.pos && head.ending === ENDING.named && !adjCoord && adjs.every(familyName) && glAdjs.every(familyName);
 }
 
 /** A shared `/h/` or `/th/` unit. */

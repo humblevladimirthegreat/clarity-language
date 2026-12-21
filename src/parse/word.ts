@@ -9,6 +9,7 @@ import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** Thrown when a word does not parse under the word grammar; carries the Peggy error and the word. */
 export class WordParseError extends Error {
@@ -78,8 +79,9 @@ class SyntaxErrorBox {
 function readResumeSense(word: MorphWord): MorphWord {
   const family = word.family;
   const content = family.kind === "content" || (family.kind === "x" && family.xFamily === "compound");
-  if (!content || (word.ending !== "rl" && word.ending !== "rm")) return word;
-  return { ...word, ending: "r", resumeSense: word.ending === "rl" ? "l" : "m" };
+  if (!content || (word.ending !== ENDING.standInLocked && word.ending !== ENDING.standInOpen)) return word;
+  const resumeSense = (word.ending === ENDING.standInLocked ? ENDING.concrete : ENDING.abstract) as NonNullable<MorphWord["resumeSense"]>;
+  return { ...word, ending: ENDING.resume, resumeSense };
 }
 
 // A parser's words by lowered surface, which is all a parse depends on; a word that does not parse keeps its Peggy

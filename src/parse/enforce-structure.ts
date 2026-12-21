@@ -18,6 +18,7 @@ import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, C
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -25,7 +26,7 @@ import { unitWord } from "./slot-match.js";
  */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
-  if (hook && !hook.endsWith("r") && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
+  if (hook && !hook.endsWith(endingCode(ENDING.resume)) && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
 }
 
 /**
@@ -301,7 +302,7 @@ export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): 
       for (const unit of clause.units) {
         if (unit.kind !== "h" || unit.unit.hosted) continue;
         const { word } = unit.unit;
-        if (word.family.kind === "say" && word.family.part === "v" && word.ending === "m") throw new ConstructionError("saySpeaker", word.raw);
+        if (word.family.kind === "say" && word.family.part === "v" && word.ending === ENDING.abstract) throw new ConstructionError("saySpeaker", word.raw);
       }
     }
   }
@@ -314,7 +315,7 @@ function isSpeakerParticipant(unit: Unit): boolean {
     part.items.some((item) => {
       if (item.kind !== "package") return false;
       const head = item.package.head;
-      return head.ending === "n" && head.family.kind === "content" && (head.family.roots[0] === CLOSED.microphone || head.family.roots[0] === CLOSED.handshake);
+      return head.ending === ENDING.named && head.family.kind === "content" && (head.family.roots[0] === CLOSED.microphone || head.family.roots[0] === CLOSED.handshake);
     }),
   );
 }
@@ -366,7 +367,7 @@ function unitRole(unit: Unit | undefined): string | undefined {
 /** A fill-ask blank as a whole phrase: one join word on **-r** with no items (`zar`, `dar`, `var`). */
 function isBlankUnit(unit: Unit | undefined): boolean {
   const parts = unit?.kind === "np" || unit?.kind === "vp" ? unit.coord.parts : undefined;
-  return parts?.length === 1 && parts[0]!.items.length === 0 && parts[0]!.join?.ending === "r";
+  return parts?.length === 1 && parts[0]!.items.length === 0 && parts[0]!.join?.ending === ENDING.resume;
 }
 
 /**
@@ -758,8 +759,8 @@ export function enforceFenceTag(node: AstNode): void {
     const join = part.join;
     if (!part.tag || join?.family.kind !== "joinMarker") return;
     const series = join.family.series;
-    if (!((series === "ua" && join.ending !== "n") || series === "u")) return;
-    if (part.tag.ending === "n") throw new ConstructionError("tagConstantBound", `${join.raw} ${part.tag.raw}`);
+    if (!((series === "ua" && join.ending !== ENDING.named) || series === "u")) return;
+    if (part.tag.ending === ENDING.named) throw new ConstructionError("tagConstantBound", `${join.raw} ${part.tag.raw}`);
     const before = node.coord.parts[i - 1]?.join;
     if (series === "u" && part.items.length === 0 && before?.family.kind === "joinMarker" && before.family.series === "ua") {
       throw new ConstructionError("tagNegatedEvery", `${before.raw} ${join.raw} ${part.tag.raw}`);
@@ -780,7 +781,7 @@ export function enforceTagHost(node: AstNode): void {
   if (node.kind !== "npPackage" || !node.pkg.tag) return;
   const head = node.pkg.head;
   const root = head.family.kind === "content" && head.family.roots.length === 1 ? head.family.roots[0]! : undefined;
-  const special = head.ending === "n" && root !== undefined && rolePronounRoots().has(root);
+  const special = head.ending === ENDING.named && root !== undefined && rolePronounRoots().has(root);
   if (special || isTopicPronoun(head) || isGenericPronoun(head) || head.family.kind === "tag") {
     throw new ConstructionError("tagPronoun", `${head.raw} ${node.pkg.tag.raw}`);
   }
@@ -789,7 +790,7 @@ export function enforceTagHost(node: AstNode): void {
 
 /** The `tagPlural` row's phrase case: a tag **-l** with **-x** right after the phrase or list it names. */
 function enforceTagCount(tag: LexWord, at: string): void {
-  if (tag.ending === "l" && tag.plural) throw new ConstructionError("tagPlural", at);
+  if (tag.ending === ENDING.concrete && tag.plural) throw new ConstructionError("tagPlural", at);
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
@@ -885,7 +886,7 @@ function deniedUniversalFence(coord: NpCoord): boolean {
     denial!.shared.length === 0 &&
     denial!.join?.family.kind === "joinMarker" &&
     denial!.join.family.series === "u" &&
-    denial!.join.ending !== "r"
+    denial!.join.ending !== ENDING.resume
   );
 }
 

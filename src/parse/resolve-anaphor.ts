@@ -2,6 +2,7 @@
 
 import { type Antecedent, type Ctx, holderRoots, wholeStem } from "./resolve.js";
 import type { LexWord, Pos } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** The word of the latest antecedent that passes `pred`, or undefined when none does. */
 export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) => boolean): LexWord | undefined {
@@ -31,7 +32,7 @@ export function bindContent(ctx: Ctx, pronoun: LexWord): void {
     bindLatest(ctx.antecedents, (item) => matches(item) && resumeKind(item.word.pos) === kind) ?? bindLatest(ctx.antecedents, matches);
   // A name has no sense to pin: a pin that finds no word of its sense, with a name of its stem in reach, binds nothing
   // and is no sentence (the row `resumeSenseName`, pronouns/resume.ts).
-  const named = (item: Antecedent) => item.kind === "content" && item.stem === stem && item.word.ending === "n";
+  const named = (item: Antecedent) => item.kind === "content" && item.stem === stem && item.word.ending === ENDING.named;
   const pinnedName = Boolean(sense) && !antecedent && Boolean(bindLatest(ctx.antecedents, named));
   ctx.anaphors.push({ pronoun, kind: "content", antecedent, ...(pinnedName ? { pinnedName: true as const } : {}) });
 }

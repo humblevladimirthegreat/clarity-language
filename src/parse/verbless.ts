@@ -7,6 +7,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
 import { actWord } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {
@@ -131,7 +132,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   const onePart = subject.coord.parts.length === 1 && !subject.coord.parts[0]!.join && subject.coord.parts[0]!.items.length === 1;
   if (subjectAt > 0 && onlyH(clause.units.slice(0, subjectAt)) && onlyH(rest) && onePart && last?.kind === "package") {
     const { package: noun } = last;
-    const name = rest.length === 0 && !noun.head.pos && noun.head.ending === "n";
+    const name = rest.length === 0 && !noun.head.pos && noun.head.ending === ENDING.named;
     if (!noun.adjCoord && noun.adjs.length === 1 && noun.adjs[0]!.word.pos === "g" && !name) return true;
   }
   if (next?.kind === "hook" && next.job === "genitive" && last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
