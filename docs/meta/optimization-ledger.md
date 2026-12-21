@@ -138,10 +138,10 @@ Notified is none until the first notice.
 
 ### worker-lookup-chains
 
-- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065)
-- **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 4 retros, about 2.4M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves)
+- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065); in `rulings-placement-and-cites` leaves C1, C2 and C3 made 10 chains, 236k weighted where batched about 80k
+- **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 5 retros, about 2.55M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves; rulings-placement-and-cites 155k, three mapping leaves)
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
-- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`
+- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_rulings-placement-and-cites.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** queued: worker-lookup-chain-nudge
 
@@ -169,6 +169,15 @@ Notified is none until the first notice.
 - **Estimate:** about 60k weighted tokens per run that settles two or more rejections, 1 retro, about 60k weighted tokens in total
 - **Fix size:** small, a flag on an existing script that writes a D-row at its numeric place given its id and cells, or a sentence in `conducting.md#settling-a-decision` on where a D-row goes
 - **Source:** `tips-from_rulings-numbers-special-values.md`
+- **Notified:** none
+- **Status:** open
+
+### leaf-verify-own-page-stale-keys
+
+- **Cause:** a leaf that edits grammar pages gets `FAIL` from `verify --changed` on the row blocks, read-by blocks and section stamps of those pages, which the owner refreshes after the merge: `passedBlockKeys` (`scripts/lib/changed-scope.ts`) passes a stale grammar-rows block only when the change leaves its page alone, and never a stale section stamp; so each leaf goes through `verify --last` and `verify-last.log` to learn the keys are the merge's; in `rulings-placement-and-cites` C1, C2 and C3 spent about 88k weighted on it (medium confidence on the cost, low on the shape: name the keys in the verdict line and leave pass and fail alone, or pass them, which leaves a stamp's prose unchecked until the owner's `--confirm`)
+- **Estimate:** about 90k weighted tokens per run whose leaves edit grammar pages, 1 retro, about 90k weighted tokens in total
+- **Fix size:** small, `scripts/verify.ts` and `scripts/lib/changed-scope.ts` (`passedBlockKeys`, `STAMP_KEY`): in a unit worktree, count the stale blocks and stamps on the pages the leaf changed beside `stale generated block(s) (refreshed after the merge)` in the verdict line
+- **Source:** `tips-from_rulings-placement-and-cites.md`
 - **Notified:** none
 - **Status:** open
 
