@@ -108,11 +108,11 @@ function overlaySenseForm(word: MorphWord): string | null {
   if (!ending) return null;
 
   if (family.kind === "content" && family.roots.length === 1) {
-    return family.roots[0]! + ending;
+    return family.roots[0]! + endingCode(ending);
   }
 
   if (family.kind === "joinMarker") {
-    return family.series + ending;
+    return family.series + endingCode(ending);
   }
 
   return null;
@@ -806,8 +806,9 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (word.pos === undefined || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  const code = readCode(codeSets("seriesEnding"), family.series + word.ending, tables.inventory, { pos: word.pos });
-  return code === undefined || code === family.series + word.ending ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: code.slice(-1) as Ending };
+  const written = family.series + endingCode(word.ending);
+  const code = readCode(codeSets("seriesEnding"), written, tables.inventory, { pos: word.pos });
+  return code === undefined || code === written ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: endingOfCode(code.slice(-1)) };
 }
 
 /**

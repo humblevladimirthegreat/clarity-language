@@ -8,7 +8,7 @@ import { type FormInventory, membersByJob, perInventory } from "../forms/invento
 import { labelOf } from "./morph-gloss-tables.js";
 import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -40,7 +40,7 @@ export function isTopicCompound(word: LexWord): boolean {
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord, inventory: FormInventory): string | undefined {
   if (word.pos !== "x" || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return linkerEnglishOf(inventory)[word.family.roots[0]! + word.ending];
+  return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingCode(word.ending))];
 }
 
 /** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
@@ -74,7 +74,7 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
   const root = word.family.roots.length === 1 ? word.family.roots[0]! : undefined;
-  if (root !== undefined && clearingLinkers(inventory).has(root + word.ending)) return "clear";
+  if (root !== undefined && word.ending !== undefined && clearingLinkers(inventory).has(root + endingCode(word.ending))) return "clear";
   if (linkerEnglish(word, inventory)) return "none";
   return word.ending === ENDING.resume ? "return" : "introduce";
 }
