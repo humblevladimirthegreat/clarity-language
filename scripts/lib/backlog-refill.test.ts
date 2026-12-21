@@ -16,7 +16,7 @@ describe("backlog-refill: writeRefill", () => {
   it("writes a lone refill story with no priority and commits it alone, naming who asked in the commit subject", () => {
     assert.deepEqual(writes.result, { ok: true, id: REFILL, file: `docs/backlog/stories/${REFILL}.md` });
     const { body, ...front } = writes.story;
-    assert.deepEqual(front, { status: "todo", priority: null, epic: null, standing: "opt.md", kind: "refill", cloud: undefined });
+    assert.deepEqual(front, { status: "todo", priority: null, epic: null, standing: "opt.md", kind: "refill", cloud: false });
     assert.deepEqual(writes.calls, commitCalls(REFILL, `refill ${REFILL}: written for opt.md (runner UI)`));
     assert.doesNotMatch(writes.text, /"(status|priority)"/, "the file holds no status and no priority");
     assert.deepEqual([writes.stored, writes.problems], [null, []], "the writer sends the store nothing");

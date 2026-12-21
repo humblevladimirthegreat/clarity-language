@@ -157,7 +157,7 @@ function newStory(root: Checkout, backlog: Backlog, args: Extract<BacklogArgs, {
     ...(args.audit ? { audit: args.audit } : {}),
     ...(args.opportunity ? { opportunity: args.opportunity } : {}),
     ...(args.reload ? { reload: true } : {}),
-    ...(args.cloud ? { cloud: true } : {}),
+    cloud: args.cloud,
     ...(args.global ? { global: true } : {}),
     ...(args.areas?.length ? { areas: args.areas } : {}),
   };

@@ -11,6 +11,7 @@
   "model": "opus",
   "size": 2,
   "defer_until": null,
+  "cloud": true,
   "areas": [
     "language",
     "engine"

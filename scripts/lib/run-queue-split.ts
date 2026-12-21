@@ -57,7 +57,8 @@ function openStoryFiles(root: Checkout, now: Date): { stories: StoryFile[]; prob
 /**
  * Takes or refuses the `- Split:` field of story `id`'s phase report (`claim`), read in its run worktree `cwd`. It is
  * taken only on a `DONE` from the final phase, naming a story file on the run branch, not done, whose `from` names `id`.
- * A split taken gets `"capSplit": true` in its file, committed on the run branch, and its priority staged on `id`'s
+ * A split taken gets `"capSplit": true` in its file and `id`'s `cloud` (`backlog.md#frontmatter-fields`), whatever its
+ * owner wrote, committed on the run branch, and its priority staged on `id`'s
  * record (`priority-staged`, as the runner), which becomes its own once `id` is done: `splitPriority` of `id`'s, none
  * when `id` has none. Returns why a split is refused, which stops the story; null when it is taken.
  */
@@ -71,14 +72,16 @@ export function acceptSplit(tr: QueueRun, id: string, cwd: RunCheckout, claim: S
   if (split === "") return `phase ${phase}'s report has ${field}`;
   if (split === id) return `phase ${phase}'s report has ${field}, which names the story itself`;
   const rel = `${STORIES_DIR}/${split}.md`;
-  const { stories, problems } = openStoryFiles(cwd, tr.deps.now());
-  const file = stories.find((s) => s.id === split);
+  const files = loadFiles(cwd, tr.deps.now());
+  const { problems } = files;
+  const file = files.stories.find((s) => s.id === split && !s.done);
+  const parent = files.stories.find((s) => s.id === id);
   if (file === undefined) {
     const problem = problems.find((p) => p.startsWith(`story \`${split}\`:`));
     return `phase ${phase}'s report has ${field}, but ${problem ?? `the run branch has no story file \`${rel}\``}`;
   }
   if (file.from !== id) return `phase ${phase}'s report has ${field}, but that story's \`from\` is ${file.from ? `\`${file.from}\`` : "unset"}, not \`${id}\``;
-  const marked: BranchChange = { kind: "write", path: rel, content: storyFileText({ ...file, capSplit: true }) };
+  const marked: BranchChange = { kind: "write", path: rel, content: storyFileText({ ...file, capSplit: true, ...(parent?.cloud === undefined ? {} : { cloud: parent.cloud }) }) };
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [marked], `${split}: ${splitFrom(id, cause)}, marked capSplit by the runner`);
   if (failed !== null) return `committing the capSplit mark on ${rel} on ${runBranch(id)} failed: ${failed}`;
   const value = splitPriority(tr.get(id).spec.priority);

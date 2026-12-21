@@ -86,13 +86,13 @@ describe("backlog: story files", () => {
     const compact = '---\n{ "status": "todo", "epic": "e.md", "priority": 2,\n  "after": [], "related": [], "size": 4, "defer_until": null }\n---\nThe body.\n';
     const s = fromText("c", compact);
     assert.deepEqual([s.priority, s.body], [2, "The body.\n"]);
-    assert.equal(storyText(s), storyText(story("c", { priority: 2, effort: undefined, size: 4, areas: undefined, body: "The body.\n" })));
+    assert.equal(storyText(s), storyText(story("c", { priority: 2, effort: undefined, size: 4, cloud: undefined, areas: undefined, body: "The body.\n" })));
   });
 
   it("writes kind, audit, opportunity, reload, skipRetro and standing in place, only when set, and reads them back", () => {
     const table: [StorySpec, RegExp][] = [
-      [{ areas: undefined, kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end" }, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end"\n/],
-      [{ areas: undefined, reload: true, kind: "move" }, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/],
+      [{ areas: undefined, cloud: undefined, kind: "dead-code", audit: "auto", opportunity: "tests-run-twice-at-phase-end" }, /"defer_until": null,\n {2}"kind": "dead-code",\n {2}"audit": "auto",\n {2}"opportunity": "tests-run-twice-at-phase-end"\n/],
+      [{ areas: undefined, cloud: undefined, reload: true, kind: "move" }, /"defer_until": null,\n {2}"reload": true,\n {2}"kind": "move"\n/],
       [{ global: true, skipRetro: true, kind: "move" }, /"global": true,\n {2}"areas": \[\n {4}"tooling"\n {2}\],\n {2}"skipRetro": true,\n {2}"kind": "move"\n/],
       [{ epic: null, kind: "refill", standing: "opt.md", audit: "auto" }, /"kind": "refill",\n {2}"standing": "opt\.md",\n {2}"audit": "auto"\n/],
     ];

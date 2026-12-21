@@ -8,6 +8,7 @@
   "effort": "high",
   "size": 2,
   "defer_until": null,
+  "cloud": true,
   "areas": [
     "tooling",
     "workflow"

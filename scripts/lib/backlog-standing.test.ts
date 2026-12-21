@@ -325,8 +325,7 @@ describe("backlog-standing: next passes a standing epic over", () => {
   });
 
   it("builds the writer's refill front matter", () => {
-    assert.equal("cloud" in refillFileFront("opt"), false);
-    assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], effort: "high", size: 2, defer_until: null, kind: "refill" }, "the file's front has no status and no priority");
+    assert.deepEqual(refillFileFront("opt", 2), { epic: null, standing: "opt.md", after: [], related: [], effort: "high", size: 2, defer_until: null, cloud: false, kind: "refill" }, "the file's front has no status and no priority");
     assert.equal(refillFileFront("opt", null, "high", "urgent").scope, "urgent");
   });
 
