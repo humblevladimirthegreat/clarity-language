@@ -245,21 +245,25 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
 }
 
 const DATED_CHANNEL = "dated-channel.md#counting-from-now";
-/** PLAN's frame key, the one stance outside the channels that takes an offset (design-decisions D-10). */
-const PLAN_KEY = "overlay:plan:th";
+/**
+ * The frame keys outside the channels whose hosted date dates the event (design-decisions D-10): PLAN, the one stance
+ * outside the channels that takes an offset, and MAY and NOTIONAL, whose act is still placed in time.
+ */
+const DATED_STANCE_KEYS = new Set(["overlay:plan:th", "overlay:may:th", "overlay:notional:th"]);
 
 /**
  * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
  * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
  * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
- * So it is on every channel word, a holder's seam word among them (its host channel holds the label), and on PLAN,
- * where the date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`").
+ * So it is on every channel word, a holder's seam word among them (its host channel holds the label); on PLAN, where the
+ * date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`"); and on MAY and NOTIONAL
+ * ("After MAY `thomam`, and after NOTIONAL, a date dates the event too").
  */
 function channelDate(frame: Frame, here: Here): void {
   const label = frame.hosted;
   // A channel after `uom` is a stance word in the zone's `inner`, with no member of its own (contrary-to.md#channel-zone).
   const channel = frame.member === "channel" || frame.key === "overlay:evidential:th";
-  if ((!channel && frame.key !== PLAN_KEY) || label?.kind !== "number" || label.stem.marker !== "_") return;
+  if ((!channel && !DATED_STANCE_KEYS.has(frame.key)) || label?.kind !== "number" || label.stem.marker !== "_") return;
   const values = { ...(label.values ?? {}) };
   here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], values });
 }

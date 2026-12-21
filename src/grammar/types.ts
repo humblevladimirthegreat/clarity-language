@@ -406,6 +406,12 @@ export type Partner = {
    */
   amount?: Slot;
   /**
+   * With `amount` (or `offset`): the `/b/` the amount follows must be one this slot picks out, or the number after it
+   * is no partner (`blugorum` in `thomam blugorum grugel`, a time unit; a count's `blodozel grazal` is not one). A
+   * number `/b/` the partner's slot picks out is read alone, as before.
+   */
+  amountOn?: Slot;
+  /**
    * The partner is an offset from now (design-decisions D-10; grammar-tables.md#rows): `writeTraitRows` writes `amount`
    * as the partner's `slot`, so the offset is the number partner itself. On an `except` entry, its `amount` as its `partner`.
    */

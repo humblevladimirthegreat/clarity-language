@@ -27,7 +27,7 @@ const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
-const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "offsetHost", "intentionHost", "asOfOffset", "standInHostUndo"];
+const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "offsetHost", "dateHost", "intentionHost", "asOfOffset", "standInHostUndo"];
 /** The placement rows with no position, run by id where their site raised them (`enforcePlacementRow`). */
 const SITE_ROWS = ["genitiveHost"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
@@ -907,6 +907,19 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blrabaxezuyol") }, tables)), undefined);
     const { amount: _amount, ...noAmount } = row.partner!;
     assert.equal(raised(() => readAfterRow({ ...row, partner: noAmount },{ word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
+  });
+
+  it("offsetHost as its row would state it: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
+    const signed = { family: ["number" as const], body: { markers: ["ra" as const, "ru" as const] } };
+    const unit = { letters: ["b" as const], endings: ["m" as const], roots: ["ugoru"] };
+    const row = after("offsetHost", "offsetHost", [{ letters: ["th", "h"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
+    const thudathum = word("thudathum");
+    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "offsetHost");
+    // A count after a noun that is no time unit is no offset (*for five dogs' sake*); a bare signed number still is.
+    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blral") }, tables)), "offsetHost");
+    const { amountOn: _amountOn, ...anyNoun } = row.partner!;
+    assert.equal(raised(() => readAfterRow({ ...row, partner: anyNoun }, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), "offsetHost");
   });
 
   it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {

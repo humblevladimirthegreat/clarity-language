@@ -201,32 +201,46 @@ export const grammar = {
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {
-      // MAY, NOTIONAL, RESIDUE and FORMER name no channel, so none takes an offset from now, zero included: the hosted
-      // `/b/` is a `+` / `-` number (digitless `blral`, `blrul`), or a noun with such an amount after it. A date
-      // (`bl_#22,7`) and an unsigned measure are no offset. Its sites, the `hUnit` case of `structureVisitor` and
-      // `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/` units and on a bar. Nor does
-      // a speaker attitude, a plain `/th/` word on an ordinary root (the `slot:th` key, feelings.md#speaker-attitude):
-      // hope is no way of knowing, so *hopefully … will* takes a channel for its offset (`zazozon theguyom thubom blral
-      // vowurol.`); PLAN, the channels and a sake word keep theirs.
+      // An offset from now, zero included, goes only on the words of `except`, an allowlist: a channel word (or its
+      // holder), PLAN, a stance as-of (`asOfOffset` reads its sign), a time hinge (`hingeOffsetWarrant` asks its
+      // warrant), and WANT and exchange, whose own pages give a time measure in their `/b/` a reading (it dates WANT's
+      // bar, stance-bars.md#who-sets-the-bar; it is a price after `heham`, measures-and-percent.md). On any other `/th/`
+      // or `/h/` word (MAY, RESIDUE, a speaker attitude, MIRATIVE, a sake, say or condition word) the dated claim would
+      // not say how you know it. The offset is a `+` / `-` number in the hosted `/b/` (digitless `blral`, `blrul`), or a
+      // time unit with such an amount after it (`amountOn`); a count after another noun (`thudathum blodozel grazal`),
+      // a date (`bl_#22,7`, `dateHost`) and an unsigned measure are no offset. Its sites, the `hUnit` case of
+      // `structureVisitor` and `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/`
+      // units and on a bar.
       id: "offsetHost",
       shape: "partner",
       rejection: "offsetHost",
-      slots: [
-        { letters: ["th"], set: "overlay.may" },
-        { letters: ["th"], set: "overlay.notional" },
-        { letters: ["h"], set: "overlay.residue" },
-        { letters: ["h"], set: "overlay.formerClimate" },
-        { letters: ["th"], family: ["content"], reading: ["ordinary"] },
-      ],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+      slots: [{ letters: ["th", "h"] }],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: { family: ["number"], body: { markers: ["ra", "ru"] } },
+        offset: true,
+        // The time units of measures-and-percent.md#stock-units: second, minute, hour, day, week, month, year.
+        amountOn: { letters: ["b"], endings: ["m"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] },
+        except: [
+          { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { holderKind: ["evidential", "plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { overlayKind: ["plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { roots: ["ena", "uno"], endings: ["m", "r"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { letters: ["h"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { overlayKind: ["exchange"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+        ],
+      },
       status: "closed",
       decision: "D-10",
       advice: "Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).",
-      message: "an offset from now (`blugorum grugel`, `blral`) goes right after a channel word or PLAN, so a dated claim says how you know it; MAY, NOTIONAL, RESIDUE and FORMER take no offset",
+      message: "an offset from now (`blugorum grugel`, `blral`) goes only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant, so a dated claim says how you know it",
       cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "do not locate time, so they take no offset" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it." },
         { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "names no channel, so it takes no offset either" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "To date a MAY claim, put the offset on a channel word beside it" },
         { anchor: "dated-channel.md#dated-channel-sitting", quote: "so a dated claim always says how you know it" },
         { anchor: "evidentiality.md#forecast", quote: "Because a forecast needs a channel, it always says what it rests on; for a hunch, that channel is INTUITION." },
         { anchor: "evidentiality.md#evidentiality", quote: "A claim that something will happen is a **forecast**: a channel plus a later offset, so a forecast always says how you know." },
@@ -236,17 +250,21 @@ export const grammar = {
         { anchor: "feelings.md#speaker-attitude", quote: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Hosted offset right after a channel: `blral` later, `blrul` earlier, no amount claimed" },
         { anchor: "dated-channel.md#counting-from-now", quote: "No bare *ago* word → a dated claim always says how you know it." },
-        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE and FORMER take no offset, and neither does MAY, which names no channel" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "Offset from now only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant (WANT's bar and a price keep theirs, by their own pages)" },
         { anchor: "dated-channel.md#now", quote: "*now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it." },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
         "verulal thabem blral.",
-        "zazozon thomam bl_#22,7 vowurol.",
         "zazozon haram vowurol.",
         "zazozon helam zol guzemel.",
         "zazozon theguyom thubom blral vowurol.",
         "zazozon thagom blral vowurol.",
+        // A count after a noun that is no time unit is no offset: *for five dogs' sake*.
+        "zazozon vowurol thudathum blodozel grazal.",
+        "zanal thalom blugorum gragel zuol garolem.",
+        "zazozon dubodal heham blugorum gradol varal.",
+        "zazozon thebamazozon blral vowurol.",
       ],
       reject: [
         "zazozon haram blugorum grugel vowurol.",
@@ -260,6 +278,68 @@ export const grammar = {
         "zazozon helam blazurom grubal zol guzemel.",
         "zazozon theguyom blral vowurol.",
         "zazozon thagebem blrul vowurol.",
+        "zazozon themem blugorum grugel vowurol.",
+        "zazozon havem blugorum grugel vowurol.",
+        "zazozon vowurol thudathum blugorum grugel.",
+        "zazozon hwuvam blugorum grugel vowurol.",
+        "zazozon thahum blugorum grugel vowurol.",
+        "zazozon th+70 blugorum grugel vowurol.",
+        "zazozon vowurol thohem blugorum grugel.",
+        "zazozon vowurol thoval blral.",
+        "zazozon havem blral vowurol.",
+      ],
+    },
+    {
+      // A date (`bl_#22,7`, the `/b/` itself) dates the event, so it goes only on the words of `except`, an allowlist
+      // of the words that place an event in time: a channel word (or its holder), PLAN, MAY, NOTIONAL, a time hinge, a
+      // stance as-of, and WANT, whose `/b/` says when. RESIDUE and FORMER do not locate time, and the other `/th/` and
+      // `/h/` words name no time for a date to fill (exchange `heham`'s `/b/` is the price; *because* `thahum` reads a
+      // name there, and a date is no name). Its sites are `offsetHost`'s.
+      id: "dateHost",
+      shape: "partner",
+      rejection: "dateHost",
+      slots: [{ letters: ["th", "h"] }],
+      partner: {
+        side: "after",
+        need: "forbidden",
+        adjacent: true,
+        slot: { family: ["number"], body: { markers: ["roe"] } },
+        except: [
+          { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { holderKind: ["evidential", "plan"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { overlayKind: ["plan"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { overlayKind: ["may"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { overlayKind: ["notional"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { letters: ["h"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { roots: ["ena", "uno"], endings: ["m", "r"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+        ],
+      },
+      status: "closed",
+      decision: "D-10",
+      advice: "Date the event with a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`, `zazozon vowurol harum bl_#22,7.`).",
+      message: "a date in /b/ goes on a channel word, PLAN, MAY, NOTIONAL, a time hinge or an as-of word, where it dates the event; RESIDUE, FORMER and the other stance words take none",
+      cite: [
+        { anchor: "dated-channel.md#counting-from-now", quote: "After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take none (a time hinge, an as-of word and WANT keep theirs)" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+      ],
+      accept: [
+        { text: "zuwen thagom bl_#22,7 vudurul.", teach: true },
+        { text: "zazozon vowurol harum bl_#22,7.", teach: true },
+        "zazozon thenam bl_#22,7 vowurol.",
+        { text: "zazozon thomam bl_#22,7 vowurol.", teach: true },
+        "zazozon theyum bl_#22,7 vowurol.",
+        "h_#22,7 zazozon vowurol.",
+      ],
+      reject: [
+        "zazozon haram bl_#22,7 vowurol.",
+        "zazozon helam bl_#22,7 vowurol.",
+        "zazozon themem bl_#22,7 vowurol.",
+        "zazozon havem bl_#22,7 vowurol.",
+        "zazozon vowurol thudathum bl_#22,7.",
+        "zazozon vowurol thohem bl_#22,7.",
       ],
     },
     {

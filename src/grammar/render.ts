@@ -192,7 +192,7 @@ export function partnerString(p: Partner): string {
   if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
   if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
-  if (p.amount) notes.push(`or amount ${slotString(p.amount)}`);
+  if (p.amount) notes.push(`or amount ${slotString(p.amount)}${p.amountOn ? ` on ${slotString(p.amountOn)}` : ""}`);
   for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}` : ""}`);
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
