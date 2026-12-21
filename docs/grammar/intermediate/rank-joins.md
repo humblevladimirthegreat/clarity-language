@@ -42,7 +42,7 @@ A rank join puts the listed items in order: a tie, the order reversed, or a rout
 <a id="priority-ranking-e"></a>
 <!-- Agent summary: tie = a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rank/more} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one}: closed `zoel`, open `zoem`. *A is as ADJ as B* = the names, the tie, then the adjective right after it (`zazozon zalazun zoel gamahum.`); the adjective grades the whole list. In a tie the order of the names does not matter (`zalazun zazozon zoel gamahum.` = the same claim). Ending: `zoel` = exact match; `zoem` = *about as … as* (`zazozon zalazun zoem gamahum.`), the open ending worked on a tie (joins#join-endings); unsure → `zoem`. Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than). *More* / *most* and *less* / *least* = `o`{data-form=parser.JOIN_SERIES.rank/more} / `uo`{data-form=parser.JOIN_SERIES.rank/less} + the same shared adjective (comparatives). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #rank-joins | rows 3f4adc57f96c | prose ef8df8e765c9 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #rank-joins | rows 6ca42e3eeea8 | prose ef8df8e765c9 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form oe | set parser.JOIN_SERIES
 row joinSeries.equalRank | word | allowed
@@ -91,7 +91,7 @@ Plain rank `zol` goes in the same place as the tie, and there the order of the n
 ### *Everything but*, *last first*, *anything but these* {#invert-u-stacks}
 <!-- Agent summary: a leading `u`{data-form=parser.JOIN_SERIES.not} inverts the vowel after it. `ua`{data-form=parser.JOIN_SERIES.everything-but} (invert add) = *everything but* the listed (`zedudal zogudal zual`); `ue`{data-form=parser.JOIN_SERIES.anything-but} (invert menu) = *anything but* the listed, a free choice outside the list (`zedudal zogudal zuel`); `uo`{data-form=parser.JOIN_SERIES.rank/less} (invert rank) = the ranking reversed, *A after B after C*, last first (`zazozon zalazun zahelan zuol`; with `zol` the first name ranks highest). `zuol` + a SHARED adjective = *less … than* (`zazozon zalazun zuol gamahum.` = Azozon is less challenging than Alazun). What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind (`zual gogozel` = every cat). Endings: *optional* = plain `…em` only; on `ue`{data-form=parser.JOIN_SERIES.anything-but}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open (`zedudal zogudal zuem`). As two-vowel joins, the stacks take no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (joins#join-endings). Near miss: plain `u`{data-form=parser.JOIN_SERIES.not} = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack. Cues: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `a`{data-form=parser.JOIN_SERIES.and} ≈ add / `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank / `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #invert-u-stacks | rows adcd94e6653f | prose 9b2fb234ee1e | confirmed by agent 2026-12-18, prose changed
+stamp: #invert-u-stacks | rows a1af7ec7bb13 | prose 9b2fb234ee1e | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/joins/structure.ts)
 form uo / ue | set parser.JOIN_SERIES
 row joinSeries.rankLess | word | allowed
@@ -167,7 +167,7 @@ On `ue`{data-form=parser.JOIN_SERIES.anything-but}, open `-m`{data-form=parser.W
 ### In order: *A, then B* {#route-ao}
 <!-- Agent summary: *A, then B* (an itinerary, a turn order, *from 3 to 5*) = the items in that order, closed with `ao`{data-form=parser.JOIN_SERIES.in-order} (`zazozon zalazun zahelan zaol`). First item = where the sequence starts, not the winner; rank `o`{data-form=parser.JOIN_SERIES.rank/more} would put the first item at the top (`zazozon zalazun zahelan zol` = Azozon before Alazun before Ahelan). Open `zaom` = *roughly A, then B* (`zazozon zalazun zaom`); unsure whether the order is exact → `zaom`. One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*. Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*. A route does not say which item is better; with a SHARED quality it sorts the list from low to high (`zazozon zalazun zahelan zaol gamahum.`). Two numbers in a route = two values in order (`zragel zrazal zaol` = 3, then 5). Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add, then `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank: *and then*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #route-ao | rows 5a077cfac66b | prose 4e94fa0f89f3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #route-ao | rows 2698cdeaf8ee | prose 4e94fa0f89f3 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ao | set parser.JOIN_SERIES
 row joinSeries.inOrder | word | allowed
