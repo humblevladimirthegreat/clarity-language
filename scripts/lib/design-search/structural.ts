@@ -15,7 +15,7 @@ import { tmpPath } from "../../../src/tmp-paths.js";
 import { grammarExceptions } from "../../grammar-exceptions.js";
 import { claude, withRetry, type CallResult } from "../claude-cli.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
-import { guardSpend, priceUsd, spentLine } from "./spending.js";
+import { callTokens, estimateCallUsd, guardSpend, logCall, spentLine } from "./spending.js";
 
 /** The model that proposes, as the frequency run's. */
 export const STRUCTURAL_MODEL = "claude-sonnet-5-5";
@@ -127,14 +127,10 @@ export function readProposals(reply: CallResult, family: string): Proposal[] {
 
 /** Output tokens one family's reply is allowed. */
 const OUTPUT_PER_CALL = 2000;
-/** Input tokens a `claude -p` call carries besides the prompt. */
-const CALL_OVERHEAD = 2500;
 
-/** The estimated dollars of one call per brief: four characters a token, an output allowance each, at the model's rates. */
+/** The estimated dollars of one call per brief, an output allowance each, from the shared estimator. */
 export function estimateStructural(model: string, briefs: readonly FamilyBrief[]): number {
-  let input = 0;
-  for (const b of briefs) input += CALL_OVERHEAD + Math.ceil((STRUCTURAL_SYSTEM.length + structuralPrompt(b).length) / 4);
-  return priceUsd(model, input, OUTPUT_PER_CALL * briefs.length);
+  return estimateCallUsd(model, briefs.map((b) => ({ promptChars: STRUCTURAL_SYSTEM.length + structuralPrompt(b).length, output: OUTPUT_PER_CALL })));
 }
 
 /** One model call: a system prompt, a prompt and a schema in, the reply out. */
@@ -168,7 +164,12 @@ export async function structuralProposals(
 export function claudeCall(model: string = STRUCTURAL_MODEL): StructuralCall {
   const empty = tmpPath("state", "design-search-structural", "empty");
   mkdirSync(empty, { recursive: true });
-  return (system, prompt, schema) => withRetry(() => claude(empty, model, system, prompt, schema));
+  return (system, prompt, schema) =>
+    withRetry(async (attempt) => {
+      const reply = await claude(empty, model, system, prompt, schema);
+      logCall(STEP, callTokens(system.length + prompt.length, OUTPUT_PER_CALL), reply, attempt);
+      return reply;
+    });
 }
 
 /** A proposal as one printed line: marked unverified unless `--build` built it and the oracle passed it (build-run.ts). */

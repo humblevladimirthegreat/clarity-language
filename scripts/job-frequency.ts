@@ -5,7 +5,7 @@
  * keeps the median and the spread. The spending guard prints the estimate before any call and refuses above the cap
  * unless given `--over-cap`; `--dry-run` calls no model.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -14,9 +14,9 @@ import { BANDS, type Band } from "../src/lint/learning-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { claude, withRetry } from "./lib/claude-cli.js";
-import { BATCH, ESTIMATE_SYSTEM, estimateCost, estimateJob, estimatePrompt, keyBriefs, jobBrief, PASSES, planCalls, RATES_SCHEMA, readRates, runCalls, summarize, type EstimateCall } from "./lib/design-search/estimate.js";
+import { BATCH, ESTIMATE_SYSTEM, estimateCost, estimateJob, estimatePrompt, keyBriefs, jobBrief, PASSES, planCalls, plannedCall, RATES_SCHEMA, readRates, runCalls, summarize, type EstimateCall } from "./lib/design-search/estimate.js";
 import { FREQUENCY_FILE, formatFrequency, parseFrequency } from "./lib/design-search/frequency.js";
-import { guardSpend, OverCapError, spentLine } from "./lib/design-search/spending.js";
+import { callTokens, guardSpend, logCall, OverCapError, spentLine } from "./lib/design-search/spending.js";
 
 const cli = defineCli({
   summary:
@@ -66,9 +66,11 @@ async function run(argv: string[]): Promise<void> {
   mkdirSync(empty, { recursive: true });
   let spent = 0;
   const call: EstimateCall = (asked) =>
-    withRetry(async () => {
+    withRetry(async (attempt) => {
       const reply = await claude(empty, model, ESTIMATE_SYSTEM, estimatePrompt(asked), RATES_SCHEMA);
       spent += reply.cost;
+      const planned = plannedCall(asked);
+      logCall(step, callTokens(planned.promptChars, planned.output), reply, attempt);
       return { rates: readRates(reply, asked), cost: reply.cost };
     });
   if (flags.job !== undefined) {
@@ -80,7 +82,8 @@ async function run(argv: string[]): Promise<void> {
   const { estimates } = await runCalls(calls, call);
   const fresh = summarize(estimates, model, today());
   const out = flags.out ?? join(REPO_ROOT, FREQUENCY_FILE);
-  const kept = keys.length ? parseFrequency(readFileSync(out, "utf8"), out).filter((r) => !estimates.has(r.key)) : [];
+  // A fixture's --out may name a file not yet written: then it keeps no rows. The default file must exist.
+  const kept = keys.length && (flags.out === undefined || existsSync(out)) ? parseFrequency(readFileSync(out, "utf8"), out).filter((r) => !estimates.has(r.key)) : [];
   writeFileSync(out, formatFrequency([...kept, ...fresh]));
   console.log(`wrote ${fresh.length} rows to ${out}${kept.length ? ` (${kept.length} kept)` : ""}`);
   console.log(spentLine(step, estimate, spent));

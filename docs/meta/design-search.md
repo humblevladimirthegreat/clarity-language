@@ -325,11 +325,12 @@ A fill into a cell a matched hole names is listed once, as the hole. A tuple a p
 
 Every paid step calls one guard, `guardSpend` in `scripts/lib/design-search/spending.ts`, before its first call.
 
-- **The estimate first.** It prints the step's estimated cost in dollars, priced by `priceUsd` at the model's rates from the table `npm run token-report` uses (`INPUT_USD_PER_TOKEN`, output at its weight).
+- **The estimate first.** It prints the step's estimated cost in dollars. Every step priced from its prompts (the frequency run's `estimateCost`, the structural audit's `estimateStructural`, the simulated learner's `estimateLearner`) calls one estimator, `estimateCallUsd`. It counts each call's input as a fixed overhead (`CALL_OVERHEAD`) plus the system prompt and prompt at `CHARS_PER_TOKEN` characters a token, and its output as the step's own allowance. A cold `claude -p` call writes its whole input to the 1 h cache, so the input is priced as that write, at twice the input rate. The output is priced at its weight, at the model's rate from the table `npm run token-report` uses (`INPUT_USD_PER_TOKEN`), and each call adds what the CLI spends on a helper model besides, a share that grows with the prompt (`helperUsd`).
+- **The call log.** Each attempt of a paid call, a reply that then fails to parse included, appends one line to `tmp/state/design-search/calls.jsonl` (`logCall`): the step, the model, the date, the call's estimated input and output tokens, the CLI's raw `usage` (with its cache-write TTL split), `num_turns`, the cost and the attempt's number. The estimator's constants are fitted from it: compare billed input, cache writes and output with the estimate's, line by line. The overhead and the characters a token can be told apart only from calls of two prompt sizes, so a refit logs a small fixture and one of a full batch's size.
 - **The cap.** Under `SPENDING_CAP_USD` ($100) the step proceeds. Above it the guard refuses, naming the estimate, unless the call carries `--over-cap`. The cap is that one constant.
 - **After the run** the step prints what it spent beside what it estimated (`spentLine`).
 - **A structural build's estimate** is N times the mean of the real costs recorded in `tmp/state/design-search/build-costs.json`, to which each build adds its cost as it ends (`recordBuildCost`). Before any build has recorded one, it is N times the prior `STRUCTURAL_BUILD_PRIOR_USD` ($20). Its N has no default.
-- **The simulated learner's estimate** prices the draft call and the fresh-reader call from their prompts (`estimateLearner`).
+- **The simulated learner's estimate** prices the draft call and the fresh-reader call from their prompts (`estimateLearner`), through the same estimator.
 
 ## Dossier
 <a id="dossier"></a>
