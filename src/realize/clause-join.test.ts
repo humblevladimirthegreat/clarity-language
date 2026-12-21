@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { endingOfCode } from "../parse/ending-jobs.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
 import type { FrameSlots } from "./frames.js";
@@ -20,17 +21,17 @@ const join = (members: MeaningTerm[], series: string, ending: string): MeaningTe
   members,
   parts: members.map((member) => ({ members: [member] })),
   shared: [],
-  values: { series, ending },
+  values: { series, ending: endingOfCode(ending) },
 });
 const write = (reading: MeaningReading): string => `z-${reading.id} | v-walk`;
 const tables = loadDefaultTables();
 
 describe("clauseJoinLeaf", () => {
   it("writes a sequence join on -n by its job (clause-sequence.md#clause-sequence), any other by its series' job", () => {
-    assert.deepEqual([clauseJoinLeaf({ series: "a", ending: "n" }, tables), clauseJoinLeaf({ series: "e", ending: "l" }, tables)], ["x-and-then", "x-or-exactly-one"]);
+    assert.deepEqual([clauseJoinLeaf({ series: "a", ending: "named" }, tables), clauseJoinLeaf({ series: "e", ending: "concrete" }, tables)], ["x-and-then", "x-or-exactly-one"]);
   });
   it("has no rule for a sequence join the page does not give", () => {
-    assert.throws(() => clauseJoinLeaf({ series: "o", ending: "n" }, tables), Unrealized);
+    assert.throws(() => clauseJoinLeaf({ series: "o", ending: "named" }, tables), Unrealized);
   });
 });
 
@@ -62,8 +63,8 @@ describe("clauseJoinGloss", () => {
 
 describe("joinedBody", () => {
   it("writes a hook after a clause of its own, its hosted phrase opening the clause on its right (hooks.md#except)", () => {
-    const azozon: MeaningTerm = { kind: "thing", stem: [], named: true, name: "azozo", values: { ending: "n" }, details: [] };
-    const hook = { kind: "hook", key: "hookJob:clause", values: { series: "u", ending: "l", part: "z" }, hosted: azozon };
+    const azozon: MeaningTerm = { kind: "thing", stem: [], named: true, name: "azozo", values: { ending: "named" }, details: [] };
+    const hook = { kind: "hook", key: "hookJob:clause", values: { series: "u", ending: "concrete", part: "z" }, hosted: azozon };
     const claim = { verb: azozon, roles: {}, predicate: [], details: [hook], clauses: join([], "ua", "l") };
     const view = { id: "t", frames: [], order: [], unordered: [], claim, links: [] } as MeaningReading;
     const slots = { says: [], zones: [], hinges: [], stanceList: [], restrictors: [], early: [], tables } as unknown as FrameSlots;

@@ -72,7 +72,7 @@ describe("numbers and literal spans", () => {
     for (const [text, want = text] of CASES) assert.deepEqual(realized(text), [want], text);
   });
   it("writes a digitless /h/ number on -r as the blank when asked, else as some amount", () => {
-    const detail: MeaningDetail = { kind: "adverb", key: "lexReading:number", values: { number: "+", marker: "+", ending: "r" } };
+    const detail: MeaningDetail = { kind: "adverb", key: "lexReading:number", values: { number: "+", marker: "+", ending: "resume" } };
     assert.deepEqual([askedHNumberLeaf(detail), hNumberLeaf(detail)], ["h-how-many", "h-some-amount"]);
   });
 });

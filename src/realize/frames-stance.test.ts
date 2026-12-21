@@ -29,11 +29,11 @@ const frame = (values: Record<string, string>): MeaningFrame => ({ family: "atti
 
 describe("stance word resumes", () => {
   it("write a stance word on -r as its root's resume", () => {
-    assert.equal(stanceWordGloss(frame({ root: "ohe", ending: "r" }), tables, writers), "th-←door");
+    assert.equal(stanceWordGloss(frame({ root: "ohe", ending: "resume" }), tables, writers), "th-←door");
   });
 
   it("leave a root with no sense as a gap", () => {
-    assert.throws(() => stanceWordGloss(frame({ root: "ihi", ending: "r" }), tables, writers), /no sense/);
+    assert.throws(() => stanceWordGloss(frame({ root: "ihi", ending: "resume" }), tables, writers), /no sense/);
   });
 });
 

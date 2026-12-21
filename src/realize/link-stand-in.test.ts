@@ -17,8 +17,8 @@ const run = (link: Partial<MeaningLink>): boolean =>
 describe("STAND_IN_BACK_LINKS", () => {
   it("is written by a point-back on -rth", () => {
     // With no earlier clause (`zazozon vaorn darth.` alone) the link has no `to`, and rereading the word gives none.
-    assert.equal(run({ kind: "standInBack", values: { series: "a", ending: "rth" } }), true);
-    assert.equal(run({ kind: "standInBack", to: "r1", values: { series: "a", ending: "rl" } }), false);
+    assert.equal(run({ kind: "standInBack", values: { series: "a", ending: "standInBack" } }), true);
+    assert.equal(run({ kind: "standInBack", to: "r1", values: { series: "a", ending: "standInLocked" } }), false);
   });
 
   it("writes a point-back after a speech verb, with or without an earlier clause, to a reading that trips", () => {

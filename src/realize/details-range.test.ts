@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
+import { endingOfCode } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 
@@ -22,36 +23,36 @@ import { rangeDetail } from "./details-range.js";
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {
     const placed = out();
-    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "l", part: "z" }, HOSTED), placed, context()), true);
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "concrete", part: "z" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.attached.get("z"), ["through", "z-x"]);
   });
   it("writes a span hook with no second end right before the predicate, with the adverbs before the verb", () => {
     const placed = out();
-    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "l" }), placed, context()), true);
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "concrete" }), placed, context()), true);
     assert.deepEqual([placed.before, [...placed.attached]], [["taking-turns"], []]);
   });
   it("names the whole verbless clause from its titled part for a span hook on -n with no second end", () => {
     // `zazozon gadamul aon guzemel` (hooks.md#rather): `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`.
     const placed = out();
-    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "n", titleLeft: "z" }), placed, context()), true);
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "named", titleLeft: "z" }), placed, context()), true);
     assert.deepEqual([placed.before, placed.clauseName, [...placed.named]], [["taking-turns"], "z", []]);
-    assert.throws(() => rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "n" }), out(), context()), /no titled part/);
+    assert.throws(() => rangeDetail(detail("range", "hookJob:span", { series: "ao", ending: "named" }), out(), context()), /no titled part/);
   });
   it("makes the phrase a name for a same-role hook on -n", () => {
     const placed = out();
-    assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "n", part: "d" }, HOSTED), placed, context()), true);
+    assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "a", ending: "named", part: "d" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["including", "d-x"]]], ["d"]]);
   });
   it("makes the range a name for a range hook on -n", () => {
     const placed = out();
-    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "n", part: "z" }, HOSTED), placed, context()), true);
+    assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "named", part: "z" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[["z", ["through", "z-x"]]], ["z"]]);
   });
   it("names an in-clause hook by its job in the context's inventory, under a traded inventory too", () => {
     const base = defaultFormInventory();
     const [including, except] = [formOfJob(base, "parser.HOOK_IN_CLAUSE", "including"), formOfJob(base, "parser.HOOK_IN_CLAUSE", "except")];
     const traded = movedFormInventory(base, "parser.HOOK_IN_CLAUSE", new Map([[including, except], [except, including]]), "including and except traded");
-    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: except.slice(-1), part: "z" }, HOSTED);
+    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfCode(except.slice(-1)), part: "z" }, HOSTED);
     const [plain, moved] = [out(), out()];
     assert.equal(rangeDetail(hook, plain, context()), true);
     assert.equal(rangeDetail(hook, moved, { ...context(), inventory: traded }), true);
