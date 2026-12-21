@@ -1,13 +1,55 @@
 {
   "created": "2026-12-20T14:02:39.304Z",
-  "cut": {
-    "at": "2026-12-21T21:25:07.135Z",
-    "by": "agent",
-    "phase": "2",
-    "reason": "decision 4 (b): land the two tool fixes (D2) at C1; the rest story takes D1, the trial, after forms-job-closed-sets and forms-trade-retie-gaps",
-    "rest": "story"
-  },
   "life": {
+    "changes": {
+      "commits": 17,
+      "files_changed": 12,
+      "lines": {
+        "backlog": {
+          "added": 166,
+          "moved": 1,
+          "removed": 2
+        },
+        "code": {
+          "added": 37,
+          "moved": 0,
+          "removed": 6
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 9,
+          "moved": 0,
+          "removed": 1
+        },
+        "test": {
+          "added": 22,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 234,
+      "lines_modified": 9,
+      "lines_removed": 9
+    },
     "costs": [
       {
         "model": "opus",
@@ -46,22 +88,15 @@
         "usd": 1.2
       }
     ],
-    "end": {
-      "at": "2026-12-21T21:38:16.306Z",
-      "main": "8aff7b08e0c507c83fc2a73f6bb125693dd3fa1b",
-      "step": "retro",
-      "tip": "6aeb71dc0c5c99f3c805f32bf989cb3375156d55"
-    },
     "finished": [
       "1",
       "2"
     ],
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": true,
     "spent": [
       {
         "after": {
@@ -226,9 +261,41 @@
         "shared": true,
         "step": "phase 2",
         "usd": 1.2
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 1.27
+        },
+        "exit": 0,
+        "id": "runner-11",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.27
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "id": "runner-12",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-20T17:09:33.947Z"
   },
   "priority": {
@@ -237,11 +304,5 @@
     "value": 0
   },
   "skipRetro": false,
-  "staged": {
-    "forms-tree-trade-trial": {
-      "at": "2026-12-21T21:38:16.078Z",
-      "by": "runner",
-      "value": 0.001
-    }
-  }
+  "staged": {}
 }
