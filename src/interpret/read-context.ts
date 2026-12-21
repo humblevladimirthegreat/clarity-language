@@ -25,6 +25,7 @@ import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -54,7 +55,7 @@ export function wordKey(word: LexWord, closes?: number[]): string {
       return "wordFamily:say";
     case "joinMarker":
       if (word.reading !== "join") break;
-      if (pos === "th" && family.series === "u" && closes?.length === 0) return "joinSeries:u:standalone";
+      if (pos === "th" && family.series === SERIES.not && closes?.length === 0) return "joinSeries:u:standalone";
       return `joinSeries:${family.series}`;
     case "tag":
       return "wordFamily:tag";

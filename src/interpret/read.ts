@@ -48,6 +48,7 @@ import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES, type Series } from "../parse/series-jobs.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -499,7 +500,7 @@ export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h
  */
 function eachOtherRelations(reading: Reading): void {
   const z = reading.claim.roles.z;
-  if (z?.kind !== "list" || !z.join || z.values["series"] !== "a") return;
+  if (z?.kind !== "list" || !z.join || z.values["series"] !== SERIES.and) return;
   for (const detail of reading.claim.details) {
     if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
     if (isReciprocal(detail)) detail.values["role"] = "reciprocal";
@@ -1163,8 +1164,8 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
 }
 
 /** The vowel of a join word (an act word, a stand-in), or `a` for none: a turn with no act word states. */
-function seriesOf(word: LexWord | undefined): string {
-  return word?.family.kind === "joinMarker" ? word.family.series : "a";
+function seriesOf(word: LexWord | undefined): Series {
+  return word?.family.kind === "joinMarker" ? word.family.series : SERIES.and;
 }
 
 /**
@@ -1354,7 +1355,7 @@ function carryEnds(result: ParseResult, info: NonNullable<ParseResult["resolve"]
     }),
   );
   result.utterances.forEach((utterance, ui) => {
-    const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values["series"] === "a" && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
+    const force = firstOf.get(ui)?.frames.find((f) => f.key === "edge:force" && f.values["series"] === SERIES.and && f.words[0] === (utterance.left.leadForce ?? utterance.left.force));
     if (!force || goodbyes.has(utterance) || utterance.bodies.some((b) => goodbyes.has(b))) return;
     const unsaid = result.utterances.map((u, i) => (i === ui ? { ...u, left: unforced(u.left) } : u));
     const { carried } = carriedFrames(unsaid, info.scope ?? [], goodbyes, inventory, info.speakers);

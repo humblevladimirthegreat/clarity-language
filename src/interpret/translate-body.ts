@@ -11,6 +11,7 @@ import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, 
 import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -33,7 +34,7 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   // R3-1 row 7: the list a whole-list denial denies; `vael vul` denies each item, as a plain denial does.
   const inner = denial && denial.parts.length > 1 && denial.parts.at(-1)!.members.length === 0 ? joinOf(denial.parts[0]!.join) : undefined;
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
-  const whole = !!inner && !(inner.series === "ae" && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
+  const whole = !!inner && !(inner.series === SERIES.andOr && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
   return { denial, second, inner, whole };
 }
 
@@ -76,7 +77,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (collective(claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
   const list = f.hosted;
   const none = f.key === "joinSeries:u:kind";
-  const closed = list && universalInstance(list, none ? "u" : "ua");
+  const closed = list && universalInstance(list, none ? SERIES.not : SERIES.everythingBut);
   // Rows 8 and 88: closed `zual` with leftovers or with no kind (*every K but X*, *everything*, *everything but X*).
   const range = !closed && !none && list ? universalRange(list) : undefined;
   // Row 89: closed `zual` with a role compound in the kind's place, the set an event names (*everyone we know*).
@@ -185,8 +186,8 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   // act, so under it the head and each item are written inside the say word, as in a plain view
   // (permission-consent.md#say-reach).
   if (frames.hinge || frames.because || frames.zone || frames.restrictor || (ctx.wrap && !plainView(ctx.wrap) && ctx.wrap.kind !== "say")) return { construction: "join.u", key: "joinSeries:u", reason: "noRow" };
-  if (inner.series === "e" && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
-  if (inner.series === "e" || inner.series === "ae") return noJoinRow("joinSeries:u");
+  if (inner.series === SERIES.orExactlyOne && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract)) return notOne(tr, reading, claim, denial, ctx, inner.ending === ENDING.abstract);
+  if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:u");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
     tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
@@ -213,9 +214,9 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   // R4d-6 (restrictors.md#only-when-never-hal): an occasion clause (`huxal blarl …`) is listed, in the marker's data.
   const occasion = restrictor.hosted?.kind === "clause" ? restrictor.hosted : undefined;
   const listed = !!restrictor.occasions?.length || !!occasion;
-  const always = v["series"] === "ua" && v["ending"] === ENDING.concrete;
-  const never = v["series"] === "a" && v["ending"] === ENDING.concrete;
-  const usually = v["series"] === "ua" && v["ending"] === ENDING.abstract;
+  const always = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
+  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete;
+  const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   if (denial || !(always || never || usually) || (usually && listed)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.

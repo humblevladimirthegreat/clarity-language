@@ -6,6 +6,7 @@
 import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
+import { SERIES } from "../parse/series-jobs.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
@@ -80,7 +81,7 @@ const ASSERTING_HINGES: ReadonlySet<string> = new Set(["because", "although"]);
  * universal with no member (in the check's one-turn log, *every … not* says nothing of any one), and a likelihood.
  */
 function denialUndecided(reading: Reading): boolean {
-  const memberless = (t: Term | undefined) => t?.kind === "list" && t.values["series"] === "ua" && t.members.length === 0;
+  const memberless = (t: Term | undefined) => t?.kind === "list" && t.values["series"] === SERIES.everythingBut && t.members.length === 0;
   const roles = Object.values(reading.claim.roles) as (Term | undefined)[];
   return reading.frames.some(
     (f) =>

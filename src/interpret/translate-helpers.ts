@@ -8,6 +8,7 @@ import { type Conditional, type Ctx, type Frames, type Literal, type Part, type 
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -97,7 +98,7 @@ export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: 
 /** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`. */
 export function orRow(list: ListTerm): boolean {
   const { series, ending } = list.values;
-  return (series === "e" || series === "ae") && (ending === ENDING.concrete || ending === ENDING.abstract);
+  return (series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract);
 }
 
 /**
@@ -127,7 +128,7 @@ export function denied(items: readonly { slot: string; sign?: number }[], j: num
  * Row 52: a written statement act word, `yal`, `yam` or `yar` (speech-moves.md#speech-act-beginner): the reading
  * takes the row its body takes, as with no act word, and the word goes to the notes. Every other act word has no row.
  */
-export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === "a" && (f.values["ending"] === ENDING.concrete || f.values["ending"] === ENDING.abstract || f.values["ending"] === ENDING.resume);
+export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === SERIES.and && (f.values["ending"] === ENDING.concrete || f.values["ending"] === ENDING.abstract || f.values["ending"] === ENDING.resume);
 
 /** A claim with no role, predicate, verb, detail or clause (a call alone, `yazozon.`). */
 /**
@@ -136,7 +137,7 @@ export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.v
  */
 export function answerable(reading: Reading): boolean {
   const force = reading.frames.find((f) => f.key === "edge:force");
-  if (force && !(force.values["series"] === "a" || force.values["ask"] === "yesNo")) return false;
+  if (force && !(force.values["series"] === SERIES.and || force.values["ask"] === "yesNo")) return false;
   if (reading.unread.length || reading.claim.clauses || isEmptyClaim(reading.claim)) return false;
   if (!reading.frames.every((f) => f.key === "edge:force" || f.key === "slot:newMember" || f.key === "edge:vocative")) return false;
   const negative = negativeBody(reading.claim);
@@ -298,7 +299,7 @@ export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
 }
 
 export function isOrList(term: Term): term is ListTerm {
-  return term.kind === "list" && (term.values["series"] === "e" || term.values["series"] === "ae") && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 export function termFrames(term: Term): Frame[] {

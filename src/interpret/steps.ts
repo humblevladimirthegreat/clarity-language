@@ -13,6 +13,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { SERIES, type Series } from "../parse/series-jobs.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
@@ -56,7 +57,7 @@ export function compoundHeads(term: Term, lexicon: StepLexicon): string[] {
 
 /** A list a member may stand for: an `a` (*and*) list, flat, with members, no list frame and no bound. */
 export function memberList(term: Term): term is ListTerm {
-  return term.kind === "list" && term.values["series"] === "a" && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && term.values["series"] === SERIES.and && term.members.length > 0 && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 /**
@@ -121,7 +122,7 @@ export function asMember(member: Term, list: ListTerm): Term {
  * Closed `zual` + kind, no leftovers (universals-domains.md#universals-domains-generics): the instance it stands for.
  * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:u:kind` binder): the instance its denial covers.
  */
-export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term | undefined {
+export function universalInstance(target: Term, series: Series = SERIES.everythingBut): Term | undefined {
   if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.members.length || target.frames?.length || target.bound) return undefined;
   const shared = target.sharedDetails ?? [];
@@ -138,7 +139,7 @@ export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term
  * (*everything but X*, *every K but X*); undefined for any other list, or a kind with a further detail.
  */
 export function universalRange(target: Term): { instance: Term | undefined; leftovers: readonly Term[] } | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
+  if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   if (!target.sharedDetails?.length) return { instance: undefined, leftovers: target.members };
   const instance = universalInstance({ ...target, members: [] });
@@ -156,7 +157,7 @@ export type UniversalDomain = { word: LexWord; root: string; part: "z" | "d"; pa
  * no `bl-` word. Undefined for any other list, compound or reach.
  */
 export function universalDomain(target: Term): UniversalDomain | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
+  if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   const shared = target.sharedDetails ?? [];
   const compound = shared[0];
@@ -184,7 +185,7 @@ export type UniversalBound = { join: LexWord; relation: string; landmark: Term; 
  * join, a SHARED kind after its landmark and a split list have no row yet. Undefined for any other list.
  */
 export function universalBound(target: Term): UniversalBound | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
+  if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   const bound = target.bound;
   const join = bound?.words[0];
   const hook = bound?.values["hook"];
