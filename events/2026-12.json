@@ -118379,5 +118379,482 @@
       "id": "decisions-agent-context",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T15:22:58.474Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T15:22:58.463Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "taken-up"
+    },
+    "seq": 6237,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:59.486Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6238,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:22:59.565Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "run-started"
+    },
+    "seq": 6239,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:52:15.717Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 8.33
+      },
+      "finished": "2",
+      "id": "forms-fixed-codes",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 8.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 8.33
+      }
+    },
+    "seq": 6240,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:52:15.739Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 8.81
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2 fix",
+        "usd": 8.81
+      }
+    },
+    "seq": 6241,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:53:44.405Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "session-added",
+      "session": "ac52e4c8b8ca52a1d"
+    },
+    "seq": 6242,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T15:53:45.828Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "cells": {
+          "opus/session": 0.33
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0.33
+      }
+    },
+    "seq": 6243,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:01.573Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "phase-started"
+    },
+    "seq": 6244,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:03.075Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 4.07
+      },
+      "finished": "3",
+      "id": "forms-fixed-codes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "cells": {
+          "opus/session": 4.07
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 4.07
+      }
+    },
+    "seq": 6245,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:03.218Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "finishing"
+    },
+    "seq": 6246,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:03.256Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:14:03.247Z",
+      "id": "forms-fixed-codes",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "retro",
+      "tip": "06d93ba3ed60b6f44e30d23dde07d4a314b896e3"
+    },
+    "seq": 6247,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:31.526Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "phase-started"
+    },
+    "seq": 6248,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:32.899Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.18
+      },
+      "finished": "1",
+      "id": "rulings-time-on-stance-words",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 94
+        },
+        "cells": {
+          "opus/session": 10.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 10.18
+      }
+    },
+    "seq": 6249,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:33.021Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "finishing"
+    },
+    "seq": 6250,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:14:33.056Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:14:33.047Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "retro",
+      "tip": "132e682eae032090fb6076b4ebda8a2f5648a904"
+    },
+    "seq": 6251,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:56.380Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 95
+        },
+        "cells": {
+          "opus/session": 0.94
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.94
+      }
+    },
+    "seq": 6252,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:56.409Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:17:56.401Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "rebase",
+      "tip": "0f1555d6fb4981b0d5222e0417cc4dc0d9973dbf"
+    },
+    "seq": 6253,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:56.520Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:17:56.508Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "step-begun",
+      "main": "2184b6870d4c5c2f732201554846f8efa8f88866",
+      "step": "merge",
+      "tip": "976cffd7c9c71b46689786f75547ea26e9eb2bef"
+    },
+    "seq": 6254,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:56.736Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:17:56.727Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "step-begun",
+      "main": "f67b37b317787ec755d0a57dfcaf7a1050a1b57d",
+      "step": "fold",
+      "tip": "976cffd7c9c71b46689786f75547ea26e9eb2bef"
+    },
+    "seq": 6255,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:57.141Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T16:17:57.131Z",
+      "id": "rulings-time-on-stance-words",
+      "kind": "step-begun",
+      "main": "f67b37b317787ec755d0a57dfcaf7a1050a1b57d",
+      "step": "cleanup",
+      "tip": "976cffd7c9c71b46689786f75547ea26e9eb2bef"
+    },
+    "seq": 6256,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T16:17:57.514Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 92,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 179,
+            "moved": 0,
+            "removed": 38
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 7,
+            "moved": 0,
+            "removed": 5
+          },
+          "grammar": {
+            "added": 51,
+            "moved": 0,
+            "removed": 34
+          },
+          "meta": {
+            "added": 20,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 33,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 385,
+        "lines_modified": 76,
+        "lines_removed": 85
+      },
+      "id": "rulings-time-on-stance-words",
+      "kind": "done"
+    },
+    "seq": 6257,
+    "subject": {
+      "id": "rulings-time-on-stance-words",
+      "kind": "story"
+    }
   }
 ]
