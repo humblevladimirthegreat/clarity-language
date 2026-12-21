@@ -25,12 +25,13 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
 import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { ENDING, endingCode, endingJob, endingOfCode } from "./ending-jobs.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -126,7 +127,7 @@ function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tabl
   if (code === undefined || code === senseForm) return word;
   const split = /^(.*[aeiou])([lmnr])$/.exec(code);
   invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${code}`);
-  const [stem, ending] = [split[1]!, split[2] as Ending];
+  const [stem, ending] = [split[1]!, endingOfCode(split[2]!)];
   const { family } = word;
   if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
@@ -159,23 +160,23 @@ function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInv
   if (pos !== "h" && pos !== "w") return false;
   const series = jobOfFormIn(codeInventory(), "parser.JOIN_SERIES", family.series);
   if (series === undefined) return false;
-  const close = jobOfFormIn(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", ending);
+  const close = endingJob(ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(series));
 }
 
-const JOIN_ENDING_GLOSS: Record<string, string> = {
-  l: "closed",
-  m: "open",
-  n: "named",
-  r: "unspecified member",
-  rl: "stand-in locked",
-  rm: "stand-in open",
+const JOIN_ENDING_GLOSS: Partial<Record<Ending, string>> = {
+  [ENDING.concrete]: "closed",
+  [ENDING.abstract]: "open",
+  [ENDING.named]: "named",
+  [ENDING.resume]: "unspecified member",
+  [ENDING.standInLocked]: "stand-in locked",
+  [ENDING.standInOpen]: "stand-in open",
 };
 
 const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo", "ua"]);
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
-export function joinFenceGloss(series: string, ending: string | undefined, inventory: FormInventory): string {
+export function joinFenceGloss(series: string, ending: Ending | undefined, inventory: FormInventory): string {
   const job = joinSeriesOf(codeInventory())[series]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
@@ -196,13 +197,13 @@ export function standInKind(word: MorphWord, inventory: FormInventory = defaultF
   if (word.pos === "x" || word.pos === "y" || !word.pos) return undefined;
   const { series } = word.family;
   if (word.pos !== "v" && STAND_IN_SERIES.has(series)) {
-    if (word.ending === "rl" || word.ending === "rm") return "forward";
-    if (word.ending === formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack")) return "back";
+    if (word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen) return "forward";
+    if (word.ending === ENDING.standInBack) return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
   // the list verb (`vaon`, list-verbs.md#list-verbs) or the name of a list (`daon`).
-  const named = word.ending === "rn" && (series.length === 1 || word.pos === "v" || isNounLetter(word.pos));
+  const named = word.ending === ENDING.standInNamed && (series.length === 1 || word.pos === "v" || isNounLetter(word.pos));
   return named ? "named" : undefined;
 }
 
@@ -238,7 +239,7 @@ export const fillsStandIn = (word: LexWord): boolean => word.reading === "standI
  * the *we* term with a hedge on whether you really share the act, never a first mention of a kind.
  */
 export const isSoftWe = (word: LexWord): boolean =>
-  isNounLetter(word.pos) && word.ending === "m" && !word.plural && word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.handshake;
+  isNounLetter(word.pos) && word.ending === ENDING.abstract && !word.plural && word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.handshake;
 
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;
@@ -387,11 +388,11 @@ export function hookCompoundGloss(
   }
   const published = tables.published.get(parts.leftRoot);
   if (!published) throw new Error(`hook compound ${parts.stem}: left root ${parts.leftRoot} has no lexicon row`);
-  const bank = parts.leftEnding === "m" ? published.posEnglish.abstract : published.posEnglish.concrete;
+  const bank = parts.leftEnding === ENDING.abstract ? published.posEnglish.abstract : published.posEnglish.concrete;
   const packed = pos && bank ? bank[pos] : undefined;
   const leftSense =
     packed ||
-    (parts.leftEnding === "m"
+    (parts.leftEnding === ENDING.abstract
       ? published.abstract || published.concrete
       : published.concrete || published.abstract);
   if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
@@ -499,7 +500,7 @@ export function createClassifyTablesFromRows(
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
 function hostOverlay(word: MorphWord, tables: ClassifyTables): { hostOverlay?: LexOverlay } {
   const host = word.family.kind === "x" ? word.family.leftRoots[0] : undefined;
-  const row = host && word.pos ? tables.overlays.get(overlayKey(word.pos, `${host}m`)) : undefined;
+  const row = host && word.pos ? tables.overlays.get(overlayKey(word.pos, `${host}${endingCode(ENDING.abstract)}`)) : undefined;
   return row && (row.kind === "sake" || row.kind === "ability") ? { hostOverlay: overlayFromRow(row) } : {};
 }
 
@@ -585,7 +586,7 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
 /** Hope as a speaker attitude, `theguyom`: the hope root on `/th/` with `-m` (feelings.md#speaker-attitude). */
 export function isZoneHope(word: LexWord): boolean {
   const family = word.family;
-  return word.reading === "ordinary" && family.kind === "content" && family.roots.length === 1 && family.roots[0] === CLOSED.crossedFingers && word.ending === "m";
+  return word.reading === "ordinary" && family.kind === "content" && family.roots.length === 1 && family.roots[0] === CLOSED.crossedFingers && word.ending === ENDING.abstract;
 }
 
 /** Arrow-rose roots (viewpoint.md#the-eight-arrow-roots); `DIR th e` on these is a landmark lateral. */
@@ -638,7 +639,7 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
   if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) return undefined;
   if (family.leftRoots.every((root) => tables.sakeRoots.has(root))) return undefined;
   if (family.leftRoots.length !== 1 || (family.locus?.length ?? 0) !== 1) return undefined;
-  const anchor = `${family.stanceVowel}${family.horizon}${family.locus}`;
+  const anchor = `${family.stanceVowel}${endingCode(family.horizon)}${family.locus}`;
   return { ...word, family: { kind: "x", xFamily: "lateral", leftRoots: family.leftRoots, rightRoots: [anchor] } };
 }
 
@@ -656,7 +657,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
     const host = root.slice(0, cut);
     const grade = root[cut]!;
     const holder = root.slice(cut + 1);
-    if (grade !== "l" && grade !== "m" && grade !== "r") continue;
+    if (grade !== endingCode(ENDING.concrete) && grade !== endingCode(ENDING.abstract) && grade !== endingCode(ENDING.resume)) continue;
     if (!/^[aeou]/.test(holder)) continue;
     const row = tables.overlays.get(overlayKey("th", `${host}${grade}`));
     if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });
@@ -760,16 +761,16 @@ function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord 
 }
 
 /** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
-type PronounCode = { root: string; ending: Extract<Ending, "m" | "n">; plural: boolean };
+type PronounCode = { root: string; ending: typeof ENDING.abstract | typeof ENDING.named; plural: boolean };
 
 /** The code of a pronoun on `root` with the word's ending and plural, where the code is not how the word is written. */
 function pronounCodeOf(word: MorphWord, root: string, tables: ClassifyTables): PronounCode | undefined {
   if (word.resumeSense) return undefined;
-  const found = readCode(codeSets("rootEnding"), `${root}${word.ending ?? ""}${word.plural ? "x" : ""}`, tables.inventory);
+  const found = readCode(codeSets("rootEnding"), `${root}${word.ending ? endingCode(word.ending) : ""}${word.plural ? "x" : ""}`, tables.inventory);
   if (found === undefined) return undefined;
   const split = /^(.*[aeiou])([mn])(x?)$/.exec(found);
   invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${found}`);
-  const code: PronounCode = { root: split[1]!, ending: split[2] as PronounCode["ending"], plural: split[3] === "x" };
+  const code: PronounCode = { root: split[1]!, ending: endingOfCode(split[2]!) as PronounCode["ending"], plural: split[3] === "x" };
   return code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural) ? code : undefined;
 }
 
@@ -819,8 +820,8 @@ function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | unde
   if (word.pos === undefined || word.family.kind !== "joinMarker") return undefined;
   const code = readCode(codeSets("word"), word.raw, tables.inventory, { pos: word.pos });
   if (code === undefined) return undefined;
-  const ending = code.slice(-1);
-  invariant(ending === "l" || ending === "m" || ending === "r", () => `an act word's default spelling ends in -l, -m or -r: ${code}`);
+  const ending = endingOfCode(code.slice(-1));
+  invariant(ending === ENDING.concrete || ending === ENDING.abstract || ending === ENDING.resume, () => `an act word's default spelling ends in -l, -m or -r: ${code}`);
   const series = code.slice(1, -1);
   if (series === word.family.series && ending === word.ending) return undefined;
   return { ...word, family: { ...word.family, series }, ending };
@@ -870,7 +871,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
     source: "ability",
     match(word, tables) {
       if (word.family.kind !== "x" || word.family.xFamily !== "ability") return undefined;
-      if (word.ending === "n" && (!word.pos || word.pos === "y")) return { ...word, reading: "greeting" };
+      if (word.ending === ENDING.named && (!word.pos || word.pos === "y")) return { ...word, reading: "greeting" };
       return { ...word, ...hostOverlay(word, tables), reading: "ability" };
     },
   },
@@ -982,7 +983,7 @@ function potentialCompoundsFor(
  * Closed overlays are classified before this and never reach it.
  */
 export function missingAbstractSense(word: MorphWord, tables: ClassifyTables): string | undefined {
-  if (word.ending !== "m" || word.family.kind !== "content") return undefined;
+  if (word.ending !== ENDING.abstract || word.family.kind !== "content") return undefined;
   for (const root of word.family.roots) {
     const compound = tables.compounds.get(root);
     if (compound) {
@@ -1035,14 +1036,14 @@ export function overlaySpelling(row: { pos: string; senseForm: string }): string
 const CLAUSE_ROLE_POS = new Set(["z", "d", "b", "v", "h", "th"]);
 
 /** The same-role row a bare word spells with `ending` (its own by default): `abam` on 🎒, whatever ending it was written with. */
-export function sameRoleRow(word: MorphWord, tables: ClassifyTables, ending: string | undefined = word.ending): OverlayRow | undefined {
+export function sameRoleRow(word: MorphWord, tables: ClassifyTables, ending: Ending | undefined = word.ending): OverlayRow | undefined {
   if (word.pos || word.plural || word.family.kind !== "content" || word.family.roots.length !== 1 || !ending) return undefined;
-  return tables.overlays.get(overlayKey(SAME_ROLE_POS, `${word.family.roots[0]}${ending}`));
+  return tables.overlays.get(overlayKey(SAME_ROLE_POS, `${word.family.roots[0]}${endingCode(ending)}`));
 }
 
 /** A bare word on a same-role root with any ending: the ending decides whether it has a reading. */
 export function isSameRoleRoot(word: MorphWord, tables: ClassifyTables): boolean {
-  return !!(sameRoleRow(word, tables, "m") ?? sameRoleRow(word, tables, "l"));
+  return !!(sameRoleRow(word, tables, ENDING.abstract) ?? sameRoleRow(word, tables, ENDING.concrete));
 }
 
 /** Sentences (`sentenceOf[i]` is word `i`'s) with a word of a clause role: a listed citation there is a same-role word. */

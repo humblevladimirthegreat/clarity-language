@@ -7,6 +7,7 @@ import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { codeInventory } from "./word-codes.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 /**
  * Hook prefix label → the hook as it stands before the `x` seam, in codes (`against` → `uo`, `contrary-to` → `uom`):
@@ -125,7 +126,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
   const hooks = hookByLabel(codeInventory()).get(front) ?? [];
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
-  const fronts = [...hooks, ...(number ? [`${number}${about ? "m" : ""}`] : [])];
+  const fronts = [...hooks, ...(number ? [`${number}${about ? endingCode(ENDING.abstract) : ""}`] : [])];
   return fronts.flatMap((head) => stems.map((stem) => `${head}x${stem}`));
 }
 

@@ -6,6 +6,7 @@ import { citesOf, decisionAnchor, expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, RowStatus, WordShape } from "../grammar/types.js";
 import { wordShapeMatches } from "./word-shape.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** The reservation row a failed word's shape matches: what a reader is told in place of *not a word*. */
 export type WordShapeHit = {
@@ -103,7 +104,7 @@ export function wordShapeHit(text: string, options: { miss?: boolean } = {}): Wo
  */
 export function shapeMissApplies(word: { ending?: unknown; family?: { kind?: unknown; roots?: unknown }; rootGloss?: unknown }): boolean {
   const roots = word.family?.kind === "content" && Array.isArray(word.family.roots) ? word.family.roots : [];
-  return !(word.ending === "m" && roots.length === 1 && word.rootGloss !== undefined);
+  return !(word.ending === ENDING.abstract && roots.length === 1 && word.rootGloss !== undefined);
 }
 
 /** The first row whose shape lays over `text`, as its hit (unmemoized). */

@@ -32,6 +32,7 @@ import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
 import { shapeRowsOverridden } from "./word-shape-rows.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
 /** The endings a content root is glossed under when building the index, in the given inventory: **-l**, **-m**, **-n**. */
@@ -219,7 +220,7 @@ type RootEntries = Pick<GlossIndex, "forms" | "roots">;
 /** A gloss's role letter or `gl-` / `bl-` front, which a body is read without. */
 const ROLE_FRONT = /^(?:th|gl|bl|[zdbvgwhxy])-/;
 /** The endings a root's forms take, as the codes the glosser reads. */
-const ROOT_ENDINGS = ["l", "m", "n"] as const;
+const ROOT_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.named] as const;
 
 /**
  * The root forms of one tables object's bare index, each root glossed with {@link indexRootForms} the first time a
@@ -291,7 +292,7 @@ class RootFills {
 function readAsRoots(root: string, roots: ReadonlySet<string>): string[] {
   const read = [root];
   for (let end = 3; end < root.length; end++) if (roots.has(root.slice(0, end))) read.push(root.slice(0, end));
-  for (const ending of ROOT_ENDINGS) if (roots.has(root + ending)) read.push(root + ending);
+  for (const ending of ROOT_ENDINGS) if (roots.has(root + endingCode(ending))) read.push(root + endingCode(ending));
   return read;
 }
 
@@ -689,13 +690,13 @@ type HookedJoinGroup = { front: string; pos: Pos; hook: string; surfaces: string
  */
 function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
   const hooks = [...new Set([
-    ...HOOK_VOWELS.flatMap((vowels) => [`${vowels}l`, `${vowels}m`, `${vowels}r`]).filter(
-      (hook) => !hook.endsWith("r") || pointBackHooks(codes.inventory).has(hook),
+    ...HOOK_VOWELS.flatMap((vowels) => [`${vowels}${endingCode(ENDING.concrete)}`, `${vowels}${endingCode(ENDING.abstract)}`, `${vowels}${endingCode(ENDING.resume)}`]).filter(
+      (hook) => !hook.endsWith(endingCode(ENDING.resume)) || pointBackHooks(codes.inventory).has(hook),
     ),
     ...hookedJoinHookSpellings(codes.inventory),
   ])];
-  const joins = indexSeries(codes.inventory).flatMap((series) => [`${series}l`, `${series}m`, `${series}r`, `${series}rx`]);
-  const spell = (front: string, hook: string, join: string) => `${front}${hook.slice(0, -1)}${hook.endsWith("l") ? "" : hook.slice(-1)}x${join}`;
+  const joins = indexSeries(codes.inventory).flatMap((series) => [`${series}${endingCode(ENDING.concrete)}`, `${series}${endingCode(ENDING.abstract)}`, `${series}${endingCode(ENDING.resume)}`, `${series}${endingCode(ENDING.resume)}x`]);
+  const spell = (front: string, hook: string, join: string) => `${front}${hook.slice(0, -1)}${hook.endsWith(endingCode(ENDING.concrete)) ? "" : hook.slice(-1)}x${join}`;
   const group = (front: string, pos: Pos, hook: string, joins: readonly string[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => spell(front, hook, join)) });
   return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
@@ -709,7 +710,7 @@ function indexSayForms(index: GlossIndex, codes: ClassifyTables): void {
   for (const reach of ["a", "e", "o", "u", "ao", "ae", "oe", "ua", "uo", "ue"]) {
     for (const part of ["z", "d", "b", "v"]) {
       for (const answer of ["a", "e", "o", "u"]) {
-        for (const ending of ["l", "m", "r"]) {
+        for (const ending of [ENDING.concrete, ENDING.abstract, ENDING.resume].map(endingCode)) {
           const surface = `hw${reach}${part}${answer}${ending}`;
           const gloss = glossOne(surface, codes, {});
           if (gloss) add(index.forms, gloss, surface);
@@ -819,18 +820,18 @@ function builtFrontClashes(
   const bodies = [
     ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => `${marker}${exp}`)),
     ...LABELED_BODIES,
-    ...HOOK_VOWELS.map((vowels) => `${vowels}m`),
+    ...HOOK_VOWELS.map((vowels) => `${vowels}${endingCode(ENDING.abstract)}`),
   ];
   for (const body of bodies) {
-    const surface = `z${body}x${stem}l`;
+    const surface = `z${body}x${stem}${endingCode(ENDING.concrete)}`;
     const label = glossOne(surface, tables, {})?.match(/^z-(.+)-x-/)?.[1];
     if (label) fronts.set(label, surface);
   }
   const clashes = new Map<string, Set<string>>();
   for (const root of roots) {
     const senses = new Map<string, string>();
-    const front = glossOne(`z${root}x${stem}l`, tables, {})?.match(/^z-(.+)-x-/)?.[1];
-    if (front) senses.set(front, `z${root}x${stem}l`);
+    const front = glossOne(`z${root}x${stem}${endingCode(ENDING.concrete)}`, tables, {})?.match(/^z-(.+)-x-/)?.[1];
+    if (front) senses.set(front, `z${root}x${stem}${endingCode(ENDING.concrete)}`);
     for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
         if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;

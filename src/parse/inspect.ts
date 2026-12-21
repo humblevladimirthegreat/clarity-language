@@ -27,6 +27,8 @@ import { parseWord, WordParseError } from "./word.js";
 import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 import { shownExpected } from "./expected-list.js";
+import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -131,28 +133,28 @@ const PUNCT: Record<string, PunctKind> = {
   "!": "bang",
 };
 
-const ENDING_SENSE: Record<Ending, string> = {
-  l: "exact",
-  m: "abstract",
-  n: "named",
-  ln: "named instance",
-  r: "anaphor",
-  rl: "stand-in",
-  rm: "stand-in.open",
-  rn: "stand-in lexicalized",
-  rth: "stand-in backward",
+const ENDING_SENSE: Record<EndingJob, string> = {
+  concrete: "exact",
+  abstract: "abstract",
+  named: "named",
+  nameInstance: "named instance",
+  resume: "anaphor",
+  standInLocked: "stand-in",
+  standInOpen: "stand-in.open",
+  standInNamed: "stand-in lexicalized",
+  standInBack: "stand-in backward",
 };
 
-const JOIN_ENDING_SENSE: Record<Ending, string> = {
-  l: "closed",
-  m: "open",
-  n: "named",
-  ln: "named instance",
-  r: "unspecified member",
-  rl: "stand-in locked",
-  rm: "stand-in open",
-  rn: "stand-in lexicalized",
-  rth: "stand-in backward",
+const JOIN_ENDING_SENSE: Record<EndingJob, string> = {
+  concrete: "closed",
+  abstract: "open",
+  named: "named",
+  nameInstance: "named instance",
+  resume: "unspecified member",
+  standInLocked: "stand-in locked",
+  standInOpen: "stand-in open",
+  standInNamed: "stand-in lexicalized",
+  standInBack: "stand-in backward",
 };
 
 const GREETING_BID_GLOSS: Record<"a" | "e" | "o" | "u", string> = {
@@ -170,40 +172,40 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
   if (word?.reading === "standInNamed") return "stand-in lexicalized";
   if (word?.reading === "standInBack") return "stand-in backward";
   if (word?.reading === "standIn") {
-    if (ending === "rl") return "stand-in locked";
-    if (ending === "rm") return "stand-in open";
-    return ending;
+    if (ending === ENDING.standInLocked) return "stand-in locked";
+    if (ending === ENDING.standInOpen) return "stand-in open";
+    return endingSpelling(ending, defaultFormInventory());
   }
-  if (word?.reading === "join") return JOIN_ENDING_SENSE[ending];
+  if (word?.reading === "join") return JOIN_ENDING_SENSE[endingJob(ending)];
   if (word?.reading === "number") {
-    const number: Record<Ending, string> = {
-      l: "exact",
-      m: "fuzzy",
-      n: "named",
-  ln: "named instance",
-      r: "resume",
-      rl: "stand-in",
-      rm: "stand-in.open",
-      rn: "stand-in lexicalized",
-      rth: "stand-in backward",
+    const number: Record<EndingJob, string> = {
+      concrete: "exact",
+      abstract: "fuzzy",
+      named: "named",
+      nameInstance: "named instance",
+      resume: "resume",
+      standInLocked: "stand-in",
+      standInOpen: "stand-in.open",
+      standInNamed: "stand-in lexicalized",
+      standInBack: "stand-in backward",
     };
-    return number[ending];
+    return number[endingJob(ending)];
   }
   if (word?.reading === "ordinary" || word?.reading === "unknown") {
-    const content: Record<Ending, string> = {
-      l: "concrete",
-      m: "abstract",
-      n: "named",
-  ln: "named instance",
-      r: "anaphor",
-      rl: "stand-in",
-      rm: "stand-in.open",
-      rn: "stand-in lexicalized",
-      rth: "stand-in backward",
+    const content: Record<EndingJob, string> = {
+      concrete: "concrete",
+      abstract: "abstract",
+      named: "named",
+      nameInstance: "named instance",
+      resume: "anaphor",
+      standInLocked: "stand-in",
+      standInOpen: "stand-in.open",
+      standInNamed: "stand-in lexicalized",
+      standInBack: "stand-in backward",
     };
-    return content[ending];
+    return content[endingJob(ending)];
   }
-  return ENDING_SENSE[ending];
+  return ENDING_SENSE[endingJob(ending)];
 }
 
 /**
@@ -259,15 +261,15 @@ function senseLabelFallback(word: LexWord): string {
   }
   if (word.reading === "number") return "number";
   if (word.reading === "join") return word.rootGloss?.concrete ?? "join";
-  if (word.ending === "m") {
+  if (word.ending === ENDING.abstract) {
     return word.rootGloss?.abstract ?? word.rootGloss?.concrete ?? word.reading;
   }
-  if (word.ending === "n" || word.ending === "ln") {
+  if (word.ending === ENDING.named || word.ending === ENDING.nameInstance) {
     if (word.family.kind === "foreign") return word.family.payload;
     if (word.family.kind === "writingSpan") return word.family.payload || "proper";
     return word.rootGloss?.concrete ?? "proper";
   }
-  if (word.ending === "r") return "anaphor";
+  if (word.ending === ENDING.resume) return "anaphor";
   return word.rootGloss?.concrete ?? word.rootGloss?.abstract ?? word.reading;
 }
 
@@ -320,7 +322,7 @@ function familyChips(family: MorphWordFamily): string[] {
 export function chipsFor(word: LexWord): string[] {
   const chips: string[] = [];
   if (word.pos) chips.push(`/${word.pos}/`);
-  if (word.ending) chips.push(`-${word.ending} ${endingSense(word.ending, word)}`);
+  if (word.ending) chips.push(`-${endingSpelling(word.ending, defaultFormInventory())} ${endingSense(word.ending, word)}`);
   if (word.gl) chips.push("gl-");
   if (word.bl) chips.push("bl-");
   if (word.plural) chips.push("-x");
@@ -345,7 +347,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
   ];
   if (word.pos) rows.push({ label: "PoS", value: word.pos });
   if (word.ending) {
-    rows.push({ label: "ending", value: `-${word.ending} (${endingSense(word.ending, word)})` });
+    rows.push({ label: "ending", value: `-${endingSpelling(word.ending, defaultFormInventory())} (${endingSense(word.ending, word)})` });
   }
   if (word.gl) rows.push({ label: "bound", value: "gl-" });
   if (word.bl) rows.push({ label: "bound", value: "bl-" });
@@ -507,7 +509,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   if (word.reading === "sameRole") {
     return { line: "same-role word", href: "same-role-words.html" };
   }
-  if (word.ending === "r" && word.reading !== "sake" && word.reading !== "ability" && word.reading !== "greeting") {
+  if (word.ending === ENDING.resume && word.reading !== "sake" && word.reading !== "ability" && word.reading !== "greeting") {
     return { line: "anaphor", href: "pronouns.html" };
   }
   if (word.plural) {

@@ -7,6 +7,7 @@ import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeMember, codeSets, spellCode } from "./word-codes.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
@@ -72,17 +73,17 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
     case "rootEnding":
       return (word, tables) => {
         if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-        const code = `${word.family.roots[0]}${word.ending ?? ""}${row.plural && word.plural ? "x" : ""}`;
+        const code = `${word.family.roots[0]}${word.ending ? endingCode(word.ending) : ""}${row.plural && word.plural ? "x" : ""}`;
         return (tables?.inventory ? codeMember(codeSets("rootEnding"), code, tables.inventory)?.member : undefined) ?? code;
       };
     case "series":
       return (word, tables) => (word.family.kind === "joinMarker" ? spelled("series", word.family.series, tables) : undefined);
     case "ending":
-      return (word, tables) => spelled("ending", word.ending, tables);
+      return (word, tables) => spelled("ending", word.ending === undefined ? undefined : endingCode(word.ending), tables);
     // A join's series and ending, its code (`restrictorShape`, classify.ts) as the tables' inventory spells it; a join no
     // member holds on its role letter is its series and ending so spelled, which no member's spelling then matches.
     case "seriesEnding":
-      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", word.family.series + (word.ending ?? ""), tables, word.pos ?? "") : undefined);
+      return (word, tables) => (word.family.kind === "joinMarker" ? spelled("seriesEnding", word.family.series + (word.ending ? endingCode(word.ending) : ""), tables, word.pos ?? "") : undefined);
     case "hook":
       return (word, tables) => spelled("hook", hookCode(word), tables);
     case "roleLetter":
@@ -106,7 +107,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === "y" ? word.raw : undefined),
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
-    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ?? "") : undefined,
+    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ? endingCode(word.ending) : "") : undefined,
 };
 
 /** Each set's members in an inventory, built once per set. */
@@ -170,7 +171,7 @@ function joinSeam(word: LexWord): string | undefined {
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
   const end = hook.slice(-1);
-  return end === "r" || end === "m" || end === "l" ? `${end}x` : undefined;
+  return end === endingCode(ENDING.resume) || end === endingCode(ENDING.abstract) || end === endingCode(ENDING.concrete) ? `${end}x` : undefined;
 }
 
 /** The hooked-join seams `joinSeam` gives. */

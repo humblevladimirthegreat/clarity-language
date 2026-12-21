@@ -11,9 +11,10 @@ import { linkerEnglish } from "./linkers.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { formOfJob, jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -31,14 +32,14 @@ export function senseLabel(
       : "-x-";
   let body = sensePieces(word, tables, ctx).join(joiner);
   // **-ln**: one thing the name applies to (proper-names.md#name-instance--ln).
-  if (word.ending === "ln") body += ".instance";
+  if (word.ending === ENDING.nameInstance) body += ".instance";
   if (word.plural) return body ? `${body}-x` : "-x";
   return body;
 }
 
 /** **-n** names; **-ln** is one thing that name applies to, glossed as the name plus `.instance`. */
 function isNameEnding(ending: Ending | undefined): boolean {
-  return ending === "n" || ending === "ln";
+  return ending === ENDING.named || ending === ENDING.nameInstance;
 }
 
 /** Written span bracket → its gloss label: `[` cite, `(` aside, `<` opaque ([spans.md](../../docs/grammar/beginner/spans.md#writing)). */
@@ -220,19 +221,19 @@ export function fenceJoinLabel(
   ctx: MorphGlossContext,
   inventory: FormInventory,
 ): string {
-  if (ending === "rl" || ending === "rm") {
-    const open = ending === "rm" ? ".open" : "";
+  if (ending === ENDING.standInLocked || ending === ENDING.standInOpen) {
+    const open = ending === ENDING.standInOpen ? ".open" : "";
     if (series === "e") return `whether-clause${open}`;
     if (series === "o") return `to-clause${open}`;
     if (series === "u") return `lest-clause${open}`;
     if (series === "a") return `that-clause${open}`;
     // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
-    throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
+    throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === formOfJob(codeInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "standInBack") && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${ending}"`);
+  if (ending === ENDING.standInBack && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
 
-  if (ending === "r") {
+  if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
       // Stance fill-ask asks for grounds, not a person: each series its own question.
       if (pos === "th" && STANCE_FILL_ASK[series]) return STANCE_FILL_ASK[series];
@@ -247,20 +248,20 @@ export function fenceJoinLabel(
     return "something";
   }
 
-  if (ending === "n" && pos === "x") {
+  if (ending === ENDING.named && pos === "x") {
     const sequence: Record<string, string> = { a: "and-then", e: "or-else", u: "and-then-not", ae: "and-or-else", uo: "and-before-that" };
     if (sequence[series]) return sequence[series];
   }
 
-  if (ctx.kindReference && series === "ua" && ending === "n") return "the-kind";
+  if (ctx.kindReference && series === "ua" && ending === ENDING.named) return "the-kind";
   // Open **e** leaves the pick optional, so it is no longer *exactly one*.
-  if (series === "e" && ending === "m") return "or.open";
+  if (series === "e" && ending === ENDING.abstract) return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
-  if (ctx.standaloneJoin && series === "ue" && ending === "m") return "anything-offered";
+  if (ctx.standaloneJoin && series === "ue" && ending === ENDING.abstract) return "anything-offered";
   const job = (ctx.standaloneJoin ? joinJobStandalone(codeInventory())[series] : undefined) ?? joinSeriesOf(codeInventory())[series]?.job;
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
-  if (ending === "m") return `${job}.open`;
-  if (ending === "n") return `${job}.named`;
+  if (ending === ENDING.abstract) return `${job}.open`;
+  if (ending === ENDING.named) return `${job}.named`;
   return job;
 }
 
@@ -270,7 +271,7 @@ function restrictorLabel(
   listed: boolean | undefined,
   fillAsk: boolean | undefined,
 ): string {
-  if (ending === "r") {
+  if (ending === ENDING.resume) {
     if (series === "a") return fillAsk ? "when" : "sometimes";
     if (series === "e") return "anytime";
     if (series === "u") return "some-other-time";
@@ -278,10 +279,10 @@ function restrictorLabel(
     if (series === "oe") return "equally-often";
     throw new GlossLabelError(`no restrictor gloss label for "${series}-r"`);
   }
-  const open = ending === "m" ? ".open" : "";
+  const open = ending === ENDING.abstract ? ".open" : "";
   if (series === "a") {
     if (!listed) return `never${open}`;
-    if (ending === "m") return "when.open";
+    if (ending === ENDING.abstract) return "when.open";
     return "only-when";
   }
   if (series === "ua") return `${listed ? "always-except" : "always"}${open}`;
@@ -543,8 +544,8 @@ function rolePieces(word: LexWord, family: XFamily, tables: ClassifyTables): str
   // Reach, part, then the stem; a stem compound keeps its `-x-` (`episode-agent-dog-x-walk`). `-n` names no one: like
   // `-l` it is any such participant, so its stem glosses as on `-l` (`ywozebebun` → `y-role-agent-pill`;
   // roles.md#the-extra-b-party-b).
-  const host = roleStemPieces(family.rightRoots ?? [], word.ending === "n" ? "l" : word.ending, tables, {
-    named: word.ending === "ln",
+  const host = roleStemPieces(family.rightRoots ?? [], word.ending === ENDING.named ? ENDING.concrete : word.ending, tables, {
+    named: word.ending === ENDING.nameInstance,
     pos: word.pos,
   });
   const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
@@ -558,7 +559,7 @@ function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables
   const roots = family.rightRoots ?? [];
   const stem = family.stemHook
     ? hookCompoundGloss(
-        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${family.stemHook.leftEnding}${family.stemHook.hook}` },
+        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook as ExtraNounHook, stem: `${roots[0]}${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}` },
         word.pos,
         tables,
       ).concrete
@@ -587,7 +588,7 @@ function sakeReadingPieces(word: LexWord, family: XFamily, host: string): string
 function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tables: ClassifyTables, antecedent?: LexWord): string[] {
   const stance = labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance");
   // Ability resume (`vowoxar`): the resumed host keeps the ability (can-and-cant.md#ability).
-  if (word.ending === "r" && antecedent) {
+  if (word.ending === ENDING.resume && antecedent) {
     const antecedentFamily = antecedent.family;
     const antecedentHost = antecedentFamily.kind === "x" && antecedentFamily.xFamily === "ability" ? antecedentFamily.leftRoots[0] : undefined;
     // The hostless ability root names no sense, resumed or not (`hodaxol. … hodaxor.` → `h-←ABIL-unable-temporary`).
@@ -602,10 +603,10 @@ function abilityReadingPieces(word: LexWord, family: XFamily, host: string, tabl
   // With no antecedent, a resumed host keeps its arrow, as a plain resume does (`vowuroxar` → `v-←walk-able`), and
   // so does the hostless ability root, which takes the ending as a verb does (can-and-cant.md#ability-fallback:
   // `hodaxor` → `h-←ABIL-unable-temporary`).
-  if (word.ending === "r") return [`←${host}-${stance}`];
+  if (word.ending === ENDING.resume) return [`←${host}-${stance}`];
   // The hostless ability root names no sense, so its abstract **-m** is marked (`wodaxam` → `w-ABIL-able.abstract`,
   // can-and-cant.md#ability-fallback; `hodaxal` → `h-ABIL-able`).
-  if (host === "ABIL" && word.ending === "m") return [`${host}-${stance}${ABIL_ABSTRACT}`];
+  if (host === "ABIL" && word.ending === ENDING.abstract) return [`${host}-${stance}${ABIL_ABSTRACT}`];
   return [`${host}-${stance}`];
 }
 
@@ -634,11 +635,11 @@ function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTab
 /** A holder: its host overlay's gloss, then the holder's stem or, on **-r**, the resumed person. */
 function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
   // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
-  const hostForm = `${family.leftRoots[0]}${family.grade ?? "m"}`;
+  const hostForm = `${family.leftRoots[0]}${family.grade ?? endingCode(ENDING.abstract)}`;
   const host = tables.overlays.get(overlayKey("th", hostForm))?.gloss;
   invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
   // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
-  if (word.ending === "r") {
+  if (word.ending === ENDING.resume) {
     const { overlay: _overlay, ...bare } = word;
     const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
     return [host,...sensePieces(resumed, tables, { antecedent })];
@@ -656,9 +657,9 @@ function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, an
 
 /** A lateral: its direction, then the facing anchor, a landmark or, on **-r**, the resumed anchor. */
 function lateralPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
-  const dir = rootSense(family.leftRoots[0]!, "l", tables, { named: false, pos: word.pos });
+  const dir = rootSense(family.leftRoots[0]!, ENDING.concrete, tables, { named: false, pos: word.pos });
   // **-r** resumes the facing anchor (`howuhethuzozer`, viewpoint.md#a-side-of-a-facing-person).
-  if (word.ending === "r" && !family.landmark) {
+  if (word.ending === ENDING.resume && !family.landmark) {
     const { overlay: _overlay, ...bare } = word;
     const resumed: LexWord = { ...bare, family: { kind: "content", roots: family.rightRoots ?? [] } };
     return [dir, ...sensePieces(resumed, tables, { antecedent })];
@@ -704,7 +705,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
   if (family.xFamily === "lateral") return lateralPieces(word, family, tables, antecedent);
 
   const named = isNameEnding(word.ending);
-  const unpackCitation = word.ending === "n" && !word.pos;
+  const unpackCitation = word.ending === ENDING.named && !word.pos;
   const all = [...family.leftRoots, ...(family.rightRoots ?? [])];
   return all.map((root, i) =>
     rootSense(root, word.ending, tables, {
@@ -725,8 +726,8 @@ export function writingSpanLabel(
   const family = word.family;
   invariant(family.kind === "writingSpan", () => `writingSpanLabel on a ${family.kind} word: ${word.raw}`);
   const payload = family.payload;
-  const stem = payload.endsWith("n") ? payload.slice(0, -1) : payload;
-  if (houseCast()[stem] && payload.endsWith("n")) return houseCast()[stem]!;
+  const stem = payload.endsWith(endingCode(ENDING.named)) ? payload.slice(0, -1) : payload;
+  if (houseCast()[stem] && payload.endsWith(endingCode(ENDING.named))) return houseCast()[stem]!;
   if (houseCast()[payload]) return houseCast()[payload]!;
   return payload;
 }
@@ -737,8 +738,8 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
   if (word.dictionaryCompound) {
     const root = roots[0];
     invariant(root !== undefined, () => `dictionary compound with no root: ${word.raw}`);
-    if (isNameEnding(word.ending)) return titleAgebenName(root, true);
-    const lemma = (word.ending === "m" ? word.rootGloss?.abstract : word.rootGloss?.concrete) || word.rootGloss?.concrete;
+    if (isNameEnding(word.ending)) return titleAgebenName(root, true, tables.inventory);
+    const lemma = (word.ending === ENDING.abstract ? word.rootGloss?.abstract : word.rootGloss?.concrete) || word.rootGloss?.concrete;
     invariant(lemma, () => `dictionary compound ${root} has no English`);
     return hyphenEnglish(lemma);
   }
@@ -749,7 +750,7 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
   }
   const linker = linkerEnglish(word, tables.inventory);
   if (linker) return linker;
-  if (word.pos === "y" && word.ending === "l" && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
+  if (word.pos === "y" && word.ending === ENDING.concrete && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
   if (roots.length === 1) {
     return rootSense(roots[0]!, word.ending, tables, {
       named: isNameEnding(word.ending),
@@ -782,7 +783,7 @@ export function namedInPackage(gloss: string): string {
 
 /** A same-role word glosses its ending like a hook's: open on **-m**, closed on **-l** (`before.open`, `like.closed`). */
 export function sameRoleLabel(row: { gloss: string; senseForm: string }): string {
-  return `${row.gloss}.${row.senseForm.endsWith("l") ? "closed" : "open"}`;
+  return `${row.gloss}.${row.senseForm.endsWith(endingCode(ENDING.concrete)) ? "closed" : "open"}`;
 }
 
 function packedRoleLemma(
@@ -791,7 +792,7 @@ function packedRoleLemma(
   pos: Pos | undefined,
 ): string | undefined {
   if (!pos) return undefined;
-  const bank = ending === "m" ? row.posEnglish.abstract : row.posEnglish.concrete;
+  const bank = ending === ENDING.abstract ? row.posEnglish.abstract : row.posEnglish.concrete;
   return bank[pos];
 }
 
@@ -808,7 +809,7 @@ export function roleStemPieces(
 ): string[] {
   return roots.map((root, i) => {
     const row = i === roots.length - 1 ? tables.published.get(root) : undefined;
-    const verb = row && !opts.named && ending !== "n" ? packedRoleLemma(row, ending, "v") : undefined;
+    const verb = row && !opts.named && ending !== ENDING.named ? packedRoleLemma(row, ending, "v") : undefined;
     return rootSense(root, ending, tables, { ...opts, pos: verb ? "v" : opts.pos });
   });
 }
@@ -829,31 +830,31 @@ export function rootSense(
   } = {},
 ): string {
   if (opts.citationEtymology) {
-    return hyphenEnglish(rowEnglish(root, tables, "m"));
+    return hyphenEnglish(rowEnglish(root, tables, ENDING.abstract));
   }
 
   if (opts.sake && tables.sakeGloss.has(root)) return tables.sakeGloss.get(root)!;
 
   const compound = tables.compounds.get(root);
-  if (compound && ending !== "n" && !opts.named) {
+  if (compound && ending !== ENDING.named && !opts.named) {
     const lemma =
-      ending === "m"
+      ending === ENDING.abstract
         ? compound.abstract || compound.concrete
         : compound.concrete || compound.abstract;
     if (lemma) return hyphenEnglish(lemma);
   }
 
-  if (root === CLOSED.microphone && ending !== "m") {
-    return ending === "l" ? "microphone" : "speaker";
+  if (root === CLOSED.microphone && ending !== ENDING.abstract) {
+    return ending === ENDING.concrete ? "microphone" : "speaker";
   }
 
   const nounSlot = opts.holder || opts.pos === undefined || opts.pos === "z" || opts.pos === "d" || opts.pos === "b";
-  if (ending === "n" && nounSlot && markedPronoun()[root]) return markedPronoun()[root]!;
+  if (ending === ENDING.named && nounSlot && markedPronoun()[root]) return markedPronoun()[root]!;
 
-  if (ending === "n" || opts.named) {
+  if (ending === ENDING.named || opts.named) {
     if (houseCast()[root]) return houseCast()[root]!;
     if (specialPronoun()[root]) return specialPronoun()[root]!;
-    if (opts.named) return titleAgebenName(root, opts.nameLast !== false);
+    if (opts.named) return titleAgebenName(root, opts.nameLast !== false, tables.inventory);
   }
 
   if (tables.sakeGloss.has(root) && opts.sake) {
@@ -863,22 +864,22 @@ export function rootSense(
   const row = tables.published.get(root);
   const packed = row ? packedRoleLemma(row, ending, opts.pos) : undefined;
   if (packed) return hyphenEnglish(packed);
-  const english = rowEnglish(root, tables, ending === "m" ? "m" : "l");
-  return hyphenEnglish(ending === "n" && row?.concrete ? stripFlagSuffix(english) : english);
+  const english = rowEnglish(root, tables, ending === ENDING.abstract ? ENDING.abstract : ENDING.concrete);
+  return hyphenEnglish(ending === ENDING.named && row?.concrete ? stripFlagSuffix(english) : english);
 }
 
 /** A published root's English, abstract first on **-m** and concrete first otherwise; a root with no row or no English throws. */
-function rowEnglish(root: string, tables: ClassifyTables, first: "m" | "l"): string {
+function rowEnglish(root: string, tables: ClassifyTables, first: typeof ENDING.abstract | typeof ENDING.concrete): string {
   const row = tables.published.get(root);
-  const english = first === "m" ? row?.abstract || row?.concrete : row?.concrete || row?.abstract;
+  const english = first === ENDING.abstract ? row?.abstract || row?.concrete : row?.concrete || row?.abstract;
   // A root with no row is a word the lexicon cannot gloss (a rejection); a row with no English is a data bug.
   if (!row) throw new UnknownWordError(root);
   if (!english) throw new Error(`lexicon row ${root} has no English`);
   return english;
 }
 
-function titleAgebenName(root: string, withN: boolean): string {
-  const stem = withN ? `${root}n` : root;
+function titleAgebenName(root: string, withN: boolean, inventory: FormInventory): string {
+  const stem = withN ? `${root}${endingSpelling(ENDING.named, inventory)}` : root;
   return stem.charAt(0).toUpperCase() + stem.slice(1);
 }
 

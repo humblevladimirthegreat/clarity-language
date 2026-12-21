@@ -45,6 +45,7 @@ import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { markerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -53,7 +54,7 @@ const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
  * number by its marker's identity, or a role compound's event by its stem (roles.md#role-compounds).
  */
 export type Antecedent =
-  | { kind: "content"; word: LexWord; stem: string; sense?: "l" | "m" | undefined }
+  | { kind: "content"; word: LexWord; stem: string; sense?: typeof ENDING.concrete | typeof ENDING.abstract | undefined }
   | { kind: "number"; word: LexWord; identity: string; body: string }
   | { kind: "roleFrame"; word: LexWord; stem: string };
 
@@ -231,7 +232,7 @@ export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   const prefix = spellFront(word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? ""), inventory);
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
-  const code = `${word.ending ?? ""}${word.resumeSense ?? ""}`;
+  const code = `${word.ending ? endingCode(word.ending) : ""}${word.resumeSense ? endingCode(word.resumeSense) : ""}`;
   const ending = code && spellCode("parser.WORD_ENDING_CONSTRUCTIONS", code, inventory);
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
@@ -276,7 +277,7 @@ export function isQuestionForce(word: LexWord | undefined): boolean {
 
 function isJoinGap(word: LexWord): boolean {
   if (isDigitlessNumberBlank(word)) return true;
-  if (word.ending !== "r" || word.family.kind !== "joinMarker") return false;
+  if (word.ending !== ENDING.resume || word.family.kind !== "joinMarker") return false;
   return word.reading === "join" || word.reading === "restrictor";
 }
 
@@ -296,11 +297,11 @@ export function classifySharedRole(join: LexWord, shared: CoordShared, inventory
 /** Digitless number **-r** (`g=+`): *some number*, or a fill-ask blank under question — not a resume (digitless-exponents.md#a-number-with-no-digits). */
 export function isDigitlessNumberBlank(word: LexWord): boolean {
   const family = word.family;
-  return family.kind === "number" && word.ending === "r" && isDigitless(family.stem);
+  return family.kind === "number" && word.ending === ENDING.resume && isDigitless(family.stem);
 }
 
 function isNumberAnaphor(word: LexWord): boolean {
-  return word.family.kind === "number" && word.ending === "r" && !isDigitlessNumberBlank(word);
+  return word.family.kind === "number" && word.ending === ENDING.resume && !isDigitlessNumberBlank(word);
 }
 
 /** Special pronouns name conversation roles, not people, so they take no number. */
@@ -316,7 +317,7 @@ function singleRoot(word: LexWord): string | undefined {
 
 /** The root a pronoun is built on: the noun's own, or the one a holder seam names (`thunemozan`, holder.md#naming-a-holder). */
 function pronounRoot(word: LexWord): string | undefined {
-  if (word.ending !== "n") return undefined;
+  if (word.ending !== ENDING.named) return undefined;
   if (isNounSlot(word)) return singleRoot(word);
   const { family } = word;
   return family.kind === "x" && family.xFamily === "holder" && family.rightRoots?.length === 1 ? family.rightRoots[0] : undefined;
@@ -341,7 +342,7 @@ function topicKeyOf(word: LexWord, inventory: FormInventory): string {
 
 /** Identity of a name (`-n`): its roots, plus `-x` for a group. */
 export function nameKey(word: LexWord): string | undefined {
-  if (word.ending !== "n" || word.family.kind === "joinMarker") return undefined;
+  if (word.ending !== ENDING.named || word.family.kind === "joinMarker") return undefined;
   const roots = contentRoots(word);
   if (roots.length === 0 || roots.some((root) => rolePronounRoots().has(root))) return undefined;
   if (isTopicPronoun(word) || isGenericPronoun(word)) return undefined;
@@ -349,7 +350,7 @@ export function nameKey(word: LexWord): string | undefined {
 }
 
 function isRoleAnaphor(word: LexWord): boolean {
-  return word.family.kind === "x" && word.family.xFamily === "role" && word.ending === "r";
+  return word.family.kind === "x" && word.family.xFamily === "role" && word.ending === ENDING.resume;
 }
 
 function isPointer(word: LexWord): boolean {
@@ -368,7 +369,7 @@ export function holderRoots(word: LexWord): string[] {
 }
 
 function isContentAnaphor(word: LexWord): boolean {
-  if (word.ending !== "r") return false;
+  if (word.ending !== ENDING.resume) return false;
   if (word.reading === "sake") return false;
   if (word.reading === "restrictor" || word.reading === "overlay") return false;
   if (word.family.kind === "joinMarker") return false;
@@ -552,7 +553,7 @@ function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
     ctx.anaphors.push({ pronoun: word, kind: "tag", boundRebind: true, ...(named ? { antecedent: named } : {}) });
     return;
   }
-  const each = word.ending === "l" && group !== undefined && isQuantifierFence(group.join);
+  const each = word.ending === ENDING.concrete && group !== undefined && isQuantifierFence(group.join);
   if (each) ctx.reach ??= { shadowed: new Map(), bound: new Set() };
   if (ctx.reach && !ctx.reach.shadowed.has(vowel)) ctx.reach.shadowed.set(vowel, ctx.tags.get(vowel));
   if (each) ctx.reach!.bound.add(vowel);
@@ -568,7 +569,7 @@ function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
 function isQuantifierFence(join: LexWord): boolean {
   if (join.family.kind !== "joinMarker") return false;
   const series = join.family.series;
-  return (series === "ua" && join.ending !== "n") || series === "u";
+  return (series === "ua" && join.ending !== ENDING.named) || series === "u";
 }
 
 /**
@@ -669,13 +670,13 @@ function recallTag(ctx: Ctx, word: TagWord): void {
   }
   const tagged = bindings as TagBinding[];
   const pair = tagged.length > 1;
-  if (word.ending === "r" || word.ending === "n") {
+  if (word.ending === ENDING.resume || word.ending === ENDING.named) {
     bind.antecedent = tagged[0]!.word;
     if (pair) bind.antecedents = tagged.map((binding) => binding.word);
     ctx.referents.set(word, tagged.map((binding) => binding.key).sort().join("&"));
     return;
   }
-  if (word.ending !== "m") return;
+  if (word.ending !== ENDING.abstract) return;
   const open = ctx.clauses.at(-1);
   const earlier = ctx.anchors.slice(0, open?.before ?? ctx.anchors.length).reverse();
   for (const anchor of earlier) {
@@ -702,17 +703,17 @@ function recallTag(ctx: Ctx, word: TagWord): void {
 }
 
 function considerTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
-  if (word.ending === "l") assignTag(ctx, word, slot);
+  if (word.ending === ENDING.concrete) assignTag(ctx, word, slot);
   // `zwan` after a phrase assigns, as `zwal` does; a bare `zwan`, `zwanx` or `zwaon` only recalls.
-  else if (word.ending === "n" && !word.plural && word.family.vowels.length === 1 && (slot === "tag" || slot === "groupTag")) {
+  else if (word.ending === ENDING.named && !word.plural && word.family.vowels.length === 1 && (slot === "tag" || slot === "groupTag")) {
     assignTag(ctx, word, slot);
   } else recallTag(ctx, word);
 }
 
 /** Which sense of its stem a word carries: **-l** / **-m**, or a resume's own pin or its antecedent's (resume-sense.md#resume-sense). */
-function sensePinned(ctx: Ctx, word: LexWord): "l" | "m" | undefined {
-  if (word.ending === "l" || word.ending === "m") return word.ending;
-  if (word.ending !== "r") return undefined;
+function sensePinned(ctx: Ctx, word: LexWord): typeof ENDING.concrete | typeof ENDING.abstract | undefined {
+  if (word.ending === ENDING.concrete || word.ending === ENDING.abstract) return word.ending;
+  if (word.ending !== ENDING.resume) return undefined;
   if (word.resumeSense) return word.resumeSense;
   const bound = ctx.anaphors.find((item) => item.pronoun === word)?.antecedent;
   if (!bound) return undefined;
@@ -788,7 +789,7 @@ type BlankRole = "z" | "d" | "b" | "number";
  */
 function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
   units.forEach((unit, i) => {
-    if (unit.kind !== "hook" || unit.job !== "span" || unit.word.ending !== "r") return;
+    if (unit.kind !== "hook" || unit.job !== "span" || unit.word.ending !== ENDING.resume) return;
     const before = units[i - 1];
     const head = before?.kind === "np" ? before.coord.parts[0]?.items[0] : undefined;
     let role: BlankRole | undefined;
@@ -843,7 +844,7 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
     return;
   }
   const hook = joinHook(word);
-  if (!hook?.endsWith("r")) return;
+  if (!hook?.endsWith(endingCode(ENDING.resume))) return;
   const time = word.pos === "h";
   const found = [...ctx.landmarks].reverse().find((landmark) => !time || landmark.time);
   ctx.anaphors.push({ pronoun: word, kind: "landmark", ...(found ? { antecedent: found.word } : {}) });
@@ -859,13 +860,13 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
 function considerAsOf(ctx: Ctx, word: LexWord): void {
   const letter = word.pos;
   if (!letter) return;
-  if (word.ending === "m") {
+  if (word.ending === ENDING.abstract) {
     const pair: AsOfPair = { word };
     ctx.asOf.set(letter, pair);
     ctx.asOfOpen = pair;
     return;
   }
-  if (word.ending !== "r") return;
+  if (word.ending !== ENDING.resume) return;
   const pair = ctx.asOf.get(letter);
   const antecedent = pair?.snapshot ?? pair?.word;
   ctx.anaphors.push({ pronoun: word, kind: "asOf", ...(antecedent ? { antecedent } : {}) });
@@ -887,7 +888,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
   else if (isPointer(word)) bindPointer(ctx, word);
   else if (isContentAnaphor(word)) bindContent(ctx, word);
   else if (isAsOfOverlay(word)) considerAsOf(ctx, word);
-  else if (word.plural && word.ending === "n" && isNounSlot(word)) bindNamedGroup(ctx, word);
+  else if (word.plural && word.ending === ENDING.named && isNounSlot(word)) bindNamedGroup(ctx, word);
   else bindLandmark(ctx, word);
   noteLandmark(ctx, word, slot);
 
