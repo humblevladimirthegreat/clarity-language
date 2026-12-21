@@ -43,6 +43,8 @@ import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
+import { defaultFormInventory } from "../src/forms/inventory.js";
+import { endingSpelling } from "../src/parse/ending-jobs.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
@@ -430,19 +432,20 @@ function arityRows(params: Params): string {
   if (!cells.length) throw new Error("no arity cell matches the block's parameters");
   const english = (c: ArityCell, grid = false) =>
     cell(c.english + (c.shared && stage !== "B" ? `; + SHARED ${c.shared}` : "") + (grid && c.idiom ? " (idiom)" : ""));
+  const word = (c: ArityCell) => c.series + endingSpelling(c.ending, defaultFormInventory());
   if (params["layout"]?.[0] === "grid") {
     const rows = new Map<string, [ArityCell | undefined, ArityCell | undefined]>();
     for (const c of cells) {
-      const row = rows.get(c.series + c.ending) ?? [undefined, undefined];
+      const row = rows.get(word(c)) ?? [undefined, undefined];
       row[c.items === 1 ? 0 : 1] = c;
-      rows.set(c.series + c.ending, row);
+      rows.set(word(c), row);
     }
     return table(
       ["Ageben", "One item", "No items"],
       [...rows].map(([key, [one, none]]) => [`\`z${key}\``, one ? english(one, true) : "—", none ? english(none, true) : "—"]),
     );
   }
-  const form = (c: ArityCell) => `\`z${c.series}${c.ending}\``;
+  const form = (c: ArityCell) => `\`z${word(c)}\``;
   if (items?.length === 1) return table(["Ageben", "Use", "English"], cells.map((c) => [form(c), cell(c.use), english(c)]));
   return table(["Ageben", "Items", "English"], cells.map((c) => [form(c), c.items === 1 ? "one" : "none", english(c)]));
 }

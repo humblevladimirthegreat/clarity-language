@@ -9,11 +9,13 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
+import { defaultFormInventory } from "../src/forms/inventory.js";
+import { endingSpelling } from "../src/parse/ending-jobs.js";
 import { splitAnchor } from "../src/grammar/check.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
-import { slotString } from "../src/grammar/render.js";
+import { endingSpellings, slotString } from "../src/grammar/render.js";
 import { deriveFamilyRow } from "../src/grammar/traits.js";
 import type { DerivedFamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
@@ -49,11 +51,10 @@ export type Kind = keyof typeof KINDS;
 export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string };
 
 const slots = (ss: readonly Slot[]): string => ss.map(slotString).join(", ");
-
 function partnerExceptions(p: Partner): string[] {
   const head = `${p.need} partner ${p.side} ${slotString(p.slot)}`;
   const out: string[] = [];
-  if (p.unlessEnding?.length) out.push(`${head}: not on -${p.unlessEnding.join(" / -")}`);
+  if (p.unlessEnding?.length) out.push(`${head}: not on -${endingSpellings(p.unlessEnding).join(" / -")}`);
   for (const e of p.except ?? []) out.push(`${head}: not for ${slotString(e.host)} + ${slotString(e.partner)}${e.amount ? ` (amount ${slotString(e.amount)})` : ""}`);
   return out;
 }
@@ -114,7 +115,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;
-    const what = `\`${c.series}\` + \`-${c.ending}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    const what = `\`${c.series}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
     out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
   }
   return out;
