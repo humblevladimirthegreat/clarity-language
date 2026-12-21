@@ -219,9 +219,10 @@ export function enforceAsideTopics(
 /** Clause- and discourse-level checks on a parsed and resolved result. */
 /**
  * `cite`: the text is a cite's words, whose topic pronoun may stay unbound (`ParseOptions.cite`). `afterSentence`: a
- * sentence stands right before the text (`ParseOptions.afterSentence`).
+ * sentence stands right before the text (`ParseOptions.afterSentence`). `spanClosed`: the text is a cite's or an aside's
+ * words, whose close ends the last sentence.
  */
-export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false): void {
+export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false, spanClosed = cite): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
     const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
@@ -257,10 +258,10 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     }
   }
   // Only a text of one sentence may leave its final period off (the row `finalPeriod`, speech-moves.md#turn-y); a cite's
-  // close ends its last turn.
+  // or an aside's close ends its last turn.
   const last = result.utterances.at(-1);
   const sentences = result.utterances.reduce((count, { bodies }) => count + Math.max(1, bodies.length), 0);
-  if (last && sentences > 1 && !turnEnded(last, cite)) throw new ConstructionError("finalPeriod", `the last of ${sentences} sentences`);
+  if (last && sentences > 1 && !turnEnded(last, spanClosed)) throw new ConstructionError("finalPeriod", `the last of ${sentences} sentences`);
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
   visitResult(result, structureVisitor(tables, places));
   visitResult(result, {

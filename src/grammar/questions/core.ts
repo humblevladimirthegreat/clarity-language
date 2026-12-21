@@ -160,6 +160,8 @@ export const grammar = {
         { anchor: "questions.md#question", quote: "No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?*" },
         { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" },
         { anchor: "more-turn-words.md#doubled-act", quote: "With no body, a doubled question word presses about what was just said, as a single one asks: `yel yel.` is *What?!*" },
+        { anchor: "more-turn-words.md#doubled-act", quote: "No body: `yel yel.` = *What?!*, pressing about what was just said; a doubled statement, command or prohibition word needs its body." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "No body: a pair whose first word asks asks about what was just said (`yel yul.` = *Not really?*); a pair whose first word states, commands or forbids needs a body." },
         { anchor: "more-turn-words.md#stacked-acts", quote: "When its first word asks, a pair with no body asks about what was just said, and the second word still says how it sounds: `yel yul.` hopes for *no* (*Not really?*)." },
       ],
       accept: [

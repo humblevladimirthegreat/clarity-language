@@ -26,7 +26,7 @@ const unread = (ageben: string, source: string): CorpusEntry =>
 const reloaded = (cache: TripCache): TripCache => new TripCache(JSON.parse(JSON.stringify(cache.used())));
 
 // An ok trip, a gap (with its non-enumerable error), a different one, and a gap whose gloss does not spell (no error).
-const TEXTS = ["zexual blohahal vezuvel.", "dazozon vayebel. yel zalazun honuhother blohel vehohel", "zodozel al bler dar vayebel.", "zazozoxalazun vowurol."];
+const TEXTS = ["zexual blohahal vezuvel.", "dazozon vayebel. yel zalazun honuhother blohel vehohel.", "zodozel al bler dar vayebel.", "zazozoxalazun vowurol."];
 
 describe("trip cache", () => {
   const first = new TripCache();

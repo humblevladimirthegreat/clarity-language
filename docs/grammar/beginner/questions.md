@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
-- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
+- #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 17 grammar row cites (src/grammar/)
 - #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 35 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #fill-all: 14 grammar row cites (src/grammar/)
@@ -62,7 +62,7 @@ row reading.bareQuestion | placement | allowed
   template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
-  also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts
+  also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yel.
   teach: yel. ; yem. ; yer. ; yel yel. ; yel yul.
 -->

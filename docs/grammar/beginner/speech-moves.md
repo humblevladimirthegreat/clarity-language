@@ -42,7 +42,7 @@ To start a new speech move (one statement, question, command, or other act), use
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. Every sentence ends with a period; only a text of one sentence may leave it off, so the last of two or more sentences takes its period too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #turn-y | rows 384cbc9affda | prose 2346cdc88cb3 | confirmed by agent 2026-12-21, prose changed
+stamp: #turn-y | rows 08110bb2ba7b | prose 6842539e398d | confirmed by agent 2026-12-21, prose changed
 rows: 2 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
@@ -53,15 +53,13 @@ row turnMidSentence | predicate | allowed | rejects turnMidSentence
   reject: zodozel yel vowurol.
 row finalPeriod | predicate | allowed | rejects finalPeriod
   predicate: enforceResult (kept as code)
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, questions.md#question
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, questions.md#question, questions.md#question
   accept: zodozel vowurol.
-  teach: zodozel vowurol.
+  teach: zodozel vowurol. ; yel zazozon vowurol.
   reject: zazozon vowurol. yel zazozon vowurol
 -->
 
 A **turn** is one speech move: a statement, question, command, or other act, including talking only to yourself. A `/y/` word starts a new turn, so the `/y/` words go at the start of the turn, before its **body** (the subject, object, verb, and the rest of the clause). A period closes the body. Spoken, a period is a **rest**: one silent beat.
-
-Every sentence ends with a period. Only a text of a single sentence may leave it off, so when two or more sentences follow each other, the last one takes its period too.
 
 > `zodozel vowurol.`
 >
@@ -70,6 +68,8 @@ Every sentence ends with a period. Only a text of a single sentence may leave it
 > "A dog walks."
 
 Both words here are the body, so a `/y/` word for this turn goes in front of `zodozel`. One after `vowurol` would come after a finished body, so it would never belong to that body: it would start the next turn.
+
+Every sentence ends with a period. Only a text of a single sentence may leave it off, so when two or more sentences follow each other, the last one takes its period too.
 
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; the whole turn, or before a clause. A `/y/` word in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `yagayun`. A call only says who is addressed, never changes the claim → it changes nothing a stance word says. Like every `/y/` word, the call goes before the clause, so before a stance word too. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->

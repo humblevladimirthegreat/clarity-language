@@ -43,8 +43,8 @@ describe("realizer: existence and phrases", () => {
     assert.match(realized("zragel oel zrazal")[0]!, /does not parse .*short reply/);
   });
 
-  it("round-trips a phrase as a phrase, and a text's last sentence alone when only it has no end mark", () => {
-    for (const text of ["zragel oel zrazal", "zuwedaxubudal", "zazozon vowurol. har"]) {
+  it("round-trips a phrase as a phrase, a text of one sentence with no end mark", () => {
+    for (const text of ["zragel oel zrazal", "zuwedaxubudal"]) {
       const readings = readTurn(text, tables);
       const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
       assert.equal(trip.verdict, "ok", `${text}: ${trip.detail ?? trip.path ?? ""}`);

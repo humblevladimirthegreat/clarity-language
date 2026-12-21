@@ -466,9 +466,9 @@ describe("resolve — topic (topic.md#topic)", () => {
     assert.equal(resume("alazuxan. zazozon vowurol. yaol alazuxun. zazozor vehohel.")?.antecedent, undefined);
   });
 
-  it("takes a second greeting from one name as goodbye, but not a citation with no period after it (word-endings.md#greeting)", () => {
+  it("takes a second greeting from one name as goodbye; the last of two sentences takes its period (word-endings.md#greeting, speech-moves.md#turn-y)", () => {
     assert.deepEqual(resolveOf("azozon. azozon.").goodbyes, [{ utteranceIndex: 0, bodyIndex: 1 }]);
-    assert.deepEqual(resolveOf("azozon. azozon").goodbyes ?? [], []);
+    assert.throws(() => resolveOf("azozon. azozon"), /needs its period/);
     // In a cite's words the cite's close ends the last sentence.
     assert.deepEqual(parse("azozon. azozon", tables, { cite: true }).resolve?.goodbyes, [{ utteranceIndex: 0, bodyIndex: 1 }]);
   });

@@ -376,7 +376,7 @@ describe("round trip", () => {
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. yel zalazun honuhother blohel vehohel";
+    const text = "dazozon vayebel. yel zalazun honuhother blohel vehohel.";
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
