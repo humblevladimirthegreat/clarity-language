@@ -150,7 +150,7 @@ describe("word-kind traits", () => {
     assert.deepEqual(seated!.slots, [{ letters: ["z", "d", "b"] }]);
     assert.equal(seated!.slotsList, "allowed");
     assert.equal("seats" in seated!, false);
-    assert.deepEqual(ending!.slots, [{ endings: ["l", "m"] }]);
+    assert.deepEqual(ending!.slots, [{ endings: ["concrete", "abstract"] }]);
   });
 
   it("gives a complement its twin's rejection, and the letters the twin and the other complements leave over, in place", () => {
@@ -172,7 +172,7 @@ describe("word-kind traits", () => {
     const retired: ConstructionRow = { id: "retiredNotYet", shape: "word", retired: true, status: "closed", decision: "D-76", accept: [], reject: [] };
     const [row] = expandRows([retired]);
     assert.equal(row!.rejection, "retiredNotYet");
-    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["n"] }]);
+    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["named"] }]);
     assert.match(row!.message!, /NOT YET/);
     assert.equal(row!.slotsList, "rejected");
     assert.equal(expandRows([{ ...retired, predicate: "retiredNotYet" }])[0]!.slotsList, undefined);

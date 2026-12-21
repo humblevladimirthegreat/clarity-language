@@ -52,7 +52,7 @@ describe("specPrompt", () => {
       english: "As for a dog: it walks.",
       gloss: "x-dog | z-TOPIC | v-walk",
       ageben: "xodozel zalen vowurol.",
-      topic: { root: "odoze", ending: "l", gloss: "dog" },
+      topic: { root: "odoze", ending: "concrete", gloss: "dog" },
       meaning: JSON.parse(JSON.stringify(source.meaning)),
     });
   });
