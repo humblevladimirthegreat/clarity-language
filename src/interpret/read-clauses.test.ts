@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { houseTables } from "../lint/practice-fixtures.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { parse } from "../parse/index.js";
 import { coverage } from "./coverage.js";
 import { sameReadings } from "./equal.js";
@@ -109,6 +110,22 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
     // With no sentence after it, the word is a term of its own and its link points nowhere.
     const [bare] = readText("zazozon vayebel darn.", tables);
     assert.deepEqual([bare!.claim.roles.d?.kind, bare!.links.find((l) => l.kind === "standIn")!.to], ["pronoun", undefined]);
+  });
+});
+
+describe("dependents.md#dependent-clauses: a `/ɡ/` word right after `darl` describes its clause", () => {
+  it("lands on the clause term, its word read once, and the reading differs from the one without it", () => {
+    // The house tables have no `gamahum`.
+    const lexicon = loadDefaultTables();
+    const text = "zazozon vayebel darl gamahum zalazun vowurol.";
+    const [reading] = readText(text, lexicon);
+    const d = reading!.claim.roles.d;
+    if (d?.kind !== "clause") throw new Error("the stand-in's role is not its clause");
+    assert.deepEqual([d.reading.id, d.details?.map((detail) => [detail.key, detail.words.map((w) => w.raw)])], [`${reading!.id}/d`, [["slot:adj", ["gamahum"]]]]);
+    const result = parse(text, lexicon);
+    const cover = coverage(result, readParse(result, { tables: lexicon }));
+    assert.deepEqual([cover.missing, cover.doubled], [[], []]);
+    assert.equal(sameReadings(text, "zazozon vayebel darl zalazun vowurol.", lexicon).verdict, "different");
   });
 });
 

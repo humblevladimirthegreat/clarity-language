@@ -10,7 +10,7 @@ import { match } from "./match.js";
 import { readText } from "./read.js";
 import { clashes, giveUp, stands, whyNot, type SolveOptions, type StandsResult } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
-import { splitAtom } from "./solve-clingo.js";
+import { call, splitAtom } from "./solve-clingo.js";
 import { translate } from "./translate.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -307,6 +307,15 @@ describe("solve: limits", () => {
     const own = await follows(may, q(`yel thomam ${every}`), base);
     assert.deepEqual([own.verdict, own.because, own.switches], ["yes", ["t:0.0"], ["couldBe"]]);
     assert.equal((await couldBe(may, q("zual godozel vezuvel."), base)).verdict, "unknown");
+  });
+
+  it("a core-guided --opt-strategy=usc call returns the optimal witness and skips the bound entries", async () => {
+    const r = await call("{ a; b }.\n:- not a, not b.\n#minimize { 1,a : a; 2,b : b }.", 0, ["--opt-mode=optN", "--opt-strategy=usc"]);
+    assert.equal(r.ok, true);
+    if (!r.ok) return;
+    assert.equal(r.unsat, false);
+    assert.deepEqual(r.witnesses.at(-1), ["a"]);
+    assert.equal(r.witnesses.length, r.costs.length);
   });
 
   it("splitAtom keeps strings and nested terms whole", () => {

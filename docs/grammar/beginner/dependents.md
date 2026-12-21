@@ -77,7 +77,7 @@ row word.reading.standIn | word | allowed
   prefer: realizer standInLeaf
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vayebel darl gamahum zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
 row word.ending.standInLocked | word | allowed
   slot: -rl
   reads: link | key ending:standInLocked
@@ -157,6 +157,14 @@ Sometimes a whole sentence fills one role in another sentence. In *Azozon tells 
 > "Azozon tells Alazun that the dog runs."
 
 Alazun is the person told, a plain `/b/` word in the main sentence, so `balazun` comes before `darl`. The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing.
+
+Here `gamahum` *challenging* comes right after `darl`, so it describes what Azozon sees, the fact that Alazun walks:
+
+> `zazozon vayebel darl gamahum zalazun vowurol.`
+>
+> z-Azozon | v-see | [d-that-clause | g-challenge] | z-Alazun | v-walk
+>
+> "Azozon sees that Alazun walks, which is challenging."
 
 You write the inner sentence like any other, with two things to watch. Don't open it with `/y/`, because it isn't a new turn, and the stand-in's vowel already says what kind of content it is (`a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that} for *that …*). And where English drops the person who does its verb (*wants to walk*), write the name again as a `/z/` word. Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject).
 

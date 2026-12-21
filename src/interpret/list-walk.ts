@@ -86,10 +86,13 @@ export function termReadings(term: Term): Reading[] {
   return [];
 }
 
-/** What a term holds: a list its members (with `role`) and `listHolds`; a clause its reading; else frames, details, readings. */
+/**
+ * What a term holds: a list its members (with `role`) and `listHolds`; a clause the details on its stand-in word and its
+ * reading; else frames, details, readings.
+ */
 export function termHolds(term: Term, role: string | undefined): Part[] {
   if (term.kind === "list") return [...term.members.map((m) => termPart(m, role)), ...listHolds(term)];
-  if (term.kind === "clause") return [readingPart(term.reading)];
+  if (term.kind === "clause") return [...(term.details ?? []).map(detailPart), readingPart(term.reading)];
   const details = "details" in term ? (term.details ?? []) : [];
   return [...(term.frames ?? []).map(framePart), ...details.map(detailPart), ...termReadings(term).map(readingPart)];
 }

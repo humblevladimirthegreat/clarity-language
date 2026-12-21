@@ -486,10 +486,10 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   }
 }
 
-const isMinus = (m: NumberMarker) => m === "-" || m === "ru";
+const isMinus = (m: NumberMarker) => m === "-";
 
 /** True for the rank marker of a number, `ro` or its shorthand `#` (a rank from the start). */
-export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
+export const isRankMarker = (m: NumberMarker) => m === "#";
 
 /**
  * The rows a `/th/` number runs, in the order the parser raises them: `th#-` first, then a minus with digits, a likelihood
@@ -497,7 +497,7 @@ export const isRankMarker = (m: NumberMarker) => m === "#" || m === "ro";
  */
 const STANCE_NUMBER_ROWS = ["number.reserved.stanceFromEnd", "number.reserved.stanceMinus", "number.reserved.stanceLikelihoodRange", "handDepth", "handDepth.digitless"];
 
-const isCountMarker = (m: NumberMarker) => m === "+" || m === "ra" || isMinus(m);
+const isCountMarker = (m: NumberMarker) => m === "+" || isMinus(m);
 
 /**
  * A count's groups with no exponent count in thousands, as English commas do (`g+5,860`), so in a run of

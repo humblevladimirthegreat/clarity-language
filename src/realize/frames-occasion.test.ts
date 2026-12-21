@@ -35,4 +35,9 @@ describe("realizer: occasions", () => {
     const text = "zawan vebal huxal blarl zayan vavobol al blohahal.";
     assert.deepEqual(realized(text), [`z-listener | v-hear | [h-from-x-never | bl-that-clause] | z-interlocutors | v-go | [in | bl-house] → ${text}`]);
   });
+
+  it("spells hal after a verb list's shared occasion inside the list's bracket, the occasion once (restrictors.md#only-when-never-hal)", () => {
+    const text = "zazozon vowurol veruvol val herulal hal.";
+    assert.deepEqual(realized(text), [`z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when] → ${text}`]);
+  });
 });

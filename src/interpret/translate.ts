@@ -324,6 +324,10 @@ export class Translator {
         // A content clause is one term; the stand-in that names it is written with it. Row 64: the term is the
         // sentence's own, with its denial and the joins between its clauses (`sentenceTerm`).
         if (!this.visited.includes(t.reading)) this.visited.push(t.reading);
+        // A `/ɡ/` word on the stand-in word describes the clause (dependents.md#dependent-clauses: `darl gamahum`); no row
+        // writes it, so it is left, not dropped.
+        const described = t.details?.[0];
+        if (described) throw new NoRow({ construction: described.construction, key: described.key, reason: "noRow" });
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
         reportedQuestion(this, t.reading, ctx);
         const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
@@ -1065,7 +1069,7 @@ export class Translator {
     if (factor) {
       if (ending !== ENDING.concrete || n !== 2 || claim.verb) return undefined;
       // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
-      const inverse = ["-", "ru"].includes(wordStem(factor)?.marker ?? "");
+      const inverse = wordStem(factor)?.marker === "-";
       const v = this.value(factor);
       if (inverse && !/^v\(-/.test(v)) return undefined;
       const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];

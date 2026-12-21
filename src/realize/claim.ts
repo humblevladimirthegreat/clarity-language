@@ -22,7 +22,7 @@ import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB
 import { preferOf } from "./rows.js";
 import { standInWords, type StandInWords } from "./body-stand-in.js";
 import { afterPhrase, liftRanges } from "./terms-range.js";
-import { endsBeforeFraction } from "./terms-thing.js";
+import { endsBeforeFraction, isCountPredicate, isFractionPredicate } from "./terms-thing.js";
 import { isBareStandIn } from "./terms-stand-in.js";
 import { blankTerm } from "./terms-blank.js";
 import { askedHNumberLeaf } from "./numbers.js";
@@ -151,7 +151,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => isActKey(frame.key));
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], detailsBefore: [], early: [], writers };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], listRestrictors: [], detailsBefore: [], early: [], writers };
 }
 
 let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;
@@ -331,8 +331,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     else if (term && "frames" in term && (toneMark(term.frames, "word") ?? toneMark(term.frames, "span"))) restMarks.set(piece, OWN_MARK);
     return piece;
   };
-  // Whether the lone subject's phrase ends in a plain noun or count, which makes a minus number predicate right after
-  // it a fraction (measures-and-percent.md#fractions: `zodozel grugel`).
+  // Whether the subject's phrase ends in a plain noun or count, which makes a minus number predicate right after it a
+  // fraction (measures-and-percent.md#fractions: `zodozel grugel`), with a verb or with none.
   let fractionNext = false;
   const piece = (r: Role): string[] => {
     const term = claim.roles[r]!;
@@ -348,7 +348,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     // Read before the term is written, which takes its tag.
-    if (lone && claim.predicate.length && standIn === undefined) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
+    if (r === "z" && claim.predicate.length && standIn === undefined) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
     return afterPhrase(withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ranges);
   };
   // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.
@@ -388,11 +388,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     holdsSentence ||= standIns.trailing.length > kept;
     return words ?? verbTerm(term, tables, style);
   };
+  // A bare restrictor whose occasions are the list's shared words ends the list's bracket (frames-occasion.ts).
   const withShared = (words: string): string => {
-    if (shared === undefined && !sharedAdverbs.size) return words;
+    if (shared === undefined && !sharedAdverbs.size && !slots.listRestrictors.length) return words;
     if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared ?? "h"}/ part the verb list does not take`);
     const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables), PLACEHOLDER));
-    return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs].join(" | ")}]`;
+    return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs, ...slots.listRestrictors].join(" | ")}]`;
   };
   const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
@@ -414,6 +415,17 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const blankVerb = claim.verb?.kind === "blank";
   const blankFirst = actOrdered !== "command" && (askedFirst.length > 0 || blankRoles || blankVerb || claim.predicate.some(askedPredicate));
   const order = blankFirst ? "statement" : actOrdered;
+  // The predicate follows the subject when no word is written between them: with no verb, nothing from `framedEarly` to
+  // `verb` (body-order.ts); with one, the subject's group ends the roles before it and takes the predicate (below).
+  const nextToSubject =
+    fractionNext && !blankFirst && (claim.verb ? order === "statement" && frontRoles.at(-1) === "z" : !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length);
+  // A predicate after a plain count predicate is a fraction too (measures-and-percent.md#fractions: `grabal grugel`), as
+  // the reader takes it (`isCountBefore`, morph-gloss.ts).
+  const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 ? nextToSubject : isCountPredicate(claim.predicate[at - 1]!))));
+  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
+  // With a verb, a fraction predicate stays right after the subject's phrase, before the verb, where the glosser reads it
+  // (`endsBeforeFraction`); after the verb it would be a plain minus number.
+  if (claim.verb && nextToSubject && isFractionPredicate(claim.predicate[0]!)) groups.at(-1)!.push(...predicate.splice(0));
   // The blank roles' pieces, taken out of the places their roles have in a statement.
   const takeBlanks = (pieces: string[][], of: readonly Role[]): string[] => {
     const taken = pieces.filter((_, i) => asksRole(of[i]!));
@@ -424,10 +436,6 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const questionLead = order === "question" ? (groups.shift() ?? []) : [];
   const before = groups.flat();
   const after = [...barePieces, ...backGroups.flat()];
-  // The predicate follows the subject when no word is written between them (body-order.ts: `framedEarly` to `verb`).
-  const nextToSubject = fractionNext && !blankFirst && !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length;
-  const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 && nextToSubject)));
-  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
   const blankPredicate = blankFirst && !blankRoles && !blankVerb ? predicate.splice(0) : [];
   // With no predicate and no noun that a `/ɡ/` word ends, the hook pairs with the number an extra noun's landmark ends
   // in, right after that extra noun (`[in | [bl-room | g-_3]] | including | g-_5`).
@@ -440,7 +448,9 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   standIns.skipUnwritten();
   // A claim's adverb on a verb list goes before the subject, where it covers every joined verb; between the subject and
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
-  const verbListFront = order === "statement" && claim.verb?.kind === "list" && claim.roles.z && before.length ? details.before : [];
+  // A list of one verb (`vowurol vul`, a denied verb with its shared hinge) has no other verb to cover, so its adverbs keep
+  // their place after the subject.
+  const verbListFront = order === "statement" && claim.verb?.kind === "list" && claim.verb.members.length > 1 && claim.roles.z && before.length ? details.before : [];
   const front = [...coveringFront, ...verbListFront];
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, blankPredicate, standInClause: standIns.trailing };
   // A fill-ask's blank roles and blank verb go where the fill-ask row places them (`ask.fillAsk`); with none, the position is a

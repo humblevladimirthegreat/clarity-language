@@ -55,6 +55,11 @@ export type FrameSlots = {
   occasions: Set<MeaningDetail>;
   /** Restrictors with their occasions that cover no other frame, written after the verb. */
   restrictors: string[];
+  /**
+   * The bare restrictor whose occasions are a verb list's shared words (restrictors.md#only-when-never-hal), written
+   * inside the list's bracket after them (`[v-walk | v-run | v-and | h-rain | h-only-when]`).
+   */
+  listRestrictors: string[];
   /** The writers of hosted content, which every frame realizer writes a hosted clause, cite or opaque span with. */
   writers: HostedWriters;
   /** The words a frame writes among the adverbs right before the verb (a loan adverb, spans.md#pos), after the claim's own. */

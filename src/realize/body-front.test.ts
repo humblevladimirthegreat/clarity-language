@@ -26,4 +26,8 @@ describe("realizer: adverbs on a verb list", () => {
       assert.deepEqual(realized(text), [text], text);
     }
   });
+  it("keeps a one-verb list's adverbs after the subject, with no other verb for the front to cover", () => {
+    const text = "zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.";
+    assert.deepEqual(realized(text), [text]);
+  });
 });

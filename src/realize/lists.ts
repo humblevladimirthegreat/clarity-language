@@ -280,7 +280,10 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     // Only a first fence with no items is the standalone join; a later fence closes the ones before it.
     const standalone = style.standalone && i === 0 && !members.length;
     const plainJoin = values["ending"] !== ENDING.named ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
-    const join = `${tones[0]?.values["mark"] ?? ""}${plainJoin}`;
+    // On a landmark, the `u` join keeps the items' `bl-` (hooks.md#extra-noun: `zazozon el blohahal blezahol blul.`,
+    // `blur`); the pages write the other joins after `bl-` items plain (`blodahal blozedel bal`).
+    const hostedJoin = style.landmark && values["series"] === "u" ? plainJoin.replace(/^b-/, "bl-") : plainJoin;
+    const join = `${tones[0]?.values["mark"] ?? ""}${hostedJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
     const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];

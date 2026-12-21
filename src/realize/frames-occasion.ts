@@ -69,10 +69,26 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values["series"] ?? "?"} on -${frame.values["ending"] ?? "?"}`);
   if (degrees.length) return [unit([...degrees, leaf])];
-  const pieces = occasions.map((detail) => occasionWord(detail, slots));
   for (const detail of occasions) slots.occasions.add(detail);
+  // Occasions that are the verb list's shared words (`zazozon vowurol veruvol val herulal hal`) are written by the list,
+  // and the bare restrictor goes inside its bracket after them (`listRestrictors`, claim.ts `withShared`).
+  const listShared = listSharedDetails(slots);
+  const own = occasions.filter((detail) => !listShared.has(detail));
+  if (own.length < occasions.length) {
+    if (own.length || landmark || frame.values["ask"] !== undefined) throw noRule("a restrictor on a verb list's shared words with its own occasions, landmark or ask");
+    slots.listRestrictors.push(leaf);
+    return [];
+  }
+  const pieces = occasions.map((detail) => occasionWord(detail, slots));
   if (!landmark) return [...pieces, leaf];
   return [...pieces, unit([leaf, hostedLandmark(landmark, slots.writers, slots.tables)])];
+}
+
+/** The SHARED words of the claim's verb list (the same objects a restrictor's occasions hold), or none. */
+function listSharedDetails(slots: FrameSlots): Set<MeaningDetail> {
+  const verb = slots.view.claim.verb;
+  if (verb?.kind !== "list") return new Set();
+  return new Set([...(verb.sharedDetails ?? []), ...verb.parts.flatMap((part) => part.shared ?? [])]);
 }
 
 /**
@@ -85,6 +101,11 @@ function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:w") return false;
   const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
+  // Written inside the verb list, it can't stand first to cover another frame.
+  if (!pieces.length) {
+    if (coversLater(slots.view, index)) throw noRule("a restrictor on a verb list's shared words that covers another frame");
+    return true;
+  }
   if (frame.values["ask"] !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
   // The `/w/` one has no row with a `prefer` (its restrictor row is `/h/`'s), so it keeps the `restrictors` position.
   else if (frame.key === "lexReading:restrictor:w") slots.restrictors.push(...pieces);

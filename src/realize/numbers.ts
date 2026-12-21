@@ -25,23 +25,6 @@ type Pos = Parameters<typeof numberLabel>[1];
  */
 const plural = (leaf: string, values: Record<string, string> | undefined): string => (values?.["plural"] ? `${leaf}-x` : leaf);
 
-/** Spoken markers by their written symbol (number-markers.md#markers). */
-const SPEECH_MARKER: Record<string, string> = { ra: "+", ro: "#", ru: "-", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
-
-/** The written marker symbols (number-markers.md#markers), which a stem keeps as they are. */
-const WRITTEN_MARKERS: ReadonlySet<string> = new Set(["+", "-", "#", "#-", "_", "+-", "_-"]);
-
-/** A stem's marker as its written symbol: a written one as it is, a spoken one by {@link SPEECH_MARKER}; any other throws. */
-export function markerSymbol(marker: string): string {
-  if (WRITTEN_MARKERS.has(marker)) return marker;
-  const symbol = SPEECH_MARKER[marker];
-  if (symbol === undefined) throw new Error(`number marker ${marker} is neither written nor in SPEECH_MARKER`);
-  return symbol;
-}
-
-/** A number term's stem with its marker written, as the glosser's labels take it with no inventory. */
-const writtenStem = (stem: NumberStem): NumberStem => ({ ...stem, marker: markerSymbol(stem.marker) as NumberMarker });
-
 /** A digitless exponent that stands alone, with no group before it (word.peggy `WritingDigitlessExp`: `e`, `e-3`, `0e`, `1e-`). */
 const BARE_EXP = /^(?:[01]e-?|e-?\d*)$/;
 
@@ -124,7 +107,7 @@ export const numberValuesLeaf = (values: Record<string, string>, pos: string, as
 
 /** A number term's stem under `pos` on `ending`, a digitless one on **-r** the blank when `asked`. */
 export const numberStemLeaf = (stem: NumberStem, pos: string, ending: string | undefined, asked = false): string =>
-  leafOf(writtenStem(stem), pos, ending, asked);
+  leafOf(stem, pos, ending, asked);
 
 /**
  * A number blank in a role (digitless-exponents.md#how-many: `drar`, *how many?*; `bror`, *which place?*): the
@@ -245,7 +228,7 @@ function detailStem(detail: MeaningDetail): NumberStem | undefined {
 
 /** A plain count's stem on **-l** (`g+N`, by `ra` or `+`), which makes a minus number right after it a fraction. */
 const isPlainCountStem = (stem: NumberStem | undefined, values: Record<string, string>): boolean =>
-  values["ending"] === ENDING.concrete && !values["gloss"] && !values["built"] && (stem?.marker === "+" || stem?.marker === "ra") && plainDigits(stem) !== undefined;
+  values["ending"] === ENDING.concrete && !values["gloss"] && !values["built"] && stem?.marker === "+" && plainDigits(stem) !== undefined;
 
 /** A plain `/ɡ/` count on **-l** (`g+N`), which makes a minus number right after it a fraction. */
 export function isPlainCount(detail: MeaningDetail): boolean {
@@ -339,5 +322,5 @@ function hNumber(detail: MeaningDetail, asked: boolean): string {
 export function resumedNumberLabel(term: Extract<MeaningTerm, { kind: "number" }>): string {
   if (term.values?.["gloss"]) throw noRule("a resume of a number with a reading of its own");
   if (term.values?.["ending"] !== ENDING.concrete) throw noRule(`a resume of a number on -${term.values?.["ending"] ?? "?"}`);
-  return numberLabel(writtenStem(term.stem), undefined);
+  return numberLabel(term.stem, undefined);
 }

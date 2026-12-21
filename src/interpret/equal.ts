@@ -528,7 +528,7 @@ class Canon {
   }
 
   /** A term's own modifiers: details as a multiset, word-reach frames as a multiset. */
-  private extras(term: { details?: MeaningDetail[]; frames?: MeaningFrame[] }): Obj {
+  private extras(term: { details?: MeaningDetail[] | undefined; frames?: MeaningFrame[] | undefined }): Obj {
     return {
       details: term.details && term.details.length > 0 ? this.details(term.details) : undefined,
       frames: term.frames && term.frames.length > 0 ? multiset(term.frames.map((f) => this.frame(f))) : undefined,
@@ -589,7 +589,7 @@ class Canon {
           sharedDetails: term.sharedDetails ? this.details(term.sharedDetails) : undefined,
         };
       case "clause":
-        return { kind: "clause", reading: this.reading(term.reading, false) };
+        return { kind: "clause", reading: this.reading(term.reading, false), ...this.extras(term) };
       case "quote":
         // A fragment's words compare by spelling, in order (the quoted words are exact, spans.md#exact-approximate-proper),
         // and an aside among them by its readings.

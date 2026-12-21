@@ -40,6 +40,10 @@ describe("structural search: the worked example", () => {
     ]);
   });
 
+  it("labels sentence 1 by memory alone: its offset *a day back* is no source (dated-channel.md#counting-from-now)", () => {
+    assert.deepEqual(r.headings[0]!.matches[0]!.evidenceLabels, ["by memory"]);
+  });
+
   it("labels sentence 4 by hearsay, its *her* resolved to Azozon", () => {
     const four = r.headings[0]!.matches[1]!;
     assert.deepEqual(four.evidenceLabels, ["by hearsay"]);

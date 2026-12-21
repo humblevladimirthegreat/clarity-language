@@ -72,8 +72,15 @@ describe("realizer: the list term entry", () => {
 
   it("writes a hinge after a verb join as the shared word, its clause as the turn's stand-in word", () => {
     assert.deepEqual(realized("zazozon vowurol vul halam blarl zalazun vehohel.").out, ["zazozon vowurol vul halam blarl zalazun vehohel."]);
-    // The denial's adverb is written before the subject, where it covers every joined verb (body-order.ts `detailsFront`).
-    assert.deepEqual(realized("zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.").out, ["welazem hadurom zazozon vowurol vul hahom blarl zalazun veruvol."]);
+    // A list of one verb has no other verb for an adverb before the subject to cover, so the adverb stays after it (body-front.test.ts).
+    const text = "zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.";
+    assert.deepEqual(realized(text).out, [text]);
+  });
+
+  it("keeps `bl-` on a landmark's `u` join, the other joins after `bl-` items plain (hooks.md#extra-noun)", () => {
+    for (const text of ["zazozon el blohahal blezahol blul.", "zazozon el blohahal blul.", "zazozon el blohahal blur.", "zazozon el blohahal blezahol bal."]) {
+      assert.deepEqual(realized(text).out, [text], text);
+    }
   });
 
   it("writes a predicate list with no items as its join alone on `/ɡ/`, not as a verb", () => {

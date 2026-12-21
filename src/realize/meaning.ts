@@ -156,7 +156,8 @@ export type MeaningTerm =
       bound?: MeaningDetail | undefined;
       sharedDetails?: MeaningDetail[] | undefined;
     }
-  | { kind: "clause"; reading: MeaningReading }
+  /** A content clause; its `details` are the words on its stand-in word (dependents.md#dependent-clauses: `darl gamahum`). */
+  | { kind: "clause"; reading: MeaningReading; details?: MeaningDetail[] | undefined }
   /** A cite whose words are no sentence has a `fragment`: each word's spelling, an identity, or an aside's readings. */
   | { kind: "quote"; readings: MeaningReading[]; fragment?: MeaningFragmentPart[]; frames?: MeaningFrame[] };
 
@@ -388,7 +389,7 @@ export class Projector {
             sharedDetails: opt(term.sharedDetails, (details) => this.details(details)),
           };
         case "clause":
-          return { kind: "clause", reading: this.reading(term.reading) };
+          return { kind: "clause", reading: this.reading(term.reading), ...(term.details !== undefined && { details: this.details(term.details) }) };
         case "quote":
           return {
             kind: "quote",

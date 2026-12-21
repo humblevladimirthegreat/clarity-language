@@ -10,6 +10,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
 import { viewEndingCode } from "./words.js";
+import { adjectives } from "./terms.js";
 
 const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -86,10 +87,13 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       return `g-${detail.values["gloss"]}`;
     });
     word = `${letter}-${link.values!["gloss"]}`;
-    if (!marks.length) return word;
-    const side = preferOf("overlay.ohevem.g").preferSlot;
+    // The clause's own `/ɡ/` words describe it as a noun's do, right after its stand-in word (dependents.md#dependent-clauses:
+    // `darl gamahum`, `[d-that-clause | g-challenge]`).
+    const own = adjectives(term.details, tables);
+    if (!marks.length && !own.length) return word;
+    const side = marks.length ? preferOf("overlay.ohevem.g").preferSlot : "afterHost";
     if (side !== "afterHost" && side !== "beforeHost") throw new Unrealized("noRule", `a stand-in word's adjective in the place ${side ?? "(none)"}`);
-    word = `[${(side === "afterHost" ? [word, ...marks] : [...marks, word]).join(" | ")}`;
+    word = `[${(side === "afterHost" ? [word, ...marks, ...own] : [...marks, word, ...own]).join(" | ")}`;
     return `${word}]`;
   };
   // A point-back on `-rth` (stand-in-vowels.md#pointing-back: `darth`, *that same claim*) is its link's word on the

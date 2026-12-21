@@ -69,6 +69,19 @@ function wordsUnder(parts: Part[]): number[] {
   return [...at].sort((a, b) => a - b);
 }
 
+/** The index of every word under a tree node (a reading's clause). */
+function clausePositions(value: unknown, out = new Set<number>(), seen = new Set<object>()): Set<number> {
+  if (value === null || typeof value !== "object" || seen.has(value)) return out;
+  seen.add(value);
+  const word = value as LexWord;
+  if (typeof word.raw === "string" && "family" in word && "reading" in word) {
+    if (word.at !== undefined) out.add(word.at);
+    return out;
+  }
+  for (const child of Array.isArray(value) ? value : Object.values(value)) clausePositions(child, out, seen);
+  return out;
+}
+
 /** The words a stance list closes: each stance frame's words, and an earlier stance list's whole fence. */
 function stanceWords(list: StanceList): number[] {
   return list.members.flatMap((m) => {
@@ -111,8 +124,12 @@ function clauseLists(tops: Reading[]): Set<Term> {
   return lists;
 }
 
-/** A list's fence, or a clause join's: nothing for a list with no members or no join (`xal.` standing for a clause). */
-function listFence(a: Annotator, list: ListTerm, role: string | undefined, clauses: Set<Term>): void {
+/**
+ * A list's fence, or a clause join's: nothing for a list with no members or no join (`xal.` standing for a clause), and
+ * no role or verb fence for a list whose first member is not among `own`, the words the reading holds past the earlier
+ * readings' (a reply's join word stands for the earlier sentence's list, and no fence crosses a period).
+ */
+function listFence(a: Annotator, list: ListTerm, role: string | undefined, clauses: Set<Term>, own: Set<number>): void {
   const join = list.join?.at;
   if (join === undefined || !list.members.length) return;
   const series = list.values["series"] ?? "";
@@ -126,7 +143,7 @@ function listFence(a: Annotator, list: ListTerm, role: string | undefined, claus
     return;
   }
   const first = wordsUnder(list.members.map((m) => termPart(m, role)))[0];
-  if (first === undefined || first > join) return;
+  if (first === undefined || first > join || !own.has(first)) return;
   a.out.push({ mark: "fence", list: role === "v" ? "verb" : "role", ...a.stretch(first, join), join, series, open, depth: 0 });
   a.listByJoin.set(list.join!, [first, join]);
 }
@@ -218,10 +235,16 @@ export function annotate(readings: Reading[], ranges: TextRange[], inventory: Fo
   const a = new Annotator(ranges);
   try {
     const clauses = clauseLists(tops);
-    walkOwnText(tops.map(readingPart), (part) => {
-      if (part.kind === "term" && part.term.kind === "list") listFence(a, part.term, part.role, clauses);
-      if (part.kind === "stance") stanceFence(a, part.list);
-    });
+    let before = -1; // a reading rebuilt from an earlier sentence's clause holds that sentence's words too: only those after the earlier readings' last word are its own
+    for (const top of tops) {
+      const held = clausePositions(top.source.clause);
+      const own = new Set([...held].filter((at) => at > before));
+      before = Math.max(before, ...held);
+      walkOwnText([readingPart(top)], (part) => {
+        if (part.kind === "term" && part.term.kind === "list") listFence(a, part.term, part.role, clauses, own);
+        if (part.kind === "stance") stanceFence(a, part.list);
+      });
+    }
     stackFences(a.out);
     topics(a, tops, inventory);
     pronouns(a, tops, inventory);

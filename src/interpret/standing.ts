@@ -108,6 +108,12 @@ const hookedClosed = (frame: Frame): boolean => {
   return list?.kind === "list" && list.values["series"] === "ua" && list.values["ending"] === ENDING.concrete && !!list.bound && !list.members.length && !list.frames?.length;
 };
 
+/** A `zual` or `zuam` list on the frame: `ending` `l` is closed, `m` open (joins.md#everything-ua). */
+const everyList = (frame: Frame, ending: Ending): boolean => {
+  const list = frame.hosted;
+  return list?.kind === "list" && list.values["series"] === "ua" && list.values["ending"] === ending;
+};
+
 const restrictor = (series: string, ending: Ending) => (frame: Frame): boolean =>
   frame.values["series"] === series && frame.values["ending"] === ending && !frame.occasions?.length;
 
@@ -211,7 +217,8 @@ export const STANDING: readonly StandingRow[] = [
   { name: "binder.new-members", family: "binder", key: "slot:newMember", when: (f) => !singular(f), does: "scoped", anchors: [NEW_MEMBER], why: "A plural or numbered first-mention noun binds several, and the claim is about them." },
   { name: "binder.every-kind", family: "binder", key: "joinSeries:ua", when: (f) => !!f.hosted && !!universalInstance(f.hosted), does: "transparent", anchors: [UNIVERSALS], why: "*Every K*, closed with no leftovers, holds of each K in the situation." },
   { name: "binder.hooked-every", family: "binder", key: "joinSeries:ua", when: hookedClosed, does: "transparent", anchors: ["hooked-joins.md#hooked-joins"], why: "A closed `zual` bounded by a hook covers everything the hook bounds." },
-  { name: "binder.everything", family: "binder", key: "joinSeries:ua", when: (f) => !(f.hosted && universalInstance(f.hosted)) && !hookedClosed(f), does: "scoped", anchors: ["joins.md#everything-ua"], why: "An open `zuam`, or `zual` with items, leaves exceptions open: the claim is about a scope." },
+  { name: "binder.everything-closed", family: "binder", key: "joinSeries:ua", when: (f) => everyList(f, ENDING.concrete) && !(f.hosted && universalInstance(f.hosted)) && !hookedClosed(f), does: "transparent", anchors: ["joins.md#everything-ua"], why: "A closed `zual`, bare or with items, holds of everything but the items before it." },
+  { name: "binder.everything", family: "binder", key: "joinSeries:ua", when: (f) => everyList(f, ENDING.abstract), does: "scoped", anchors: ["joins.md#everything-ua"], why: "An open `zuam` leaves exceptions open: the claim is about a scope." },
   { name: "binder.no-kind", family: "binder", key: "joinSeries:u:kind", does: "denied", anchors: [UNIVERSALS], why: "*No K* is `zul` and a kind: it denies the claim of each K." },
   { name: "binder.but", family: "binder", key: "joinSeries:uo", does: "scoped", anchors: ["rank-joins.md#invert-u-stacks"], why: "A `uo` binder ranks who counts: the claim is about a scope." },
 ];

@@ -159,12 +159,15 @@ export function columnForms(table: Table, index: number): string[] {
   return table.rows.flatMap((row) => spans(cells(row.text)[index] ?? "").flatMap((s) => spanForm(s) ?? []));
 }
 
-/** The findings of one marked table: forms no source holds, and on a complete table the members the column lacks. */
-export function checkTable(table: PageTable, index: SourceIndex): string[] {
+/** One table's checked state: its per-table findings, and what a complete check needs (its forms and source members). */
+type Checked = { findings: string[]; forms: string[]; members: Map<string, Map<string, string[]>> };
+
+function checkForms(table: PageTable, index: SourceIndex): Checked {
   const marker = table.marker;
-  if (!marker) return [];
-  if (marker.parsed instanceof Error) return [`bad table-source marker: ${marker.parsed.message}`];
-  const { sources, column, complete } = marker.parsed;
+  const none: Checked = { findings: [], forms: [], members: new Map() };
+  if (!marker) return none;
+  if (marker.parsed instanceof Error) return { ...none, findings: [`bad table-source marker: ${marker.parsed.message}`] };
+  const { sources, column } = marker.parsed;
   const findings: string[] = [];
   const members = new Map<string, Map<string, string[]>>();
   for (const name of sources) {
@@ -172,23 +175,60 @@ export function checkTable(table: PageTable, index: SourceIndex): string[] {
     if (found) members.set(name, found);
     else findings.push(`unknown table source \`${name}\``);
   }
-  if (findings.length) return findings;
+  if (findings.length) return { ...none, findings };
   const col = columnIndex(table, column);
-  if (typeof col === "string") return [col];
+  if (typeof col === "string") return { ...none, findings: [col] };
   const forms = columnForms(table, col);
   const accepted = new Set([...members.values()].flatMap((m) => [...m.values()].flat()));
   for (const form of new Set(forms)) {
     if (!accepted.has(form)) findings.push(`\`${form}\` is in no source of the table (${sources.join(", ")})`);
   }
-  if (complete) {
-    const held = new Set(forms);
-    for (const [name, map] of members) {
-      for (const [member, matches] of map) {
-        if (!matches.some((f) => held.has(f))) findings.push(`complete table lacks \`${member}\` of ${name}`);
-      }
-    }
+  return { findings, forms, members };
+}
+
+/** The members of the sources that none of the forms match, as `member` of `source` pairs. */
+function lacking(members: Map<string, Map<string, string[]>>, forms: Set<string>): string[] {
+  const out: string[] = [];
+  for (const [name, map] of members) {
+    for (const [member, matches] of map) if (!matches.some((f) => forms.has(f))) out.push(`\`${member}\` of ${name}`);
   }
-  return findings;
+  return out;
+}
+
+/** The findings of one marked table: forms no source holds, and on a complete table the members the column lacks. */
+export function checkTable(table: PageTable, index: SourceIndex): string[] {
+  return checkPage([table], index).get(table)!;
+}
+
+/**
+ * The findings of every marked table of one page, by table. Per-table form checks stay per table. A complete table's
+ * members are checked against the forms of every complete table of the page with the same sources (sorted, joined);
+ * the lacks are written once per group, on the group's first table, naming the group's marker lines.
+ */
+export function checkPage(pageTables: PageTable[], index: SourceIndex): Map<PageTable, string[]> {
+  const out = new Map<PageTable, string[]>();
+  const groups = new Map<string, { table: PageTable; checked: Checked }[]>();
+  for (const table of pageTables) {
+    const checked = checkForms(table, index);
+    out.set(table, [...checked.findings]);
+    const parsed = table.marker?.parsed;
+    if (!parsed || parsed instanceof Error || !parsed.complete) continue;
+    if (checked.findings.some((f) => f.startsWith("unknown table source") || f.startsWith("the table has no column"))) continue;
+    const key = [...parsed.sources].sort().join("+");
+    groups.set(key, [...(groups.get(key) ?? []), { table, checked }]);
+  }
+  for (const group of groups.values()) {
+    const first = group[0]!;
+    const held = new Set(group.flatMap((g) => g.checked.forms));
+    const lacks = lacking(first.checked.members, held);
+    if (!lacks.length) continue;
+    const lead =
+      group.length === 1
+        ? "complete table lacks"
+        : `complete tables at lines ${group.map((g) => g.table.marker!.line).join(", ")} lack`;
+    out.get(first.table)!.push(...lacks.map((l) => `${lead} ${l}`));
+  }
+  return out;
 }
 
 /** Each page whose count of unmarked tables is above its record (no record counts as 0), as a finding. */

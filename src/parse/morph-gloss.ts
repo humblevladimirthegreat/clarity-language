@@ -237,7 +237,7 @@ function isCountBefore(prev: LexWord | undefined): boolean {
   const { marker, groups, digitlessExp } = prev.family.stem;
   const only = groups[0];
   return (
-    (marker === "+" || marker === "ra") &&
+    marker === "+" &&
     !digitlessExp &&
     groups.length === 1 &&
     !!only?.mantissa &&

@@ -210,8 +210,8 @@ export function infinity(word: LexWord): 1 | -1 | undefined {
 
 export function stemInfinity(stem: NumberStem): 1 | -1 | undefined {
   if (stem.groups.length || stem.digitlessExp !== "e") return undefined;
-  if (stem.marker === "+" || stem.marker === "ra") return 1;
-  if (stem.marker === "-" || stem.marker === "ru") return -1;
+  if (stem.marker === "+") return 1;
+  if (stem.marker === "-") return -1;
   return undefined;
 }
 

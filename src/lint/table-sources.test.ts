@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { candidates, checkRecord, checkTable, pageTables, parseTableSourceMarker, recordOf, sourceIndex, type SourceRow } from "./table-sources.ts";
+import { candidates, checkPage, checkRecord, checkTable, pageTables, parseTableSourceMarker, recordOf, sourceIndex, type SourceRow } from "./table-sources.ts";
 
 const SETS = { "closed.turn": { members: ["yal", "yel", "yol", "yul"] }, "overlay.may": { members: ["omal", "omam"] } };
 const ROWS: SourceRow[] = [
@@ -59,6 +59,31 @@ describe("checkTable", () => {
 
   it("fails a complete table that lacks a member", () => {
     assert.deepEqual(findings(page("<!-- table-source: closed@questions.md#question complete -->", ["| `yel` | *ask* |"])), [
+      "complete table lacks `yem` of closed@questions.md#question",
+    ]);
+  });
+
+  const two = (first: string, second: string, rows1: string[], rows2: string[]) =>
+    ["## Turns {#turns}", "", first, "| Ageben | English |", "|---|---|", ...rows1, "", second, "| Ageben | English |", "|---|---|", ...rows2, ""].join("\n");
+  const pageFindings = (markdown: string) => [...checkPage(pageTables(markdown).tables, index).values()].flat();
+  const COMPLETE = "<!-- table-source: closed@questions.md#question complete -->";
+
+  it("passes two complete same-source tables that together hold the set", () => {
+    assert.deepEqual(pageFindings(two(COMPLETE, COMPLETE, ["| `yel` | a |"], ["| `yem` | b |"])), []);
+  });
+
+  it("fails two complete same-source tables once when a member is in neither, naming both lines", () => {
+    const sets = sourceIndex({}, [...ROWS, { kind: "closed", form: "yal", anchor: "questions.md#question" }]);
+    const tables = pageTables(two(COMPLETE, COMPLETE, ["| `yel` | a |"], ["| `yem` | b |"])).tables;
+    assert.deepEqual([...checkPage(tables, sets).values()].flat(), [
+      "complete tables at lines 3, 8 lack `yal` of closed@questions.md#question",
+    ]);
+    assert.deepEqual(checkPage(tables, sets).get(tables[1]!), []);
+  });
+
+  it("still fails a complete table beside a same-source table not marked complete", () => {
+    const partial = "<!-- table-source: closed@questions.md#question -->";
+    assert.deepEqual(pageFindings(two(COMPLETE, partial, ["| `yel` | a |"], ["| `yem` | b |"])), [
       "complete table lacks `yem` of closed@questions.md#question",
     ]);
   });

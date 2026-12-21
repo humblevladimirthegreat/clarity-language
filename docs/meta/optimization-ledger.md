@@ -138,10 +138,10 @@ Notified is none until the first notice.
 
 ### worker-lookup-chains
 
-- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065); in `rulings-placement-and-cites` leaves C1, C2 and C3 made 10 chains, 236k weighted where batched about 80k
-- **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 5 retros, about 2.55M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves; rulings-placement-and-cites 155k, three mapping leaves)
+- **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065); in `rulings-placement-and-cites` leaves C1, C2 and C3 made 10 chains, 236k weighted where batched about 80k; in `engine-follow-ups-2026-12-20` leaves C4 (at 100k to 186k context) and C6 made 6 chains, 242k weighted where batched about 80k
+- **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 6 retros, about 2.71M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves; rulings-placement-and-cites 155k, three mapping leaves; engine-follow-ups-2026-12-20 160k, two leaves)
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
-- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_rulings-placement-and-cites.md`
+- **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_rulings-placement-and-cites.md`, `tips-from_engine-follow-ups-2026-12-20.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** queued: worker-lookup-chain-nudge
 
@@ -546,6 +546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, 6 variable-path commands matched, none ran to its timeout
   - rulings-knowing-channels 2026-12-20: not exercised, no Bash call ran to its timeout and the owner's report came seconds before its exit; the probe matched `$W` variables set in the same command and heredoc scripts
   - rulings-placement-and-cites 2026-12-21: not exercised, its probe matched only loops and heredocs whose variables were set; no Bash call ran to its timeout, and the owner ended at its report (call 63)
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, no phase-owner Bash call ran to its timeout; the probe matched only `for` loops and shell variables
 
 ### OPT-012 One test run at phase end, the full verify's test job
 
@@ -988,6 +989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no edit under `data/`
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-025 A failed grammar rows job lists only its no-verdict lines
 
@@ -1085,6 +1087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, the leaves' `verify --last` and `verify-last.log` lookups (C1 42-43, C2 49 and 62, C3 96, 113, 129-130) looked for stale stamps, real failures and the verdict line, never for a `no verdict` sentence
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1185,6 +1188,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1280,6 +1284,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1626,6 +1631,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1704,6 +1710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1781,6 +1788,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1926,6 +1934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -1999,6 +2008,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, the start baseline reached every job (`baseline only: lint anchors`), and the leaves searched `verify-last.log` over stale stamps and blocks, not over keys left out of the baseline
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2137,6 +2147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the 17 heredoc calls (owner and C4 leaf) all returned at once
   - rulings-placement-and-cites 2026-12-21: helped, `diagnose-background` fired 4 times in the leaves (C1 1, C2 2, C3 1), and after each the leaf waited on the moved task's output once (C1 41, C2 48 and the `engine-diff --wait` at 59, C3 94), with no rerun; no heredoc ran to its timeout
   - cloud-push-probe 2026-12-21: not exercised, no `deny-stdin-read` or `diagnose-background` fire
+  - engine-follow-ups-2026-12-20 2026-12-21: helped, `diagnose-background` fired 9 times in 8 leaves; after each fire the leaf waited on its verify output with bounded `until` loops (2-3 polls of about 5k each) and read the verdict, with no rerun; 0 `deny-stdin-read` fires
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2423,6 +2434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2521,6 +2533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2654,6 +2667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: no effect, the fire came at P1 call 17; the owner's later one-lookup chains still cost about 147k flagged (calls 32-34, 143-145, 147-149) inside 13 one-search turns at calls 138-150
   - rulings-placement-and-cites 2026-12-21: helped, `lookup-chain` fired for P1's owner at the calls 12-14 chain (16:18) and at calls 38-41 (16:48); after the first fire it batched its reads (calls 15-17 and 30-31), and no flagged chain came after either fire
   - cloud-push-probe 2026-12-21: no effect, the `lookup-chain` nudge fired once (14:24:58, after call 8); the owner's later lookups (calls 12, 14, 15) still came one per turn, about 20k weighted, the chain too small to save much
+  - engine-follow-ups-2026-12-20 2026-12-21: no effect, `lookup-chain` fired in P1 at 17:48 (calls 10-12) and 18:26; the owner still made one-lookup chains at calls 35-37 (36k) and 63-65 (40k)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2717,6 +2731,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2863,6 +2878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2948,6 +2964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: promote, P1's one-lookup chains after its 19:40 `lookup-chain` fire cost about 147k weighted (calls 32-34 39k, 143-145 53k, 147-149 55k), over the 50k trigger; as its entry says, a second fire is outside the *Unattended* envelope, so it goes to the user; not applied: it stays deferred, for the user
   - rulings-placement-and-cites 2026-12-21: helped, the second `lookup-chain` fire came at P1's calls 38-41 at 113k, and the owner's one-lookup chains after it cost 0
   - cloud-push-probe 2026-12-21: not exercised, trigger not met: the chains after the fire cost about 20k, under 50k
+  - engine-follow-ups-2026-12-20 2026-12-21: no effect, the re-armed second fire (18:26, after call 37) was followed by the chain at calls 63-65 (40k)
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3007,6 +3024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3066,6 +3084,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3124,6 +3143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3182,6 +3202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3335,6 +3356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3390,6 +3412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3445,6 +3468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3500,6 +3524,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3553,6 +3578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3606,6 +3632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, 2 leaves in P2, each run alone
   - rulings-knowing-channels 2026-12-20: not exercised, one worker leaf ran, under the cap, and no nudge fired
   - rulings-placement-and-cites 2026-12-21: not exercised, the owner checked `unit-cap` (call 18) and started its three leaves in one message, within the cap; no nudge fired, and the memory guard stopped nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: P1 started 8 leaves, which equals `unit-cap` 8, and the memory guard stopped no job
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3659,6 +3686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3711,6 +3739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3764,6 +3793,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no worker
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3816,6 +3846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3867,6 +3898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -3972,6 +4004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4016,6 +4049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, the one `guard-long-read` fire refused C1's whole Read of `of-relations.md` (call 9), a page and not a saved tool output; C1 then read lines 14-140
   - cloud-push-probe 2026-12-21: not exercised, no subagent; `guard-long-read` did not fire
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4059,6 +4093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no session build; peak context 59k
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4101,6 +4136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4139,6 +4175,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, the owner started all three leaves in the first wave
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: all 8 leaves started in one wave, at the cap
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4176,6 +4213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4213,6 +4251,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4261,6 +4300,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, P1's preflight handoff was a HANDOFF, not a park; it ran handoff-check on its draft (calls 50, 52)
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4307,6 +4347,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4336,6 +4377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4404,6 +4446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4430,6 +4473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4478,6 +4522,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no store version raised
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4503,6 +4548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4528,6 +4574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-number-shapes 2026-12-19: not exercised, probe matched nothing
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4589,6 +4636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, C4's `engine-diff -- --diff` copied the parent checkout's record ("copied"), computing no fork base
   - rulings-placement-and-cites 2026-12-21: not exercised, C2's and C3's `engine-diff -- --diff` took the parent checkout's record, and C2's 3.3-minute diff wait was off the critical path
   - cloud-push-probe 2026-12-21: not exercised, no leaf, no `engine-diff`
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: C3's `engine-diff -- --diff` waited about 10 min off the critical path; C4's ran under 2 min
 
 ### OPT-116 Phase owner reads the own-phase print once, whole
 
@@ -4630,6 +4678,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: helped, the resumed owner's first procedure call named `apply-user-decision` (the story holds four **User decision** lines), and it never pulled `conducting#open-decisions` later
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no resume after user decisions
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4651,6 +4700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no `*.test.ts` edited
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4672,6 +4722,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, `run-queue-settings.ts` not edited
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -4692,6 +4743,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, its probe matched only the leaves' `diagnose-background` fires; no phase owner ran a runner test file
   - cloud-push-probe 2026-12-21: not exercised, no runner test files run
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, no phase owner ran runner test files; the probe matched only workers' `diagnose-background` fires
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -4711,6 +4763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no session build
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -4745,6 +4798,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: promote, P1 at 228k-238k context made 13 one-search lookup turns in a row (calls 138-150, hunting where `scope.ts` handles a number member), about 340k weighted, over the 10-turn and 200k trigger; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
   - rulings-placement-and-cites 2026-12-21: not exercised, P1's owner peaked at 141k of context, below the 150k trigger
   - cloud-push-probe 2026-12-21: not exercised, context never passed 150k
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: the owner past 150k context made one 3-turn lookup chain (calls 63-65, 40k), far under 10 turns and 200k
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -4761,6 +4815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no forms drill
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -4777,6 +4832,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, no test file deleted
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -4793,6 +4849,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, phase 1 read no implementation file whole; it wrote a one-cluster map
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -4808,3 +4865,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, a docs-only cluster with no `npm test` file to scope
+  - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing

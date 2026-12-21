@@ -11,7 +11,7 @@ import { type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
-import { isPlainCount, isPlainCountEnd } from "./numbers.js";
+import { fractionLeaf, isPlainCount, isPlainCountEnd } from "./numbers.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */
 const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
@@ -73,6 +73,25 @@ export function endsBeforeFraction(term: MeaningTerm, ending: Ending | undefined
   // which is the word before when it is a plain count; a range on **-n** makes the phrase a name.
   const [range, ...more] = last.details;
   return !more.length && range!.kind === "range" && range!.key === "hookJob:span" && range!.values["ending"] !== ENDING.named && !!range!.hosted && isPlainCountEnd(range!.hosted);
+}
+
+/** A predicate that is one number word and nothing else (numbers.md#counts), or undefined. */
+function numberPredicate(term: MeaningTerm): MeaningDetail | undefined {
+  if (term.kind !== "thing" || term.frames?.length || term.details.length !== 1) return undefined;
+  const [self] = term.details;
+  return self!.key === "lexReading:number" && !self!.hosted && !self!.details?.length ? self : undefined;
+}
+
+/** A plain count predicate (`grabal`), which makes a minus number predicate right after it a fraction (measures-and-percent.md#fractions). */
+export function isCountPredicate(term: MeaningTerm): boolean {
+  const self = numberPredicate(term);
+  return !!self && isPlainCount(self);
+}
+
+/** A minus number predicate (N ≥ 2), which right after a plain noun or count is a fraction (measures-and-percent.md#fractions: `grugel`). */
+export function isFractionPredicate(term: MeaningTerm): boolean {
+  const self = numberPredicate(term);
+  return !!self && fractionLeaf(self) !== undefined;
 }
 
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */

@@ -77,8 +77,8 @@ export function bodyTail(stem: NumberStem): string | undefined {
  */
 export function bodySign(stem: NumberStem): "+" | "-" | undefined {
   if (stem.groups.length > 0 && stem.groups.every((g) => /^(0+|(ma)+)$/.test(g.mantissa ?? "") && !g.exponentDigits)) return undefined;
-  if (stem.marker === "+" || stem.marker === "ra") return "+";
-  if (stem.marker === "-" || stem.marker === "ru") return "-";
+  if (stem.marker === "+") return "+";
+  if (stem.marker === "-") return "-";
   return undefined;
 }
 
@@ -117,7 +117,7 @@ export function bodyDigitValue(stem: NumberStem): number | undefined {
  * is not the last in thousands. A special value has no group (`th+1e`, special-values.md) and is never out of range.
  */
 export function likelihoodOutOfRange(stem: NumberStem): boolean {
-  if ((stem.marker !== "+" && stem.marker !== "ra") || stem.groups.length === 0 || stem.digitlessExp) return false;
+  if (stem.marker !== "+" || stem.groups.length === 0 || stem.digitlessExp) return false;
   if (stem.groups.some((group) => group.percent)) return true;
   const last = stem.groups.length - 1;
   const value = stem.groups.reduce((sum, group, i) => {

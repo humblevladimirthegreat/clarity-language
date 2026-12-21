@@ -334,6 +334,15 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force"]);
     assert.deepEqual(scope!.order, []);
   });
+
+  it("a call frames only the bodies its own speaker says (sentence-linkers.md#past-a-period)", () => {
+    const text = `${glossToAgeben("y-Azozon | z-listener | v-walk", tables, index)}. ${glossToAgeben("z-Alazun | v-run", tables, index)}.`;
+    const calls = (speakers?: readonly string[]): number[] =>
+      (parse(text, tables, speakers ? { speakers } : {}).resolve?.scope ?? []).map((s) => s.frames.filter((f) => f.family === "call").length);
+    assert.deepEqual(calls(), [1, 1]);
+    assert.deepEqual(calls(["A", "A"]), [1, 1]);
+    assert.deepEqual(calls(["A", "B"]), [1]);
+  });
 });
 
 describe("act and hook words are named by job in the given inventory (forms-from-rows.md#by-id)", () => {

@@ -399,8 +399,8 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     const log = appendTurn(session.log, { speaker: session.speaker, at: session.at, text }, tables);
     const entry = log.entries[log.entries.length - 1];
     if (log.rejected.length > session.log.rejected.length || !entry) {
-      const last = log.rejected[log.rejected.length - 1];
-      const broken = log.rejected.length > session.log.rejected.length && last ? { ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}) } : {};
+      const last = log.rejected.length > session.log.rejected.length ? log.rejected[log.rejected.length - 1] : undefined;
+      const broken = last ? { ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}) } : {};
       return { outcome: "parse", error: last?.error ?? "not logged", ...broken, ...empty };
     }
     logged = log;

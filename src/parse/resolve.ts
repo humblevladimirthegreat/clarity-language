@@ -1062,7 +1062,7 @@ function buildResolve(
   const goodbyes = goodbyeSentences(result.utterances, ctx.goodbyes);
   const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes }, ctx.inventory);
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
-  const scope = clauseScopes(result.utterances, tables, blanks, tones, cite);
+  const scope = clauseScopes(result.utterances, tables, blanks, tones, cite, speakers);
   const pairings = respectivelyPairings(result);
   const { carried, suppositions } = carriedFrames(result.utterances, scope, ctx.goodbyes, ctx.inventory, speakers);
   return {
