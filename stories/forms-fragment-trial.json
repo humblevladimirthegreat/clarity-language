@@ -19,26 +19,26 @@
         "phase": "1",
         "units": 0,
         "usd": 2.42
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.42
       }
     ],
     "finished": [],
     "park": {
-      "at": "2026-12-21T17:31:43.637Z",
+      "at": "2026-12-21T18:55:40.290Z",
       "by": "phase",
       "decisions": [
         {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-21T18:12:34.660Z",
-            "text": "(a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own."
-          },
           "confidence": "medium",
           "n": 1,
-          "recommendation": "(a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own.",
-          "text": "**The trial still fails beyond the trade.** With `forms-fixed-codes` landed, the trial's build fails in 11 jobs and the oracle in 2732 cases, and almost none of it is the trade itself. The closed act words, overlays, pronouns, hooks and hook compounds spell the ending in their inventories and are read by those letters (`forms-job-closed-sets`). The retie respells such words on the pages but not in `data/closed-words.csv`, `data/lexicon-overlays.csv` or `data/lexicon-compounds.csv`, and it respells a hook compound at the wrong letter. Name labels are spelled two ways, which the oracle counts as changed readings. The handoff's **Facts** lists each failure.\n   - (a) Wait again: this story's `after` adds `forms-job-closed-sets` and a new story, written on `main`, for the gaps no story holds (the retie respells the inventories whose members spell an ending and runs `grammar-exceptions`, a trade's steps regenerate the word grammar, one spelling of a name label and the oracle's expected side respelled to it, the letter tests left); then the trial runs a third time.\n   - (b) Narrow D1 to what the trial can show now: the fragment tags carry the trade (the retie's respellings, with one stale fixture tag), with the build and oracle failures named; land the tool fixes, and log the gaps as follow-ups of `forms-job-closed-sets`.\n   - (c) Fix the ending-set gaps here (the name labels, the oracle's expected side, the retie's inventories, the letter tests) as clusters of this story, and wait on `forms-job-closed-sets` for the rest.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It keeps decisions 1 and 2 as the user gave them (a tree trade has to build, and the trial reruns once the code is ready) and gives each gap to the story whose design it is; (b) drops the build half again, as decision 1's (c) would have, and (c) turns a trial into engine and retie work that the set stories and the epic's retie own."
+          "recommendation": "(b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes.",
+          "text": "**How the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`.** Decision 3 makes this story wait on both, but `forms-trade-retie-gaps`, this story's new `after` and the epic's row are on the run branch only, as `forms-fixed-codes` was under decision 2: they reach `main` only with this story's merge, which needs D1. And `forms-trade-retie-gaps` rewrites the retie this branch fixed (`scripts/lib/retie-forms.ts`, `src/forms/map.ts`), so built on `main` without these fixes it lacks the heading-id moves and the written-table map, and meets this branch at its rebase.\n   - (a) Stay parked, as decision 2 did: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-trade-retie-gaps.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-trade-retie-gaps` a priority, and answer this decision once both stories are done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold, tested), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with `forms-trade-retie-gaps` and the epic's rows, and the rest story takes D1 with `after` naming `forms-job-closed-sets` and `forms-trade-retie-gaps`; give `forms-trade-retie-gaps` a priority once it is on `main`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes."
         }
       ],
-      "lifted": "2026-12-21T18:12:34.660Z",
       "phase": "1"
     },
     "phase": "1",
@@ -128,6 +128,38 @@
         "shared": true,
         "step": "phase 1",
         "usd": 2.42
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 1.42
+        },
+        "id": "runner-7",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.42
       }
     ],
     "status": "running",

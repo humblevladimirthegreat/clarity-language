@@ -120847,5 +120847,470 @@
       "id": "engine-follow-ups-2026-12-20",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T18:49:05.741Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-21T18:49:05.719Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 98,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 6352,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T18:49:08.112Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "park-cleared"
+    },
+    "seq": 6353,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:49:09.475Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 6354,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:50:00.666Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "session-added",
+      "session": "aa7d66eebaf1d6085"
+    },
+    "seq": 6355,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:50:02.086Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-series",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 0.29
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0.29
+      }
+    },
+    "seq": 6356,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:38.279Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "phase-started"
+    },
+    "seq": 6357,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:40.278Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.42
+      },
+      "id": "forms-fragment-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 1.42
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.42
+      }
+    },
+    "seq": 6358,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:40.377Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-21T18:55:40.290Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes.",
+            "text": "**How the trial waits for `forms-job-closed-sets` and `forms-trade-retie-gaps`.** Decision 3 makes this story wait on both, but `forms-trade-retie-gaps`, this story's new `after` and the epic's row are on the run branch only, as `forms-fixed-codes` was under decision 2: they reach `main` only with this story's merge, which needs D1. And `forms-trade-retie-gaps` rewrites the retie this branch fixed (`scripts/lib/retie-forms.ts`, `src/forms/map.ts`), so built on `main` without these fixes it lacks the heading-id moves and the written-table map, and meets this branch at its rebase.\n   - (a) Stay parked, as decision 2 did: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-trade-retie-gaps.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-trade-retie-gaps` a priority, and answer this decision once both stories are done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold, tested), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with `forms-trade-retie-gaps` and the epic's rows, and the rest story takes D1 with `after` naming `forms-job-closed-sets` and `forms-trade-retie-gaps`; give `forms-trade-retie-gaps` a priority once it is on `main`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). The wait is now two stories, one of them on the retie code this branch fixed, so the fixes have to be on `main` before `forms-trade-retie-gaps` starts, and a branch kept open across both meets their changes at every rebase; (a) keeps decision 2's shape but leaves the new story building on a retie without the fixes."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      }
+    },
+    "seq": 6359,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:42.780Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T18:55:42.755Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "taken-up"
+    },
+    "seq": 6360,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:44.185Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6361,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T18:55:44.223Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "run-started"
+    },
+    "seq": 6362,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:18:08.252Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "phase-started"
+    },
+    "seq": 6363,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:18:12.637Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.99
+      },
+      "finished": "1",
+      "id": "cloud-rebase-between-phases",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 5.99
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.99
+      }
+    },
+    "seq": 6364,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:18:12.772Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "finishing"
+    },
+    "seq": 6365,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:18:12.808Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:18:12.798Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "step-begun",
+      "main": "18fa2dcc9038f921914e0b6ca7827a605667c7f8",
+      "step": "retro",
+      "tip": "8519f541843db64f4750329efe12796fb74fa1d9"
+    },
+    "seq": 6366,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:57.250Z",
+    "by": "runner",
+    "command": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 98
+        },
+        "cells": {
+          "opus/session": 0.81
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.81
+      }
+    },
+    "seq": 6367,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:57.285Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:20:57.271Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "step-begun",
+      "main": "18fa2dcc9038f921914e0b6ca7827a605667c7f8",
+      "step": "rebase",
+      "tip": "45066dac49e5b25612972a41e1450a5b878ff134"
+    },
+    "seq": 6368,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:57.391Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:20:57.382Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "step-begun",
+      "main": "18fa2dcc9038f921914e0b6ca7827a605667c7f8",
+      "step": "merge",
+      "tip": "dbf89ff818976f15aca01a9c4c51639a19554023"
+    },
+    "seq": 6369,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:57.559Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:20:57.550Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "step-begun",
+      "main": "5568bee7015fe12595ad29d16471205fee5fef0b",
+      "step": "fold",
+      "tip": "dbf89ff818976f15aca01a9c4c51639a19554023"
+    },
+    "seq": 6370,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:57.945Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T19:20:57.934Z",
+      "id": "cloud-rebase-between-phases",
+      "kind": "step-begun",
+      "main": "5568bee7015fe12595ad29d16471205fee5fef0b",
+      "step": "cleanup",
+      "tip": "dbf89ff818976f15aca01a9c4c51639a19554023"
+    },
+    "seq": 6371,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T19:20:58.262Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 67,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 182,
+            "moved": 1,
+            "removed": 22
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 2151,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 67,
+            "moved": 0,
+            "removed": 11
+          }
+        },
+        "lines_added": 2470,
+        "lines_modified": 38,
+        "lines_removed": 38
+      },
+      "id": "cloud-rebase-between-phases",
+      "kind": "done"
+    },
+    "seq": 6372,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
   }
 ]

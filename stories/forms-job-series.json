@@ -18,6 +18,9 @@
       "2"
     ],
     "rest": false,
+    "sessions": [
+      "aa7d66eebaf1d6085"
+    ],
     "spent": [
       {
         "after": {
@@ -36,6 +39,23 @@
         "shared": true,
         "step": "phase 1",
         "usd": 10.31
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 97
+        },
+        "cells": {
+          "opus/session": 0.29
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0.29
       }
     ],
     "status": "running",
