@@ -44,9 +44,9 @@ describe("check-slots: slotMiss", () => {
 describe("check-slots: sharedWitnesses", () => {
   it("gives each member row its set row's witnesses with no {member}, but a member row written out", () => {
     const set = row([{ set: "closed.pronoun" }], { id: "pro", eachMember: true, accept: ["z{member} vezuvel.", "zawan vezuvel."] });
-    const shared = sharedWitnesses([set, row([{ set: "closed.pronoun", root: "alen" }], { id: "pro.alen" })]);
-    assert.deepEqual([...(shared.get("pro.awan") ?? [])], ["zawan vezuvel."]);
-    assert.equal(shared.has("pro.alen"), false);
+    const shared = sharedWitnesses([set, row([{ set: "closed.pronoun", root: "topic" }], { id: "pro.topic" })]);
+    assert.deepEqual([...(shared.get("pro.listener") ?? [])], ["zawan vezuvel."]);
+    assert.equal(shared.has("pro.topic"), false);
   });
 });
 

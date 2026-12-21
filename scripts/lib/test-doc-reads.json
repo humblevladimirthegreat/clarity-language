@@ -5364,7 +5364,7 @@
     "tracked": true
   },
   "src/grammar/check-slots.test.ts": {
-    "hash": "f63761af2574",
+    "hash": "35bedb30f38b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
