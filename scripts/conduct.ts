@@ -81,7 +81,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * story's own then, `launchEffort` and `launchModel`). `ended` is `--ended`, present only when given; `left` is the
  * unit worktrees the story's leaves left (`leftWorktrees`), which the launcher finds under `--ended`.
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport };
+export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport; handoff?: boolean };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -328,11 +328,14 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`.${final} ${report}`;
   }
   const start =
-    args.phase === "1" && !args.rest
+    args.phase === "1" && !args.rest && !args.handoff
       ? `No handoff exists yet: map the story and write the handoff at \`${handoff}\` before your first edit, with the decisions it leaves open.`
       : `Start from the handoff at \`${handoff}\` and the commits before it.`;
+  const settled = args.handoff
+    ? "A decision the user settled is recorded under its **User decision** line, in the handoff's **Decisions for the user** or the story file's **Open decisions**."
+    : "A decision the user settled is recorded in the story file under its **User decision** line.";
   const rest = args.rest
-    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.${args.ended ? endedText(args.left ?? []) : ""}`
+    ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. ${settled}${args.ended ? endedText(args.left ?? []) : ""}`
     : "";
   return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest}${final} ${report}`;
 }
@@ -621,7 +624,9 @@ async function main(): Promise<void> {
       process.exit(2);
     }
   }
-  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), effort, model };
+  // Whether the story's handoff is on the branch: a phase 1 with one (an earlier run's) starts from it.
+  const hasHandoff = existsSync(join(REPO_ROOT, handoffRel(given.name)));
+  const args: LaunchArgs = { ...given, ...(given.ended ? { left } : {}), handoff: hasHandoff, effort, model };
   // A handoff fix names the handoff check's issues as they stand now; a gate fix, the ones the runner left.
   const handoff = planFile(root, args.name);
   const gate = join(REPO_ROOT, gateRel(args.name, args.phase));
