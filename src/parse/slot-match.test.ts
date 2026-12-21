@@ -270,10 +270,16 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
     assert.throws(() => checkSlot("testRow", { notSet: "parser.NUMBER_FEATURE_CONSTRUCTIONS" }), /notSet/);
   });
 
-  it("reads a closed pronoun by its root, ending and plural, a holder's host kind with the tables, and a sake by its host's row", () => {
+  it("reads a closed pronoun by its job, a holder's host kind with the tables, and a sake by its host's row", () => {
     assert.equal(slotMatches({ set: "closed.pronoun" }, lex("zawanx")), true);
-    assert.equal(slotMatches({ set: "closed.pronoun", root: "awan" }, lex("zawanx")), false);
-    assert.equal(slotMatches({ set: "closed.pronoun", root: "awanx" }, lex("zawanx")), true);
+    assert.equal(slotMatches({ set: "closed.pronoun", root: "listener" }, lex("zawanx")), false);
+    assert.equal(slotMatches({ set: "closed.pronoun", root: "youAll" }, lex("zawanx")), true);
+    // The word holds its job, and its parts are the job's (pronoun-parts.ts); a holder's pronoun anchor holds none.
+    assert.equal(lex("zawanx").pronoun, "youAll");
+    assert.equal(lex("zayam").pronoun, "softWe");
+    assert.equal(lex("zayam").ending, "abstract");
+    assert.equal(lex("zayel").pronoun, undefined);
+    assert.equal(lex("thabelazawan").pronoun, undefined);
     assert.equal(slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan"), undefined, undefined, tables), true);
     assert.throws(() => slotMatches({ set: "parser.HOLDER_HOST_KINDS" }, lex("thabelazawan")), /HOLDER_HOST_KINDS/);
     assert.equal(slotMatches({ set: "overlay.sake", root: "physical" }, lex("thobatham")), true);
