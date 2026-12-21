@@ -24,6 +24,7 @@ import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
 import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -330,7 +331,7 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
     // question a standalone `-r` join is a fill-ask for the grounds, a blank and no frame
     // (verb-and-stance-joins.md#standalone-stance-joins).
     if (pos !== "th" || unit.closes?.length !== 0) return [];
-    if (family.series === "u") return [frame("joinSeries:u:standalone", word)].filter((f) => f !== undefined);
+    if (family.series === SERIES.not) return [frame("joinSeries:u:standalone", word)].filter((f) => f !== undefined);
     if (blanks.has(word)) return [];
     return [frame(`joinSeries:${family.series}:standalone`, word)].filter((f) => f !== undefined);
   }
@@ -393,8 +394,11 @@ function isMeasure(pkg: NpPackage): boolean {
  */
 function memberJoin(join: LexWord | undefined, ending: Ending): boolean {
   if (join?.family.kind !== "joinMarker" || join.family.hook || join.ending !== ending) return false;
-  return ending === ENDING.concrete ? join.family.series === "a" : join.family.series.length === 1;
+  return ending === ENDING.concrete ? join.family.series === SERIES.and : UNSPECIFIED_MEMBER_SERIES.has(join.family.series);
 }
+
+/** The series whose `-r` join names an unspecified member: and, rank, not, choice (`zar`, `zor`, `zur`, `zer`). */
+const UNSPECIFIED_MEMBER_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.rankMore, SERIES.not, SERIES.orExactlyOne]);
 
 /**
  * The first word of a role phrase that brings in a new member (joins.md#everything-ua), or undefined: a lone member
@@ -612,7 +616,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       const join = hostedJoin(hosted);
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
-      const binder = join && series && binderSeries(codeInventory()).has(series) ? frame(`joinSeries:${series}`, join) : undefined;
+      const binder = join && series && binderSeries(codeInventory()).has(seriesCode(series)) ? frame(`joinSeries:${series}`, join) : undefined;
       if (binder) frames.push(binder);
     }
     if (unit.kind === "np") {
@@ -624,7 +628,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
         // fallback: a scope given no tables reads the default spellings, as every engine does
-          if (binderSeries(codeInventory()).has(series)) {
+          if (binderSeries(codeInventory()).has(seriesCode(series))) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

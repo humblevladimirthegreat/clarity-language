@@ -9,7 +9,7 @@ import { invariant } from "../assert.js";
 import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 
 import type { LexWord, PunctKind } from "./types.js";
-import { isAsOfOverlay, isClauseAdverb, isStandIn } from "./classify.js";
+import { isAsOfOverlay, isClauseAdverb, isStandIn, STAND_IN_SERIES } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
 import { codeSets, readCode } from "./word-codes.js";
 import { ENDING } from "./ending-jobs.js";
@@ -491,12 +491,13 @@ const WRITING_SPAN_BY_POS: Partial<Record<string, AgebenTokenType>> = { z: Writi
 function isForceWord(word: LexWord): boolean {
   if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
   // **-n** on `/y/` calls someone; `yan` / `yaen` / … read as a call, which enforce refuses (`turnSeriesCall`).
-  return word.family.series.length === 1 && word.ending !== ENDING.named;
+  // A force word's series is one of the four of one vowel; a polar word's, one of the six of two.
+  return STAND_IN_SERIES.has(word.family.series) && word.ending !== ENDING.named;
 }
 
 function isPolarWord(word: LexWord): boolean {
   if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
-  return word.family.series.length > 1 && word.ending !== ENDING.named;
+  return !STAND_IN_SERIES.has(word.family.series) && word.ending !== ENDING.named;
 }
 
 /**

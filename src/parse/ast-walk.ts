@@ -29,6 +29,7 @@ import type {
   VpCoord,
 } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 /** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";
@@ -113,7 +114,7 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
   return (
     part.items.length === 0 &&
     join?.family.kind === "joinMarker" &&
-    join.family.series === "ua" &&
+    join.family.series === SERIES.everythingBut &&
     join.ending === ENDING.named &&
     part.shared.some(isSharedGPackage)
   );
@@ -148,7 +149,7 @@ export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
     part.items.length === 0 &&
     join?.family.kind === "joinMarker" &&
     join.reading === "join" &&
-    join.family.series === "u" &&
+    join.family.series === SERIES.not &&
     join.ending === ENDING.concrete &&
     part.shared.some(isSharedGPackage)
   );

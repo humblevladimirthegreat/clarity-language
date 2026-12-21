@@ -2,7 +2,7 @@
 
 import { joinSeriesOf } from "./series.js";
 import { codeInventory } from "./word-codes.js";
-import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, type ClassifyTables } from "./classify.js";
+import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, STAND_IN_SERIES, type ClassifyTables } from "./classify.js";
 import { type ExtraNounHook } from "./hook-compounds.js";
 import { type PublishedRow } from "../lexicon-search.js";
 import { CLOSED } from "../closed-roots.js";
@@ -15,6 +15,7 @@ import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../
 import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
+import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -117,9 +118,14 @@ export function hookedJoinHookLabel(hook: string, pos: Pos | undefined, inventor
   return labelOf(hookExtraNoun(inventory), hook, "hooked-join hook");
 }
 
+/** A series' code letters, the key of a gloss table keyed by series; undefined for a value that is no series, which no table holds. */
+function seriesKey(series: Series): string | undefined {
+  return isSeries(series) ? seriesCode(series) : undefined;
+}
+
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
-export function listVerbLabel(series: string): string {
-  return labelOf(LIST_VERB, series, "list verb");
+export function listVerbLabel(series: Series): string {
+  return labelOf(LIST_VERB, seriesKey(series), "list verb");
 }
 
 /**
@@ -135,15 +141,15 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
 
   if ((word.reading === "standInNamed" || ctx.dependentVerb) && word.pos === "v") {
     const verbalDependent: Record<string, [string, string]> = {
-      a: ["state", "offer-as-view"],
-      o: ["command", "request"],
-      e: ["question", "invite-answer"],
-      u: ["prohibit", "caution-against"],
-      ae: ["agree", "tentatively-agree"],
-      ue: ["decline-to", "hesitate-to"],
-      ao: ["confirm", "tentatively-confirm"],
-      uo: ["deny", "express-doubt"],
-      ua: ["reject-premise", "question-framing"],
+      [SERIES.and]: ["state", "offer-as-view"],
+      [SERIES.rankMore]: ["command", "request"],
+      [SERIES.orExactlyOne]: ["question", "invite-answer"],
+      [SERIES.not]: ["prohibit", "caution-against"],
+      [SERIES.andOr]: ["agree", "tentatively-agree"],
+      [SERIES.anythingBut]: ["decline-to", "hesitate-to"],
+      [SERIES.inOrder]: ["confirm", "tentatively-confirm"],
+      [SERIES.rankLess]: ["deny", "express-doubt"],
+      [SERIES.everythingBut]: ["reject-premise", "question-framing"],
     };
     const action = verbalDependent[series];
     if (!action) throw new GlossLabelError(`no verbal dependent gloss label for "${series}"`);
@@ -152,33 +158,33 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
 
   if (word.reading === "standInNamed") {
     const namedContent: Record<string, string> = {
-      a: "statement",
-      o: "command",
-      e: "question",
-      u: "prohibition",
-      ae: "agreement-to",
-      ue: "refusal-to",
-      ao: "confirmation",
-      uo: "denial-that",
-      ua: "premise-rejection",
+      [SERIES.and]: "statement",
+      [SERIES.rankMore]: "command",
+      [SERIES.orExactlyOne]: "question",
+      [SERIES.not]: "prohibition",
+      [SERIES.andOr]: "agreement-to",
+      [SERIES.anythingBut]: "refusal-to",
+      [SERIES.inOrder]: "confirmation",
+      [SERIES.rankLess]: "denial-that",
+      [SERIES.everythingBut]: "premise-rejection",
     };
     return labelOf(namedContent, series, "named stand-in");
   }
 
   if (word.reading === "standInBack") {
     const backContent: Record<string, string> = {
-      a: "that-same-claim",
-      o: "that-same-instruction",
-      e: "that-same-question",
-      u: "that-same-prohibition",
+      [SERIES.and]: "that-same-claim",
+      [SERIES.rankMore]: "that-same-instruction",
+      [SERIES.orExactlyOne]: "that-same-question",
+      [SERIES.not]: "that-same-prohibition",
     };
     return labelOf(backContent, series, "stand-in back");
   }
 
   if (word.reading === "listVerb") return listVerbLabel(series);
   if (word.reading === "joinRelation") {
-    if (word.pos === "h" && series === "u") return "refusing";
-    return labelOf(JOIN_RELATION, series, "join-relation");
+    if (word.pos === "h" && series === SERIES.not) return "refusing";
+    return labelOf(JOIN_RELATION, seriesKey(series), "join-relation");
   }
 
   if (word.pos === "y") {
@@ -215,7 +221,7 @@ function actWordLabel(word: LexWord, inventory: FormInventory): string | undefin
  * on **-m** and `.named` on **-n**. The glosser and the realizer both write a join's label with it.
  */
 export function fenceJoinLabel(
-  series: string,
+  series: Series,
   ending: Ending | undefined,
   pos: Pos | undefined,
   ctx: MorphGlossContext,
@@ -223,42 +229,51 @@ export function fenceJoinLabel(
 ): string {
   if (ending === ENDING.standInLocked || ending === ENDING.standInOpen) {
     const open = ending === ENDING.standInOpen ? ".open" : "";
-    if (series === "e") return `whether-clause${open}`;
-    if (series === "o") return `to-clause${open}`;
-    if (series === "u") return `lest-clause${open}`;
-    if (series === "a") return `that-clause${open}`;
+    if (series === SERIES.orExactlyOne) return `whether-clause${open}`;
+    if (series === SERIES.rankMore) return `to-clause${open}`;
+    if (series === SERIES.not) return `lest-clause${open}`;
+    if (series === SERIES.and) return `that-clause${open}`;
     // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
     throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === ENDING.standInBack && series.length > 1) throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
+  if (ending === ENDING.standInBack && !STAND_IN_SERIES.has(series)) throw new GlossLabelError(`no stand-in gloss label for "${series}-${endingCode(ending)}"`);
 
   if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
       // Stance fill-ask asks for grounds, not a person: each series its own question.
-      if (pos === "th" && STANCE_FILL_ASK[series]) return STANCE_FILL_ASK[series];
-      if (series === "u") return "wh-else";
-      if (series === "e") return "any";
-      if (series === "o") return "which-rank";
+      const key = seriesKey(series);
+      const stanceAsk = pos === "th" && key !== undefined ? STANCE_FILL_ASK[key] : undefined;
+      if (stanceAsk) return stanceAsk;
+      if (series === SERIES.not) return "wh-else";
+      if (series === SERIES.orExactlyOne) return "any";
+      if (series === SERIES.rankMore) return "which-rank";
       return "wh";
     }
-    if (series === "u") return "something-else";
-    if (series === "e") return "anything";
-    if (series === "o") return "whatever-ranks";
+    if (series === SERIES.not) return "something-else";
+    if (series === SERIES.orExactlyOne) return "anything";
+    if (series === SERIES.rankMore) return "whatever-ranks";
     return "something";
   }
 
   if (ending === ENDING.named && pos === "x") {
-    const sequence: Record<string, string> = { a: "and-then", e: "or-else", u: "and-then-not", ae: "and-or-else", uo: "and-before-that" };
+    const sequence: Record<string, string> = {
+      [SERIES.and]: "and-then",
+      [SERIES.orExactlyOne]: "or-else",
+      [SERIES.not]: "and-then-not",
+      [SERIES.andOr]: "and-or-else",
+      [SERIES.rankLess]: "and-before-that",
+    };
     if (sequence[series]) return sequence[series];
   }
 
-  if (ctx.kindReference && series === "ua" && ending === ENDING.named) return "the-kind";
+  if (ctx.kindReference && series === SERIES.everythingBut && ending === ENDING.named) return "the-kind";
   // Open **e** leaves the pick optional, so it is no longer *exactly one*.
-  if (series === "e" && ending === ENDING.abstract) return "or.open";
+  if (series === SERIES.orExactlyOne && ending === ENDING.abstract) return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
-  if (ctx.standaloneJoin && series === "ue" && ending === ENDING.abstract) return "anything-offered";
-  const job = (ctx.standaloneJoin ? joinJobStandalone(codeInventory())[series] : undefined) ?? joinSeriesOf(codeInventory())[series]?.job;
+  if (ctx.standaloneJoin && series === SERIES.anythingBut && ending === ENDING.abstract) return "anything-offered";
+  const key = seriesKey(series);
+  const job = key === undefined ? undefined : ((ctx.standaloneJoin ? joinJobStandalone(codeInventory())[key] : undefined) ?? joinSeriesOf(codeInventory())[key]?.job);
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${series}"`);
   if (ending === ENDING.abstract) return `${job}.open`;
   if (ending === ENDING.named) return `${job}.named`;
@@ -266,34 +281,34 @@ export function fenceJoinLabel(
 }
 
 function restrictorLabel(
-  series: string,
+  series: Series,
   ending: Ending | undefined,
   listed: boolean | undefined,
   fillAsk: boolean | undefined,
 ): string {
   if (ending === ENDING.resume) {
-    if (series === "a") return fillAsk ? "when" : "sometimes";
-    if (series === "e") return "anytime";
-    if (series === "u") return "some-other-time";
-    if (series === "o") return fillAsk ? "when-best" : "preferred-time";
-    if (series === "oe") return "equally-often";
+    if (series === SERIES.and) return fillAsk ? "when" : "sometimes";
+    if (series === SERIES.orExactlyOne) return "anytime";
+    if (series === SERIES.not) return "some-other-time";
+    if (series === SERIES.rankMore) return fillAsk ? "when-best" : "preferred-time";
+    if (series === SERIES.equalRank) return "equally-often";
     throw new GlossLabelError(`no restrictor gloss label for "${series}-r"`);
   }
   const open = ending === ENDING.abstract ? ".open" : "";
-  if (series === "a") {
+  if (series === SERIES.and) {
     if (!listed) return `never${open}`;
     if (ending === ENDING.abstract) return "when.open";
     return "only-when";
   }
-  if (series === "ua") return `${listed ? "always-except" : "always"}${open}`;
-  if (series === "u") return `not-when${open}`;
-  if (series === "e") return `when-one${open}`;
-  if (series === "o") return `when-ranked${open}`;
-  if (series === "oe") return `equally-when${open}`;
-  if (series === "ae") return `when-any-of${open}`;
-  if (series === "ue") return `anytime-except${open}`;
-  if (series === "ao") return `when-in-order${open}`;
-  if (series === "uo") return `when-last${open}`;
+  if (series === SERIES.everythingBut) return `${listed ? "always-except" : "always"}${open}`;
+  if (series === SERIES.not) return `not-when${open}`;
+  if (series === SERIES.orExactlyOne) return `when-one${open}`;
+  if (series === SERIES.rankMore) return `when-ranked${open}`;
+  if (series === SERIES.equalRank) return `equally-when${open}`;
+  if (series === SERIES.andOr) return `when-any-of${open}`;
+  if (series === SERIES.anythingBut) return `anytime-except${open}`;
+  if (series === SERIES.inOrder) return `when-in-order${open}`;
+  if (series === SERIES.rankLess) return `when-last${open}`;
   throw new GlossLabelError(`no restrictor gloss label for "${series}"`);
 }
 

@@ -8,6 +8,7 @@ import { type Filler, type Anchor, type Ctx, wholeStem, type OpenClause, isNounS
 import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
@@ -312,7 +313,7 @@ export function bindNamedGroup(ctx: Ctx, word: LexWord): void {
   for (const anchor of earlier) {
     for (const filler of Object.values(anchor.fillers)) {
       const join = filler.join;
-      if (join?.family.kind !== "joinMarker" || join.family.series !== "a" || join.family.hook) continue;
+      if (join?.family.kind !== "joinMarker" || join.family.series !== SERIES.and || join.family.hook) continue;
       if (!filler.words.some((member) => nameKey({ ...member, plural: false }) === key)) continue;
       ctx.anaphors.push({ pronoun: word, kind: "group", antecedent: join });
       return;

@@ -3,6 +3,7 @@
  * order, as lists of id strings. The series maps of the join-marker words read their keys from these lists.
  */
 import { formsOf } from "../forms/tables.js";
+import { SERIES, type Series } from "./series-jobs.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
@@ -91,36 +92,39 @@ export type JoinSeries = (typeof JOIN_SERIES_CONSTRUCTIONS)[number];
 /** The four single vowels: the stand-in series. */
 type Vowel = (typeof STAND_IN_CONSTRUCTIONS)[number];
 
-/** Polar series → {@link POLAR_CONSTRUCTIONS} key. */
-export const POLAR_GROUP: Record<Exclude<JoinSeries, Vowel>, (typeof POLAR_CONSTRUCTIONS)[number]> = {
-  ae: "starter",
-  ue: "fuller",
-  ao: "starter",
-  uo: "starter",
-  ua: "fuller",
-  oe: "fuller",
-};
+/**
+ * Polar series → {@link POLAR_CONSTRUCTIONS} key. Keyed by series (`SERIES.andOr`), which the compiler sees as a string,
+ * so the record is asserted to its letter-keyed type; the test `maps each series to a member of its group` checks it.
+ */
+export const POLAR_GROUP = {
+  [SERIES.andOr]: "starter",
+  [SERIES.anythingBut]: "fuller",
+  [SERIES.inOrder]: "starter",
+  [SERIES.rankLess]: "starter",
+  [SERIES.everythingBut]: "fuller",
+  [SERIES.equalRank]: "fuller",
+} satisfies Partial<Record<Series, (typeof POLAR_CONSTRUCTIONS)[number]>> as Record<Exclude<JoinSeries, Vowel>, (typeof POLAR_CONSTRUCTIONS)[number]>;
 
-/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`. */
-export const RESTRICTOR_GROUP: Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]> = {
-  a: "onlyWhen",
-  ua: "always",
-  u: "set",
-  e: "set",
-  ae: "set",
-  ue: "set",
-  o: "ranked",
-  ao: "ranked",
-  oe: "ranked",
-  uo: "ranked",
-};
+/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`; asserted as {@link POLAR_GROUP} is. */
+export const RESTRICTOR_GROUP = {
+  [SERIES.and]: "onlyWhen",
+  [SERIES.everythingBut]: "always",
+  [SERIES.not]: "set",
+  [SERIES.orExactlyOne]: "set",
+  [SERIES.andOr]: "set",
+  [SERIES.anythingBut]: "set",
+  [SERIES.rankMore]: "ranked",
+  [SERIES.inOrder]: "ranked",
+  [SERIES.equalRank]: "ranked",
+  [SERIES.rankLess]: "ranked",
+} satisfies Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]> as Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>;
 
 /** The same for a restrictor on `-r`, which names no occasion: `har`, `her` and `hur` share one job, and `hor` ranks. */
 export const RESTRICTOR_BLANK_GROUP: Partial<Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
-  a: "sometimes",
-  e: "sometimes",
-  u: "sometimes",
-  o: "ranked",
+  [SERIES.and]: "sometimes",
+  [SERIES.orExactlyOne]: "sometimes",
+  [SERIES.not]: "sometimes",
+  [SERIES.rankMore]: "ranked",
 };
 
 /**

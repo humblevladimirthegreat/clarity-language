@@ -71,6 +71,7 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
+import { SERIES } from "./series-jobs.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
@@ -280,7 +281,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       // name (questions.md#fill-ask).
       const act = actWord(left);
       const series = act?.family.kind === "joinMarker" ? act.family.series : undefined;
-      const citable = series === "a" || series === "e" || series === "u";
+      const citable = series === SERIES.and || series === SERIES.orExactlyOne || series === SERIES.not;
       if (body.fragment && act && !citable) throw new ConstructionError("citationTurn", act.raw);
       enforceOffsets(body.clause.units, directive, tables);
       enforceMainClause(body.clause.units, tables);
@@ -291,7 +292,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     // or forbid nothing (the row `actNoBody`); a question word first asks about what was just said, a second word saying
     // how it sounds (`reading.bareQuestion`, questions.md#question).
     const real = actWord(left);
-    if (real && !bodies.length && !left.polars.length && real.family.kind === "joinMarker" && real.family.series !== "e") {
+    if (real && !bodies.length && !left.polars.length && real.family.kind === "joinMarker" && real.family.series !== SERIES.orExactlyOne) {
       throw new ConstructionError("actNoBody", real.raw);
     }
   }

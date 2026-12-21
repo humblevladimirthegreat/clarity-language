@@ -94,6 +94,7 @@ import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-sha
 // A cycle (enforce-rows.ts imports enforce.ts, which imports this file): `partnerHolds` is called only while marking, never at load.
 import { partnerHolds } from "./enforce-rows.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES, seriesCode } from "./series-jobs.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -105,6 +106,12 @@ function isScopeThoVerb(token: IToken): boolean {
 function joinSeries(token: IToken): string {
   const family = (token.payload as LexWord | undefined)?.family;
   return family?.kind === "joinMarker" ? family.series : "";
+}
+
+/** A join token's series as code letters, for a lookup in a set of a table's forms; "" on any other token. */
+function joinSeriesCode(token: IToken): string {
+  const family = (token.payload as LexWord | undefined)?.family;
+  return family?.kind === "joinMarker" ? seriesCode(family.series) : "";
 }
 
 function isStanceWord(token: IToken): boolean {
@@ -153,14 +160,14 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
   if (!level) return undefined;
   // After a closed fence, only a universal `ua` fence is ranked as one item (comparatives.md § every bar).
   const fence = prev.tokenType === NP_JOIN[level];
-  if (fence && joinSeries(prev) !== "ua") return undefined;
+  if (fence && joinSeries(prev) !== SERIES.everythingBut) return undefined;
   // After the bar's `/b/`, a plain adjective describes that noun (*than tired learners*, clause.md § complex chaining).
   let bound = false;
   for (let i = at; i < tokens.length; i++) {
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      if (!barSeries(codeInventory()).has(joinSeries(tok)) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
+      if (!barSeries(codeInventory()).has(joinSeriesCode(tok)) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -676,7 +683,7 @@ function isHookedNounJoin(token: IToken): boolean {
 }
 
 function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
-  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(codeInventory()).has(joinSeries(token));
+  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(codeInventory()).has(joinSeriesCode(token));
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */
@@ -685,5 +692,5 @@ function isFactorAt(token: IToken, before: IToken[]): boolean {
   let i = before.length - 2;
   while (i >= 0 && tokenIs(before[i]!, W)) i -= 1;
   const join = before[i];
-  return !!join && tokenIs(join, JoinZ, JoinD, JoinB) && joinSeries(join) === "oe";
+  return !!join && tokenIs(join, JoinZ, JoinD, JoinB) && joinSeries(join) === SERIES.equalRank;
 }

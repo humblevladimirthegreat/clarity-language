@@ -46,6 +46,7 @@ import { markerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
+import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -279,7 +280,7 @@ function roleStem(word: LexWord, inventory: FormInventory): string | undefined {
 /** Whether a word is a question force: a `/y/` join word of the `e` series (`yel`, `yem`; questions.md#question). */
 export function isQuestionForce(word: LexWord | undefined): boolean {
   if (!word || word.pos !== "y" || word.family.kind !== "joinMarker") return false;
-  return word.family.series === "e";
+  return word.family.series === SERIES.orExactlyOne;
 }
 
 function isJoinGap(word: LexWord): boolean {
@@ -293,11 +294,12 @@ function isJoinGap(word: LexWord): boolean {
  * `a` join, collective for a plural package and distributive otherwise; else ordinary.
  */
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
-  const series = join.family.kind === "joinMarker" ? join.family.series : "";
-  if (scaleSeries(codeInventory()).has(series)) return "scale";
-  if (series === "oe") return "equative";
-  if (kindSeries(codeInventory()).has(series)) return "kind";
-  if (series === "a") return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
+  const series = join.family.kind === "joinMarker" ? join.family.series : undefined;
+  if (series === undefined) return "ordinary";
+  if (scaleSeries(codeInventory()).has(seriesCode(series))) return "scale";
+  if (series === SERIES.equalRank) return "equative";
+  if (kindSeries(codeInventory()).has(seriesCode(series))) return "kind";
+  if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
 
@@ -576,7 +578,7 @@ function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
 function isQuantifierFence(join: LexWord): boolean {
   if (join.family.kind !== "joinMarker") return false;
   const series = join.family.series;
-  return (series === "ua" && join.ending !== ENDING.named) || series === "u";
+  return (series === SERIES.everythingBut && join.ending !== ENDING.named) || series === SERIES.not;
 }
 
 /**
@@ -813,10 +815,13 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
  */
 function pushGap(ctx: Ctx, word: LexWord): void {
   const standIn = ctx.standIn?.family;
-  if (standIn?.kind === "joinMarker" && standIn.series === "e") ctx.innerGaps.push(word);
+  if (standIn?.kind === "joinMarker" && standIn.series === SERIES.orExactlyOne) ctx.innerGaps.push(word);
   else if (ctx.question) ctx.gaps.push(word);
-  else if (word.pos === "th" && word.family.kind === "joinMarker" && word.family.series.length > 1) throw new ConstructionError("stackedJoinResume", word.raw);
+  else if (word.pos === "th" && word.family.kind === "joinMarker" && STACKED_SERIES.has(word.family.series)) throw new ConstructionError("stackedJoinResume", word.raw);
 }
+
+/** The stacked series, each of two vowels (`ao`, `ua`, `uo`, `ae`, `oe`, `ue`): a `/th/` **-r** on one is a word only as a blank. */
+const STACKED_SERIES: ReadonlySet<Series> = new Set([SERIES.inOrder, SERIES.everythingBut, SERIES.rankLess, SERIES.andOr, SERIES.equalRank, SERIES.anythingBut]);
 
 /** Note a landmark this word puts in play, by the slot it fills. */
 function noteLandmark(ctx: Ctx, word: LexWord, slot: WordSlot | undefined): void {
@@ -1091,7 +1096,7 @@ function respectivelyPairings(result: ParseResult): PairingRecord[] {
   const unitList = (units: Unit[]): void => {
     const lists = joinParts(units).filter(
       (part): part is typeof part & { join: LexWord } =>
-        part.items >= 2 && part.join?.family.kind === "joinMarker" && part.join.family.series === "a",
+        part.items >= 2 && part.join?.family.kind === "joinMarker" && part.join.family.series === SERIES.and,
     );
     for (const list of lists) {
       const marker = list.joinModifiers.find((w) => w.overlay?.kind === "pairing");
@@ -1148,7 +1153,7 @@ export function fillAnswers(
     const body = utterance.bodies[0];
     // A reply opening with any statement word (`yal`, `yam`, `yar`) still answers (the `answer` row's statement-word cell).
     const act = actWord(utterance.left);
-    const statement = act?.family.kind === "joinMarker" && act.family.series === "a";
+    const statement = act?.family.kind === "joinMarker" && act.family.series === SERIES.and;
     if (!body || body.linker || (act && !statement) || (statement && endsAt("answer", "statementWord"))) return;
     const roleOf = (word: LexWord): BlankRole | undefined => {
       if (rangeBlanks.has(word)) return rangeBlanks.get(word);

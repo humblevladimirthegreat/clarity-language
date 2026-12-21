@@ -25,13 +25,14 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
 import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { ENDING, endingCode, endingJob, endingOfCode } from "./ending-jobs.js";
+import { isSeries, SERIES, seriesCode, seriesOfCode, type Series } from "./series-jobs.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -66,7 +67,7 @@ function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>): string
  * The one-vowel join series a restrictor takes on `-r` (restrictors.md: `ar`, `er`, `ur`, `or`); every series takes
  * one on `-l` and `-m`.
  */
-const RESUME_RESTRICTOR_SERIES: ReadonlySet<string> = new Set(["and", "or-exactly-one", "not", "rank/more"]);
+const RESUME_RESTRICTOR_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.not, SERIES.rankMore]);
 
 /**
  * The lexicon tables classification reads, keyed for lookup: published roots, overlay rows by role letter and sense
@@ -112,7 +113,7 @@ function overlaySenseForm(word: MorphWord): string | null {
   }
 
   if (family.kind === "joinMarker") {
-    return family.series + endingCode(ending);
+    return seriesCode(family.series) + endingCode(ending);
   }
 
   return null;
@@ -131,7 +132,7 @@ function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tabl
   const { family } = word;
   if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
-  return { ...word, family: { ...family, series: stem }, ending };
+  return { ...word, family: { ...family, series: seriesOfCode(stem) }, ending };
 }
 
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
@@ -158,10 +159,9 @@ function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInv
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== "h" && pos !== "w") return false;
-  const series = jobOfFormIn(codeInventory(), "parser.JOIN_SERIES", family.series);
-  if (series === undefined) return false;
+  if (!isSeries(family.series)) return false;
   const close = endingJob(ending);
-  return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(series));
+  return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(family.series));
 }
 
 const JOIN_ENDING_GLOSS: Partial<Record<Ending, string>> = {
@@ -173,11 +173,14 @@ const JOIN_ENDING_GLOSS: Partial<Record<Ending, string>> = {
   [ENDING.standInOpen]: "stand-in open",
 };
 
-const NAMED_STAND_IN_SERIES = new Set(["a", "o", "e", "u", "ae", "ue", "ao", "uo", "ua"]);
+const NAMED_STAND_IN_SERIES: ReadonlySet<Series> = new Set([
+  SERIES.and, SERIES.rankMore, SERIES.orExactlyOne, SERIES.not, SERIES.andOr, SERIES.anythingBut, SERIES.inOrder, SERIES.rankLess,
+  SERIES.everythingBut,
+]);
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
-export function joinFenceGloss(series: string, ending: Ending | undefined, inventory: FormInventory): string {
-  const job = joinSeriesOf(codeInventory())[series]?.english ?? `join ${series}`;
+export function joinFenceGloss(series: Series, ending: Ending | undefined, inventory: FormInventory): string {
+  const job = joinSeriesOf(codeInventory())[seriesCode(series)]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -185,7 +188,8 @@ export function joinFenceGloss(series: string, ending: Ending | undefined, inven
 /** The three stand-in kinds `standInKind` tells apart: forward, back, and named. */
 export type StandInKind = "forward" | "back" | "named";
 
-const STAND_IN_SERIES = new Set(["a", "o", "e", "u"]);
+/** The stand-in series, the four of one vowel (`STAND_IN_CONSTRUCTIONS`). */
+export const STAND_IN_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.rankMore, SERIES.orExactlyOne, SERIES.not]);
 
 /**
  * Which stand-in a word is, if any: forward (`darl` / `barl` / …, the slot the next sentence fills),
@@ -203,7 +207,7 @@ export function standInKind(word: MorphWord, inventory: FormInventory = defaultF
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
   // the list verb (`vaon`, list-verbs.md#list-verbs) or the name of a list (`daon`).
-  const named = word.ending === ENDING.standInNamed && (series.length === 1 || word.pos === "v" || isNounLetter(word.pos));
+  const named = word.ending === ENDING.standInNamed && (STAND_IN_SERIES.has(series) || word.pos === "v" || isNounLetter(word.pos));
   return named ? "named" : undefined;
 }
 
@@ -211,7 +215,7 @@ function isNounLetter(pos: string | undefined): boolean {
   return pos === "z" || pos === "d" || pos === "b";
 }
 
-const IMPLIED_SUBJECT_SERIES = new Set(["o", "u", "ae", "ue", "ua"]);
+const IMPLIED_SUBJECT_SERIES: ReadonlySet<Series> = new Set([SERIES.rankMore, SERIES.not, SERIES.andOr, SERIES.anythingBut, SERIES.everythingBut]);
 
 /** A named stand-in whose content sentence may leave its subject out, as after `dorl` (stand-in-roles.md#speech-act-verbs). */
 export function allowsImpliedSubject(word: MorphWord): boolean {
@@ -806,9 +810,9 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (word.pos === undefined || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  const written = family.series + endingCode(word.ending);
+  const written = seriesCode(family.series) + endingCode(word.ending);
   const code = readCode(codeSets("seriesEnding"), written, tables.inventory, { pos: word.pos });
-  return code === undefined || code === written ? undefined : { ...word, family: { ...family, series: code.slice(0, -1) }, ending: endingOfCode(code.slice(-1)) };
+  return code === undefined || code === written ? undefined : { ...word, family: { ...family, series: seriesOfCode(code.slice(0, -1)) }, ending: endingOfCode(code.slice(-1)) };
 }
 
 /**
@@ -823,7 +827,7 @@ function actWordShape(word: MorphWord, tables: ClassifyTables): MorphWord | unde
   if (code === undefined) return undefined;
   const ending = endingOfCode(code.slice(-1));
   invariant(ending === ENDING.concrete || ending === ENDING.abstract || ending === ENDING.resume, () => `an act word's default spelling ends in -l, -m or -r: ${code}`);
-  const series = code.slice(1, -1);
+  const series = seriesOfCode(code.slice(1, -1));
   if (series === word.family.series && ending === word.ending) return undefined;
   return { ...word, family: { ...word.family, series }, ending };
 }
