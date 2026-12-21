@@ -28,7 +28,7 @@ Inbound links: npm run page-refs -- span-nesting.md
 Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once. Spans can also sit inside one another, each closed by its own bracket.
 
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
-<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
+<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). `#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark once, just inside the bracket: a doubled `#` or a stray `|` among the words is refused, with `#` or without. An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #close-forms-complete-editorial-close-all | rows 10b1bebfae9b | prose e933e79f202e | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/spans/core.ts)
@@ -76,6 +76,8 @@ The quote trails off as before. Only one span is open here, so that one is what 
 | `d[…#]` | **editorial**: wording kept as written, cut off or defective | trailing off | `#` a note on the text |
 | `d[…|]` | close all open spans | sweep everything | `\|` one bar through every bracket |
 | `d[…#|]` | editorial, then close all | | write `#` first, then `\|` |
+
+`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words is refused, with `#` or without.
 
 An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 

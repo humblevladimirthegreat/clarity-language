@@ -37,7 +37,7 @@ import {
   wReplyHost,
 } from "../parse/enforce-structure.js";
 import { enforceLocks, enforceSameRoleEndings, enforceThousandsGroups, enforceTones, enforceUnpicked, enforceWord, isUnpickedJoinHost } from "../parse/enforce-word.js";
-import { diagnoseParseError, enforceAsideTopics, enforceCitationSentences, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
+import { diagnoseParseError, enforceAsideTopics, enforceCitationSentences, enforceCiteInsides, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
 import { hookJob } from "../parse/hook-jobs.js";
 import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor } from "../parse/resolve.js";
 import { verblessKind } from "../parse/verbless.js";
@@ -115,6 +115,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceAsideTopics: { fn: enforceAsideTopics, stays: "field", why: "a field for the words inside an aside, which the outer parse reads as one word" },
   enforceIslandEdges: { fn: enforceIslandEdges, stays: "field", why: "a text-level field: a letter written against a brace, before any word exists" },
   enforceSpanClosers: { fn: enforceSpanClosers, stays: "field", why: "a text-level field: the raw text after a close-all `|`" },
+  enforceCiteInsides: { fn: enforceCiteInsides, stays: "field", why: "a text-level field: the words inside a span, which the outer parse reads as one word, and the span's close marks" },
   enforceTagHost: { fn: enforceTagHost, stays: "field", why: "a slot on the package head that names a topic pronoun or a tag" },
   enforceThousandsGroups: { fn: enforceThousandsGroups, stays: "field", why: "a group-length field over a run of number groups" },
   enforceTokens: { fn: enforceTokens, stays: "field", why: "a token-type slot, and a position for the token before" },

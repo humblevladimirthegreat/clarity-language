@@ -246,8 +246,8 @@ describe("resolve — content-rule pointers (role-parts.md#content-of-the-event)
 
 describe("resolve — span and number anaphors", () => {
   it("has no span resume: a span is an ordinary noun for a role pointer (spans.md)", () => {
-    assert.throws(() => parseText("d[hi] vuwalal. d[=] vayul."));
-    assert.deepEqual(bindsOf("zalazun d[hi] vezuyol. zazozon dwuder vayebel."), ["pointer dwuder→d[hi]"]);
+    assert.throws(() => parseText("d[odoze] vuwalal. d[=] vayul."));
+    assert.deepEqual(bindsOf("zalazun d[odoze] vezuyol. zazozon dwuder vayebel."), ["pointer dwuder→d[odoze]"]);
   });
 
   it("binds digitful z=+3 to the prior scalar (numbers.md)", () => {

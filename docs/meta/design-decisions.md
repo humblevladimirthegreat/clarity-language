@@ -250,6 +250,12 @@ A full name is the given name plus a family name on `/ɡ/` + **-n** ([word-endin
 
 **A span is written only.** The spoken open, close and resume served only speech-to-text, which does not exist, and they cost the TYPE and EDGE vowels, three close words and a spoken `/y/` span. Revisit only with real speech-to-text.
 
+### A cite's wording {#cite-wording}
+
+A cite's words must be Ageben unless the editorial `#` closes it, and its close marks must be well formed, with `#` or without ([span-nesting.md](/span-nesting#close-forms-complete-editorial-close-all)). Rejected:
+
+- **Any wording in a cite, with only the close marks checked:** the language already marks faulty wording, with the editorial `#`, and foreign wording, with the opaque `<…>`. With unmarked faulty wording allowed, a cite left unmarked would pass as freely as one marked, so `#` would say nothing. Parser: `citeNotAgeben` (`zazozon d[tree] vezuyol.`), and `closeMarkStray` for a doubled or stray mark (`zazozon d[abezum##] vezuyol.`, `zazozon d[abe|zum] vezuyol.`).
+
 ### Stacked vowels
 
 Only the six standard stacks exist (`ua` `uo` `ue` `ao` `ae` `oe`), always in the order **u**, **a**, **o**, **e**. A reversed or extra pair is too easy to confuse by ear with its standard twin (`eo` vs `oe`).

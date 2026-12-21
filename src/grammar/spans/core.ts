@@ -215,8 +215,8 @@ export const grammar = {
         { anchor: "spans.md#loans", quote: "A capital there is read as the same letter in lowercase, as it is everywhere: <code>D&lt;kimchi&gt;</code> is <code>d&lt;kimchi&gt;</code>." },
         { anchor: "spans.md#loans", quote: "The inside is taken exactly as spelled, never read as Ageben words" },
         { anchor: "spans.md#loans", quote: "Inside keeps the source's capital letters; Ageben letters outside are written lowercase, and a capital there reads as the same letter in lowercase." },
-        // Either bracket takes any words (`y[Wow].` reads `y-CITE["wow"]`, `y<azozon alazun>.` `y-OPAQUE`): the sentence
-        // states what each bracket does and so which suits a word, never that the other is no form.
+        // An opaque span takes any spelling (`y<azozon alazun>.` `y-OPAQUE`), and a cite only Ageben unless `#` marks it
+        // (`y[Wow].` is `citeNotAgeben`'s): the sentence states what each bracket does and so which suits a word.
         { anchor: "spans.md#y-spans", quote: "an opaque span's inside is kept as spelled, unread" },
         { anchor: "spans-as-words.md#written-only", quote: "Only difference: inside read as Ageben (cite) or not (opaque: foreign, code, a name not to be read as Ageben)." },
       ],
@@ -252,10 +252,13 @@ export const grammar = {
         { anchor: "spans.md#asides-th", quote: "one word may still go in an aside" },
         { anchor: "spans.md#pos", quote: "an aside goes under `/ɡ/`, `/w/`, `/h/`, `/th/`; so `/th/` takes only an aside." },
         { anchor: "spans.md#pos", quote: "an aside fills no slot, it comments, so it takes only the describing letters." },
+        { anchor: "spans.md#asides-th", quote: "An `h(…)` aside may sit anywhere an adverb may, but unlike an adverb it usually goes after the verb: an aside may hold a whole clause, such as `h(zalazun vezuvel)`, and before the verb it would push the verb away from its subject." },
+        { anchor: "spans.md#asides-th", quote: "Unlike an adverb, `h(…)` usually goes after the verb: an aside may hold a whole clause (`h(zalazun vezuvel)`), and before the verb it would push the verb away from its subject." },
       ],
       accept: [{ text: "zazozon vowurol th(zemem gelazem).", teach: true }, { text: "zodozel g(gerulol) vowurol.", teach: true }, "zazozon w(zazozon vezuyol) gerulol dodozel vayebel.", { text: "zazozon vowurol h(hugowul).", teach: true }, "zazozon h(hugowul) vowurol.", { text: "zodozel vezuvel th(zazozon vezuyol).", teach: true }, "zazozon th(zemem gelazem) vowurol."],
       reject: ["zazozon d(zalazun vezuvel) vayebel.", "z(odoze) vezuvel.", "zazozon b(odoze) dodozel vayebel.", "zazozon v(odoze).", "x(odoze) zazozon vezuvel."],
-      // an aside on `/h/` says the same before the verb and after it; the realizer writes it after, as the page does
+      // an aside on `/h/` says the same before the verb and after it; the realizer writes it after: an aside may hold a
+      // whole clause, which before the verb would push the verb away from its subject
       same: [["zazozon h(hugowul) vowurol.", "zazozon vowurol h(hugowul)."]],
       prefer: { preferSlot: "detailsAfter", realize: "asideDetail" },
     },
@@ -442,6 +445,61 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon d[abezum#|] vezuyol.", teach: true }, "zazozon d[ azozon th(hugowul #|] vezuyol."],
       reject: ["zazozon d[abezum|#] vezuyol.", "zazozon d[ azozon th(hugowul |#] vezuyol."],
+    },
+
+    // ---- a doubled or stray close mark among a cite's or an aside's words (`enforceCiteInsides`, enforce.ts: on the
+    // text, before a cite's inside could be kept as unread wording) ----
+    {
+      id: "closeMarkStray",
+      shape: "predicate",
+      rejection: "closeMarkStray",
+      predicate: "enforceCiteInsides",
+      status: "closed",
+      decision: "design-decisions.md#cite-wording",
+      advice: "Write each close mark once, just inside the closing bracket (`d[abezum#]`), and quote a foreign word in `<…>`.",
+      message: "a close mark is `#`, `|` or `#|`, written once just inside the closing bracket: a doubled `#` or a stray `|` among the words closes nothing, with `#` or without",
+      cite: [
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words is refused, with `#` or without." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "Each mark once, just inside the bracket: a doubled `#` or a stray `|` among the words is refused, with `#` or without." },
+      ],
+      accept: [{ text: "zazozon d[abezum#] vezuyol.", teach: true }, "zazozon d[abezum#|] vezuyol.", "zazozon d[ azozon th(hugowul |] vezuyol."],
+      reject: ["zazozon d[abezum##] vezuyol.", "zazozon d[abezum#|#] vezuyol.", "zazozon d[abe|zum] vezuyol.", "zazozon d[abe#zum#] vezuyol.", "zazozon vowurol th(hugowul##)."],
+    },
+
+    // ---- a cite's words that are no Ageben with no editorial `#` (`enforceCiteInsides`, enforce.ts): a word the word
+    // grammar refuses is a bare spelling of a well-formed root (`isAgebenRootShape`), as a mention spells a word ----
+    {
+      id: "citeNotAgeben",
+      shape: "predicate",
+      rejection: "citeNotAgeben",
+      predicate: "enforceCiteInsides",
+      status: "closed",
+      decision: "design-decisions.md#cite-wording",
+      advice: "Mark faulty or cut-off wording `#` (`d[tree#]`), or quote a foreign word in `<…>` (`d<tree>`).",
+      message: "a cite's words are Ageben unless `#` just inside its closing bracket marks them as cut off or faulty: mark faulty wording `#`, or quote a foreign word in `<…>`",
+      messageAt: "spans.md#y-spans",
+      // span-nesting first: the row's reserved-forms entry goes under Spans, with `closeMarkStray`
+      cite: [
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben." },
+        { anchor: "spans.md#y-spans", quote: "A cite's words must be Ageben, unless `#` just inside its closing bracket marks them as cut off or faulty." },
+        { anchor: "spans.md#y-spans", quote: "A cite's words are read as Ageben and must be Ageben, unless `#` marks them as cut off or faulty" },
+      ],
+      accept: [
+        "zazozon d[tree#] vezuyol.",
+        "zazozon d[abez#] vezuyol.",
+        "zazozon d[abezum] vezuyol.",
+        // a bare spelling of a well-formed root, in the lexicon or not, as a mention spells a word
+        "glegol z[odoze] gamezem.",
+        "y[odoze].",
+        "zalazun d[obobo] varuyol.",
+        // Ageben words that are no sentence stay the reader's (`fragmentParts`)
+        "zazozon d[onuren alazun] vezuyol.",
+        "y@[azozon alazun].",
+        "zazozon d<tree> vezuyol.",
+        // wording with a `>`, which `<…>` cannot hold, is quoted as written (say-people-places.md#literal-content)
+        "zahelan d[code > 1] vezuyol.",
+      ],
+      reject: ["zazozon d[tree] vezuyol.", "zazozon d[abez] vezuyol.", "y[Wow].", "zazozon d[ zalazun d[tree] vezuyol #] vezuyol."],
     },
   ],
   families: [
