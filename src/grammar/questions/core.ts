@@ -158,9 +158,9 @@ export const grammar = {
         { anchor: "questions.md#question", quote: "With no body at all, the question is about what was just said." },
         { anchor: "questions.md#question", quote: "`yel.` is *Huh?* or *What?*, and soft `yem.` is the gentler *Hm?*" },
         { anchor: "questions.md#question", quote: "No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?*" },
-        { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` is a bare question too, about what was just said: *Just checking?* or *Wait, really?*" },
+        { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" },
         { anchor: "more-turn-words.md#doubled-act", quote: "With no body, a doubled question word presses about what was just said, as a single one asks: `yel yel.` is *What?!*" },
-        { anchor: "more-turn-words.md#stacked-acts", quote: "A pair with no body is a bare question when its first word asks, about what was just said, and the second still says how it sounds: `yel yul.` hopes for *no* (*Not really?*)." },
+        { anchor: "more-turn-words.md#stacked-acts", quote: "When its first word asks, a pair with no body asks about what was just said, and the second word still says how it sounds: `yel yul.` hopes for *no* (*Not really?*)." },
       ],
       accept: [
         { text: "yel.", teach: true },

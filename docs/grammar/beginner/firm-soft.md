@@ -188,7 +188,7 @@ Use `yer` for a question you ask so that you can proceed, when you expect to ask
 >
 > "Just checking, does Azozon walk?"
 
-With no body, `yer.` is a bare question too, about what was just said: *Just checking?* or *Wait, really?*
+With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*
 
 > `yer.`
 >
