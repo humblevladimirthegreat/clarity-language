@@ -98,7 +98,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #met | rows 3b23b8800e5c | prose 54119a759dc5 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/sakes/core.ts)
-form stance.a / ending.a.m | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.a / ending.a.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
@@ -106,7 +106,7 @@ row sake.stance.a | word | allowed
   accept: zohahal guwatham.
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
 row sake.ending.a.abstract | word | allowed
-  slot: root ending.a.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.a.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#met, sakes.md#met
   accept: zohahal guwatham.
   teach: zohahal guwatham.
@@ -136,14 +136,14 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time-horizon-endings-on-met | rows b73a5d7b9c8c | prose 30ee9b9da3b4 | confirmed by agent 2026-12-14, prose changed
 rows: 2 (src/grammar/sakes/core.ts)
-form ending.a.l / ending.a.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form ending.a.concrete / ending.a.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.a.concrete | word | allowed
-  slot: root ending.a.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.a.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met, sakes.md#time-horizon-endings-on-met
   accept: zanal guwathal.
   teach: zanal guwathal. ; zewal gawethal.
 row sake.ending.a.resume | word | allowed
-  slot: root ending.a.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.a.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met
   accept: zanal guwathar.
   teach: zanal guwathar. ; zodel godethar.
@@ -194,24 +194,24 @@ An immediate payoff is often exactly what is needed:
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #unmet-thu-detracts-from-the-sake | rows f588369b80cc | prose d9f6560dbb8e | confirmed by agent 2026-12-17, prose changed
 rows: 4 (src/grammar/sakes/core.ts)
-form stance.u / ending.u.l / ending.u.m / ending.u.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.u / ending.u.concrete / ending.u.abstract / ending.u.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.u | word | allowed
   slot: root stance.u {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum. ; zanal godethur guwathal gal.
 row sake.ending.u.concrete | word | allowed
-  slot: root ending.u.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.u.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
   teach: zanal guwathul.
 row sake.ending.u.abstract | word | allowed
-  slot: root ending.u.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.u.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum.
 row sake.ending.u.resume | word | allowed
-  slot: root ending.u.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.u.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zabowam wunathur goyom.
   teach: zanal godethur guwathal gal.
 -->

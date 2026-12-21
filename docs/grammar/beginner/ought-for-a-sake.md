@@ -28,7 +28,7 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #prescription-the-ought-this-act-for-this-sake | rows 2298f0231472 | prose c842adde3575 | confirmed by agent 2026-12-17, prose unchanged
 rows: 5 (src/grammar/sakes/stances.ts)
-form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.e / ending.e.concrete / ending.e.abstract / ending.e.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
@@ -36,17 +36,17 @@ row sake.stance.e | word | allowed
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
 row sake.ending.e.concrete | word | allowed
-  slot: root ending.e.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.e.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.e.abstract | word | allowed
-  slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.e.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.e.resume | word | allowed
-  slot: root ending.e.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.e.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zalazun vabuyol thawether blwuzor.
   teach: zalazun vabuyol thawether blwuzor.

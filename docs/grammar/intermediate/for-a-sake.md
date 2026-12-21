@@ -41,7 +41,7 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #motive-tho-time-horizon | rows 2d27efee7fc0 | prose dc3ddeae08e7 | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/sakes/stances.ts)
-form stance.o / ending.o.l / ending.o.m / ending.o.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.o / ending.o.concrete / ending.o.abstract / ending.o.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.o | word | allowed
   slot: root stance.o {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn motiveRow | always(sake(T, Who, S, o, E)) :- on(Id).
@@ -49,17 +49,17 @@ row sake.stance.o | word | allowed
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.concrete | word | allowed
-  slot: root ending.o.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.o.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
   teach: zuwen vezuyol thawethol. ; thawethol
 row sake.ending.o.abstract | word | allowed
-  slot: root ending.o.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.o.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zewal gawethom.
 row sake.ending.o.resume | word | allowed
-  slot: root ending.o.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  slot: root ending.o.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethor.
   teach: zuwen vezuyol thawethor.
