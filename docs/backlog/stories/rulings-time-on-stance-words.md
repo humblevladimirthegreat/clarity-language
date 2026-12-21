@@ -2,9 +2,7 @@
 {
   "epic": "agent-ideas.md",
   "after": [
-    "engine-follow-ups-2026-12-17",
-    "simplify-joins-adjective-swap",
-    "simplify-joins-front-joins"
+    "engine-follow-ups-2026-12-17"
   ],
   "related": [],
   "effort": "high",

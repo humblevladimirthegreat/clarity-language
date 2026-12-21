@@ -2,7 +2,6 @@
 {
   "epic": "agent-ideas.md",
   "after": [
-    "run-background-waits",
     "runner-now-row"
   ],
   "related": [],

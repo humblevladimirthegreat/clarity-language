@@ -2,8 +2,6 @@
 {
   "epic": "agent-ideas.md",
   "after": [
-    "recall-check-back-on",
-    "run-background-waits",
     "runner-now-row"
   ],
   "related": [],

@@ -1,10 +1,7 @@
 ---
 {
   "epic": "agent-ideas.md",
-  "after": [
-    "simplify-joins-adjective-swap",
-    "simplify-joins-front-joins"
-  ],
+  "after": [],
   "related": [],
   "effort": "high",
   "size": 2,

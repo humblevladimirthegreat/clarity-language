@@ -2,8 +2,7 @@
 {
   "epic": "follow-ups.md",
   "after": [
-    "decisions-fork-point-and-merge",
-    "run-background-waits"
+    "decisions-fork-point-and-merge"
   ],
   "related": [],
   "effort": "xhigh",
