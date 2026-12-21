@@ -315,7 +315,7 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   if (item.kind !== "package" || item.package.adjCoord || item.package.adjs.length === 0) return clause;
   const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
   // A point-back hook after it keeps the `/ɡ/` the predicate: `zazozon guzemel ar.` is a claim (in-clause-hooks.md#hook-resume).
-  const pointBack = (unit: Unit): boolean => unit.kind === "hook" && unit.word.ending === "r";
+  const pointBack = (unit: Unit): boolean => unit.kind === "hook" && unit.word.ending === ENDING.resume;
   if (!rest.every((unit) => unit.kind === "h" || pointBack(unit)) && !(ownLandmark && landmarkTail(rest, tables))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === ENDING.named) return clause;
