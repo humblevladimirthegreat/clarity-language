@@ -77,7 +77,7 @@ row word.reading.standIn | word | allowed
   prefer: realizer standInLeaf
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
   accept: zazozon vezuyol balazun darl zodozel veruvol.
-  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
+  teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vayebel darl gamahum zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
 row word.ending.standInLocked | word | allowed
   slot: -rl
   reads: link | key ending:standInLocked
