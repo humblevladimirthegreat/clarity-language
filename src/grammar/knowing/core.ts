@@ -222,12 +222,12 @@ export const grammar = {
         slot: { family: ["number"], body: { markers: ["ra", "ru"] } },
         offset: true,
         // The time units of measures-and-percent.md#stock-units: second, minute, hour, day, week, month, year.
-        amountOn: { letters: ["b"], endings: ["m"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] },
+        amountOn: { letters: ["b"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] },
         except: [
           { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
           { host: { holderKind: ["evidential", "plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
           { host: { overlayKind: ["plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { roots: ["ena", "uno"], endings: ["m", "r"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+          { host: { roots: ["ena", "uno"], endings: ["abstract", "resume"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
           { host: { letters: ["h"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
           { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
           { host: { overlayKind: ["exchange"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
@@ -322,7 +322,7 @@ export const grammar = {
           { host: { overlayKind: ["may"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
           { host: { overlayKind: ["notional"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
           { host: { letters: ["h"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { roots: ["ena", "uno"], endings: ["m", "r"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
+          { host: { roots: ["ena", "uno"], endings: ["abstract", "resume"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
           { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
         ],
       },

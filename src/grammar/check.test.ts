@@ -801,7 +801,7 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
     // The `/b/` an amount follows: with an amount or an offset, on the word after the host only.
-    const unit = { letters: ["b" as const], endings: ["m" as const], roots: ["ugoru"] };
+    const unit = { letters: ["b" as const], endings: ["abstract" as const], roots: ["ugoru"] };
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...omit(after.partner!, "except"), slot: { family: ["number"] }, offset: true, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, amountOn: unit } }), ["partner amountOn goes on a partner with an amount or an offset"]);

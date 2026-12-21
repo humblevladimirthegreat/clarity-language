@@ -912,7 +912,7 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
 
   it("offsetHost as its row would state it: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
     const signed = { family: ["number" as const], body: { markers: ["ra" as const, "ru" as const] } };
-    const unit = { letters: ["b" as const], endings: ["m" as const], roots: ["ugoru"] };
+    const unit = { letters: ["b" as const], endings: ["abstract" as const], roots: ["ugoru"] };
     const row = after("offsetHost", "offsetHost", [{ letters: ["th", "h"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
     const thudathum = word("thudathum");
     assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "offsetHost");
