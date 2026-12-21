@@ -47,7 +47,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "invited prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.l" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.concrete" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-l` when the person invited this move, explicitly or through a clear standing invitation." },
@@ -62,7 +62,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unasked prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.m" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
@@ -79,7 +79,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "tryout prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.r" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.resume" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
@@ -126,7 +126,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -l",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.l" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.concrete" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
@@ -143,7 +143,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -m",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.m" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project." },
@@ -157,7 +157,7 @@ export const grammar = {
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -r",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.r" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.resume" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
