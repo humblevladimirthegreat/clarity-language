@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, markerDir, markerPath, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
+import { CHAIN_FIRES, CHAIN_GAP, CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, markerDir, markerPath, responseSize, SMALL_RESULT, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -26,6 +26,26 @@ const replay: [string, object, number][] = [
   ["Bash", { command: String.raw`sed -n 1,20p docs/grammar/advanced/tail-suffixes.md | sed -n '/read-by/,/-->/p'; sed -n 27,91p docs/grammar/advanced/tail-suffixes.md` }, 4329],
   ["Bash", { command: String.raw`grep -n '| D-40 \|role-reach-at-the-front' docs/meta/design-decisions.md | head -3; grep -n '^### Role reach at the front' -A4 docs/meta/design-decisions.md | cut -c1-500` }, 1074],
   ["Bash", { command: String.raw`grep -rn "role-parts.md#reach\b\|role-parts.md#reach\"" src/grammar | head; grep -rn "roles.md#one-time-or-a-practice" src/grammar | head; grep -rn "compound-families.md#which-family-is-this\|compound-families.md#decision-order" src/grammar | head` }, 2756],
+];
+
+/**
+ * Calls 25 to 36 of P4 of rulings-spans-causation, a phase-owner subagent, one per turn, commands trimmed, with the
+ * sizes of their transcript results in characters. Its one lookup-chain fire came at call 22, so the nine-turn chain
+ * of calls 27 to 35 came after it.
+ */
+const p4: [string, object, number][] = [
+  ["Bash", { command: `grep -n "poolClaim" src/interpret/*.ts | grep -v test | head -20` }, 6234],
+  ["Bash", { command: `grep -n "aside" docs/meta/interpreter.md | cut -c1-420` }, 3338],
+  ["Bash", { command: "sed -n 60,160p src/interpret/types.ts; sed -n 326,362p src/interpret/translate.ts" }, 7359],
+  ["Bash", { command: `grep -n -B3 -A40 "export type SolveEntry" src/grammar/types.ts` }, 4466],
+  ["Bash", { command: `grep -rn "noRule" src scripts --include='*.ts' -l | head` }, 2692],
+  ["Bash", { command: String.raw`grep -n "\bmatch(\|matchClaims" src/interpret/solve.ts` }, 2435],
+  ["Bash", { command: `sed -n 11,66p src/grammar/spans/core.ts; grep -n "excepted" src/grammar/spans/core.ts` }, 6935],
+  ["Bash", { command: "npm run -s procedure -- grammar-tables#verdicts 2>&1 | sed -n 1,14p" }, 5440],
+  ["Bash", { command: "node scripts/reading.mjs 'zodozel g(gerulol) vowurol.'" }, 2593],
+  ["Bash", { command: `grep -n "export function gTerm" -A28 src/interpret/read-terms.ts` }, 2727],
+  ["Bash", { command: "sed -n 84,135p src/interpret/solve-questions.ts | cut -c1-330" }, 4154],
+  ["Write", { file_path: "src/interpret/translate.ts" }, 199],
 ];
 
 /**
@@ -166,6 +186,36 @@ describe("context-threshold", () => {
     assert.equal(lookupChain(turns([...replay.slice(1, 3), ["Edit", { file_path: "a.ts" }, 10]]), {}), 0);
   });
 
+  it("replays calls 25 to 36 of a phase-owner subagent, the latest result from the hook input as at hook time", () => {
+    // Call k (1-based from 25) at hook time: the earlier results are in the tail, its own only in the hook input.
+    const at = (k: number) => {
+      const i = k - 25;
+      const entry = p4[i];
+      assert.ok(entry);
+      const [name, , size] = entry;
+      const stdout = name === "Bash" ? "x".repeat(size) : "";
+      return lookupChain(turns(p4.slice(0, i + 1), true), { tool_use_id: `t${i}`, tool_response: { stdout, stderr: "", interrupted: false, isImage: false } });
+    };
+    assert.deepEqual([25, 26, 27, 28, 29, 30, 31].map(at), [1, 2, 3, 4, 5, 6, 7], "a chain of three by call 27");
+    assert.equal(at(32), 0, "a procedure call is an opening, which ends the chain");
+    assert.deepEqual([33, 34, 35].map(at), [1, 2, 3]);
+    assert.equal(at(36), 0, "the Write ends it");
+  });
+
+  it("sizes the latest call by its response's text, not its JSON", () => {
+    // 7600 characters of code whose quotes and newlines escape past SMALL_RESULT as JSON.
+    const code = `say("x");\n`.repeat(760);
+    assert.ok(JSON.stringify({ stdout: code }).length >= SMALL_RESULT);
+    assert.equal(responseSize({ stdout: code, stderr: "", interrupted: false }), code.length);
+    assert.equal(lookupChain(turns(replay.slice(1, 4), true), { tool_use_id: "t2", tool_response: { stdout: code, stderr: "" } }), 3);
+    assert.equal(responseSize({ type: "text", file: { filePath: "/a.ts", content: "abc", numLines: 1 } }), 3, "a Read");
+    assert.equal(responseSize({ mode: "content", numFiles: 1, content: "a.ts:1:x" }), 8, "a Grep's content");
+    assert.equal(responseSize({ mode: "files_with_matches", filenames: ["a.ts", "b.ts"], numFiles: 2 }), 9, "a Grep's files");
+    assert.equal(responseSize([{ type: "text", text: "hello" }]), 5, "content blocks");
+    assert.equal(responseSize({ other: 1 }), JSON.stringify({ other: 1 }).length, "a shape with no text");
+    assert.equal(responseSize(undefined), null);
+  });
+
   it("leaves an owner's opening out of the chain, as in the three opening calls of a phase owner", () => {
     const opening: [string, object, number][] = [
       ["Read", { file_path: "/workspaces/clarity-language/tmp/state/queues/launches/my-story-phase-owner-p1-ad56a725.prompt.md" }, 600],
@@ -182,15 +232,47 @@ describe("context-threshold", () => {
     }
   });
 
-  it("nudges a main session once per session at the third small lookup in a row, interactive too, and never a leaf", () => {
+  it("nudges a main session at the third small lookup in a row, interactive too, and never a leaf", () => {
     const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
     try {
       const upTo = (n: number) => () => turns(replay.slice(0, n));
       assert.equal(chainDue(input(), dir, upTo(3)), null);
+      assert.equal(existsSync(markerPath(dir, "s1")), false, "no marker before the first fire");
       assert.equal(chainDue(input({ agent_id: "a1" }), dir, upTo(4)), null);
       assert.equal(chainDue(input(), dir, upTo(4)), CHAIN_TEXT);
-      assert.equal(chainDue(input(), dir, upTo(5)), null, "once per session");
+      assert.equal(chainDue(input(), dir, upTo(5)), null, "not again at once");
       assert.equal(chainDue(input({ session_id: "s2" }), dir, upTo(5)), CHAIN_TEXT);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("re-arms the nudge once, at least CHAIN_GAP calls after the first fire", () => {
+    const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
+    try {
+      const chain = () => turns(replay.slice(0, 4));
+      let read = 0;
+      const counted = () => (read++, chain());
+      assert.equal(chainDue(input(), dir, chain), CHAIN_TEXT);
+      for (let call = 1; call < CHAIN_GAP; call++) assert.equal(chainDue(input(), dir, counted), null, `call ${call} after the fire`);
+      assert.equal(read, 0, "no tail is read inside the gap");
+      assert.equal(chainDue(input(), dir, chain), CHAIN_TEXT, `the ${CHAIN_GAP}th call after it`);
+      for (let call = 1; call <= 2 * CHAIN_GAP; call++) assert.equal(chainDue(input(), dir, chain), null, "at most CHAIN_FIRES");
+      assert.equal(CHAIN_FIRES, 2);
+      // Past the gap with no chain, the second fire waits for one.
+      const quiet = mkdtempSync(join(tmpdir(), "lookup-chain-"));
+      try {
+        assert.equal(chainDue(input(), quiet, chain), CHAIN_TEXT);
+        for (let call = 1; call <= CHAIN_GAP + 5; call++) assert.equal(chainDue(input(), quiet, () => turns(replay.slice(0, 2))), null);
+        assert.equal(chainDue(input(), quiet, chain), CHAIN_TEXT);
+      } finally {
+        rmSync(quiet, { recursive: true, force: true });
+      }
+      // A marker of the once-per-session nudge, its date alone, counts as one fire.
+      writeFileSync(markerPath(dir, "old"), "2026-12-16T22:56:31.303Z\n");
+      const old = input({ session_id: "old" });
+      for (let call = 1; call < CHAIN_GAP; call++) assert.equal(chainDue(old, dir, chain), null);
+      assert.equal(chainDue(old, dir, chain), CHAIN_TEXT);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

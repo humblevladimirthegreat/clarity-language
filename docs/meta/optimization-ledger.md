@@ -2575,7 +2575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `lookup-chain` hook fired for: whether their later lookups come in parallel calls or chained commands, and how many weighted tokens their later one-lookup chains still cost
 - **Harm:** an owner that batches lookups that depend on each other and redoes them, or that the nudge makes halt or hand off early
 - **Probe:** `hook lookup-chain`
-- **Status:** regressed
+- **Status:** trial
 - **Runs:**
   - runner-and-cloud-fixes 2026-12-11: not exercised, `lookup-chain` cannot fire without the runner's threshold variable; the session's 4-turn chain (calls 108 to 111, 76k) went un-nudged (finding 4)
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
@@ -2860,14 +2860,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-071 Re-arm the lookup-chain nudge for a later chain
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `a24f3242f`, `tips-from_simplify-joins-endings-arity.md` #1
+- **Applied:** 2026-12-21, `5b6317db4`, `tips-from_simplify-joins-endings-arity.md` #1
 - **Cause:** OPT-065's `lookup-chain` nudge fires once per session; in `simplify-joins-endings-arity` the P1 owner's nudge fired near call 7, and its two later chains of one-lookup turns (calls 24 to 26 and 33 to 35) cost about 60k weighted tokens with no nudge, where batched they would have cost about 20k
 - **Change:** `scripts/hooks/context-threshold.mjs` `chainDue`: allow up to 2 fires per session, the second only after at least 15 more calls, keeping the fire count and call index in the marker; once promoted it goes to the user, since a second fire is outside the *Unattended* envelope (*at most once per agent*)
 - **Expected:** about 40k to 60k weighted tokens per phase whose owner makes more one-lookup chains after its first nudge
 - **Watch:** phase owners the `lookup-chain` hook fired for: how many weighted tokens their one-lookup chains of three or more turns cost after the fire
 - **Harm:** an owner that batches lookups that depend on each other and redoes them, or that a second nudge makes halt or hand off early
 - **Probe:** `hook lookup-chain`
-- **Status:** deferred: a later retro finds a phase owner's one-lookup chains of 50k weighted tokens or more after its lookup-chain fire
+- **Status:** trial
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session build's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the session build had no flagged chain after its fire
