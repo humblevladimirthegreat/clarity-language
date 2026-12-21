@@ -270,8 +270,11 @@ const actValues = ({ carried: _carried, ...values }: Record<string, string | und
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
-/** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
-const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ([SERIES.equalRank, SERIES.rankLess, SERIES.everythingBut] as readonly string[]).includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
+/**
+ * A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges).
+ * A range is a hook's, so its `series` holds the hook's vowels, not a join series' job.
+ */
+const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
 
 /**
  * A tone mark compares by its mark alone, where its frame sits being its reach: a free-standing mark colors each word

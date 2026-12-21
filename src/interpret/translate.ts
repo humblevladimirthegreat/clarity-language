@@ -58,7 +58,7 @@ import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCo
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
+import { asSeries, SERIES, seriesCode, type Series } from "../parse/series-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -333,8 +333,8 @@ export class Translator {
         reportedQuestion(this, t.reading, ctx);
         const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
-        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series vowels.
-        return t.named ? `sa(${t.named},${content})` : content;
+        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series' code (`a`, `ao`).
+        return t.named ? `sa(${seriesCode(asSeries(t.named))},${content})` : content;
       }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;

@@ -264,8 +264,8 @@ export type Term =
       sharedDetails?: Detail[];
     }
   /**
-   * A content clause. `named` is the series vowels of the `-rn` noun that names its kind of speech act (`darn` `a`,
-   * `daorn` `ao`: stand-in-roles.md#speech-act-verbs), absent after `darl` and after an `-rn` verb. Its `details` are the
+   * A content clause. `named` is the series' job of the `-rn` noun that names its kind of speech act (`darn` `and`,
+   * `daorn` `inOrder`: stand-in-roles.md#speech-act-verbs), absent after `darl` and after an `-rn` verb. Its `details` are the
    * words on its stand-in word, as on a noun's (dependents.md#dependent-clauses: `darl gamahum`).
    */
   | { kind: "clause"; reading: Reading; named?: string; details?: Detail[] }

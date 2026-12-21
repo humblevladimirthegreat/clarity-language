@@ -485,12 +485,12 @@ export type ActAgree = (typeof ACT_AGREES)[number];
  * A condition on a turn's act words (`ConstructionRow.whenAct`, enforce-act.ts), read over the utterance's left edge:
  * the act word is the outer of two stacked act words or the only one (`actWord`, src/parse/series.ts), and the inner
  * one is how the turn sounds. Every field given must hold; the slots read the act word as a word (`root` is its join
- * series: `o` in `yol`).
+ * series' job: `rankMore` in `yol`).
  */
 export type ActCondition = {
   /** The act word is one this slot picks out (`{ set: "parser.DIRECTIVE_ACTS" }`); a turn with no act word never matches. */
   act?: Slot;
-  /** The act word is none this slot picks out (`{ roots: ["e"], endings: ["l", "m"] }`: `yel`, `yem`); a turn with no act word matches. */
+  /** The act word is none this slot picks out (`{ roots: ["orExactlyOne"], endings: ["l", "m"] }`: `yel`, `yem`); a turn with no act word matches. */
   notAct?: Slot;
   /** The inner of two stacked act words is one this slot picks out (`{}`: any); a turn with one act word or none never matches. */
   inner?: Slot;

@@ -11,7 +11,7 @@ import type { LeftEdge, LexWord } from "./types.js";
 /** The act words of a left edge: the real act (`actWord`) and, under two stacked act words, the inner one. */
 type ActWords = Pick<LeftEdge, "leadForce" | "force">;
 
-/** A join series, where the word has one (`o` in `yol`). */
+/** A join series' job, where the word has one (`rankMore` in `yol`). */
 const seriesOf = (word: LexWord): string | undefined => (word.family.kind === "joinMarker" ? word.family.series : undefined);
 
 /** Whether two stacked act words agree as `agree` says: the same word, or the same join series. */

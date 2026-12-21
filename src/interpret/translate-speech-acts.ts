@@ -27,7 +27,7 @@
  * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
  * than its verb's denial and the join between its clauses.
  */
-import { SERIES } from "../parse/series-jobs.js";
+import { isSeries, SERIES } from "../parse/series-jobs.js";
 import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";
 import { claimTerms, isEmptyClaim, termFrames } from "./translate-helpers.js";
@@ -48,7 +48,7 @@ export class NoRow extends Error {
 }
 
 /** R1-9: a standalone stance join (`thul` with no stance word before it), which leaves the claim untouched. */
-export const standaloneJoin = (f: Frame): boolean => /^joinSeries:[a-z]+:standalone$/.test(f.key);
+export const standaloneJoin = (f: Frame): boolean => isSeries(/^joinSeries:(\w+):standalone$/.exec(f.key)?.[1]);
 
 /**
  * A sentence's own term: `text` without its denial, `sign` below 0 when the sentence is denied, and `claim` the

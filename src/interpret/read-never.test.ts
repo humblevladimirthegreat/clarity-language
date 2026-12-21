@@ -16,7 +16,7 @@ describe("label-reach.md#how-firmly-a-kind-holds: `hual` over a denied kind is a
 
   it("keeps the restrictor's words, in text order", () => {
     const frame = readText("zazozon hual godozel gul.", tables)[0]!.frames.find((f) => f.key === "lexReading:restrictor")!;
-    assert.deepEqual([frame.words.map((w) => w.raw), frame.values["series"]], [["hual", "gul"], "a"]);
+    assert.deepEqual([frame.words.map((w) => w.raw), frame.values["series"]], [["hual", "gul"], "and"]);
   });
 
   it("leaves `hual` with occasions, `huam` and `hal` over a denied kind as they are", () => {

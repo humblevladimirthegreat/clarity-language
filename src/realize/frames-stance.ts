@@ -4,6 +4,7 @@
  */
 
 import { ENDING } from "../parse/ending-jobs.js";
+import { isSeries } from "../parse/series-jobs.js";
 import { isPlainEnding, viewEndingCode } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
@@ -311,7 +312,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
  */
 export function isStandaloneJoin(frame: MeaningFrame): boolean {
   if (frame.family === "polarity") return frame.key === "joinSeries:not:standalone";
-  return frame.family === "stance" && /^joinSeries:[a-z]+:standalone$/.test(frame.key);
+  return frame.family === "stance" && isSeries(/^joinSeries:(\w+):standalone$/.exec(frame.key)?.[1]);
 }
 
 /**

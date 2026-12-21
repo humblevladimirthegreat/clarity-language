@@ -77,7 +77,7 @@ export const grammar = {
     {
       id: "scope.joinSeries.not.kind",
       shape: "partner",
-      slots: [{ root: "u", endings: ["concrete"] }],
+      slots: [{ root: "not", endings: ["concrete"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
       reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:not:kind" },
       solve: {
@@ -111,7 +111,7 @@ export const grammar = {
       id: "reading.kind",
       shape: "partner",
       summary: "zuan + kind: the kind itself, not its members",
-      slots: [{ root: "ua", endings: ["named"] }],
+      slots: [{ root: "everythingBut", endings: ["named"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
       reads: {
         class: "structure",
@@ -185,7 +185,7 @@ export const grammar = {
       slots: [{ endings: ["named"] }],
       at: ["afterListJoin"],
       predicate: "enforceFenceTag",
-      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "ua", notEndings: ["named"] } },
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "everythingBut", notEndings: ["named"] } },
       status: "closed",
       decision: "D-71",
       advice: "Use `-l` (`zual gogozel zwal`).",
@@ -203,7 +203,7 @@ export const grammar = {
       slots: [{}],
       at: ["afterListJoin"],
       predicate: "enforceFenceTag",
-      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "u", endings: ["concrete"] } },
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { root: "not", endings: ["concrete"] } },
       status: "closed",
       decision: "D-73",
       advice: "For *some cat A does not …*, write `zogozel zwal … vul`.",

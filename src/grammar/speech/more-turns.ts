@@ -90,7 +90,7 @@ export const grammar = {
           { name: "question", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
-      whenAct: { act: { roots: ["a"] }, inner: { roots: ["e"] } },
+      whenAct: { act: { roots: ["and"] }, inner: { roots: ["orExactlyOne"] } },
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -114,7 +114,7 @@ export const grammar = {
           { name: "statement", slot: { letters: ["y"] }, min: 1, max: 1 },
         ],
       },
-      whenAct: { act: { roots: ["e"] }, inner: { roots: ["a"] } },
+      whenAct: { act: { roots: ["orExactlyOne"] }, inner: { roots: ["and"] } },
       reads: { class: "frame:force", family: "force", classKey: "edge:force" },
       status: "allowed",
       cite: [

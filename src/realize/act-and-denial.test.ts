@@ -61,15 +61,15 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
     }
     return (swapped = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded") });
   };
-  /** The act frame the reader records for an act word: its code, the default spelling's series and ending. */
+  /** The act frame the reader records for an act word: its code, as its series' job and its ending. */
   const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: endingOfCode(ending) } });
   /** Each reading of a text, read and realized under `under`. */
   const realizedUnder = (text: string, under: ClassifyTables): string[] =>
     realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));
 
   it("reads the order off the job the act word's code names", () => {
-    assert.equal(actOrder([act("o", "l")], tables), "command");
-    assert.equal(actOrder([act("e", "l")], tables), "question");
+    assert.equal(actOrder([act("rankMore", "l")], tables), "command");
+    assert.equal(actOrder([act("orExactlyOne", "l")], tables), "question");
   });
 
   it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
@@ -79,8 +79,8 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
   });
 
   it("tells the statement act by its job, under a traded inventory too", () => {
-    assert.ok(isStatementAct(act("a", "l"), tables));
-    assert.ok(!isStatementAct(act("u", "l"), tables));
+    assert.ok(isStatementAct(act("and", "l"), tables));
+    assert.ok(!isStatementAct(act("not", "l"), tables));
     // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
     assert.deepEqual(realizedUnder(TEXTS[2]!, traded()), ["zalazun vezuvel."]);
     assert.deepEqual(realizedUnder(TEXTS[3]!, traded()), ["yal zalazun vezuvel."]);

@@ -72,8 +72,8 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
 
   it("the unpicked marker before the tie or a hooked join sits on that join's part (comparatives.md#equatives-oe-shared-scale)", () => {
     for (const [text, values] of [
-      ["zazozon zalazun wohevem zoem gamahum.", { series: "oe", unpicked: "abstract" }],
-      ["zazozon wohevem zexam blohahal vowurol.", { series: "a", hook: "el", unpicked: "abstract" }],
+      ["zazozon zalazun wohevem zoem gamahum.", { series: "equalRank", unpicked: "abstract" }],
+      ["zazozon wohevem zexam blohahal vowurol.", { series: "and", hook: "el", unpicked: "abstract" }],
     ] as const) {
       const reading = logOf([text]).readings[0]!;
       const list = reading.claim.roles.z;

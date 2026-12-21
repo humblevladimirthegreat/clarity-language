@@ -397,7 +397,7 @@ export const grammar = {
       shape: "word",
       rejection: "clauseJoinSeries",
       slots: [
-        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ua", "ue"], endings: ["concrete", "abstract"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["everythingBut", "anythingBut"], endings: ["concrete", "abstract"] },
         { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["resume"] },
       ],
       slotsList: "rejected",

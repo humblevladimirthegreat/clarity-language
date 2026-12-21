@@ -503,7 +503,7 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
     () => {
       const reading = one("z-Azozon | v-walk | [th-because | th-not] | bl-that-clause | z-Alazun | v-run");
       assert.ok(!reading.frames.some((f) => f.family === "polarity"), "not a whole-clause frame");
-      const list = stanceList(reading, "u");
+      const list = stanceList(reading, "not");
       assert.deepEqual([list.members, list.inner?.map((f) => f.family), frame(reading, "hinge").inner], [[frame(reading, "hinge")], ["polarity"], undefined]);
     },
   );

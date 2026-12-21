@@ -13,6 +13,7 @@ import { linkLayer, type Source } from "../mind-map/links.js";
 import type { LexWord } from "../parse/types.js";
 import type { TextRange } from "./ranges.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { asSeries, seriesSpelling } from "../parse/series-jobs.js";
 
 /** A run of words, first to last by word index, and its character range. */
 export type Stretch = { words: [number, number]; range: TextRange };
@@ -26,7 +27,7 @@ export type FenceAnnotation = Stretch & {
   list: "role" | "verb" | "stance";
   /** The closing join word's index. */
   join: number;
-  /** The join's series vowels, which set the hue. */
+  /** The join's series as its word spells it (`a` in `zal`), which sets the hue. */
   series: string;
   /** Open (`-m`, dashed) or closed (`-l`, solid). */
   open: boolean;
@@ -96,7 +97,16 @@ class Annotator {
   /** Each role list's fence words, by its join word, so a pronoun bound to the join links to the whole list. */
   readonly listByJoin = new Map<LexWord, [number, number]>();
 
-  constructor(private readonly ranges: TextRange[]) {}
+  constructor(
+    private readonly ranges: TextRange[],
+    private readonly inventory: FormInventory,
+  ) {}
+
+  /** A join's series as the inventory spells it (`a` in `zal`), which sets the hue; none on a list with no series. */
+  series(values: Readonly<Record<string, string | undefined>>): string {
+    const series = values["series"];
+    return series === undefined ? "" : seriesSpelling(asSeries(series), this.inventory);
+  }
 
   stretch(first: number, last: number): Stretch {
     const a = this.ranges[first];
@@ -132,7 +142,7 @@ function clauseLists(tops: Reading[]): Set<Term> {
 function listFence(a: Annotator, list: ListTerm, role: string | undefined, clauses: Set<Term>, own: Set<number>): void {
   const join = list.join?.at;
   if (join === undefined || !list.members.length) return;
-  const series = list.values["series"] ?? "";
+  const series = a.series(list.values);
   const open = list.values["ending"] === ENDING.abstract;
   if (clauses.has(list)) {
     const segments = list.members.flatMap((m) => a.span(wordsUnder([termPart(m, undefined)])) ?? []);
@@ -153,7 +163,7 @@ function stanceFence(a: Annotator, list: StanceList): void {
   const join = list.join.at;
   const first = Math.min(...stanceWords(list));
   if (join === undefined || !Number.isFinite(first) || first > join) return;
-  const series = list.values["series"] ?? "";
+  const series = a.series(list.values);
   a.out.push({ mark: "fence", list: "stance", ...a.stretch(first, join), join, series, open: list.values["ending"] === ENDING.abstract, depth: 0 });
 }
 
@@ -232,7 +242,7 @@ const MARK_ORDER: Annotation["mark"][] = ["topic", "clauseFence", "fence", "pron
 export function annotate(readings: Reading[], ranges: TextRange[], inventory: FormInventory): Annotation[] {
   const tree = readingTree(readings);
   const tops = readings.filter((r) => tree.get(r) === undefined);
-  const a = new Annotator(ranges);
+  const a = new Annotator(ranges, inventory);
   try {
     const clauses = clauseLists(tops);
     let before = -1; // a reading rebuilt from an earlier sentence's clause holds that sentence's words too: only those after the earlier readings' last word are its own
