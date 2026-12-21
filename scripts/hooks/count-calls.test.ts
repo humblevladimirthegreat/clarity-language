@@ -11,7 +11,7 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { contextTokens as thresholdTokens, DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, workerThreshold, workerWarning } from "./count-calls.mjs";
+import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, WORKER_CAP, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -79,10 +79,18 @@ describe("count-calls", () => {
     assert.equal(thresholdTokens(standingOf(NO_STANDING).contextThreshold), DEFAULT_THRESHOLD);
     assert.equal(DEFAULT_CONTEXT, DEFAULT_THRESHOLD);
     assert.equal(parseArgs(["x", "1"]).context, DEFAULT_THRESHOLD);
-    assert.equal(workerThreshold({}), DEFAULT_THRESHOLD);
-    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "250000" }), 250_000);
-    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "" }), DEFAULT_THRESHOLD);
-    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "lots" }), DEFAULT_THRESHOLD);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "150000" }), 150_000);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "60000" }), 60_000);
+  });
+
+  it("caps a worker's threshold at WORKER_CAP on every path, the default's too", () => {
+    assert.equal(WORKER_CAP, 200_000);
+    assert.ok(DEFAULT_THRESHOLD > WORKER_CAP);
+    assert.equal(workerThreshold({}), WORKER_CAP);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "250000" }), WORKER_CAP);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "1000000" }), WORKER_CAP);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "" }), WORKER_CAP);
+    assert.equal(workerThreshold({ [THRESHOLD_ENV]: "lots" }), WORKER_CAP);
   });
 
   it("gives a leaf of a phase-owner subagent its owner's launch request threshold, unless the environment sets one", () => {
@@ -92,7 +100,10 @@ describe("count-calls", () => {
       const agents = join(root, "driver", "subagents");
       mkdirSync(launches, { recursive: true });
       mkdirSync(agents, { recursive: true });
-      writeFileSync(join(launches, "x-p2-a.request.json"), JSON.stringify({ id: "x-p2-a", contextThreshold: 250_000 }));
+      writeFileSync(join(launches, "x-p2-a.request.json"), JSON.stringify({ id: "x-p2-a", contextThreshold: 150_000 }));
+      writeFileSync(join(launches, "y-p1-b.request.json"), JSON.stringify({ id: "y-p1-b", contextThreshold: 400_000 }));
+      const big = { type: "user", message: { role: "user", content: "Carry out phase 1 of story `y`. Your launch request is `y-p1-b`." } };
+      writeFileSync(join(agents, "agent-big.jsonl"), `${JSON.stringify(big)}\n`);
       const prompt = { type: "user", message: { role: "user", content: "Carry out phase 2 of story `x`. Your launch request is `x-p2-a`." } };
       writeFileSync(join(agents, "agent-own.jsonl"), `${JSON.stringify(prompt)}\n`);
       const leaf = (agent: string, parent: string | null) => {
@@ -102,11 +113,13 @@ describe("count-calls", () => {
       assert.deepEqual(
         [
           workerThreshold({}, leaf("w1", "own"), root),
+          workerThreshold({ [THRESHOLD_ENV]: "120000" }, leaf("w1", "own"), root),
           workerThreshold({ [THRESHOLD_ENV]: "300000" }, leaf("w1", "own"), root),
+          workerThreshold({}, leaf("w4", "big"), root),
           workerThreshold({}, leaf("w2", null), root),
           workerThreshold({}, leaf("w3", "gone"), root),
         ],
-        [250_000, 300_000, DEFAULT_THRESHOLD, DEFAULT_THRESHOLD],
+        [150_000, 120_000, WORKER_CAP, WORKER_CAP, WORKER_CAP, WORKER_CAP],
       );
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -118,20 +131,22 @@ describe("count-calls", () => {
     const worker = { agent_id: "w1", agent_type: "worker", transcript_path: "/p/s.jsonl" };
     const at = (tokens: number | null) => () => tokens;
     try {
-      assert.equal(contextDue(worker, {}, dir, at(DEFAULT_THRESHOLD - 1)), null);
+      assert.equal(contextDue(worker, {}, dir, at(WORKER_CAP - 1)), null);
       assert.equal(contextDue(worker, {}, dir, at(null)), null);
       assert.equal(contextDue({ ...worker, agent_type: "Explore" }, {}, dir, at(400_000)), null);
       assert.equal(contextDue({ ...worker, agent_id: undefined }, {}, dir, at(400_000)), null);
-      const text = contextDue(worker, {}, dir, at(312_400));
+      const text = contextDue(worker, {}, dir, at(212_400));
       assert.equal(
         text,
-        "Your context is at 312k tokens, past the context threshold of 300k. " +
-          "Finish the item you are on and start no new one; then leave the tree green and report done, **left:** (as steps), " +
+        "Your context is at 212k tokens, past the context threshold of 200k. " +
+          "If more than half of your work is still ahead, stop at the next green point; otherwise finish the item you are on. " +
+          "Start no new one; then leave the tree green and report done, **left:** (as steps), " +
           "**read:** (file ranges and what you found there) and files touched.",
       );
       assert.equal(contextDue(worker, {}, dir, at(350_000)), null);
+      assert.equal(contextDue({ ...worker, agent_id: "w2" }, { [THRESHOLD_ENV]: "300000" }, dir, at(250_000))?.includes("threshold of 200k"), true, "an owner's 300k capped");
       assert.match(contextDue({ ...worker, agent_id: "c1", agent_type: "checkpoint-writer" }, { [THRESHOLD_ENV]: "1000" }, dir, at(1_500)), /threshold of 1k/);
-      assert.match(contextDue({ ...worker, agent_id: "r1", agent_type: "researcher" }, {}, dir, at(300_000)), /Stop reading: write the report with what you have/);
+      assert.match(contextDue({ ...worker, agent_id: "r1", agent_type: "researcher" }, {}, dir, at(200_000)), /Stop reading: write the report with what you have/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

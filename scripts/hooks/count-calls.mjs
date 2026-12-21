@@ -2,11 +2,12 @@
 /**
  * PostToolUse hook on every tool: the context hook of a worker, checkpoint-writer, style-editor or researcher subagent
  * (a leaf, a specialist, a research report). Wired in .claude/settings.json. The first time the agent's context passes the
- * context threshold, it tells the agent to finish the item it is on (a researcher: to stop reading and write its
- * report) and report; it fires once per agent. The threshold is the phase
- * owner's: `PHASE_OWNER_CONTEXT` when the session's environment sets it to a positive number (a `-p` phase owner's leaves
- * inherit it), else the launch request's `contextThreshold` of the owner subagent that started the agent (the session
- * transport, launch-of.mjs), else DEFAULT_THRESHOLD. context-threshold.mjs tells the phase owner itself.
+ * context threshold, it tells the agent to stop at the next green point when more than half of its work is ahead, else
+ * to finish the item it is on (a researcher: to stop reading and write its report), and report; it fires once per
+ * agent. The threshold is the phase owner's, capped at WORKER_CAP: `PHASE_OWNER_CONTEXT` when the session's
+ * environment sets it to a positive number (a `-p` phase owner's leaves inherit it), else the launch request's
+ * `contextThreshold` of the owner subagent that started the agent (the session transport, launch-of.mjs), else
+ * DEFAULT_THRESHOLD. context-threshold.mjs tells the phase owner itself.
  *
  * Acts only for the agent types in WARNED, keyed by the hook input's `agent_id`, with a marker file per agent under
  * tmp/cache/worker-context/. The context is input plus cache read plus cache write of the agent's latest call, read
@@ -153,18 +154,34 @@ export function peakContextTokens(lines) {
 }
 
 /**
- * The threshold a worker gets: `THRESHOLD_ENV` in `env` when it is a positive number (a `-p` owner's leaves inherit it);
- * else, for a leaf of an owner that runs as a subagent of the driver session, its owner's launch request's
- * `contextThreshold` (`parentLaunchOf`, read from the main checkout `root`); else DEFAULT_THRESHOLD.
+ * The most context a leaf, specialist or researcher runs to before its warning: 200k tokens, whatever its owner's
+ * threshold. A leaf that stops early costs a continuation, whose fresh context is far cheaper than calls past 200k.
+ */
+export const WORKER_CAP = 200_000;
+
+/**
+ * The threshold a worker gets: the smaller of WORKER_CAP and what it inherits, on every path. It inherits
+ * `THRESHOLD_ENV` in `env` when it is a positive number (a `-p` owner's leaves); else, for a leaf of an owner that runs
+ * as a subagent of the driver session, its owner's launch request's `contextThreshold` (`parentLaunchOf`, read from
+ * the main checkout `root`); else DEFAULT_THRESHOLD.
  */
 export function workerThreshold(env, input = null, root = null) {
+  return Math.min(WORKER_CAP, inheritedThreshold(env, input, root));
+}
+
+/** The threshold a worker inherits before WORKER_CAP, by `workerThreshold`'s paths. */
+function inheritedThreshold(env, input, root) {
   const n = Number(env?.[THRESHOLD_ENV]);
   if (Number.isFinite(n) && n > 0) return n;
   const owner = input && root ? parentLaunchOf(input, root)?.contextThreshold : null;
   return typeof owner === "number" && owner > 0 ? owner : DEFAULT_THRESHOLD;
 }
 
-/** The text an agent of type `type` gets, naming its context and the threshold. */
+/**
+ * The text an agent of type `type` gets, naming its context and the threshold. A leaf or specialist with more than
+ * half of its work still ahead stops at the next green point; one nearer its end finishes the item it is on, since a
+ * continuation would read its files again.
+ */
 export function workerWarning(context, limit, type = "worker") {
   const head = `Your context is at ${Math.round(context / 1000)}k tokens, past the context threshold of ${Math.round(limit / 1000)}k. `;
   if (type === "researcher") {
@@ -176,7 +193,8 @@ export function workerWarning(context, limit, type = "worker") {
   }
   return (
     head +
-    "Finish the item you are on and start no new one; then leave the tree green and report done, **left:** (as steps), " +
+    "If more than half of your work is still ahead, stop at the next green point; otherwise finish the item you are on. " +
+    "Start no new one; then leave the tree green and report done, **left:** (as steps), " +
     "**read:** (file ranges and what you found there) and files touched."
   );
 }

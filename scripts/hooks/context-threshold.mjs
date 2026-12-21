@@ -18,8 +18,9 @@
  * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
  *
  * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one) or a phase-owner
- * subagent made one small lookup, it tells it once (per session, or per agent id for a subagent owner) to issue
- * independent lookups in one turn, and logs the fire as `lookup-chain`; it never denies. No other subagent gets it.
+ * subagent made one small lookup, it tells it to issue independent lookups in one turn, and logs the fire as
+ * `lookup-chain`; it never denies. It fires up to twice per session (per agent id for a subagent owner), the second
+ * at least 15 calls after the first (`chainDue`). No other subagent gets it.
  *
  * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
@@ -141,7 +142,7 @@ export function commitDue(input, env, context = (file) => contextTokens(readTail
   return commitReport(tokens, limit);
 }
 
-/** Turns in a row of one small lookup at which the once-per-session lookup-chain nudge fires. */
+/** Turns in a row of one small lookup at which the lookup-chain nudge fires. */
 export const CHAIN = 3;
 /** A lookup's result is small under this many characters, about 2k tokens. */
 export const SMALL_RESULT = 8000;
@@ -155,6 +156,25 @@ function resultSize(content) {
   if (typeof content === "string") return content.length;
   if (!Array.isArray(content)) return null;
   return content.reduce((n, block) => n + (typeof block?.text === "string" ? block.text.length : 0), 0);
+}
+
+/**
+ * The size in characters of the text in hook input's `tool_response`, as the transcript's result would hold it, not
+ * its JSON, whose escapes and wrapping can pass SMALL_RESULT where the text does not: a Bash call's `stdout` and
+ * `stderr`, a Read's `file.content`, a Grep's `content` or `filenames`, or content blocks; the JSON only for a shape
+ * with none of these. Null when there is no response.
+ */
+export function responseSize(response) {
+  if (response === undefined || response === null) return null;
+  if (typeof response !== "object" || Array.isArray(response)) return resultSize(response) ?? JSON.stringify(response).length;
+  if (typeof response.stdout === "string" || typeof response.stderr === "string") {
+    return (response.stdout?.length ?? 0) + (response.stderr?.length ?? 0);
+  }
+  if (typeof response.file?.content === "string") return response.file.content.length;
+  const content = resultSize(response.content);
+  if (content !== null) return content;
+  if (Array.isArray(response.filenames)) return response.filenames.join("\n").length;
+  return JSON.stringify(response).length;
 }
 
 /**
@@ -172,8 +192,9 @@ function isOpening(call) {
 /**
  * The turns in a row, ending with the latest in transcript tail `tail`, in which the session made exactly one Bash,
  * Read or Grep call that wrote nothing and got back under SMALL_RESULT characters. A turn is one assistant message id.
- * An opening turn (`isOpening`) ends the chain, so the once-per-session nudge waits for a real one.
- * The hook input `current` gives the latest call's result when the transcript does not hold it yet.
+ * An opening turn (`isOpening`) ends the chain, so the nudge waits for a real one.
+ * The hook input `current` gives the latest call's result, sized by `responseSize`, when the transcript does not hold
+ * it yet: the hook runs before that result's line is written, while the earlier results are in the tail.
  */
 export function lookupChain(tail, current) {
   if (typeof tail !== "string") return 0;
@@ -197,7 +218,7 @@ export function lookupChain(tail, current) {
     }
   }
   if (typeof current?.tool_use_id === "string" && !sizes.has(current.tool_use_id) && current.tool_response !== undefined) {
-    sizes.set(current.tool_use_id, JSON.stringify(current.tool_response).length);
+    sizes.set(current.tool_use_id, responseSize(current.tool_response));
   }
   let count = 0;
   for (const calls of [...turns.values()].reverse()) {
@@ -208,10 +229,37 @@ export function lookupChain(tail, current) {
   return count;
 }
 
+/** Fires of the lookup-chain nudge per session, or per agent id for a subagent owner. */
+export const CHAIN_FIRES = 2;
+/** Calls after a lookup-chain fire before the next may come. */
+export const CHAIN_GAP = 15;
+
+/**
+ * The lookup-chain state in marker file `marker`: its `fires` so far and the calls `since` the last; no file is no
+ * fire yet. A marker that holds no such JSON is one the once-per-session nudge wrote (its date alone): one fire.
+ */
+function chainState(marker) {
+  let text;
+  try {
+    text = readFileSync(marker, "utf8");
+  } catch (error) {
+    if (error?.code === "ENOENT") return { fires: 0, since: 0 };
+    throw error;
+  }
+  try {
+    const state = JSON.parse(text);
+    if (Number.isInteger(state?.fires) && Number.isInteger(state?.since)) return state;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+  }
+  return { fires: 1, since: 0 };
+}
+
 /**
  * The lookup-chain nudge due for hook input `input`, or null: only in a main session (a phase owner's or an interactive
- * one) or a phase-owner subagent, never another subagent, at a chain of CHAIN turns or more, and once per session, or
- * per agent id for a subagent owner (its marker in `dir`).
+ * one) or a phase-owner subagent, never another subagent, at a chain of CHAIN turns or more. It fires up to CHAIN_FIRES
+ * times per session, or per agent id for a subagent owner, a later fire only CHAIN_GAP calls or more after the one
+ * before; its marker in `dir` keeps the fires and the calls since the last, counted from the first fire on.
  */
 export function chainDue(input, dir, tail = readTail) {
   const subagent = isOwnerSubagent(input);
@@ -220,10 +268,14 @@ export function chainDue(input, dir, tail = readTail) {
   const file = subagent ? transcriptPath(input) : input?.transcript_path;
   if (typeof key !== "string" || !key || typeof file !== "string" || !file) return null;
   const marker = markerPath(dir, key);
-  if (existsSync(marker) || lookupChain(tail(file), input) < CHAIN) return null;
+  const { fires, since } = chainState(marker);
+  if (fires >= CHAIN_FIRES) return null;
+  const fire = (fires === 0 || since + 1 >= CHAIN_GAP) && lookupChain(tail(file), input) >= CHAIN;
+  if (!fire && fires === 0) return null;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(marker, `${new Date().toISOString()}\n`);
-  return CHAIN_TEXT;
+  const state = fire ? { fires: fires + 1, since: 0, at: new Date().toISOString() } : { fires, since: since + 1 };
+  writeFileSync(marker, `${JSON.stringify(state)}\n`);
+  return fire ? CHAIN_TEXT : null;
 }
 
 function main() {
