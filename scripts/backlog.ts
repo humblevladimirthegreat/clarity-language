@@ -398,7 +398,11 @@ function pauseStory(root: Checkout, backlog: Backlog, id: string, on: boolean, b
   return out;
 }
 
-/** Whether finishing story `id`'s end steps have not reached the merge: its journal names no step, or the audit, the retro or the optimize. */
+/**
+ * Whether finishing story `id`'s end steps have not reached the merge: its journal names no step, or the audit, the
+ * retro or the optimize. The runner UI's **Pause now** (`pauseNowControl` in `scripts/runner-ui/stop-controls.ts`)
+ * keeps the same rule over the slot's step: change the two together.
+ */
 function beforeMerge(root: Checkout, id: string): boolean {
   const life = storeFor(root).story(storyId(id))?.life;
   const step = life?.status === "finishing" ? life.end?.step : undefined;

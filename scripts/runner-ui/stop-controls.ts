@@ -5,10 +5,14 @@
  * for the reason a cut or an abort needs (`withReason`); the tests import this module directly.
  */
 import type { CutView } from "../lib/runner-api.ts";
+import type { RunStep } from "../lib/story-stage.ts";
 import type { PostAction } from "./post-action.ts";
 
-/** What the stop controls read of a story card: its id, its file's status, its pause and whether it has `now`, its cut and its handoff's **Landable cut:** line. */
-export type StopSlot = { id: string; status: string | null; paused?: boolean | undefined; pauseNow?: boolean | undefined; cut?: CutView | null | undefined; landable?: string | null | undefined };
+/**
+ * What the stop controls read of a story card: its id, its file's status, the step the runner lock says it is in (null
+ * with none), its pause and whether it has `now`, its cut and its handoff's **Landable cut:** line.
+ */
+export type StopSlot = { id: string; status: string | null; step: RunStep | null; paused?: boolean | undefined; pauseNow?: boolean | undefined; cut?: CutView | null | undefined; landable?: string | null | undefined };
 
 /** A stop control: its write, and the question that asks for its reason (null for one that needs none). */
 export type StopControl = { action: PostAction; ask: string | null };
@@ -41,15 +45,23 @@ export function pauseControl(slot: StopSlot): StopControl | null {
 
 /**
  * A story's **Pause now** control: pauses it as **Pause** does, and ends its step under way at once (`backlog pause
- * --now`), or raises a plain pause to one with `now`. None for a story not under way (`running`), nor for one whose
- * pause has `now` already.
+ * --now`), or raises a plain pause to one with `now`. None for a story neither under way (`running`) nor finishing
+ * before its merge, nor for one whose pause has `now` already. A finishing story is before its merge while its step is
+ * none, the audit, the retro or the optimize (`beforeMerge` here), the rule `backlog pause --now` keeps (`beforeMerge`
+ * in `scripts/backlog.ts`): change the two together. The plain **Pause** stays off a finishing story, which `backlog
+ * pause` refuses.
  */
 export function pauseNowControl(slot: StopSlot): StopControl | null {
   const { id } = slot;
-  if (slot.status !== "running" || slot.pauseNow) return null;
+  if (slot.pauseNow || !(slot.status === "running" || (slot.status === "finishing" && beforeMerge(slot.step)))) return null;
   const what = "Its step under way ends at once (a take-up, a rebase or a merge runs on to its end), its slot freed and no stop recorded, until you resume it";
   const confirm = `Pause ${id} now? ${what}.\n\n${landableLine(slot)}`;
   return { action: { text: "Pause now", title: `End ${id}'s step under way now and hold it, its slot freed, until it is resumed`, confirm, path: "pause", body: { id, on: true, now: true } }, ask: null };
+}
+
+/** Whether a finishing story at `step` has not reached its merge: no step, or the audit, the retro or the optimize. */
+function beforeMerge(step: RunStep | null): boolean {
+  return step === null || step === "audit" || step === "retro" || step === "optimize";
 }
 
 /**

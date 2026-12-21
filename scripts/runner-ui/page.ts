@@ -23,7 +23,7 @@ import { setCollapsed, itemNames, pollBacklog } from "./backlog-panel.ts";
 import { storyClose, openStory, pollStory } from "./story-viewer.ts";
 import { pollDone } from "./done-panel.ts";
 import { lastStatus, pollStatus } from "./status-panel.ts";
-import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, commandForm, commandInput, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
+import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, pauseAllNowButton, commandForm, commandInput, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
 import { pollLive } from "./live-log-panel.ts";
 import { post, stamp } from "./server.ts";
 
@@ -59,6 +59,12 @@ for (const button of stopButtons) {
 }
 
 reloadButton.addEventListener("click", () => void post("reload", { on: reloadButton.getAttribute("aria-pressed") !== "true" }));
+
+// **Pause all now** posts the server's `pause-all-now`, which asks the end at once only of a live runner. It confirms
+// first, and the answer shows as every write's does.
+pauseAllNowButton.addEventListener("click", () => {
+  if (confirm("Pause all now? parallel goes to 0, and the steps of the stories in the slots end at once: each gives up its slot idle, its work kept, with no pause mark. Raise parallel to carry them on.")) void post("pause-all-now", {});
+});
 
 // ---- Command at reload ----
 
