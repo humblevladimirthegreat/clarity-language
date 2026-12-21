@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-21T13:28:53.658Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-21T13:28:53.658Z",
+    "by": "agent",
+    "value": 2
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-21T13:30:27.421Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "about 90 tests (vowel indexes, .series, .marker) in parse and interpret, one context to convert; the second for telling apart vowels shared by several sets, checked by engine-diff",
+      "to": 2
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

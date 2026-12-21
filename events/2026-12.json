@@ -116256,5 +116256,662 @@
       "id": "design-search-spend-measure",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-21T13:15:19.954Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "prioritize": "blocking"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6132,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:52.385Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-fixed-codes",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 6133,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:53.658Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-job-series",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 6134,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:54.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:28:54.827Z",
+      "id": "forms-fixed-codes",
+      "kind": "taken-up"
+    },
+    "seq": 6135,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:54.926Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-job-role-letters",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 6136,
+    "subject": {
+      "id": "forms-job-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:56.271Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-job-closed-sets",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 6137,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:59.154Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6138,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:28:59.206Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-fixed-codes",
+      "kind": "run-started"
+    },
+    "seq": 6139,
+    "subject": {
+      "id": "forms-fixed-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:21.404Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "phase-started"
+    },
+    "seq": 6140,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:23.259Z",
+    "by": "ui",
+    "command": {
+      "id": "forms-from-rows.md",
+      "key": "focusEpic",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 6141,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:23.371Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.14
+      },
+      "finished": "1",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 91
+        },
+        "cells": {
+          "opus/session": 7.14
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.14
+      }
+    },
+    "seq": 6142,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:23.721Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "finishing"
+    },
+    "seq": 6143,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:23.787Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:30:23.768Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "c316278341dabdc8d8cc1e67d7f28307cbf82341",
+      "step": "retro",
+      "tip": "702005764b2f9cb183e5b07af78af78bed3ea21f"
+    },
+    "seq": 6144,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:27.421Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "forms-job-series",
+      "kind": "resize",
+      "phase": null,
+      "reason": "about 90 tests (vowel indexes, .series, .marker) in parse and interpret, one context to convert; the second for telling apart vowels shared by several sets, checked by engine-diff",
+      "to": 2
+    },
+    "seq": 6145,
+    "subject": {
+      "id": "forms-job-series",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:29.169Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "forms-job-role-letters",
+      "kind": "resize",
+      "phase": null,
+      "reason": "about 150 .pos tests in 43 files, plus role letters in morph gloss leaves and spellFront across parser, reader and realizer: two contexts of conversion and one for glosses and learner-facing spellings",
+      "to": 3
+    },
+    "seq": 6146,
+    "subject": {
+      "id": "forms-job-role-letters",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:31.030Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "forms-job-closed-sets",
+      "kind": "resize",
+      "phase": null,
+      "reason": "about 15 sets of four parts (whole words, overlay senses, pronoun roots, hooks), read from CSVs and form tables: one context a part or two, no single count yet",
+      "to": 3
+    },
+    "seq": 6147,
+    "subject": {
+      "id": "forms-job-closed-sets",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:33.616Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cloud-optimize-after-landing",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 6148,
+    "subject": {
+      "id": "cloud-optimize-after-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:34.849Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cloud-rebase-between-phases",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 6149,
+    "subject": {
+      "id": "cloud-rebase-between-phases",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:36.089Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cloud-mark-every-story",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 6150,
+    "subject": {
+      "id": "cloud-mark-every-story",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:36.972Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "max-cloud.md",
+        "kind": "epic"
+      },
+      "value": 1
+    },
+    "seq": 6151,
+    "subject": {
+      "id": "max-cloud.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:37.281Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "cloud-cap",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 6152,
+    "subject": {
+      "id": "cloud-cap",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:30:47.514Z",
+    "by": "ui",
+    "command": {
+      "id": "max-cloud.md",
+      "key": "focusEpic",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 6153,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-21T13:31:44.988Z",
+    "by": "agent",
+    "command": {
+      "id": "forms-fragment-trial",
+      "kind": "pause-set",
+      "on": true
+    },
+    "seq": 6154,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:31:59.396Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-21T13:31:59.338Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "forms-fragment-trial",
+        "kind": "story"
+      },
+      "text": "(a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch."
+    },
+    "seq": 6155,
+    "subject": {
+      "id": "forms-fragment-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:34:35.294Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "cells": {
+          "opus/session": 1.33
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.33
+      }
+    },
+    "seq": 6156,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:34:35.318Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:34:35.309Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "7a336aac74567403ced7216448fb73fb8834bc62",
+      "step": "rebase",
+      "tip": "db86060555ddd7068261a7f8b609ea32706fd436"
+    },
+    "seq": 6157,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:34:35.398Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:34:35.389Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "7a336aac74567403ced7216448fb73fb8834bc62",
+      "step": "rebase",
+      "tip": "854ba5dafc740d09b42a8bab9fa583320f1f1dca"
+    },
+    "seq": 6158,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:34:36.974Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:34:36.965Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "7a336aac74567403ced7216448fb73fb8834bc62",
+      "step": "verify",
+      "tip": "2fd71e4f59c6cb06af4be01e611ab6ba92afefce"
+    },
+    "seq": 6159,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:24.701Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6160,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:28.273Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "before": {
+          "resets_at": "2026-12-22T03:00:00.000Z",
+          "used": 92
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6161,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:28.345Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:36:28.329Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "b2c8f6dbba29373f4127462f8a1db81492caf8fd",
+      "step": "merge",
+      "tip": "b38218d140327ac17ce0b7a8ce2467a0ae42239c"
+    },
+    "seq": 6162,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:28.596Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:36:28.584Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "2eac16fcaa41fabd370c9bbe2fa6b62eaac89f8b",
+      "step": "fold",
+      "tip": "b38218d140327ac17ce0b7a8ce2467a0ae42239c"
+    },
+    "seq": 6163,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:29.055Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-21T13:36:29.040Z",
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "step-begun",
+      "main": "2eac16fcaa41fabd370c9bbe2fa6b62eaac89f8b",
+      "step": "cleanup",
+      "tip": "b38218d140327ac17ce0b7a8ce2467a0ae42239c"
+    },
+    "seq": 6164,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-21T13:36:29.838Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 14,
+        "files_changed": 33,
+        "lines": {
+          "backlog": {
+            "added": 82,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 128,
+            "moved": 0,
+            "removed": 35
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 28,
+            "moved": 0,
+            "removed": 27
+          },
+          "grammar": {
+            "added": 52,
+            "moved": 0,
+            "removed": 20
+          },
+          "meta": {
+            "added": 4,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 12,
+            "moved": 0,
+            "removed": 30
+          },
+          "test": {
+            "added": 37,
+            "moved": 0,
+            "removed": 18
+          }
+        },
+        "lines_added": 343,
+        "lines_modified": 112,
+        "lines_removed": 134
+      },
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "done"
+    },
+    "seq": 6165,
+    "subject": {
+      "id": "rulings-bare-acts-and-questions",
+      "kind": "story"
+    }
   }
 ]

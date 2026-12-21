@@ -21,12 +21,18 @@
       "by": "phase",
       "decisions": [
         {
+          "answer": {
+            "accepted": false,
+            "at": "2026-12-21T13:31:59.338Z",
+            "text": "(a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch."
+          },
           "confidence": "medium",
           "n": 1,
           "recommendation": "(a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on.",
           "text": "**How the trial waits for `forms-fixed-codes`.** Decision 1 makes this story wait on `forms-fixed-codes`, but that story's file, this story's new `after` and the epic's row are on the run branch only. They reach `main` only with this story's merge, which needs D1, and the story's one Done item cannot hold first, so a cut has no Done item to land at.\n   - (a) Stay parked: bring the three files onto `main` from the run branch (`git checkout run/forms-fragment-trial -- docs/backlog/stories/forms-fixed-codes.md docs/backlog/stories/forms-fragment-trial.md docs/backlog/epics/forms-from-rows.md`, committed alone), give `forms-fixed-codes` a priority and settle its decision 1, and answer this decision once it is done; the runner then reruns the trial on this branch.\n   - (b) Land the tool fixes now: add a Done item to this story for the two tool fixes (they hold), then cut it (`npm run backlog -- cut forms-fragment-trial \"<reason>\"`); the cut phase lands C1 with the backlog files, and the rest story takes D1 with `after` naming `forms-fixed-codes`.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It keeps decision 1 as the user gave it (this story waits, then reruns its trial) for one hand commit on `main`, and `forms-fixed-codes` needs neither tool fix; (b) changes this story's scope to land fixes nothing waits on."
         }
       ],
+      "lifted": "2026-12-21T13:31:59.338Z",
       "phase": "1"
     },
     "phase": "1",
@@ -88,6 +94,10 @@
     ],
     "status": "running",
     "takenUp": "2026-12-20T17:09:33.947Z"
+  },
+  "paused": {
+    "at": "2026-12-21T13:31:44.988Z",
+    "by": "agent"
   },
   "priority": {
     "at": "2026-12-20T14:02:39.304Z",
