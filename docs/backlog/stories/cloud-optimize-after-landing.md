@@ -18,3 +18,9 @@ Part 3 (`max-cloud.md#part-3-tips-applied-locally-after-landing`): a cloud sessi
 - A story whose retro the gate skipped gets no optimize, and a launcher that fails is logged and changes nothing else; tests prove each.
 - `npm run optimize -- --in-place` takes `tmp/state/optimize.lock` in the main checkout as the launcher does; a test proves that a second applier waits for the first.
 - `cloud-runs.md` (*In the session*, *The watcher and the landing*), `queues.md#retro-and-optimize` and `optimizations.md#launcher` describe the new steps.
+
+## Open decisions
+
+1. **`npm run verify` (the phase's one full verify, run with `HEAVY_MIN_FREE_MB=8000`) was stopped by the memory guard, which saw 2.5 GB left. Some 40 `npm run run-story -- --watch cloud-push-probe` processes hold about 11 GB, and the runner UI starts one more each minute while that launch is held; a full verify needs about 12 GB. I was in no cluster: all four (C1 to C4) are committed, every Done item holds, and nothing is uncommitted. Once those watchers are stopped, the landing needs only the full verify and the `git rm` of the handoff.** (from the phase report, which gave no options).
+
+   **User decision (2026-12-21):** The stray cloud-push-probe watchers are stopped and about 19 GB is free again; run the full verify and land.
