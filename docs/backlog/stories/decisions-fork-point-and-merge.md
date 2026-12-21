@@ -6,7 +6,7 @@
   ],
   "related": [],
   "effort": "high",
-  "size": 3,
+  "size": 1,
   "defer_until": null,
   "areas": [
     "workflow",
