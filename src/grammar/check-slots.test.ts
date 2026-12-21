@@ -25,7 +25,7 @@ describe("check-slots: slotMiss", () => {
   });
 
   it("reads the act kind on the turn's act word", () => {
-    const soft = row([{ letters: ["y"], kind: "act", endings: ["m"] }]);
+    const soft = row([{ letters: ["y"], kind: "act", endings: ["abstract"] }]);
     assert.equal(miss(soft, "yem zazozon vowurol."), undefined);
     assert.match(miss(soft, "yol vowurol.") ?? "", /holds no word/);
   });

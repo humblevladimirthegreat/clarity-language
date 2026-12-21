@@ -38,9 +38,9 @@ describe("standInWords", () => {
   });
 
   it("writes a point-back on -rth by its link's word", () => {
-    const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "rth", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
+    const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "standInBack", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
     const words = standInWords(back, () => "clause", tables);
-    const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "rth" } }) as unknown as MeaningTerm;
+    const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "standInBack" } }) as unknown as MeaningTerm;
     assert.equal(words.phrase(pronoun("a"), "d"), "d-that-same-claim");
     assert.equal(words.phrase(pronoun("a"), "bl"), "bl-that-same-claim");
     assert.equal(words.phrase(pronoun("o"), "d"), undefined);

@@ -8,7 +8,11 @@ import type { ParserExtraNounHooksJob, ParserExtraNounHooksMember } from "../gra
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { formSet } from "./series.js";
-import type { MorphWord } from "./types.js";
+import { ENDING, endingCode, endingOfCode } from "./ending-jobs.js";
+import type { MorphWord, MorphWordFamily } from "./types.js";
+
+/** A hook compound's left ending, **-l** or **-m**: the type its family gives it. */
+type LeftEnding = Extract<MorphWordFamily, { kind: "hookCompound" }>["leftEnding"];
 
 /** One extra-noun hook spelling of the default inventory's `parser.EXTRA_NOUN_HOOKS`. */
 export type ExtraNounHook = ParserExtraNounHooksMember;
@@ -43,7 +47,7 @@ const HOOK_DERIVED_GLOSS: Readonly<Record<ParserExtraNounHooksJob, string>> = {
 /** A hook compound split into its parts: the left root, its ending (**-l** or **-m**), and the hook. */
 export type HookCompoundParts = {
   leftRoot: string;
-  leftEnding: "l" | "m";
+  leftEnding: LeftEnding;
   hook: string;
   /** Citation stem: left root + left ending + hook (no role letter). */
   stem: string;
@@ -71,11 +75,12 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
   for (const hook of extraNounHooks(inventory)) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
-    const leftEnding = leftCite.at(-1);
-    if (leftEnding !== "l" && leftEnding !== "m") continue;
+    const leftCode = leftCite.slice(-1);
+    if (leftCode !== endingCode(ENDING.concrete) && leftCode !== endingCode(ENDING.abstract)) continue;
+    const leftEnding = endingOfCode(leftCode) as LeftEnding;
     const leftRoot = leftCite.slice(0, -1);
     if (!isAgebenRootShape(leftRoot) || leftRoot.length !== 5) continue;
-    return { leftRoot, leftEnding, hook, stem: `${leftRoot}${leftEnding}${hook}` };
+    return { leftRoot, leftEnding, hook, stem: `${leftRoot}${endingCode(leftEnding)}${hook}` };
   }
   return null;
 }
@@ -93,14 +98,14 @@ export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory)
       leftRoot: word.family.leftRoot,
       leftEnding: word.family.leftEnding,
       hook,
-      stem: `${word.family.leftRoot}${word.family.leftEnding}${hook}`,
+      stem: `${word.family.leftRoot}${endingCode(word.family.leftEnding)}${hook}`,
     };
   }
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return null;
   const ending = word.ending;
-  if (ending !== "l" && ending !== "m") return null;
+  if (ending === undefined || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return null;
   const root = word.family.roots[0]!;
-  return parseHookCompoundCite(root + ending, inventory);
+  return parseHookCompoundCite(root + endingCode(ending), inventory);
 }
 
 /**

@@ -15,7 +15,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
+          { name: "calls", slot: { letters: ["y"], endings: ["named"] }, min: 0 },
           { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 2 },
           { name: "body", rest: true, min: 0 },
         ],
@@ -50,7 +50,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "calls", slot: { letters: ["y"], endings: ["n"] }, min: 0 },
+          { name: "calls", slot: { letters: ["y"], endings: ["named"] }, min: 0 },
           { name: "act", slot: { kind: "act" }, min: 1, max: 2 },
           { name: "polar", slot: { set: "parser.POLAR_CONSTRUCTIONS" }, min: 1, max: 2 },
           { name: "body", rest: true, min: 0, max: 0 },

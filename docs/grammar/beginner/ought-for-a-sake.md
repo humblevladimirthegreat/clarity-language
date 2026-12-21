@@ -26,27 +26,27 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 <a id="sake-force"></a>
 <!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.roleLetter.stance} + `e`{data-form=form.forceVowel.orExactlyOne} + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now. None of the three applies → drop `the`{data-form=form.numberWord.groupSeparator}. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #prescription-the-ought-this-act-for-this-sake | rows 2298f0231472 | prose c842adde3575 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #prescription-the-ought-this-act-for-this-sake | rows 0b14fea46366 | prose c842adde3575 | confirmed by agent 2026-12-21, prose unchanged
 rows: 5 (src/grammar/sakes/stances.ts)
-form stance.e / ending.e.l / ending.e.m / ending.e.r | set parser.SAKE_FEATURE_CONSTRUCTIONS
+form stance.e / ending.e.concrete / ending.e.abstract / ending.e.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.e | word | allowed
   slot: root stance.e {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
-row sake.ending.e.l | word | allowed
-  slot: root ending.e.l {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.e.concrete | word | allowed
+  slot: root ending.e.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
-row sake.ending.e.m | word | allowed
-  slot: root ending.e.m {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.e.abstract | word | allowed
+  slot: root ending.e.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
-row sake.ending.e.r | word | allowed
-  slot: root ending.e.r {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.e.resume | word | allowed
+  slot: root ending.e.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zalazun vabuyol thawether blwuzor.
   teach: zalazun vabuyol thawether blwuzor.

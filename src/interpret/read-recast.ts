@@ -12,6 +12,7 @@ import { thing, type Here } from "./read-context.js";
 import { firstResumed } from "./read-resumed-frame.js";
 import type { Reading, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 const NOUN_LETTERS: ReadonlySet<string> = new Set(["z", "d", "b"]);
 
@@ -19,7 +20,7 @@ const NOUN_LETTERS: ReadonlySet<string> = new Set(["z", "d", "b"]);
 export function recastOf(term: Term | undefined, here: Here): void {
   if (term?.kind !== "thing") return;
   const word = term.head;
-  if (word.ending !== "r" || word.family.kind !== "content" || word.overlay) return;
+  if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
   const first = firstResumed(word, here);
   if (!first?.pos) return;
   const kind = word.pos === "v" && NOUN_LETTERS.has(first.pos) ? "action" : word.pos === "g" && first.pos === "v" ? "underway" : undefined;

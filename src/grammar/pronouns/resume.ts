@@ -12,11 +12,11 @@ export const grammar = {
   constructions: [
     // ---- pronouns.md#resume-r ----
     {
-      id: "word.ending.r",
+      id: "word.ending.resume",
       shape: "word",
       summary: "-r resume",
-      slots: [{ endings: ["r"] }],
-      reads: { class: "link", classKey: "ending:r" },
+      slots: [{ endings: ["resume"] }],
+      reads: { class: "link", classKey: "ending:resume" },
       status: "allowed",
       cite: [
         { anchor: "pronouns.md#resume-r", quote: "A word built this way is a resume, and it means the most recent word with that same stem." },
@@ -38,7 +38,7 @@ export const grammar = {
       shape: "binding",
       summary: "-r binds an earlier content word",
       anaphor: { kind: "content", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "Whole-stem resume" },
       // The realizer writes a resume pinned to one sense as `←` and the root in the sense it pins, with the pin marked
       // (`dodozerl` → `d-←dog.pinned`; `pronounLeaf`, src/realize/terms-pronoun.ts).
@@ -156,7 +156,7 @@ export const grammar = {
       shape: "binding",
       summary: "-r with no earlier match (the one you both know)",
       anaphor: { kind: "content", side: "unbound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link" },
       // The realizer writes a pinned resume with no earlier word of its sense as `←` and the root in the sense it pins,
       // with the pin marked (`zodozerm` → `z-←loyalty.pinned`), and a built word's by its whole word (`zuoxuvuvur` →
@@ -197,7 +197,7 @@ export const grammar = {
       summary: "number -r binds an earlier number",
       taughtAt: "number-markers.md#number-endings",
       anaphor: { kind: "number", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "A number resumed with `-r`" },
       status: "allowed",
       cite: [
@@ -217,7 +217,7 @@ export const grammar = {
       summary: "role -r binds an earlier role compound",
       taughtAt: "roles.md#role-compounds",
       anaphor: { kind: "role", side: "bound" },
-      slots: [{ endings: ["r"] }],
+      slots: [{ endings: ["resume"] }],
       reads: { class: "link", classNote: "Resume by role compound" },
       status: "allowed",
       cite: [
@@ -296,7 +296,7 @@ export const grammar = {
       id: "recastPlaceOnH",
       shape: "predicate",
       rejection: "recastPlaceOnH",
-      slots: [{ letters: ["h"], endings: ["r"] }],
+      slots: [{ letters: ["h"], endings: ["resume"] }],
       predicate: "enforceRecastPlace",
       status: "closed",
       decision: "D-102",
@@ -320,8 +320,8 @@ export const grammar = {
       rejection: "genericPlural",
       slotsList: "rejected",
       slots: [
-        { letters: ["z", "d", "b"], root: "eye", endings: ["n"], plural: true },
-        { seam: "x", rightRoots: ["eye"], endings: ["n"], plural: true },
+        { letters: ["z", "d", "b"], root: "eye", endings: ["named"], plural: true },
+        { seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true },
       ],
       status: "allowed",
       message: "the generic pronoun already means people at large, so it takes no -x",
@@ -333,7 +333,7 @@ export const grammar = {
   prose: {
     judged: ["pronouns.md", "resume-sense.md"],
     noise: [
-      { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.r`" },
+      { anchor: "pronouns.md#resume-r", quote: "Ageben has no separate article, and `-r` does that job.", why: "a comparison with English; the rule is `word.ending.resume`" },
       { anchor: "pronouns.md#generic-pronoun", quote: "English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening.", why: "describes English" },
       { anchor: "pronouns.md#beginner-fix-it", quote: "Generic *you* is **`eyen`**; **`awan`** is always the person actually listening.", why: "a practice answer" },
       { anchor: "resume-sense.md#resume-further", quote: "These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.", why: "a page overview" },

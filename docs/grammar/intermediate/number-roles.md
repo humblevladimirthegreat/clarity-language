@@ -225,7 +225,7 @@ The endings still apply. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concret
 <a id="place-on-a-scale"></a>
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used. With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`. No other blank is used on `/w/` (`wrer`, `wrur`). *Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-degree | rows 489052b2aaaa | prose 040f608e40ba | confirmed by agent 2026-12-17, prose unchanged
+stamp: #number-as-degree | rows b69d5c665ee1 | prose 040f608e40ba | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)

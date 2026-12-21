@@ -9,11 +9,26 @@
  * inventory spells it, and the line is spelled from the glosses (grammar-tables.md#forms-drill).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
-export type Ending = "l" | "m" | "n";
+export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
+
+/** A word's ending of any job (`ENDING`, src/parse/ending-jobs.ts), as the reader records it. */
+export type WordEnding = (typeof ENDING)[keyof typeof ENDING];
+
+/** Whether a view value is a plain content word's ending, and one of `among` when given (`isPlainEnding(ending, [ENDING.concrete])`). */
+export function isPlainEnding(value: string | undefined, among?: readonly WordEnding[]): value is Ending {
+  return (value === ENDING.concrete || value === ENDING.abstract || value === ENDING.named) && (among === undefined || among.includes(value));
+}
+
+/** A view value that holds an ending (`values.ending`), as its code letters for a code built from parts; throws on a value that is no ending. */
+export function viewEndingCode(value: string): string {
+  if (!isEnding(value)) throw new Error(`no ending ${value} in the view`);
+  return endingCode(value);
+}
 
 type Lexicon = {
   /** Concrete sense → root; a sense two rows share maps to `undefined`. */
@@ -50,8 +65,8 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * line the realizer writes is spelled from the gloss by `spell`. A pronoun's or an overlay word's root and ending are
  * its code, which the reader reads it as (`readCode`, src/parse/word-codes.ts), and the index holds it so.
  */
-export function leaf(pos: string, root: string, ending: Ending, tables: ClassifyTables): string | undefined {
-  return formsOf(root, tables).get(`${pos}${root}${ending}`);
+export function leaf(pos: string, root: string, ending: WordEnding, tables: ClassifyTables): string | undefined {
+  return formsOf(root, tables).get(`${pos}${root}${endingCode(ending)}`);
 }
 
 const wordLeaves = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
@@ -100,7 +115,8 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: string, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;
   if (!series || !ending) return undefined;
-  const front = hook === undefined ? pos : `${pos}${hook.endsWith("l") ? hook.slice(0, -1) : hook}x`;
-  const surface = `${front}${series}${ending}`;
+  const concrete = endingCode(ENDING.concrete);
+  const front = hook === undefined ? pos : `${pos}${hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook}x`;
+  const surface = `${front}${series}${viewEndingCode(ending)}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

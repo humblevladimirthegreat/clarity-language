@@ -18,6 +18,7 @@ import { isNumericPrefix } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
 
@@ -36,7 +37,7 @@ export type UnorderedPair = { first: string; second: string };
 export type CanonicalReadings = { sentences: string[]; unordered: UnorderedPair[] };
 
 /** The act word an omitted one stands for: the statement act `yal` (speech-moves.md#speech-act-statement-question-command). */
-const STATEMENT_ACT = { family: "force", key: "edge:force", values: { series: "a", ending: "l" } } as const;
+const STATEMENT_ACT = { family: "force", key: "edge:force", values: { series: "a", ending: ENDING.concrete } } as const;
 
 /** A text the parser rejects, as `EqualResult.error`: `<text>: <first line of the error>`. */
 const rejected = (text: string, error: Error): string => `${text}: ${error.message.split("\n")[0]}`;
@@ -255,7 +256,7 @@ const namesPart = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => 
  * their entries.
  */
 const isFirstMention = (frame: MeaningFrame): boolean =>
-  isNounFirstMention(frame) || (frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === "a" && frame.values["ending"] === "r");
+  isNounFirstMention(frame) || (frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === "a" && frame.values["ending"] === ENDING.resume);
 
 /**
  * A carried act compares as the act itself: an `/x/` word "continues the speech move you already started instead of
@@ -623,20 +624,20 @@ class Canon {
     if (!antecedent) return { kind: "pronoun", sort: term.sort, values: { ...values }, ...this.extras(term) };
     const role = bind === "role";
     const part = namesPart(term);
-    if (values["ending"] === "l" && !role && !part) {
+    if (values["ending"] === ENDING.concrete && !role && !part) {
       const written = this.term(antecedent);
       return isObj(written) ? { ...written, ...this.extras(term) } : written;
     }
     return {
       kind: "referent",
-      ending: values["ending"] === "r" ? undefined : values["ending"],
+      ending: values["ending"] === ENDING.resume ? undefined : values["ending"],
       sense: values["sense"],
       plural: values["plural"],
       role: role ? "role" : undefined,
-      part: role || values["ending"] === "m" || (part && values["ending"] !== "r") ? values["part"] : undefined,
+      part: role || values["ending"] === ENDING.abstract || (part && values["ending"] !== ENDING.resume) ? values["part"] : undefined,
       reach: role || (bind === "pointer" && values["reach"] !== "u") ? values["reach"] : undefined,
       tags: isPair(term) ? values["tag"] : undefined,
-      refs: [this.referent(part && values["ending"] === "r" ? term : antecedent, new Set())],
+      refs: [this.referent(part && values["ending"] === ENDING.resume ? term : antecedent, new Set())],
       event: term.share ? (this.sentenceOf.get(term.share.of) ?? null) : undefined,
       ...this.extras(term),
     };
@@ -649,7 +650,7 @@ class Canon {
    * (pronouns.md#whoever-it-was), and "`dwuher` is the event's own manner" (role-parts.md#content-of-the-event).
    */
   private referent(term: MeaningTerm, seen: Set<MeaningTerm>): Json {
-    if (term.kind === "pronoun" && term.values?.["ending"] === "r" && term.antecedent && !isPair(term) && !seen.has(term)) {
+    if (term.kind === "pronoun" && term.values?.["ending"] === ENDING.resume && term.antecedent && !isPair(term) && !seen.has(term)) {
       seen.add(term);
       const named = this.referent(term.antecedent, seen);
       return namesPart(term) && isObj(named) ? { ...named, part: [term.values["part"], named["part"]].filter(Boolean).join(" of ") } : named;

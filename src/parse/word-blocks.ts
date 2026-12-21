@@ -9,6 +9,7 @@
  * bundles the parser, so this module uses no Node API.
  */
 import { defaultFormInventory, formOfJob, type FormInventory } from "../forms/inventory.js";
+import { ENDING_SET } from "./ending-jobs.js";
 import { codeSets } from "./word-codes.js";
 import { longestFirst, returned } from "./word-members.js";
 import { renderShapeRules } from "./word-shape-rules.js";
@@ -75,6 +76,18 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
         .sort((a, b) => b.written.length - a.written.length || a.at - b.at)
         .map(({ written, code }) => `${JSON.stringify(written)} { return ${JSON.stringify(code)}; }`);
       return `GeneratedHookedJoinHook\n  = ${alternatives.join("\n  / ")}\n`;
+    },
+  },
+  {
+    // Each word ending's job by its code, and by its spelling, for the hand-written helpers that read an ending off a
+    // last letter (a hook's form, a code; a hook compound's citation, as written): a word's ending is its job
+    // (grammar-tables.md#code-table).
+    name: "ENDING_JOBS",
+    render: (inventory) => {
+      const members = longestFirst(inventory, ENDING_SET);
+      const byCode = members.map(({ job }) => `${JSON.stringify(returned(ENDING_SET, job, "code"))}: ${JSON.stringify(job)}`);
+      const bySpelling = members.map(({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(job)}`);
+      return `  const ENDING_JOBS = { ${byCode.join(", ")} };\n  const ENDING_JOBS_SPELLED = { ${bySpelling.join(", ")} };\n`;
     },
   },
   {

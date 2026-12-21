@@ -48,6 +48,7 @@ import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type 
 import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -227,12 +228,12 @@ function isFraction(word: LexWord, prev: LexWord | undefined): boolean {
   if (!group?.mantissa || rest.length || group.exponentDigits || group.decimal || group.percent) return false;
   if (Number(group.mantissa) < 2) return false;
   if (isCountBefore(prev)) return true;
-  return prev?.family.kind === "content" && (prev.ending === "l" || prev.ending === "ln") && (prev.pos === "z" || prev.pos === "d" || prev.pos === "b");
+  return prev?.family.kind === "content" && (prev.ending === ENDING.concrete || prev.ending === ENDING.nameInstance) && (prev.pos === "z" || prev.pos === "d" || prev.pos === "b");
 }
 
 /** A plain `/ɡ/` count (`g+N`) right before `g-M`: the numerator of *two thirds*, in any slot, after a unit too. */
 function isCountBefore(prev: LexWord | undefined): boolean {
-  if (prev?.family.kind !== "number" || prev.pos !== "g" || prev.ending !== "l") return false;
+  if (prev?.family.kind !== "number" || prev.pos !== "g" || prev.ending !== ENDING.concrete) return false;
   const { marker, groups, digitlessExp } = prev.family.stem;
   const only = groups[0];
   return (
@@ -254,7 +255,7 @@ function fractionGloss(word: LexWord): string {
 
 function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string {
   if (ctx.fraction) return fractionGloss(word);
-  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(word.pos, word.family.writingEndingMark === "~" || word.ending === "m") : undefined;
+  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(word.pos, word.family.writingEndingMark === "~" || word.ending === ENDING.abstract) : undefined;
   if (scale) return scale;
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
@@ -442,7 +443,7 @@ function contextFor(
 }
 
 function bindFor(word: LexWord, binds: AnaphorBind[]): AnaphorBind | undefined {
-  if (word.ending !== "r" || word.family.kind === "joinMarker" || word.at === undefined) return undefined;
+  if (word.ending !== ENDING.resume || word.family.kind === "joinMarker" || word.at === undefined) return undefined;
   return binds.find((bind) => bind.pronoun.at === word.at);
 }
 
@@ -450,7 +451,7 @@ function bindFor(word: LexWord, binds: AnaphorBind[]): AnaphorBind | undefined {
 function rootAntecedent(antecedent: LexWord, binds: AnaphorBind[]): LexWord {
   let current = antecedent;
   const seen = new Set<LexWord>();
-  while (current.ending === "r" && !seen.has(current)) {
+  while (current.ending === ENDING.resume && !seen.has(current)) {
     seen.add(current);
     const next = binds.find((bind) => bind.pronoun === current)?.antecedent;
     if (!next) break;
@@ -480,7 +481,7 @@ function isFillAsk(word: LexWord, asks: AskRecord[]): boolean {
 function isResumeWord(word: LexWord): boolean {
   const family = word.family;
   return (
-    (word.ending === "r" || (family.kind === "x" && family.xFamily === "pointer")) &&
+    (word.ending === ENDING.resume || (family.kind === "x" && family.xFamily === "pointer")) &&
     // A holder or lateral keeps its host or direction; its anchor glosses inside xPieces.
     !(family.kind === "x" && (family.xFamily === "holder" || family.xFamily === "lateral")) &&
     word.reading !== "sake" &&
@@ -513,7 +514,7 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   // A role pointer glosses its reach, part, and which event, never the referent (glosses.md § Anaphors).
   if (family.kind === "x" && family.xFamily === "pointer") {
     // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
-    const suffix = word.ending === "r" ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
+    const suffix = word.ending === ENDING.resume ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
     return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
   }
   // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
@@ -553,8 +554,8 @@ export function sensePieces(
   // a pseudonym is a name, so `tag.A.name` takes no arrow whether it assigns or recalls; a pair is `←tag.A+E` (glosses.md § Anaphors).
   if (family.kind === "tag") {
     const name = `tag.${family.vowels.map((vowel) => vowel.toUpperCase()).join("+")}`;
-    if (word.ending === "n") return [`${name}.name`];
-    return [word.ending === "l" ? name : `←${name}${word.ending === "m" ? ".part" : ""}`];
+    if (word.ending === ENDING.named) return [`${name}.name`];
+    return [word.ending === ENDING.concrete ? name : `←${name}${word.ending === ENDING.abstract ? ".part" : ""}`];
   }
   // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Round trip, *Say words*).
   if (family.kind === "say") {

@@ -12,6 +12,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
@@ -121,7 +122,7 @@ export function asMember(member: Term, list: ListTerm): Term {
  * With `series` `u`, closed `zul` + kind (*no K*, the `joinSeries:u:kind` binder): the instance its denial covers.
  */
 export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term | undefined {
-  if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== "l") return undefined;
+  if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.members.length || target.frames?.length || target.bound) return undefined;
   const shared = target.sharedDetails ?? [];
   const kinds = shared.filter((d) => d.values["role"] === "kind");
@@ -137,7 +138,7 @@ export function universalInstance(target: Term, series: "ua" | "u" = "ua"): Term
  * (*everything but X*, *every K but X*); undefined for any other list, or a kind with a further detail.
  */
 export function universalRange(target: Term): { instance: Term | undefined; leftovers: readonly Term[] } | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   if (!target.sharedDetails?.length) return { instance: undefined, leftovers: target.members };
   const instance = universalInstance({ ...target, members: [] });
@@ -155,7 +156,7 @@ export type UniversalDomain = { word: LexWord; root: string; part: "z" | "d"; pa
  * no `bl-` word. Undefined for any other list, compound or reach.
  */
 export function universalDomain(target: Term): UniversalDomain | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   const shared = target.sharedDetails ?? [];
   const compound = shared[0];
@@ -165,7 +166,7 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "role" || family.leftRoots.length || family.rightRoots?.length !== 1 || family.stanceVowel) return undefined;
   const { reach, part, root, ending } = compound.values;
-  if (!root || root !== family.rightRoots[0] || (ending !== "l" && ending !== "m")) return undefined;
+  if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
   if (reach === "e" && part === "d" && party) return { word, root, part, party, leftovers: target.members };
   if (reach === "u" && (part === "z" || part === "d") && !party) return { word, root, part, party: undefined, leftovers: target.members };
@@ -183,11 +184,11 @@ export type UniversalBound = { join: LexWord; relation: string; landmark: Term; 
  * join, a SHARED kind after its landmark and a split list have no row yet. Undefined for any other list.
  */
 export function universalBound(target: Term): UniversalBound | undefined {
-  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== "l") return undefined;
+  if (target.kind !== "list" || target.values["series"] !== "ua" || target.values["ending"] !== ENDING.concrete) return undefined;
   const bound = target.bound;
   const join = bound?.words[0];
   const hook = bound?.values["hook"];
   if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
-  const relation = bound.hosted.kind === "pronoun" ? `${hook.slice(0, -1)}l` : hook;
+  const relation = bound.hosted.kind === "pronoun" ? `${hook.slice(0, -1)}${endingCode(ENDING.concrete)}` : hook;
   return { join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }

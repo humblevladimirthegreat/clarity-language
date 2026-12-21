@@ -59,7 +59,7 @@
   function blBodyOk(body) {
     const f = body.family;
     if (f.kind === "hookCompound") return false;
-    return f.kind !== "joinMarker" || ["r", "l", "m", "rl", "rm", "rn", "rth"].includes(body.ending);
+    return f.kind !== "joinMarker" || ["resume", "concrete", "abstract", "standInLocked", "standInOpen", "standInNamed", "standInBack"].includes(body.ending);
   }
 
   // A `[]` or `()` span whose payload is `=` alone is no word.
@@ -82,9 +82,9 @@
     return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root);
   }
 
-  // A hook's ending: the last letter of its form.
+  // A hook's ending: the job its form's last letter spells as a code (`ENDING_JOBS`).
   function lastLetter(form) {
-    return form.charAt(form.length - 1);
+    return ENDING_JOBS[form.charAt(form.length - 1)];
   }
 
   // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
@@ -164,11 +164,16 @@ function foldBareExponent(stem) {
 
   // `^@` is the span's **-ln** (one thing the name applies to), `@` its **-n**, `~` its **-m** (spans.md#when-required).
   function spanEnding(marks) {
-    if (marks && marks.includes("^@")) return "ln";
-    if (marks && marks.includes("@")) return "n";
-    if (marks && marks.includes("~")) return "m";
-    return "l";
+    if (marks && marks.includes("^@")) return "nameInstance";
+    if (marks && marks.includes("@")) return "named";
+    if (marks && marks.includes("~")) return "abstract";
+    return "concrete";
   }
+
+  // generated: forms ENDING_JOBS
+  const ENDING_JOBS = { "rth": "standInBack", "ln": "nameInstance", "rl": "standInLocked", "rm": "standInOpen", "rn": "standInNamed", "l": "concrete", "m": "abstract", "n": "named", "r": "resume" };
+  const ENDING_JOBS_SPELLED = { "rth": "standInBack", "ln": "nameInstance", "rl": "standInLocked", "rm": "standInOpen", "rn": "standInNamed", "l": "concrete", "m": "abstract", "n": "named", "r": "resume" };
+  // /generated
 
   // generated: forms EXTRA_NOUN_HOOKS
   const EXTRA_NOUN_HOOKS = { "ael": "ael", "aem": "aem", "aol": "aol", "aom": "aom", "oel": "oel", "oem": "oem", "ual": "ual", "uam": "uam", "uel": "uel", "uem": "uem", "uol": "uol", "uom": "uom", "al": "al", "am": "am", "el": "el", "em": "em", "ol": "ol", "om": "om", "ul": "ul", "um": "um" };
@@ -195,8 +200,8 @@ function foldBareExponent(stem) {
     for (const hook of Object.keys(EXTRA_NOUN_HOOKS)) {
       if (body.length < hook.length + 4 || body.slice(-hook.length) !== hook) continue;
       const leftCite = body.slice(0, -hook.length);
-      const leftEnding = leftCite.charAt(leftCite.length - 1);
-      if (leftEnding !== "l" && leftEnding !== "m") continue;
+      const leftEnding = ENDING_JOBS_SPELLED[leftCite.charAt(leftCite.length - 1)];
+      if (leftEnding !== "concrete" && leftEnding !== "abstract") continue;
       const leftRoot = leftCite.slice(0, -1);
       if (!isVcvRoot(leftRoot) || leftRoot.length < 3) continue;
       return { leftRoot: leftRoot, leftEnding: leftEnding, hook: EXTRA_NOUN_HOOKS[hook] };
@@ -288,9 +293,9 @@ WritingMarks
 
 freeNumber
   = role:RolePrefix mark:("~" / "@" / "=")? stem:WritingNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix?
-    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
+    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"abstract","@":"named","=":"resume"})[mark] ?? ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending] ?? "concrete")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
   / role:RolePrefix mark:("~" / "@" / "=")? stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending)], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
+    { return makeWord(text(), { ...role, ...shapeFields([["ending", (({"~":"abstract","@":"named","=":"resume"})[mark] ?? ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending])], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]) }); }
 
 hook
   = form:HookForm WordEnd
@@ -326,11 +331,11 @@ PrefixedBody
 
 tagWord
   = ("w" { return "w"; }) vowels:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "tag"], ["family.vowels", shapeLetters(vowels)]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "tag"], ["family.vowels", shapeLetters(vowels)]]); }
 
 sayWord
   = ("w" { return "w"; }) reach:SeamVowel part:("z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; }) answer:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "say"], ["family.reach", reach], ["family.part", part], ["family.answer", answer]]); }
+    { return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "say"], ["family.reach", reach], ["family.part", part], ["family.answer", answer]]); }
 
 xWord
   = body:RolePointer
@@ -352,15 +357,15 @@ xWord
 
 RolePointer
   = ("w" { return "w"; }) reach:SeamVowel part:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "h" { return "h"; } / "g" { return "g"; } / "y" { return "y"; } / "w" { return "w"; } / "x" { return "x"; } / "v" { return "v"; }) pointer:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("r" { return "r"; } / "l" { return "l"; } / "m" { return "m"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "pointer"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.pointerVowel", pointer]]); }
+    { return shapeFields([["ending", ({"r":"resume","l":"concrete","m":"abstract"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "pointer"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.pointerVowel", pointer]]); }
 
 RoleCompound
   = ("w" { return "w"; }) reach:SeamVowel part:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "h" { return "h"; } / "g" { return "g"; } / "y" { return "y"; } / "w" { return "w"; } / "x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) _g1:(("x" { return "x"; }) stance:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) { return { stance: stance }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "role"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.rightRoots", roots], ["family.stanceVowel", _g1?.stance]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "role"], ["family.leftRoots", []], ["family.reachVowel", reach], ["family.part", part], ["family.rightRoots", roots], ["family.stanceVowel", _g1?.stance]]); }
 
 HookPrefix
   = vowels:HookPrefixVowels zone:("m" { return "m"; })? ("x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) _g1:(("th" { return "th"; }) reach:SeamVowel { return { reach: reach }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "hookPrefix"], ["family.leftRoots", []], ["family.hook", shapeConcat([vowels, (zone ?? "l")])], ["family.rightRoots", roots], ["family.reachVowel", _g1?.reach]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "hookPrefix"], ["family.leftRoots", []], ["family.hook", shapeConcat([vowels, (zone ?? "l")])], ["family.rightRoots", roots], ["family.reachVowel", _g1?.reach]]); }
 
 HookPrefixVowels
   = vowels:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; })
@@ -372,15 +377,15 @@ SeamVowel
 
 ValueCompound
   = host:CompoundHost ("th" { return "th"; }) stance:SeamVowel _g1:(horizon:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) locus:("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) { return { horizon: horizon, locus: locus }; })? ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "sake"], ["family.leftRoots", host], ["family.stanceVowel", stance], ["family.horizon", _g1?.horizon], ["family.locus", _g1?.locus]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "sake"], ["family.leftRoots", host], ["family.stanceVowel", stance], ["family.horizon", ({"l":"concrete","m":"abstract","r":"resume"})[_g1?.horizon]], ["family.locus", _g1?.locus]]); }
 
 LateralCompound
   = dir:ContentRoot ("th" { return "th"; }) anchor:CompoundHost ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "lateral"], ["family.leftRoots", (dir == null ? undefined : [dir])], ["family.rightRoots", anchor]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "lateral"], ["family.leftRoots", (dir == null ? undefined : [dir])], ["family.rightRoots", anchor]]); }
 
 AbilityCompound
   = host:CompoundHost ("x" { return "x"; }) stance:("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "ability"], ["family.leftRoots", host], ["family.stanceVowel", stance]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "ability"], ["family.leftRoots", host], ["family.stanceVowel", stance]]); }
 
 CompoundHost
   = roots:(ContentRoot|1.., ("x" { return "x"; })|)
@@ -388,7 +393,7 @@ CompoundHost
 
 NumericPrefix
   = stem:PoslessNumberStem &{ return numericBodyOk(stem); } _g1:(approx:("mx" { return "mx"; }) { return { approx: approx }; } / ("x" { return "x"; }) { return {}; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) ending:("l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "numeric"], ["family.leftRoots", []], ["family.rightRoots", roots], ["family.numberStem", stem], ["family.approx", (_g1?.approx != null)]]); }
+    { return shapeFields([["ending", ({"l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "x"], ["family.xFamily", "numeric"], ["family.leftRoots", []], ["family.rightRoots", roots], ["family.numberStem", stem], ["family.approx", (_g1?.approx != null)]]); }
 
 OrdinaryCompound
   = left:ContentRoot ("x" { return "x"; }) roots:(ContentRoot|1.., ("x" { return "x"; })|) ending:NounEnding plural:PluralSuffix? WordEnd
@@ -396,7 +401,7 @@ OrdinaryCompound
 
 hookedJoin
   = hook:HookedJoinHook ("x" { return "x"; }) series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("l" { return "l"; } / "m" { return "m"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series], ["family.hook", hook]]); }
+    { return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series], ["family.hook", hook]]); }
 
 HookedJoinHook
   = hook:GeneratedHookedJoinHook &("x" { return "x"; })
@@ -406,17 +411,17 @@ HookedJoinHook
 
 joinMarker
   = series:("a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; } / "u" { return "u"; }) ending:("rth" { return "rth"; } / "rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; }) WordEnd
-    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rth":"standInBack","rl":"standInLocked","rm":"standInOpen","rn":"standInNamed"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("rth" { return "rth"; }) WordEnd
-    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"rth":"standInBack"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
   / series:("ao" { return "ao"; } / "ua" { return "ua"; } / "uo" { return "uo"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ue" { return "ue"; } / "a" { return "a"; } / "o" { return "o"; } / "u" { return "u"; } / "e" { return "e"; }) ending:("ln" { return "ln"; }) WordEnd
-    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
+    { return shapeFields([["ending", ({"ln":"nameInstance"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]); }
 
 plainContent
   = "<" payload:ForeignPayload ">" ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })
-    { return shapeFields([["ending", ending], ["plural", shapeUnset], ["family.kind", "foreign"], ["family.payload", payload]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", shapeUnset], ["family.kind", "foreign"], ["family.payload", payload]]); }
   / root:PlainRoot ending:NounEnding plural:PluralSuffix?
     { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "content"], ["family.roots", (root == null ? undefined : [root])]]); }
 
@@ -454,9 +459,9 @@ CitedCompound
 
 numberCitation
   = mark:("~" / "@" / "=")? stem:WritingNumberStem &{ return citedNumberHasBody(stem, mark); } ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })? &{ return endingAfterBody(ending, stem); } plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", (({"~":"m","@":"n","=":"r"})[mark] ?? ending ?? "l")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]); }
+    { return shapeFields([["ending", (({"~":"abstract","@":"named","=":"resume"})[mark] ?? ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending] ?? "concrete")], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem], ["family.writingEndingMark", mark]]); }
   / stem:SpeechNumberStem ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; }) plural:PluralSuffix? WordEnd
-    { return shapeFields([["ending", ending], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem]]); }
+    { return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "number"], ["family.stem", stem]]); }
 
 WritingNumberStem
   = marker:WritingMarker body:WritingNumberBody?
@@ -606,9 +611,9 @@ RolePrefix
 
 NounEnding
   = ending:("ln" { return "ln"; })
-    { return ending; }
+    { return ({"ln":"nameInstance"})[ending]; }
   / ending:("rl" { return "rl"; } / "rm" { return "rm"; } / "rn" { return "rn"; } / "l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })
-    { return ending; }
+    { return ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]; }
 
 PluralSuffix
   = ("x" { return "x"; })
@@ -681,7 +686,7 @@ hookCompound
   = body:HookCompoundCite plural:PluralSuffix? WordEnd {
       const parts = splitHookCompound(body);
       return {
-        ending: parts.hook.charAt(parts.hook.length - 1),
+        ending: ENDING_JOBS[parts.hook.charAt(parts.hook.length - 1)],
         plural: !!plural,
         family: {
           kind: "hookCompound",

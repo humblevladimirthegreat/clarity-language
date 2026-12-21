@@ -280,7 +280,7 @@ export const grammar = {
       slotsList: "allowed",
       slots: [
         { letters: ["w"], family: ["number"], body: { markers: ["ro"] } },
-        { letters: ["w"], endings: ["r"], family: ["number"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
+        { letters: ["w"], endings: ["resume"], family: ["number"], body: { markers: ["ra"], groupCount: { max: 0 }, tails: [] } },
         { letters: ["w"], family: ["number"], body: { markers: ["ra", "ru"], groupCount: { max: 0 }, digits: { min: 0, max: 0 }, tails: ["wu"] } },
         { letters: ["w"], family: ["number"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } },
       ],
@@ -327,7 +327,7 @@ export const grammar = {
         { letters: ["w"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
         { letters: ["w"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
         { letters: ["w"], family: ["number"], body: { markers: ["ruo"], digits: { min: 1 } } },
-        { letters: ["w"], notEndings: ["r"], family: ["number"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
+        { letters: ["w"], notEndings: ["resume"], family: ["number"], body: { markers: ["ro", "ruo"], digits: { min: 0, max: 0 }, special: false } },
         { letters: ["w"], family: ["number"], body: { markers: ["ro", "ruo"], special: true } },
       ],
       status: "open",

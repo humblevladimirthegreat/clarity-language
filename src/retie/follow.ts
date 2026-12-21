@@ -6,6 +6,7 @@
  */
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 
@@ -75,9 +76,9 @@ export function followPairs(changes: readonly RetieChange[], tables: ClassifyTab
 function plainName(word: string): string[] {
   const parsed = tryParseWord(word);
   if (!parsed) return [];
-  if (parsed.ending !== "n" || parsed.plural) return [];
+  if (parsed.ending !== ENDING.named || parsed.plural) return [];
   if (parsed.family.kind === "content" && parsed.family.roots.length === 1) {
-    const stem = `${parsed.family.roots[0]!}n`;
+    const stem = `${parsed.family.roots[0]!}${endingCode(ENDING.named)}`;
     return [stem.charAt(0).toUpperCase() + stem.slice(1)];
   }
   // An x-compound name is one name in English, spelled as the word without its role letter (`zohuxaluden` → *Ohuxaluden*).

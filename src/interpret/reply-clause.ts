@@ -36,6 +36,7 @@ import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
 import { citedLetter, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
 export type Carried = { from: ReadingId; parts: ReadonlySet<object> };
@@ -125,7 +126,7 @@ function gradeKind(word: LexWord): "degree" | "restrictor" | "frame" | "detail" 
 
 /** A plain `u` / `l` join word (`vul`): a denial, with no hook. */
 const isDenial = (word: LexWord | undefined): boolean =>
-  word?.family.kind === "joinMarker" && word.family.series === "u" && word.ending === "l" && !word.family.hook;
+  word?.family.kind === "joinMarker" && word.family.series === "u" && word.ending === ENDING.concrete && !word.family.hook;
 
 /** The members of a clause's clause join, in order. */
 function membersOf(clause: Clause): Clause[] {

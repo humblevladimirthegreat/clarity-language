@@ -6,6 +6,7 @@
  * its adjectives. A resumed *as-of* word (`henar`) hosts the snapshot it takes, which is its meaning and no word of
  * its own, so it is written bare.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
@@ -26,7 +27,7 @@ export const hingePair = (word: string, landmark: string | undefined): string =>
  */
 export function isAsOfResume(detail: MeaningDetail): boolean {
   const { gloss = "", ending } = detail.values;
-  return ending === "r" && gloss.startsWith("as-of.");
+  return ending === ENDING.resume && gloss.startsWith("as-of.");
 }
 
 /** A hinge word's label on `pos`; a resumed *as-of* word with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
@@ -53,7 +54,7 @@ export function timeHingeGloss(
   const degrees = detail.details ?? [];
   const plain = degrees.every((d) => d.key === "slot:w" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
   if (detail.content || detail.frames?.length || (degrees.length && (!degree || !plain))) throw noRule(`${detail.key} with its own frame or detail`);
-  if (!detail.hosted && ending !== "r") throw noRule(`${detail.key} with no time`);
+  if (!detail.hosted && ending !== ENDING.resume) throw noRule(`${detail.key} with no time`);
   const label = hingeLabel(detail, pos);
   const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), label].join(" | ")}]` : label;
   return hingePair(word, isAsOfResume(detail) ? undefined : detail.hosted && landmark(detail.hosted));

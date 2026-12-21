@@ -7,6 +7,8 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { endingCode } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 import { warmSolver } from "./solve-warm.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
@@ -24,7 +26,7 @@ describe("translate: a written statement act word (row 52)", () => {
       const t = program(`${act} zazozon vowurol.`);
       assert.deepEqual(t.left, [], act);
       assert.equal(t.program, bare.program, act);
-      assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key} ${n.frame.values?.["series"]}${n.frame.values?.["ending"]}`), [`t:0.0 edge:force ${act.slice(1)}`]);
+      assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key} ${n.frame.values?.["series"]}${endingCode(n.frame.values!["ending"] as Ending)}`), [`t:0.0 edge:force ${act.slice(1)}`]);
     }
     assert.equal(await ask(["yal zazozon vowurol."], "yel zazozon vowurol."), "yes");
   });

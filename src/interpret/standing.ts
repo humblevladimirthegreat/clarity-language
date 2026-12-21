@@ -14,6 +14,8 @@ import type { FramePath } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import { universalInstance } from "./steps.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 
 /**
  * What a frame does to the claim it governs: the claim is not the speaker's plain statement (`denied` flips it).
@@ -103,10 +105,10 @@ const singular = (frame: Frame): boolean => {
 /** A closed `zual` bounded by a hook, with no items (`zexual blezahol`, hooked-joins.md#hooked-joins). */
 const hookedClosed = (frame: Frame): boolean => {
   const list = frame.hosted;
-  return list?.kind === "list" && list.values["series"] === "ua" && list.values["ending"] === "l" && !!list.bound && !list.members.length && !list.frames?.length;
+  return list?.kind === "list" && list.values["series"] === "ua" && list.values["ending"] === ENDING.concrete && !!list.bound && !list.members.length && !list.frames?.length;
 };
 
-const restrictor = (series: string, ending: string) => (frame: Frame): boolean =>
+const restrictor = (series: string, ending: Ending) => (frame: Frame): boolean =>
   frame.values["series"] === series && frame.values["ending"] === ending && !frame.occasions?.length;
 
 /** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
@@ -194,9 +196,9 @@ export const STANDING: readonly StandingRow[] = [
   { name: "mirative", family: "mirative", key: "overlay:mirative:th", does: "transparent", anchors: ["mirative.md#mirative"], why: "MIRATIVE says the claim surprises you; you still make it." },
   { name: "contrary.stance", family: "contrary", key: "hookJob:zone", when: contraryToStance, does: "transparent", anchors: ["contrary-to.md#contrary-to-stance"], why: "`uom` and a stance: the event goes against the stance, and the claim is unchanged." },
   // occasion
-  { name: "occasion.never", family: "occasion", key: "lexReading:restrictor", when: restrictor("a", "l"), does: "denied", anchors: ["restrictors.md#only-when-never-hal"], why: "No occasion: an empty closed list, *never*." },
-  { name: "occasion.always", family: "occasion", key: "lexReading:restrictor", when: restrictor("ua", "l"), does: "transparent", anchors: ["restrictors.md#always-hual"], why: "A bare `hual` (*always*) holds on every occasion." },
-  { name: "occasion.other", family: "occasion", key: "lexReading:restrictor", when: (f) => !restrictor("a", "l")(f) && !restrictor("ua", "l")(f), does: "scoped", anchors: ["restrictors.md#restrictors"], why: "Any other restrictor (`ham` as far as I know among them) limits the claim to some occasions." },
+  { name: "occasion.never", family: "occasion", key: "lexReading:restrictor", when: restrictor("a", ENDING.concrete), does: "denied", anchors: ["restrictors.md#only-when-never-hal"], why: "No occasion: an empty closed list, *never*." },
+  { name: "occasion.always", family: "occasion", key: "lexReading:restrictor", when: restrictor("ua", ENDING.concrete), does: "transparent", anchors: ["restrictors.md#always-hual"], why: "A bare `hual` (*always*) holds on every occasion." },
+  { name: "occasion.other", family: "occasion", key: "lexReading:restrictor", when: (f) => !restrictor("a", ENDING.concrete)(f) && !restrictor("ua", ENDING.concrete)(f), does: "scoped", anchors: ["restrictors.md#restrictors"], why: "Any other restrictor (`ham` as far as I know among them) limits the claim to some occasions." },
   // sake, attitude, call
   { name: "sake.clause", family: "sake", when: (f) => FRAME_KEYS[f.key]?.reach === "clause", does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
   { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },

@@ -5,6 +5,7 @@
  */
 
 import { defaultFormInventory } from "../forms/inventory.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { hookCompoundFromMorph, parseHookCompoundCite } from "../parse/hook-compounds.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -87,7 +88,7 @@ export function rewriteParsedWord(
   // A hook prefix on a hook-compound citation (`guexowurelul`) parses its stem as one long root: move the left root.
   if (family.xFamily === "hookPrefix" && family.rightRoots?.length === 1 && !map.has(family.rightRoots[0]!)) {
     const stem = family.rightRoots[0]!;
-    const parts = parseHookCompoundCite(`${stem}${word.ending ?? ""}`, defaultFormInventory());
+    const parts = parseHookCompoundCite(`${stem}${word.ending ? endingCode(word.ending) : ""}`, defaultFormInventory());
     const next = parts && map.get(parts.leftRoot);
     if (next) return spliceRoots(word, [stem], [`${next}${stem.slice(parts.leftRoot.length)}`]);
   }
@@ -135,8 +136,8 @@ function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>):
 
 /** A hook-compound resume spells the whole stem (`vowogalar` of *enter*): its left root moves. */
 function hookResumeStem(word: MorphWord, stem: string, map: ReadonlyMap<string, string>): string | undefined {
-  if (word.ending !== "r") return undefined;
-  const parts = parseHookCompoundCite(`${stem}l`, defaultFormInventory());
+  if (word.ending !== ENDING.resume) return undefined;
+  const parts = parseHookCompoundCite(`${stem}${endingCode(ENDING.concrete)}`, defaultFormInventory());
   const next = parts && map.get(parts.leftRoot);
   return next ? `${next}${stem.slice(parts.leftRoot.length)}` : undefined;
 }

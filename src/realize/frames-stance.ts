@@ -3,6 +3,8 @@
  * a dated or sourced channel with its `bl-` word right after it, each placed by which framed nouns cover it.
  */
 
+import { ENDING } from "../parse/ending-jobs.js";
+import { isPlainEnding, viewEndingCode } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
@@ -165,12 +167,12 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
     // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's
     // resume is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
-    if (ending === "r" && !frame.values["built"]) {
+    if (ending === ENDING.resume && !frame.values["built"]) {
       const sense = tables.published.get(root)?.concrete;
       if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
       return `th-←${sense}`;
     }
-    if (ending !== "l" && ending !== "m" && ending !== "n") throw new Unrealized("noRule", `a stance word on -${ending}`);
+    if (!isPlainEnding(ending)) throw new Unrealized("noRule", `a stance word on -${ending}`);
     // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
     if (frame.values["built"]) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values["built"], "th", ending, tables), tables.inventory);
     return leafOf("th", root, ending, tables);
@@ -182,7 +184,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   if (frame.family === "ability") {
     // Read off the gloss index by its form in codes: the hostless ability root, `x`, the ability vowel and the ending.
     const { pos, stanceVowel, ending } = frame.values;
-    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${ending}`, tables) : undefined;
+    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${viewEndingCode(ending)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
     return able;
   }
@@ -222,7 +224,7 @@ export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: Cl
   // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
   if (hosted.kind === "clause") return groundsWord(hosted, writers);
   const source = hostedLandmark(hosted, writers, tables);
-  return hosted.kind === "list" && hosted.values?.["ending"] === "r" ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
+  return hosted.kind === "list" && hosted.values?.["ending"] === ENDING.resume ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
 }
 
 /** Where a stance word goes: `early`, first in the body, or `late`, after the roles and right before the verb. */

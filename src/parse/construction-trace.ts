@@ -18,6 +18,7 @@ import { numberMarkerIdentity } from "./resolve.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -97,7 +98,7 @@ function sakeFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (!family.stanceVowel) return;
   ids.push(`sake.stance.${family.stanceVowel}`);
   const horizon = family.horizon ?? word.ending;
-  if (horizon === "l" || horizon === "m" || horizon === "r") ids.push(`sake.ending.${family.stanceVowel}.${horizon}`);
+  if (horizon === ENDING.concrete || horizon === ENDING.abstract || horizon === ENDING.resume) ids.push(`sake.ending.${family.stanceVowel}.${horizon}`);
   if (family.horizon) ids.push("sake.emotion");
 }
 
@@ -106,7 +107,7 @@ function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel) ids.push(`role.scope.${family.reachVowel}`);
   if (family.part) ids.push(`role.part.${family.part}`);
   if (family.stanceVowel) ids.push("role.ability");
-  if (word.ending === "r") ids.push("role.instance");
+  if (word.ending === ENDING.resume) ids.push("role.instance");
   if (word.pos === "h") ids.push("role.actingAs");
 }
 
@@ -115,8 +116,8 @@ function pointerFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel === "u") ids.push("pointer.scope.u");
   if (family.part) ids.push(`pointer.part.${family.part}`);
   if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
-  if (word.ending === "l") ids.push("pointer.new");
-  if (word.ending === "m") ids.push("pointer.share");
+  if (word.ending === ENDING.concrete) ids.push("pointer.new");
+  if (word.ending === ENDING.abstract) ids.push("pointer.share");
 }
 
 /** Features of a mid-word `x` family, by its `xFamily`. */
@@ -142,12 +143,12 @@ function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "join
   if (word.reading === "standInBack") return [`standInBack.${series}`];
   if (word.reading === "restrictor") {
     // `-r` names no occasion, so its word traces the job of its own section (`har` *sometimes*, not *only when*).
-    const blank = word.ending === "r" ? RESTRICTOR_BLANK_GROUP[series as keyof typeof RESTRICTOR_GROUP] : undefined;
+    const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series as keyof typeof RESTRICTOR_GROUP] : undefined;
     return [`restrictor.${blank ?? RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
   }
   if (word.pos === "y") {
     if (series.length > 1) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
-    return word.ending === "m" ? [`force.${series}`, "force.soft"] : [`force.${series}`];
+    return word.ending === ENDING.abstract ? [`force.${series}`, "force.soft"] : [`force.${series}`];
   }
   if (word.reading === "join") return word.plural ? [`join.${series}`, "join.plural"] : [`join.${series}`];
   return [];
@@ -361,7 +362,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
           const join = tokenWord(element.children["JoinG"]?.[0]);
           const start = firstOffset(element);
           const before = tokenWord(tokens[tokens.findIndex((token) => token.startOffset === start) - 1]);
-          if (join && join.ending !== "r" && before?.pos === "g" && before.reading !== "join") closes.add(element);
+          if (join && join.ending !== ENDING.resume && before?.pos === "g" && before.reading !== "join") closes.add(element);
         }
         visit(element);
       }
@@ -477,12 +478,12 @@ export function sentenceGrammarKeys(grammar: Record<string, { definition: unknow
 
 /** Existence: a clause whose verb is `vuzuvem` (predication.md#existence). */
 function isExistenceVerb(word: LexWord): boolean {
-  return word.pos === "v" && word.ending === "m" && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
+  return word.pos === "v" && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
 }
 
 /** `gorem`, the open identity word: the root `ore` on `/ɡ/` and `-m` (label-reach.md#identity-endings). */
 function isLooseIdentity(word: LexWord): boolean {
-  return word.pos === "g" && word.ending === "m" && word.family.kind === "content" && word.family.roots.join("") === "ore";
+  return word.pos === "g" && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "ore";
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED. After one of these a `bl-` word is whose stake (how-you-feel.md#urge-landmark). */
@@ -503,7 +504,7 @@ function isLoneDenial(body: BodyClause): boolean {
   if (rest.length || unit?.kind !== "vp" || unit.coord.parts.length !== 1) return false;
   const [part] = unit.coord.parts;
   const join = part?.join;
-  return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === "u" && !join.family.hook && join.ending === "l";
+  return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === "u" && !join.family.hook && join.ending === ENDING.concrete;
 }
 
 /** A clause's own digitless `gral`, `hral` and `bral` words: none inside a nested clause, an island, or a rank join's shared scale. */
@@ -532,7 +533,7 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
   const link = coord.links[0];
   if (!coord.first || coord.links.length !== 1 || !link?.clause || link.join.family.kind !== "joinMarker") return undefined;
   if (link.join.family.series !== "oe" && link.join.family.series !== "uo") return undefined;
-  if (link.join.ending !== "l") return undefined; // the page teaches `xoel` / `xuol` only
+  if (link.join.ending !== ENDING.concrete) return undefined; // the page teaches `xoel` / `xuol` only
   const [first, second] = [ownScaleWords(coord.first), ownScaleWords(link.clause)];
   return first.length === 1 && second.length === 1 ? [first[0]!, second[0]!] : undefined;
 }
@@ -597,7 +598,7 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
           for (const u of units) {
             if (u.kind !== "hook" || u.word.family.kind !== "hook") continue;
             const form = u.word.family.form;
-            if (u.job === "span" && u.word.ending === "r") rangeMembers.add(form);
+            if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.add(form);
             else otherHookForms.add(form);
           }
         }

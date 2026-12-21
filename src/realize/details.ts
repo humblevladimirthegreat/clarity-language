@@ -6,6 +6,7 @@
  * before the verb. A hook's label is written from the reader's `values.series` and `values.ending`; a relation's from
  * its `values.gloss`.
  */
+import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import type { FormInventory } from "../forms/inventory.js";
@@ -13,7 +14,7 @@ import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
-import type { Ending } from "./words.js";
+import { viewEndingCode, type Ending, type WordEnding } from "./words.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
@@ -110,11 +111,11 @@ export function detailRealizers(): Readonly<Partial<Record<string, DetailRealize
 export const unit = (pieces: string[]): string => (pieces.length === 1 ? pieces[0]! : `[${pieces.join(" | ")}]`);
 
 /** A same-role word's form suffix by its ending (same-role-words.md): closed on -l, open on -m, named on -n. */
-const SAME_ROLE_SUFFIX: Record<string, string> = { l: ".closed", m: ".open", n: ".named" };
+const SAME_ROLE_SUFFIX: Readonly<Partial<Record<WordEnding, string>>> = { [ENDING.concrete]: ".closed", [ENDING.abstract]: ".open", [ENDING.named]: ".named" };
 
 /** A same-role word's label: its own sense with its ending's suffix; an ending with no suffix throws. */
 function sameRoleLabel(gloss: string, ending: string | undefined): string {
-  const suffix = ending === undefined ? undefined : SAME_ROLE_SUFFIX[ending];
+  const suffix = isEnding(ending) ? SAME_ROLE_SUFFIX[ending] : undefined;
   if (suffix === undefined) throw noRule(`a same-role word ${gloss} on -${ending ?? "(no ending)"}`);
   return `${gloss}${suffix}`;
 }
@@ -126,7 +127,7 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
-  const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending ?? "?"}`];
+  const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`];
   if (!label) throw noRule(`${detail.key} on the hook ${series ?? "?"}${ending ?? "?"}`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
@@ -209,7 +210,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] ?? "?"}`];
+  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] === undefined ? "?" : viewEndingCode(frame.values["ending"])}`];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

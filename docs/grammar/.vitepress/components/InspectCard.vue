@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { endingSense, morphDetails, type InspectConstruction, type InspectToken } from '@parse-browser'
+import { endingCode, endingSense, morphDetails, type InspectConstruction, type InspectToken } from '@parse-browser'
 import { data as roleLetters } from '../lib/role-letters.data'
 import { roleTitle } from '../lib/role-letters'
 
@@ -49,7 +49,7 @@ const emit = defineEmits<{
         /{{ token.word.pos }}/ {{ roleLetters[token.word.pos]?.name }}
       </span>
       <span v-if="token.word.ending" class="chip ending">
-        -{{ token.word.ending }} {{ endingSense(token.word.ending, token.word) }}
+        -{{ endingCode(token.word.ending) }} {{ endingSense(token.word.ending, token.word) }}
       </span>
     </header>
     <p class="gloss">{{ token.gloss }}</p>

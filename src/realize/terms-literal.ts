@@ -3,6 +3,7 @@
  * role (`d@[onuren alazun]`, `d<kimchi>`), and the span label every span word's gloss starts with, from the marks the
  * reader copies into its `values` (`bracket`, `marks`, `close`, `payload`).
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { glossToAgeben, seriesGlossIndex, writtenGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
@@ -105,7 +106,7 @@ export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);
 export function spanVerb(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
   if (frame?.key !== "unit:writingSpan" || frame.values["pos"] !== "v" || rest.length || term.details.length) return undefined;
-  const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === "l");
-  if (!plain || (frame.values["ending"] ?? "l") !== "l") throw noRule("a loan verb with a word on it");
+  const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === ENDING.concrete);
+  if (!plain || (frame.values["ending"] ?? ENDING.concrete) !== ENDING.concrete) throw noRule("a loan verb with a word on it");
   return payloadGloss("v", frame.values, tables);
 }

@@ -38,6 +38,15 @@ const generated = new Map<string, WordParser>();
  */
 export function wordParserFor(inventory: FormInventory): WordParser {
   if (spellsWordsAsDefault(inventory)) return DEFAULT_WORD_PARSER;
+  return builtWordParser(inventory);
+}
+
+/**
+ * The word parser `peggy` builds in memory from the template for `inventory`, never the generated default: what
+ * `npm run generate:word` would write once a trade is committed to the tree, for a test that commits one in memory
+ * (`src/forms/ending-trade.test.ts`), where the default inventory is the traded one and the generated parser is not.
+ */
+export function builtWordParser(inventory: FormInventory): WordParser {
   const key = wordBlocksText(inventory);
   let parser = generated.get(key);
   if (!parser) {

@@ -11,6 +11,7 @@ import {
 import { numberWordToSpeechStressed } from "./numbers.js";
 import { expandWritingSpan } from "./spans.js";
 import { assertNever } from "../assert.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 
@@ -77,7 +78,7 @@ function classifyFramingRole(word: MorphWord): FramingRole {
 
 function isSoftFramingWord(word: MorphWord): boolean {
   const role = classifyFramingRole(word);
-  return (role === "force" || role === "polar") && word.ending === "m";
+  return (role === "force" || role === "polar") && word.ending === ENDING.abstract;
 }
 
 export function expandWordToTokens(word: MorphWord): SpeechToken[] {

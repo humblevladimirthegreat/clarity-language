@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { verblessClaim } from "../parse/verbless.js";
+import { endingCode } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
@@ -306,7 +308,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const shown = (term: Term): string => {
       if (term.kind !== "list") return word(term);
       let tree = "";
-      for (const part of term.parts) tree = `${part.values?.["series"]}${part.values?.["ending"]}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
+      for (const part of term.parts) tree = `${part.values?.["series"]}${endingCode(part.values!["ending"] as Ending)}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
       return tree;
     };
     /** A reading's predicates and place landmarks, and the `/ɡ/` words its subject list's members share. */

@@ -1,4 +1,5 @@
 /** Leaf family: resumes, `←…` ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { ENDING, endingCode } from "./ending-jobs.js";
 import { builtStems } from "./gloss-built.js";
 import { nameRoot, PART_BY_LABEL, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
@@ -16,7 +17,7 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   // Role pointer: `←episode-agent.same` → `w` + `u` + `z` + `e` + **-r**; `.new` is **-l**, `.part` is **-m**.
   const pointer = front?.[3]!.match(/^\.([a-z]+)(?:\.(new|part))?$/);
   if (front && pointer && POINTER_BY_LABEL[pointer[1]!] !== undefined) {
-    const ending = pointer[2] === "new" ? "l" : pointer[2] === "part" ? "m" : "r";
+    const ending = endingCode(pointer[2] === "new" ? ENDING.concrete : pointer[2] === "part" ? ENDING.abstract : ENDING.resume);
     forms.push(
       `${pos}w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}${POINTER_BY_LABEL[pointer[1]!]}${ending}${suffix}`,
     );

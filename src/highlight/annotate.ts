@@ -12,6 +12,7 @@ import type { Frame, Reading, StanceList, Term } from "../interpret/types.js";
 import { linkLayer, type Source } from "../mind-map/links.js";
 import type { LexWord } from "../parse/types.js";
 import type { TextRange } from "./ranges.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** A run of words, first to last by word index, and its character range. */
 export type Stretch = { words: [number, number]; range: TextRange };
@@ -115,7 +116,7 @@ function listFence(a: Annotator, list: ListTerm, role: string | undefined, claus
   const join = list.join?.at;
   if (join === undefined || !list.members.length) return;
   const series = list.values["series"] ?? "";
-  const open = list.values["ending"] === "m";
+  const open = list.values["ending"] === ENDING.abstract;
   if (clauses.has(list)) {
     const segments = list.members.flatMap((m) => a.span(wordsUnder([termPart(m, undefined)])) ?? []);
     if (!segments.length) return;
@@ -136,7 +137,7 @@ function stanceFence(a: Annotator, list: StanceList): void {
   const first = Math.min(...stanceWords(list));
   if (join === undefined || !Number.isFinite(first) || first > join) return;
   const series = list.values["series"] ?? "";
-  a.out.push({ mark: "fence", list: "stance", ...a.stretch(first, join), join, series, open: list.values["ending"] === "m", depth: 0 });
+  a.out.push({ mark: "fence", list: "stance", ...a.stretch(first, join), join, series, open: list.values["ending"] === ENDING.abstract, depth: 0 });
 }
 
 /** Each fence's depth: how many fences stack inside it, by the word spans they cover. */

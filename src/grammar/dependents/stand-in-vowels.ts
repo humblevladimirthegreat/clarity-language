@@ -12,7 +12,7 @@ export const grammar = {
       shape: "word",
       summary: "dorl to",
       taughtAt: "stand-in-vowels.md#stand-in",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "o", endings: ["rl", "rm"] }],
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "o", endings: ["standInLocked", "standInOpen"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
@@ -45,7 +45,7 @@ export const grammar = {
       shape: "word",
       summary: "durl lest",
       taughtAt: "stand-in-vowels.md#stand-in",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "u", endings: ["rl", "rm"] }],
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "u", endings: ["standInLocked", "standInOpen"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
@@ -60,11 +60,11 @@ export const grammar = {
       differ: [["zazozon vezuyol balazun durl vehohel.", "zazozon vezuyol balazun darl vehohel."]],
     },
     {
-      id: "word.ending.rm",
+      id: "word.ending.standInOpen",
       shape: "word",
       summary: "-rm stand-in",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rm"] }],
-      reads: { class: "link", classKey: "ending:rm" },
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInOpen"] }],
+      reads: { class: "link", classKey: "ending:standInOpen" },
       status: "allowed",
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
@@ -78,7 +78,7 @@ export const grammar = {
     // ---- stand-in-vowels.md#stand-in-back: the letters a stand-in takes ----
     // A stand-in on `/ɡ/` `/h/` `/w/` `/th/`, or a forward or back one on `/v/` (`enforceStandIn`,
     // src/parse/enforce-word.ts): split by status, `/ɡ/` closed (D-32), `/h/` `/w/` `/th/` and `/v/` open. On `/v/`
-    // only the named `-rn` has a reading (`word.ending.rn`). Any stand-in ending on `/y/`, and the back and named ones
+    // only the named `-rn` has a reading (`word.ending.standInNamed`). Any stand-in ending on `/y/`, and the back and named ones
     // on `/x/`, are closed with the forward `/x/` stand-in (D-82, `reserved.standInRole.yx`): neither letter marks a role.
     // A named stand-in in `-rn` takes two vowels too (`daorn`), so the `/ɡ/` `/h/` `/w/` `/th/` rows name those as well
     // (`oe` is `reserved.standInNamed.oe`'s): the parser read them on `/ɡ/` `/h/` `/th/` as the join word with its
@@ -88,12 +88,12 @@ export const grammar = {
       shape: "word",
       rejection: "standInRole",
       slots: [
-        { letters: ["g"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] },
-        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ao", endings: ["rn"] },
-        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ua", endings: ["rn"] },
-        { letters: ["g"], set: "parser.JOIN_SERIES", root: "uo", endings: ["rn"] },
-        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ae", endings: ["rn"] },
-        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ue", endings: ["rn"] },
+        { letters: ["g"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInLocked", "standInOpen", "standInBack", "standInNamed"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ao", endings: ["standInNamed"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ua", endings: ["standInNamed"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "uo", endings: ["standInNamed"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ae", endings: ["standInNamed"] },
+        { letters: ["g"], set: "parser.JOIN_SERIES", root: "ue", endings: ["standInNamed"] },
       ],
       slotsList: "rejected",
       status: "closed",
@@ -113,12 +113,12 @@ export const grammar = {
       shape: "word",
       complementOf: "standInRole",
       slots: [
-        { letters: ["h", "w", "th"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm", "rth", "rn"] },
-        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["rn"] },
-        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ua", endings: ["rn"] },
-        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "uo", endings: ["rn"] },
-        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ae", endings: ["rn"] },
-        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["rn"] },
+        { letters: ["h", "w", "th"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInLocked", "standInOpen", "standInBack", "standInNamed"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ao", endings: ["standInNamed"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ua", endings: ["standInNamed"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "uo", endings: ["standInNamed"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ae", endings: ["standInNamed"] },
+        { letters: ["h", "w", "th"], set: "parser.JOIN_SERIES", root: "ue", endings: ["standInNamed"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -135,7 +135,7 @@ export const grammar = {
       id: "reserved.standInRole.v",
       shape: "word",
       complementOf: "standInRole",
-      slots: [{ letters: ["v"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth"] }],
+      slots: [{ letters: ["v"], set: "parser.JOIN_SERIES", endings: ["standInLocked", "standInOpen", "standInBack"] }],
       slotsList: "rejected",
       status: "open",
       note: "Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*.",
@@ -151,8 +151,8 @@ export const grammar = {
       shape: "word",
       complementOf: "standInRole",
       slots: [
-        { letters: ["y"], set: "parser.JOIN_SERIES", endings: ["rl", "rm", "rth", "rn"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["rth", "rn"] },
+        { letters: ["y"], set: "parser.JOIN_SERIES", endings: ["standInLocked", "standInOpen", "standInBack", "standInNamed"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["standInBack", "standInNamed"] },
       ],
       slotsList: "rejected",
       status: "closed",
@@ -167,7 +167,7 @@ export const grammar = {
       id: "standInClause",
       shape: "word",
       rejection: "standInClause",
-      slots: [{ letters: ["x"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm"] }],
+      slots: [{ letters: ["x"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInLocked", "standInOpen"] }],
       slotsList: "rejected",
       status: "closed",
       decision: "D-82",
@@ -190,8 +190,8 @@ export const grammar = {
       shape: "word",
       rejection: "standInSeries",
       slots: [
-        { letters: ["z", "d", "b", "g", "h", "w", "th", "x"], set: "parser.JOIN_SERIES", notSet: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rl", "rm"] },
-        { letters: ["z", "d", "b", "g", "h", "w", "th"], set: "parser.JOIN_SERIES", notSet: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] },
+        { letters: ["z", "d", "b", "g", "h", "w", "th", "x"], set: "parser.JOIN_SERIES", notSet: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInLocked", "standInOpen"] },
+        { letters: ["z", "d", "b", "g", "h", "w", "th"], set: "parser.JOIN_SERIES", notSet: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -219,8 +219,8 @@ export const grammar = {
         adjacent: true,
         slot: { letters: ["b"], bl: true, kind: "standIn", root: "u" },
         except: [
-          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["m", "l"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
-          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["m"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
+          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["abstract", "concrete"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
+          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["abstract"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "u" } },
         ],
       },
       status: "allowed",
@@ -296,7 +296,7 @@ export const grammar = {
       id: "word.reading.standInBack",
       shape: "word",
       summary: "backward stand-in",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] }],
       reads: {
         class: "link",
         classKey: "lexReading:standInBack",
@@ -340,11 +340,11 @@ export const grammar = {
       differ: [["zodozel veruvol. zazozon dodozer vayebel.", "zodozel veruvol. zazozon vayebel darth."]],
     },
     {
-      id: "word.ending.rth",
+      id: "word.ending.standInBack",
       shape: "word",
       summary: "-rth backward stand-in",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
-      reads: { class: "link", classKey: "ending:rth" },
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] }],
+      reads: { class: "link", classKey: "ending:standInBack" },
       status: "allowed",
       cite: { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
       accept: [{ text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
@@ -356,7 +356,7 @@ export const grammar = {
       id: "standInBack",
       shape: "word",
       memberEntries: { a: { summary: "darth that same claim" }, o: { summary: "dorth that same instruction" }, e: { summary: "derth that same question" }, u: { summary: "durth that same don't" } },
-      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["rth"] }],
+      slots: [{ letters: ["z", "d", "b"], set: "parser.STAND_IN_CONSTRUCTIONS", endings: ["standInBack"] }],
       eachMember: true,
       memberId: "standInBack.{member}",
       reads: { class: "link", classKey: "lexReading:standInBack" },
@@ -384,7 +384,7 @@ export const grammar = {
       id: "reserved.standInNamed.oe",
       shape: "word",
       rejection: "standInNamedSeries",
-      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "w", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["rn"] }],
+      slots: [{ letters: ["z", "d", "b", "v", "g", "h", "w", "th"], set: "parser.JOIN_SERIES", root: "oe", endings: ["standInNamed"] }],
       slotsList: "rejected",
       status: "open",
       note: "The page teaches five two-vowel words in `-rn`. A sixth would follow the polar word `yoel` (*I won't answer*), but what its next sentence would be, the question passed on or the answer withheld, is not guessable.",
@@ -398,7 +398,7 @@ export const grammar = {
       id: "word.reading.standInNamed",
       shape: "word",
       summary: "named stand-in",
-      slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
+      slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["standInNamed"] }],
       reads: { class: "link", classKey: "lexReading:standInNamed" },
       // The realizer writes a speech-act verb as its leaf by its link's vowels and ending, its content clause flat after
       // the body (body-stand-in.ts `speechActGloss`).
@@ -431,11 +431,11 @@ export const grammar = {
       differ: [["gagugom zarl zalazun vehohel.", "gagugom zarn zalazun vehohel."]],
     },
     {
-      id: "word.ending.rn",
+      id: "word.ending.standInNamed",
       shape: "word",
       summary: "-rn named stand-in",
-      slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["rn"] }],
-      reads: { class: "link", classKey: "ending:rn" },
+      slots: [{ letters: ["z", "d", "b", "v"], set: "parser.JOIN_SERIES", endings: ["standInNamed"] }],
+      reads: { class: "link", classKey: "ending:standInNamed" },
       solve: [
         {
           fn: "sentenceTerm",
@@ -516,7 +516,7 @@ export const grammar = {
       summary: "speech-act verb with its sentence after it",
       placement: {
         scope: "clause",
-        positions: [{ name: "standIn", slot: { letters: ["v"], set: "parser.JOIN_SERIES", endings: ["rn"] }, min: 1, max: 1 }],
+        positions: [{ name: "standIn", slot: { letters: ["v"], set: "parser.JOIN_SERIES", endings: ["standInNamed"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "slot:dependent", classAnchor: "dependents.md#dependent-clauses" },
       status: "allowed",
@@ -544,7 +544,7 @@ export const grammar = {
         need: "optional",
         adjacent: true,
         slot: { letters: ["b"], notBl: true },
-        unlessEnding: ["rn"],
+        unlessEnding: ["standInNamed"],
       },
       status: "closed",
       decision: "D-100",
@@ -567,7 +567,7 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in", quote: "No `/z/` word follows `dorl` here.", why: "describes the example above it" },
       { anchor: "stand-in-vowels.md#stand-in", quote: "Here the outer sentence has no plain `/b/`, so you write the sitter:", why: "describes the example that follows" },
       { anchor: "stand-in-vowels.md#stand-in", quote: "Now Ahelan's running is no part of what Azozon sees:", why: "says what the example that follows means" },
-      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "A stand-in comes in two forms, locked `-rl` when the next sentence is the whole content and open `-rm` when it gives only the gist or is not the only thing.", why: "recalls stand-in-vowels.md, whose `word.ending.rm` row states it" },
+      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "A stand-in comes in two forms, locked `-rl` when the next sentence is the whole content and open `-rm` when it gives only the gist or is not the only thing.", why: "recalls stand-in-vowels.md, whose `word.ending.standInOpen` row states it" },
       { anchor: "stand-in-roles.md#speech-act-verbs", quote: "These words have no such pair: each content type has one fixed form.", why: "the `-rn` words have no open form, and there is no spelling to rule out" },
       { anchor: "stand-in-roles.md#speech-act-verbs", quote: "In both of these, `zazozon` appears twice where English says only *to sit*.", why: "describes the examples above it" },
       { anchor: "stand-in-roles.md#advanced-pick-one", quote: "**`vorn`** takes the next sentence as an instruction; **`varn`** only states that Alazun sits.", why: "a practice answer on the meaning of `vorn` and `varn`; no form is ruled out" },

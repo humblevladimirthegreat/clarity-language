@@ -139,7 +139,7 @@
                     ]
                   },
                   "unlessEnding": [
-                    "n"
+                    "named"
                   ]
                 }
               }
@@ -224,7 +224,7 @@
                     ]
                   },
                   "unlessEnding": [
-                    "l"
+                    "concrete"
                   ]
                 }
               }
@@ -274,7 +274,7 @@
                     ]
                   },
                   "unlessEnding": [
-                    "l"
+                    "concrete"
                   ]
                 }
               }
@@ -319,7 +319,7 @@
                     ]
                   },
                   "unlessEnding": [
-                    "r"
+                    "resume"
                   ]
                 }
               }

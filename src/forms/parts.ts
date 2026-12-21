@@ -3,6 +3,7 @@
  * parts' letters joined give the word back exactly. The respeller (respell.ts) spells a word from these parts.
  */
 import { assertNever } from "../assert.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
@@ -80,6 +81,12 @@ export class UnspelledWord extends Error {
 }
 
 /** Lays parts left to right, checking each at its offset in `raw`. */
+/** A word's ending as its code letters, a resume pinned to one sense written as the composed ending (`-rl`, `-rm`). */
+function writtenEnding(word: MorphWord): string {
+  if (word.resumeSense !== undefined) return endingCode(word.resumeSense === ENDING.concrete ? ENDING.standInLocked : ENDING.standInOpen);
+  return word.ending ? endingCode(word.ending) : "";
+}
+
 class Layout {
   readonly parts: WordPart[] = [];
   at = 0;
@@ -112,12 +119,12 @@ class Layout {
 
   /** The written length of the tail `ending` + resume sense + plural `x`. */
   tailLength(word: MorphWord): number {
-    return (word.ending ?? "").length + (word.resumeSense ?? "").length + (word.plural ? 1 : 0);
+    return writtenEnding(word).length + (word.plural ? 1 : 0);
   }
 
   /** The word's ending, with its resume sense as the composed ending written, and its plural `x`, which close the word. */
   tail(word: MorphWord): void {
-    if (word.ending) this.take("ending", word.ending + (word.resumeSense ?? ""));
+    if (word.ending) this.take("ending", writtenEnding(word));
     if (word.plural) this.take("plural", "x");
   }
 
@@ -160,7 +167,7 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
   const bodyEnd = layout.raw.length - plural;
   // A writing number may leave its **-l** unwritten, and a mark stands for the ending: then the body runs to the end.
   const endingWritten = !mark && endingIsWritten(layout.raw, word, stem, isWritingMarker(marker));
-  const ending = endingWritten ? (word.ending ?? "") : "";
+  const ending = endingWritten && word.ending ? endingCode(word.ending) : "";
   if (bodyEnd - ending.length > layout.at) layout.takeTo("digits", bodyEnd - ending.length);
   if (ending) layout.take("ending", ending);
   if (word.plural) layout.take("plural", "x");
@@ -172,7 +179,7 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
  */
 function endingIsWritten(raw: string, word: MorphWord, stem: NumberStem, writing: boolean): boolean {
   if (!writing) return true;
-  const ending = word.ending ?? "";
+  const ending = word.ending ? endingCode(word.ending) : "";
   const body = word.plural ? raw.slice(0, -1) : raw;
   if (!ending || !body.endsWith(ending)) return false;
   return stemDiffers(body.slice(0, -ending.length), stem) === false;
@@ -219,7 +226,7 @@ export function wordParts(word: MorphWord): WordPart[] {
     case "hookCompound":
       prefix(layout, word);
       layout.take("root", family.leftRoot);
-      layout.take("leftEnding", family.leftEnding);
+      layout.take("leftEnding", endingCode(family.leftEnding));
       layout.take("hook", family.hook);
       if (word.plural) layout.take("plural", "x");
       break;
@@ -290,7 +297,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       layout.roots(family.leftRoots);
       layout.take("seam", "th");
       layout.take("stance", family.stanceVowel ?? layout.fail("no stance vowel"));
-      if (family.horizon) layout.take("horizon", family.horizon);
+      if (family.horizon) layout.take("horizon", endingCode(family.horizon));
       if (family.locus) layout.take("locus", family.locus);
       break;
     case "lateral":

@@ -5,6 +5,7 @@
  */
 import type { Reading, Term } from "../interpret/types.js";
 import type { Check, Finding, SpecFile, SpecSentence } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** Keys a reading walk never follows: the parse tree, a pronoun's antecedent and a resumed hook (another sentence's terms), and a short reply's people. */
 const SKIP = new Set(["source", "antecedent", "resumed", "people", "head", "word", "words", "join"]);
@@ -78,7 +79,7 @@ export const incomplete: Check = (_spec, records) =>
 
 /** The name a term gives, when it is a name (`-n`), as its root. */
 const nameOf = (term: Term | undefined): string | undefined =>
-  term?.kind === "thing" && term.named && term.values?.["ending"] === "n" ? term.root : undefined;
+  term?.kind === "thing" && term.named && term.values?.["ending"] === ENDING.named ? term.root : undefined;
 
 /** Every name the readings use, anywhere in them: its root, to the word that first spells it. */
 function namesUsed(readings: readonly Reading[]): Map<string, string> {

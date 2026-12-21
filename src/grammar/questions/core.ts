@@ -116,7 +116,7 @@ export const grammar = {
       id: "force.soft",
       shape: "word",
       summary: "soft speech act (-m)",
-      slots: [{ letters: ["y"], kind: "act", endings: ["m"] }],
+      slots: [{ letters: ["y"], kind: "act", endings: ["abstract"] }],
       reads: { class: "frame:force", classKey: "edge:force" },
       solve: {
         fn: "hits",
@@ -147,7 +147,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["l", "m", "r"] }, min: 1, max: 1 },
+          { name: "act", slot: { set: "parser.FORCE_CONSTRUCTIONS", root: "e", endings: ["concrete", "abstract", "resume"] }, min: 1, max: 1 },
           { name: "sound", slot: { set: "parser.FORCE_CONSTRUCTIONS" }, min: 0, max: 1 },
           { name: "body", rest: true, min: 0, max: 0 },
         ],

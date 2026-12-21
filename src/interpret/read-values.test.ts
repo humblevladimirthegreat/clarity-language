@@ -31,7 +31,7 @@ describe("reader (C15): values the realizer reads", () => {
   it("sentence-linkers.md: a `-r` linker resuming a published one keeps the resumed linker's gloss", () => {
     const [, , third] = read("zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.");
     const linker = third!.links.find((l) => l.kind === "linker");
-    assert.deepEqual([linker?.values?.["gloss"], linker?.values?.["ending"], linker?.values?.["root"]], ["therefore", "r", undefined]);
+    assert.deepEqual([linker?.values?.["gloss"], linker?.values?.["ending"], linker?.values?.["root"]], ["therefore", "resume", undefined]);
   });
 
   it("spans.md: a span word keeps its bracket, marks, editorial close and letter; an opaque span its payload", () => {
@@ -115,7 +115,7 @@ describe("reader (C15): values the realizer reads", () => {
     const [stance] = keyed(read("zalazun vowurol th+70."), "lexReading:number:th");
     assert.deepEqual([stance?.values["number"], stance?.values["marker"]], ["+70", "+"]);
     const verb = read("zazozon vrawal.")[0]!.claim.verb;
-    assert.deepEqual(verb && "values" in verb ? verb.values : undefined, { number: "+e", marker: "+", ending: "l" });
+    assert.deepEqual(verb && "values" in verb ? verb.values : undefined, { number: "+e", marker: "+", ending: "concrete" });
   });
 });
 
@@ -198,7 +198,7 @@ describe("reader (C19): values the realizer reads", () => {
   it("spans-as-words.md#mention: the topic link carries the mention marker's root, ending and gloss", () => {
     const [reading] = read("glegol x[odoze] zalen gamezem.");
     const topic = reading!.links.find((l) => l.kind === "topic");
-    assert.deepEqual([topic?.values?.["root"], topic?.values?.["ending"], topic?.values?.["gloss"]], ["ego", "l", "MENTION"]);
+    assert.deepEqual([topic?.values?.["root"], topic?.values?.["ending"], topic?.values?.["gloss"]], ["ego", "concrete", "MENTION"]);
   });
 
   it("verb-and-stance-joins.md#standalone-stance-joins: an asked standalone -r join of any vowel is the fill-ask blank", () => {
@@ -212,7 +212,7 @@ describe("reader (C19): values the realizer reads", () => {
   it("list-verbs.md#list-verbs: a list verb is no name, and its gloss is the act its vowel names", () => {
     const verb = read("zazozon daledel van.")[0]!.claim.verb;
     assert.ok(verb?.kind === "thing");
-    assert.deepEqual([verb.named, verb.values?.["gloss"], verb.values?.["ending"]], [false, "includes", "n"]);
+    assert.deepEqual([verb.named, verb.values?.["gloss"], verb.values?.["ending"]], [false, "includes", "named"]);
   });
   it("pronouns.md#resume-r: a topic word on -r carries the label of the most recent word with its stem", () => {
     for (const [text, label] of [
@@ -221,7 +221,7 @@ describe("reader (C19): values the realizer reads", () => {
       ["zazozon vabuvul. xazozor vozumul.", "Azozon"],
     ] as const) {
       const link = read(text).at(-1)!.links.find((l) => l.key === "unit:linker");
-      assert.deepEqual([link?.values?.["label"], link?.values?.["ending"]], [label, "r"], text);
+      assert.deepEqual([link?.values?.["label"], link?.values?.["ending"]], [label, "resume"], text);
     }
   });
   it("spans-as-words.md#mention: a mention's cite is a literal whose content is its words' reading; an opaque one has none", () => {
@@ -252,11 +252,11 @@ describe("reader (C19): values the realizer reads", () => {
     const [adverb] = read("h_#22,7 zazozon vowurol.");
     const date = (reading: Reading) => reading.claim.details.filter((d) => d.key === "lexReading:number").map((d) => ({ kind: d.kind, values: d.values }));
     assert.deepEqual(date(hosted!), date(adverb!));
-    assert.deepEqual(date(hosted!)[0]?.values, { number: "_#22,7", marker: "_#", ending: "l" });
+    assert.deepEqual(date(hosted!)[0]?.values, { number: "_#22,7", marker: "_#", ending: "concrete" });
     const channel = hosted!.frames.find((f) => f.member === "channel");
     assert.equal(channel?.hosted?.kind, "number");
     const [some] = read("zazozon thebam blrel vowurol.");
-    assert.deepEqual(date(some!)[0]?.values, { number: "_", marker: "_", ending: "l" });
+    assert.deepEqual(date(some!)[0]?.values, { number: "_", marker: "_", ending: "concrete" });
     const [offset] = read("zazozon thevum blugorum grugel vowurol.");
     assert.deepEqual(date(offset!), []);
     // PLAN dates the planned act the same way, and a holder's seam word dates the event, its host channel keeping the label.

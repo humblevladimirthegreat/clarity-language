@@ -15,11 +15,12 @@
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
-import type { LexWord } from "../parse/types.js";
+import type { Ending, LexWord } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 export { throughAntecedent };
 
@@ -147,7 +148,7 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
  */
 function pointerFits(pointer: Detail, plain: Detail): boolean {
   const root = pointer.values["root"];
-  if (pointer.values["ending"] !== "r" || plain.values["ending"] !== "l" || !root || plain.values["root"] !== root) return false;
+  if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== ENDING.concrete || !root || plain.values["root"] !== root) return false;
   return plainWords(pointer).slice(0, -1) === plainWords(plain).slice(0, -1);
 }
 
@@ -161,7 +162,8 @@ export function plainWords(d: Detail): string {
   const raw = raws(d.words);
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
   if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
-  const ending = d.values["ending"] ?? "";
+  const value = d.values["ending"];
+  const ending = value === undefined ? "" : endingCode(value as Ending);
   const built = `x${f.values["stanceVowel"] ?? ""}${ending}`;
   return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
 }
@@ -228,7 +230,7 @@ function numberBlank(query: Detail, target: Detail, state: State, at: string): b
 function meetsRange(query: Detail, target: Detail, state: State, at: string): boolean {
   const stated = numberRange(query);
   const word = detailNumber(target);
-  if (!stated || !word || query.key !== target.key || word.ending !== "l" || numberRange(target)) return false;
+  if (!stated || !word || query.key !== target.key || word.ending !== ENDING.concrete || numberRange(target)) return false;
   const value = wordValue(word);
   const { first, second } = stated.range;
   if (!value || ((first.infinite || second.infinite) && value.kind !== "scalar")) return false;
@@ -356,7 +358,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const t = termNumber(target);
       if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
-      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.["ending"] === "ln";
+      const instance = (t: Term): boolean => t.kind === "thing" && t.values?.["ending"] === ENDING.nameInstance;
       // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
       const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one

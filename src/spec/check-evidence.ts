@@ -9,13 +9,14 @@ import { statementKind } from "../interpret/kinds.js";
 import { framePath, readingTree, type FramePath } from "../interpret/match.js";
 import type { Frame, Reading } from "../interpret/types.js";
 import type { Check, Finding, SpecFile, SpecSentence } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** The MAY stance (knowing.md#follow-up-endings-may): its `-l` form, `thomal`, asks whether it is so. */
 const MAY = "overlay:may:th";
 /** The universal restrictor `hual` / `huam` (usually-vs-must.md#a-general-claim-and-how-you-know-it). */
 const RESTRICTOR = "lexReading:restrictor";
 /** The only weak strength: `-r`, evidence you could only gesture at (evidentiality.md#evidence-strength). */
-const WEAK = "r";
+const WEAK = ENDING.resume;
 
 /** One reading of the spec, nested ones included, with its frame path and the sentence it belongs to. */
 type Placed = { reading: Reading; path: FramePath; sentence: SpecSentence };
@@ -47,7 +48,7 @@ const quote = (sentence: SpecSentence): string => `\`${sentence.text}\`${sentenc
 
 /** A top-level reading asks: a question kind, or the MAY stance in its `-l` form, `thomal` (whether it is so). */
 const asks = ({ reading, path }: Placed): boolean =>
-  path.readings.length === 1 && (statementKind(reading).includes("question") || reading.frames.some((f) => f.key === MAY && f.values["ending"] === "l"));
+  path.readings.length === 1 && (statementKind(reading).includes("question") || reading.frames.some((f) => f.key === MAY && f.values["ending"] === ENDING.concrete));
 
 /** A spec ready to implement asks nothing: each sentence that asks is a question still open (fail). */
 export const question: Check = (spec) =>
@@ -57,7 +58,7 @@ export const question: Check = (spec) =>
 
 /** A closed universal: the fence `zual` (series `ua`, ending `-l`) or the restrictor `hual`; `-m` leaves exceptions open. */
 const closedUniversal = (frame: Frame): boolean =>
-  frame.values["series"] === "ua" && frame.values["ending"] === "l" && (frame.family === "binder" || frame.key === RESTRICTOR);
+  frame.values["series"] === "ua" && frame.values["ending"] === ENDING.concrete && (frame.family === "binder" || frame.key === RESTRICTOR);
 
 /** The reading's own frames hold a closed universal, and every channel strength on its path is the weak `-r`. */
 const thin = ({ reading, path }: Placed): boolean => {

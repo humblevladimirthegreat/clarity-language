@@ -27,7 +27,10 @@
 // `(a | b)` a choice, `(a b)` a group, `(a)?` optional, `(a)+` or `(a){min,max}` repeated, `(a - slot)` an exclusion.
 // A compare list is `first then second`; a rule with a trace id ends `% trace ID`. A row with no cite sits under its
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
+import { invariant } from "../assert.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
+import { ENDING_SET, endingSpelling, isEnding } from "../parse/ending-jobs.js";
 import { atomSpellings } from "../parse/word-shape.js";
 import { citesOf, compareList, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
@@ -39,6 +42,7 @@ import type {
   AtPosition,
   ConstructionRow,
   Count,
+  Ending,
   FailurePattern,
   FailureToken,
   DerivedFamilyRow,
@@ -82,6 +86,13 @@ export function blockSite(anchor: string): { page: string; id: string } {
 
 // ---------------------------------------------------------------- dense strings
 
+/** A row's endings as the default inventory spells them, for a reader; throws on a value that is no ending. */
+export const endingSpellings = (endings: readonly Ending[]): string[] =>
+  endings.map((e) => {
+    invariant(isEnding(e), `${e} is no ending of ${ENDING_SET}`);
+    return endingSpelling(e, defaultFormInventory());
+  });
+
 /** A slot as one string: a unit's kind, letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
@@ -101,8 +112,8 @@ export function slotString(slot: Slot): string {
   if (slot.overlayKind?.length) parts.push(`overlay ${slot.overlayKind.join("|")}`);
   if (slot.holderKind?.length) parts.push(`holder on ${slot.holderKind.join("|")}`);
   if (slot.answer?.length) parts.push(`answer ${slot.answer.join("|")}`);
-  if (slot.endings?.length) parts.push(`-${slot.endings.join("|")}`);
-  if (slot.notEndings?.length) parts.push(`!-${slot.notEndings.join("|")}`);
+  if (slot.endings?.length) parts.push(`-${endingSpellings(slot.endings).join("|")}`);
+  if (slot.notEndings?.length) parts.push(`!-${endingSpellings(slot.notEndings).join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.seam) parts.push(`+${slot.seam}`);
   if (slot.landmark) parts.push("landmark");
@@ -181,7 +192,7 @@ function itemString(item: TemplateItem): string {
   if ("repeat" in item) return `(${itemString(item.repeat)})${count({ min: item.min ?? 1, max: item.max }) || "{1,1}"}`;
   if ("item" in item) return `(${itemString(item.item)} - ${item.except.map(slotString).join(" - ")})`;
   if (item.body) return `${item.name}:${bodyString(item.body)}${count(item)}`;
-  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : item.spell ? item.spell.join("|") : item.root ? "root" : "*";
+  const what = item.rest ? "…" : item.slot ? slotString(item.slot) : item.spell ? item.spell.join("|") : item.endings ? endingSpellings(item.endings).join("|") : item.root ? "root" : "*";
   return `${item.name}:${what.includes(" ") ? `(${what})` : what}${count(item)}`;
 }
 
@@ -189,8 +200,8 @@ function itemString(item: TemplateItem): string {
 export function partnerString(p: Partner): string {
   const notes: string[] = [p.need, p.adjacent ? "adjacent" : "not adjacent"];
   if (p.count !== undefined) notes.push(`max ${p.count}`);
-  if (p.whenEnding?.length) notes.push(`when -${p.whenEnding.join("|")}`);
-  if (p.unlessEnding?.length) notes.push(`unless -${p.unlessEnding.join("|")}`);
+  if (p.whenEnding?.length) notes.push(`when -${endingSpellings(p.whenEnding).join("|")}`);
+  if (p.unlessEnding?.length) notes.push(`unless -${endingSpellings(p.unlessEnding).join("|")}`);
   if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
   if (p.amount) notes.push(`or amount ${slotString(p.amount)}${p.amountOn ? ` on ${slotString(p.amountOn)}` : ""}`);
   for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}` : ""}`);
@@ -434,7 +445,7 @@ export function wordRuleLines(rule: WordRule): string[] {
   };
   fact("feature", rule.feature);
   fact("letters", rule.letters?.join(", "));
-  fact("endings", rule.endings?.join(", "));
+  fact("endings", rule.endings && endingSpellings(rule.endings).join(", "));
   for (const e of rule.exceptions ?? []) fact("except", `${e.id} | ${e.status} | ${slotString(e.slot)}`);
   fact("shape", shapeString(rule));
   fact("note", rule.note);

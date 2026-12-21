@@ -26,6 +26,7 @@ import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../
 import { formSet } from "./series.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -137,7 +138,7 @@ function closesFromTo(units: Unit[], index: number): boolean {
   const unit = units[index];
   const from = units[index - 2];
   if (unit?.kind !== "hook" || from?.kind !== "hook" || !isBNoun(units[index - 1]) || !isBNoun(units[index + 1])) return false;
-  const plain = (w: LexWord) => w.ending === "l" || w.ending === "m";
+  const plain = (w: LexWord) => w.ending === ENDING.concrete || w.ending === ENDING.abstract;
   return hookVowels(unit.word) === "oe" && plain(unit.word) && hookVowels(from.word) === "u" && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
 }
 
@@ -152,7 +153,7 @@ export function nextUnit(unit: Unit | undefined): NextUnit | undefined {
  * rejects it there too; any other hook pair inside a noun is extra-noun (`hookJobsByPosition`).
  */
 export function itemHookJob(word: LexWord): HookJob {
-  return word.ending === "r" ? "resume" : "extraNoun";
+  return word.ending === ENDING.resume ? "resume" : "extraNoun";
 }
 
 /**
@@ -206,7 +207,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
   if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
   // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
   // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
-  if (word.ending === "r" && (!afterJoin || landmark)) return "resume";
+  if (word.ending === ENDING.resume && (!afterJoin || landmark)) return "resume";
   if (landmark) return "extraNoun";
   if (afterJoin) return "discourse";
   // A plain `/b/` after an in-clause hook is a recipient, so a recipient `/b/` must stand before the hook too.

@@ -2,6 +2,7 @@
  * Lists as role terms (joins.md#and-lists-a): the `TERM_REALIZERS` entry for the `list` kind, and the writers a
  * list's members and shared words are written with (lists.ts).
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
@@ -70,7 +71,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
   const hosted = detail.hosted;
   if (!hosted) throw noRule("a shared extra-noun hook with no landmark");
   const { onLeft, fromTo, ending } = detail.values;
-  if (onLeft || fromTo || ending === "n") throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
+  if (onLeft || fromTo || ending === ENDING.named) throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
   const writers: DetailWriters = {
     phrase: (term, part, own) => {
       if (part !== "b") throw noRule(`a shared hook hosting a /${part}/ phrase`);

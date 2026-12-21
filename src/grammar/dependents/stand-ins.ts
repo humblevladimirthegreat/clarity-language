@@ -12,7 +12,7 @@ export const grammar = {
       id: "token.standIn",
       shape: "word",
       summary: "stand-in (darl / barl / …)",
-      slots: [{ endings: ["rl", "rm"] }],
+      slots: [{ endings: ["standInLocked", "standInOpen"] }],
       reads: { class: "link", classKey: "lexReading:standIn", classNote: "The slot a dependent fills; the dependent is a nested reading" },
       // The realizer writes a hosted clause's stand-in word where its host puts it, ending the body, and the clause after
       // the body (body-stand-in.ts `standInWords`).
@@ -29,7 +29,7 @@ export const grammar = {
       id: "word.reading.standIn",
       shape: "word",
       summary: "stand-in",
-      slots: [{ endings: ["rl", "rm"] }],
+      slots: [{ endings: ["standInLocked", "standInOpen"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       // The realizer writes a `-rl` stand-in bound to no term in its own sentence (its clause is the next sentence) as
       // its stand-in word (terms-stand-in.ts `standInLeaf`).
@@ -56,11 +56,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.ending.rl",
+      id: "word.ending.standInLocked",
       shape: "word",
       summary: "-rl stand-in",
-      slots: [{ endings: ["rl"] }],
-      reads: { class: "link", classKey: "ending:rl", classNote: "Stand-in for the dependent that follows" },
+      slots: [{ endings: ["standInLocked"] }],
+      reads: { class: "link", classKey: "ending:standInLocked", classNote: "Stand-in for the dependent that follows" },
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "the part after *that* is what Azozon tells (the direct object), and that inner sentence is a **dependent clause**." },
@@ -113,7 +113,7 @@ export const grammar = {
       summary: "stand-in as a noun",
       placement: {
         scope: "clause",
-        positions: [{ name: "standIn", slot: { endings: ["rl", "rm", "rn"] }, min: 1, max: 1 }],
+        positions: [{ name: "standIn", slot: { endings: ["standInLocked", "standInOpen", "standInNamed"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "slot:dependent", classNote: "`Clause.dependent`: a nested reading in the stand-in's term" },
       status: "allowed",
@@ -168,7 +168,7 @@ export const grammar = {
         scope: "word",
         positions: [
           { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
-          { name: "standIn", slot: { letters: ["b"], endings: ["rl", "rm"] }, min: 1, max: 1 },
+          { name: "standIn", slot: { letters: ["b"], endings: ["standInLocked", "standInOpen"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "slot:dependent" },
@@ -208,7 +208,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "standInHost",
       predicate: "enforceHostedStandIn",
-      slots: [{ letters: ["h", "th"] }, { endings: ["rl", "rm"] }],
+      slots: [{ letters: ["h", "th"] }, { endings: ["standInLocked", "standInOpen"] }],
       status: "allowed",
       message: "a hosted stand-in is `blarl` after a listed hinge, a reasoned channel (CLUES, PATTERN or DEDUCED), like (`hewem`), or an /h/ hooked join",
       cite: [
@@ -237,7 +237,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "dependentStanceOnly",
       predicate: "enforceDependentContent",
-      slots: [{ letters: ["b"], endings: ["rl", "rm"] }, { letters: ["th", "h"] }],
+      slots: [{ letters: ["b"], endings: ["standInLocked", "standInOpen"] }, { letters: ["th", "h"] }],
       status: "open",
       note: "The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).",
       advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",

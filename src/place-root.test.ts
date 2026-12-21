@@ -53,7 +53,7 @@ describe("place-name words", () => {
   it("parse as one content root before the ending", () => {
     const word = parseWord("dabrazelen");
     assert.equal(word.pos, "d");
-    assert.equal(word.ending, "n");
+    assert.equal(word.ending, "named");
     assert.deepEqual(word.family, { kind: "content", roots: ["abrazele"] });
     assert.deepEqual(parseWord("abrazelen").family, { kind: "content", roots: ["abrazele"] });
   });

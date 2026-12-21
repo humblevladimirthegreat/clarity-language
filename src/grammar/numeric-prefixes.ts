@@ -43,7 +43,7 @@ export const grammar = {
     {
       id: "numeric.ending",
       feature: "one word ending on the whole word (`-l` / `-m` / `-n` / `-r`, never `-rl` / `-rm` / `-rn`); the body has none",
-      endings: ["l", "m", "n", "r"],
+      endings: ["concrete", "abstract", "named", "resume"],
       noWord: true,
       wordShape: {
         parts: [
@@ -63,7 +63,6 @@ export const grammar = {
     {
       id: "numeric.plural",
       feature: "plural -x after the ending",
-      endings: ["x"],
       cite: [{ anchor: "numeric-derivation.md#numeric-derivation", quote: "A numeric-prefix noun takes plural `-x` at the end as usual: `zragexezuyolx` ([plurality](/plurality))." }, { anchor: "numeric-derivation.md#numeric-derivation", quote: "Plural `-x` last (`zragexezuyolx`)" }],
       accept: ["zragexezuyolx vayebel.", "zazozon vragexezuyolx."],
       reject: [],
@@ -218,7 +217,7 @@ export const grammar = {
           { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
           { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
           { name: "ROOT", root: true, min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "ending", endings: ["concrete", "abstract", "named", "resume"], min: 1, max: 1 },
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },

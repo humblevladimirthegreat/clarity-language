@@ -14,6 +14,8 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
+import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 
 type Side = "concrete" | "abstract";
 
@@ -160,7 +162,7 @@ function suggestedRoots(data: HelperData, english: string, analysis = analyzeEng
 }
 
 function senseOf(word: WordNode, suggested: ReturnType<typeof suggestedRoots> | undefined): WordSense | undefined {
-  const side: Side | undefined = word.ending === "l" ? "concrete" : word.ending === "m" ? "abstract" : undefined;
+  const side: Side | undefined = word.ending === ENDING.concrete ? "concrete" : word.ending === ENDING.abstract ? "abstract" : undefined;
   const root = word.family.roots![0]!;
   const sense = side && word.rootGloss?.[side];
   if (!side || !sense) return undefined;
@@ -221,18 +223,19 @@ export function readsOrNoParse(draft: string, tables: ClassifyTables, context: P
   }
 }
 
-const ENDING: Record<Side, string> = { concrete: "-l", abstract: "-m" };
+/** A side's ending as a learner reads it: `-l` on the concrete sense, `-m` on the abstract one. */
+const sideEnding = (side: Side): string => `-${endingSpelling(side === "concrete" ? ENDING.concrete : ENDING.abstract, defaultFormInventory())}`;
 
 /** An alias draft: `-l` on the concrete sense ← *lucky*: a search word for this root; check the sense */
 function wordLine(w: WordSense, width: number): string {
   const otherSide: Side = w.side === "concrete" ? "abstract" : "concrete";
-  const other = w.other ? ` (${ENDING[otherSide]} "${w.other}")` : "";
-  const head = `  ${w.raw.padEnd(width)}  ${w.root} ${ENDING[w.side]} "${w.sense}"${other}`;
+  const other = w.other ? ` (${sideEnding(otherSide)} "${w.other}")` : "";
+  const head = `  ${w.raw.padEnd(width)}  ${w.root} ${sideEnding(w.side)} "${w.sense}"${other}`;
   switch (w.check) {
     case "alias":
       return `${head}  ← *${w.english}*: a search word for this root; check the sense`;
     case "other-side":
-      return `${head}  ← *${w.english}* matched the ${ENDING[otherSide]} sense "${w.other}"`;
+      return `${head}  ← *${w.english}* matched the ${sideEnding(otherSide)} sense "${w.other}"`;
     case "spelled":
       return `${head}  ← *${w.english}*: its grammar row spells \`${w.spelled}\``;
     case "unmatched":

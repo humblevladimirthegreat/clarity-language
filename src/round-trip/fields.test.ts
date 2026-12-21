@@ -17,7 +17,7 @@ const row = (key: string, field: string) => report.rows.find((r) => r.key === ke
 describe("reader fields", () => {
   it("counts a field the part's view drops, with its values and a sample", () => {
     const sample = "zobewom guwathamam.";
-    assert.deepEqual(row("term:thing", "horizon"), { key: "term:thing", field: "horizon", count: 1, carried: 0, inKey: 0, elsewhere: 1, values: ["m"], sample });
+    assert.deepEqual(row("term:thing", "horizon"), { key: "term:thing", field: "horizon", count: 1, carried: 0, inKey: 0, elsewhere: 1, values: ["abstract"], sample });
     assert.equal(row("anaphor:pointer", "pointer")?.values[0], "e", "the pointer link drops its word's pointer vowel");
   });
 

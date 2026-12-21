@@ -1,7 +1,7 @@
 // The rows of word-endings.md, proper-names.md and place-name-roots.md (the endings family): what the engines do
 // today (filled in P2 of grammar-tables-clause).
 //
-// `word.ending.m` and `word.ending.ln` are members of `parser.WORD_ENDING_CONSTRUCTIONS`, but each carries its own
+// `word.ending.abstract` and `word.ending.nameInstance` are members of `parser.WORD_ENDING_CONSTRUCTIONS`, but each carries its own
 // class key and cite, and `reads.classKey` takes no `{member}` template: two plain rows. The ten `sentence.*`
 // productions homed on word-endings.md#greeting are the parser's skeleton of a text (clause-rules.ts, unit-rules.ts,
 // package-rules.ts); no field names a punctuation token, end of text or *no role letter*, so their templates state
@@ -21,7 +21,7 @@ export const grammar = {
       feature: "name instance -ln",
       rejection: "nameInstanceSlot",
       letters: ["z", "d", "b", "x", "y"],
-      endings: ["ln"],
+      endings: ["nameInstance"],
       message: "-ln (span ^@) is one thing a name applies to: it fills /z/ /d/ /b/, sets the topic on /x/, calls on /y/, or stands as a citation, never on /ɡ/ /v/ /h/ /w/ /th/, and never on a pronoun root or a `gl-` word (`glolowon zaloln`)",
       cite: [
         { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
@@ -40,7 +40,7 @@ export const grammar = {
       shape: "word",
       summary: "content word",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["l", "m", "n", "ln", "r", "rl", "rm", "rn"] }],
+      slots: [{ endings: ["concrete", "abstract", "named", "nameInstance", "resume", "standInLocked", "standInOpen", "standInNamed"] }],
       reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges", classNote: "Read by its `lexReading`" },
       status: "allowed",
       cite: [
@@ -106,12 +106,12 @@ export const grammar = {
     },
     // ---- word-endings.md#concrete-l ----
     {
-      id: "word.ending.l",
+      id: "word.ending.concrete",
       shape: "word",
       summary: "-l concrete / literal",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["l"] }],
-      reads: { class: "label", classKey: "ending:l", classAnchor: "phonology.md#word-edges" },
+      slots: [{ endings: ["concrete"] }],
+      reads: { class: "label", classKey: "ending:concrete", classAnchor: "phonology.md#word-edges" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#concrete-l", quote: "To mention that kind of thing for the first time, end the citation with `-l`." },
@@ -123,11 +123,11 @@ export const grammar = {
     },
     // ---- word-endings.md#abstract-m ----
     {
-      id: "word.ending.m",
+      id: "word.ending.abstract",
       shape: "word",
       summary: "-m abstract / metaphor",
-      slots: [{ endings: ["m"] }],
-      reads: { class: "label", classKey: "ending:m" },
+      slots: [{ endings: ["abstract"] }],
+      reads: { class: "label", classKey: "ending:abstract" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#abstract-m", quote: "When you introduce that sense for the first time, end the citation with `-m`, and the word means the idea instead of the picture." },
@@ -148,12 +148,12 @@ export const grammar = {
     },
     // ---- word-endings.md#named-n-beginner ----
     {
-      id: "word.ending.n",
-      idKey: "ending:n",
+      id: "word.ending.named",
+      idKey: "ending:named",
       shape: "word",
       summary: "-n proper name",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["named"] }],
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#named-n-beginner", quote: "To make a name from a root, end the citation with `-n`." },
@@ -308,7 +308,7 @@ export const grammar = {
       reject: [],
     },
     {
-      // A word with no role letter and what describes it (`glPackageCitation`); the reader maps it to `ending:n`
+      // A word with no role letter and what describes it (`glPackageCitation`); the reader maps it to `ending:named`
       // (src/interpret/classes.ts), whose hand anchor is proper-names.md#name-instance--ln.
       id: "sentence.npPackage.Citation",
       shape: "placement",
@@ -320,7 +320,7 @@ export const grammar = {
           { name: "describer", slot: { letters: ["g"] }, min: 0 },
         ],
       },
-      reads: { class: "label", classKey: "ending:n", classNote: "Named reference; the term's `named`" },
+      reads: { class: "label", classKey: "ending:named", classNote: "Named reference; the term's `named`" },
       status: "allowed",
       cite: [
         { anchor: "word-endings.md#greeting", quote: "To say hello or a simple goodbye, say your own name: your named citation, followed by a period." },
@@ -362,7 +362,7 @@ export const grammar = {
       summary: "conversation-length bid",
       reader: "A name joined to `-presence`, `-minutes`, `-ask`, or `-passing` is a hello (`SELF-…`) or a call (`y-X-…`) that also says how long the speaker can talk: `-presence` = I have time, we can stay; `-minutes` = I have a few minutes; `-ask` = I have one question or comment; `-passing` = just saying hi, not starting a talk. At a goodbye: leaving soon, about to leave, leaving now. It is the speaker's own time, a statement, never a question to the other person.",
       taughtAt: "conversation-length.md#conversation-length",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["named"] }],
       reads: { class: "frame:force", classKey: "lexReading:greeting" },
       status: "allowed",
       cite: [
@@ -392,13 +392,13 @@ export const grammar = {
     },
     // ---- proper-names.md#name-instance--ln ----
     {
-      id: "word.ending.ln",
+      id: "word.ending.nameInstance",
       shape: "word",
       summary: "-ln one thing the name applies to",
-      slots: [{ endings: ["ln"], letters: ["z", "d", "b", "x", "y"] }],
+      slots: [{ endings: ["nameInstance"], letters: ["z", "d", "b", "x", "y"] }],
       reads: {
         class: "label",
-        classKey: "ending:ln",
+        classKey: "ending:nameInstance",
         classNote: "One thing the name applies to. On `/x/` a topic word (`unit:linker`), introduced and resumed as an `-l` topic (`topic.md#topic`); on `/y/` a call (`edge:vocative`) to one bearer of the name (`speech-moves.md#vocative`)",
       },
       status: "allowed",
@@ -434,7 +434,7 @@ export const grammar = {
       shape: "word",
       rejection: "nameInstanceSlot",
       slotsList: "rejected",
-      slots: [{ endings: ["ln"], letters: ["g", "v", "h", "w", "th"] }],
+      slots: [{ endings: ["nameInstance"], letters: ["g", "v", "h", "w", "th"] }],
       status: "open",
       note: "**-ln** names one thing that fills a role, and these slots take no participant",
       advice: "Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).",
@@ -449,7 +449,7 @@ export const grammar = {
       shape: "word",
       rejection: "joinNameInstance",
       slotsList: "rejected",
-      slots: [{ letters: ["z", "d", "b", "v", "x", "g", "h", "w", "th", "y"], set: "parser.JOIN_SERIES", endings: ["ln"] }],
+      slots: [{ letters: ["z", "d", "b", "v", "x", "g", "h", "w", "th", "y"], set: "parser.JOIN_SERIES", endings: ["nameInstance"] }],
       status: "open",
       note: "**-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one.",
       advice: "Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`).",
@@ -528,8 +528,8 @@ export const grammar = {
       { anchor: "letter-names.md#vowel-pitch-practice", quote: "drill that plays vowel stacks and runs of letter names on their vowel pitches: choose a pattern, say each note back on its pitch; the voice sings only the vowels and the learner adds the consonants.", why: "describes the pitch drill; no form rule" },
       { anchor: "letter-names.md#vowel-pitch-practice", quote: "Patterns: Stacks (each vowel stack against the home note), Digits (the ten digits in digit order, `ba` `do` `ge` `hu` …, up the vowel pitches), Alphabet (every letter name in alphabet order, `bu` `de` `go` `ha` …, back down).", why: "describes the drill's patterns; no form rule" },
       { anchor: "letter-names.md#vowel-pitch-practice", quote: "Check me = matches each note within about a semitone; Strict = about half a semitone.", why: "describes the drill's controls; no form rule" },
-      { anchor: "proper-names.md#proper-name--n", quote: "Handle = one lexicon root + `-n` for an office with a long official title, used like any proper name, first mention included (`zanan vezuyol.` = Anan announces).", why: "a use of a name: a handle is any `-n` name (word.ending.n), and no form tells an office's handle from another name" },
-      { anchor: "proper-names.md#name-instance--ln", quote: "One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name.", why: "what counts as one of each kind of named thing, a gloss no form tells apart: every `-ln` word reads alike (word.ending.ln)" },
+      { anchor: "proper-names.md#proper-name--n", quote: "Handle = one lexicon root + `-n` for an office with a long official title, used like any proper name, first mention included (`zanan vezuyol.` = Anan announces).", why: "a use of a name: a handle is any `-n` name (word.ending.named), and no form tells an office's handle from another name" },
+      { anchor: "proper-names.md#name-instance--ln", quote: "One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name.", why: "what counts as one of each kind of named thing, a gloss no form tells apart: every `-ln` word reads alike (word.ending.nameInstance)" },
       { anchor: "proper-names.md#titled-phrases", quote: "Inner words keep their own endings: kind `-l`, abstract `-m`, resume `-r`, and a person or place that is itself a name `-n`.", why: "a default: each inner word is read by its own ending, as the ending rows (word.ending.*) state" },
       { anchor: "proper-names.md#multipart-names", quote: "Given name first is usual; family name first, through `gl-` (`glolowon zalon`), only when your culture names people family first.", why: "usage advice: both orders parse" },
       { anchor: "proper-names.md#multipart-names", quote: "The family itself: `zuvayal golowon`; what it uses takes the *whose* hook (`dohahal om bluvayal golowon`).", why: "examples of two ordinary rules (a `/ɡ/` word describing a noun, the *whose* hook), which their own rows state; no form rule of names" },

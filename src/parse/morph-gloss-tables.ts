@@ -4,6 +4,7 @@ import { type HookJob } from "./hook-jobs.js";
 import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
+import { ENDING, isEnding } from "./ending-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {
@@ -28,7 +29,7 @@ export const houseCast = closedDerived(
 
 /** Number writing mark → form suffix (glosses.md § Round trip). */
 export const NUMBER_MARK_SUFFIX: Record<string, string> = { "~": ".about", "@": ".named", "=": ".again" };
-const SPELLED_ENDING_MARK: Record<string, string> = { m: "~", n: "@", r: "=" };
+const SPELLED_ENDING_MARK: Partial<Record<Ending, string>> = { [ENDING.abstract]: "~", [ENDING.named]: "@", [ENDING.resume]: "=" };
 
 /** Digitless number **-r** by marker: fill-ask blank under question, else *some number* ([digitless-exponents § Digitless](../../docs/grammar/digitless-exponents.md#a-number-with-no-digits)). */
 export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
@@ -45,8 +46,8 @@ export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
  * number's suffix with it, the glosser by {@link numberMarkSuffix}, which a written word's mark decides.
  */
 export function numberEndingSuffix(ending: string): string {
-  if (ending === "l") return "";
-  return labelOf(NUMBER_MARK_SUFFIX, Object.hasOwn(SPELLED_ENDING_MARK, ending) ? SPELLED_ENDING_MARK[ending] : undefined, "number ending");
+  if (ending === ENDING.concrete) return "";
+  return labelOf(NUMBER_MARK_SUFFIX, isEnding(ending) ? SPELLED_ENDING_MARK[ending] : undefined, "number ending");
 }
 
 /**
@@ -334,7 +335,7 @@ export const SAY_PART: Record<string, string> = { z: "agent", d: "patient", b: "
 /** Say word answer vowel → gloss (permission-consent.md#say-words). */
 export const SAY_ANSWER: Record<string, string> = { a: "ALLOW", u: "FORBID", o: "REQUIRE", e: "CHOICE" };
 /** Say word ending → gloss: a rule, something said, or tacit (permission-consent.md#say-words). */
-export const SAY_ENDING: Record<string, string> = { l: "rule", m: "said", r: "tacit" };
+export const SAY_ENDING: Partial<Record<Ending, string>> = { [ENDING.concrete]: "rule", [ENDING.abstract]: "said", [ENDING.resume]: "tacit" };
 
 /** Sake word stance vowel → gloss ([sakes.md](../../docs/grammar/beginner/sakes.md#sakes)). */
 export const SAKE_STANCE: Record<string, string> = {
@@ -346,10 +347,10 @@ export const SAKE_STANCE: Record<string, string> = {
 
 /** Ending grain on values (time horizon / prescription warrant / time horizon / changeability). */
 export const SAKE_GRAIN: Record<string, Partial<Record<Ending, string>>> = {
-  a: { l: "lasting", m: "for-a-while", r: "immediate" },
-  e: { l: "invited", m: "unasked", r: "tryout" },
-  o: { l: "lasting", m: "for-a-while", r: "immediate" },
-  u: { l: "irreversible", m: "modifiable", r: "passing" },
+  a: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
+  e: { [ENDING.concrete]: "invited", [ENDING.abstract]: "unasked", [ENDING.resume]: "tryout" },
+  o: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
+  u: { [ENDING.concrete]: "irreversible", [ENDING.abstract]: "modifiable", [ENDING.resume]: "passing" },
 };
 
 /** Emotion tail (how-you-feel.md#feeling-word): urge hook vowel(s), then duration ending. */
@@ -366,7 +367,7 @@ export const EMOTION_URGE: Record<string, string> = {
   ao: "PLACATING",
 };
 /** Feeling word duration ending → gloss (how-you-feel.md#feeling-word). */
-export const EMOTION_DURATION: Record<string, string> = { r: "FLEETING", m: "LINGERING", l: "SETTLED" };
+export const EMOTION_DURATION: Partial<Record<Ending, string>> = { [ENDING.resume]: "FLEETING", [ENDING.abstract]: "LINGERING", [ENDING.concrete]: "SETTLED" };
 
 /** Greeting word stance vowel → gloss ([word-endings.md § Greeting](../../docs/grammar/beginner/word-endings.md#greeting)). */
 export const GREETING_STANCE: Record<string, string> = {
@@ -401,7 +402,7 @@ export function pointerFront(reach: string | undefined, part: string | undefined
 }
 
 /** Role pointer ending suffix: **-l** a new one, **-m** a share; **-r** is the participant itself. */
-export const POINTER_ENDING: Record<string, string> = { l: ".new", m: ".part" };
+export const POINTER_ENDING: Partial<Record<Ending, string>> = { [ENDING.concrete]: ".new", [ENDING.abstract]: ".part" };
 
 /** Role pointer vowel: which event the pointer reads (pronouns.md#role-pointers). */
 export const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };

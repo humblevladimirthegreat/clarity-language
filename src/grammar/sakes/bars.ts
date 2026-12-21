@@ -23,7 +23,7 @@ export const grammar = {
         positions: [
           { name: "item", slot: { letters: ["z"] }, min: 1, max: 1 },
           { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["z"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["z"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],
@@ -94,7 +94,7 @@ export const grammar = {
         positions: [
           { name: "item", slot: { letters: ["d"] }, min: 1, max: 1 },
           { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["d"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["d"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],
@@ -126,7 +126,7 @@ export const grammar = {
         positions: [
           { name: "item", slot: { letters: ["b"] }, min: 1, max: 1 },
           { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["b"], set: "parser.BAR_SERIES", endings: ["l", "m"] }, min: 1, max: 1 },
+          { name: "join", slot: { letters: ["b"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],

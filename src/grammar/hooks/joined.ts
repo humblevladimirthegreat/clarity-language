@@ -67,7 +67,7 @@ export const grammar = {
       reject: ["zazozon geaxavuvul.", "zazozon gouxavuvul."],
     },
     {
-      id: "reserved.hookPrefix.n",
+      id: "reserved.hookPrefix.named",
       feature: "n between hook vowels and the seam",
       status: "open",
       note: "It would need a job of the hook's **-n** inside a word.",
@@ -91,7 +91,7 @@ export const grammar = {
       reject: ["zazozon guenxavuvul."],
     },
     {
-      id: "reserved.hookPrefix.r",
+      id: "reserved.hookPrefix.resume",
       feature: "r between hook vowels and the seam",
       status: "closed",
       decision: "design-decisions.md#hooked-joins",
@@ -244,7 +244,7 @@ export const grammar = {
         scope: "word",
         positions: [
           { name: "ROOT", root: true, min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m"], min: 1, max: 1 },
+          { name: "ending", endings: ["concrete", "abstract"], min: 1, max: 1 },
           { name: "HOOK", slot: { set: "parser.HOOK_EXTRA_NOUN" }, min: 1, max: 1 },
         ],
       },
@@ -294,7 +294,7 @@ export const grammar = {
           { name: "ROOT", root: true, min: 1, max: 1 },
           { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
           { name: "reach", spell: ["tha", "the", "tho", "thu", "thao", "thae", "thoe", "thua", "thue", "thuo"], min: 0, max: 1 },
-          { name: "ending", spell: ["l", "m", "n", "r"], min: 1, max: 1 },
+          { name: "ending", endings: ["concrete", "abstract", "named", "resume"], min: 1, max: 1 },
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },
@@ -349,10 +349,10 @@ export const grammar = {
         positions: [
           { name: "PoS", slot: { letters: ["z", "d", "b", "h"] }, min: 1, max: 1 },
           { name: "HOOK", spell: ["ao", "ae", "oe", "ua", "ue", "uo", "a", "e", "o", "u"], min: 1, max: 1 },
-          { name: "hookEnd", spell: ["m", "r"], min: 0, max: 1 },
+          { name: "hookEnd", endings: ["abstract", "resume"], min: 0, max: 1 },
           { name: "seam", spell: ["x"], min: 1, max: 1 },
           { name: "JOIN", slot: { set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
-          { name: "ending", spell: ["l", "m", "r"], min: 1, max: 1 },
+          { name: "ending", endings: ["concrete", "abstract", "resume"], min: 1, max: 1 },
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },

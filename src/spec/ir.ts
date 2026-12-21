@@ -14,6 +14,7 @@ import type { Ending } from "../parse/types.js";
 import { project } from "../realize/meaning.js";
 import { NO_KEY, tripEntry, type Trip } from "../round-trip/round-trip.js";
 import type { SpecFile, SpecRecord, SpecSentence, SpecTopic } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 const firstLine = (error: unknown): string => (error instanceof Error ? error.message : String(error)).split("\n")[0]!;
 
@@ -31,7 +32,7 @@ function topicOf(link: Link, tables: ClassifyTables): SpecTopic | undefined {
   // A compound topic's root is its roots joined by `x` (read-context.ts), glossed root by root as the morph gloss
   // glosses an x word (`deadline-x-cost`); a name ending titles the name (`Ana-x-Ageran`), never a lexicon row.
   const roots = link.values?.["built"] === "compound" ? root.split("x") : [root];
-  const named = ending === "n" || ending === "ln";
+  const named = ending === ENDING.named || ending === ENDING.nameInstance;
   const gloss = roots
     .map((r, i) => rootSense(r, ending as Ending, tables, { named, nameLast: named && i === roots.length - 1 }))
     .join("-x-");

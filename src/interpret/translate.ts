@@ -57,6 +57,7 @@ import {
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ const GENERIC = [
   ...viewClashes(),
   "% Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.",
   "clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).",
-  "clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).",
+  "clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).",
   "% A place on a scale (D22): one place per member and scale, and a place below the top denies the top.",
   "clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.",
   "holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).",
@@ -267,7 +268,7 @@ export class Translator {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
         // written as a first mention of the name's kind, never as the named one's constant.
-        if (t.named && t.values?.["ending"] === "ln" && ctx.asserted === true) return this.firstMention(t, place, ctx);
+        if (t.named && t.values?.["ending"] === ENDING.nameInstance && ctx.asserted === true) return this.firstMention(t, place, ctx);
         if (t.named) {
           // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is one individual, `kind(R)`, kept
           // apart from a name with the same root.
@@ -980,7 +981,7 @@ export class Translator {
    *   the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
    *   no `more(..)`, since the set it ranks in is unstated. The generic rules clash two places and deny the top.
-   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E `l` or `m` (comparatives.md#equatives); the unpicked
+   * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E the ending's job, `concrete` or `abstract` (comparatives.md#equatives); the unpicked
    *   marker before `zoem` (knowing.md#when-unsure) gives the bare `zoem` tie, E `m`.
    * - R4c decision 4: a closed tie of two with a factor is `ratio(S, A, B, V)`, no tie (comparative-arity.md#factor);
    *   D21: pooled for questions, since `match()` compares the scale, the factor and the ending.
@@ -1018,7 +1019,7 @@ export class Translator {
     let heads: RankHead[] | undefined;
     if (series === "o" && role === "scale" && n === 1) heads = this.placeHeads(reading, claim, scale, ctx, names);
     else if ((series === "o" || (series === "ao" && !claim.verb)) && role === "scale" && n >= 2) heads = this.rankHeads(scale, ctx, series, n, names, pair);
-    else if (series === "oe" && role === "equative" && n >= 2 && (ending === "l" || ending === "m")) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
+    else if (series === "oe" && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
     this.use(z, scale);
     if (!claim.verb) return { heads };
@@ -1062,7 +1063,7 @@ export class Translator {
     const inner = scale.details ?? [];
     const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
     if (factor) {
-      if (ending !== "l" || n !== 2 || claim.verb) return undefined;
+      if (ending !== ENDING.concrete || n !== 2 || claim.verb) return undefined;
       // The inverse marker `ru` divides (*half as big*): the same ratio the other way round.
       const inverse = ["-", "ru"].includes(wordStem(factor)?.marker ?? "");
       const v = this.value(factor);
@@ -1305,8 +1306,8 @@ export class Translator {
     const word = frame.words[0];
     const stem = word && wordStem(word);
     const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
-    if (!word || !stem || (word.ending !== "l" && word.ending !== "m")) return bad;
-    if (stem.marker === "+" && !stem.groups.length && word.ending === "l" && (stem.digitlessExp === "e" || stem.digitlessExp === "0e")) {
+    if (!word || !stem || (word.ending !== ENDING.concrete && word.ending !== ENDING.abstract)) return bad;
+    if (stem.marker === "+" && !stem.groups.length && word.ending === ENDING.concrete && (stem.digitlessExp === "e" || stem.digitlessExp === "0e")) {
       ctx.deny = stem.digitlessExp === "0e";
       return true;
     }

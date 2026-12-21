@@ -12,7 +12,7 @@ export const grammar = {
       id: "word.family.say",
       shape: "word",
       summary: "say word (h + w + reach + whose say + answer + ending): permission, a ban, a requirement, consent",
-      slots: [{ letters: ["h"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["l", "m", "r"] }],
+      slots: [{ letters: ["h"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["concrete", "abstract", "resume"] }],
       reads: { class: "frame:say", family: "say", classKey: "wordFamily:say", reach: "clause" },
       // The realizer writes the say words after the outcome, in the order they cover each other (`placeSays`,
       // frames-say.ts), and leaves out the speaker a bare `v` on `-m` stands for (`hwuvam`).
@@ -140,7 +140,7 @@ export const grammar = {
       id: "saySpeaker",
       shape: "predicate",
       rejection: "saySpeaker",
-      slots: [{ letters: ["h"], endings: ["m"] }],
+      slots: [{ letters: ["h"], endings: ["abstract"] }],
       predicate: "enforceSaySpeaker",
       status: "closed",
       decision: "D-46",
@@ -215,7 +215,7 @@ export const grammar = {
       // `-n` on a say word: the say word takes `-l`, `-m` or `-r` only, so the parser finds no word.
       id: "reserved.sayN",
       shape: "word",
-      slots: [{ letters: ["h"], endings: ["n"] }],
+      slots: [{ letters: ["h"], endings: ["named"] }],
       status: "open",
       note: "`-n` on a say word has no reading yet, as on other closed families.",
       site: "permission-consent.md#say-words",

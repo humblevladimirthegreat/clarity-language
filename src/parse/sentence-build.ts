@@ -37,6 +37,7 @@ import type {
 } from "./types.js";
 import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
+import { ENDING } from "./ending-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -154,7 +155,7 @@ function disambiguateClause(units: Unit[]): Unit[] {
   // Several `/ɡ/` words stay in the package, so a phrase with no end mark keeps its tree; `markPredicateAdj` marks the last.
   if (pkg.adjs.length !== 1) return units;
   // A named citation keeps its `/ɡ/` words: `ohun galuden` is a full name, not *Ohu is an Aluden* (proper-names.md#multipart-names).
-  if (rest.length === 0 && !pkg.head.pos && pkg.head.ending === "n") return units;
+  if (rest.length === 0 && !pkg.head.pos && pkg.head.ending === ENDING.named) return units;
 
   const adj = pkg.adjs[0]!;
   return [
@@ -267,7 +268,7 @@ function foldBlankAdjs(clause: Clause): Clause {
     const part = unit.kind === "np" && unit.coord.parts.length === 1 ? unit.coord.parts[0] : undefined;
     const join = part?.join;
     const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
-    if (!part || part.items.length > 0 || part.landmark || join?.ending !== "r" || series !== "a") continue;
+    if (!part || part.items.length > 0 || part.landmark || join?.ending !== ENDING.resume || series !== "a") continue;
     if (part.shared.length !== 1 || part.shared[0]!.word.pos !== "g") continue;
     let end = i + 1;
     while (isPlainAdjUnit(units[end])) end += 1;
@@ -315,7 +316,7 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
   if (!rest.every((unit) => unit.kind === "h") && !(ownLandmark && landmarkTail(rest, tables))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
-  if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === "n") return clause;
+  if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === ENDING.named) return clause;
   clause.predicateAdj = item.package.adjs.at(-1)!;
   return clause;
 }
@@ -957,7 +958,7 @@ function buildClause(cst: CstNode, tables: ClassifyTables): Clause {
 function impliedForceFromPolars(polars: LexWord[]): ImpliedForce | undefined {
   const answer = polars[0];
   if (!answer) return undefined;
-  return answer.ending === "m" ? "forWhatItsWorth" : "statement";
+  return answer.ending === ENDING.abstract ? "forWhatItsWorth" : "statement";
 }
 
 /** One left-edge node with its right-recursive rest ({@link AgebenSentenceParser.leftEdgeForce}) merged in, in order. */

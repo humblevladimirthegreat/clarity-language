@@ -29,6 +29,7 @@ import type {
   Utterance,
   BoundJoin,
 } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** One node of a line's phrase-bracket tree: a word (`i` is its index in the line), a `[ … ]` group, or sentence punctuation. */
 export type GlossNode =
@@ -126,7 +127,7 @@ function fences<T>(
     }
     const joinModifiers = (part.joinModifiers ?? []).map((w) => cur.take(w));
     const join = cur.take(part.join);
-    const named = part.join.ending === "n" && join?.t === "leaf" && !isKind(part);
+    const named = part.join.ending === ENDING.named && join?.t === "leaf" && !isKind(part);
     if (named) join.named = true;
     // A hooked join's landmark sits right after it, inside the fence: `[z-at-x-everything | bl-house]`.
     const landmark = cur.take(part.landmark);
@@ -295,7 +296,7 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
       if (fence) push(fence);
       continue;
     }
-    if (isHookUnit(unit) && unit.word.ending === "n" && out.length > 0 && nodes[k + 1]?.length) {
+    if (isHookUnit(unit) && unit.word.ending === ENDING.named && out.length > 0 && nodes[k + 1]?.length) {
       const prev = out.pop()!;
       kinds.pop();
       for (const n of here) if (n.t === "leaf") n.named = true;

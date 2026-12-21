@@ -22,7 +22,8 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
-import type { BodyClause, Clause, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -369,12 +370,12 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
  * new thing as the noun it copies would (joins.md#new-member-in-a-statement).
  */
 function memberNoun(head: LexWord, landmark: boolean): boolean {
-  if (head.family.kind === "x" && head.family.xFamily === "pointer") return head.ending === "l";
+  if (head.family.kind === "x" && head.family.xFamily === "pointer") return head.ending === ENDING.concrete;
   // A numeric-prefixed word reads as `number` (classify.ts), never `ordinary`.
   const numeric = head.family.kind === "x" && head.family.xFamily === "numeric";
   const kind = head.family.kind === "content" || (head.family.kind === "x" && head.family.xFamily === "compound");
   const reading = kind ? head.reading === "ordinary" : numeric && head.reading === "number";
-  return reading && (landmark || !head.bl) && (head.ending === "l" || head.ending === "m") && !isSoftWe(head);
+  return reading && (landmark || !head.bl) && (head.ending === ENDING.concrete || head.ending === ENDING.abstract) && !isSoftWe(head);
 }
 
 /**
@@ -383,16 +384,16 @@ function memberNoun(head: LexWord, landmark: boolean): boolean {
  * are not measures.
  */
 function isMeasure(pkg: NpPackage): boolean {
-  return pkg.head.ending === "m" && pkg.adjs.some((adj) => adj.word.pos === "g" && adj.word.family.kind === "number");
+  return pkg.head.ending === ENDING.abstract && pkg.adjs.some((adj) => adj.word.pos === "g" && adj.word.family.kind === "number");
 }
 
 /**
  * A join with no hook that names members: the `a`-series and-list (`-l`), or the unspecified member (`-r`) on any
  * one-vowel join, `zar`, `zer`, `zor`, `zur` (joins.md#unspecified-member-r-phrase).
  */
-function memberJoin(join: LexWord | undefined, ending: "l" | "r"): boolean {
+function memberJoin(join: LexWord | undefined, ending: Ending): boolean {
   if (join?.family.kind !== "joinMarker" || join.family.hook || join.ending !== ending) return false;
-  return ending === "l" ? join.family.series === "a" : join.family.series.length === 1;
+  return ending === ENDING.concrete ? join.family.series === "a" : join.family.series.length === 1;
 }
 
 /**
@@ -411,8 +412,8 @@ export function newMemberHead(coord: NpCoord, blanks?: ReadonlySet<LexWord>, lan
   if (blanks && isBlankPhrase(coord, blanks)) return undefined;
   const nouns = parts.every((part) => part.items.every((item) => item.kind === "package" && memberNoun(item.package.head, landmark) && !isMeasure(item.package)));
   if (parts.length === 1 && !first.join) return first.items.length === 1 && nouns ? lead : undefined;
-  if (!parts.every((part) => memberJoin(part.join, "l") || memberJoin(part.join, "r"))) return undefined;
-  return parts.some((part) => memberJoin(part.join, "r")) || nouns ? lead : undefined;
+  if (!parts.every((part) => memberJoin(part.join, ENDING.concrete) || memberJoin(part.join, ENDING.resume))) return undefined;
+  return parts.some((part) => memberJoin(part.join, ENDING.resume)) || nouns ? lead : undefined;
 }
 
 /** A phrase whose head or join is a fill-ask blank (questions.md#fill-ask). */
@@ -429,7 +430,7 @@ function isBlankPhrase(coord: NpCoord, blanks: ReadonlySet<LexWord>): boolean {
 export function titledPhrases(units: readonly Unit[]): Set<NpCoord> {
   const out = new Set<NpCoord>();
   units.forEach((unit, k) => {
-    if (unit.kind !== "hook" || unit.word.ending !== "n" || k === 0 || !units[k + 1]) return;
+    if (unit.kind !== "hook" || unit.word.ending !== ENDING.named || k === 0 || !units[k + 1]) return;
     for (const side of [units[k - 1], units[k + 1]]) if (side?.kind === "np") out.add(side.coord);
   });
   return out;
@@ -476,7 +477,7 @@ export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
  */
 export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
   const bound = hosted?.bound;
-  if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || bound.ending !== "l") return undefined;
+  if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || bound.ending !== ENDING.concrete) return undefined;
   return bound.reading === "join" ? bound : undefined;
 }
 

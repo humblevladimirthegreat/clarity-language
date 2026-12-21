@@ -203,8 +203,8 @@ Source: [hooks.md](/hook-compounds#hook-prefixes)
 
 <!-- generated:unassigned-rows hooks -->
 - **open:** No hook to read. Spellings: `zazozon geaxavuvul.`, `zazozon gouxavuvul.`; parser: no word. Row `reserved.hookPrefix.noHookVowels`.
-- **open:** It would need a job of the hook's **-n** inside a word. Spellings: `zazozon guenxavuvul.`; parser: no word. Row `reserved.hookPrefix.n`.
-- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zazozon gorxawahal.`; parser: no word. Row `reserved.hookPrefix.r`.
+- **open:** It would need a job of the hook's **-n** inside a word. Spellings: `zazozon guenxavuvul.`; parser: no word. Row `reserved.hookPrefix.named`.
+- **closed ([hooked joins](design-decisions.md#hooked-joins)):** Spellings: `zazozon gorxawahal.`; parser: no word. Row `reserved.hookPrefix.resume`.
 - **closed ([D-57](design-decisions.md)):** Plain `x` already spells the hook's `-l` reading (`guoxuvuvul`). Spellings: `zazozon guelxavuvul.`; parser: no word. Row `reserved.hookPrefix.lx`.
 - **open:** Not guessable which piece the hook would cover. A separate `/ɡ/` word says it. Spellings: `zazozon gaxawahaxal.`; parser: no word. Row `reserved.hookPrefix.nested`.
 - **open:** No reading yet. A hook prefix names a stance toward its stem, and on `/v/` the verb would have to say which act carries that stance (opposing, campaigning, refusing), which the hook does not tell; the others have no guess yet (a degree of opposition? a stance word for *as an opponent*? a topic or call by stance?). Spellings: `zazozon vuoxuvuvul.`, `zazozon wuoxuvuvul.`, `zazozon thuoxuvuvul.`, `zazozon xuoxuvuvul.`, `yuoxuvuvul.`; parser: `hookPrefixSlot`. Row `hookPrefixSlot`.

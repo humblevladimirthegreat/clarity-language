@@ -146,11 +146,11 @@ describe("word-kind traits", () => {
   const rest: ConstructionRow = { id: "reserved.kindSlot", shape: "word", complementOf: "kindSlot", status: "open", note: "n", accept: [], reject: [] };
 
   it("writes seats and endings as the slots an allowed list names", () => {
-    const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["l", "m"] }]);
+    const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["concrete", "abstract"] }]);
     assert.deepEqual(seated!.slots, [{ letters: ["z", "d", "b"] }]);
     assert.equal(seated!.slotsList, "allowed");
     assert.equal("seats" in seated!, false);
-    assert.deepEqual(ending!.slots, [{ endings: ["l", "m"] }]);
+    assert.deepEqual(ending!.slots, [{ endings: ["concrete", "abstract"] }]);
   });
 
   it("gives a complement its twin's rejection, and the letters the twin and the other complements leave over, in place", () => {
@@ -162,7 +162,7 @@ describe("word-kind traits", () => {
   });
 
   it("gives a complement of a twin whose slots are not an allowed list the twin's slots", () => {
-    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["l"] }], slotsList: "rejected" };
+    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["concrete"] }], slotsList: "rejected" };
     const [, comp] = expandRows([twin, rest]);
     assert.deepEqual(comp!.slots, twin.slots);
     assert.equal(comp!.slotsList, "rejected");
@@ -172,7 +172,7 @@ describe("word-kind traits", () => {
     const retired: ConstructionRow = { id: "retiredNotYet", shape: "word", retired: true, status: "closed", decision: "D-76", accept: [], reject: [] };
     const [row] = expandRows([retired]);
     assert.equal(row!.rejection, "retiredNotYet");
-    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["n"] }]);
+    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["named"] }]);
     assert.match(row!.message!, /NOT YET/);
     assert.equal(row!.slotsList, "rejected");
     assert.equal(expandRows([{ ...retired, predicate: "retiredNotYet" }])[0]!.slotsList, undefined);

@@ -3,16 +3,17 @@ import { membersByJob, perInventory } from "../forms/inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 
 /** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
 export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
 
 /** Number form suffix → the ending it marks, spoken and as its written mark (glosses.md *Form suffixes*). */
 export const NUMBER_ENDING: Record<string, { ending: string; mark: string }> = {
-  "": { ending: "l", mark: "" },
-  ".about": { ending: "m", mark: "~" },
-  ".named": { ending: "n", mark: "@" },
-  ".again": { ending: "r", mark: "=" },
+  "": { ending: endingCode(ENDING.concrete), mark: "" },
+  ".about": { ending: endingCode(ENDING.abstract), mark: "~" },
+  ".named": { ending: endingCode(ENDING.named), mark: "@" },
+  ".again": { ending: endingCode(ENDING.resume), mark: "=" },
 };
 
 const CARDINAL_DIGITS = new Map(Array.from({ length: 13 }, (_, n) => [cardinalEnglish(n), String(n)]));
@@ -50,7 +51,7 @@ export function compoundCandidates(core: string, index: GlossIndex): string[] {
   const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z][a-z.-]*-x-[a-z.-]*[a-z])$/);
   if (!leaf) return [];
   const pos = (leaf[1] ?? "").replace(/-$/, "");
-  return chainStems(leaf[2]!, index).flatMap((stem) => ["l", "m"].map((ending) => `${pos}${stem}${ending}`));
+  return chainStems(leaf[2]!, index).flatMap((stem) => [ENDING.concrete, ENDING.abstract].map(endingCode).map((ending) => `${pos}${stem}${ending}`));
 }
 
 /** The stems (no role letter, no ending) a sense chain names: each sense's roots, joined by `x` (`dog-x-walk` → `odozexowuro`). */

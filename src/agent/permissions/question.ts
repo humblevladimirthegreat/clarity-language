@@ -7,15 +7,16 @@
 import type { ClassifyTables } from "../../parse/classify.js";
 import type { MeaningReading } from "../../realize/meaning.js";
 import { realize, type Realized } from "../../realize/realize.js";
+import { ENDING } from "../../parse/ending-jobs.js";
 
 /** The question, written: its morph gloss and its Ageben, or the realizer's gap. */
 export type Question = Realized;
 
 /** Soft ask (`yem`, questions.md#ask), a yes / no question. */
-const ASK = { family: "force", key: "edge:force", values: { series: "e", ending: "m", ask: "yesNo" } } as const;
+const ASK = { family: "force", key: "edge:force", values: { series: "e", ending: ENDING.abstract, ask: "yesNo" } } as const;
 
 /** This act (`u`), someone over it (`v`), allow (`a`), a person's say (`-m`): *may I?*, the listener's leave asked. */
-const LEAVE = { family: "say", key: "wordFamily:say", values: { reach: "u", part: "v", answer: "a", ending: "m" }, party: { kind: "speaker" } } as const;
+const LEAVE = { family: "say", key: "wordFamily:say", values: { reach: "u", part: "v", answer: "a", ending: ENDING.abstract }, party: { kind: "speaker" } } as const;
 
 /**
  * The question for an act, from the act's meaning view: the agent in its `/z/` becomes the speaker, and the soft ask
@@ -27,7 +28,7 @@ export function questionFor(act: MeaningReading, tables: ClassifyTables): Questi
     frames: [structuredClone(ASK), structuredClone(LEAVE), ...act.frames],
     order: [{ over: 0, under: 1, kind: "rule" }, ...act.order.map((o) => ({ ...o, over: o.over + 2, under: o.under + 2 }))],
     unordered: act.unordered.map(([a, b]) => [a + 2, b + 2]),
-    claim: { ...act.claim, roles: { ...act.claim.roles, z: { kind: "speaker", values: { ending: "n" } } } },
+    claim: { ...act.claim, roles: { ...act.claim.roles, z: { kind: "speaker", values: { ending: ENDING.named } } } },
     links: [...act.links, { kind: "speaker", key: "slot:speaker" }],
   };
   if (act.termOrder) view.termOrder = act.termOrder.map((t) => ({ ...t, over: t.over + 2 }));

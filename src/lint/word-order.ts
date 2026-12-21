@@ -33,6 +33,7 @@ import { ERROR_MARKER, practiceItems } from "./practice-items.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Unit, Utterance } from "../parse/types.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 export type ActKind = "statement" | "question" | "command" | "prohibition";
 
@@ -47,7 +48,7 @@ export type OrderFinding = {
 
 /** Every act word by its vowel: firm `-l`, soft `-m`, and for-now `-r` all take the order of the vowel's act (firm-soft.md). */
 const ACTS: Record<string, ActKind> = Object.fromEntries(
-  (["l", "m", "r"] as const).flatMap((ending) => [
+  [ENDING.concrete, ENDING.abstract, ENDING.resume].map(endingCode).flatMap((ending) => [
     [`ya${ending}`, "statement"],
     [`ye${ending}`, "question"],
     [`yo${ending}`, "command"],
@@ -85,7 +86,7 @@ function isMeasure(unit: Unit): boolean {
   return unit.kind === "np" && unit.coord.level === "b" && unit.coord.parts.some((part) =>
     part.items.some((item) =>
       item.kind === "package" &&
-      item.package.head.ending === "m" &&
+      item.package.head.ending === ENDING.abstract &&
       item.package.adjs.some((adj) => adj.word.reading === "number"),
     ),
   );

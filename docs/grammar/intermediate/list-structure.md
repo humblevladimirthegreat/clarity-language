@@ -232,7 +232,7 @@ After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is 
 ### Respectively (`wubam`) {#respectively}
 <!-- Agent summary: two `a`{data-form=parser.JOIN_SERIES.and} lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a`{data-form=parser.JOIN_SERIES.and} join word (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) of either list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = `zazozon zalazun wubam zal dogozel dodozel dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). `wubam` on both lists means the same (`zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`). With a list of adjectives, `wubam` goes on the adjective list. Partner = another `a`{data-form=parser.JOIN_SERIES.and} list in the same clause with the same number of items. The one `/w/` slot of a join = right before its join word, setting how it pairs or resolves; two words fill it, each with its host's limits: `wubam` (an `a`{data-form=parser.JOIN_SERIES.and} join on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) and the unpicked `wohevem` (the tie `zoem`, or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}); no other `/w/` word goes there. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 82004cddeea3 | prose 518237bb313f | confirmed by agent 2026-12-18, prose changed
+stamp: #respectively | rows ec4b0087e4f2 | prose 518237bb313f | confirmed by agent 2026-12-21, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 form wubam = respectively | job respectively | set overlay.pairing
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
@@ -285,7 +285,7 @@ row respectivePartner | partner | allowed | rejects respectivePartner
   reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 4971c6d4024d | prose 518237bb313f | confirmed by agent 2026-12-18, prose changed
+stamp: #respectively | rows 4971c6d4024d | prose 518237bb313f | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 row reserved.joinDetail | word | open | rejects joinDetail
   note: *Respectively something* has no reading.

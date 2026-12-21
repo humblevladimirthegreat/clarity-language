@@ -4,6 +4,8 @@
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
 import { crosses } from "../parse/boundaries.js";
+import { endingOfCode } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 import type { FramePath, PathFrame } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import type { Frame, Reading, Term } from "./types.js";
@@ -20,8 +22,9 @@ export type Evidence = {
    */
   channel?: string;
   /**
-   * How strong the evidence is, the channel's ending `l`, `m` or `r` (evidentiality.md#evidence-strength); on a seam word
-   * the holder word's grade, since its ending names the holder (holder.md#naming-a-holder). Absent when unpicked.
+   * How strong the evidence is, the channel's ending `concrete`, `abstract` or `resume` (evidentiality.md#evidence-strength);
+   * on a seam word the ending its holder grade spells, since its own ending names the holder (holder.md#naming-a-holder).
+   * Absent when unpicked.
    */
   strength?: string;
   /** The channel's `/b/` source (evidentiality.md#source), or the clause after its `blarl` (evidentiality.md#evidence-clause). */
@@ -132,10 +135,13 @@ function entry(channel: Placed | undefined, numbers: readonly Placed[]): Evidenc
   return out;
 }
 
-/** A seam word's grade: its ending is the holder's (holder.md#naming-a-holder), the grade the evidence strength. */
-function seamGrade(frame: Frame): string | undefined {
+/**
+ * A seam word's grade as the ending it spells: its ending is the holder's (holder.md#naming-a-holder), the grade the
+ * evidence strength. The grade keeps its letters, so it is cut to the job a channel's own ending holds.
+ */
+function seamGrade(frame: Frame): Ending | undefined {
   const family = frame.words[0]?.family;
-  return family?.kind === "x" ? family.grade : undefined;
+  return family?.kind === "x" && family.grade ? endingOfCode(family.grade) : undefined;
 }
 
 /** The holder frame of a seam host: the one on the same word, in the host's reading. */

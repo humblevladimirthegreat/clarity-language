@@ -6,6 +6,7 @@
  * whose urge moves you relative to someone, that urge's landmark (how-you-feel.md#urge-landmark).
  */
 
+import { viewEndingCode } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
@@ -89,7 +90,7 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
   const { root, pos, stanceVowel, ending, horizon, locus } = frame.values;
   if (!root || !pos || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
   // The word in codes: the ending and a feeling word's horizon as the reader read them.
-  const tail = horizon ? `${horizon}${locus ?? ""}${ending}` : ending;
+  const tail = horizon ? `${viewEndingCode(horizon)}${locus ?? ""}${viewEndingCode(ending)}` : viewEndingCode(ending);
   const gloss = sakeGloss(`${pos}${root}th${stanceVowel}${tail}`, tables);
   if (!gloss) throw new Unrealized("noSpell", `a sake word ${pos}-${root}-${stanceVowel}-${tail}`);
   return gloss;

@@ -112,7 +112,7 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
     assert.deepEqual(await clashing(["zodozel vowurol hwuzal.", "zodozel vowurol hwuzul."]), []);
     assert.deepEqual(await clashing(["zodozel gelazem vowurol hwuzal.", "zodozel vowurol hwuzul."]), []);
     const t = translate(said(["zodozel vowurol hwuzal."]), base);
-    assert.match(t.program, /holds\(say\(nm\("t:0\.0",z\),z,u,a,l,owuro\(z\(nm\("t:0\.0",z\)\)\)\)\)/);
+    assert.match(t.program, /holds\(say\(nm\("t:0\.0",z\),z,u,a,concrete,owuro\(z\(nm\("t:0\.0",z\)\)\)\)\)/);
     assert.match(t.program, /holds\(isa\(nm\("t:0\.0",z\),odoze\)\)/);
   });
 

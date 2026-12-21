@@ -33,6 +33,7 @@ import {
   type ListTerm,
   type Part,
 } from "../interpret/list-walk.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** Nodes at this depth and deeper start folded: the default view shows two layers below the root. */
 const DEFAULT_DEPTH = 2;
@@ -99,7 +100,7 @@ function seriesBadge(series: string | undefined, inventory: FormInventory): stri
  * values, once even when a binder frame already gives it), then its series badge.
  */
 function listBadges(list: ListTerm, frameBadges: string[], inventory: FormInventory): string[] {
-  const open = list.values["series"] && list.values["ending"] === "m" && !frameBadges.includes("open list");
+  const open = list.values["series"] && list.values["ending"] === ENDING.abstract && !frameBadges.includes("open list");
   return [...frameBadges, ...(open ? ["open list"] : []), ...seriesBadge(list.values["series"], inventory)];
 }
 

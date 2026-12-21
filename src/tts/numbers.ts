@@ -1,4 +1,5 @@
 import type { MorphWord, NumberGroup, NumberMarker, NumberStem } from "../parse/types.js";
+import { endingCode } from "../parse/ending-jobs.js";
 
 /** Spoken digit syllables and exponent sign (numbers.md § Counts, § Exponents). */
 export type NumberSyllables = {
@@ -196,7 +197,7 @@ function posPrefix(word: MorphWord): string {
 }
 
 function endingSuffix(word: MorphWord): string {
-  let out = word.ending ?? "";
+  let out = word.ending === undefined ? "" : endingCode(word.ending);
   if (word.plural) out += "x";
   return out;
 }

@@ -58,7 +58,7 @@ clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
 clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
-clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
 % A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
 clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
 holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
@@ -120,11 +120,11 @@ withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, 
 withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
-stated(I) :- live(I, W, A, l).
-stated(I) :- live(I, W, A, m).
+stated(I) :- live(I, W, A, concrete).
+stated(I) :- live(I, W, A, abstract).
 anyStated :- stated(I).
 cand(I, W, A) :- live(I, W, A, E), stated(I).
-cand(I, W, A) :- live(I, W, A, r), not anyStated.
+cand(I, W, A) :- live(I, W, A, resume), not anyStated.
 beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
 beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
 beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
@@ -210,10 +210,10 @@ fired("t:0.8",against(owuro(z(azozo)),plan(sp("a")))) :- on("t:0.8").
 on("t:0.9").
 holds(owuro(z(azozo))) :- on("t:0.9").
 fired("t:0.9",owuro(z(azozo))) :- on("t:0.9").
-holds(against(owuro(z(azozo)),say(rules,v,u,u,l))) :- on("t:0.9").
-fired("t:0.9",against(owuro(z(azozo)),say(rules,v,u,u,l))) :- on("t:0.9").
-holds(say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.9").
-fired("t:0.9",say(rules,v,u,u,l,owuro(z(azozo)))) :- on("t:0.9").
+holds(against(owuro(z(azozo)),say(rules,v,u,u,concrete))) :- on("t:0.9").
+fired("t:0.9",against(owuro(z(azozo)),say(rules,v,u,u,concrete))) :- on("t:0.9").
+holds(say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.9").
+fired("t:0.9",say(rules,v,u,u,concrete,owuro(z(azozo)))) :- on("t:0.9").
 % t:0.10
 on("t:0.10").
 holds(owuro(z(azozo))) :- on("t:0.10").
@@ -222,8 +222,8 @@ holds(against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.10").
 fired("t:0.10",against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.10").
 % t:0.11
 on("t:0.11").
-holds(say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.11").
-fired("t:0.11",say(rules,v,u,a,l,owuro(z(azozo)))) :- on("t:0.11").
+holds(say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.11").
+fired("t:0.11",say(rules,v,u,a,concrete,owuro(z(azozo)))) :- on("t:0.11").
 % t:0.12
 on("t:0.12").
 holds(ehohe(z(ahela))) :- on("t:0.12").
@@ -310,10 +310,10 @@ fired("t:0.20",cause(view(ahela,ezuve(z(alazu))),owuro(z(azozo)))) :- on("t:0.20
 on("t:0.21").
 holds(owuro(z(azozo))) :- on("t:0.21").
 fired("t:0.21",owuro(z(azozo))) :- on("t:0.21").
-holds(say(sp("a"),v,u,a,m,owuro(z(azozo)))) :- on("t:0.21").
-fired("t:0.21",say(sp("a"),v,u,a,m,owuro(z(azozo)))) :- on("t:0.21").
-holds(cause(say(sp("a"),v,u,a,m,owuro(z(azozo))),owuro(z(azozo)))) :- on("t:0.21").
-fired("t:0.21",cause(say(sp("a"),v,u,a,m,owuro(z(azozo))),owuro(z(azozo)))) :- on("t:0.21").
+holds(say(sp("a"),v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.21").
+fired("t:0.21",say(sp("a"),v,u,a,abstract,owuro(z(azozo)))) :- on("t:0.21").
+holds(cause(say(sp("a"),v,u,a,abstract,owuro(z(azozo))),owuro(z(azozo)))) :- on("t:0.21").
+fired("t:0.21",cause(say(sp("a"),v,u,a,abstract,owuro(z(azozo))),owuro(z(azozo)))) :- on("t:0.21").
 % t:0.22
 on("t:0.22").
 holds(owuro(z(azozo))) :- on("t:0.22").

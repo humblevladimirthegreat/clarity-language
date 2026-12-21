@@ -47,13 +47,13 @@ describe("specRecords", () => {
   it("gives the topic from the latest topic word at or before the sentence", () => {
     const at = records.findIndex((r) => r.id === "tp1");
     assert.ok(records.slice(0, at).every((r) => r.topic === undefined));
-    for (const r of records.slice(at)) assert.deepEqual(r.topic, { root: "odoze", ending: "l", gloss: "dog" }, r.id);
+    for (const r of records.slice(at)) assert.deepEqual(r.topic, { root: "odoze", ending: "concrete", gloss: "dog" }, r.id);
   });
 
   it("glosses a compound topic root by root, and a named one as the name, as the morph gloss does", () => {
     const [named, compound] = specRecords(parseSpec("xanaxageran zanaxageran genal.\nxaruxuderem zanalohahan daruxuderem gadurom.\n", "x.ab", tables));
-    assert.deepEqual(named?.topic, { root: "anaxagera", ending: "n", gloss: "Ana-x-Ageran" });
-    assert.deepEqual(compound?.topic, { root: "aruxudere", ending: "m", gloss: "deadline-x-cost" });
+    assert.deepEqual(named?.topic, { root: "anaxagera", ending: "named", gloss: "Ana-x-Ageran" });
+    assert.deepEqual(compound?.topic, { root: "aruxudere", ending: "abstract", gloss: "deadline-x-cost" });
   });
 
   it("carries the English, the morph gloss and a meaning view of each reading", () => {

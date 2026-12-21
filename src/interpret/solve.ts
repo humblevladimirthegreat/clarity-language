@@ -29,6 +29,7 @@ import { type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -232,7 +233,7 @@ function fillBlanks(claim: Claim): FillBlank[] | { key: string } {
       const series = family?.kind === "joinMarker" ? family.series : undefined;
       if (series !== "a" && series !== "e") return { key: `blank:${t.word.raw}` };
       out.push({ at: r, term: t, existence: series === "e" });
-    } else if (t?.kind === "list" && t.values["ending"] === "r") {
+    } else if (t?.kind === "list" && t.values["ending"] === ENDING.resume) {
       if (t.values["series"] !== "a" || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
       out.push({ at: r, term: t, listed: t.members, existence: false });
     }

@@ -25,6 +25,7 @@ import {
   type WordReplacement,
 } from "./rewrite.js";
 import { posPrefix } from "../parse/written-forms.js";
+import { endingCode } from "../parse/ending-jobs.js";
 
 /** One `--insert-before` / `--insert-after` flag: `text` goes next to the hit's term `index` (1-based). */
 export type IndexedText = { index: number; text: string };
@@ -110,7 +111,7 @@ function templateValue(name: string, item: FoundWord, raw: string, maps: FieldMa
       return prefix && raw.startsWith(prefix) ? { value: raw.slice(prefix.length) } : lacks;
     }
     case "ending":
-      return word.ending ? { value: word.ending } : lacks;
+      return word.ending ? { value: endingCode(word.ending) } : lacks;
   }
   if (!MAP_FIELD_SET.has(name)) return { problem: `--replace: unknown name {${name}}` };
   const field = name as MapField;

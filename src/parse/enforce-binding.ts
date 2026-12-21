@@ -6,6 +6,7 @@ import { enforceWordRow } from "./enforce-rows.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
 import { enforceRecastPlace } from "./enforce-recast.js";
 import type { AnaphorBind, LexWord } from "./types.js";
+import { ENDING } from "./ending-jobs.js";
 
 /**
  * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an
@@ -59,7 +60,7 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void 
   enforceWordRow("pointerOtherState", word, tables, bind);
   enforceWordRow("pointerOtherExtent", word, tables, bind);
   enforceBindRow("pointerUnbound", bind, tables);
-  if (word.ending === "l" && bind.antecedent?.family.kind === "content") {
+  if (word.ending === ENDING.concrete && bind.antecedent?.family.kind === "content") {
     const special = bind.antecedent.family.roots.some((root) => rolePronounRoots().has(root)) || isGenericPronoun(bind.antecedent);
     if (special) throw new ConstructionError("pointerNewSpecial", word.raw);
   }

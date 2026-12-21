@@ -19,6 +19,7 @@ import { evidenceOf } from "./evidence.js";
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { PartyEvidence, ViewMatch } from "./view.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /** The speaker's channel frame's key and member, and the `th#N` hand number's key, as `project` gives them. */
 const CHANNEL = "overlay:evidential:th";
@@ -28,7 +29,7 @@ const HAND = "lexReading:number:th";
  * An added channel's strength ending: `-m`, the form to use when unsure of the strength (evidentiality.md#evidence-strength,
  * knowing.md#when-unsure). How strong the party's evidence is, the log does not say.
  */
-const UNSURE = "m";
+const UNSURE = ENDING.abstract;
 
 /** Why a match is not spelled back. */
 export type SpellDecline =
@@ -115,7 +116,7 @@ function withEvidence(view: MeaningReading, evidence: Extract<PartyEvidence, { k
   const hand: MeaningFrame = {
     family: "stance",
     key: HAND,
-    values: { number: `#${evidence.hand}`, marker: "#", ending: "l" },
+    values: { number: `#${evidence.hand}`, marker: "#", ending: ENDING.concrete },
     member: "number",
   };
   if (handAt >= 0) {

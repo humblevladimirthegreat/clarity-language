@@ -15,6 +15,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
 import type { MorphWordFamily, ParseResult } from "../parse/types.js";
 import type { Analysis, Suggestion } from "./analyze.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type Coverage = "word" | "pattern" | "missing";
 
@@ -117,7 +118,7 @@ export function parseAnswers(answers: readonly string[], tables: ClassifyTables)
 export function coverWord(word: TreeWord, shows: PromptShows): Coverage {
   if (shows.words.has(word.raw)) return "word";
   const roots = familyRoots(word.family);
-  const ordinary = word.reading === "ordinary" && (word.ending === "l" || word.ending === "m");
+  const ordinary = word.reading === "ordinary" && (word.ending === ENDING.concrete || word.ending === ENDING.abstract);
   if (
     ordinary &&
     roots.length > 0 &&

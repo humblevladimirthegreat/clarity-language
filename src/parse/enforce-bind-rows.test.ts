@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import type { BindCondition, ConstructionRow, Slot } from "../grammar/types.js";
 import { ConstructionError } from "./enforce.js";
 import { enforceBindRow, readBindRow } from "./enforce-bind-rows.js";
+import { endingOfCode } from "./ending-jobs.js";
 import type { AnaphorBind, AnaphorKind } from "./types.js";
 
 const raised = (run: () => void): string | undefined => {
@@ -18,11 +19,11 @@ const raised = (run: () => void): string | undefined => {
 };
 
 /** A word as resolve hands it over: a tag, a pointer, a resume. */
-const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending, family: { kind: "tag", vowels } }) as never;
+const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: endingOfCode(ending), family: { kind: "tag", vowels } }) as never;
 const zwal = tag("zwal", "l", ["a"]);
 const zwar = tag("zwar", "r", ["a"]);
-const zwuzor = { raw: "zwuzor", pos: "z", ending: "r", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
-const zalazun = { raw: "zalazun", pos: "z", ending: "n", family: { kind: "content", roots: ["alazu"] } } as never;
+const zwuzor = { raw: "zwuzor", pos: "z", ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
+const zalazun = { raw: "zalazun", pos: "z", ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
 const bound = (pronoun: never, kind: AnaphorKind, more: Partial<AnaphorBind> = {}): AnaphorBind => ({ pronoun, kind, ...more });
 
 const row = (id: string, rejection: string, bind: BindCondition, slots?: Slot[]): ConstructionRow =>
@@ -37,7 +38,7 @@ describe("enforce-bind-rows", () => {
     const pinned = row("resumeSenseName", "resumeSenseName", { kind: "content", state: "pinnedName" });
     const anyTopic = row("anyTopic", "tagUnbound", { kind: "topic" });
     // The slots name the pronoun: tagUnbound as its row would state it, and a slot's pointer vowel read from the binding.
-    const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["l"] }]);
+    const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["concrete"] }]);
     const unsaid = row("pointerUnbound", "pointerUnbound", { kind: "pointer", state: "unbound" }, [{ pointerVowel: ["u"] }]);
     const cases: [ConstructionRow, AnaphorBind, string | undefined][] = [
       // A bound tag assigned again raises, with or without an antecedent; a plain assignment does not.

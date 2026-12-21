@@ -2,6 +2,7 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { lowerNative, spanFrontAt, writingSpanEnd } from "../parse/span-scan.js";
 import { segmentUtterance } from "../parse/tokenize.js";
@@ -78,8 +79,9 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
  * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
  */
 function prefixZone(letters: string, to: Inventory): string {
-  const zone = letters.endsWith("m") ? to.slots.ending?.get("m") : undefined;
-  return zone === undefined ? letters : letters.slice(0, -1) + zone;
+  const abstract = endingCode(ENDING.abstract);
+  const zone = letters.endsWith(abstract) ? to.slots.ending?.get(abstract) : undefined;
+  return zone === undefined ? letters : letters.slice(0, -abstract.length) + zone;
 }
 
 /**
@@ -311,7 +313,7 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
   const { prefix, stem, tail, ending } = splitWord(parts);
   const content = parsed.family.kind === "content";
   let next = spellAlone(parsed, to);
-  if (next === parsed.raw && ending === "r" && stem && content) {
+  if (next === parsed.raw && ending === endingCode(ENDING.resume) && stem && content) {
     const resumed = latest.get(stem);
     if (resumed !== undefined) next = prefix + resumed + tail;
   }

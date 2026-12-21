@@ -11,12 +11,14 @@ import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
+import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import type { Ending } from "../parse/types.js";
 
 /**
  * One say word on a fitting act, as the rules wrote it: `say(Who, Part, Reach, Answer, Ending, Act[, To])`. `key` is the
  * rules' own id for it, `s(Reading, Say)`, since two say words of one clause share a reading (permission-consent.md#say-reach).
  */
-export type SayEntry = { key: string; reading: string; who: string; part: string; reach: string; answer: "a" | "u" | "o" | "e"; ending: "l" | "m" | "r"; act: string; to?: string };
+export type SayEntry = { key: string; reading: string; who: string; part: string; reach: string; answer: "a" | "u" | "o" | "e"; ending: Ending; act: string; to?: string };
 
 /**
  * `allowed`, `forbidden`, `required`, `open` (an `e` say alone, *their call*): what the say words that hold say together
@@ -53,17 +55,18 @@ export type SayStanding = {
 };
 
 const ANSWERS = new Set(["a", "u", "o", "e"]);
-const ENDINGS = new Set(["l", "m", "r"]);
+/** The endings a `sayAt` atom carries, by job. */
+const ENDINGS: readonly string[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
 
 /** A `sayAt(s(I, Say), W, k(P, R[, X]), A, E, T)` atom as an entry; the rules write every one, so a malformed atom throws. */
 export function entryOf(atom: string): SayEntry {
   const [at, who, key, answer, ending, act] = splitAtom(atom).args;
-  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.has(ending!), () => `malformed sayAt atom: ${atom}`);
+  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.includes(ending!) && isEnding(ending), () => `malformed sayAt atom: ${atom}`);
   const [id, say] = splitAtom(at).args;
   invariant(id !== undefined && say !== undefined, () => `malformed say id in ${atom}`);
   const [part, reach, to] = splitAtom(key).args;
   invariant(part !== undefined && reach !== undefined, () => `malformed say key in ${atom}`);
-  return { key: at, reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending: ending as SayEntry["ending"], act, ...(to === undefined ? {} : { to }) };
+  return { key: at, reading: unquote(id), who, part, reach, answer: answer as SayEntry["answer"], ending, act, ...(to === undefined ? {} : { to }) };
 }
 
 /**
@@ -122,7 +125,7 @@ export async function sayStands(log: Pick<Log, "readings">, act: Reading | Claim
   const holding = new Set(args("sayHolds").map(([i]) => i!));
   const holds = fitting.filter((e) => holding.has(e.key));
   const lifted = new Set(withdrawn.map((w) => w.entry.key));
-  const tacit = fitting.some((e) => e.ending === "r" && !lifted.has(e.key) && !cand.has(e.key));
+  const tacit = fitting.some((e) => e.ending === ENDING.resume && !lifted.has(e.key) && !cand.has(e.key));
   const test: SayTest | undefined = beats.some((b) => b[2] === "rules") ? "rule-over-person" : beats.length ? "ban" : tacit ? "stated-over-tacit" : withdrawn.length ? "withdrawn" : undefined;
   const behind = new Set([...holds.map((h) => h.reading), ...withdrawn.map((w) => w.by)]);
   const readings = t.readings.filter((id) => behind.has(id));

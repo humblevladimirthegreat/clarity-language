@@ -4,6 +4,7 @@ import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "../parse/types.js";
 import { termValues, type Ctx, type Here } from "./read-context.js";
 import type { Term } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * A person topic word (`xuwen`, `xawan`, `xayan`) fixes the topic to that person, or the address set, when it is set
@@ -16,7 +17,7 @@ export function personTopicTerm(word: LexWord, ctx: Ctx): Term | undefined {
   const known = ctx.terms.get(word);
   if (known) return known;
   const family = word.family;
-  if (family.kind !== "content" || word.ending !== "n" || word.plural || family.roots.length !== 1) return undefined;
+  if (family.kind !== "content" || word.ending !== ENDING.named || word.plural || family.roots.length !== 1) return undefined;
   const root = family.roots[0];
   const term: Term | undefined =
     root === CLOSED.microphone

@@ -16,7 +16,7 @@ export const grammar = {
       id: "compounds.bidInClause",
       feature: "a conversation-length bid (name + x + vowel + -n) in a clause body",
       rejection: "abilitySlot",
-      endings: ["n"],
+      endings: ["named"],
       cite: [
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
         { anchor: "conversation-length.md#conversation-length", quote: "In a clause body, a name with `x`, a vowel, and `-n` is not a word." },
@@ -60,7 +60,7 @@ export const grammar = {
           { name: "x", spell: ["x"], min: 1, max: 1 },
           { name: "ROOT", root: true, min: 1, max: 1 },
           { repeat: { group: [{ name: "x", spell: ["x"], min: 1, max: 1 }, { name: "ROOT", root: true, min: 1, max: 1 }] }, min: 0 },
-          { name: "ending", spell: ["l", "m", "n", "r", "ln"], min: 1, max: 1 },
+          { name: "ending", endings: ["concrete", "abstract", "named", "resume", "nameInstance"], min: 1, max: 1 },
           { name: "plural", spell: ["x"], min: 0, max: 1 },
         ],
       },
@@ -127,7 +127,7 @@ export const grammar = {
       idKey: "lexReading:greeting",
       shape: "word",
       summary: "conversation-length bid (citation + x + vowel + -n)",
-      slots: [{ endings: ["n"] }],
+      slots: [{ endings: ["named"] }],
       reads: { class: "frame:force", values: { bid: "departure", scale: "a>o>e>u" } },
       solve: [
         {

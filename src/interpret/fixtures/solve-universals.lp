@@ -29,7 +29,7 @@ clash(view(H, P)) :- holds(view(H, P)), holds(view(H, neg(P))).
 clash(view(H, Q)) :- holds(view(H, neg(Q))), holds(view(H, P)), fits(Q, P).
 % Rank and ties (R4c decision 1, R4c-2, D17): a rank one way and the other, or a closed tie and a rank, on one scale.
 clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).
-clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B)).
+clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B)).
 % A place on a scale (D22): one place per member and scale, and a place below the top denies the top.
 clash(place(S, A, M)) :- holds(place(S, A, N)), holds(place(S, A, M)), N != M.
 holds(neg(most(S, A))) :- holds(place(S, A, N)), N != rk(1).
@@ -91,11 +91,11 @@ withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, 
 withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).
 lifted(I) :- withdrawn(I, J).
 live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).
-stated(I) :- live(I, W, A, l).
-stated(I) :- live(I, W, A, m).
+stated(I) :- live(I, W, A, concrete).
+stated(I) :- live(I, W, A, abstract).
 anyStated :- stated(I).
 cand(I, W, A) :- live(I, W, A, E), stated(I).
-cand(I, W, A) :- live(I, W, A, r), not anyStated.
+cand(I, W, A) :- live(I, W, A, resume), not anyStated.
 beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.
 beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.
 beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.
@@ -136,26 +136,26 @@ holds(isa(lit("src/b.ts"),avona)) :- on("t:0.6").
 fired("t:0.6",isa(lit("src/b.ts"),avona)) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
-fired("t:0.7",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
-used("t:0.7",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
+fired("t:0.7",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
+used("t:0.7",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.7").
 % t:0.8
 on("t:0.8").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
-fired("t:0.8",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
-used("t:0.8",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),isa(X,avona)) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
+fired("t:0.8",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
+used("t:0.8",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),isa(X,avona)) :- holds(isa(X,avona)), X!=lit("src/a.ts"), on("t:0.8").
 % t:0.9
 on("t:0.9").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
-fired("t:0.9",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
-used("t:0.9",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), on("t:0.9").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
+fired("t:0.9",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), on("t:0.9").
+used("t:0.9",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), on("t:0.9").
 % t:0.10
 on("t:0.10").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
-fired("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
-fired("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
-used("t:0.10",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
+fired("t:0.10",say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))) :- on("t:0.10").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
+fired("t:0.10",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
+used("t:0.10",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),isa(X,K)) :- holds(isa(X,K)), X!=lit("src/a.ts"), on("t:0.10").
 % t:0.11
 on("t:0.11").
 holds(ana(z(sp("a")),d(ahela))) :- on("t:0.11").
@@ -180,13 +180,13 @@ holds(ovona(z(lit("src")),d(lit("src/a.ts")))) :- on("t:0.15").
 fired("t:0.15",ovona(z(lit("src")),d(lit("src/a.ts")))) :- on("t:0.15").
 % t:0.16
 on("t:0.16").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
-fired("t:0.16",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
-used("t:0.16",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+fired("t:0.16",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
+used("t:0.16",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), on("t:0.16").
 % t:0.17
 on("t:0.17").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
-fired("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
-holds(say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
-fired("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
-used("t:0.17",say(rules,v,u,a,l,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/b.ts"))))))) :- on("t:0.17").
+holds(say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+fired("t:0.17",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X)))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").
+used("t:0.17",say(rules,v,u,a,concrete,aruyo(z(azozo),d(X))),ovona(z(lit("src")),d(X))) :- holds(ovona(z(lit("src")),d(X))), X!=lit("src/b.ts"), on("t:0.17").

@@ -17,6 +17,9 @@ import { parseWord } from "./parse/index.js";
 import { onlyPage, roleLetterTable, rootTailTables } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
+import { ENDING, endingCode, endingSpelling } from "./parse/ending-jobs.js";
+import { defaultFormInventory } from "./forms/inventory.js";
+import type { Ending } from "./parse/types.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
 export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };
@@ -127,8 +130,8 @@ export function compoundLetters(row: Pick<CompoundRow, "left" | "join" | "right"
   const left = published.get(row.left);
   if (!left) return undefined;
   const lines: LetterLine[] = [{ letters: row.left, text: `left piece: *${left.concrete}*` }];
-  if (row.join === "l") lines.push({ letters: "l", text: "join: the left piece in its everyday sense" });
-  else if (row.join === "m") lines.push({ letters: "m", text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
+  if (row.join === endingCode(ENDING.concrete)) lines.push({ letters: shown(ENDING.concrete), text: "join: the left piece in its everyday sense" });
+  else if (row.join === endingCode(ENDING.abstract)) lines.push({ letters: shown(ENDING.abstract), text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
   else if (row.join) return undefined;
   const right = published.get(row.right);
   if (right) return [...lines, { letters: row.right, text: `kind of thing: *${right.concrete}*` }];
@@ -148,12 +151,12 @@ const ACT_VOWELS: Readonly<Record<string, string>> = { a: "statement", o: "comma
 const POLAR_FAMILY: Readonly<Record<string, string>> = { u: "not", a: "add", o: "pass" };
 const POLAR_ANSWERS: Readonly<Record<string, string>> = { o: "the claim or the order", e: "this option", a: "the question's own premise" };
 /** Endings on `/y/` words (firm-soft.md, polar-inventory.md#polar-endings). */
-const ACT_ENDINGS: Readonly<Record<string, string>> = { l: "firm", m: "soft", r: "for now" };
+const ACT_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "firm", [ENDING.abstract]: "soft", [ENDING.resume]: "for now" };
 /** Join vowels (joins.md#join-type-vowel-series): how much list is left. */
 const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "rank (stays)", e: "choice (one)", u: "*not* (gone)" };
 /** Discourse hooks at the front of a sentence (hooks.md#discourse-hooks, discourse-hooks.md): the vowel, then the ending. */
 const HOOK_VOWELS: Readonly<Record<string, string>> = { a: "add", o: "still A (say it another way)", e: "replaced", u: "undo (take out)", ao: "add, ranked upward", ae: "add one sample" };
-const HOOK_ENDINGS: Readonly<Record<string, string>> = { l: "one point", m: "one of several you could say there", r: "points back to an earlier stretch of talk" };
+const HOOK_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "one point", [ENDING.abstract]: "one of several you could say there", [ENDING.resume]: "points back to an earlier stretch of talk" };
 /** An extra-noun hook's vowels, as before a `bl-` word, which a point-back hook keeps (in-clause-hooks.md#hook-resume). */
 const POINT_BACK_VOWELS: Readonly<Record<string, string>> = { a: "in", e: "at", u: "from", o: "for", ae: "on", ao: "using", ue: "through" };
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */
@@ -163,7 +166,7 @@ const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Re
 };
 const STANCE_LETTER: Readonly<Record<string, string>> = { sake: "th", ability: "x" };
 /** The settled-to-passing scale (knowing.md#settled-to-passing). */
-const SCALE_ENDS: Readonly<Record<string, string>> = { l: "settled end of the settled-to-passing scale", r: "passing end of the settled-to-passing scale" };
+const SCALE_ENDS: Readonly<Record<string, string>> = { [ENDING.concrete]: "settled end of the settled-to-passing scale", [ENDING.resume]: "passing end of the settled-to-passing scale" };
 /** Overlay kinds whose `-l` / `-r` forms sit on the settled-to-passing scale, as their pages teach. */
 function onScale(kind: string): boolean {
   return SCALE_ENDING_KINDS.has(kind) || ["may", "plan", "notional"].includes(kind);
@@ -173,22 +176,25 @@ function onScale(kind: string): boolean {
 /** `pointBack`: the word is a point-back hook, whose vowels are an extra-noun hook's, not a discourse hook's. */
 export type WordContext = { overlayKind?: string; pointBack?: true };
 
+/** An ending as a learner sees it. */
+const shown = (ending: Ending): string => endingSpelling(ending, defaultFormInventory());
+
 /** The ending's line, or none when no rule covers it. */
-function endingLine(ending: string, pos: string | undefined, host: Pick<PublishedRow, "abstract"> | undefined, context: WordContext): LetterLine | undefined {
-  const abstract = () => ({ letters: "m", text: host?.abstract ? `abstract ending: *${host.abstract}*` : "abstract ending" });
+function endingLine(ending: Ending, pos: string | undefined, host: Pick<PublishedRow, "abstract"> | undefined, context: WordContext): LetterLine | undefined {
+  const abstract = () => ({ letters: shown(ENDING.abstract), text: host?.abstract ? `abstract ending: *${host.abstract}*` : "abstract ending" });
   if (context.overlayKind !== undefined) {
-    if (ending === "m") return abstract();
-    return onScale(context.overlayKind) && SCALE_ENDS[ending] ? { letters: ending, text: SCALE_ENDS[ending]! } : undefined;
+    if (ending === ENDING.abstract) return abstract();
+    return onScale(context.overlayKind) && SCALE_ENDS[ending] ? { letters: shown(ending), text: SCALE_ENDS[ending]! } : undefined;
   }
-  if (pos === "y") return ACT_ENDINGS[ending] ? { letters: ending, text: ACT_ENDINGS[ending]! } : undefined;
+  if (pos === "y") return ACT_ENDINGS[ending] ? { letters: shown(ending), text: ACT_ENDINGS[ending]! } : undefined;
   if (pos === "x") {
-    if (ending === "m") return abstract();
-    if (ending === "l") return { letters: "l", text: "firm: the link holds" };
+    if (ending === ENDING.abstract) return abstract();
+    if (ending === ENDING.concrete) return { letters: shown(ENDING.concrete), text: "firm: the link holds" };
     return undefined;
   }
-  if (!pos && ending === "n") return { letters: "n", text: "these pronouns end in `-n`, like a name" };
+  if (!pos && ending === ENDING.named) return { letters: shown(ENDING.named), text: `these pronouns end in \`-${shown(ENDING.named)}\`, like a name` };
   // Soft *we*, `ayam` (collectives.md#addressing-several-people).
-  if (!pos && ending === "m") return { letters: "m", text: "soft: hedges whether you really share the act" };
+  if (!pos && ending === ENDING.abstract) return { letters: shown(ENDING.abstract), text: "soft: hedges whether you really share the act" };
   return undefined;
 }
 
@@ -234,12 +240,12 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
   else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
-    const vowels = family.form.slice(0, -parsed.ending.length);
-    if (context.pointBack && parsed.ending === "r") {
-      lines.push({ letters: vowels, text: `hook: ${vowelGloss(POINT_BACK_VOWELS, vowels, "point-back hook")}` }, { letters: "r", text: "points back to the landmark already named" });
+    const vowels = family.form.slice(0, -endingCode(parsed.ending).length);
+    if (context.pointBack && parsed.ending === ENDING.resume) {
+      lines.push({ letters: vowels, text: `hook: ${vowelGloss(POINT_BACK_VOWELS, vowels, "point-back hook")}` }, { letters: shown(ENDING.resume), text: "points back to the landmark already named" });
       return lines;
     }
-    lines.push({ letters: vowels, text: `hook: ${vowelGloss(HOOK_VOWELS, vowels, "hook")}` }, { letters: parsed.ending, text: HOOK_ENDINGS[parsed.ending]! });
+    lines.push({ letters: vowels, text: `hook: ${vowelGloss(HOOK_VOWELS, vowels, "hook")}` }, { letters: shown(parsed.ending), text: HOOK_ENDINGS[parsed.ending]! });
     return lines;
   }
   else if (family.kind === "x" && family.leftRoots.length === 1 && family.stanceVowel && STANCE_SERIES[family.xFamily]) {

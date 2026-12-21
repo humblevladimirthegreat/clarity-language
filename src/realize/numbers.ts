@@ -6,6 +6,7 @@
  * (`.spelled`, `.short`): it names the preferred writing, which `spell` writes. What this file decides is where a
  * number stands, never what it is called.
  */
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
@@ -107,7 +108,7 @@ const isDigitless = (stem: NumberStem): boolean => stem.groups.length === 0 && !
  */
 function leafOf(stem: NumberStem, pos: string, ending: string | undefined, asked = false): string {
   if (ending === undefined) throw new Unrealized("missingValue", "a number with no ending in the view");
-  if (ending === "r" && isDigitless(stem)) {
+  if (ending === ENDING.resume && isDigitless(stem)) {
     const blank = numberBlankLabel(stem.marker, asked);
     if (blank) return `${pos}-${blank}`;
   }
@@ -130,7 +131,7 @@ export const numberStemLeaf = (stem: NumberStem, pos: string, ending: string | u
  * blank of its marker under `pos`, from the number the meaning view keeps.
  */
 export function numberBlankLeaf(number: string | undefined, pos: string): string {
-  return leafOf(numberStem(number), pos, "r", true);
+  return leafOf(numberStem(number), pos, ENDING.resume, true);
 }
 
 /**
@@ -201,7 +202,7 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
   if (detail.content || detail.details?.length || detail.frames?.length) throw noRule("a number with a detail or frame");
   // The count blank on a noun (digitless-exponents.md#how-many: `dogozelx grar`), which the reader marks by a hosted
   // blank; with none, an unnamed amount (digitless-exponents.md#a-number-with-no-digits: `g-some-amount`).
-  if (detail.values["ending"] === "r") {
+  if (detail.values["ending"] === ENDING.resume) {
     if (detail.hosted && detail.hosted.kind !== "blank") throw noRule("a number on -r with a hosted word");
     if (detail.values["gloss"]) throw noRule("a number with a reading of its own");
     return plural(numberValuesLeaf(detail.values, "g", detail.hosted?.kind === "blank"), detail.values);
@@ -244,7 +245,7 @@ function detailStem(detail: MeaningDetail): NumberStem | undefined {
 
 /** A plain count's stem on **-l** (`g+N`, by `ra` or `+`), which makes a minus number right after it a fraction. */
 const isPlainCountStem = (stem: NumberStem | undefined, values: Record<string, string>): boolean =>
-  values["ending"] === "l" && !values["gloss"] && !values["built"] && (stem?.marker === "+" || stem?.marker === "ra") && plainDigits(stem) !== undefined;
+  values["ending"] === ENDING.concrete && !values["gloss"] && !values["built"] && (stem?.marker === "+" || stem?.marker === "ra") && plainDigits(stem) !== undefined;
 
 /** A plain `/ɡ/` count on **-l** (`g+N`), which makes a minus number right after it a fraction. */
 export function isPlainCount(detail: MeaningDetail): boolean {
@@ -272,7 +273,7 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
   const n = Number(digits);
   if (digits === undefined || n < 2) return undefined;
   // The fraction's gloss names no ending; only the exact one reads back the same.
-  if (detail.values["ending"] !== "l") throw noRule(`a fraction on -${detail.values["ending"] ?? "?"}`);
+  if (detail.values["ending"] !== ENDING.concrete) throw noRule(`a fraction on -${detail.values["ending"] ?? "?"}`);
   return fractionLabel(n);
 }
 
@@ -300,7 +301,7 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
   }
   const letter = SCALE_LETTER[scale];
   const ending = detail.values["ending"];
-  const label = letter === undefined || ending === undefined ? undefined : scaleLabel(letter, ending === "m");
+  const label = letter === undefined || ending === undefined ? undefined : scaleLabel(letter, ending === ENDING.abstract);
   if (label === undefined) throw noRule(`a ${scale} scale on -${ending ?? "?"}`);
   // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
   if (detail.values["marker"] !== "+") throw noRule(`a scale word with marker ${detail.values["marker"] ?? "?"}`);
@@ -337,6 +338,6 @@ function hNumber(detail: MeaningDetail, asked: boolean): string {
 /** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */
 export function resumedNumberLabel(term: Extract<MeaningTerm, { kind: "number" }>): string {
   if (term.values?.["gloss"]) throw noRule("a resume of a number with a reading of its own");
-  if (term.values?.["ending"] !== "l") throw noRule(`a resume of a number on -${term.values?.["ending"] ?? "?"}`);
+  if (term.values?.["ending"] !== ENDING.concrete) throw noRule(`a resume of a number on -${term.values?.["ending"] ?? "?"}`);
   return numberLabel(writtenStem(term.stem), undefined);
 }

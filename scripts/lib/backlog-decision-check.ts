@@ -39,10 +39,11 @@ function citedNumbers(list: string): number[] {
 /**
  * What the checks report on `files`: each departure from the shape, each cross-file citation whose file is none of
  * `files` or whose number is no item of that file's **Open decisions**, and each *open decision N* outside an **Open
- * decisions** section. A citation is looked up by the file's name among `files`.
+ * decisions** section. A citation is looked up by the file's name among `files`, then among `done`: a done story's
+ * decisions are still cited once it lands, though its file is not checked.
  */
-export function decisionProblems(files: DecisionFile[]): DecisionProblem[] {
-  const byName = new Map(files.map((f) => [basename(f.path), f]));
+export function decisionProblems(files: DecisionFile[], done: DecisionFile[] = []): DecisionProblem[] {
+  const byName = new Map([...done, ...files].map((f) => [basename(f.path), f]));
   const counts = new Map<string, number>();
   const count = (f: DecisionFile): number => {
     if (!counts.has(f.path)) counts.set(f.path, fileDecisions(f.text).length);
@@ -56,7 +57,7 @@ export function decisionProblems(files: DecisionFile[]): DecisionProblem[] {
     for (const m of f.text.matchAll(CITATION)) {
       const target = byName.get(m[2]!);
       if (!target) {
-        out.push({ file: f.path, item: null, reason: `\`${m[0]}\` names \`${m[2]}\`, which is no epic and no story not done` });
+        out.push({ file: f.path, item: null, reason: `\`${m[0]}\` names \`${m[2]}\`, which is no epic and no story` });
         continue;
       }
       const k = count(target);
@@ -68,9 +69,20 @@ export function decisionProblems(files: DecisionFile[]): DecisionProblem[] {
   return out;
 }
 
+/** The story files of one story folder of the checkout, sorted. */
+const storyPaths = (root: Checkout, done: boolean): string[] => {
+  const stories = storyDir(done);
+  return readdirSync(join(root, stories)).filter((name) => name.endsWith(".md")).sort().map((name) => `${stories}/${name}`);
+};
+
+const readFiles = (root: Checkout, paths: string[]): DecisionFile[] => paths.map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
+
 /** Every epic and every story not done of the checkout, as the checks read them. */
 export function backlogDecisionFiles(root: Checkout): DecisionFile[] {
-  const stories = storyDir(false);
-  const storyNames = readdirSync(join(root, stories)).filter((name) => name.endsWith(".md")).sort();
-  return [...epicFiles(root).map((e) => e.rel), ...storyNames.map((name) => `${stories}/${name}`)].map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
+  return readFiles(root, [...epicFiles(root).map((e) => e.rel), ...storyPaths(root, false)]);
+}
+
+/** Every done story of the checkout, which the checks read only as a citation's target. */
+export function backlogDoneDecisionFiles(root: Checkout): DecisionFile[] {
+  return readFiles(root, storyPaths(root, true));
 }

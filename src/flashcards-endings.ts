@@ -15,17 +15,18 @@ import {
 import { anchorUrl } from "./flashcards-overlays.js";
 import { STANCE_GRADE_BY_ENDING } from "./parse/overlay-grade.js";
 import type { OverlayRow } from "./lexicon-search.js";
+import { ENDING, endingCode, endingSpelling } from "./parse/ending-jobs.js";
+import { defaultFormInventory } from "./forms/inventory.js";
 
 export type EndingNoteInputs = Pick<FlashcardInputs, "overlays" | "checkpoints" | "anchorSection">;
 
-const ENDINGS = ["l", "m", "r"] as const;
-type Ending = (typeof ENDINGS)[number];
+const ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;
 
 /** The checkpoint that drills the scale note, and the section that teaches the scale. */
 export const SCALE_CHECKPOINT = "sakes.md#beginner-practice";
 export const SCALE_ANCHOR = "knowing.md#settled-to-passing";
 /** The settled-to-passing scale, as the design words it. */
-const SCALE_READINGS: Record<Ending, string> = STANCE_GRADE_BY_ENDING;
+const SCALE_READINGS: Readonly<Record<string, string>> = STANCE_GRADE_BY_ENDING;
 
 /** GUID and note key of the scale note, and of a kind's ending note. */
 export const SCALE_NOTE_KEY = "scale";
@@ -36,8 +37,8 @@ export function endingNoteKey(kind: string): string {
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** One cloze blank per ending, each followed by its reading: `{{c1::<code>-l</code>}} <i>settled</i> · …`. */
-export function endingCloze(readings: Record<Ending, string>): string {
-  return ENDINGS.map((e, i) => `{{c${i + 1}::<code>-${e}</code>}} <i>${escapeHtml(readings[e])}</i>`).join(" · ");
+export function endingCloze(readings: Readonly<Record<string, string>>): string {
+  return ENDINGS.map((e, i) => `{{c${i + 1}::<code>-${endingSpelling(e, defaultFormInventory())}</code>}} <i>${escapeHtml(readings[e]!)}</i>`).join(" · ");
 }
 
 /**
@@ -73,11 +74,11 @@ export function endingNote(kind: string, inputs: EndingNoteInputs): SetNote {
   const covered = inputs.overlays.filter((r) => r.kind === kind && coveredByEndingNote(r));
   if (covered.length === 0) throw new Error(`ending note ${kind}: no -l / -r rows`);
   const stems = new Set(covered.map((r) => r.senseForm.slice(0, -1)));
-  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(r.senseForm.slice(0, -1)) && /[lmr]$/.test(r.senseForm));
-  const readings = {} as Record<Ending, string>;
+  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(r.senseForm.slice(0, -1)) && ENDINGS.some((e) => r.senseForm.endsWith(endingCode(e))));
+  const readings: Record<string, string> = {};
   for (const e of ENDINGS) {
-    const found = new Set(members.filter((r) => r.senseForm.endsWith(e)).map((r) => endingReading(r.gloss) ?? SCALE_READINGS.m));
-    if (found.size !== 1) throw new Error(`ending note ${kind}: -${e} reads ${found.size === 0 ? "nothing" : [...found].join(" / ")}`);
+    const found = new Set(members.filter((r) => r.senseForm.endsWith(endingCode(e))).map((r) => endingReading(r.gloss) ?? SCALE_READINGS[ENDING.abstract]!));
+    if (found.size !== 1) throw new Error(`ending note ${kind}: -${endingCode(e)} reads ${found.size === 0 ? "nothing" : [...found].join(" / ")}`);
     readings[e] = [...found][0]!;
   }
   const index = new Map(inputs.checkpoints.map((c, i) => [c.anchor, i]));
@@ -87,7 +88,7 @@ export function endingNote(kind: string, inputs: EndingNoteInputs): SetNote {
     return { row, cp, at: index.get(cp.anchor)! };
   });
   const first = placed.reduce((a, b) => (b.at < a.at ? b : a));
-  const forms = [...new Set(members.filter((r) => r.senseForm.endsWith("m")).map((r: OverlayRow) => r.senseForm))];
+  const forms = [...new Set(members.filter((r) => r.senseForm.endsWith(endingCode(ENDING.abstract))).map((r: OverlayRow) => r.senseForm))];
   const fields = {
     text: `${endingCloze(readings)}<br><span class="forms">${forms.map((f) => `<code>${f}</code>`).join(" · ")}</span>`,
     title: `${kind[0]!.toUpperCase()}${kind.slice(1)} endings`,

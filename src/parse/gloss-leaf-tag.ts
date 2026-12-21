@@ -1,4 +1,5 @@
 /** Leaf family: tag pronouns ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { ENDING, endingCode } from "./ending-jobs.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
 
@@ -9,7 +10,7 @@ import { leafEntry } from "./gloss-leaf-entry.js";
 export function tagLeaf({ core, suffix }: Leaf): LeafForms {
   const tag = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?(←)?tag\.([AEOU](?:\+[AEOU])?)(\.part|\.name)?$/);
   if (!tag) return { forms: [] };
-  const ending = tag[4] === ".name" ? "n" : !tag[2] ? "l" : tag[4] === ".part" ? "m" : "r";
+  const ending = endingCode(tag[4] === ".name" ? ENDING.named : !tag[2] ? ENDING.concrete : tag[4] === ".part" ? ENDING.abstract : ENDING.resume);
   return {
     forms: [`${(tag[1] ?? "").replace(/-$/, "")}w${tag[3]!.replace("+", "").toLowerCase()}${ending}${suffix}`],
     last: true,

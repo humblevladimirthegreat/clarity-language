@@ -339,7 +339,7 @@ export const grammar = {
       id: "reserved.labelReachStem",
       shape: "word",
       rejection: "labelReachStem",
-      slots: [{ endings: ["n"], leftRoots: ["uwe", "awa", "aya"] }],
+      slots: [{ endings: ["named"], leftRoots: ["uwe", "awa", "aya"] }],
       slotsList: "rejected",
       status: "open",
       note: "A special pronoun is neither an event nor a label.",

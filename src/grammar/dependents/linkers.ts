@@ -150,7 +150,7 @@ export const grammar = {
       at: ["sentenceStart"],
       slots: [
         { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ae"], endings: ["n"] },
+        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ae"], endings: ["named"] },
       ],
       status: "closed",
       decision: "D-90",

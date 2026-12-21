@@ -5,6 +5,7 @@
 // (src/grammar/check-word-shape.ts) fails a name that is no key.
 import { FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { DEFAULT_WORD_PARSER } from "./word.js";
+import { ENDING } from "./ending-jobs.js";
 
 /** The parts a shape has read so far, by name: where each began and ended (the last time, in a repeat). */
 export type PartSpans = Readonly<Record<string, { from: number; to: number }>>;
@@ -108,7 +109,7 @@ function tableForms(name: string): Readonly<Record<string, string>> {
 }
 
 // The endings a join takes under hosted `bl-`, by job: a resume, a concrete or abstract one, or a stand-in coda.
-const BL_JOIN_ENDINGS: readonly string[] = (["resume", "concrete", "abstract", "standInLocked", "standInOpen", "standInNamed", "standInBack"] as const).map((job) => tableForms("parser.WORD_ENDING_CONSTRUCTIONS")[job]!);
+const BL_JOIN_ENDINGS: readonly string[] = [ENDING.resume, ENDING.concrete, ENDING.abstract, ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed, ENDING.standInBack];
 
 /** The written label, which opens a written code (`_b`); a code body after anything else is spoken. */
 const WRITTEN_LABEL = tableForms("form.writtenMarker")["label"]!;

@@ -87,6 +87,7 @@ import { practiceItems } from "../src/lint/practice-items.js";
 import { docExamples, examplePair, loadPromptContext, tableExamples } from "../src/parse/llm-examples.js";
 import { constructionRegistry } from "../src/grammar/registry.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
+import { ENDING } from "../src/parse/ending-jobs.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/build-output.ts";
 import { holdRecallLock } from "./lib/heavy-lock.mjs";
@@ -388,8 +389,8 @@ function joinedProseRow(source: string): boolean {
 
 /** A reference word on `-l` / `-m` whose root the lexicon suggestions offer only on the other side. */
 function wrongSide(word: TreeWord, analysis: Analysis): boolean {
-  if (word.reading !== "ordinary" || word.family.kind !== "content" || (word.ending !== "l" && word.ending !== "m")) return false;
-  const side = word.ending === "l" ? "concrete" : "abstract";
+  if (word.reading !== "ordinary" || word.family.kind !== "content" || (word.ending !== ENDING.concrete && word.ending !== ENDING.abstract)) return false;
+  const side = word.ending === ENDING.concrete ? "concrete" : "abstract";
   const offered = rowsOf(analysis).filter((s) => s.kind === "lexicon" && word.family.kind === "content" && word.family.roots.includes(s.form));
   return offered.length > 0 && offered.every((s) => s.kind === "lexicon" && s.side !== undefined && s.side !== side && !s.sideWords?.length);
 }

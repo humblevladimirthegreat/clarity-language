@@ -300,7 +300,7 @@ export const grammar = {
       id: "likenessDegreeClosed",
       shape: "word",
       rejection: "likenessDegreeClosed",
-      slots: [{ letters: ["w"], root: "ewe", endings: ["l"] }],
+      slots: [{ letters: ["w"], root: "ewe", endings: ["concrete"] }],
       slotsList: "rejected",
       status: "open",
       note: "A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.",

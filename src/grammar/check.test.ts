@@ -215,8 +215,8 @@ describe("grammar row statuses", () => {
     assert.deepEqual(run([{ ...rule, status: "open", note: "no reading yet" }]), []);
     assert.deepEqual(run([{ ...rule }]), ["rule cite"]);
     const exceptions = [
-      { id: "plural", status: "closed" as const, slot: { endings: ["x"] }, decision: "gone" },
-      { id: "dual", status: "closed" as const, slot: { endings: ["x"] }, decision: "ruled-out" },
+      { id: "plural", status: "closed" as const, slot: { plural: true }, decision: "gone" },
+      { id: "dual", status: "closed" as const, slot: { plural: true }, decision: "ruled-out" },
     ];
     assert.deepEqual(run([{ ...rule, status: "open", note: "n", exceptions }]), ["rule exception plural status"]);
   });
@@ -492,7 +492,7 @@ describe("grammar row word-kind traits", () => {
   });
 
   it("reports a word kind's letters or endings written as slots, a reserved twin with its own rejection, and an open retired root", () => {
-    assert.deepEqual(run({ ...base, id: "letters", rejection: "pointerSlot", slots: [{ letters: ["z"] }], slotsList: "allowed" }, { ...base, id: "ends", rejection: "tagEnding", slots: [{ endings: ["l"] }], slotsList: "allowed" }), [
+    assert.deepEqual(run({ ...base, id: "letters", rejection: "pointerSlot", slots: [{ letters: ["z"] }], slotsList: "allowed" }, { ...base, id: "ends", rejection: "tagEnding", slots: [{ endings: ["concrete"] }], slotsList: "allowed" }), [
       "letters: the letters or endings a word kind takes are its seats: write `seats`, not slots",
       "ends: the letters or endings a word kind takes are its endings: write `endings`, not slots",
     ]);
@@ -604,7 +604,7 @@ describe("grammar row fields", () => {
   const partner: ConstructionRow = {
     ...base,
     shape: "partner",
-    partner: { side: "after", need: "forbidden", adjacent: false, scope: "clause", slot: { kind: "hook", endings: ["n"] } },
+    partner: { side: "after", need: "forbidden", adjacent: false, scope: "clause", slot: { kind: "hook", endings: ["named"] } },
   };
   const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
 
@@ -777,7 +777,7 @@ describe("grammar row fields", () => {
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
     const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
-    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["l"] }, partner: { kind: "standIn", root: "a" } }];
+    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "a" } }];
     const after: ConstructionRow = {
       ...partner,
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: afterExcept },
@@ -801,7 +801,7 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
     // The `/b/` an amount follows: with an amount or an offset, on the word after the host only.
-    const unit = { letters: ["b" as const], endings: ["m" as const], roots: ["ugoru"] };
+    const unit = { letters: ["b" as const], endings: ["abstract" as const], roots: ["ugoru"] };
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...omit(after.partner!, "except"), slot: { family: ["number"] }, offset: true, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, amountOn: unit } }), ["partner amountOn goes on a partner with an amount or an offset"]);
@@ -832,7 +832,7 @@ describe("grammar row fields", () => {
     const need = "a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected";
     const refuse = "slotsList goes only on a word row with a rejection, slots and no predicate";
     assert.deepEqual(fieldsOf(listed), [need]);
-    assert.deepEqual(fieldsOf({ ...listed, slots: [{ letters: ["h"], endings: ["m"] }], slotsList: "allowed" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slots: [{ letters: ["h"], endings: ["abstract"] }], slotsList: "allowed" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected", predicate: "isNonHostSeam" }), [refuse]);
     assert.deepEqual(fieldsOf({ ...listed, slots: [], slotsList: "allowed" }), [refuse]);
@@ -859,9 +859,9 @@ describe("grammar row fields", () => {
   it("passes reads named false only on a row with a slot that may end in -n or -ln", () => {
     const reads = { class: "detail:relation", named: false as const };
     const refuse = "reads named false goes on a row with a slot that may end in -n or -ln";
-    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["n"] }], reads }), []);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["named"] }], reads }), []);
     assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"] }], reads }), []);
-    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["l", "m"] }], reads }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["concrete", "abstract"] }], reads }), [refuse]);
     assert.deepEqual(fieldsOf({ ...base, reads }), [refuse]);
   });
 });

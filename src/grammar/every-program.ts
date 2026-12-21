@@ -60,8 +60,8 @@ export const grammar = {
     },
     {
       id: "tie.clash",
-      rule: { head: "clash(tie(S, A, B, l))", body: ["holds(tie(S, A, B, l))", "holds(more(S, A, B))"], kind: "clash" },
-      cite: { anchor: "solver.md#translation-table", quote: "clash(tie(S, A, B, l)) :- holds(tie(S, A, B, l)), holds(more(S, A, B))." },
+      rule: { head: "clash(tie(S, A, B, concrete))", body: ["holds(tie(S, A, B, concrete))", "holds(more(S, A, B))"], kind: "clash" },
+      cite: { anchor: "solver.md#translation-table", quote: "clash(tie(S, A, B, concrete)) :- holds(tie(S, A, B, concrete)), holds(more(S, A, B))." },
     },
     {
       id: "place.clash",
@@ -212,13 +212,13 @@ export const grammar = {
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
-      id: "say.stated.l",
-      rule: { head: "stated(I)", body: ["live(I, W, A, l)"], kind: "marker" },
+      id: "say.stated.concrete",
+      rule: { head: "stated(I)", body: ["live(I, W, A, concrete)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
-      id: "say.stated.m",
-      rule: { head: "stated(I)", body: ["live(I, W, A, m)"], kind: "marker" },
+      id: "say.stated.abstract",
+      rule: { head: "stated(I)", body: ["live(I, W, A, abstract)"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {
@@ -233,7 +233,7 @@ export const grammar = {
     },
     {
       id: "say.cand.tacit",
-      rule: { head: "cand(I, W, A)", body: ["live(I, W, A, r)", "not anyStated"], kind: "marker" },
+      rule: { head: "cand(I, W, A)", body: ["live(I, W, A, resume)", "not anyStated"], kind: "marker" },
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
     {

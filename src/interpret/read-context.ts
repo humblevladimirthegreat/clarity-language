@@ -24,6 +24,7 @@ import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -199,7 +200,7 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -word.ending.length);
+  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -endingCode(word.ending).length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a join-relation's job by
@@ -360,7 +361,7 @@ function callTerm(word: LexWord): Term {
 }
 
 /** The listener root as a name (`awan`, `awanx`): *you*, whatever letter it is on. */
-const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === "n" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.headphones;
+const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === ENDING.named && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.headphones;
 
 /** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3); returns the frames copied, the clause's whole-clause frames. */
 export function copyScope(reading: Reading, scope: ClauseScope | undefined, tables: ClassifyTables | undefined): Frame[] {
@@ -474,7 +475,7 @@ export function builtValues(word: LexWord): Record<string, string> {
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   if (family.hook) values["hook"] = family.hook;
-  if (family.stemHook) values["stemHook"] = `${family.stemHook.leftEnding}${family.stemHook.hook}`;
+  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");
@@ -550,9 +551,9 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
  * (`linkerLink`, read.ts).
  */
 export function resumedRelation(word: LexWord, here: Here, values: Record<string, string> | undefined): void {
-  if (!values || word.ending !== "r" || word.family.kind !== "content" || word.overlay) return;
+  if (!values || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
   let first = here.ctx.anaphors.get(word)?.antecedent;
-  for (const seen = new Set<LexWord>(); first?.ending === "r" && !seen.has(first); ) {
+  for (const seen = new Set<LexWord>(); first?.ending === ENDING.resume && !seen.has(first); ) {
     seen.add(first);
     const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
     if (!next) break;
@@ -600,7 +601,7 @@ export function thing(word: LexWord): Term {
   // join-relation `-n` does not mark a name"; the word is its row's job, `values.job`). A mid-word `x` word's family
   // row counts too, whatever slot it fills: a role compound's `-n` is any such participant (roles.md#the-extra-b-party-b).
   const keys = [wordKey(word), ...(word.family.kind === "x" ? [`xFamily:${word.family.xFamily}`] : [])];
-  const named = (word.ending === "n" || word.ending === "ln") && !keys.some(namesNothing);
+  const named = (word.ending === ENDING.named || word.ending === ENDING.nameInstance) && !keys.some(namesNothing);
   return { kind: "thing", head: word, root: rootOf(word), named, values: termValues(word), details: [] };
 }
 
@@ -610,7 +611,7 @@ export function thing(word: LexWord): Term {
  * kind.
  */
 const indefiniteGroup = (word: LexWord): boolean =>
-  !!word.plural && (word.ending === "l" || word.ending === "m") && word.pos !== "v" && word.pos !== "g" && word.family.kind !== "number";
+  !!word.plural && (word.ending === ENDING.concrete || word.ending === ENDING.abstract) && word.pos !== "v" && word.pos !== "g" && word.family.kind !== "number";
 
 /**
  * A term word's own ending and plural (word-endings.md, plurality.md#associative): the ending says how to take the

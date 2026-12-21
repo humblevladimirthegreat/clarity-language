@@ -17,13 +17,14 @@ import { only } from "./translate-holder.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
+import { ENDING } from "../parse/ending-jobs.js";
 
 export type ClimateWrap = Extract<Wrap, { kind: "climate" }>;
 
 /** Whether `restrictor` is bare `hual` (*always*), with no listed occasion: the one restrictor row 68 reads under FORMER. */
 function bareAlways(restrictor: Frame): boolean {
   const v = restrictor.values;
-  return v["series"] === "ua" && v["ending"] === "l" && !restrictor.occasions?.length && !restrictor.hosted;
+  return v["series"] === "ua" && v["ending"] === ENDING.concrete && !restrictor.occasions?.length && !restrictor.hosted;
 }
 
 /**

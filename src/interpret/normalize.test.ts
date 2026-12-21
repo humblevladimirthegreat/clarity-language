@@ -33,7 +33,7 @@ describe("normalize", () => {
   it("writes *can* on an adjective as the vowel built into it, `oda` on /w/ alike (can-and-cant.md#ability-fallback)", () => {
     const built = thing(normal("zazozon dogozel guzemexal vayebel.")[0]!.claim.roles.d).details[0]!;
     const oda = thing(normal("zazozon dogozel wodaxal guzemel vayebel.")[0]!.claim.roles.d).details[0]!;
-    assert.deepEqual(shape(built), { key: "slot:adj", values: { ending: "l", root: "uzeme" }, frames: [{ family: "ability", key: "xFamily:ability", values: { stanceVowel: "a" } }] });
+    assert.deepEqual(shape(built), { key: "slot:adj", values: { ending: "concrete", root: "uzeme" }, frames: [{ family: "ability", key: "xFamily:ability", values: { stanceVowel: "a" } }] });
     assert.deepEqual(shape(oda), shape(built));
     const role = thing(normal("zalazun gwuzaruyoxam.")[0]!.claim.predicate[0]);
     assert.equal(role.values?.["stanceVowel"], undefined);
@@ -45,7 +45,7 @@ describe("normalize", () => {
       const { claim } = normal(text)[0]!;
       assert.deepEqual(claim.predicate, [], text);
       const verb = thing(claim.verb);
-      assert.deepEqual([verb.root, verb.details, verb.frames?.map((f) => [f.key, f.values])], ["ozuye", [], [["xFamily:ability", { ending: "l", pos: "v", stanceVowel: "a" }]]], text);
+      assert.deepEqual([verb.root, verb.details, verb.frames?.map((f) => [f.key, f.values])], ["ozuye", [], [["xFamily:ability", { ending: "concrete", pos: "v", stanceVowel: "a" }]]], text);
     }
     assert.equal(normal("zalazun gwuzaruyoxam.")[0]!.claim.verb, undefined);
   });
@@ -55,7 +55,7 @@ describe("normalize", () => {
     for (const text of ["zerulal gohel blugalal.", "zerulal gebel blugalal."]) {
       const closed = thing(normal(text)[0]!.claim.predicate[0]);
       assert.deepEqual([closed.root, closed.values, closed.details[0]!.values], [plain.root, plain.values, plain.details[0]!.values], text);
-      assert.deepEqual(closed.details[0]!.frames?.[0]?.values, { gloss: "iff", ending: "m" }, text);
+      assert.deepEqual(closed.details[0]!.frames?.[0]?.values, { gloss: "iff", ending: "abstract" }, text);
     }
   });
 

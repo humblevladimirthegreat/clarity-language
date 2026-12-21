@@ -6,7 +6,7 @@
     "forms-fragment-trial"
   ],
   "effort": "high",
-  "size": 3,
+  "size": 5,
   "defer_until": null,
   "reload": true,
   "areas": [
