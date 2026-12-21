@@ -11,6 +11,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { endingSpelling } from "../src/parse/ending-jobs.js";
+import { isSeries, seriesSpelling } from "../src/parse/series-jobs.js";
 import { splitAnchor } from "../src/grammar/check.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
@@ -50,12 +51,19 @@ export const KINDS = {
 export type Kind = keyof typeof KINDS;
 export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string };
 
-const slots = (ss: readonly Slot[]): string => ss.map(slotString).join(", ");
+/** A series root as the page shows it: spelled as the tree spells its job (`standIn root a`), as a learner reads it. */
+const rootShown = (root: string): string => (isSeries(root) ? seriesSpelling(root, defaultFormInventory()) : root);
+
+/** A slot as the page shows it, its series roots spelled (`rootShown`). */
+const shownSlot = (slot: Slot): string =>
+  slotString({ ...slot, ...(slot.root === undefined ? {} : { root: rootShown(slot.root) }), ...(slot.roots === undefined ? {} : { roots: slot.roots.map(rootShown) }) });
+
+const slots = (ss: readonly Slot[]): string => ss.map(shownSlot).join(", ");
 function partnerExceptions(p: Partner): string[] {
-  const head = `${p.need} partner ${p.side} ${slotString(p.slot)}`;
+  const head = `${p.need} partner ${p.side} ${shownSlot(p.slot)}`;
   const out: string[] = [];
   if (p.unlessEnding?.length) out.push(`${head}: not on -${endingSpellings(p.unlessEnding).join(" / -")}`);
-  for (const e of p.except ?? []) out.push(`${head}: not for ${slotString(e.host)} + ${slotString(e.partner)}${e.amount ? ` (amount ${slotString(e.amount)})` : ""}`);
+  for (const e of p.except ?? []) out.push(`${head}: not for ${shownSlot(e.host)} + ${shownSlot(e.partner)}${e.amount ? ` (amount ${shownSlot(e.amount)})` : ""}`);
   return out;
 }
 
@@ -104,7 +112,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   for (const file of files) {
     const add = (e: Omit<GrammarException, "file">): void => void out.push({ ...e, file: file.file });
     for (const rule of file.wordRules ?? []) {
-      for (const e of rule.exceptions ?? []) add({ kind: "wordRule", row: `${rule.id}.${e.id}`, what: `${rule.feature}: not on ${slotString(e.slot)} (${e.status})`, site: rowSite(rule) });
+      for (const e of rule.exceptions ?? []) add({ kind: "wordRule", row: `${rule.id}.${e.id}`, what: `${rule.feature}: not on ${shownSlot(e.slot)} (${e.status})`, site: rowSite(rule) });
     }
     for (const row of file.constructions ?? []) {
       const site = rowSite(row);
@@ -115,7 +123,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;
-    const what = `\`${c.series}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    const what = `\`${seriesSpelling(c.series, defaultFormInventory())}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
     out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
   }
   return out;

@@ -6,6 +6,8 @@ import { ANAPHORS } from "./anaphors.js";
 import type { RejectionId } from "./ids.generated.js";
 import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
+import { CODE_TABLE } from "../parse/code-table.js";
+import { seriesOfCode } from "../parse/series-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
@@ -16,15 +18,25 @@ export const MEMBER = "{member}";
 /** What a set row's `same` or `differ` pair writes where a second member's spelling goes: each member after the row's own, in the set's order. */
 export const OTHER = "{other}";
 
-/** A member row's id: the set row's `memberId` with the member filled in, else `<id>.<member>`. */
-const memberRowId = (row: ConstructionRow, member: string): string => (row.memberId ? row.memberId.split(MEMBER).join(member) : `${row.id}.${member}`);
+/** The sets whose members are join series (the code table's `series` part, grammar-tables.md#code-table). */
+const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
- * One member's row of a set row: the id `<id>.<member>` (or its `memberId`), the member as the slot's root, its job, its
- * `to` (`reads.toByMember`), its `idKey` and its witnesses, each with `{member}` filled in. A pair that names `{other}` is written once per member after this one in
+ * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
+ * (`rankMore`, `src/parse/series-jobs.ts`), any other member by its spelling. A witness spells it.
+ */
+export const memberKey = (set: string, member: string): string => (SERIES_SETS.has(set) ? seriesOfCode(member) : member);
+
+/** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
+const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);
+
+/**
+ * One member's row of a set row: the id `<id>.<key>` (or its `memberId`), the member's key ({@link memberKey}) as the
+ * slot's root, its job, its `to` (`reads.toByMember`) and its `idKey` with the key filled in, and its witnesses with its
+ * spelling filled in. A pair that names `{other}` is written once per member after this one in
  * `members`, so the member rows together hold each two members once.
  */
-function memberRow(row: ConstructionRow, at: number, member: string, job: string | undefined, members: readonly string[]): ConstructionRow {
+function memberRow(row: ConstructionRow, at: number, member: string, key: string, job: string | undefined, members: readonly string[]): ConstructionRow {
   const fill = (text: string): string => text.split(MEMBER).join(member);
   const others = members.slice(members.indexOf(member) + 1);
   const pairs = (list: [string, string][]): [string, string][] =>
@@ -34,18 +46,18 @@ function memberRow(row: ConstructionRow, at: number, member: string, job: string
     });
   const out: ConstructionRow = {
     ...row,
-    id: memberRowId(row, member),
-    slots: (row.slots ?? []).map((slot, i) => (i === at ? { ...slot, root: member } : slot)),
+    id: memberRowId(row, key),
+    slots: (row.slots ?? []).map((slot, i) => (i === at ? { ...slot, root: key } : slot)),
     accept: row.accept.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) })),
     reject: row.reject.map((r) => (typeof r === "string" ? fill(r) : { ...r, text: fill(r.text) })),
   };
   delete out.eachMember;
   delete out.memberId;
-  if (row.idKey) out.idKey = fill(row.idKey);
+  if (row.idKey) out.idKey = row.idKey.split(MEMBER).join(key);
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.reads?.toByMember) {
     const { toByMember, ...reads } = out.reads!;
-    const to = toByMember?.[member] ?? reads.to;
+    const to = toByMember?.[key] ?? reads.to;
     out.reads = to === undefined ? reads : { ...reads, to };
   }
   if (row.same) out.same = pairs(row.same);
@@ -251,7 +263,9 @@ export function expandRows(source: readonly ConstructionRow[], jobs: MemberJobs 
     const set = at < 0 ? undefined : row.slots![at]!.set!;
     const members = set ? membersOf(set) : [];
     if (!set || members.length === 0) throw new Error(`grammar row ${row.id}: eachMember, but no slot names a set with members`);
-    return members.filter((member) => !written.has(memberRowId(row, member))).map((member) => memberRow(row, at, member, jobs[set]?.[member], members));
+    return members
+      .filter((member) => !written.has(memberRowId(row, memberKey(set, member))))
+      .map((member) => memberRow(row, at, member, memberKey(set, member), jobs[set]?.[member], members));
   });
 }
 

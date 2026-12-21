@@ -15,6 +15,7 @@
  * A turn with any reading beyond dispatches nothing and leaves the log as it was; a turn with a refused statement
  * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all.
  */
+import { SERIES } from "../parse/series-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { ask, type Match } from "./ask.js";
@@ -118,7 +119,7 @@ function forceFrame(reading: Reading): Frame | undefined {
   return reading.frames.find((f) => f.family === "force");
 }
 
-const SERIES_FORCE: Readonly<Record<string, Force>> = { a: "statement", e: "question", o: "command", u: "prohibition" };
+const SERIES_FORCE: Readonly<Record<string, Force>> = { [SERIES.and]: "statement", [SERIES.orExactlyOne]: "question", [SERIES.rankMore]: "command", [SERIES.not]: "prohibition" };
 
 /** A claim with nothing in it: no verb, role, predicate, detail or clause join. */
 function emptyClaim(reading: Reading): boolean {

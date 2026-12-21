@@ -9,7 +9,7 @@ import { type ListStyle, hookFront } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { type RolePos, STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
-import { viewEndingCode, type Ending } from "./words.js";
+import { viewEndingCode, viewSeriesCode, type Ending } from "./words.js";
 import { numberBlankLeaf } from "./numbers.js";
 
 /** A fill-ask blank in a role (blankTerm). */
@@ -37,7 +37,7 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: st
   // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
   if (!series || ending !== ENDING.resume) throw noRule("a number blank");
   // The word in codes: the series and ending as the reader read them (an asked time, `har`, `restrictorShape`).
-  const plain = fillAskGloss(`${pos}${series}${viewEndingCode(ending)}`, tables);
+  const plain = fillAskGloss(`${pos}${viewSeriesCode(series)}${viewEndingCode(ending)}`, tables);
   if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${plain.slice(pos.length + 1)}`, term.values));
   const details = [...(term.details ?? [])];

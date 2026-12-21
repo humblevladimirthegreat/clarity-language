@@ -9,7 +9,7 @@ import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
-import { viewEndingCode } from "./words.js";
+import { viewEndingCode, viewSeriesCode } from "./words.js";
 import { adjectives } from "./terms.js";
 
 const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
@@ -120,14 +120,14 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       if (term.kind !== "thing") return undefined;
       // A speech-act verb with no following-sentence detail (`zazozon vaorn darth`, `varn darth`) is its speech-act
       // gloss all the same, not a join on `-rn`.
-      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === ENDING.standInNamed && term.values["series"]) return speechActGloss(`v${term.values["series"]}${endingCode(ENDING.standInNamed)}`, tables);
+      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === ENDING.standInNamed && term.values["series"]) return speechActGloss(`v${viewSeriesCode(term.values["series"])}${endingCode(ENDING.standInNamed)}`, tables);
       if (term.details.length !== 1) return undefined;
       const [detail] = term.details;
       const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
       const link = reading && links.find((one) => one.to === reading.id);
       if (!link) return undefined;
       if (term.frames?.length) throw new Unrealized("noRule", "a speech-act verb with its own frame");
-      const gloss = speechActGloss(`v${link.values!["series"]!}${viewEndingCode(link.values!["ending"]!)}`, tables);
+      const gloss = speechActGloss(`v${viewSeriesCode(link.values!["series"]!)}${viewEndingCode(link.values!["ending"]!)}`, tables);
       if (!gloss) throw new Unrealized("noRule", "a speech-act verb with no gloss");
       if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
       written.add(link.to!);

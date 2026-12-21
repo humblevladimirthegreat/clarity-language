@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 import { CONSTRUCTIONS } from "../grammar/registry.js";
 import * as lists from "./construction-sets.js";
 import { endingOfCode } from "./ending-jobs.js";
+import { jobsBySeries, seriesOfCode } from "./series-jobs.js";
+import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
@@ -16,14 +18,16 @@ describe("construction sets", () => {
   });
 
   it("lists in each group ids of the row registry, under the group's prefix", () => {
-    // The ending group keeps the form table's spellings; its row ids take the job.
-    const member = (name: keyof typeof PREFIXES, key: string) => (name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : key);
+    // The ending, series and stand-in groups keep the form table's spellings; their row ids take the job.
+    const standIn = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
+    const member = (name: keyof typeof PREFIXES, key: string) =>
+      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key)) : key;
     const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${member(name, key)}`).filter((id) => !CONSTRUCTIONS.has(id)));
     assert.deepEqual(missing, []);
   });
 
   it("maps each series to a member of its group", () => {
-    const series = lists.JOIN_SERIES_CONSTRUCTIONS as readonly string[];
+    const series = lists.JOIN_SERIES_CONSTRUCTIONS.map(seriesOfCode) as readonly string[];
     const strays = (group: Record<string, string>, members: readonly string[]) =>
       Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
     assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);

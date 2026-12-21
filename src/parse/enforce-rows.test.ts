@@ -13,6 +13,7 @@ import { ConstructionError } from "./enforce.js";
 import { endingOfCode } from "./ending-jobs.js";
 import { enforceAfterRow, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
+import { isSeries, seriesCode } from "./series-jobs.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
@@ -90,7 +91,7 @@ describe("enforce-rows: which way a word row's slots read", () => {
   };
 
   it("rejected: the slots name the words the row rejects, and any other word passes", () => {
-    const join = (raw: string, pos: string, ending: string) => word(raw, pos, ending, { kind: "joinMarker", series: "a" });
+    const join = (raw: string, pos: string, ending: string) => word(raw, pos, ending, { kind: "joinMarker", series: "and" });
     assert.deepEqual(
       [join("than", "th", "n"), join("thal", "th", "l"), join("van", "v", "n")].map((w) => rejection(() => enforceWordRow("stanceJoinNamed", w, tables))),
       ["stanceJoinNamed", undefined, undefined],
@@ -313,8 +314,8 @@ describe("enforce-rows: the unit positions", () => {
     slots: [{ unit: ["linker"] }],
     atOnly: { sentenceStart: { when: { side: "after", need: "forbidden", adjacent: false, slot: {} } } },
   } as unknown as ConstructionRow;
-  // `choiceJoinOpens` as R7 restates it: an `e` clause join or `xaen` opening a sentence: a join's series `e` with any
-  // ending, or `ae` with `-n`.
+  // `choiceJoinOpens` as R7 restates it: an `e` clause join or `xaen` opening a sentence: a join of series `orExactlyOne`
+  // (`e`) with any ending, or `andOr` (`ae`) with `-n`.
   const choiceJoinOpens = {
     ...base,
     id: "choiceJoinOpens",
@@ -322,8 +323,8 @@ describe("enforce-rows: the unit positions", () => {
     rejection: "choiceJoinOpens",
     at: ["sentenceStart"],
     slots: [
-      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["e"] },
-      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["ae"], endings: ["named"] },
+      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["orExactlyOne"] },
+      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["andOr"], endings: ["named"] },
     ],
   } as unknown as ConstructionRow;
 
@@ -486,17 +487,17 @@ describe("enforce-rows: the rows on the word after", () => {
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "a" } }] },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }] },
       status: "open",
       note: "a test row",
       accept: [],
       reject: [],
     } satisfies ConstructionRow as ConstructionRow;
-    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blarl", "a") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: hook("al"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
-    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "e") }, tables)), "hookStandIn");
+    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blarl", "and") }, tables)), undefined);
+    assert.equal(raised(() => readAfterRow(row, { word: hook("al"), after: standIn("blarl", "and") }, tables)), "hookStandIn");
+    assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "orExactlyOne") }, tables)), "hookStandIn");
     const { except: _except, ...noExcept } = row.partner!;
-    assert.equal(raised(() => readAfterRow({ ...row, partner: noExcept },{ word: hook("ul"), after: standIn("blarl", "a") }, tables)), "hookStandIn");
+    assert.equal(raised(() => readAfterRow({ ...row, partner: noExcept },{ word: hook("ul"), after: standIn("blarl", "and") }, tables)), "hookStandIn");
     assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["w"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
@@ -703,7 +704,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
 
     it("premise: every joinMarker series is a member of parser.JOIN_SERIES, and a z d b joinMarker with ending r always reads join", () => {
       assert.deepEqual(
-        joins.filter((join) => !(join.family.kind === "joinMarker" && series.includes(join.family.series))).map((join) => join.raw),
+        joins.filter((join) => !(join.family.kind === "joinMarker" && isSeries(join.family.series) && series.includes(seriesCode(join.family.series)))).map((join) => join.raw),
         [],
       );
       assert.deepEqual(

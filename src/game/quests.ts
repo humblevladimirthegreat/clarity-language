@@ -42,7 +42,7 @@ export const QUESTS: Quest[] = [
   {
     id: "open-door",
     title: "Call the guard and have the door opened",
-    needs: ["sentence.turnWord.Vocative", "force.e"],
+    needs: ["sentence.turnWord.Vocative", "force.orExactlyOne"],
     goal: (world) => world.entities["door"]?.state.includes("open") ?? false,
     done: "The way to the study is open.",
     model: {
@@ -63,7 +63,7 @@ export const QUESTS: Quest[] = [
     id: "ask-color",
     title: "Ask whether the book is red",
     // *The book* is a resume (pronouns.md#resume-r), so this quest sits after the calls-and-commands stretch of the path.
-    needs: ["sentence.turnWord.Vocative", "force.o", "resolve.content.unbound"],
+    needs: ["sentence.turnWord.Vocative", "force.rankMore", "resolve.content.unbound"],
     goal: (world) => world.facts.some((fact) => fact.startsWith("told:book:")),
     done: "Now you know the colour of the book.",
     model: {
@@ -76,7 +76,7 @@ export const QUESTS: Quest[] = [
   {
     id: "deliver-book",
     title: "Ask where the book is, find it with the magnifier, and give it to the teacher",
-    needs: ["force.o", "resolve.content.unbound", "hook.al", "hook.el"],
+    needs: ["force.rankMore", "resolve.content.unbound", "hook.al", "hook.el"],
     goal: (world) => heldBy(world, "book", "teacher"),
     done: "The teacher has the book back.",
     model: {

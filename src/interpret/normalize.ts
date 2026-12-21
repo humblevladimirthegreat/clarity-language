@@ -15,6 +15,7 @@ import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { carriedOf, setCarried } from "./reply-clause.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, endingOfCode } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** Each object the pass made, so a normal object passes through. */
 const NORMAL = new WeakSet<object>();
@@ -176,7 +177,7 @@ function closedAdjectiveRow(term: Extract<Term, { kind: "thing" }>): void {
 function adjectiveRow(detail: Detail): Detail[] | undefined {
   const list = detail.hosted;
   if (detail.key !== "unit:gCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
-  const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === "a" && values["ending"] === ENDING.concrete;
+  const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === SERIES.and && values["ending"] === ENDING.concrete;
   if (!plainAnd(list.values) || list.parts.length !== 1 || !plainAnd(list.parts[0]!.values)) return undefined;
   if (list.shared.length || list.frames?.length || list.bound || list.sharedDetails?.length || list.parts[0]!.shared?.length || list.parts[0]!.details?.length) return undefined;
   const row: Detail[] = [];

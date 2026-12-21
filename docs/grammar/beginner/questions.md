@@ -43,7 +43,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period, like any sentence; only one alone in its text may leave it off. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question | rows e1f507367460 | prose e38f28490e62 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #question | rows 27f68fb97cf8 | prose e38f28490e62 | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -59,7 +59,7 @@ row force.soft | word | allowed
   accept: yem zazozon vowurol.
   teach: yem zalazun vezuvel.
 row reading.bareQuestion | placement | allowed
-  template: [sentence] act:(root e {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
+  template: [sentence] act:(root orExactlyOne {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
   also cites: questions.md#question, questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
@@ -128,7 +128,7 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a`{data-form=form.forceVowel.and} = who/what, `u`{data-form=form.forceVowel.not} = who/what else (`zur`, `vur`, `xur`). Resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows fdad5e55091b | prose 6ffc65f87081 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #fill-ask | rows 668266ebf445 | prose 6ffc65f87081 | confirmed by agent 2026-12-21, prose unchanged
 rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
@@ -143,7 +143,7 @@ row link.answer | predicate | allowed
   accept: yel zar vowurol. azozon.
   teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem. ; yel var zazozon. vowurol.
 row reading.blankAnswer | placement | allowed
-  template: [sentence] statement:(root a {parser.FORCE_CONSTRUCTIONS})? fillers:…+
+  template: [sentence] statement:(root and {parser.FORCE_CONSTRUCTIONS})? fillers:…+
   at: turn
   reads: structure | key reading:blankAnswer
   prefer: implied when absent: carried

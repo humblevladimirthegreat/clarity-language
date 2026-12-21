@@ -19,6 +19,7 @@ import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
 
@@ -37,7 +38,7 @@ export type UnorderedPair = { first: string; second: string };
 export type CanonicalReadings = { sentences: string[]; unordered: UnorderedPair[] };
 
 /** The act word an omitted one stands for: the statement act `yal` (speech-moves.md#speech-act-statement-question-command). */
-const STATEMENT_ACT = { family: "force", key: "edge:force", values: { series: "a", ending: ENDING.concrete } } as const;
+const STATEMENT_ACT = { family: "force", key: "edge:force", values: { series: SERIES.and, ending: ENDING.concrete } } as const;
 
 /** A text the parser rejects, as `EqualResult.error`: `<text>: <first line of the error>`. */
 const rejected = (text: string, error: Error): string => `${text}: ${error.message.split("\n")[0]}`;
@@ -256,7 +257,7 @@ const namesPart = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => 
  * their entries.
  */
 const isFirstMention = (frame: MeaningFrame): boolean =>
-  isNounFirstMention(frame) || (frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === "a" && frame.values["ending"] === ENDING.resume);
+  isNounFirstMention(frame) || (frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === SERIES.and && frame.values["ending"] === ENDING.resume);
 
 /**
  * A carried act compares as the act itself: an `/x/` word "continues the speech move you already started instead of
@@ -269,7 +270,10 @@ const actValues = ({ carried: _carried, ...values }: Record<string, string | und
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
-/** A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges). */
+/**
+ * A range whose two ends are treated alike (`oel`, `uol`, `ual`); `uel` and `aol` keep their order (ranges.md#ranges).
+ * A range is a hook's, so its `series` holds the hook's vowels, not a join series' job.
+ */
 const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
 
 /**
@@ -578,7 +582,7 @@ class Canon {
           // `xun` puts on its next clause by its values alone: the view keeps no join word. A tie's members (`oe`) compare
           // as a multiset: "In a tie, the order of the names doesn't matter" (rank-joins.md#rank-joins).
           parts: term.parts.map((part) => ({
-            members: part.values?.["series"] === "oe" ? multiset(part.members.map((m) => this.term(m))) : part.members.map((m) => this.term(m)),
+            members: part.values?.["series"] === SERIES.equalRank ? multiset(part.members.map((m) => this.term(m))) : part.members.map((m) => this.term(m)),
             values: part.values ? { ...part.values } : undefined,
             shared: part.shared?.length ? this.details(part.shared) : undefined,
             details: part.details?.length ? this.details(part.details) : undefined,

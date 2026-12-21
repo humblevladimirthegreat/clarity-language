@@ -127,7 +127,7 @@ describe("reader (U19): values the realizer reads", () => {
   });
 
   it("clause-sequence.md#clause-sequence: an in-sentence xun's denial has no linker mark", () => {
-    const [denial] = keyed(read("zazozon vehohel xun zazozor vowurol."), "joinSeries:u");
+    const [denial] = keyed(read("zazozon vehohel xun zazozor vowurol."), "joinSeries:not");
     assert.equal(denial!.values["from"], undefined);
   });
 
@@ -202,7 +202,7 @@ describe("reader (C19): values the realizer reads", () => {
   });
 
   it("verb-and-stance-joins.md#standalone-stance-joins: an asked standalone -r join of any vowel is the fill-ask blank", () => {
-    for (const [text, key] of [["yel thar zazozon vowurol.", "joinSeries:a"], ["yel thuar zazozon vowurol.", "joinSeries:ua"], ["yel thuor zazozon vowurol.", "joinSeries:uo"]] as const) {
+    for (const [text, key] of [["yel thar zazozon vowurol.", "joinSeries:and"], ["yel thuar zazozon vowurol.", "joinSeries:everythingBut"], ["yel thuor zazozon vowurol.", "joinSeries:rankLess"]] as const) {
       const [reading] = read(text);
       const blank = reading!.claim.details.find((d) => d.key === key);
       assert.deepEqual([reading!.unread, blank?.values["ask"], blank?.values["pos"]], [[], "fillAsk", "th"], text);

@@ -155,7 +155,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // A word's code and the default spelling of its job: the realizer builds each word in codes and never spells a part
   // of it (`spellCode`, `spellFront`), since the glosser writes the line (grammar-tables.md#forms-drill).
-  "src/parse/word-codes.ts": { names: ["actCodeJob", "codeInventory", "hookCodeKeyed"] },
+  "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "codeInventory", "hookCodeKeyed"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
@@ -170,6 +170,8 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/grammar/types.ts": { typeOnly: true },
   // A word ending named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
   "src/parse/ending-jobs.ts": { names: ["ENDING", "endingCode", "isEnding"] },
+  // A join series named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
+  "src/parse/series-jobs.ts": { names: ["SERIES", "seriesCode", "isSeries"], typeNames: ["Series"] },
 };
 
 /** Files under `src/realize/` the allowlist does not cover: the door itself. Test files are exempt too. */

@@ -30,6 +30,7 @@ import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -223,18 +224,18 @@ function fillBlanks(claim: Claim): FillBlank[] | { key: string } {
     if (t.kind !== "blank") continue;
     const family = t.word.family;
     const series = family?.kind === "joinMarker" ? family.series : undefined;
-    if (claim.verb || (series !== "a" && series !== "e")) return { key: `blank:${t.word.raw}` };
-    out.push({ at: `predicate.${i}`, term: t, existence: series === "e" });
+    if (claim.verb || (series !== SERIES.and && series !== SERIES.orExactlyOne)) return { key: `blank:${t.word.raw}` };
+    out.push({ at: `predicate.${i}`, term: t, existence: series === SERIES.orExactlyOne });
   }
   for (const r of ["z", "d", "b"] as const) {
     const t = claim.roles[r];
     if (t?.kind === "blank") {
       const family = t.word.family;
       const series = family?.kind === "joinMarker" ? family.series : undefined;
-      if (series !== "a" && series !== "e") return { key: `blank:${t.word.raw}` };
-      out.push({ at: r, term: t, existence: series === "e" });
+      if (series !== SERIES.and && series !== SERIES.orExactlyOne) return { key: `blank:${t.word.raw}` };
+      out.push({ at: r, term: t, existence: series === SERIES.orExactlyOne });
     } else if (t?.kind === "list" && t.values["ending"] === ENDING.resume) {
-      if (t.values["series"] !== "a" || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
+      if (t.values["series"] !== SERIES.and || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
       out.push({ at: r, term: t, listed: t.members, existence: false });
     }
   }
@@ -292,7 +293,7 @@ const claimText = (claim: Claim): string =>
  * words with `blar` (*what for?*, *under what condition?*) wait for their rows.
  */
 const whyFrame = (question: Reading): Reading["frames"][number] | undefined =>
-  question.frames.find((f) => f.key === "overlay:clause_hinge:th" && /^because(\.|$)/.test(f.values["gloss"] ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === "a");
+  question.frames.find((f) => f.key === "overlay:clause_hinge:th" && /^because(\.|$)/.test(f.values["gloss"] ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === SERIES.and);
 
 /**
  * The fill job (R4c-9 to R4c-11, D10; questions.md#fill-ask, #fill-all, fill-ask-roles.md#fill-ask-arity): what fills

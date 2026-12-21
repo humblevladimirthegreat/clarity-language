@@ -38,6 +38,7 @@ import type {
 import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES, seriesCode } from "./series-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -268,7 +269,7 @@ function foldBlankAdjs(clause: Clause): Clause {
     const part = unit.kind === "np" && unit.coord.parts.length === 1 ? unit.coord.parts[0] : undefined;
     const join = part?.join;
     const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
-    if (!part || part.items.length > 0 || part.landmark || join?.ending !== ENDING.resume || series !== "a") continue;
+    if (!part || part.items.length > 0 || part.landmark || join?.ending !== ENDING.resume || series !== SERIES.and) continue;
     if (part.shared.length !== 1 || part.shared[0]!.word.pos !== "g") continue;
     let end = i + 1;
     while (isPlainAdjUnit(units[end])) end += 1;
@@ -430,9 +431,9 @@ function buildNpPackage(cst: CstNode): NpPackage {
 
 /** Tag a shared `/ɡ/` / `/h/` digitless `+` right after a rank join as the scale. */
 function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
-  const series = join?.family.kind === "joinMarker" ? join.family.series : "";
+  const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
   const { family } = item.word;
-  return rankSeries(codeInventory()).has(series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return series !== undefined && rankSeries(codeInventory()).has(seriesCode(series)) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
 function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {
@@ -1094,7 +1095,7 @@ export function buildUtterances(cst: CstNode, tokens: IToken[], tables: Classify
  */
 function afterNonStatement(prior: Utterance, body: CstNode | undefined): boolean {
   const act = actWord(prior.left);
-  if (!act || (act.family.kind === "joinMarker" && act.family.series === "a")) return false;
+  if (!act || (act.family.kind === "joinMarker" && act.family.series === SERIES.and)) return false;
   return !body || !(childToken(body, "Linker") ?? childToken(body, "crossJoin") ?? childToken(body, "topicMarker"));
 }
 

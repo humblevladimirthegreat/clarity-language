@@ -504,7 +504,7 @@ describe("grammar row word-kind traits", () => {
 describe("grammar row shared-table traits", () => {
   const run = (...rows: ConstructionRow[]) => checkTraitRows([fileWith(...rows)]).map((f) => `${f.row}: ${f.message}`);
   const link = (kind: string) => ({ class: "link", classKey: `anaphor:${kind}` });
-  const shared: Partner = { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } };
+  const shared: Partner = { side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and" } };
   const number = { family: ["number" as const] };
   const overlay = (member: string, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
     ...base,
@@ -530,7 +530,7 @@ describe("grammar row shared-table traits", () => {
       ],
     );
     assert.deepEqual(run({ ...base, id: "shared.distribute", shape: "partner", partner: shared, at: ["afterListJoin"] }), [
-      'shared.distribute: an item shared after a list join: write `sharedAfter: { series: "parser.JOIN_SERIES", root: "a" }`, not its partner and at',
+      'shared.distribute: an item shared after a list join: write `sharedAfter: { series: "parser.JOIN_SERIES", root: "and" }`, not its partner and at',
     ]);
     assert.deepEqual(
       run({
@@ -777,7 +777,7 @@ describe("grammar row fields", () => {
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
     const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
-    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "a" } }];
+    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }];
     const after: ConstructionRow = {
       ...partner,
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: afterExcept },
@@ -869,13 +869,13 @@ describe("grammar row fields", () => {
 describe("grammar row coverage", () => {
   const registries: CoverageRegistries = {
     construction: [
-      { id: "join.a", anchors: ["fixture.md#ends"] },
+      { id: "join.and", anchors: ["fixture.md#ends"] },
       { id: "join.b", anchors: ["elsewhere.md#x"] },
     ],
     rejection: [{ id: "sentenceEndMark", anchors: ["fixture.md#ends"] }],
     class: [
-      { id: "joinSeries:a", anchors: ["fixture.md#ends"] },
-      { id: "joinSeries:a", anchors: ["fixture.md#other"] },
+      { id: "joinSeries:and", anchors: ["fixture.md#ends"] },
+      { id: "joinSeries:and", anchors: ["fixture.md#other"] },
     ],
     pair: [{ id: "hinge×say", anchors: ["elsewhere.md#y", "fixture.md#other"] }],
   };
@@ -883,9 +883,9 @@ describe("grammar row coverage", () => {
   it("lists every id anchored on the page, once, with whether a row names it", () => {
     const file: GrammarFile = { ...fileWith(base), pairExceptions: [{ over: { anyOf: ["say", "sake"] }, under: "hinge", rules: "noRow", cite: [{ anchor: "fixture.md#other" }] }] };
     assert.deepEqual(coverage("fixture.md", [file], registries), [
-      { kind: "construction", id: "join.a", named: false },
+      { kind: "construction", id: "join.and", named: false },
       { kind: "rejection", id: "sentenceEndMark", named: true },
-      { kind: "class", id: "joinSeries:a", named: false },
+      { kind: "class", id: "joinSeries:and", named: false },
       { kind: "pair", id: "hinge×say", named: true },
     ]);
   });

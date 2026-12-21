@@ -12,6 +12,7 @@ import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -233,7 +234,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
       landmarkList = list;
       continue;
     }
-    if (afterLandmarkList && word.bl && word.family.kind === "joinMarker" && word.family.series === "u") continue;
+    if (afterLandmarkList && word.bl && word.family.kind === "joinMarker" && word.family.series === SERIES.not) continue;
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
 }
@@ -335,12 +336,12 @@ export function enforceErrorBound(word: LexWord, tokens: IToken[], i: number, ta
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
 export function isUnpickedJoinHost(join: LexWord | undefined): boolean {
   if (join?.family.kind !== "joinMarker" || join.ending !== ENDING.abstract) return false;
-  return Boolean(join.family.hook) || join.family.series === "oe";
+  return Boolean(join.family.hook) || join.family.series === SERIES.equalRank;
 }
 
 function enforceUnpickedJoin(word: LexWord, join: LexWord): void {
   if (isStandIn(join)) throw new ConstructionError("unpickedStandIn", `${word.raw} ${join.raw}`);
-  if (!joinHook(join) && series(join) !== "oe") throw new ConstructionError("unpickedJoin", `${word.raw} ${join.raw}`);
+  if (!joinHook(join) && series(join) !== SERIES.equalRank) throw new ConstructionError("unpickedJoin", `${word.raw} ${join.raw}`);
   if (!isUnpickedJoinHost(join)) throw new ConstructionError("unpickedEnding", `${word.raw} ${join.raw}`);
 }
 

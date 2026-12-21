@@ -8,6 +8,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
+import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -381,7 +382,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // letter, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && series && ending ? fillAskGloss(`${pos}${series}${viewEndingCode(ending)}`, tables) : undefined;
+    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${pos}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }

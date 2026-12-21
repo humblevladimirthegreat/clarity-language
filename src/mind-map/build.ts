@@ -4,6 +4,7 @@
  * sits on, details and nested readings are children, a list term is a bracket over its members, and a label is the
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
+import { asSeries, seriesCode } from "../parse/series-jobs.js";
 import { assertNever } from "../assert.js";
 import { codeInventory } from "../parse/word-codes.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
@@ -89,10 +90,13 @@ function frameBadge(frame: Frame, inventory: FormInventory): Badge {
   return { family: frame.family, text: frameLabel(frame, inventory), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
 }
 
+/** A meaning value's series as its code letters; throws on a value that is no series. */
+const viewSeries = (series: string): string => seriesCode(asSeries(series));
+
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [rankSeries(codeInventory()).has(series) ? "rank" : "set"];
+  return [rankSeries(codeInventory()).has(viewSeries(series)) ? "rank" : "set"];
 }
 
 /**

@@ -5,6 +5,7 @@ import { type FormInventory, membersByJob, perInventory } from "../forms/invento
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup } from "./types.js";
 import { ENDING, isEnding } from "./ending-jobs.js";
+import { SERIES, type Series } from "./series-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {
@@ -122,43 +123,43 @@ export const joinJobStandalone = glossBySpelling("parser.JOIN_JOB_STANDALONE", J
  * A stance join on **-r** asked under a question ([verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins)):
  * the grounds it asks for, by series, each its own question (`thar` *why*, `thuor` *what's your objection*).
  */
-export const STANCE_FILL_ASK: Record<string, string> = {
-  a: "why",
-  u: "why-else",
-  ao: "what-settles-it",
-  ua: "what-overall-take",
-  uo: "what-objection",
-  ae: "how-to-take-it",
-  oe: "torn-between-what",
-  ue: "ruled-out-what",
+export const STANCE_FILL_ASK: Readonly<Partial<Record<Series, string>>> = {
+  [SERIES.and]: "why",
+  [SERIES.not]: "why-else",
+  [SERIES.inOrder]: "what-settles-it",
+  [SERIES.everythingBut]: "what-overall-take",
+  [SERIES.rankLess]: "what-objection",
+  [SERIES.andOr]: "how-to-take-it",
+  [SERIES.equalRank]: "torn-between-what",
+  [SERIES.anythingBut]: "ruled-out-what",
 };
 
-/** List verb gloss by join series ([list-verbs.md](../../docs/grammar/intermediate/list-verbs.md#list-verbs)). */
-export const LIST_VERB: Record<string, string> = {
-  a: "includes",
-  e: "choose",
-  ae: "picks",
-  u: "denies",
-  ua: "excludes",
-  ue: "bars",
-  o: "prioritizes",
-  ao: "starts-with",
-  oe: "equates",
-  uo: "deprioritizes",
+/** List verb gloss by join series job ([list-verbs.md](../../docs/grammar/intermediate/list-verbs.md#list-verbs)). */
+export const LIST_VERB: Readonly<Partial<Record<Series, string>>> = {
+  [SERIES.and]: "includes",
+  [SERIES.orExactlyOne]: "choose",
+  [SERIES.andOr]: "picks",
+  [SERIES.not]: "denies",
+  [SERIES.everythingBut]: "excludes",
+  [SERIES.anythingBut]: "bars",
+  [SERIES.rankMore]: "prioritizes",
+  [SERIES.inOrder]: "starts-with",
+  [SERIES.equalRank]: "equates",
+  [SERIES.rankLess]: "deprioritizes",
 };
 
-/** Join-relation gloss by join series ([join-relations.md](../../docs/grammar/intermediate/join-relations.md#join-relations)). */
-export const JOIN_RELATION: Record<string, string> = {
-  a: "including",
-  e: "exclusive-for",
-  ae: "open-to",
-  u: "against",
-  ua: "without",
-  ue: "anything-but",
-  o: "prioritizing",
-  ao: "starting-with",
-  oe: "on-a-par",
-  uo: "deprioritizing",
+/** Join-relation gloss by join series job ([join-relations.md](../../docs/grammar/intermediate/join-relations.md#join-relations)). */
+export const JOIN_RELATION: Readonly<Partial<Record<Series, string>>> = {
+  [SERIES.and]: "including",
+  [SERIES.orExactlyOne]: "exclusive-for",
+  [SERIES.andOr]: "open-to",
+  [SERIES.not]: "against",
+  [SERIES.everythingBut]: "without",
+  [SERIES.anythingBut]: "anything-but",
+  [SERIES.rankMore]: "prioritizing",
+  [SERIES.inOrder]: "starting-with",
+  [SERIES.equalRank]: "on-a-par",
+  [SERIES.rankLess]: "deprioritizing",
 };
 
 /**

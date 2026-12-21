@@ -4,6 +4,7 @@
  */
 import { assertNever } from "../assert.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { seriesCode } from "../parse/series-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
@@ -236,7 +237,7 @@ export function wordParts(word: MorphWord): WordPart[] {
         layout.take("hook", writtenHookForm(family.hook), family.hook);
         layout.take("seam", "x");
       }
-      layout.take("series", family.series);
+      layout.take("series", seriesCode(family.series));
       layout.tail(word);
       break;
     case "tag":

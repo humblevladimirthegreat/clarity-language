@@ -901,7 +901,7 @@ function peg$parse(input, options) {
   function peg$f281(hook, series) {    return "l";  }
   function peg$f282(hook, series) {    return "m";  }
   function peg$f283(hook, series) {    return "r";  }
-  function peg$f284(hook, series, ending, plural) {    return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series], ["family.hook", hook]]);  }
+  function peg$f284(hook, series, ending, plural) {    return shapeFields([["ending", ({"l":"concrete","m":"abstract","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]], ["family.hook", hook]]);  }
   function peg$f285(hook) {    return "x";  }
   function peg$f286(hook) {    return hook;  }
   function peg$f287(vowels) {    return "m";  }
@@ -915,7 +915,7 @@ function peg$parse(input, options) {
   function peg$f295(series) {    return "rl";  }
   function peg$f296(series) {    return "rm";  }
   function peg$f297(series) {    return "rn";  }
-  function peg$f298(series, ending) {    return shapeFields([["ending", ({"rth":"standInBack","rl":"standInLocked","rm":"standInOpen","rn":"standInNamed"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]);  }
+  function peg$f298(series, ending) {    return shapeFields([["ending", ({"rth":"standInBack","rl":"standInLocked","rm":"standInOpen","rn":"standInNamed"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"a":"and","o":"rankMore","e":"orExactlyOne","u":"not"})[series]]]);  }
   function peg$f299() {    return "ao";  }
   function peg$f300() {    return "ua";  }
   function peg$f301() {    return "uo";  }
@@ -933,7 +933,7 @@ function peg$parse(input, options) {
   function peg$f313(series) {    return "m";  }
   function peg$f314(series) {    return "n";  }
   function peg$f315(series) {    return "r";  }
-  function peg$f316(series, ending, plural) {    return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", series]]);  }
+  function peg$f316(series, ending, plural) {    return shapeFields([["ending", ({"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"})[ending]], ["plural", (plural != null)], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]);  }
   function peg$f317() {    return "ao";  }
   function peg$f318() {    return "ua";  }
   function peg$f319() {    return "uo";  }
@@ -945,7 +945,7 @@ function peg$parse(input, options) {
   function peg$f325() {    return "u";  }
   function peg$f326() {    return "e";  }
   function peg$f327(series) {    return "rth";  }
-  function peg$f328(series, ending) {    return shapeFields([["ending", ({"rth":"standInBack"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]);  }
+  function peg$f328(series, ending) {    return shapeFields([["ending", ({"rth":"standInBack"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]);  }
   function peg$f329() {    return "ao";  }
   function peg$f330() {    return "ua";  }
   function peg$f331() {    return "uo";  }
@@ -957,7 +957,7 @@ function peg$parse(input, options) {
   function peg$f337() {    return "u";  }
   function peg$f338() {    return "e";  }
   function peg$f339(series) {    return "ln";  }
-  function peg$f340(series, ending) {    return shapeFields([["ending", ({"ln":"nameInstance"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", series]]);  }
+  function peg$f340(series, ending) {    return shapeFields([["ending", ({"ln":"nameInstance"})[ending]], ["plural", shapeUnset], ["family.kind", "joinMarker"], ["family.series", ({"ao":"inOrder","ua":"everythingBut","uo":"rankLess","ae":"andOr","oe":"equalRank","ue":"anythingBut","a":"and","o":"rankMore","u":"not","e":"orExactlyOne"})[series]]]);  }
   function peg$f341(payload) {    return "rl";  }
   function peg$f342(payload) {    return "rm";  }
   function peg$f343(payload) {    return "rn";  }

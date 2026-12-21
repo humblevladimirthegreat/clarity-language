@@ -8,6 +8,7 @@ import { type Conditional, type Ctx, type Frames, type Literal, type Part, type 
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -97,7 +98,7 @@ export function detailRange(detail: Detail): { ends: [LexWord, LexWord]; range: 
 /** R3-1 row 8: an *or* list with a row: `e` or `ae`, ending `-l` or `-m`. */
 export function orRow(list: ListTerm): boolean {
   const { series, ending } = list.values;
-  return (series === "e" || series === "ae") && (ending === ENDING.concrete || ending === ENDING.abstract);
+  return (series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract);
 }
 
 /**
@@ -127,7 +128,7 @@ export function denied(items: readonly { slot: string; sign?: number }[], j: num
  * Row 52: a written statement act word, `yal`, `yam` or `yar` (speech-moves.md#speech-act-beginner): the reading
  * takes the row its body takes, as with no act word, and the word goes to the notes. Every other act word has no row.
  */
-export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === "a" && (f.values["ending"] === ENDING.concrete || f.values["ending"] === ENDING.abstract || f.values["ending"] === ENDING.resume);
+export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.values["series"] === SERIES.and && (f.values["ending"] === ENDING.concrete || f.values["ending"] === ENDING.abstract || f.values["ending"] === ENDING.resume);
 
 /** A claim with no role, predicate, verb, detail or clause (a call alone, `yazozon.`). */
 /**
@@ -136,7 +137,7 @@ export const statementAct = (f: Frame): boolean => f.key === "edge:force" && f.v
  */
 export function answerable(reading: Reading): boolean {
   const force = reading.frames.find((f) => f.key === "edge:force");
-  if (force && !(force.values["series"] === "a" || force.values["ask"] === "yesNo")) return false;
+  if (force && !(force.values["series"] === SERIES.and || force.values["ask"] === "yesNo")) return false;
   if (reading.unread.length || reading.claim.clauses || isEmptyClaim(reading.claim)) return false;
   if (!reading.frames.every((f) => f.key === "edge:force" || f.key === "slot:newMember" || f.key === "edge:vocative")) return false;
   const negative = negativeBody(reading.claim);
@@ -151,7 +152,7 @@ export function negativeBody(claim: Claim): ListTerm | undefined {
   const lists = claimTerms(claim).filter((t): t is ListTerm => t.kind === "list");
   const only = lists.length === 1 ? lists[0]! : undefined;
   if (!only || only.parts.length !== 1 || only.members.length !== 1 || only.shared.length || only.bound) return undefined;
-  return only.frames?.length && only.frames.every((f) => f.key === "joinSeries:u") ? only : undefined;
+  return only.frames?.length && only.frames.every((f) => f.key === "joinSeries:not") ? only : undefined;
 }
 
 export function isEmptyClaim(claim: Claim): boolean {
@@ -167,7 +168,7 @@ export function over(reading: Reading, a: Frame, b: Frame): boolean {
 function thulDenied(reading: Reading): Frame | undefined {
   const lists = reading.stanceLists ?? [];
   const only = lists.length === 1 ? lists[0]! : undefined;
-  const member = only?.key === "joinSeries:u" && only.values["ending"] === ENDING.concrete && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
+  const member = only?.key === "joinSeries:not" && only.values["ending"] === ENDING.concrete && !only.details?.length && only.members.length === 1 ? only.members[0] : undefined;
   return member && !("kind" in member && member.kind === "stanceList") ? (member as Frame) : undefined;
 }
 
@@ -277,7 +278,7 @@ export function fragment(reading: Reading): Why | undefined {
     : reading.links.find((l) => l.kind === "standIn" || l.kind === "hookResume" || (l.key === "edge:hook" && !c.roles.z && !c.details.length));
   if (dangling) return { construction: "fragment", key: dangling.key, reason: "fragment" };
   if (c.details.length) return undefined;
-  const f = c.roles.z?.kind === "list" ? termFrames(c.roles.z).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:u") : undefined;
+  const f = c.roles.z?.kind === "list" ? termFrames(c.roles.z).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:not") : undefined;
   return f ? { construction: "fragment", key: f.key, reason: "fragment" } : undefined;
 }
 
@@ -298,7 +299,7 @@ export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
 }
 
 export function isOrList(term: Term): term is ListTerm {
-  return term.kind === "list" && (term.values["series"] === "e" || term.values["series"] === "ae") && term.parts.length === 1 && !term.frames?.length && !term.bound;
+  return term.kind === "list" && (term.values["series"] === SERIES.orExactlyOne || term.values["series"] === SERIES.andOr) && term.parts.length === 1 && !term.frames?.length && !term.bound;
 }
 
 export function termFrames(term: Term): Frame[] {
@@ -372,7 +373,7 @@ export function existenceClaim(reading: Reading): Claim | undefined {
   const z = c.roles.z;
   if (!z || c.roles.d || c.roles.b || c.predicate.length || c.details.length || c.clauses || !isExistenceVerb(c.verb)) return undefined;
   const fresh = z.kind === "thing" && !z.named && reading.frames.some((f) => f.key === "slot:newMember" && f.hosted === z);
-  const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && f.hosted === z);
+  const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && f.hosted === z);
   return fresh || every ? { roles: { z }, predicate: [], details: [] } : undefined;
 }
 

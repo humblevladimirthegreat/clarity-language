@@ -29,6 +29,10 @@ import { isParseRejection } from "./try-parse.js";
 import { shownExpected } from "./expected-list.js";
 import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
+import { seriesSpelling, type Series } from "./series-jobs.js";
+
+/** A join's series as a word card shows it: the default inventory's spelling. */
+const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory());
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -301,7 +305,7 @@ function familyChips(family: MorphWordFamily): string[] {
     case "hookCompound":
       return [`hook-compound ${family.hook}`, `stem ${family.leftRoot}`];
     case "joinMarker":
-      return family.hook ? [`hook ${family.hook}`, `join ${family.series}`] : [`join ${family.series}`];
+      return family.hook ? [`hook ${family.hook}`, `join ${spellSeries(family.series)}`] : [`join ${spellSeries(family.series)}`];
     case "writingSpan": {
       const marks = family.marks.length ? family.marks.join("") : "";
       return [`writing ${family.bracket}${marks}`];
@@ -327,7 +331,7 @@ export function chipsFor(word: LexWord): string[] {
   if (word.bl) chips.push("bl-");
   if (word.plural) chips.push("-x");
   if ((word.reading === "standIn" || word.reading === "standInNamed" || word.reading === "standInBack") && word.family.kind === "joinMarker") {
-    chips.push(`stand-in ${word.family.series}`);
+    chips.push(`stand-in ${spellSeries(word.family.series)}`);
   } else {
     chips.push(...familyChips(word.family));
   }
@@ -390,7 +394,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     if (family.hook) rows.push({ label: "hook", value: family.hook });
     rows.push({
       label: word.reading === "standIn" || word.reading === "standInNamed" ? "stand-in" : "series",
-      value: family.series,
+      value: spellSeries(family.series),
     });
   } else if (family.kind === "foreign") {
     rows.push({ label: "foreign", value: family.payload });
@@ -420,7 +424,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   const family = word.family;
 
   if (family.kind === "joinMarker" && family.hook) {
-    return { line: `hooked join ${family.hook} + ${family.series}`, href: "hooked-joins.html#hooked-joins" };
+    return { line: `hooked join ${family.hook} + ${spellSeries(family.series)}`, href: "hooked-joins.html#hooked-joins" };
   }
   if (family.kind === "x" && family.xFamily === "sake") {
     return { line: "sakes (sake + th)", href: "sakes.html" };
@@ -472,9 +476,9 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   }
   if (family.kind === "joinMarker") {
     if (sharedRole === "scale" || sharedRole === "equative") {
-      return { line: `rank join ${family.series}`, href: "comparatives.html" };
+      return { line: `rank join ${spellSeries(family.series)}`, href: "comparatives.html" };
     }
-    return { line: `join ${family.series}`, href: "joins.html" };
+    return { line: `join ${spellSeries(family.series)}`, href: "joins.html" };
   }
   if (family.kind === "hook") {
     return { line: "hook", href: "hooks.html" };
@@ -559,7 +563,7 @@ function pushIndex(into: number[], index: number | undefined) {
 
 function joinLabel(joins: LexWord[], shared: Map<string, SharedRole>): string {
   const first = joins[0];
-  const series = first?.family.kind === "joinMarker" ? first.family.series : "join";
+  const series = first?.family.kind === "joinMarker" ? spellSeries(first.family.series) : "join";
   const role = first ? shared.get(first.raw) : undefined;
   if (role === "scale") return `rank join ${series}`;
   if (role === "equative") return `equative join ${series}`;

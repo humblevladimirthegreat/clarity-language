@@ -402,10 +402,10 @@ export const grammar = {
     // One row per act vowel; the soft ending's `force.soft` is questions.md's. A set row over
     // `parser.FORCE_CONSTRUCTIONS` would write `force.soft` too, so the four are written out (run-state R1).
     {
-      id: "force.a",
+      id: "force.and",
       shape: "word",
       summary: "yal statement",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "a" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "and" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       solve: {
         takes: ["edge:force"],
@@ -441,10 +441,10 @@ export const grammar = {
       prefer: { implied: "statementAct" },
     },
     {
-      id: "force.e",
+      id: "force.orExactlyOne",
       shape: "word",
       summary: "yel question",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -460,10 +460,10 @@ export const grammar = {
       differ: [["yel zodozel vowurol.", "zodozel vowurol."]],
     },
     {
-      id: "force.o",
+      id: "force.rankMore",
       shape: "word",
       summary: "yol command",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "o" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "rankMore" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [
@@ -482,10 +482,10 @@ export const grammar = {
       differ: [["yol vowurol.", "yul vowurol."], ["yol vowurol.", "yom vowurol."], ["yor vowurol.", "yom vowurol."]],
     },
     {
-      id: "force.u",
+      id: "force.not",
       shape: "word",
       summary: "yul prohibition",
-      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "u" }],
+      slots: [{ set: "parser.FORCE_CONSTRUCTIONS", root: "not" }],
       reads: { class: "frame:force", classKey: "edge:force" },
       status: "allowed",
       cite: [

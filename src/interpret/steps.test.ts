@@ -98,9 +98,9 @@ describe("steps: infer", () => {
 
   it("universals-domains.md#universals-domains-generics: closed zul + kind (no K) gives the instance its denial covers", () => {
     const none = readText("zul gobozal vewobol.", tables)[0]!.claim.roles.z!;
-    const instance = universalInstance(none, "u");
+    const instance = universalInstance(none, "not");
     assert.ok(instance?.kind === "thing" && instance.root === rootOf("penguin"));
     assert.equal(universalInstance(none), undefined);
-    assert.equal(universalInstance(readText("zual gogozel vezuvel.", tables)[0]!.claim.roles.z!, "u"), undefined);
+    assert.equal(universalInstance(readText("zual gogozel vezuvel.", tables)[0]!.claim.roles.z!, "not"), undefined);
   });
 });

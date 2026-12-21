@@ -11,6 +11,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /**
  * A hinge's condition: its hosted clause, the sentence a backward stand-in (`blarth`, stand-in-vowels.md#stand-in-back)
@@ -60,8 +61,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   // A named cause with an *or* outcome or a possible outcome would claim the name; it has no row.
   if (named && (orOut || mayOver === "outcome")) return bad;
   const restrictor = frames.restrictor?.values;
-  const always = restrictor?.["series"] === "ua" && restrictor["ending"] === ENDING.concrete;
-  const often = restrictor?.["series"] === "ua" && restrictor["ending"] === ENDING.abstract;
+  const always = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.concrete;
+  const often = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.abstract;
   if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return bad;
   if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return bad;
   if (mayOver && (denied || frames.hinge || body.length)) return bad;
@@ -192,7 +193,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   // R3-5: MAY inside the condition makes the condition a chance (causation.md#if): the hinge rows' `in: "condition"` pairs.
   const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules";
   // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
-  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === "u");
+  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
   if (unless && mayCond) return bad;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return bad;
@@ -448,8 +449,8 @@ export function orList(tr: Translator, reading: Reading, claim: Claim, list: Lis
 export function orBounds(tr: Translator, list: ListTerm, items: { text: string; slot: string; sign?: number }[], ctx: Ctx, key: string = ctx.id, under: Literal[] = []): void {
   const { series, ending } = list.values;
   const w = (t: string): string => tr.w(ctx, t);
-  const atLeast = ending === ENDING.concrete || series === "ae";
-  const atMost = series === "e";
+  const atLeast = ending === ENDING.concrete || series === SERIES.andOr;
+  const atMost = series === SERIES.orExactlyOne;
   const said = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? `neg(${it.text})` : it.text);
   const unsaid = (it: { text: string; sign?: number }): string => w((it.sign ?? 1) < 0 ? it.text : `neg(${it.text})`);
   for (const it of items) tr.rule({ ...ctx, choice: true }, said(it), under);

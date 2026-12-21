@@ -21,6 +21,7 @@ import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -161,11 +162,11 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       const at = l.to ? tr.byId.get(l.to) : undefined;
       const to = at && (checkedBack(tr, at) ?? at);
       const force = to?.frames.find((f) => f.key === "edge:force");
-      const command = force?.values["series"] === "o" || force?.values["series"] === "u";
-      if (["ua", "oe", "ae", "ue"].includes(series) || ((series === "ao" || series === "uo") && (!to || command))) out.used.push(l);
-      else if ((series === "ao" || series === "uo") && to && answerable(to)) {
+      const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
+      if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
+      else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && answerable(to)) {
         out.used.push(l);
-        out.answer = { to, sign: series === "ao" ? 1 : -1 };
+        out.answer = { to, sign: series === SERIES.inOrder ? 1 : -1 };
       }
     }
   }
@@ -281,11 +282,11 @@ type End = { term: string; slot?: string; body?: Literal[] };
 function clauseJob(list: ListTerm): ClauseJob | undefined {
   const { series, ending } = list.values;
   if (list.frames?.length || list.sharedDetails?.length) return undefined;
-  if (series === "a" && ending === ENDING.named) return isThenNot(list.join) ? "thenNot" : "seq";
+  if (series === SERIES.and && ending === ENDING.named) return isThenNot(list.join) ? "thenNot" : "seq";
   if (ending !== ENDING.concrete && ending !== ENDING.abstract) return undefined;
-  if (series === "a") return "and";
-  if (series === "e" || series === "ae") return "or";
-  if (series === "u") return "deny";
+  if (series === SERIES.and) return "and";
+  if (series === SERIES.orExactlyOne || series === SERIES.andOr) return "or";
+  if (series === SERIES.not) return "deny";
   return undefined;
 }
 
@@ -296,7 +297,7 @@ function clauseJob(list: ListTerm): ClauseJob | undefined {
 export function verbDenial(claim: Claim): ListTerm | undefined {
   const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
   const d = lists[0];
-  return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:u") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
+  return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:not") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
 }
 
 /** Whether each `then` step inside `node` runs between clauses: no *or* list, denial or `xun` list is a step's end. */
@@ -532,10 +533,10 @@ function groupItem(tr: Translator, node: ListNode, key: string, k: number | stri
     const { series, ending } = node.list.values;
     const rest = (j: number): Literal[] => items.flatMap((_, i) => (i === j ? [] : denied(items, i)));
     const none = items.flatMap((_, i) => denied(items, i));
-    items.forEach((_, j) => tr.rule(ctx, text, series === "e" ? [...held(items, j), ...rest(j)] : held(items, j)));
-    if (series === "e" && ending === ENDING.abstract) tr.rule(ctx, text, none);
+    items.forEach((_, j) => tr.rule(ctx, text, series === SERIES.orExactlyOne ? [...held(items, j), ...rest(j)] : held(items, j)));
+    if (series === SERIES.orExactlyOne && ending === ENDING.abstract) tr.rule(ctx, text, none);
     else tr.rule(ctx, `neg(${text})`, none);
-    if (series === "e") items.forEach((_, j) => items.forEach((_, i) => i > j && tr.rule(ctx, `neg(${text})`, [...held(items, j), ...held(items, i)])));
+    if (series === SERIES.orExactlyOne) items.forEach((_, j) => items.forEach((_, i) => i > j && tr.rule(ctx, `neg(${text})`, [...held(items, j), ...held(items, i)])));
     else for (const item of items) tr.rule(ctx, unsaid(item), [gone]);
     return { text, slot, sign: 1 };
   }

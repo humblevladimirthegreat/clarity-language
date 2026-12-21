@@ -115,7 +115,7 @@ export function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined
   return undefined;
 }
 
-/** Whether a list term carries the join frame `key` (`joinSeries:u`, `joinSeries:ue`). */
+/** Whether a list term carries the join frame `key` (`joinSeries:not`, `joinSeries:anythingBut`). */
 export function denies(t: ListTerm, key: string): boolean {
   return !!t.frames?.some((f) => f.key === key);
 }
@@ -147,7 +147,7 @@ export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadSh
   if (frames.universal && shape.bound) return { row: 92, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(B[X])"], sign: h.sign, wrap } };
   if (frames.universal) return { row: shape.anyKind ? 88 : 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
   if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
-  if (shape.denial) return { row: denies(shape.denial, "joinSeries:ue") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
+  if (shape.denial) return { row: denies(shape.denial, "joinSeries:anythingBut") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
   return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
 }
 

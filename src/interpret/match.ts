@@ -21,6 +21,7 @@ import { asMember, claimMemberLists, collective, compoundHeads, throughAnteceden
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
 
 export { throughAntecedent };
 
@@ -264,7 +265,7 @@ function sharedMatch(query: readonly Detail[], target: readonly Detail[], state:
 function ratioFactor(list: Extract<Term, { kind: "list" }>): { scale: Detail; factor: LexWord } | undefined {
   const shared = list.sharedDetails ?? [];
   const scale = shared[0];
-  if (list.members.length !== 2 || list.values["series"] !== "oe" || shared.length !== 1 || scale?.values["role"] !== "equative") return undefined;
+  if (list.members.length !== 2 || list.values["series"] !== SERIES.equalRank || shared.length !== 1 || scale?.values["role"] !== "equative") return undefined;
   const inner = scale.details ?? [];
   const factor = inner.length === 1 && inner[0]!.kind === "amount" ? detailNumber(inner[0]!) : undefined;
   return factor && { scale, factor };
@@ -434,7 +435,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
  * path. Not a switch: nothing is widened or inferred, and the matcher never decides the claim holds.
  */
 function deniedMember(query: Term, target: Term, state: State, at: string): boolean {
-  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== "u" || target.bound) return false;
+  if (query.kind === "list" || target.kind !== "list" || target.values["series"] !== SERIES.not || target.bound) return false;
   return target.members.some((member, i) =>
     tryIn(state, () => {
       if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;
@@ -723,24 +724,24 @@ function frameMembers(list: StanceList): Frame[] {
   return list.members.flatMap((m) => ("kind" in m && m.kind === "stanceList" ? frameMembers(m) : [m as Frame]));
 }
 
-function standingOf(series: string, index: number, size: number): Pick<ListStanding, "standing" | "rank"> {
+function standingOf(series: Series, index: number, size: number): Pick<ListStanding, "standing" | "rank"> {
   switch (series) {
-    case "u":
+    case SERIES.not:
       return { standing: "denied" };
-    case "ua":
-    case "ue":
+    case SERIES.everythingBut:
+    case SERIES.anythingBut:
       return { standing: "excluded" };
-    case "o":
+    case SERIES.rankMore:
       return { standing: "ranked", rank: index + 1 };
-    case "uo":
+    case SERIES.rankLess:
       return { standing: "ranked", rank: size - index };
-    case "ao":
+    case SERIES.inOrder:
       return { standing: "inOrder", rank: index + 1 };
-    case "oe":
+    case SERIES.equalRank:
       return { standing: "equal" };
-    case "a":
-    case "e":
-    case "ae":
+    case SERIES.and:
+    case SERIES.orExactlyOne:
+    case SERIES.andOr:
       return { standing: "listed" };
     default:
       throw new Error(`stance list with unknown join series \`${series}\``);
@@ -751,8 +752,10 @@ function standingOf(series: string, index: number, size: number): Pick<ListStand
 export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   const out = new Map<Frame, ListStanding[]>();
   for (const list of reading.stanceLists ?? []) {
-    const series = list.values["series"];
-    invariant(series !== undefined, () => `stance list \`${list.key}\` has no join series`);
+    const value = list.values["series"];
+    invariant(value !== undefined, () => `stance list \`${list.key}\` has no join series`);
+    invariant(isSeries(value), () => `stance list with unknown join series \`${value}\``);
+    const series = value;
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";
       const frames = nested ? frameMembers(member) : [member as Frame];

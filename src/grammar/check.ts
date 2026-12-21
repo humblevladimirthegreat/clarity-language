@@ -32,7 +32,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
-import { DECISIONS_PAGE, MEMBER, citesOf, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
+import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
@@ -245,7 +245,7 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
       if (!row.memberEntries) continue;
       const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);
       const set = row.eachMember && at >= 0 ? row.slots![at]!.set! : undefined;
-      const members = set ? membersOf(set) : [];
+      const members = set ? membersOf(set).map((member) => memberKey(set, member)) : [];
       for (const [member, entry] of Object.entries(row.memberEntries)) {
         if (!members.includes(member)) add(row.id, `memberEntries ${member} is no member of the row's set${set ? ` ${set}` : " (it has no eachMember set)"}`);
         anchor(row.id, `memberEntries ${member} taughtAt`, entry?.taughtAt);

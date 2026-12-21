@@ -420,7 +420,7 @@ A hook at the front is glue only when the next word is not a `bl-`{data-form=for
 ### Extra noun (`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after the hook) {#extra-noun}
 <!-- Agent summary: a hook right before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = an English preposition: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun is the landmark (place, source or goal) and the vowel says how the act relates to it. `al` = *in* (`zodozel vezuvel al blohahal.`), `el` = *at*, `ul` = *from*, `ol` = *for*: who or what the act is meant for; with a person or group, who it is meant to benefit (`zazozon vuguyol ol blalazun.`); with a thing, what it is meant to get (`zazozon vowurol ol blanal.` = walks for a book). Memory aid from the join series: `a`{data-form=parser.JOIN_SERIES.and} included (*in*), `u`{data-form=parser.JOIN_SERIES.not} taken out (*from*), `e`{data-form=parser.JOIN_SERIES.or-exactly-one} one point (*at*), `o`{data-form=parser.JOIN_SERIES.rank/more} ranked first, meant for (*for*). `ol` describes the act and names no one's aim, which is `thovam`. These hooks take `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (pinned, knowing#ending-traits): the exact place, point, source or goal. *Where?* = `blar` after the hook (`el blar`, `ul blar`). A recipient takes no hook (`zazozon daral varal balazun.` = pays Alazun money; `zazozon daral varal ol blalazun.` = pays money for Alazun). The landmark rule (#landmark-test, the one statement every later hook page links): a hook's landmark is always a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient. A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`). Where something is = the noun, no verb, then the hook and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, in place of a `/ɡ/` word (`zodozel al blohahal.` = a dog is in a house). Deny a place claim = `blul`, the `u`{data-form=parser.JOIN_SERIES.not} join, on its landmark (`zazozon el blohahal blul.` = Azozon isn't at the house), a plain denial that says nothing about where Azozon is; two landmarks before it = *neither … nor* (`zazozon el blohahal blezahol blul.`); *somewhere other than the house* = `blur` (`zazozon el blohahal blur.`). At the front of a sentence: next word `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → extra-noun hook (`al blohahal zazozon vowurol.`), otherwise glue (`al zazozon vowurol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-noun | rows 4292f4fd9f39 | prose 4c1a46b45c33 | confirmed by agent 2026-12-17, prose changed
+stamp: #extra-noun | rows 574f01a0e873 | prose 4c1a46b45c33 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/hooks/core.ts)
 row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   slot: hook job plainLandmark
@@ -430,8 +430,8 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
-  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root u {parser.JOIN_SERIES})
-  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+  template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})
+  reads: frame:polarity | family polarity | reach list | key joinSeries:not
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   also cites: hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun
   accept: zazozon el blohahal blul.
@@ -547,11 +547,11 @@ With two landmarks before `blul`, you deny both, as with any `u`{data-form=parse
 ### Since, while, at the moment when (a hook on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). One rule when the time is an event: a hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time: `ul blarl` since, `el blarl` at the moment when, `al blarl` while / during (`zazozon vowurol ul blarl zalazun vezuvel.`, `zazozon vehohel al blarl zalazun vowurol.`). The pair goes after the main clause, because the sentence after `blarl` runs to the period; as a short answer, the pair and the event can stand alone. `ol` has no time reading and takes no `blarl`; without `blarl`, a hook takes a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo: leave the starting point behind. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #since | rows 97312455f612 | prose 8dc64c7a53a3 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #since | rows a12e7e8ab06b | prose 8dc64c7a53a3 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root a, except hook vowels a|e|oe -m + standIn root a]
+  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root and, except hook vowels a|e|oe -m + standIn root and]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time

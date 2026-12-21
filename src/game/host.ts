@@ -16,6 +16,7 @@ import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */
 export const UNMADE = "";
@@ -512,7 +513,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (claim.clauses && forceOf(reading) !== "command") out.push("a clause join");
     const force = reading.frames.find((f) => f.family === "force")?.values["series"];
     const verb = claim.verb;
-    if ((!force || force === "a") && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {
+    if ((!force || force === SERIES.and) && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {
       out.push(`the verb ${verb.head.raw}`);
     }
     return out;

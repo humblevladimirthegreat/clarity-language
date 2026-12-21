@@ -25,6 +25,7 @@ import { isUnitWord } from "../parse/stock-units.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -649,7 +650,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
     }
     return scale;
   });
-  const direction = wordValues(join, here.ctx.options.tables)["series"] === "uo" ? "opposite" : "same";
+  const direction = wordValues(join, here.ctx.options.tables)["series"] === SERIES.rankLess ? "opposite" : "same";
   here.reading.links.push(link("covarying", "reading:covarying", [], { values: { direction, scales: scales.join(",") } }));
 }
 

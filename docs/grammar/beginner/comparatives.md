@@ -113,11 +113,11 @@ Without the degree word, this is `zazozon zalazun zol gamahum.` again, which say
 <a id="as-as"></a>
 <!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rank/more} then `e`{data-form=parser.JOIN_SERIES.or-exactly-one}), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zoel`) = exact; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe`{data-form=parser.JOIN_SERIES.equal-rank} ≈ rank then choice (one shared rank). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #equatives-oe-shared-scale | rows 9ed7e61ba03c | prose 3c908f3d679d | confirmed by agent 2026-12-17, prose unchanged
+stamp: #equatives-oe-shared-scale | rows da0a3b1e9e91 | prose 3c908f3d679d | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)
 row reserved.tieDegree | partner | closed | rejects tieDegree
   slot: w
-  partner: before root oe {parser.JOIN_SERIES} [forbidden, adjacent]
+  partner: before root equalRank {parser.JOIN_SERIES} [forbidden, adjacent]
   at: afterListJoin
   decision: D-83
   advice: Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).

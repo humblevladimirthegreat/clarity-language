@@ -169,7 +169,7 @@ const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused",
 function positive(claim: Claim): { claim: Claim; negated: boolean } {
   // Row 75: a verbless place claim's landmark too (*Azozon isn't at the house?*).
   for (const t of deniableTerms(claim)) {
-    if (t.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:u") || t.members.length !== 1 || t.parts.length !== 1) continue;
+    if (t.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:not") || t.members.length !== 1 || t.parts.length !== 1) continue;
     return { claim: replaceTerm(claim, t, t.members[0]!), negated: true };
   }
   return { claim, negated: false };

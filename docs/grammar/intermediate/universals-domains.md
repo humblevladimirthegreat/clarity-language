@@ -50,7 +50,7 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua`{data-form=parser.JOIN_SERIES.everything-but} join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua`{data-form=parser.JOIN_SERIES.everything-but} join takes no `-x`{data-form=form.roleLetter.joiner}. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x`{data-form=form.roleLetter.joiner} on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #universals-domains-generics | rows 8cdc32d020a9 | prose 2e42ffad60cf | confirmed by agent 2026-12-21, prose unchanged
+stamp: #universals-domains-generics | rows 0be627ab8c4e | prose 2e42ffad60cf | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/joins/universals.ts)
 form u
 row shared.kind | partner | allowed
@@ -70,10 +70,10 @@ row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniver
   accept: zual gogozel vezuvel.
   teach: zual gogozel vehohel. ; yol duel gogozel vohurol.
   reject: zual gogozelx vezuvel.
-row scope.joinSeries.u.kind | partner | allowed
-  slot: root u -l
+row scope.joinSeries.not.kind | partner | allowed
+  slot: root not -l
   partner: after g [required, adjacent]
-  reads: frame:binder | family binder | reach clause | key joinSeries:u:kind
+  reads: frame:binder | family binder | reach clause | key joinSeries:not:kind
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
   also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every
   accept: zul gogozel vehohel.
@@ -221,11 +221,11 @@ Two English forms close to *every* are said another way. Free-choice *any cat wi
 ### The kind itself (`zuan`) {#kind-reference}
 <!-- Agent summary: the kind itself = `zuan` + the kind after it on `/ɡ/` (`zuan gedozel gedozem.` = the dodo is extinct; `zar duan gamowol vebuyom.`): neither one member nor every member, one individual (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as on a person's name). Verb and adjectives stay singular; kind word takes no `-x`{data-form=form.roleLetter.joiner}; a further `/ɡ/` = property claim, never *there is …*. Test: could one member have the property? No (rare, extinct, invented) → `zuan` (`zuan guwozul guyazum.`); yes (sleepy) → `zual` / `zuam` (`zuam guwozul guzemel.`). Table: `zual gogozel` every cat, no exceptions; `zuam gogozel` cats in general; `zuan gogozel` the cat as a species; `zual gogozel` + collective `-x`{data-form=form.roleLetter.joiner} on the verb = all the cats together; `zual gogozel zul` = not every cat. A cause or condition on a `zuan` clause is about the kind, not each member. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #kind-reference | rows 36028688b555 | prose d47c3a0c6c0d | confirmed by agent 2026-12-21, prose unchanged
+stamp: #kind-reference | rows 42aafc569b23 | prose d47c3a0c6c0d | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/joins/universals.ts)
 form ua
 row reading.kind | partner | allowed
-  slot: root ua -n
+  slot: root everythingBut -n
   partner: after g [required, adjacent]
   reads: structure | key reading:kind
   also cites: universals-domains.md#kind-reference, universals-domains.md#kind-reference, universals-domains.md#kind-reference
@@ -350,11 +350,11 @@ Once the set is named, the listener can name someone in it, which an unbounded *
 ### Bound tags {#bound-tags}
 <!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x`{data-form=form.roleLetter.joiner} on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bound-tags | rows df08c8703bfe | prose 3577fe1e35b6 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #bound-tags | rows bcda58e0941a | prose 3577fe1e35b6 | confirmed by agent 2026-12-21, prose unchanged
 rows: 4 (src/grammar/joins/universals.ts)
 row tagConstantBound | partner | closed | rejects tagConstantBound
   slot: -n
-  partner: before root ua !-n [forbidden, adjacent]
+  partner: before root everythingBut !-n [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
   decision: D-71
@@ -365,7 +365,7 @@ row tagConstantBound | partner | closed | rejects tagConstantBound
   reject: zual gogozel zwan vezuvel.
 row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   slot: *
-  partner: before root u -l [forbidden, adjacent]
+  partner: before root not -l [forbidden, adjacent]
   at: afterListJoin
   predicate: enforceFenceTag (kept as code)
   decision: D-73

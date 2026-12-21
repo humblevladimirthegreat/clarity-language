@@ -8,7 +8,7 @@
  * key not named like a word field is a renamed copy of a field when, over the whole input, every word-part pair that
  * has both holds the same value in both, at least once (`FieldAlias`); a flag (`plural`, `gl`, `bl` …, only ever `x`) is
  * never renamed; `aliases` lists each such pair so a coincidence can be told from a copy.
- * `inKey` counts the uncarried values that are a token of the part key (`joinSeries:ua` holds `ua`).
+ * `inKey` counts the uncarried values that are a token of the part key (`joinSeries:everythingBut` holds `ua`).
  */
 import type { Detail, Frame, Link, Reading, StanceList, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";

@@ -46,7 +46,7 @@ export const grammar = {
       rejection: "tieDegree",
       slots: [{ letters: ["w"] }],
       at: ["afterListJoin"],
-      partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "oe" } },
+      partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "equalRank" } },
       status: "closed",
       decision: "D-83",
       advice: "Say how close the match is with the tie's ending (`zoem`, *about as*), or give a ratio with a factor on `/h/` after the adjective (`zoel gelazem hradol`).",

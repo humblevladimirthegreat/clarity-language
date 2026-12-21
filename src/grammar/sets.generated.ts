@@ -552,7 +552,7 @@ export type ParserExtraNounHooksJob =
   | "using";
 
 /** The members of the `parser.FORCE_CONSTRUCTIONS` set. */
-export type ParserForceConstructionsMember = "a" | "e" | "o" | "soft" | "u";
+export type ParserForceConstructionsMember = "and" | "not" | "orExactlyOne" | "rankMore" | "soft";
 
 /** The members of the `parser.GRADED_STANCE_KINDS` set. */
 export type ParserGradedStanceKindsMember =
@@ -1653,7 +1653,7 @@ export const GRAMMAR_SETS = {
     ],
   },
   "parser.FORCE_CONSTRUCTIONS": {
-    members: ["a", "e", "o", "soft", "u"],
+    members: ["and", "not", "orExactlyOne", "rankMore", "soft"],
   },
   "parser.GRADED_STANCE_KINDS": {
     members: ["decision", "evidential", "may", "mirative", "notional", "phasal", "plan", "want"],

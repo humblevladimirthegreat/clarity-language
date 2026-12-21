@@ -61,7 +61,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d`{data-form=form.roleLetter.object} + `a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that} + `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}) = *that …* as direct object; `derl` (vowel `e`{data-form=parser.STAND_IN_CONSTRUCTIONS.whether}) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); a `/ɡ/` word right after it still describes it, as after any noun; the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 94005bcf441d | prose 8987b7e9acd9 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #dependent-clauses | rows 155335b70c51 | prose 4eb9a0c3ac61 | confirmed by agent 2026-12-21, prose changed
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -84,14 +84,14 @@ row word.ending.standInLocked | word | allowed
   also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol.
-row standIn.a | word | allowed
-  slot: root a {parser.STAND_IN_CONSTRUCTIONS}
+row standIn.that | word | allowed
+  slot: root and {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel darl zalazun vowurol.
-row standIn.e | word | allowed
-  slot: root e {parser.STAND_IN_CONSTRUCTIONS}
+row standIn.whether | word | allowed
+  slot: root orExactlyOne {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   also cites: dependents.md#dependent-clauses, dependents.md#beginner-pick-one, dependents.md#dependent-clauses
   accept: zazozon vayebel derl zalazun vowurol.
@@ -119,28 +119,28 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 5e8f84e29c9b | prose 8987b7e9acd9 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #dependent-clauses | rows f7e58650a5c2 | prose 4eb9a0c3ac61 | confirmed by agent 2026-12-21, prose changed
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
-row standIn.o | word | allowed
-  slot: z|d|b root o {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
+row standIn.to | word | allowed
+  slot: z|d|b root rankMore {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
   also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make
   accept: zazozon vezuyol balazun dorl vehohel.
   teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel. ; zazozon vezuyol balazun dorl vezuyol.
-row standIn.u | word | allowed
-  slot: z|d|b root u {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
+row standIn.lest | word | allowed
+  slot: z|d|b root not {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun durl vehohel.
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 11c0ba3a8660 | prose 8987b7e9acd9 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #dependent-clauses | rows 710e1d79be6a | prose 4eb9a0c3ac61 | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
-row standIn.e.blank | word | allowed
-  slot: root e {parser.STAND_IN_CONSTRUCTIONS}
+row standIn.whether.blank | word | allowed
+  slot: root orExactlyOne {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   solve: fn reportedQuestion
   also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether, questions.md#embedded-whether, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent

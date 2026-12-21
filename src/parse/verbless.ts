@@ -8,6 +8,7 @@ import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
 import { actWord } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {
@@ -213,7 +214,7 @@ export function verblessKind(
   if (verblessClaim(clause, context.shared)) return "claim";
   const before = sentenceBeforeReply(utterances, context.goodbyes, utteranceIndex, bodyIndex);
   // A command or prohibition word (`yol`, `yul`).
-  const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === "o" || word.family.series === "u");
+  const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === SERIES.rankMore || word.family.series === SERIES.not);
   if (command(actWord(utterance.left)) && !(before && command(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
   // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs).
   const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === "z");

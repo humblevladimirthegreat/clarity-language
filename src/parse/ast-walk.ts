@@ -29,6 +29,7 @@ import type {
   VpCoord,
 } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 /** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";
@@ -113,7 +114,7 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
   return (
     part.items.length === 0 &&
     join?.family.kind === "joinMarker" &&
-    join.family.series === "ua" &&
+    join.family.series === SERIES.everythingBut &&
     join.ending === ENDING.named &&
     part.shared.some(isSharedGPackage)
   );
@@ -140,7 +141,7 @@ export function predicateAdjs(clause: Clause, adjs: readonly GPackage[]): GPacka
 
 /**
  * *No K*: a `zul` fence with no items + the kind on shared `/ɡ/` (universals-domains.md#universals-domains-generics): the
- * same shape as *every K*, so its kind is the shared kind and its fence a binder (`joinSeries:u:kind`).
+ * same shape as *every K*, so its kind is the shared kind and its fence a binder (`joinSeries:not:kind`).
  */
 export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
   const join = part.join;
@@ -148,7 +149,7 @@ export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
     part.items.length === 0 &&
     join?.family.kind === "joinMarker" &&
     join.reading === "join" &&
-    join.family.series === "u" &&
+    join.family.series === SERIES.not &&
     join.ending === ENDING.concrete &&
     part.shared.some(isSharedGPackage)
   );

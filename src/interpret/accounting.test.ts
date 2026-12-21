@@ -63,7 +63,7 @@ describe("accounting guard: the drops it catches", () => {
       [["zazozon zalazun zoel gamahum thul."], ["unused shared:equative"]],
       [["zazozon zalazun zoem gelazem hradol."], ["unused shared:equative"]],
       [["zahelan zol wrogel gelazem."], []],
-      [["zahelan zuol wrodol gelazem."], ["noRow joinSeries:uo"]],
+      [["zahelan zuol wrodol gelazem."], ["noRow joinSeries:rankLess"]],
       // R4b-16, R4b-17: a resume pronoun under a universal hinge is the member; a denied one stays left (R4e decision 2).
       [["zual geyel gwozeduyol thewum blarl zeyer veduyol."], []],
       [["zual gogozel vezuvel thohem thul blarl zogozer guzemel."], ["noRow overlay:clause_hinge:th"]],
@@ -84,7 +84,7 @@ describe("accounting guard: the drops it catches", () => {
       // Two verbs' own first mentions are nm(Id, d1) and nm(Id, d2); a verb whose own object is a list of first
       // mentions has no row yet.
       [["zazozon dabedal vugudol daledel vozedal val."], []],
-      [["zazozon zalazun zal dogozel dodozel dal vayebel vozedal val."], ["unused joinSeries:a"]],
+      [["zazozon zalazun zal dogozel dodozel dal vayebel vozedal val."], ["unused joinSeries:and"]],
       // R4c-8: a carried channel is used on a bare sentence.
       [["zalazun thebam throgel vudurul.", "zalazun vudurul vul."], []],
       // R4d-1: lk6, a linker on a question keeps the question's act, so both readings stay left only for edge:force;

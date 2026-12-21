@@ -257,9 +257,9 @@ export const grammar = {
     // ---- a blank inside a dependent (solver row 49: a reported question's blank stays open in the content) ----
     // The `e` stand-in's blank belongs to it, not to the outer act word; the solver's row-49 rule stays a kept function.
     {
-      id: "standIn.e.blank",
+      id: "standIn.whether.blank",
       shape: "word",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       solve: {
         fn: "reportedQuestion",

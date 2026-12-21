@@ -72,7 +72,7 @@ export const grammar = {
           table: {
             row: 69,
             title: "FORMER as a comparison bar: *than it used to be*",
-            keys: "a `slot:bar` frame with the gloss FORMER on the second member of a verbless `joinSeries:o` list of one name, with a shared scale word",
+            keys: "a `slot:bar` frame with the gloss FORMER on the second member of a verbless `joinSeries:rankMore` list of one name, with a shared scale word",
             anchors: "`residue-and-former.md#former-climate`, `bars.md#bars`",
             program: "`holds(more(S, A, former(A))) :- on(Id).`: row 17's rank with the bar as the name's own former level (`zazozon helam zol guzemel.`: `more(S, azozo, former(azozo))`), data that is answered only when asked as said. Any other bar, a bar with a verb, in a tie or after two names, and a holder or a `/b/` on the bar stay left (`slot:bar`)",
           },

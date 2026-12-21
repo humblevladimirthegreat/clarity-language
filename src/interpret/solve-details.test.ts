@@ -141,7 +141,7 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
   it("an empty verb list is left out, not kept writing nothing", () => {
     const t = translate(said(["zazozon godozel vul."]), base);
     assert.deepEqual(t.readings, []);
-    assert.deepEqual(t.left.map((l) => [l.reason, l.key]), [["noRow", "joinSeries:u"]]);
+    assert.deepEqual(t.left.map((l) => [l.reason, l.key]), [["noRow", "joinSeries:not"]]);
     assert.deepEqual(translate(said(["zazozon dur vayebel."]), base).left, []);
   });
 });

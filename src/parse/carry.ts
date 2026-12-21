@@ -35,6 +35,7 @@ import { linkerEnglish } from "./linkers.js";
 import type { ClauseScope, FrameFamily, ScopeFrame } from "./scope.js";
 import { membersWhere, type MemberProfile } from "./scope-profiles.js";
 import { actWord } from "./series.js";
+import { SERIES } from "./series-jobs.js";
 import type { BodyCarry, BodyClause, CarriedFrame, CarryKind, Clause, HUnit, LexWord, Utterance } from "./types.js";
 
 /** The scope-frame keys that start a carry, and the kind each starts. */
@@ -82,7 +83,7 @@ function ownStanceWords(scope: ClauseScope | undefined, kind: CarryKind): LexWor
 function writtenAct(utterance: Utterance): "statement" | "other" | undefined {
   const act = actWord(utterance.left);
   if (!act) return undefined;
-  return act.family.kind === "joinMarker" && act.family.series === "a" ? "statement" : "other";
+  return act.family.kind === "joinMarker" && act.family.series === SERIES.and ? "statement" : "other";
 }
 
 function hUnitOf(clause: Clause, word: LexWord): HUnit | undefined {

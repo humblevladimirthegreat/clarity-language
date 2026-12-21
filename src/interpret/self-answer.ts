@@ -6,6 +6,7 @@
 import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
+import { SERIES } from "../parse/series-jobs.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
@@ -31,7 +32,7 @@ export type SelfAnswer = { tried: Record<SelfCheck, number>; misses: SelfAnswerM
 
 /**
  * The key a miss counts under: the reading's first frame key; for a reading with none, a clause list's join
- * (`joinSeries:a` for `xal`), else `plain`.
+ * (`joinSeries:and` for `xal`), else `plain`.
  */
 export function selfAnswerKey(reading: Reading): string {
   const clauses = reading.claim.clauses;
@@ -80,13 +81,13 @@ const ASSERTING_HINGES: ReadonlySet<string> = new Set(["because", "although"]);
  * universal with no member (in the check's one-turn log, *every … not* says nothing of any one), and a likelihood.
  */
 function denialUndecided(reading: Reading): boolean {
-  const memberless = (t: Term | undefined) => t?.kind === "list" && t.values["series"] === "ua" && t.members.length === 0;
+  const memberless = (t: Term | undefined) => t?.kind === "list" && t.values["series"] === SERIES.everythingBut && t.members.length === 0;
   const roles = Object.values(reading.claim.roles) as (Term | undefined)[];
   return reading.frames.some(
     (f) =>
       f.key.startsWith("overlay:may:") ||
       (f.key === "overlay:clause_hinge:th" && !ASSERTING_HINGES.has(String(f.values["gloss"]))) ||
-      (f.key === "joinSeries:ua" && roles.some(memberless)) ||
+      (f.key === "joinSeries:everythingBut" && roles.some(memberless)) ||
       f.key === "lexReading:number:th",
   );
 }

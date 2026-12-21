@@ -9,6 +9,9 @@ import { invariant } from "../assert.js";
 import { defaultFormInventory, type FormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
+import type { Series } from "./series-jobs.js";
+import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
+import type { Ending } from "./types.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -146,9 +149,34 @@ export function actWordJob(form: string, inventory: FormInventory): { set: CodeS
   return formJob(codeSets("word"), form, inventory);
 }
 
-/** The set and job an act word's code names; undefined for a code no act word has. */
-export function actCodeJob(series: string, ending: string): { set: CodeSetName; job: string } | undefined {
-  return codeJob(codeSets("word"), `y${series}${ending}`);
+/**
+ * The series and ending of a whole-spelled word (series-parts.ts: an act word, a bare restrictor) that the first of
+ * `sets` holding `form` at `at` names by its job, `form` spelled as `inventory` spells the set; undefined when none
+ * holds it. The parts come from the job, never from the letters, so a trade of the series or the endings, which leaves
+ * the set's spellings as they are, leaves the word's parts as they are.
+ */
+export function wholeWordParts(sets: CodeSets, form: string, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): SeriesParts | undefined {
+  for (const set of setsOf(sets)) {
+    if (!placedAt(codeRow(set, table), at) || !holds(inventory, set)) continue;
+    const job = jobOfFormIn(inventory, set, form);
+    if (job === undefined) continue;
+    invariant(isPartsSet(set), () => `${set} is no set of whole-spelled series and endings (series-parts.ts)`);
+    const parts = partsOf(set, job);
+    invariant(parts, () => `series-parts.ts names no parts for ${set}.${job}`);
+    return parts;
+  }
+  return undefined;
+}
+
+/** The set and job of the act word whose parts are `series` and `ending` (series-parts.ts); undefined for parts no act word has. */
+export function actPartsJob(series: Series, ending: Ending): { set: CodeSetName; job: string } | undefined {
+  return jobOfParts(codeSets("word").filter(isPartsSet), series, ending);
+}
+
+/** The code (`yol`, the default spelling) of the act word whose parts are `series` and `ending`; undefined for parts no act word has. */
+export function actPartsCode(series: Series, ending: Ending): string | undefined {
+  const found = actPartsJob(series, ending);
+  return found && formOfJob(defaultFormInventory(), found.set, found.job);
 }
 
 /** The overlay set of an overlay row's kind (`join_relation` is `overlay.joinRelation`). */

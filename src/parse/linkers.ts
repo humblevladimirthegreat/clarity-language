@@ -9,6 +9,7 @@ import { labelOf } from "./morph-gloss-tables.js";
 import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { SERIES } from "./series-jobs.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -48,7 +49,7 @@ export const clearingLinkers = formSet("parser.CLEARING_LINKERS");
 
 /** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
 export function isSequenceLinker(word: LexWord): boolean {
-  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === "a" || word.family.series === "u");
+  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === SERIES.and || word.family.series === SERIES.not);
 }
 
 /** What a `/x/` content word does to the topic (topic.md#topic); `none` for the other published linkers. */

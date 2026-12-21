@@ -35,37 +35,37 @@
 
   "hookJob:zone": 0,
 
-  "joinSeries:a": 1,
+  "joinSeries:and": 1,
 
-  "joinSeries:a:standalone": 0,
+  "joinSeries:and:standalone": 0,
 
-  "joinSeries:ae": 0,
+  "joinSeries:andOr": 0,
 
-  "joinSeries:ae:standalone": 0,
+  "joinSeries:andOr:standalone": 0,
 
-  "joinSeries:ao": 0,
+  "joinSeries:inOrder": 0,
 
-  "joinSeries:ao:standalone": 0,
+  "joinSeries:inOrder:standalone": 0,
 
-  "joinSeries:e": 0,
+  "joinSeries:orExactlyOne": 0,
 
-  "joinSeries:e:standalone": 0,
+  "joinSeries:orExactlyOne:standalone": 0,
 
-  "joinSeries:o": 1,
+  "joinSeries:rankMore": 1,
 
-  "joinSeries:o:standalone": 0,
+  "joinSeries:rankMore:standalone": 0,
 
-  "joinSeries:oe": 0,
+  "joinSeries:equalRank": 0,
 
-  "joinSeries:oe:standalone": 0,
+  "joinSeries:equalRank:standalone": 0,
 
-  "joinSeries:u": 3,
+  "joinSeries:not": 3,
 
-  "joinSeries:u:standalone": 2,
+  "joinSeries:not:standalone": 2,
 
-  "joinSeries:ua": 4,
+  "joinSeries:everythingBut": 4,
 
-  "joinSeries:uo": 1,
+  "joinSeries:rankLess": 1,
 
   "lexReading:number": 1,
 

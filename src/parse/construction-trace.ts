@@ -19,6 +19,8 @@ import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext 
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
 import { ENDING } from "./ending-jobs.js";
+import { jobsBySeries, SERIES } from "./series-jobs.js";
+import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 
 /** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
 export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
@@ -136,18 +138,22 @@ function xFeatures(word: LexWord, family: XFamily): string[] {
   return ids;
 }
 
+/** The stand-in job of each one-vowel series, for the `standIn.*` ids (`standIn.that`). */
+const STAND_IN_JOBS = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
+
 /** Features of a join-marker word that is no overlay: stand-in, restrictor, polar, act word or join. */
 function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "joinMarker" }>): string[] {
   const { series } = family;
-  if (word.reading === "standIn") return [`standIn.${series}`];
+  if (word.reading === "standIn") return [`standIn.${STAND_IN_JOBS.get(series)}`];
   if (word.reading === "standInBack") return [`standInBack.${series}`];
   if (word.reading === "restrictor") {
     // `-r` names no occasion, so its word traces the job of its own section (`har` *sometimes*, not *only when*).
-    const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series as keyof typeof RESTRICTOR_GROUP] : undefined;
-    return [`restrictor.${blank ?? RESTRICTOR_GROUP[series as keyof typeof RESTRICTOR_GROUP]}`];
+    const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series] : undefined;
+    return [`restrictor.${blank ?? RESTRICTOR_GROUP[series]}`];
   }
   if (word.pos === "y") {
-    if (series.length > 1) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
+    // A polar word's series is one of the six `POLAR_GROUP` names; any other `/y/` join word is a force vowel.
+    if (Object.hasOwn(POLAR_GROUP, series)) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
     return word.ending === ENDING.abstract ? [`force.${series}`, "force.soft"] : [`force.${series}`];
   }
   if (word.reading === "join") return word.plural ? [`join.${series}`, "join.plural"] : [`join.${series}`];
@@ -504,7 +510,7 @@ function isLoneDenial(body: BodyClause): boolean {
   if (rest.length || unit?.kind !== "vp" || unit.coord.parts.length !== 1) return false;
   const [part] = unit.coord.parts;
   const join = part?.join;
-  return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === "u" && !join.family.hook && join.ending === ENDING.concrete;
+  return !part?.items.length && join?.family.kind === "joinMarker" && join.family.series === SERIES.not && !join.family.hook && join.ending === ENDING.concrete;
 }
 
 /** A clause's own digitless `gral`, `hral` and `bral` words: none inside a nested clause, an island, or a rank join's shared scale. */
@@ -532,7 +538,7 @@ function ownScaleWords(clause: Clause): LexWord[] {
 export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefined {
   const link = coord.links[0];
   if (!coord.first || coord.links.length !== 1 || !link?.clause || link.join.family.kind !== "joinMarker") return undefined;
-  if (link.join.family.series !== "oe" && link.join.family.series !== "uo") return undefined;
+  if (link.join.family.series !== SERIES.equalRank && link.join.family.series !== SERIES.rankLess) return undefined;
   if (link.join.ending !== ENDING.concrete) return undefined; // the page teaches `xoel` / `xuol` only
   const [first, second] = [ownScaleWords(coord.first), ownScaleWords(link.clause)];
   return first.length === 1 && second.length === 1 ? [first[0]!, second[0]!] : undefined;

@@ -69,13 +69,13 @@ export const grammar = {
       accept: [{ text: "zazozon vezuyol balazun darl zodozel veruvol.", teach: true }, "zazozon vowurol thahum blarl zalazun veruvol."],
       reject: [],
     },
-    // The stand-in's vowel says what kind of content it is. `standIn.o` and `standIn.u` are stand-in-vowels.md's
+    // The stand-in's vowel says what kind of content it is. `standIn.to` and `standIn.lest` are stand-in-vowels.md's
     // (`stand-in-vowels.ts`), so the two here are written out rather than a set row over `parser.STAND_IN_CONSTRUCTIONS`.
     {
-      id: "standIn.a",
+      id: "standIn.that",
       shape: "word",
       summary: "darl / barl that",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "a" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "and" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
@@ -87,10 +87,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "standIn.e",
+      id: "standIn.whether",
       shape: "word",
       summary: "derl whether",
-      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "e" }],
+      slots: [{ set: "parser.STAND_IN_CONSTRUCTIONS", root: "orExactlyOne" }],
       reads: { class: "link", classKey: "lexReading:standIn" },
       status: "allowed",
       cite: [
@@ -252,7 +252,7 @@ export const grammar = {
     noise: [
       { anchor: "dependents.md#which-noun", quote: "Ageben has no such word.", why: "says English *who / that / which* has no one-word match; no form is ruled out" },
       { anchor: "dependents.md#which-noun", quote: "You need a second sentence only when the description is a clause.", why: "advice on translating an English description; a one-word one is an adjective (clause.md), and the two-sentence form is taught at pronouns.md#resume-r" },
-      { anchor: "dependents.md#dependent-clauses", quote: "After `derl` the inner sentence is question-like, because it leaves a yes or no open.", why: "the reading of `derl` (`standIn.e`); no form is ruled out" },
+      { anchor: "dependents.md#dependent-clauses", quote: "After `derl` the inner sentence is question-like, because it leaves a yes or no open.", why: "the reading of `derl` (`standIn.whether`); no form is ruled out" },
       { anchor: "dependents.md#dependent-clauses", quote: "The inner sentence only fills a role.", why: "the scope of the main sentence's act and stance words, a reading; no form is ruled out" },
       { anchor: "nested-dependents.md#nested-dependents", quote: "The second hinge doesn't have to be `thahum` again: Practice has chains that mix *if*, *only if* and *because*.", why: "*only if* names a hinge; no form is ruled out" },
       { anchor: "nested-dependents.md#nested-dependents", quote: "The same holds for a stand-in with no hinge.", why: "*no* names a plain stand-in; no form is ruled out" },

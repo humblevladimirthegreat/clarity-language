@@ -20,6 +20,7 @@
  *
  * It reads readings only (frames, values, party, hosted, order); never the parse tree.
  */
+import { SERIES } from "../parse/series-jobs.js";
 import { turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { match, type MatchOptions, type TermSite } from "./match.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
@@ -45,7 +46,7 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
     role: "move",
     key: "edge:force",
     field: "series",
-    opposite: [["o", "u"]],
+    opposite: [[SERIES.rankMore, SERIES.not]],
     anchors: ["speech-moves.md#speech-act-statement-question-command"],
     why: "`yol` gives a command and `yul` forbids the act: a later one of the same act takes the earlier back.",
   },

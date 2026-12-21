@@ -707,7 +707,7 @@ describe("parse — comparatives.md bars", () => {
       const np = units[0]!;
       const [fence, ranked] = np.kind === "np" ? np.coord.parts : [];
       const series = fence?.join?.family.kind === "joinMarker" && fence.join.family.series;
-      assert.deepEqual([series, ranked?.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind)), units.some((u) => u.kind === "h")], ["ua", ["thubom"], false], text);
+      assert.deepEqual([series, ranked?.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind)), units.some((u) => u.kind === "h")], ["everythingBut", ["thubom"], false], text);
     }
     // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out. `thubom` then floats, and the list runs
     // past it (join-limits.md#constraints), so the empty `zul` fence opens a list, as without `thubom` (joins.md#right-close).

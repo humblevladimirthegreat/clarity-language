@@ -256,9 +256,9 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows e547f7949c19 | prose 9b029b383f23 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #speech-act-statement-question-command | rows b30279cc32a5 | prose 9b029b383f23 | confirmed by agent 2026-12-21, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
-form a / e / o / u | set parser.FORCE_CONSTRUCTIONS
+form and / orExactlyOne / rankMore / not | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
   template: [sentence] calls:(y -n)* act:act body:…*
   at: turn
@@ -280,28 +280,28 @@ row token.force | word | allowed
   also cites: speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command
   accept: yol vowurol.
   teach: yol vowurol.
-row force.a | word | allowed
-  slot: root a {parser.FORCE_CONSTRUCTIONS}
+row force.and | word | allowed
+  slot: root and {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start
   accept: yal zodozel vowurol.
   teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol. ; zazozon vowurol. yal zalazun veruvol.
-row force.e | word | allowed
-  slot: root e {parser.FORCE_CONSTRUCTIONS}
+row force.orExactlyOne | word | allowed
+  slot: root orExactlyOne {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now
   accept: yel zodozel vowurol.
   teach: yel zodozel vowurol. ; yer zazozon vowurol. ; yem zalazun vowurol.
-row force.o | word | allowed
-  slot: root o {parser.FORCE_CONSTRUCTIONS}
+row force.rankMore | word | allowed
+  slot: root rankMore {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, firm-soft.md#act-for-now
   accept: yol vowurol.
   teach: yol vowurol. ; yom vowurol. ; yor vowurol. ; yom vowurol zayan.
-row force.u | word | allowed
-  slot: root u {parser.FORCE_CONSTRUCTIONS}
+row force.not | word | allowed
+  slot: root not {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
   also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, firm-soft.md#act-for-now
   accept: yul vowurol.

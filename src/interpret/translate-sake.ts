@@ -22,6 +22,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Detail, Frame, Link, Reading, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
@@ -183,7 +184,7 @@ export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): F
   const r = frames.restrictor;
   if (!r || ctx.wrap || f.values["stanceVowel"] !== "o" || !only(frames, ["motive", "restrictor"])) return undefined;
   const v = r.values;
-  if (v["series"] !== "ua" || v["ending"] !== ENDING.concrete || r.occasions?.length || r.hosted || r.inner?.length || r.content?.length) return undefined;
+  if (v["series"] !== SERIES.everythingBut || v["ending"] !== ENDING.concrete || r.occasions?.length || r.hosted || r.inner?.length || r.content?.length) return undefined;
   return over(reading, f, r) ? r : undefined;
 }
 

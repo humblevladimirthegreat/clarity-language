@@ -45,11 +45,11 @@ export function termDenials(reading: Reading): Frame[] {
 /**
  * *No K* (`zul` + kind, universals-domains.md#universals-domains-generics): the fence is a binder, as `zual`'s is, and its
  * denial rides in it as `inner`, not on the list term. The reading has the binder from its scope record. `hostOnJoin`
- * hosts the list (`joinSeries:u:kind`).
+ * hosts the list (`joinSeries:not:kind`).
  */
 export function noKindBinder(join: LexWord, here: Here): void {
-  const frame = here.reading.frames.find((f) => f.key === "joinSeries:u:kind" && f.words[0] === join);
-  if (frame) frame.inner = [frameOf("joinSeries:u", join, here)];
+  const frame = here.reading.frames.find((f) => f.key === "joinSeries:not:kind" && f.words[0] === join);
+  if (frame) frame.inner = [frameOf("joinSeries:not", join, here)];
 }
 
 /**

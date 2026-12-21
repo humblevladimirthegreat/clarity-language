@@ -1,8 +1,10 @@
 /**
  * The id inventories of the parser: the members of each construction group, under the group's own name and in its
- * order, as lists of id strings. The series maps of the join-marker words read their keys from these lists.
+ * order, as lists of id strings. A group whose members are a form table's (the endings, the series, the stand-ins, the
+ * force vowels) lists the table's spellings, and its row ids take each member's job (`join.rankMore`, `standIn.that`).
  */
 import { formsOf } from "../forms/tables.js";
+import type { Series } from "./series-jobs.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
@@ -65,8 +67,8 @@ export const JOIN_SERIES_CONSTRUCTIONS = formsOf(JOIN_SERIES_CONSTRUCTIONS_FORMS
 /** The plural join: `join.plural`, which a join word with the plural carries besides its series. */
 export const JOIN_PLURAL_CONSTRUCTIONS = ["plural"] as const;
 
-/** The single-vowel `/y/` join words and the soft `-m` form: the `force.*` ids. */
-export const FORCE_CONSTRUCTIONS = [...formsOf(FORCE_VOWEL_FORMS), "soft"] as readonly ParserForceConstructionsMember[];
+/** The single-vowel `/y/` join words, by their series job, and the soft `-m` form: the `force.*` ids. */
+export const FORCE_CONSTRUCTIONS = [...FORCE_VOWEL_FORMS.members.map((member) => member.job), "soft"] as readonly ParserForceConstructionsMember[];
 
 /** The two groups of two-vowel `/y/` join words, keyed by {@link POLAR_GROUP}: the `polar.*` ids. */
 export const POLAR_CONSTRUCTIONS = ["starter", "fuller"] as const;
@@ -85,42 +87,41 @@ export const HOOK_FORM_CONSTRUCTIONS = formsOf(HOOK_FORM_CONSTRUCTIONS_FORMS) as
  */
 export const RANGE_MEMBER_CONSTRUCTIONS = formsOf(RANGE_MEMBER_CONSTRUCTIONS_FORMS) as readonly ParserRangeMemberConstructionsMember[];
 
-/** Join fence series vowel (joins.md, comparatives.md). */
+/** Join fence series vowel (joins.md, comparatives.md): the table's spellings, which the `join.*` ids name by job. */
 export type JoinSeries = (typeof JOIN_SERIES_CONSTRUCTIONS)[number];
 
-/** The four single vowels: the stand-in series. */
-type Vowel = (typeof STAND_IN_CONSTRUCTIONS)[number];
+type PolarSeries = "inOrder" | "everythingBut" | "rankLess" | "andOr" | "equalRank" | "anythingBut";
 
-/** Polar series → {@link POLAR_CONSTRUCTIONS} key. */
-export const POLAR_GROUP: Record<Exclude<JoinSeries, Vowel>, (typeof POLAR_CONSTRUCTIONS)[number]> = {
-  ae: "starter",
-  ue: "fuller",
-  ao: "starter",
-  uo: "starter",
-  ua: "fuller",
-  oe: "fuller",
+/** Polar series job → {@link POLAR_CONSTRUCTIONS} key: the six two-vowel series. */
+export const POLAR_GROUP: Readonly<Record<PolarSeries, (typeof POLAR_CONSTRUCTIONS)[number]>> = {
+  andOr: "starter",
+  anythingBut: "fuller",
+  inOrder: "starter",
+  rankLess: "starter",
+  everythingBut: "fuller",
+  equalRank: "fuller",
 };
 
-/** Restrictor series → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`. */
-export const RESTRICTOR_GROUP: Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]> = {
-  a: "onlyWhen",
-  ua: "always",
-  u: "set",
-  e: "set",
-  ae: "set",
-  ue: "set",
-  o: "ranked",
-  ao: "ranked",
-  oe: "ranked",
-  uo: "ranked",
+/** Restrictor series job → {@link RESTRICTOR_CONSTRUCTIONS} key, for a restrictor on `-l` or `-m`. */
+export const RESTRICTOR_GROUP: Readonly<Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
+  and: "onlyWhen",
+  everythingBut: "always",
+  not: "set",
+  orExactlyOne: "set",
+  andOr: "set",
+  anythingBut: "set",
+  rankMore: "ranked",
+  inOrder: "ranked",
+  equalRank: "ranked",
+  rankLess: "ranked",
 };
 
 /** The same for a restrictor on `-r`, which names no occasion: `har`, `her` and `hur` share one job, and `hor` ranks. */
-export const RESTRICTOR_BLANK_GROUP: Partial<Record<JoinSeries, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>> = {
-  a: "sometimes",
-  e: "sometimes",
-  u: "sometimes",
-  o: "ranked",
+export const RESTRICTOR_BLANK_GROUP: Readonly<Partial<Record<Series, (typeof RESTRICTOR_CONSTRUCTIONS)[number]>>> = {
+  and: "sometimes",
+  orExactlyOne: "sometimes",
+  not: "sometimes",
+  rankMore: "ranked",
 };
 
 /**

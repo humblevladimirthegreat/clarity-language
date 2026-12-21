@@ -14,6 +14,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
 import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -106,7 +107,7 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
   const hosted = channel.hosted;
   const link = hosted?.kind === "clause" ? reading.links.find((l) => l.kind === "standIn" && l.to === hosted.reading.id) : undefined;
   if (hosted?.kind !== "clause") return bad;
-  if (!link || link.values?.["series"] !== "a" || link.values["ending"] !== ENDING.standInLocked || isEmptyClaim(reading.claim)) return bad;
+  if (!link || link.values?.["series"] !== SERIES.and || link.values["ending"] !== ENDING.standInLocked || isEmptyClaim(reading.claim)) return bad;
   if (claimTerms(reading.claim).some((t) => t.kind === "list")) return bad;
   const cond = hosted.reading;
   if (cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || cond.stanceLists?.length || claimTerms(cond.claim).some((t) => t.kind === "list" || termFrames(t).length)) return bad;
@@ -219,7 +220,7 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
   else if (v.part === "z" || v.part === "d" || v.part === "b") {
     const filler = reading.claim.roles[v.part];
-    const fence = reading.frames.find((f) => f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind")?.hosted;
+    const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
     who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;
     if (hosted && !to) return bad;
@@ -383,6 +384,6 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
  * open, the constant `blank` (`cl(owuro(z(blank)))`). Marks that clause's blanks used when the stand-in naming it is `derl`.
  */
 export function reportedQuestion(tr: Translator, clause: Reading, ctx: Ctx): void {
-  if (!ctx.reading.links.some((l) => l.kind === "standIn" && l.to === clause.id && l.values?.["series"] === "e")) return;
+  if (!ctx.reading.links.some((l) => l.kind === "standIn" && l.to === clause.id && l.values?.["series"] === SERIES.orExactlyOne)) return;
   tr.use(...readingParts(clause, false).filter((p) => p.kind === "blank").map((p) => p.of));
 }

@@ -214,8 +214,8 @@ describe("shared tables", () => {
   });
 
   it("writes a shared item's partner and position from its series, and an offset's amount from its partner", () => {
-    const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ letters: ["g"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "a" }, status: "allowed", cite, accept: [], reject: [] }]);
-    assert.deepEqual([shared!.partner, shared!.at], [{ side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "a" } }, ["afterListJoin"]]);
+    const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ letters: ["g"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "and" }, status: "allowed", cite, accept: [], reject: [] }]);
+    assert.deepEqual([shared!.partner, shared!.at], [{ side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and" } }, ["afterListJoin"]]);
     const number = { family: ["number" as const], body: { sign: ["+" as const] } };
     const host = { letters: ["th" as const] };
     const [offset] = expandRows([

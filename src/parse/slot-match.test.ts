@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import { overlayKey } from "./classify.js";
 import { endingOfCode } from "./ending-jobs.js";
+import { seriesOfCode } from "./series-jobs.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
@@ -25,15 +26,15 @@ describe("slot-match: slotMatches", () => {
     assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "clause"), false);
   });
 
-  // A hooked join (`zerxual`): hook `er`, join series `u` with ending `l`.
+  // A hooked join (`zerxual`): hook `er`, join series `everythingBut` (`ua`) with ending `l`.
   const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
     ({ raw, pos, ending: endingOfCode(ending), bl, family: { kind: "joinMarker", hook, series } }) as never;
 
   it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
-    assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "ua", "l")), false);
-    assert.equal(slotMatches({ seam: "lx" }, join("zexual", "z", "el", "ua", "l")), true);
+    assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "everythingBut", "l")), false);
+    assert.equal(slotMatches({ seam: "lx" }, join("zexual", "z", "el", "everythingBut", "l")), true);
     // A join with no hook carries no seam.
-    assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "everythingBut", "l")), false);
   });
 
   it("reads a numeric prefix's approximate seam as mx, and its exact seam as none", () => {
@@ -45,16 +46,16 @@ describe("slot-match: slotMatches", () => {
   it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no lx", () => {
     const holder = { raw: "theyomazozon", pos: "th", ending: "named", family: { kind: "x", xFamily: "holder" } } as never;
     assert.equal(slotMatches({ seam: "x" }, holder), true);
-    assert.equal(slotMatches({ seam: "x" }, join("zexual", "z", "el", "ua", "l")), false);
+    assert.equal(slotMatches({ seam: "x" }, join("zexual", "z", "el", "everythingBut", "l")), false);
   });
 
   it("reads notBl and a set by the word part its members spell", () => {
-    assert.equal(slotMatches({ notBl: true }, join("zexual", "z", "el", "ua", "l")), true);
-    assert.equal(slotMatches({ notBl: true }, join("blexual", "b", "el", "ua", "l", true)), false);
+    assert.equal(slotMatches({ notBl: true }, join("zexual", "z", "el", "everythingBut", "l")), true);
+    assert.equal(slotMatches({ notBl: true }, join("blexual", "b", "el", "everythingBut", "l", true)), false);
     // TIME_HOOKS reads the hook part, TIME_JOINS the join part (series and ending): `hoxal` is hook `ol`, join `al`.
-    assert.equal(slotMatches({ set: "parser.TIME_HOOKS" }, join("hoxal", "h", "ol", "a", "l")), false);
-    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("hoxal", "h", "ol", "a", "l")), true);
-    assert.equal(slotMatches({ set: "parser.POINT_BACK_HOOKS" }, join("zerxual", "z", "er", "ua", "l")), true);
+    assert.equal(slotMatches({ set: "parser.TIME_HOOKS" }, join("hoxal", "h", "ol", "and", "l")), false);
+    assert.equal(slotMatches({ set: "parser.TIME_JOINS" }, join("hoxal", "h", "ol", "and", "l")), true);
+    assert.equal(slotMatches({ set: "parser.POINT_BACK_HOOKS" }, join("zerxual", "z", "er", "everythingBut", "l")), true);
   });
 
   it("reads an overlay set by the overlay's sense form, and a number body by its marker spelled", () => {
@@ -69,17 +70,17 @@ describe("slot-match: slotMatches", () => {
   });
 
   it("reads the stand-in kind, with its series as the root", () => {
-    const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
-    const zexual = join("zexual", "z", "el", "ua", "l");
-    assert.equal(slotMatches({ kind: "standIn", root: "a" }, blarl), true);
-    assert.equal(slotMatches({ kind: "standIn", root: "e" }, blarl), false);
+    const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "and" } } as never;
+    const zexual = join("zexual", "z", "el", "everythingBut", "l");
+    assert.equal(slotMatches({ kind: "standIn", root: "and" }, blarl), true);
+    assert.equal(slotMatches({ kind: "standIn", root: "orExactlyOne" }, blarl), false);
     assert.equal(slotMatches({ kind: "standIn" }, zexual), false);
   });
 
   it("reads the linker kind, and notKind: a word of none of the kinds it names", () => {
     const linker = { raw: "xodol", pos: "x", ending: "concrete", family: { kind: "content", roots: ["odo"] } } as never;
     const noun = { raw: "zalazun", pos: "z", ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
-    const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "a" } } as never;
+    const blarl = { raw: "blarl", pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "and" } } as never;
     const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", form: "al" } } as never;
     assert.equal(slotMatches({ kind: "linker" }, linker), true);
     assert.equal(slotMatches({ kind: "linker" }, noun), false);
@@ -135,13 +136,13 @@ describe("slot-match: the x-family parts and the bl- word", () => {
 
 describe("slot-match: a join's series", () => {
   it("reads a join's series as its root and as its member of parser.JOIN_SERIES", () => {
-    const xon = { raw: "xon", pos: "x", ending: "named", family: { kind: "joinMarker", series: "o" } } as never;
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "o", endings: ["named"] }, xon), true);
-    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "ua", endings: ["named"] }, xon), false);
+    const xon = { raw: "xon", pos: "x", ending: "named", family: { kind: "joinMarker", series: "rankMore" } } as never;
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] }, xon), true);
+    assert.equal(slotMatches({ letters: ["x"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] }, xon), false);
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", form: "an" } } as never), false);
   });
 
-  const series = (raw: string, letter: string) => ({ raw, pos: letter, ending: endingOfCode(raw.at(-1)!), family: { kind: "joinMarker", series: raw.slice(1, -1) } }) as never;
+  const series = (raw: string, letter: string) => ({ raw, pos: letter, ending: endingOfCode(raw.at(-1)!), family: { kind: "joinMarker", series: seriesOfCode(raw.slice(1, -1)) } }) as never;
   const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", form: "ual" } } as never;
 
   it("reads a kind join's series as its member of parser.KIND_SERIES", () => {

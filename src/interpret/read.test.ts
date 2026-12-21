@@ -26,7 +26,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("polarity: a standalone /th/ join pairs by text order", () => {
     const [reading] = read("th-not | z-Azozon | v-walk | th-MAY");
-    assert.deepEqual([families(reading!), frame(reading!, "polarity").key], [["polarity", "stance"], "joinSeries:u:standalone"]);
+    assert.deepEqual([families(reading!), frame(reading!, "polarity").key], [["polarity", "stance"], "joinSeries:not:standalone"]);
   });
 
   it("say and binder: the say word's own fields are values", () => {
@@ -296,11 +296,11 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   it("a join word on -r hosted by a hinge or a relation is the unspecified member `zar` reads as, and resumes nothing (joins.md#unspecified-member-r-phrase)", () => {
     const shape = (term: Term | undefined): unknown => (term?.kind === "list" ? [term.members.length, term.parts.length, term.values] : term?.kind);
     const role = shape(readText("zar vowurol.", tables)[0]!.claim.roles.z);
-    assert.deepEqual(role, [0, 1, { series: "a", ending: "resume" }]);
+    assert.deepEqual(role, [0, 1, { series: "and", ending: "resume" }]);
     for (const text of ["thahum blar", "zazozon vowurol thahum blar."]) assert.deepEqual(shape(readText(text, tables)[0]!.frames[0]?.hosted), role, text);
     assert.deepEqual(shape(readText("zazozon vowurol hehugom blar.", tables)[0]!.claim.details[0]?.hosted), role);
     // Another series keeps its own vowel; a content word on -r is still a resume.
-    assert.deepEqual(shape(readText("zazozon vowurol thahum bler.", tables)[0]!.frames[0]?.hosted), [0, 1, { series: "e", ending: "resume" }]);
+    assert.deepEqual(shape(readText("zazozon vowurol thahum bler.", tables)[0]!.frames[0]?.hosted), [0, 1, { series: "orExactlyOne", ending: "resume" }]);
     assert.equal(shape(readText("zodozel vowurol. zazozon vowurol thahum blodozer.", tables)[1]!.frames.find((f) => f.family === "hinge")?.hosted), "pronoun");
   });
 
@@ -308,8 +308,8 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const [hinge] = readText("zazozon vowurol thahum blual.", tables);
     const hosted = hinge!.frames.find((f) => f.family === "hinge")?.hosted;
     assert.equal(hosted?.kind, "list");
-    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "ua", ending: "concrete" }]);
-    const binder = hinge!.frames.find((f) => f.key === "joinSeries:ua");
+    assert.deepEqual(hosted?.kind === "list" && [hosted.members.length, hosted.values], [0, { series: "everythingBut", ending: "concrete" }]);
+    const binder = hinge!.frames.find((f) => f.key === "joinSeries:everythingBut");
     assert.equal(binder?.words[0]?.raw, "blual");
     assert.equal(binder?.hosted, hosted);
     // The adjective after it is its shared kind, as after `zual` in a role (say-amounts.md: *every day*).
@@ -317,7 +317,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const list = time!.claim.details[0]?.hosted;
     assert.equal(list?.kind, "list");
     assert.deepEqual(list?.kind === "list" && list.sharedDetails?.map((d) => [d.words[0]?.raw, d.values["role"]]), [["gazurom", "kind"]]);
-    assert.equal(time!.frames.find((f) => f.key === "joinSeries:ua")?.hosted, list);
+    assert.equal(time!.frames.find((f) => f.key === "joinSeries:everythingBut")?.hosted, list);
   });
 
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
@@ -485,21 +485,21 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 describe("reader (R9): a `/th/` join that closes stance words reads as one stance list", () => {
   it("verb-and-stance-joins.md:154: `thul` after one hinge denies the grounds: a list of one, the claim stands", () => {
     const reading = one("z-Azozon | v-walk | [[th-because | bl-rain] | th-not]");
-    const list = stanceList(reading, "u");
+    const list = stanceList(reading, "not");
     // No whole-clause polarity.
     assert.deepEqual([list.members, list.inner?.map((f) => f.family), families(reading)], [[frame(reading, "hinge")], ["polarity"], ["hinge"]]);
   });
 
   it("verb-and-stance-joins.md:162: a rank join over two grounds is a list with no frame of its own", () => {
     const reading = one("z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-rank/more]");
-    const list = stanceList(reading, "o");
+    const list = stanceList(reading, "rankMore");
     // The join is not an adverb on the claim.
     assert.deepEqual([list.members, list.inner, reading.claim.details], [reading.frames.filter((f) => f.family === "hinge"), undefined, []]);
   });
 
   it("decision 17: `thul` after two grounds denies their list, not the clause", () => {
     const reading = one("z-Azozon | v-walk | [[th-because | bl-rain] | [th-if | bl-Alazun] | th-not]");
-    const list = stanceList(reading, "u");
+    const list = stanceList(reading, "not");
     assert.deepEqual(
       list.members.map((m) => ("kind" in m ? m.join.raw : m.words[0]?.raw)),
       reading.frames.filter((f) => f.family === "hinge").map((f) => f.words[0]?.raw),
@@ -510,7 +510,7 @@ describe("reader (R9): a `/th/` join that closes stance words reads as one stanc
 
   it("verb-and-stance-joins.md:246: `thul` right after MAY denies MAY: a list of one", () => {
     const reading = one("z-Azozon | v-walk | [th-MAY | th-not]");
-    const list = stanceList(reading, "u");
+    const list = stanceList(reading, "not");
     assert.deepEqual([list.members, list.inner?.map((f) => f.family), families(reading)], [[frame(reading, "stance")], ["polarity"], ["stance"]]);
   });
 
@@ -521,8 +521,8 @@ describe("reader (R9): a `/th/` join that closes stance words reads as one stanc
 
   it("verb-and-stance-joins.md#standalone-stance-joins: `thal` and `thual` alone are stance frames under their own keys", () => {
     for (const [gloss, key] of [
-      ["z-Azozon | v-walk | th-and", "joinSeries:a:standalone"],
-      ["z-Azozon | v-walk | th-everything-but", "joinSeries:ua:standalone"],
+      ["z-Azozon | v-walk | th-and", "joinSeries:and:standalone"],
+      ["z-Azozon | v-walk | th-everything-but", "joinSeries:everythingBut:standalone"],
     ] as const) {
       const reading = one(gloss);
       assert.deepEqual([reading.stanceLists, families(reading), frame(reading, "stance").key, reading.unread], [undefined, ["stance"], key, []]);
@@ -538,12 +538,12 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
     // The denial rides in the binder, not on the list.
     assert.deepEqual(
       [families(reading), binder.key, binder.inner?.map((f) => `${f.family} ${f.key}`), binder.hosted === z, z.members, z.frames, z.shared.map((r) => r.role), z.sharedDetails?.map((d) => d.values["role"]), reading.links.map((l) => l.key), reading.unread],
-      [["binder"], "joinSeries:u:kind", ["polarity joinSeries:u"], true, [], undefined, ["kind"], ["kind"], ["shared:kind"], []],
+      [["binder"], "joinSeries:not:kind", ["polarity joinSeries:not"], true, [], undefined, ["kind"], ["kind"], ["shared:kind"], []],
     );
   });
 
   it("universals-domains.md:54: with no verb, `zul godozel` is the same binder; `zodozel zul` stays a list denial", () => {
-    assert.equal(frame(one("[z-no | g-dog]"), "binder").key, "joinSeries:u:kind");
+    assert.equal(frame(one("[z-no | g-dog]"), "binder").key, "joinSeries:not:kind");
     const not = one("[z-dog | z-not] | v-walk");
     assert.deepEqual([families(not), asList(not.claim.roles.z).frames?.map((f) => f.family)], [[], ["polarity"]]);
   });
@@ -782,7 +782,7 @@ describe("reader: links that point back past a period", () => {
       const details = [...r.claim.details, ...r.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : []))];
       return details.find((d) => d.key === "lexReading:joinRelation")?.values;
     };
-    assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "named", series: "u" }]);
+    assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "named", series: "not" }]);
   });
 
   it("join-relations.md#join-relations: a join-relation's and a discourse hook's job come from the read's inventory, none with no tables", () => {
@@ -810,9 +810,9 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(valuesOf("zalazun veruvol. aol zalazun vezuvel.", "edge:hook"), { job: "goFurther" });
     // A discourse hook on -n (`an` at the front) is rejected (discourse-hooks.md#discourse), so every edge hook has a row.
     assert.deepEqual(valuesOf("zalazun veruvol xal ul zazozon vezuvel.", "hookJob:discourse"), { job: "except" });
-    assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "ao", ending: "resume", gloss: "yes-for-now" });
-    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "a", ending: "standInLocked", gloss: "that-clause" });
-    assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "a", ending: "standInBack", gloss: "that-same-claim" });
+    assert.deepEqual(valuesOf("zalazun veruvol. yaor.", "edge:polar"), { series: "inOrder", ending: "resume", gloss: "yes-for-now" });
+    assert.deepEqual(valuesOf("zalazun veruvol thahum blarl zazozon vehohel.", "lexReading:standIn", 0), { series: "and", ending: "standInLocked", gloss: "that-clause" });
+    assert.deepEqual(valuesOf("zalazun veruvol. zazozon vehohel barth.", "lexReading:standInBack"), { series: "and", ending: "standInBack", gloss: "that-same-claim" });
   });
 });
 
@@ -915,7 +915,7 @@ describe("reader (C13): values the realizer reads", () => {
     const [, second] = readText("zalazun vezuyol. zazozon vowurol thahum blarth.", tables);
     const hinge = second!.frames.find((f) => f.family === "hinge");
     assert.ok(hinge?.hosted?.kind === "pronoun");
-    assert.deepEqual(hinge.hosted.values, { series: "a", ending: "standInBack" });
+    assert.deepEqual(hinge.hosted.values, { series: "and", ending: "standInBack" });
   });
 });
 

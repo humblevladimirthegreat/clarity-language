@@ -12,13 +12,15 @@ import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { formSet, joinHook, rankSeries, respectivelyEndings, timeJoins, actWord } from "./series.js";
+import { formSet, joinHook, rankSeries, respectivelyEndings, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { jobOfParts } from "./series-parts.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -37,8 +39,8 @@ function enforceBoundRows(placed: Placed, tables: ClassifyTables): void {
   for (const id of ["landmarkLateralBound", "asOfResumeBound", "asOfIntroduceBound"]) enforceAfterRow(id, placed, tables);
 }
 
-/** A join word's series vowels (such as `a` or `ue`), or undefined for any other word. */
-export function series(word: LexWord | undefined): string | undefined {
+/** A join word's series (such as `SERIES.and` or `SERIES.anythingBut`), or undefined for any other word. */
+export function series(word: LexWord | undefined): Series | undefined {
   return word?.family.kind === "joinMarker" ? word.family.series : undefined;
 }
 
@@ -67,7 +69,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
     for (const w of joinModifiers) {
       if (!isRespectively(w)) throw new ConstructionError("joinDetail", `${w.raw} ${part.join?.raw ?? ""}`.trim());
     }
-    if (series(part.join) !== "a" || part.items < 2) {
+    if (series(part.join) !== SERIES.and || part.items < 2) {
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
@@ -99,7 +101,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (rankSeries(codeInventory()).has(s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (rankSeries(codeInventory()).has(seriesCode(s)) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
@@ -134,7 +136,7 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   const s = series(bound);
   if (isGroundsChannel(host, tables)) {
     // Evidence clause (evidentiality.md#evidence-clause): `barl`, alone or after the offset; never a hinge stack.
-    if (bound.pos !== "b" || s !== "a") throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
+    if (bound.pos !== "b" || s !== SERIES.and) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
     const prev = units[index - 1];
     if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
       throw new ConstructionError("hingeStack", `${prev.unit.word.raw} ${host.raw}`);
@@ -143,14 +145,14 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   }
   // A likeness's model may be an event: `humum blarl` + the next sentence (relations.md#likeness). So may the time an
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
-  if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === "a") return;
+  if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === SERIES.and) return;
   // A channel that takes no grounds has its own row, on the page that says which three do (`groundsChannel`).
   const channel = host.pos === "th" && host.overlay?.kind === "evidential";
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError(channel ? "groundsChannel" : "standInHost", `${host.raw} ${bound.raw}`);
   // `blurl` only after the so-that or the if hinge (row `standInHostUndo`); a hinge's stand-in is otherwise `blarl`,
   // and one on another letter or with another vowel (`thovam durl`, `thahum burl`) is no hinge's stand-in at all.
   enforceAfterRow("standInHostUndo", { word: host, after: bound }, tables);
-  if (!bound.bl || (s !== "u" && s !== "a")) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
+  if (!bound.bl || (s !== SERIES.not && s !== SERIES.and)) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
 }
 
 /**
@@ -455,7 +457,7 @@ function beforeVerb(units: Unit[], at: number): boolean {
  */
 export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void {
   if (listed || word.reading !== "restrictor" || word.family.kind !== "joinMarker" || joinHook(word)) return;
-  if (!timeJoins(codeInventory()).has(word.family.series + (word.ending ? endingCode(word.ending) : ""))) throw new ConstructionError("bareRestrictor", word.raw);
+  if (word.ending === undefined || !jobOfParts(["parser.TIME_JOINS"], word.family.series, word.ending)) throw new ConstructionError("bareRestrictor", word.raw);
 }
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
@@ -606,7 +608,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
       if (site.kind === "vp") enforceShared(join, site.coord.parts[site.index]!.shared, tables);
       if (site.kind === "np") {
         const part = site.coord.parts[site.index]!;
-        const lone = part.items.length === 1 && (series(join) === "o" || series(join) === "uo");
+        const lone = part.items.length === 1 && (series(join) === SERIES.rankMore || series(join) === SERIES.rankLess);
         for (const item of part.shared) {
           if (isScaleShared(item)) continue;
           if (lone) for (const mod of item.modifiers) places.shaped.add(mod);
@@ -759,10 +761,10 @@ export function enforceFenceTag(node: AstNode): void {
     const join = part.join;
     if (!part.tag || join?.family.kind !== "joinMarker") return;
     const series = join.family.series;
-    if (!((series === "ua" && join.ending !== ENDING.named) || series === "u")) return;
+    if (!((series === SERIES.everythingBut && join.ending !== ENDING.named) || series === SERIES.not)) return;
     if (part.tag.ending === ENDING.named) throw new ConstructionError("tagConstantBound", `${join.raw} ${part.tag.raw}`);
     const before = node.coord.parts[i - 1]?.join;
-    if (series === "u" && part.items.length === 0 && before?.family.kind === "joinMarker" && before.family.series === "ua") {
+    if (series === SERIES.not && part.items.length === 0 && before?.family.kind === "joinMarker" && before.family.series === SERIES.everythingBut) {
       throw new ConstructionError("tagNegatedEvery", `${before.raw} ${join.raw} ${part.tag.raw}`);
     }
   });
@@ -868,7 +870,7 @@ function rankedUniversalFence(coord: NpCoord): boolean {
     coord.parts.length === 2 &&
     fence!.items.length === 0 &&
     fence!.join?.family.kind === "joinMarker" &&
-    fence!.join.family.series === "ua" &&
+    fence!.join.family.series === SERIES.everythingBut &&
     bar!.items.length > 0 &&
     bar!.items.every((item) => item.kind === "bar")
   );
@@ -881,11 +883,11 @@ function deniedUniversalFence(coord: NpCoord): boolean {
     coord.parts.length === 2 &&
     fence!.items.length === 0 &&
     fence!.join?.family.kind === "joinMarker" &&
-    fence!.join.family.series === "ua" &&
+    fence!.join.family.series === SERIES.everythingBut &&
     denial!.items.length === 0 &&
     denial!.shared.length === 0 &&
     denial!.join?.family.kind === "joinMarker" &&
-    denial!.join.family.series === "u" &&
+    denial!.join.family.series === SERIES.not &&
     denial!.join.ending !== ENDING.resume
   );
 }
@@ -931,7 +933,7 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
     utterance.bodies.forEach((body, bodyIndex) => {
       if (body.wReply) wReplyHost(result, context, utteranceIndex, bodyIndex, body.wReply);
       const act = actWord(utterance.left);
-      if (body.punct && bodyIndex === 0 && act?.family.kind === "joinMarker" && act.family.series === "e" && isLoneTopic(body))
+      if (body.punct && bodyIndex === 0 && act?.family.kind === "joinMarker" && act.family.series === SERIES.orExactlyOne && isLoneTopic(body))
         throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;

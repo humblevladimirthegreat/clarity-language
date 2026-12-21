@@ -16,6 +16,7 @@ import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js"
 import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES, type Series } from "../parse/series-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
@@ -292,7 +293,7 @@ type ListTerm = Extract<Term, { kind: "list" }>;
 
 /** A closed *every K*: a `zual` join (series `ua`, ending `l`) with a kind shared after it (joins.md#everything-ua); its items are the leftovers. */
 export function isEvery(term: Term | undefined): term is ListTerm {
-  return term?.kind === "list" && term.values["series"] === "ua" && term.values["ending"] === ENDING.concrete && (term.sharedDetails ?? []).some((d) => d.values["role"] === "kind");
+  return term?.kind === "list" && term.values["series"] === SERIES.everythingBut && term.values["ending"] === ENDING.concrete && (term.sharedDetails ?? []).some((d) => d.values["role"] === "kind");
 }
 
 /**
@@ -300,7 +301,7 @@ export function isEvery(term: Term | undefined): term is ListTerm {
  * a pronoun: not a nested list, a clause, a blank or a quote.
  */
 export function isAndList(term: Term | undefined): term is ListTerm {
-  if (term?.kind !== "list" || term.values["series"] !== "a" || term.parts.length !== 1 || !term.members.length) return false;
+  if (term?.kind !== "list" || term.values["series"] !== SERIES.and || term.parts.length !== 1 || !term.members.length) return false;
   return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
 }
 
@@ -316,12 +317,12 @@ const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolea
 
 /**
  * The later member of a `xun` join (*and then not*, joins.md#clause-joins): the reader gives it a verb that is a `u`
- * list of one verb with no join word, and a wordless `joinSeries:u` frame on that list. The verb it denies, or undefined.
+ * list of one verb with no join word, and a wordless `joinSeries:not` frame on that list. The verb it denies, or undefined.
  */
 export function thenNotVerb(reading: Reading | undefined): Extract<Term, { kind: "thing" }> | undefined {
   const verb = reading?.claim.verb;
-  if (verb?.kind !== "list" || verb.join || verb.values["series"] !== "u" || verb.members.length !== 1) return undefined;
-  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:u" && !f.words.length)) return undefined;
+  if (verb?.kind !== "list" || verb.join || verb.values["series"] !== SERIES.not || verb.members.length !== 1) return undefined;
+  if (!(verb.frames ?? []).some((f) => f.key === "joinSeries:not" && !f.words.length)) return undefined;
   const denied = verb.members[0]!;
   return denied.kind === "thing" ? denied : undefined;
 }
@@ -344,7 +345,7 @@ export type ComposeRow = PassThroughRow & {
 const RESTRICTOR = "lexReading:restrictor";
 
 /** A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*. */
-const restrictorIs = (frame: Frame, series: string, endings: readonly Ending[]): boolean =>
+const restrictorIs = (frame: Frame, series: Series, endings: readonly Ending[]): boolean =>
   frame.key === RESTRICTOR && frame.values["series"] === series && endings.some((e) => e === frame.values["ending"]);
 
 /** A hinge the reading orders under a restrictor (`yol vowurol hual thohem blarl …`); with no reading, a restrictor among `all`. */
@@ -365,7 +366,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   {
     family: "hinge",
     key: "overlay:clause_hinge:th",
-    when: (frame, all, reading) => hingeGloss(frame) === "if" && frame.hosted?.kind === "clause" && !!underRestrictor(frame, all, reading) && restrictorIs(underRestrictor(frame, all, reading)!, "ua", [ENDING.concrete]),
+    when: (frame, all, reading) => hingeGloss(frame) === "if" && frame.hosted?.kind === "clause" && !!underRestrictor(frame, all, reading) && restrictorIs(underRestrictor(frame, all, reading)!, SERIES.everythingBut, [ENDING.concrete]),
     standing: "hinge",
     anchors: ["more-occasions.md#occasions-vs-a-dependent-when"],
     why: "A bare `hual` before `thohem blarl` makes the order stand: it is done each time the condition comes true, not checked once. The condition must be the hosted clause; given as the next sentence, it stays beyond.",
@@ -379,7 +380,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "binder",
-    key: "joinSeries:ua",
+    key: "joinSeries:everythingBut",
     when: (frame, _all, reading) => isEvery(frame.hosted) && fillsRole(reading, frame.hosted),
     anchors: ["joins.md#everything-ua"],
     why: "`zual` with a kind after it is every member of that kind but the items listed before it; a command with it, in a role or as its first place detail's landmark, asks for the act on each of them. With no kind (*everything but*), or reaching on into a later clause, it stays beyond.",
@@ -393,7 +394,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "polarity",
-    key: "joinSeries:u",
+    key: "joinSeries:not",
     when: (frame, _all, reading) =>
       !frame.words.length && reading?.claim.verb?.kind === "list" && (reading.claim.verb.frames ?? []).includes(frame) && thenNotVerb(reading) !== undefined,
     anchors: ["joins.md#clause-joins", "clause-sequence.md#clause-sequence"],
@@ -402,7 +403,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   {
     family: "occasion",
     key: RESTRICTOR,
-    when: (frame, all) => restrictorIs(frame, "ua", [ENDING.concrete]) && !frame.occasions?.length && all.every((f) => f === frame || f.key !== RESTRICTOR),
+    when: (frame, all) => restrictorIs(frame, SERIES.everythingBut, [ENDING.concrete]) && !frame.occasions?.length && all.every((f) => f === frame || f.key !== RESTRICTOR),
     standing: "always",
     anchors: ["restrictors.md#always-hual"],
     why: "A command with a bare `hual` is a standing order: it stays in force and is done again after each turn, until a later *don't* of the same act ends it. With `thohem blarl` under it, the order is done each time the condition comes true.",
@@ -410,7 +411,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   {
     family: "occasion",
     key: RESTRICTOR,
-    when: (frame, all) => restrictorIs(frame, "ua", [ENDING.concrete]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
+    when: (frame, all) => restrictorIs(frame, SERIES.everythingBut, [ENDING.concrete]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
     standing: "except",
     anchors: ["restrictors.md#always-hual"],
     why: "Occasion words before `hual` are its exceptions: the standing order is done after each turn, except when a listed occasion holds (the excepted times are left out).",
@@ -418,7 +419,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   {
     family: "occasion",
     key: RESTRICTOR,
-    when: (frame, all) => restrictorIs(frame, "a", [ENDING.concrete, ENDING.abstract]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
+    when: (frame, all) => restrictorIs(frame, SERIES.and, [ENDING.concrete, ENDING.abstract]) && !!frame.occasions?.length && all.every((f) => f === frame || (f.key !== RESTRICTOR && f.family !== "hinge")),
     standing: "occasions",
     anchors: ["restrictors.md#only-when-never-hal", "restrictors.md#listed-occasions-open"],
     why: "A command with listed occasions before `hal` or `ham` is a standing order, done each time an occasion comes; a later *don't* of the same act ends it. With no occasion (`hal` alone, *never*) it stays beyond.",

@@ -87,7 +87,7 @@ describe("translate: a sentence after a speech-act verb is its own term (row 64,
   it("a standalone stance join leaves the sentence's term untouched, and is a note on the sentence", async () => {
     const t = tr("zuwen varn zalazun thul vehohel.");
     assert.deepEqual(t.left, []);
-    assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key}`), ["t:0.0/d joinSeries:u:standalone"]);
+    assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key}`), ["t:0.0/d joinSeries:not:standalone"]);
     assert.equal(verbTerm("zuwen varn zalazun thul vehohel."), 'varn(z(sp("a")),d(cl(ehohe(z(alazu)))))');
     assert.equal(await ask(["zuwen varn zalazun thul vehohel."], "yel zalazun vehohel."), "yes");
   });

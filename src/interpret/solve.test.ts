@@ -295,7 +295,7 @@ describe("solve: limits", () => {
     assert.equal((await follows(log("hinges", [], [because]), q(because), base)).verdict, "yes");
     // A frame with no statement row is beyond, through the `left` entry the statement gets: open `zuam` with a leftover.
     const a = await follows(log("hinges", ["h3"]), q("zodozel zuam vowurol."), base);
-    assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:ua"]]);
+    assert.deepEqual([a.verdict, a.left.map((l) => l.key)], ["beyond", ["joinSeries:everythingBut"]]);
   });
 
   it("a rule of the goal is held behind MAY's gate only in the worlds where the gate holds", async () => {
@@ -574,7 +574,7 @@ describe("solve: MAY (R3-1 rows 1 to 6, R3-2, R3-5 to R3-7)", () => {
     assert.equal((await follows(m(["m5"]), q("zalazun vudurul vul."), base)).verdict, "unknown");
     assert.equal((await follows(m(["m5"]), left, base)).verdict, "unknown");
     assert.equal((await follows(m(["m6"]), left, base)).verdict, "yes");
-    assert.deepEqual(translate(m(["m6"]), { lexicon: tables }).notes.map((n) => n.frame.key), ["joinSeries:u"]);
+    assert.deepEqual(translate(m(["m6"]), { lexicon: tables }).notes.map((n) => n.frame.key), ["joinSeries:not"]);
   });
 
   it("m7 (b6): maybe Azozon thinks Alazun left; beside m8 no clash, and R3-2 drops the clashing world", async () => {

@@ -77,12 +77,12 @@ A join can also have two of these vowels stacked in a pair, and the **stack rule
 ### And-lists (`a`{data-form=parser.JOIN_SERIES.and})
 <!-- Agent summary: *and* = every item, then one join with vowel `a`{data-form=parser.JOIN_SERIES.and} after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = these are the only items; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = other members may exist, shown as *(and possibly more)*; unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more (`yol vehohel zazozon zalazun zal.` = Azozon sits, then Alazun). Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add; same `a`{data-form=parser.JOIN_SERIES.and} as the root tail of a thing that holds or gathers. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #and-lists-a | rows 08743631726c | prose 37f6c9193e06 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #and-lists-a | rows e9cded9b0f65 | prose 37f6c9193e06 | confirmed by agent 2026-12-21, prose unchanged
 rows: 9 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row joinSeries.a | word | allowed
-  slot: root a {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:a
+row joinSeries.and | word | allowed
+  slot: root and {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:and
   solve: fn Translator.members
   solve: fn Translator.verbJoin
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase, joins.md#standalone-phrase, restrictors.md#only-when-never-hal, collectives.md#associate-set-resolution
@@ -373,12 +373,12 @@ The words that belong to one item go on one side of it, called its **head side**
 <a id="empty-allowed-om"></a>
 <!-- Agent summary: a menu to pick from = the options, then a join with vowel `e`{data-form=parser.JOIN_SERIES.or-exactly-one}. Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zel`) = the listener picks exactly one of the listed items (`zedudal zogudal zel`); English *or* sometimes allows both, `zel` never does. Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zem`) = the pick is optional: the listener may also pick none (`zedudal zogudal zem`; one item: `zogudal zem` = coffee, optional). Cue: `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice; same `e`{data-form=parser.JOIN_SERIES.or-exactly-one} as the root tail of one whole thing: the choice keeps one item. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #choice-e | rows e768271efceb | prose ae3581a8ffb0 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #choice-e | rows 89419c4501e3 | prose ae3581a8ffb0 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form e | set parser.JOIN_SERIES
-row joinSeries.e | word | allowed
-  slot: root e {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:e
+row joinSeries.orExactlyOne | word | allowed
+  slot: root orExactlyOne {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:orExactlyOne
   also cites: joins.md#choice-e, joins.md#choice-e, joins.md#choice-e, joins.md#choice-e, set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon dedudal dogudal del vayebel.
   teach: zedudal zogudal zel ; zazozon vowurol veruvol vel. ; zedudal zogudal zem
@@ -501,15 +501,15 @@ Some relation words, such as `hewem` *like*, need a second noun right after them
 ### Negation (`u`{data-form=parser.JOIN_SERIES.not}) {#negation-u}
 <!-- Agent summary: deny the listed items = close the list with vowel `u`{data-form=parser.JOIN_SERIES.not}. One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*. The denial is a join, so it reaches only the items in its list and the rest of the sentence stands: `zazozon zul vowurol.` denies who walks; `zazozon vowurol vul.` denies the walking. Two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause deny every pairing (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo; same `u`{data-form=parser.JOIN_SERIES.not} as the root tail of a thing that takes away or works against something. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #negation-u | rows e87752489c04 | prose 010879dfd8ca | confirmed by agent 2026-12-19, prose unchanged
+stamp: #negation-u | rows 0082101bafe9 | prose 010879dfd8ca | confirmed by agent 2026-12-21, prose unchanged
 rows: 4 (src/grammar/joins/lists.ts)
 form u / a / ae / ao / e / o / oe / ua / ue / uo | set parser.JOIN_SERIES
-row joinSeries.u | word | allowed
-  slot: root u {parser.JOIN_SERIES}
-  reads: frame:polarity | family polarity | reach list | key joinSeries:u
+row joinSeries.not | word | allowed
+  slot: root not {parser.JOIN_SERIES}
+  reads: frame:polarity | family polarity | reach list | key joinSeries:not
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
   solve: fn Translator.body | clash(notall(Id)) :- fits(i(Id, k), Pk), holds(Pk), …k, on(Id).
-  solve: takes joinSeries:u:standalone | no rule of its own
+  solve: takes joinSeries:not:standalone | no rule of its own
   solve: fn hinge | holds(neg(if(c(Id), o(Id)))) :- on(Id).
   solve: fn Translator.body | holds(neg(T[a][b])) :- on(Id).
   also cites: joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, joins.md#negation-u, rank-joins.md#invert-u-stacks, set-joins.md#and-or-and-denying-a-whole-list, label-reach.md#how-firmly-a-kind-holds, label-reach.md#identity-endings, universals-domains.md#universals-domains-generics, universals-domains.md#not-every
@@ -534,9 +534,9 @@ row sentence.zCoordPart.standaloneJoin | placement | allowed
   teach: zul vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #negation-u | rows 2a69c37c37aa | prose 010879dfd8ca | confirmed by agent 2026-12-19, prose unchanged
+stamp: #negation-u | rows 06785edad3fb | prose 010879dfd8ca | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-family polarity | seat body | order text | forms joinSeries:u/list, joinSeries:u:standalone/clause, joinSeries:ue/list
+family polarity | seat body | order text | forms joinSeries:not/list, joinSeries:not:standalone/clause, joinSeries:anythingBut/list
   in a short reply: carried
   boundary: outerFrames
 -->
@@ -591,7 +591,7 @@ With two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause, you deny eve
 ### Everything (`ua`{data-form=parser.JOIN_SERIES.everything-but})
 <!-- Agent summary: *everything* / *everyone* = a standalone join with two vowels in one word, `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and} (`zual`). One item before it, in the same role = *everything but* that item (`zazozon zual`). A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog). Order: such a phrase, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, by the same rule as a stance word: with two of them, or one and a stance word, the earlier covers the later, and fronting chooses which. `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees. Who did what never changes; with one such phrase the order changes nothing. The reach runs on into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.` = each cat, because that cat is sleepy). Table: a phrase takes part when it brings in a new member (first-mention noun after `/z/`, `/d/` or `/b/`, with or without a number, compounds too; an and-list of such nouns, as one phrase where the list stands; a join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; a new noun after a word such as *in* or *for*); not a question blank, the unit in an amount, or the words inside a title. First-mention noun in a statement = the claim holds of one such thing (`zalazun dogozel vayebel.`); a new-one pointer in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} brings in a new member the same way (`zazozon dodozel vayebel. zahelan dwudel vayebel.`); in a command = act on one such thing, whichever the listener picks (`yol vohel dohel.`). Command + `zual` and a kind = each one of that kind there when the command is given; one that arrives later isn't covered (`yol vehohel zual gohoyol.`). Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo, then `a`{data-form=parser.JOIN_SERIES.and} ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows 801808881b2a | prose 7a3d8a2222bb | confirmed by agent 2026-12-19, prose unchanged
+stamp: #everything-ua | rows b4f943094e4c | prose 7a3d8a2222bb | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/joins/clauses.ts)
 form ua | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
@@ -601,9 +601,9 @@ row slot.newMember | predicate | allowed
   also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later
   accept: zalazun dogozel vayebel.
   teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel. ; zazozon dur vayebel. ; zodozel thevemem vowurol. ; dadal thevemem vumewel. ; thevemem dadal vumewel.
-row joinSeries.ua | word | allowed
-  slot: root ua {parser.JOIN_SERIES}
-  reads: frame:binder | family binder | reach clause | key joinSeries:ua
+row joinSeries.everythingBut | word | allowed
+  slot: root everythingBut {parser.JOIN_SERIES}
+  reads: frame:binder | family binder | reach clause | key joinSeries:everythingBut
   prefer: implied when absent: carried | realizer listGloss
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
@@ -613,9 +613,9 @@ row joinSeries.ua | word | allowed
   teach: zual ; zazozon zual ; zual godozel dogozel vayebel. ; zuam gogozel guzemel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows 6d7aa067fd89 | prose 7a3d8a2222bb | confirmed by agent 2026-12-19, prose unchanged
+stamp: #everything-ua | rows 63129c026315 | prose 7a3d8a2222bb | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/universals.ts)
-family binder | seat body | order text | forms joinSeries:ua/clause, joinSeries:u:kind/clause, slot:newMember/clause, joinSeries:uo/clause
+family binder | seat body | order text | forms joinSeries:everythingBut/clause, joinSeries:not:kind/clause, slot:newMember/clause, joinSeries:rankLess/clause
   in a short reply: carried
   boundary: binder
 -->
@@ -719,12 +719,12 @@ In a command, `zual` with a kind after it covers each one of that kind there is 
 <a id="set-joins-and-rank-joins"></a>
 <!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`{data-form=parser.JOIN_SERIES.rank/more}; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). `a`{data-form=parser.JOIN_SERIES.and} / `e`{data-form=parser.JOIN_SERIES.or-exactly-one} / `u`{data-form=parser.JOIN_SERIES.not} joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Cue: `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank; same `o`{data-form=parser.JOIN_SERIES.rank/more} as the root tail of a thing that follows an order or a path. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #rank-o | rows ee4b4ba43e3a | prose 4d73593d1894 | confirmed by agent 2026-12-17, prose unchanged
+stamp: #rank-o | rows abf384aff339 | prose 4d73593d1894 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form o | set parser.JOIN_SERIES
-row joinSeries.o | word | allowed
-  slot: root o {parser.JOIN_SERIES}
-  reads: structure | key joinSeries:o
+row joinSeries.rankMore | word | allowed
+  slot: root rankMore {parser.JOIN_SERIES}
+  reads: structure | key joinSeries:rankMore
   solve: fn Translator.ranked | heads more(S, A, B) over pair
   also cites: joins.md#rank-o, joins.md#rank-o, comparatives.md#comparatives, comparatives.md#superlatives-zol-one-name
   accept: zedudal zogudal zol
@@ -793,11 +793,11 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   reject: zumen vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows dbbdbe98f1a4 | prose 431d87aaa7ee | confirmed by agent 2026-12-21, prose unchanged
+stamp: #unspecified-member-r-phrase | rows b0c669f8537d | prose 431d87aaa7ee | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
-  slot: z|d|b|v|x|g|h|w root ao {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ua {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root uo {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ae {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root oe {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root ue {parser.JOIN_SERIES} -r
+  slot: z|d|b|v|x|g|h|w root inOrder {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root everythingBut {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root rankLess {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root andOr {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root equalRank {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root anythingBut {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r, joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints
@@ -943,7 +943,7 @@ With two or more items, each join reads as taught above. This table collects the
 <a id="clause-join-position"></a>
 <!-- Agent summary: joining whole clauses = a join that starts with `x`{data-form=form.roleLetter.joiner}, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). An `e`{data-form=parser.JOIN_SERIES.or-exactly-one} join (`xel`) can't start a sentence (a finished, asserted sentence can't become one of the options), so with an `e`{data-form=parser.JOIN_SERIES.or-exactly-one} join the group moves to the front, which set joins `a`{data-form=parser.JOIN_SERIES.and} / `e`{data-form=parser.JOIN_SERIES.or-exactly-one} / `u`{data-form=parser.JOIN_SERIES.not} allow since they ignore order (`zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence, or, with an `e`{data-form=parser.JOIN_SERIES.or-exactly-one} join, goes first. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). Command = asks for each clause in it, and the join says how: `xam` = the steps in the order said (`yol vehohel xam vowurol.` = sit, then walk); `xel` = one step, the first that can be done, so the most wanted goes first (`yol vehohel xel vowurol.`). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). A join word on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`xar`, `xur`) and `xual` only stand for a clause and never join two: between two clauses, or first in a sentence with a clause right after, = not a sentence. Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-joins | rows a4e19cc44088 | prose 69002c869f11 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #clause-joins | rows d88f4edcb22d | prose 69002c869f11 | confirmed by agent 2026-12-21, prose unchanged
 rows: 5 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed
@@ -978,7 +978,7 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.
 row clauseJoinSeries | word | open | rejects clauseJoinSeries
-  slot: x root ua|ue {parser.JOIN_SERIES} -l|m ; x {parser.JOIN_SERIES} -r
+  slot: x root everythingBut|anythingBut {parser.JOIN_SERIES} -l|m ; x {parser.JOIN_SERIES} -r
   note: No reading is guessable between two clauses: *everything but* and *anything but* leave one item out of a kind, and one clause names no kind the other could be left out of; a join on `-r` stands for a member nobody names, which between clauses is already the clause of its own (`xam xar`).
   advice: For a choice between clauses, use `xel`; for *and something else happened*, `xam xar`.
   also cites: joins.md#clause-joins, verb-and-stance-joins.md#vp-clause-forms, joins.md#clause-joins

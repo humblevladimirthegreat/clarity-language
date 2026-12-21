@@ -31,8 +31,9 @@ import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { ENDING_SET, endingSpelling, isEnding } from "../parse/ending-jobs.js";
+import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import { atomSpellings } from "../parse/word-shape.js";
-import { citesOf, compareList, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
+import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
 import { deriveFamilyRow } from "./traits.js";
@@ -315,20 +316,26 @@ function memberEntry(member: string, given: MemberEnglish | undefined): Inventor
 }
 
 /**
- * The inventory members a slot names: by set and root; a root with no set is shown as itself. A parser set has no
- * inventory row, so its members take their form and English from the file's `memberEnglish`.
+ * The inventory members a slot names: by set and root, a member named by its key (`memberKey`: a join series by its
+ * job); a root with no set is shown as itself, a join series' job as its code. A parser set has no inventory row, so its
+ * members take their form and English from the file's `memberEnglish`.
  */
 function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEnglish[]): { set: string; entries: InventoryEntry[] }[] {
   if (slot.set) {
-    const rows = inventory[slot.set];
+    const set = slot.set;
+    const named = (member: string): boolean => !slot.root || memberKey(set, member) === slot.root;
+    const rows = inventory[set];
     if (rows) {
-      const entries = rows.filter((e) => (!slot.root || e.member === slot.root) && (!slot.letters || slot.letters.some((l) => e.form.startsWith(l) || e.form === e.member)));
+      const entries = rows.filter((e) => named(e.member) && (!slot.letters || slot.letters.some((l) => e.form.startsWith(l) || e.form === e.member)));
       return [{ set: slot.set, entries }];
     }
-    const given = (m: string) => english.find((e) => e.set === slot.set && e.member === m);
-    return [{ set: slot.set, entries: membersOf(slot.set).filter((m) => !slot.root || m === slot.root).map((m) => memberEntry(m, given(m))) }];
+    const given = (m: string) => english.find((e) => e.set === set && e.member === m);
+    return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
-  if (slot.root) return [{ set: "", entries: [{ member: slot.root, form: slot.root, english: "" }] }];
+  if (slot.root) {
+    const form = isSeries(slot.root) ? seriesCode(slot.root) : slot.root;
+    return [{ set: "", entries: [{ member: form, form, english: "" }] }];
+  }
   return [];
 }
 

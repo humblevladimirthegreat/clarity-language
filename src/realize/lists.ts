@@ -7,7 +7,8 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { codeInventory } from "../parse/word-codes.js";
-import { jobOfFormIn, membersByJob } from "../forms/inventory.js";
+import { jobOfFormIn } from "../forms/inventory.js";
+import { isSeries, SERIES } from "../parse/series-jobs.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
@@ -73,7 +74,7 @@ export type ListStyle = {
 function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
-  if (!series || !Object.values(membersByJob(codeInventory(), "parser.JOIN_SERIES")).includes(series)) throw noRule(`a join of series ${series ?? "?"}`);
+  if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
   return fenceJoinLabel(series, ending as GlossEnding, pos as GlossPos, ctx, tables.inventory);
 }
 
@@ -131,12 +132,12 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
 
 /**
  * The denial a sentence-initial `xun` puts on its clause's verb (sentence-linkers.md#continue-x): one member, no join
- * of its own, and only the `joinSeries:u` frame the reader marks `values.from` = `linker`. The linker word says it,
+ * of its own, and only the `joinSeries:not` frame the reader marks `values.from` = `linker`. The linker word says it,
  * so the list writes its member alone, with no `vul`.
  */
 export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const frames = term.frames ?? [];
-  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:u" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
+  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:not" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
 }
 
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */
@@ -256,7 +257,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
   function isKind(part: (typeof parts)[number], i: number): boolean {
     const values = joins[i];
     const shared = perPart ? (part.shared ?? []) : i === parts.length - 1 ? (term.sharedDetails ?? []) : [];
-    return values?.["series"] === "ua" && values["ending"] === ENDING.named && !part.members.length && shared.some((d) => d.key === "slot:adj");
+    return values?.["series"] === SERIES.everythingBut && values["ending"] === ENDING.named && !part.members.length && shared.some((d) => d.key === "slot:adj");
   }
 
   function partPieces(part: (typeof parts)[number], i: number): string[] {
@@ -282,7 +283,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const plainJoin = values["ending"] !== ENDING.named ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
     // On a landmark, the `u` join keeps the items' `bl-` (hooks.md#extra-noun: `zazozon el blohahal blezahol blul.`,
     // `blur`); the pages write the other joins after `bl-` items plain (`blodahal blozedel bal`).
-    const hostedJoin = style.landmark && values["series"] === "u" ? plainJoin.replace(/^b-/, "bl-") : plainJoin;
+    const hostedJoin = style.landmark && values["series"] === SERIES.not ? plainJoin.replace(/^b-/, "bl-") : plainJoin;
     const join = `${tones[0]?.values["mark"] ?? ""}${hostedJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).

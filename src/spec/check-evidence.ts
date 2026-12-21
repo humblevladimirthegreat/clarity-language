@@ -10,6 +10,7 @@ import { framePath, readingTree, type FramePath } from "../interpret/match.js";
 import type { Frame, Reading } from "../interpret/types.js";
 import type { Check, Finding, SpecFile, SpecSentence } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 /** The MAY stance (knowing.md#follow-up-endings-may): its `-l` form, `thomal`, asks whether it is so. */
 const MAY = "overlay:may:th";
@@ -58,7 +59,7 @@ export const question: Check = (spec) =>
 
 /** A closed universal: the fence `zual` (series `ua`, ending `-l`) or the restrictor `hual`; `-m` leaves exceptions open. */
 const closedUniversal = (frame: Frame): boolean =>
-  frame.values["series"] === "ua" && frame.values["ending"] === ENDING.concrete && (frame.family === "binder" || frame.key === RESTRICTOR);
+  frame.values["series"] === SERIES.everythingBut && frame.values["ending"] === ENDING.concrete && (frame.family === "binder" || frame.key === RESTRICTOR);
 
 /** The reading's own frames hold a closed universal, and every channel strength on its path is the weak `-r`. */
 const thin = ({ reading, path }: Placed): boolean => {

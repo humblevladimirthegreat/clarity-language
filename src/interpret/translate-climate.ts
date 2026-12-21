@@ -18,13 +18,14 @@ import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { SERIES } from "../parse/series-jobs.js";
 
 export type ClimateWrap = Extract<Wrap, { kind: "climate" }>;
 
 /** Whether `restrictor` is bare `hual` (*always*), with no listed occasion: the one restrictor row 68 reads under FORMER. */
 function bareAlways(restrictor: Frame): boolean {
   const v = restrictor.values;
-  return v["series"] === "ua" && v["ending"] === ENDING.concrete && !restrictor.occasions?.length && !restrictor.hosted;
+  return v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete && !restrictor.occasions?.length && !restrictor.hosted;
 }
 
 /**
@@ -61,7 +62,7 @@ export function climateOf(tr: Translator, reading: Reading, frames: Frames): Cli
  */
 export function formerBarOf(claim: Claim): Frame | undefined {
   const z = claim.roles.z;
-  if (claim.verb || z?.kind !== "list" || z.values["series"] !== "o" || z.members.length !== 2) return undefined;
+  if (claim.verb || z?.kind !== "list" || z.values["series"] !== SERIES.rankMore || z.members.length !== 2) return undefined;
   const bar = z.members[1]!;
   const frames = termFrames(bar);
   const f = frames.length === 1 ? frames[0]! : undefined;

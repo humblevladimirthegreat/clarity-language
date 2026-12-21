@@ -12,6 +12,7 @@ import { numberWordToSpeechStressed } from "./numbers.js";
 import { expandWritingSpan } from "./spans.js";
 import { assertNever } from "../assert.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { POLAR_GROUP } from "../parse/construction-sets.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 
@@ -63,7 +64,7 @@ function classifyFramingRole(word: MorphWord): FramingRole {
 
   if (pos === "y") {
     if (family.kind === "joinMarker") {
-      return family.series.length === 1 ? "force" : "polar";
+      return Object.hasOwn(POLAR_GROUP, family.series) ? "polar" : "force";
     }
     return "vocative";
   }

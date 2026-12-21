@@ -14,7 +14,7 @@ import { CONSTRUCTION_ID_PREFIXES } from "../parse/construction-sets.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import { checkSlot, readsSet, slotMatches, unitMatches } from "../parse/slot-match.js";
 import type { LexWord, ParseResult, Unit } from "../parse/types.js";
-import { MEMBER, expandRows, witnessText } from "./expand.js";
+import { MEMBER, expandRows, memberKey, witnessText } from "./expand.js";
 import { type SetName, membersOf } from "./sets.generated.js";
 import type { ConstructionRow, Slot } from "./types.js";
 
@@ -75,9 +75,13 @@ export function slotPicks(row: string, slot: Slot, witness: Witness, tables: Cla
   return witness.words.some((word) => slotMatches(slot, word, witness.jobs.get(word), undefined, tables));
 }
 
-/** A member row's slot as its set row states it: the member `root` dropped, so any member of the set is picked out. */
+/**
+ * A member row's slot as its set row states it: the member `root` (the member's key, `memberKey`) dropped, so any member
+ * of the set is picked out.
+ */
 const anyMember = (slot: Slot): Slot => {
-  if (slot.set === undefined || slot.root === undefined || !membersOf(slot.set).includes(slot.root)) return slot;
+  const set = slot.set;
+  if (set === undefined || slot.root === undefined || !membersOf(set).some((member) => memberKey(set, member) === slot.root)) return slot;
   const { root, ...rest } = slot;
   return rest;
 };

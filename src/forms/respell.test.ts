@@ -56,9 +56,9 @@ describe("wordParts", () => {
   }
 
   it("throws on a field it cannot place, and on letters no field explains", () => {
-    const misplaced: MorphWord = { raw: "zual", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "ue" } };
+    const misplaced: MorphWord = { raw: "zual", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "anythingBut" } };
     assert.throws(() => wordParts(misplaced), (error) => error instanceof UnspelledWord && error.word === "zual");
-    const leftover: MorphWord = { raw: "zualx", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "ua" } };
+    const leftover: MorphWord = { raw: "zualx", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "everythingBut" } };
     assert.throws(() => wordParts(leftover), UnspelledWord);
   });
 });

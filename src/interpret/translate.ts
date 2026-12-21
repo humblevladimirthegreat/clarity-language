@@ -58,6 +58,7 @@ import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCo
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { asSeries, SERIES, seriesCode, type Series } from "../parse/series-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -332,8 +333,8 @@ export class Translator {
         reportedQuestion(this, t.reading, ctx);
         const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
-        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series vowels.
-        return t.named ? `sa(${t.named},${content})` : content;
+        // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series' code (`a`, `ao`).
+        return t.named ? `sa(${seriesCode(asSeries(t.named))},${content})` : content;
       }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;
@@ -547,7 +548,7 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:u" || (f.key === "joinSeries:ue" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
       for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
@@ -595,7 +596,7 @@ export class Translator {
       else if (PHASE_KEYS.has(f.key) && !say && !out.phase) out.phase = f;
       else
       if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
-      else if ((f.key === "joinSeries:ua" || f.key === "joinSeries:u:kind") && !out.universal) out.universal = f;
+      else if ((f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && !out.universal) out.universal = f;
       else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (standaloneJoin(f)) out.standalone.push(f);
@@ -1006,7 +1007,7 @@ export class Translator {
     const n = z.members.length;
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `z${i + 1}`, ctx));
-    if (!claim.verb && series === "o" && n === 2 && scale.values["role"] === "scale") {
+    if (!claim.verb && series === SERIES.rankMore && n === 2 && scale.values["role"] === "scale") {
       this.use(z, scale);
       // Row 69: FORMER as the bar ranks the one name against how it used to be.
       if (formerBarOf(claim)) return { heads: [{ text: rowHead(69, 0, { S: this.detail(scale, ctx), A: names(0) }), claim }] };
@@ -1016,14 +1017,14 @@ export class Translator {
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
     const pair = (i: number, j: number): Claim => {
       const members = [z.members[i]!, z.members[j]!];
-      const values = series === "ao" ? { ...z.values, series: "o" } : z.values;
+      const values = series === SERIES.inOrder ? { ...z.values, series: SERIES.rankMore } : z.values;
       return replaceTerm(claim, z, { ...z, members, values, parts: [{ ...z.parts[0]!, members }] });
     };
     const role = scale.values["role"];
     let heads: RankHead[] | undefined;
-    if (series === "o" && role === "scale" && n === 1) heads = this.placeHeads(reading, claim, scale, ctx, names);
-    else if ((series === "o" || (series === "ao" && !claim.verb)) && role === "scale" && n >= 2) heads = this.rankHeads(scale, ctx, series, n, names, pair);
-    else if (series === "oe" && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
+    if (series === SERIES.rankMore && role === "scale" && n === 1) heads = this.placeHeads(reading, claim, scale, ctx, names);
+    else if ((series === SERIES.rankMore || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = this.rankHeads(scale, ctx, series, n, names, pair);
+    else if (series === SERIES.equalRank && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
     this.use(z, scale);
     if (!claim.verb) return { heads };
@@ -1048,12 +1049,12 @@ export class Translator {
   }
 
   /** Two or more names before `zol` (R1-8, R4c decision 3), or `zaol` low to high: `more(S, A, B)` for each pair. */
-  rankHeads(scale: Detail, ctx: Ctx, series: string | undefined, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] {
+  rankHeads(scale: Detail, ctx: Ctx, series: Series | undefined, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] {
     const heads: RankHead[] = [];
     const s = this.detail(scale, ctx);
     for (let i = 0; i < n; i++)
       for (let j = i + 1; j < n; j++) {
-        const [hi, lo] = series === "o" ? [i, j] : [j, i];
+        const [hi, lo] = series === SERIES.rankMore ? [i, j] : [j, i];
         heads.push({ text: rowHead(17, 0, { S: s, A: names(hi), B: names(lo) }), claim: pair(hi, lo) });
       }
     return heads;
@@ -1222,7 +1223,7 @@ export class Translator {
   sharedPredicate(claim: Claim): Claim | undefined {
     const z = claim.roles.z;
     if (claim.verb || claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
-    if (z?.kind !== "list" || z.values["series"] !== "a" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
+    if (z?.kind !== "list" || z.values["series"] !== SERIES.and || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
     const shared = sharedAdjectives(z);
     if (shared?.length !== 1 || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
     const word = shared[0]!.words[0]!;

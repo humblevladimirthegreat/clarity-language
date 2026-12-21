@@ -25,8 +25,8 @@ const holds = (whenAct: ActCondition, text: string) => readActRow(row(whenAct), 
 describe("whenAct", () => {
   it("holds as each field says over the turn's act words", () => {
     const directive: ActCondition = { act: { set: "parser.DIRECTIVE_ACTS" } };
-    const notQuestion: ActCondition = { notAct: { roots: ["e"], endings: ["concrete", "abstract"] } };
-    const rhetorical: ActCondition = { act: { roots: ["a"] }, inner: { roots: ["e"] } };
+    const notQuestion: ActCondition = { notAct: { roots: ["orExactlyOne"], endings: ["concrete", "abstract"] } };
+    const rhetorical: ActCondition = { act: { roots: ["and"] }, inner: { roots: ["orExactlyOne"] } };
     const cases: [ActCondition, string, boolean][] = [
       // act: the act word is one the slot picks out (the directive acts); no act word is never a directive.
       [directive, "yol vowurol.", true],
