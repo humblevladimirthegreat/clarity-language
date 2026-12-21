@@ -42,7 +42,7 @@
     "tracked": true
   },
   "docs/grammar/.vitepress/lib/highlight-md.test.ts": {
-    "hash": "c3756c0bb09f",
+    "hash": "4a8e89b7eb00",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -365,7 +365,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "22d864c49bf0",
+    "hash": "f8479285eaa7",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -373,7 +373,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "70ea8ca285d5",
+    "hash": "10272b3e5da5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -590,7 +590,7 @@
     "tracked": true
   },
   "scripts/hooks/nudge-read-before-edit.test.ts": {
-    "hash": "a2975f98557b",
+    "hash": "29cc2e52d728",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -700,6 +700,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/advice-mark.test.ts": {
+    "hash": "84652604f629",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/agent-bundle.test.ts": {
     "hash": "9f8a633d8d05",
     "reads": [
@@ -779,7 +787,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-decisions.test.ts": {
-    "hash": "5ad489d9aded",
+    "hash": "5e56936d13b5",
     "reads": [
       "docs/meta/procedures/conducting.md",
       "package.json",
@@ -942,7 +950,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-clone.test.ts": {
-    "hash": "55b55a829427",
+    "hash": "d9445b4677be",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -968,7 +976,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-store-for.test.ts": {
-    "hash": "72cfd08f6d9c",
+    "hash": "1fef9595e1b7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1116,93 +1124,16 @@
     "tracked": true
   },
   "scripts/lib/calculated-points.test.ts": {
-    "hash": "ac3df4295060",
+    "hash": "e6412bf52e6a",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "8583b91a5bdd",
+    "hash": "8fb9829d2397",
     "reads": [
-      "package.json",
-      "src/grammar/causation/because.ts",
-      "src/grammar/causation/core.ts",
-      "src/grammar/clause/core.ts",
-      "src/grammar/clause/modifiers.ts",
-      "src/grammar/comparatives/arity.ts",
-      "src/grammar/comparatives/core.ts",
-      "src/grammar/compounds.ts",
-      "src/grammar/dependents/hinges.ts",
-      "src/grammar/dependents/linkers.ts",
-      "src/grammar/dependents/stand-in-vowels.ts",
-      "src/grammar/dependents/stand-ins.ts",
-      "src/grammar/endings.ts",
-      "src/grammar/every-program.ts",
-      "src/grammar/feelings/core.ts",
-      "src/grammar/feelings/more.ts",
-      "src/grammar/fill-ask.ts",
-      "src/grammar/hinge.ts",
-      "src/grammar/hooks/core.ts",
-      "src/grammar/hooks/discourse.ts",
-      "src/grammar/hooks/in-clause.ts",
-      "src/grammar/hooks/joined.ts",
-      "src/grammar/index.ts",
-      "src/grammar/intention/ability.ts",
-      "src/grammar/intention/core.ts",
-      "src/grammar/joins/clauses.ts",
-      "src/grammar/joins/list-verbs.ts",
-      "src/grammar/joins/lists.ts",
-      "src/grammar/joins/relations.ts",
-      "src/grammar/joins/structure.ts",
-      "src/grammar/joins/universals.ts",
-      "src/grammar/joins/verbs.ts",
-      "src/grammar/knowing/channels.ts",
-      "src/grammar/knowing/core.ts",
-      "src/grammar/knowing/holder.ts",
-      "src/grammar/knowing/may.ts",
-      "src/grammar/knowing/moods.ts",
-      "src/grammar/knowing/say.ts",
-      "src/grammar/numbers/core.ts",
-      "src/grammar/numbers/exponents.ts",
-      "src/grammar/numbers/markers.ts",
-      "src/grammar/numbers/measures.ts",
-      "src/grammar/numbers/roles.ts",
-      "src/grammar/numbers/special-values.ts",
-      "src/grammar/numeric-prefixes.ts",
-      "src/grammar/plurality.ts",
-      "src/grammar/predication/core.ts",
-      "src/grammar/predication/reach.ts",
-      "src/grammar/pronouns/pointers.ts",
-      "src/grammar/pronouns/resume.ts",
-      "src/grammar/pronouns/tags.ts",
-      "src/grammar/questions/core.ts",
-      "src/grammar/questions/polar.ts",
-      "src/grammar/relations/as-of.ts",
-      "src/grammar/relations/core.ts",
-      "src/grammar/relations/of-and-locative.ts",
-      "src/grammar/relations/same-role.ts",
-      "src/grammar/residue/contrary.ts",
-      "src/grammar/residue/core.ts",
-      "src/grammar/residue/phase.ts",
-      "src/grammar/restrictors/core.ts",
-      "src/grammar/restrictors/occasions.ts",
-      "src/grammar/reviews.ts",
-      "src/grammar/roles/core.ts",
-      "src/grammar/roles/parts.ts",
-      "src/grammar/sakes/bars.ts",
-      "src/grammar/sakes/core.ts",
-      "src/grammar/sakes/stances.ts",
-      "src/grammar/spans/core.ts",
-      "src/grammar/spans/islands.ts",
-      "src/grammar/spans/words.ts",
-      "src/grammar/speech/frames.ts",
-      "src/grammar/speech/more-turns.ts",
-      "src/grammar/speech/tone.ts",
-      "src/grammar/speech/turns.ts",
-      "src/grammar/topic.ts",
-      "src/grammar/word-reach.ts",
-      "tsconfig.json"
+      "./"
     ],
     "tracked": true
   },
@@ -1230,7 +1161,7 @@
     "tracked": true
   },
   "scripts/lib/deps.test.ts": {
-    "hash": "8cff47761261",
+    "hash": "e4dddb23cf0c",
     "reads": [
       "tsconfig.json"
     ],
@@ -1449,7 +1380,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/spending.test.ts": {
-    "hash": "b5517faa77b5",
+    "hash": "681435beacce",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1515,7 +1446,7 @@
     "tracked": true
   },
   "scripts/lib/forms-drill-run.test.ts": {
-    "hash": "700d531b0e8a",
+    "hash": "faf104d95f17",
     "reads": [
       "tsconfig.json"
     ],
@@ -1540,6 +1471,14 @@
   "scripts/lib/full-runs-line.test.ts": {
     "hash": "4e576120f5ca",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/gate-test-reruns.test.ts": {
+    "hash": "3e7a4dabdde3",
+    "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1659,6 +1598,15 @@
   "scripts/lib/jsonl.test.ts": {
     "hash": "9d6a6b43b3e2",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/launch-cost.test.ts": {
+    "hash": "ffa489c978d6",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1993,7 +1941,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-content.test.ts": {
-    "hash": "9663c4afd39e",
+    "hash": "fd7ecd2c6155",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2036,7 +1984,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-tasks.test.ts": {
-    "hash": "cd1f90b9afa2",
+    "hash": "807f72b63096",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/meta-docs-tasks.json",
@@ -2049,6 +1997,15 @@
     "hash": "c714da3f7bc5",
     "reads": [
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/missing-prices.test.ts": {
+    "hash": "80603fc02c8b",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2116,7 +2073,7 @@
     "tracked": true
   },
   "scripts/lib/phase-gate.test.ts": {
-    "hash": "28e4a3759557",
+    "hash": "52782c9c3d60",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2218,7 +2175,7 @@
     "tracked": true
   },
   "scripts/lib/run-line-join.test.ts": {
-    "hash": "ad907fd3c72b",
+    "hash": "55134612b1d5",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2278,7 +2235,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-fable.test.ts": {
-    "hash": "e2b84a679e7e",
+    "hash": "2a94bf6bbe07",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2399,7 +2356,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "fedb1d5bb772",
+    "hash": "f8802dd7dc25",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2436,7 +2393,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-stop-later.test.ts": {
-    "hash": "84a2300d1c79",
+    "hash": "ceccaaa45cb9",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2518,7 +2475,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-cloud.test.ts": {
-    "hash": "0ffd86326a79",
+    "hash": "784e4b815cfb",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2576,7 +2533,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "d214c32ba230",
+    "hash": "7c01e4d72634",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2615,7 +2572,7 @@
     "tracked": true
   },
   "scripts/lib/run-usage.test.ts": {
-    "hash": "9d0802a9cfa9",
+    "hash": "5160ad355ba6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2719,8 +2676,24 @@
     ],
     "tracked": true
   },
+  "scripts/lib/story-retro.test.ts": {
+    "hash": "ee80710df0f3",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/story-stage.test.ts": {
     "hash": "9e9abfbea27d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/sweep-base.test.ts": {
+    "hash": "7444e0a5623f",
     "reads": [
       "tsconfig.json"
     ],
@@ -2814,7 +2787,7 @@
     "tracked": true
   },
   "scripts/lib/test-shards.test.ts": {
-    "hash": "1d62397c1e1c",
+    "hash": "7054162f840a",
     "reads": [
       "tsconfig.json"
     ],
@@ -2822,6 +2795,13 @@
   },
   "scripts/lib/test-times-reporter.test.ts": {
     "hash": "a0aeb006474c",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/test-tmpdir.test.ts": {
+    "hash": "6fb0f23b0d4e",
     "reads": [
       "tsconfig.json"
     ],
@@ -2845,7 +2825,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "973b7a3eed75",
+    "hash": "585e17bd75c9",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2986,7 +2966,7 @@
     "tracked": true
   },
   "scripts/lib/token-report.test.ts": {
-    "hash": "ef30af844063",
+    "hash": "40c4530c0e72",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3361,7 +3341,7 @@
     "tracked": true
   },
   "scripts/lib/unit-baseline.test.ts": {
-    "hash": "f46bb10ea52b",
+    "hash": "8cbb496cf614",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/unit-baseline.json",
@@ -3380,7 +3360,7 @@
     "tracked": true
   },
   "scripts/lib/usage-latest.test.ts": {
-    "hash": "9201fd9740e4",
+    "hash": "cbb0100c6846",
     "reads": [
       "tsconfig.json"
     ],
@@ -3388,6 +3368,14 @@
   },
   "scripts/lib/usage-window-deltas.test.ts": {
     "hash": "606efadd5091",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/variant-fork-record.test.ts": {
+    "hash": "19e7bdbeb09d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3471,7 +3459,7 @@
     "tracked": true
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "e6db1b2b50f8",
+    "hash": "1a739ebb86d3",
     "reads": [
       "./"
     ],
@@ -3493,7 +3481,7 @@
     "tracked": true
   },
   "scripts/lint-unused-results.test.ts": {
-    "hash": "27720b9fab51",
+    "hash": "627b7d987061",
     "reads": [
       "tsconfig.json"
     ],
@@ -3538,7 +3526,7 @@
     "tracked": true
   },
   "scripts/optimization-ledger.test.ts": {
-    "hash": "3a143afa4677",
+    "hash": "ff43deadd452",
     "reads": [
       "docs/meta/optimization-ledger.md",
       "package.json",
@@ -3577,7 +3565,7 @@
     "tracked": true
   },
   "scripts/procedure.test.ts": {
-    "hash": "d71df6930bbd",
+    "hash": "a68f2ec87136",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/procedure.json",
@@ -3733,7 +3721,7 @@
     "tracked": true
   },
   "scripts/runner-ui-done.test.ts": {
-    "hash": "b08c6fb338c8",
+    "hash": "0823b80c2237",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3749,9 +3737,11 @@
       "scripts/runner-ui/live-log-view.ts",
       "scripts/runner-ui/live-stats-view.ts",
       "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/read-only.ts",
       "scripts/runner-ui/server.ts",
       "scripts/runner-ui/settings-form.ts",
       "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/stop-controls.ts",
       "scripts/runner-ui/story-marks.ts",
       "scripts/runner-ui/story-menu-view.ts",
       "scripts/runner-ui/story-menu.ts",
@@ -3780,13 +3770,14 @@
     "tracked": true
   },
   "scripts/runner-ui-polls.test.ts": {
-    "hash": "4d8e316bbe60",
+    "hash": "554d2ecfdf0d",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
+      "scripts/runner-ui/advice-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
@@ -3794,16 +3785,20 @@
       "scripts/runner-ui/cloud-view.ts",
       "scripts/runner-ui/controls.ts",
       "scripts/runner-ui/dom.ts",
+      "scripts/runner-ui/done-view.ts",
       "scripts/runner-ui/index.html",
       "scripts/runner-ui/live-log-panel.ts",
       "scripts/runner-ui/live-log-view.ts",
+      "scripts/runner-ui/live-stats-view.ts",
       "scripts/runner-ui/live-stories.ts",
       "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/read-only.ts",
       "scripts/runner-ui/server.ts",
       "scripts/runner-ui/session-build-view.ts",
       "scripts/runner-ui/settings-form.ts",
       "scripts/runner-ui/stage-view.ts",
       "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/stop-controls.ts",
       "scripts/runner-ui/story-marks.ts",
       "scripts/runner-ui/story-menu-view.ts",
       "scripts/runner-ui/story-menu.ts",
@@ -3915,7 +3910,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "24d468c9cd22",
+    "hash": "79b31b9977a0",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5348,7 +5343,7 @@
     "tracked": true
   },
   "src/grammar/expand-rows.test.ts": {
-    "hash": "147f45d40a22",
+    "hash": "03aedf0a3aab",
     "reads": [
       "src/grammar/fixtures/expand-rows.jsonl",
       "tsconfig.json"
@@ -5356,7 +5351,7 @@
     "tracked": true
   },
   "src/grammar/expand.test.ts": {
-    "hash": "4609b78c094b",
+    "hash": "deff3f111a33",
     "reads": [
       "tsconfig.json"
     ],
@@ -5770,6 +5765,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/read-frames.test.ts": {
+    "hash": "f7402408cc01",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/read-loud.test.ts": {
     "hash": "9551a7d71cc9",
     "reads": [
@@ -5833,7 +5839,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "d78045b187f3",
+    "hash": "73bbd8ff5e2c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5910,7 +5916,7 @@
     "tracked": true
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "806436777a3f",
+    "hash": "90b4a61e2d78",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5922,7 +5928,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "2d612b23f4a8",
+    "hash": "0a0773b0ce8b",
     "reads": [
       "tsconfig.json"
     ],
@@ -6248,7 +6254,7 @@
     "tracked": true
   },
   "src/interpret/translate-rows.test.ts": {
-    "hash": "62e244486fed",
+    "hash": "14ba790ff365",
     "reads": [
       "tsconfig.json"
     ],
@@ -6299,7 +6305,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "d9927626e142",
+    "hash": "f4daa1d3af5b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6910,7 +6916,7 @@
     "tracked": true
   },
   "src/parse/enforce-bind-rows.test.ts": {
-    "hash": "9cea274e3d90",
+    "hash": "a8d23fe8ec05",
     "reads": [
       "tsconfig.json"
     ],
@@ -7015,7 +7021,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "672902d04526",
+    "hash": "11e67ac98485",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7141,7 +7147,7 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "87cebd015548",
+    "hash": "94a4b0f52cf4",
     "reads": [
       "tsconfig.json"
     ],
@@ -7347,7 +7353,7 @@
     "tracked": true
   },
   "src/realize/claim.test.ts": {
-    "hash": "d3e09c046e03",
+    "hash": "a5fa20a7c11a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7415,7 +7421,7 @@
     "tracked": true
   },
   "src/realize/details-range.test.ts": {
-    "hash": "9618414905e0",
+    "hash": "1e14645492d0",
     "reads": [
       "tsconfig.json"
     ],
@@ -7440,7 +7446,7 @@
     "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "1ebffa5bb3e8",
+    "hash": "93401cd14803",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7491,7 +7497,7 @@
     "tracked": true
   },
   "src/realize/frames-sake.test.ts": {
-    "hash": "2b604ac2665b",
+    "hash": "a2e3bf12b6df",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7560,14 +7566,14 @@
     "tracked": true
   },
   "src/realize/link-entries.test.ts": {
-    "hash": "e5cc6008fb1c",
+    "hash": "2f819e033743",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/link-grounds.test.ts": {
-    "hash": "876285e5188a",
+    "hash": "11e0ab337f9b",
     "reads": [
       "tsconfig.json"
     ],
@@ -7596,7 +7602,7 @@
     "tracked": true
   },
   "src/realize/link-verb-shared.test.ts": {
-    "hash": "bd6fffe5d03f",
+    "hash": "2a0d3a45cff4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7620,7 +7626,7 @@
     "tracked": true
   },
   "src/realize/number-labels.test.ts": {
-    "hash": "1e52458f5ebe",
+    "hash": "cc8f365918dd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7836,7 +7842,7 @@
     "tracked": true
   },
   "src/realize/terms-list.test.ts": {
-    "hash": "cca68e5b33df",
+    "hash": "4e3d5dc7a527",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7847,7 +7853,7 @@
     "tracked": true
   },
   "src/realize/terms-literal.test.ts": {
-    "hash": "7f8be9d0e1ad",
+    "hash": "8d3d20723f86",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7880,7 +7886,7 @@
     "tracked": true
   },
   "src/realize/terms-pronoun.test.ts": {
-    "hash": "dda4b7a3fef5",
+    "hash": "d3f4b9bb22f8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7891,7 +7897,7 @@
     "tracked": true
   },
   "src/realize/terms-quote.test.ts": {
-    "hash": "9b9c5aeb4d9b",
+    "hash": "8d0acb354ff9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7924,7 +7930,7 @@
     "tracked": true
   },
   "src/realize/terms-thing.test.ts": {
-    "hash": "634ce162b529",
+    "hash": "4510819012df",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8085,7 +8091,7 @@
     "tracked": true
   },
   "src/round-trip/fields.test.ts": {
-    "hash": "1a5901f1aabc",
+    "hash": "b7fbda0e1aaf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8107,7 +8113,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip-ratchet.test.ts": {
-    "hash": "a4109baa46d5",
+    "hash": "06ec9ea274b3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
