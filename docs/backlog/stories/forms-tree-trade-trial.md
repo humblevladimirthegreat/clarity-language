@@ -6,14 +6,15 @@
     "forms-trade-retie-gaps"
   ],
   "related": [],
+  "from": "forms-fragment-trial",
+  "capSplit": true,
   "effort": "high",
   "size": 1,
   "defer_until": null,
   "cloud": true,
   "areas": [
     "tooling"
-  ],
-  "from": "forms-fragment-trial"
+  ]
 }
 ---
 Split from `forms-fragment-trial` on 2026-12-21, cut by the user (its decision 4 (b)): the trial that `forms-fragment-trial` could not run while the closed sets spell the ending and the retie leaves its gaps. That story landed the two tool fixes the trial's steps needed (`npm run forms -- --map` reads a written form table, and `npm run retie-docs -- --forms MAP --write` moves the heading ids a respelled heading spells).
