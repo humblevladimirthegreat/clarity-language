@@ -8,7 +8,8 @@ import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
 import { storyId } from "./plan-paths.ts";
 import { mergeLockPath } from "./runner-lock.ts";
 import { narrow } from "./run-queue-life.ts";
-import type { World } from "./run-queue-world.ts";
+import { world, type World } from "./run-queue-world.ts";
+import { QueueRun } from "../run-queue.ts";
 
 const DONE = "alpha: done, its story file moved to docs/backlog/done/";
 const MERGE = "merge --no-ff --no-edit -m alpha: merge run/alpha run/alpha";
@@ -268,6 +269,42 @@ describe("merge: a finished epic", () => {
     assert.equal(existsSync(join(w.root, EPIC)), false, "the merge brings the deletion to main");
     assert.deepEqual(w.mainGit.filter((a) => a[0] === "commit"), []);
     assert.deepEqual(w.lines.filter((l) => l.includes("alpha-epic.md is finished")), ["run-queue: alpha-epic.md is finished: its file is deleted in alpha's last commit on its run branch"]);
+  });
+});
+
+describe("merge: the forms drill's compare after the rebase", () => {
+  it("runs the compare when the branch changes src/parse/, not when it changes docs/ alone; a failing one gets one run-merger fix, and stops the story when it fails again", async () => {
+    // `answers`: each compare's exit, in order; `fixes`: the run merger's launches, by tag.
+    const cases = [
+      { changes: "src/parse/x.ts", answers: [true], fixes: [], status: "done" },
+      { changes: "docs/a.md", answers: [], fixes: [], status: "done" },
+      { changes: "src/parse/x.ts", answers: [false, false], fixes: ["drill"], status: "finishing" },
+    ];
+    for (const c of cases) {
+      const w = world(["alpha"]);
+      w.usage = [10];
+      const wt = w.deps.worktree("alpha");
+      // Main moves past the branch after its last phase, changing a file the build reads, so the merge rebases and verifies.
+      let moved = false;
+      w.afterPhase = (n) => n === 2 && (moved = true);
+      w.gitHook = (cwd, args) => {
+        const line = args.join(" ");
+        if (moved && line === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
+        if (moved && args[0] === "diff" && args.at(-1) === "main") return { ok: true, out: "scripts/x.ts" };
+        if (line === "rebase main") moved = false;
+        return cwd === wt && line === "diff --name-only -z main...HEAD" ? { ok: true, out: c.changes } : null;
+      };
+      let compares = 0;
+      w.npmHook = (_cwd, script, args) => (script === "forms" && args.join(" ") === "--drill --compare" ? c.answers[compares++]! : null);
+      const agent = w.deps.agent;
+      w.deps.agent = async (launch) => ({ ...(await agent(launch)), ...(launch.role === "run-merger" ? { result: { outcome: "fixed" } } : {}) });
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+      const name = `${c.changes}, ${c.answers.join(" ")}`;
+      assert.deepEqual(w.lines.filter((l) => l.includes("forms drill compare")), c.answers.map((ok) => `run-queue: alpha forms drill compare ${ok ? "PASS" : "FAIL"}`), name);
+      assert.deepEqual(w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), c.fixes, name);
+      assert.equal(w.story("alpha").status, c.status, name);
+      if (c.status !== "done") assert.match(w.story("alpha").stop!.reason, /^the forms drill's compare failed after the rebase onto main, and failed again after the run merger's fix; see tmp\/logs\/forms-drill\.log/, name);
+    }
   });
 });
 

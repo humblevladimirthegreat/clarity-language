@@ -922,26 +922,85 @@ function logAreaNotes(tr: QueueRun, id: string): void {
 }
 
 /**
- * The full verify after the merge's rebase onto main. A failure gets one fix, as the gate's does: the run-merger agent
- * fixes what the rebase brought in on the run branch and commits, and the verify runs once more. A fix that stops, writes
- * no usable result, or leaves the verify failing stops the story.
+ * The checks after the merge's rebase onto main (`queues.md#the-merge`): the full verify, then, when the run branch
+ * changes a path under `DRILL_PATHS`, the forms drill's compare with `src/forms/drill-baseline.json`, which no other
+ * check keeps current on main. Each failure takes the same one fix (`fixOnce`).
  */
 async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  if (await tr.deps.npm(cwd, "verify")) return;
-  const failed = "the full verify failed after the rebase onto main";
-  const see = "see tmp/logs/verify-last.log in the run worktree";
+  await fixOnce(tr, id, cwd, {
+    run: () => tr.deps.npm(cwd, "verify"),
+    failed: "the full verify failed after the rebase onto main",
+    see: "see tmp/logs/verify-last.log in the run worktree",
+    tag: "verify",
+    prompt: (result) => verifyFixPrompt(id, cwd, result),
+    passes: "the verify passes",
+  });
+  let changed: string[];
+  try {
+    changed = changedFiles(cwd, "main...HEAD", tr.deps.git);
+    // fallback: an unread diff stops the story with git's message
+  } catch (e) {
+    return stop(tr, id, `the paths ${runBranch(id)} changes could not be read for the forms drill: ${(e as Error).message}`, "story");
+  }
+  if (!changed.some((p) => DRILL_PATHS.some((dir) => p.startsWith(dir)))) return;
+  const compare = async (): Promise<boolean> => {
+    const ok = await tr.deps.npm(cwd, "forms", "--drill", "--compare");
+    tr.deps.log(`run-queue: ${id} forms drill compare ${ok ? "PASS" : "FAIL"}`);
+    return ok;
+  };
+  await fixOnce(tr, id, cwd, {
+    run: compare,
+    failed: "the forms drill's compare failed after the rebase onto main",
+    see: "see tmp/logs/forms-drill.log in the run worktree",
+    tag: "drill",
+    prompt: (result) => drillFixPrompt(id, cwd, result),
+    passes: "the forms drill's compare passes",
+  });
+}
+
+/** The folders whose change on a run branch makes the merge run the forms drill's compare (`verifyAfterRebase`). */
+const DRILL_PATHS = ["src/parse/", "src/realize/", "src/forms/"] as const;
+
+/**
+ * A check after the merge's rebase (`verifyAfterRebase`): its run, the words of its failure and where its output is,
+ * its run merger's result tag and prompt, and the words of its pass after the fix.
+ */
+type RebaseCheck = { run: () => Promise<boolean>; failed: string; see: string; tag: string; prompt: (result: string) => string; passes: string };
+
+/**
+ * Runs `check` in story `id`'s run worktree `cwd`. A failure gets one fix, as the gate's does: the run-merger agent
+ * fixes what the rebase brought in on the run branch and commits, and the check runs once more. A fix that stops, writes
+ * no usable result, or leaves the check failing stops the story; a fix's note is logged.
+ */
+async function fixOnce(tr: QueueRun, id: string, cwd: string, check: RebaseCheck): Promise<void> {
+  if (await check.run()) return;
+  const { failed, see } = check;
   tr.deps.log(`run-queue: ${id} ${failed}; the run-merger agent fixes it once`);
-  const launch = { role: "run-merger", id, tag: "verify" } as const;
+  const launch = { role: "run-merger", id, tag: check.tag } as const;
   const result = resultPath(cwd, launch);
   const s = tr.settings;
-  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
+  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: check.prompt(result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return stop(tr, id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
   if (!parsed.success) return stop(tr, id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
-  if (parsed.data.outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${parsed.data.note ?? `see ${run.log}`}`, "story");
-  if (!(await tr.deps.npm(cwd, "verify"))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
-  tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix`);
+  const { outcome, note } = parsed.data;
+  if (outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${note ?? `see ${run.log}`}`, "story");
+  if (!(await check.run())) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
+  tr.deps.log(`run-queue: ${id} ${check.passes} after the run merger's fix${note ? `: ${note}` : ""}`);
+}
+
+/** The run merger's one fix of the forms drill's compare that failed after the merge's rebase onto main (`queues.md#the-merge`). */
+function drillFixPrompt(id: string, cwd: string, result: string): string {
+  return [
+    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and \`npm run forms -- --drill --compare\` then found sets whose results differ from \`src/forms/drill-baseline.json\`: settle them, once. This replaces the rebase your definition describes.`,
+    "- Read the differing sets in `tmp/logs/forms-drill.log`; check one with `npm run forms -- --drill SET --compare`, not the full compare, which the queue runs after you.",
+    "- A difference the story meant (its story file and its commits say what it changed): run `npm run forms -- --drill --save` and commit the baseline on the run branch.",
+    "- Any other: fix it on the run branch with the smallest change that keeps both sides' intent, and check it with `npm run verify -- --changed`.",
+    `- Commit with a message that starts \`${id}:\` and names the forms drill after the rebase, then the attribution line.`,
+    "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
+    `Your last act writes \`${result}\`: \`{ "outcome": "fixed", "note": "the sets whose new results the story meant, if any" }\`, or \`{ "outcome": "stopped", "note": "the difference, and the choice it needs" }\`.`,
+  ].join("\n\n");
 }
 
 /** How many more times the merge reads main's dirty files after the first, and the wait before each read. */
