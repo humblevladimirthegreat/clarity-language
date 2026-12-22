@@ -1,7 +1,7 @@
 # More for the generic UI: drafted manifests, OpenAPI, events, dated inputs and pooling
 
 **Status:** IDEA, 2026-12-21. Left out of the epic `generic-ui.md` when it was written (user, 2026-12-21, on the recommendation): drafted manifests, a second protocol and application events wait until the first applications run. Decided 2026-12-21 (user): when two applications fit one query, the host narrows and then asks; pooling their results waits, and is kept here.  
-**Related:** the epic `generic-ui.md`; `plan-executor.md`, which calls tools through it; [action descriptions](../../meta/interpreter.md#action-descriptions); [standing-orders.ts](../../../src/interpret/standing-orders.ts); [dated channel](../../grammar/intermediate/dated-channel.md#counting-from-now).
+**Related:** the epic `generic-ui.md`; the display and its schema.org items (`generic-ui-display.md`); `plan-executor.md`, which calls tools through it; [action descriptions](../../meta/interpreter.md#action-descriptions); [standing-orders.ts](../../../src/interpret/standing-orders.ts); [dated channel](../../grammar/intermediate/dated-channel.md#counting-from-now).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
@@ -11,7 +11,7 @@ The epic's host runs an application only once someone has written its manifest b
 
 ## Sketch
 
-- **Drafted manifests.** An MCP tool's input schema, an OpenAPI file or a TypeScript signature gives a draft: the call shape's roles and the kind each takes, proposed from parameter names and types. A person picks the roots and writes the needs and gives, and the entry stays proposed until confirmed. A model that drafts one is a separate idea, as in `ageben-agent.md`.
+- **Drafted manifests.** An MCP tool's input schema, an OpenAPI file or a TypeScript signature gives a draft: the call shape's roles and the kind each takes, proposed from parameter names and types. A person picks the roots and writes the needs and gives, and the entry stays proposed until confirmed. A model that drafts one is a separate idea, as in `ageben-agent.md`. Where an API annotates its parameters or results with schema.org types and properties, those propose the concepts and roles, through the mapping the display reads (`generic-ui-display.md`).
 - **An OpenAPI adapter,** for web services: a second adapter of the MCP adapter's shape.
 - **Application events.** An application's events reach the loop as turns, so a standing order fires on them (*whenever Azozon gives me a file, send it to Alazun*). MCP notifications are among the candidates.
 - **A dated input.** A description's channel offset dates the event ([dated channel](../../grammar/intermediate/dated-channel.md#counting-from-now)), so *the file Azozon gave me yesterday* could pass *yesterday* to a query that takes a date, once a yields question can state a date as an input.
