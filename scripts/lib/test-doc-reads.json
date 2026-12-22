@@ -1674,13 +1674,6 @@
     ],
     "tracked": true
   },
-  "scripts/lib/llm-client.test.ts": {
-    "hash": "debc02f661f4",
-    "reads": [
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
   "scripts/lib/llms-txt.test.ts": {
     "hash": "2a6fad16c0d1",
     "reads": [
@@ -2006,6 +1999,23 @@
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/models/adapters/openai-compatible.test.ts": {
+    "hash": "3e9a6c89b80d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/models/registry.test.ts": {
+    "hash": "799cfa5927a1",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true

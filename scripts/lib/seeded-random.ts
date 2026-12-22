@@ -1,3 +1,5 @@
+/** Seeded sampling for the evals and the design search: a seeded random source and a shuffle that uses it. */
+
 /** Mulberry32: a seeded random source, so a rerun samples the same items. */
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
