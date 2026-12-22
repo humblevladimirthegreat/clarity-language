@@ -208,6 +208,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### missing-imports-after-scripted-edit
+
+- **Cause:** no script applies TypeScript's own "add all missing imports" fix to given files, so an owner whose scripted edit leaves names unimported settles the imports by hand; in `forms-spelling-code-types` the P1 owner's own import script wrote wrong relative paths, and repairing them took calls 51 and 52 (83k at 275k of context), and P2 fixed two missing names after a full scoped verify
+- **Estimate:** about 80k weighted tokens per run with a type change across many files, 1 retro, about 80k weighted tokens in total
+- **Fix size:** small, a new script that applies the language service's missing-imports fix to the files given
+- **Source:** `tips-from_forms-spelling-code-types.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
