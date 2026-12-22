@@ -55,6 +55,9 @@ Lists the fragment tags that name a member hidden behind another of the same for
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a), since the mode also flags a later tag of the same kind.
+
+   **User decision (2026-12-22):** (a), since the mode also flags a later tag of the same kind.
+
 3. **The tagger's rule where two members are one form.**
    - (a) Refuse to tag, and list the fragment for review.
    - (b) Tag `none`.
