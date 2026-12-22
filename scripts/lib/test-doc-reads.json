@@ -5401,7 +5401,7 @@
     "tracked": true
   },
   "src/grammar/expand.test.ts": {
-    "hash": "be128bc9dba3",
+    "hash": "848a68135d15",
     "reads": [
       "tsconfig.json"
     ],
@@ -5599,7 +5599,7 @@
     "tracked": true
   },
   "src/interpret/classes.test.ts": {
-    "hash": "b8fc75abb02c",
+    "hash": "9f2bf50ffd20",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5871,7 +5871,7 @@
     "tracked": true
   },
   "src/interpret/read-rows.test.ts": {
-    "hash": "4e922de8bbb7",
+    "hash": "c3c341f77cb7",
     "reads": [
       "tsconfig.json"
     ],
@@ -6461,7 +6461,7 @@
     "tracked": true
   },
   "src/lint/ageben-docs.test.ts": {
-    "hash": "c96fbc5b1074",
+    "hash": "799ff83ef636",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6908,7 +6908,7 @@
     "tracked": true
   },
   "src/parse/construction-sets.test.ts": {
-    "hash": "d04af35c4422",
+    "hash": "7a741e8c787a",
     "reads": [
       "tsconfig.json"
     ],
