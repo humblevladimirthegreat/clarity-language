@@ -6,8 +6,7 @@
   ],
   "related": [
     "forms-job-series",
-    "forms-job-closed-sets",
-    "decisions-hook-form-row"
+    "forms-job-closed-sets"
   ],
   "effort": "xhigh",
   "size": 3,
@@ -46,7 +45,7 @@ A trade test that commits the trade as the default inventory (`src/forms/closed-
 - `hookShape` (`src/parse/classify.ts:829`) reads the members again from `word.raw` against the tables' inventory (`hookMembersOfSpelling`), and replaces them. Under a trade of a hook set the two differ, and only the second is right.
 - Every reader that takes a word from a traded parser classifies it before it reads the members: `tokenizeUtterance`, `analyzeLine` (`morph-gloss.ts`), `glossOne` (`gloss-inverse.ts`), the inspect page, and `ambiguity.ts` (through `classifyHits`). The readers that skip classify use the default parser, where a code and a spelling are one: `wordLetters` (`src/flashcards-letters.ts:260`), and `wordParts` (`src/forms/parts.ts:227`), which the respeller and the drill index read through `tryParseWord`. So the members must stay on the parsed word; it is where they are read from that changes.
 
-The change: the word parser reads a hook word's members from the word as written in its own inventory, `hookMembersOfSpelling(word.raw, inventory)`. `hookShape` and the cast in `readHookMembers` are removed, and every reader of a hook's members reads the parser's. The catch is that `wordParserFor` (`src/parse/word-grammar.ts:39`) gives one parser to every inventory with the same word blocks: `DEFAULT_WORD_PARSER`, or one built and cached by `wordBlocksText`. A trade of a hook set alone changes no block, since `HookForm` reads the vowel series and the endings. So that parser, and its memo of parsed words by surface (`parser.words`), would be shared by two inventories whose hook words are different members. The parser takes the inventory in its key and its memo, or the members are read in a step after the memo, per inventory. The phase owner picks one and records why in the handoff. Under this story's types, `form` is a code and `hookMembersOfSpelling` takes a spelling, so the old call reading `form` as a spelling no longer compiles. The row `HookForm.1` keeps `value: { code: "form" }`, and its readers read it as a code. The idea `hook-form-written-capture.md` and the decision story `decisions-hook-form-row` asked what reading this row should have.
+The change: the word parser reads a hook word's members from the word as written in its own inventory, `hookMembersOfSpelling(word.raw, inventory)`. `hookShape` and the cast in `readHookMembers` are removed, and every reader of a hook's members reads the parser's. The catch is that `wordParserFor` (`src/parse/word-grammar.ts:39`) gives one parser to every inventory with the same word blocks: `DEFAULT_WORD_PARSER`, or one built and cached by `wordBlocksText`. A trade of a hook set alone changes no block, since `HookForm` reads the vowel series and the endings. So that parser, and its memo of parsed words by surface (`parser.words`), would be shared by two inventories whose hook words are different members. The parser takes the inventory in its key and its memo, or the members are read in a step after the memo, per inventory. The phase owner picks one and records why in the handoff. Under this story's types, `form` is a code and `hookMembersOfSpelling` takes a spelling, so the old call reading `form` as a spelling no longer compiles. The row `HookForm.1` keeps `value: { code: "form" }`, and its readers read it as a code.
 
 **Why `xhigh`:** a wrong type on a value made of both kinds, or a cast that silences one, would pass every check but the full drill unseen.
 
