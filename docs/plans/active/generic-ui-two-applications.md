@@ -29,8 +29,8 @@ None yet.
 
 ## Clusters left
 
-1. C1: `src/generic-ui/narrow.ts` (new) and its test `src/generic-ui/two-applications.test.ts` (new), `src/generic-ui/host.ts`, `terms.ts`, `query.ts`, `described.ts`, `values.ts`, `test-apps.ts`, `host.test.ts` (the two-applications test, now `beyond`), `src/interpret/host.ts` (`HeldRefusal` takes the line to show) and `src/interpret/run.ts` (`question` shows it).
-2. C2: `docs/meta/generic-ui.md`, `docs/meta/interpreter-hosts.md` (a refused question's own line), then the checks.
+1. C1 (D1, D2, D3, D4, D5): `src/generic-ui/narrow.ts` (new) and its test `src/generic-ui/two-applications.test.ts` (new), `src/generic-ui/host.ts`, `terms.ts`, `query.ts`, `described.ts`, `values.ts`, `test-apps.ts`, `host.test.ts` (the two-applications test, now `beyond`), `src/interpret/host.ts` (`HeldRefusal` takes the line to show) and `src/interpret/run.ts` (`question` shows it).
+2. C2 (D6, D7, D8): `docs/meta/generic-ui.md`, `docs/meta/interpreter-hosts.md` (a refused question's own line), then the checks.
 
 ## Open files
 
