@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "fableOverride", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "cloudCap"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "modelOverrides", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "cloudCap"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or a select) and whether it is checked (the checkbox). */
@@ -47,9 +47,11 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
     case "transport":
       // The select's options are `process` and `session`; any other value goes to the server's parser as given.
       return { transport: input.value };
-    case "fableOverride":
+    case "modelOverrides":
+      // The field's `FROM=TO` pairs as typed; the server parses each, refuses a bad one, and reads an empty field as none.
+      return { modelOverrides: input.value.trim() === "" ? null : input.value };
     case "haltOnPark":
-      return { [field]: input.checked };
+      return { haltOnPark: input.checked };
     case "stopAt": {
       const text = input.value.trim();
       return { stopAt: text === "" ? null : (nextTimeOfDay(text, now)?.toISOString() ?? text) };
@@ -64,6 +66,17 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
 /** A number key as its input shows it: a number as its text, anything else (null, unset) as empty. */
 function runKeyText(value: unknown): string {
   return typeof value === "number" ? String(value) : "";
+}
+
+/**
+ * A `modelOverrides` key as its field shows it: its `FROM=TO` pairs in order, separated by spaces, as the settings
+ * module's `modelOverridesText` words them (the page cannot import that module, which reads files); empty for none.
+ */
+function overridesText(value: unknown): string {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return "";
+  return Object.entries(value)
+    .map(([from, to]) => `${from}=${String(to)}`)
+    .join(" ");
 }
 
 const two = (n: number): string => String(n).padStart(2, "0");
@@ -96,9 +109,10 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "transport":
       // Unset is the default, `session`: the settings module's `DEFAULT_TRANSPORT`, which the page cannot import, since that module reads files.
       return { value: typeof settings?.["transport"] === "string" ? settings["transport"] : "session", checked: false };
-    case "fableOverride":
+    case "modelOverrides":
+      return { value: overridesText(settings?.["modelOverrides"]), checked: false };
     case "haltOnPark":
-      return { value: "", checked: settings?.[field] === true };
+      return { value: "", checked: settings?.["haltOnPark"] === true };
     case "stopAt":
       return { value: stopAtText(settings?.["stopAt"], now), checked: false };
     default: {

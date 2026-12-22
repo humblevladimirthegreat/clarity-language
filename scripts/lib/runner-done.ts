@@ -17,7 +17,8 @@ import type { Checkout } from "./checkouts.ts";
 import { lineRole, lineStory, lineTransport, readRunLines, type RunLine } from "./full-runs-line.ts";
 import { storyFile, storyId } from "./plan-paths.ts";
 import type { Done } from "./run-queue-life.ts";
-import { costTotal, OWNER_MODEL, stepCells } from "./run-queue-state.ts";
+import { costTotal, stepCells } from "./run-queue-state.ts";
+import { UNRECORDED_MODEL } from "./models/names.ts";
 import { lineCells } from "./calculated-points.ts";
 import type { ChangeStats, DoneRow, DoneStep } from "./runner-api.ts";
 import { stepPoints } from "./step-readings.ts";
@@ -108,7 +109,7 @@ function lineStep(line: RunLine): string {
 /** A step's dollars by cell: its entry's when it has dollars (`stepCells`), else its run line's (`lineCells`); null with neither. */
 function lineOrEntryCells(entry: Spent | null, line: RunLine | null): Record<string, number> | null {
   if (typeof entry?.usd === "number") return stepCells(entry);
-  if (line && typeof line.cost_usd === "number") return lineCells(line.cost_usd, line.models, lineTransport(line), line.owner_model ?? OWNER_MODEL);
+  if (line && typeof line.cost_usd === "number") return lineCells(line.cost_usd, line.models, lineTransport(line), line.owner_model ?? UNRECORDED_MODEL);
   return null;
 }
 
@@ -200,7 +201,7 @@ export function doneRow(facts: DoneFacts): DoneRow {
     takenUp: life.takenUp ?? null,
     waits: { heavy: sumOf(lines, "heavy_wait_ms"), test: sumOf(lines, "test_wait_ms"), merge: life.mergeWaitMs ?? null },
     held: { heavy: sumOf(lines, "heavy_held_ms"), shared: sumOf(lines, "shared_held_ms") },
-    model: file ? (file.model ?? OWNER_MODEL) : null,
+    model: file ? (file.model ?? UNRECORDED_MODEL) : null,
     effort: file?.effort ?? null,
     peak: peaks.length === 0 ? null : Math.max(...peaks),
     warned: lines.some((line) => lineRole(line) === "phase" && line.context_warned === true),

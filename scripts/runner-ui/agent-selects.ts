@@ -11,7 +11,7 @@ import { el } from "./dom.ts";
 import { markWrites } from "./read-only.ts";
 import { post } from "./server.ts";
 
-/** What the model select shows for no `model`: the default, opus, or fable under the Fable override. */
+/** What the model select shows for no `model`: the runner's default model, which the model overrides may move. */
 const DEFAULT_MODEL = "default";
 
 /** Whether story `story` takes an agent select: `todo`, and neither in the cloud nor claimed (`claimed`) nor in a slot (`live`). */
@@ -21,8 +21,8 @@ export function agentEditable(story: Pick<BacklogStoryView, "status" | "cloud">,
 
 /**
  * The options of story `key`'s select, each a value (`""` for none) and its label: every effort, a missing one as a
- * warning `none` first, which cannot be chosen; or none (the default) and every model, with `current` added
- * when it is a model the list does not name.
+ * warning `none` first, which cannot be chosen; or none (the default) and every tier and alias of the model registry
+ * (`MODEL_CHOICES`), with `current` added when it is a model the list does not name.
  */
 export function agentOptions(key: StoryAgentKey, current: string | null): { value: string; label: string; disabled: boolean }[] {
   if (key === "effort") {
@@ -47,7 +47,7 @@ function agentSelect(id: string, key: StoryAgentKey, current: string | null): HT
   select.title =
     key === "effort"
       ? `The effort ${id}'s phase owners run at; a change is committed to its file on main`
-      : `The model ${id}'s phase owners run on, over the Fable override; ${DEFAULT_MODEL} leaves it out (opus, or fable under the Fable override); a change is committed to its file on main`;
+      : `The model ${id}'s phase owners run on, which the model overrides never move; ${DEFAULT_MODEL} leaves it out (the runner's default model, which they may move); a change is committed to its file on main`;
   select.addEventListener("change", () => {
     select.disabled = true;
     void post("story-agent", { id, key, value: select.value === "" ? null : select.value }).then(() => pollBacklog());
@@ -59,7 +59,7 @@ function agentSelect(id: string, key: StoryAgentKey, current: string | null): HT
 
 /**
  * Story `story`'s cell for `key`: a select while `editable`, else its value as text, a missing effort as a warning
- * `none` (the runner stops such a story) and a missing model empty (its phase owners run on opus, or on fable under the Fable override).
+ * `none` (the runner stops such a story) and a missing model empty (its phase owners run on the runner's default model, which the model overrides may move).
  */
 export function agentCell(story: BacklogStoryView, key: StoryAgentKey, editable: boolean): HTMLTableCellElement {
   const current = story[key];
@@ -72,7 +72,7 @@ export function agentCell(story: BacklogStoryView, key: StoryAgentKey, editable:
         ? "The story sets no effort: the runner stops it at its next phase until one is set"
         : "The story's phase owners run at this effort"
       : current === null
-        ? "The story sets no model: its phase owners run on opus, or on fable under the Fable override"
-        : "The story's phase owners run on this model, over the Fable override";
+        ? "The story sets no model: its phase owners run on the runner's default model, which the model overrides may move"
+        : "The story's phase owners run on this model, which the model overrides never move";
   return cell;
 }

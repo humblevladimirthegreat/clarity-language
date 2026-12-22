@@ -53,7 +53,7 @@ const requestFields = {
   model: z.string().min(1),
   effort: z.string().min(1),
   contextThreshold: z.number().int().positive().nullable(),
-  fableOverride: z.boolean(),
+  modelOverrides: z.record(z.string(), z.string()),
   result: z.string().min(1),
   resume: z.string().nullable(),
   runs: z.string().min(1),
@@ -68,8 +68,8 @@ const requestFields = {
  * file the subagent runs. `prompt` is the agent's whole prompt, which `requestLaunch` writes to a file of its own
  * (`promptPath`), so the driver passes only a pointer to it (`driverPrompt`); `description` is the Agent tool's.
  * `cwd` is the checkout the agent works in, which its prompt names, and `addDirs` the folders a `-p` launch adds.
- * `contextThreshold` and `fableOverride` stand in for `PHASE_OWNER_CONTEXT` and `FABLE_OVERRIDE`: the hooks read them
- * from this file (null threshold: the role gets no context warning). `result` is the result or report file the runner
+ * `contextThreshold` and `modelOverrides` (alias to alias, `{}` for none) stand in for `PHASE_OWNER_CONTEXT` and
+ * `MODEL_OVERRIDES`: the hooks read them from this file (null threshold: the role gets no context warning). `result` is the result or report file the runner
  * reads once the agent has finished. `resume` is the agent id of an earlier launch to go on with, by `SendMessage` from
  * the session that started it, else as a fresh agent on `prompt`. `runs` is the launch log and `line` the `session` key
  * its line had at the launch; `headStart` is `cwd`'s HEAD then and `start` the launch's time, which `done` measures from.

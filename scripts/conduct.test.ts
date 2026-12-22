@@ -15,9 +15,9 @@ import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEf
 const UUID = "00000000-0000-4000-8000-000000000000";
 
 describe("conduct arguments", () => {
-  it("takes a story by id, file name or path, and defaults to opus at the story's effort and a 300k context", () => {
+  it("takes a story by id, file name or path, and defaults to no model, no overrides, the story's effort and a 300k context", () => {
     for (const p of ["full-run-costs", "full-run-costs.md", `${STORIES_DIR}/full-run-costs.md`]) {
-      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, final: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 300000, fableOverride: false });
+      assert.deepEqual(parseArgs([p, "2"]), { name: "full-run-costs", phase: "2", rest: false, final: false, fixHandoff: false, fixGate: false, model: null, effort: null, context: 300000, modelOverrides: {} });
     }
   });
 
@@ -40,9 +40,13 @@ describe("conduct arguments", () => {
       model: "sonnet",
       effort: "xhigh",
       context: 200000,
-      fableOverride: false,
+      modelOverrides: {},
     });
-    assert.equal(parseArgs(["x", "1", "--fable-override"]).fableOverride, true);
+    assert.equal(parseArgs(["x", "1", "--model", "deep"]).model, "deep");
+    for (const bad of ["gpt", "anthropic/opus", "opus sonnet"]) assert.throws(() => parseArgs(["x", "1", "--model", bad]), (e) => e instanceof CliRefusal && /a tier or an alias of the model registry/.test(e.message), bad);
+    assert.deepEqual(parseArgs(["x", "1", "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]).modelOverrides, { opus: "fable", sonnet: "haiku" });
+    assert.deepEqual(parseArgs(["x", "1", "--model-override", "opus=fable", "--model-override", "opus=sonnet"]).modelOverrides, { opus: "sonnet" }, "a later pair for the same alias wins");
+    for (const bad of ["opus", "deep=fable", "opus=opus", "opus=gpt"]) assert.throws(() => parseArgs(["x", "1", "--model-override", bad]), (e) => e instanceof CliRefusal && /model override/.test(e.message), bad);
     assert.equal(parseArgs(["x", "1", "--fix-gate"]).fixGate, true);
     assert.throws(() => parseArgs(["x", "1", "--fix-gate", "--fix-handoff"]), /two different fixes/);
   });
@@ -119,8 +123,8 @@ describe("conduct arguments", () => {
     assert.match(buildPrompt(parseArgs(["x", "2", "--rest", "--final"]), UUID, started), /\*\*User decision\*\* line\. This is the last phase/);
   });
 
-  it("builds a session launch's request with every field: the prompt with its note, the context and Fable override in place of the environment", () => {
-    const args = { ...parseArgs(["x", "2", "--transport", "session", "--fable-override", "--context", "150000"]), effort: "high", model: "fable" };
+  it("builds a session launch's request with every field: the prompt with its note, the context and model overrides in place of the environment", () => {
+    const args = { ...parseArgs(["x", "2", "--transport", "session", "--model-override", "opus=fable", "--context", "150000"]), effort: "high", model: "fable" };
     const started = new Date("2026-12-16T12:00:00.000Z");
     const id = "x-phase-owner-p2-ab12cd34";
     const cwd = "/r/.claude/worktrees/x";
@@ -139,7 +143,7 @@ describe("conduct arguments", () => {
       model: "fable",
       effort: "high",
       contextThreshold: 150000,
-      fableOverride: true,
+      modelOverrides: { opus: "fable" },
       result: paths.report,
       resume: null,
       runs: paths.runs,
@@ -147,6 +151,7 @@ describe("conduct arguments", () => {
       headStart: "abc123",
       start: started.toISOString(),
     });
+    assert.deepEqual(phaseRequest({ ...args, modelOverrides: {} }, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).modelOverrides, {}, "none: an empty object");
     assert.match(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
     assert.doesNotMatch(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /cap-cut/);
     const last = { ...args, final: true };
@@ -196,7 +201,8 @@ describe("conduct arguments", () => {
       PHASE_OWNER_CONTEXT: "300000",
       CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0",
     });
-    assert.deepEqual(claudeEnv({}, true, 250000), { [CONTEXT_ENV]: "250000", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", FABLE_OVERRIDE: "1" });
+    assert.deepEqual(claudeEnv({}, { opus: "fable", sonnet: "haiku" }, 250000), { [CONTEXT_ENV]: "250000", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", MODEL_OVERRIDES: "opus=fable,sonnet=haiku" });
+    assert.deepEqual(claudeEnv({ MODEL_OVERRIDES: "opus=fable" }, {}), { [CONTEXT_ENV]: "300000", CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0" }, "an empty map leaves it unset, an inherited one dropped");
   });
 
   it("prints one result line, marked FAIL when the report is missing", () => {
@@ -275,17 +281,20 @@ describe("conduct run record", () => {
     assert.deepEqual(phaseIndex("x"), {});
   });
 
-  it("runs the owner on --model when given, else on the story's own model over --fable-override, else on opus through it, and records the model launched", () => {
+  it("runs the owner on --model when given, else on the story's own model over the overrides, else on the tier deep through them, each resolved, and records the alias launched", () => {
     const story = (front: string) => `---\n{ "epic": null, "after": [], "related": [], "effort": "high"${front}, "size": 2, "defer_until": null }\n---\nThe story.\n`;
+    const fable = { opus: "fable" };
     assert.deepEqual(
       [
-        launchModel("sonnet", true, "s", story(', "model": "opus"')),
-        launchModel(null, true, "s", story(', "model": "opus"')),
-        launchModel(null, false, "s", story(', "model": "fable"')),
-        launchModel(null, true, "s", story("")),
-        launchModel(null, false, "s", story("")),
+        launchModel("sonnet", fable, "s", story(', "model": "opus"')),
+        launchModel("deep", fable, "s", story("")),
+        launchModel(null, fable, "s", story(', "model": "opus"')),
+        launchModel(null, fable, "s", story(', "model": "deep"')),
+        launchModel(null, {}, "s", story(', "model": "fable"')),
+        launchModel(null, fable, "s", story("")),
+        launchModel(null, {}, "s", story("")),
       ],
-      ["sonnet", "opus", "fable", "fable", "opus"],
+      ["sonnet", "opus", "opus", "opus", "fable", "fable", "opus"],
     );
     assert.deepEqual(ownerModel({ model: "opus" }), { owner_model: "opus" }, "no override reading: the model as launched");
   });

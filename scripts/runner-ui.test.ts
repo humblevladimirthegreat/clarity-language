@@ -12,7 +12,7 @@ import { EPICS_DIR, STORIES_DIR, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { CLOUD, DECIDE_ID, type Got, NOW, parked, putIn, reply, SCENES, sendTo } from "./lib/git-scenes/runner-ui.ts";
-import { cloudCapRefusal, MAX_CLOUD_CAP, parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
+import { cloudCapRefusal, MAX_CLOUD_CAP, parseModelOverride, parseSettings, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { cloudCapSetSeq, storedSettings } from "./lib/runner-settings-store.ts";
 import { writeLock } from "./lib/runner-lock.ts";
 import { writeWatcherPid } from "./lib/run-story-record.ts";
@@ -214,17 +214,24 @@ describe("runner-ui server", () => {
     await post({ ceiling: 80, stories: 1 });
     const asked = storedSettings(root)!;
     await post({ parallel: 3, skipRetro: true, transport: "session" });
-    assert.match(await post({ fableOverride: true }), /set fableOverride: fableOverride on$/);
+    assert.match(await post({ modelOverrides: " opus=fable  sonnet=haiku " }), /set modelOverrides: modelOverrides opus=fable sonnet=haiku$/, "D5: the field's pairs, any spaces between");
     assert.match(await post({ prioritize: "largest" }), /set prioritize: prioritize largest$/);
     await post({ stopAt: "2026-12-08T18:00:00.000Z" });
     await post({ ceiling: 70 });
-    const all = { ...asked, parallel: 3, skipRetro: true, transport: "session" as const, fableOverride: true, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
+    const all = { ...asked, parallel: 3, skipRetro: true, transport: "session" as const, modelOverrides: { opus: "fable", sonnet: "haiku" }, prioritize: "largest" as const, stopAt: "2026-12-08T18:00:00.000Z", ceiling: 70 };
     assert.deepEqual(storedSettings(root), all, "each key alone keeps the others");
+    assert.match(await post({ modelOverrides: "sonnet=fable" }), /modelOverrides sonnet=fable$/, "D5: the field replaces the stored map, dropping each pair it leaves out");
+    assert.deepEqual(storedSettings(root)?.modelOverrides, { sonnet: "fable" });
+    assert.match(await post({ modelOverrides: "sonnet=haiku sonnet=opus" }), /modelOverrides sonnet=opus$/, "D5: a later pair for an alias replaces an earlier one, as later flags do");
+    await post({ modelOverrides: "opus=fable sonnet=haiku" });
     assert.match(await post({ prioritize: null }), /prioritize priority \(default\)$/);
     assert.match(await post({ phaseCap: 3, contextThreshold: 150 }), /set phaseCap and contextThreshold: phaseCap 3, contextThreshold 150$/);
     assert.match(await post({ phaseCap: null, contextThreshold: null }), /phaseCap 6 \(default\), contextThreshold 300 \(default\)$/);
-    await post({ stories: null, stopAt: null, skipRetro: false, fableOverride: false });
-    assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, fableOverride: false }, "null clears a key");
+    await post({ stories: null, stopAt: null, skipRetro: false, modelOverrides: null });
+    assert.deepEqual(storedSettings(root), { ...all, prioritize: null, stories: null, stopAt: null, skipRetro: false, modelOverrides: null }, "null clears a key");
+    await post({ modelOverrides: "opus=fable" });
+    assert.match(await post({ modelOverrides: "  " }), /modelOverrides none$/, "D5: an emptied field clears the map");
+    assert.equal(storedSettings(root)?.modelOverrides, null);
   });
 
   it("refuses a bad value of each key with 409 and the parser's message, leaving the settings as they were", async () => {
@@ -237,13 +244,23 @@ describe("runner-ui server", () => {
       [{ prioritize: "smallest" }, `prioritize must be null, "largest", "widest" or "blocking"`],
       [{ parallel: -1 }, "parallel must be 0, 1, 2, 3, 4 or 5, not -1"],
       [{ parallel: 6 }, "parallel must be 0, 1, 2, 3, 4 or 5, not 6"],
-      [{ fableOverride: 1 }, "fableOverride must be null, true or false"],
       [{ stopAt: "18:00" }, "stopAt must be null or an ISO timestamp, such as 2026-12-08T18:00:00.000Z"],
     ] as const) {
       const got = await send("POST", "/api/control/settings", JSON.stringify(body));
       assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `the runner's settings: settings-set refused: ${why}` });
     }
-    const retired = await send("POST", "/api/control/settings", JSON.stringify({ owner: "opus" }));
+    // D5: the server parses the field's pairs as `--model-override` does, and refuses the first bad one before the store sees it.
+    for (const [field, bad] of [
+      ["opus=fable deep=haiku", "deep=haiku"],
+      ["opus=opus", "opus=opus"],
+      ["opus=fable sonnet", "sonnet"],
+      ["opus=fable=haiku", "opus=fable=haiku"],
+    ] as const) {
+      const got = await send("POST", "/api/control/settings", JSON.stringify({ modelOverrides: field }));
+      assert.deepEqual({ status: got.status, ...JSON.parse(got.text) }, { status: 409, ok: false, message: `runner-ui: ${String(parseModelOverride(bad))}` }, field);
+    }
+    assert.equal((await send("POST", "/api/control/settings", JSON.stringify({ modelOverrides: { opus: "fable" } }))).status, 400, "D5: the field is text, not a map");
+    const retired = await send("POST", "/api/control/settings", JSON.stringify({ owner: "opus", fableOverride: true }));
     assert.equal(retired.status, 200, "a retired key in the body is dropped, and the settings below show it changed nothing");
     assert.deepEqual(storedSettings(root), before);
   });
@@ -1422,8 +1439,9 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("prioritize", typed("")), { prioritize: null }, "the priority option clears it");
     assert.deepEqual(settingsBody("skipRetro", typed("", true)), { skipRetro: true });
     assert.deepEqual(settingsBody("transport", typed("session")), { transport: "session" });
-    assert.deepEqual(settingsBody("fableOverride", typed("", true)), { fableOverride: true });
-    assert.deepEqual(settingsBody("fableOverride", typed("", false)), { fableOverride: false });
+    assert.deepEqual(settingsBody("modelOverrides", typed("opus=fable sonnet=haiku")), { modelOverrides: "opus=fable sonnet=haiku" }, "D5: the field's pairs go to the server's parser as typed");
+    assert.deepEqual(settingsBody("modelOverrides", typed("  ")), { modelOverrides: null }, "D5: an emptied field clears the map");
+    assert.deepEqual(settingsBody("haltOnPark", typed("", true)), { haltOnPark: true });
     assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
     assert.deepEqual(settingsBody("cloudCap", typed("2")), { cloudCap: 2 });
     assert.deepEqual(settingsBody("cloudCap", typed("")), { cloudCap: null }, "an emptied cloudCap clears it, which reads as 0");
@@ -1434,7 +1452,7 @@ describe("runner-ui page", () => {
   });
 
   it("bug K: a poll refreshes every settings input but the ones being edited, so a refused edit comes back to the server's value", () => {
-    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, transport: "session", fableOverride: true };
+    const settings = { ceiling: 80, stories: 1, parallel: 2, skipRetro: true, transport: "session", modelOverrides: { opus: "fable", sonnet: "haiku" } };
     const all = refreshedInputs(settings, new Set());
     assert.deepEqual([...all.keys()], [...SETTINGS_FIELDS]);
     assert.deepEqual(Object.fromEntries(all), {
@@ -1444,7 +1462,7 @@ describe("runner-ui page", () => {
       prioritize: typed(""),
       skipRetro: typed("", true),
       transport: typed("session"),
-      fableOverride: typed("", true),
+      modelOverrides: typed("opus=fable sonnet=haiku"),
       haltOnPark: typed(""),
       stopAt: typed(""),
       phaseCap: typed(""),
@@ -1457,8 +1475,9 @@ describe("runner-ui page", () => {
     assert.deepEqual([...editing.keys()], SETTINGS_FIELDS.filter((f) => f !== "ceiling"), "the input being edited is left alone, the others refresh");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
+    assert.deepEqual(refreshedInputs({ ...settings, modelOverrides: null }, new Set()).get("modelOverrides"), typed(""), "D5: no map shows an empty field");
     const none = refreshedInputs(null, new Set());
-    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("transport"), none.get("fableOverride"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed("session"), typed(""), typed("")]);
+    assert.deepEqual([none.get("ceiling"), none.get("stories"), none.get("parallel"), none.get("skipRetro"), none.get("transport"), none.get("modelOverrides"), none.get("stopAt")], [typed(""), typed(""), typed("1"), typed(""), typed("session"), typed(""), typed("")]);
   });
 
   it("shows a stopAt in the time picker as its local time while it has not passed, and empty once it has or while unset", () => {

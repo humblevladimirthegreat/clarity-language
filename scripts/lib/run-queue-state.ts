@@ -11,13 +11,14 @@ import type { SpentStep, StoredStep } from "./backlog-schemas.ts";
 import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
 import { addCell, addCells, type Cells, cellOf, FALLBACK_TRANSPORT, roundCells } from "./calculated-points.ts";
+import { UNRECORDED_MODEL } from "./models/names.ts";
 
 
 /**
  * One finished phase's cost: its units (0 under a phase owner; an older phase's planned units), its dollars (`usd`,
  * the phase step's), and its 7-day window points (`delta`, missing on a phase whose readings straddled a reset).
  * `model` is the phase owner's resolved model (an older phase's conductor's); missing on a phase recorded before the
- * runner kept it, which counts as `opus`.
+ * runner kept it, which counts as `UNRECORDED_MODEL`.
  */
 export type PhaseCost = { phase: PhaseName; units: number; delta?: number | undefined; usd?: number | undefined; model?: string | undefined };
 
@@ -63,12 +64,12 @@ export type StepCost = {
 };
 
 /**
- * The phase owner's model for a story whose front matter names no `model`, through `fableOverride` (`ownerModel`): its
- * effort is always the story's own `effort`.
+ * The phase owner's tier for a story whose front matter names no `model`, resolved and then moved by `modelOverrides`
+ * (`ownerModel`): its effort is always the story's own `effort`.
  */
-export const OWNER_MODEL = "opus";
-/** The model and effort of the agents that go over a run's work (the run merger, the auditor, the retro), the model through `fableOverride` (`checkerAgent`). */
-export const CHECKER: { readonly model: string; readonly effort: string } = { model: "opus", effort: "high" };
+export const OWNER_MODEL = "deep";
+/** The tier and effort of the agents that go over a run's work (the run merger, the auditor, the retro), the tier resolved through `modelOverrides` (`checkerAgent`). */
+export const CHECKER: { readonly model: string; readonly effort: string } = { model: "deep", effort: "high" };
 
 /** A run with no ceiling of its own may fill the 7-day window this many points past its use at launch... */
 export const DEFAULT_CEILING_HEADROOM = 20;
@@ -117,13 +118,13 @@ export function stepCost(before: Map<string, SessionUsd>, after: Map<string, Ses
 }
 
 /**
- * A priced step's dollars by cell: its `cells`, else all its dollars in the cell of its `model` (else `opus`) under
+ * A priced step's dollars by cell: its `cells`, else all its dollars in the cell of its `model` (else `UNRECORDED_MODEL`) under
  * `session` for a session build's entry and `process` for any other, since every entry before cells were kept ran so.
  */
 export function stepCells(step: Pick<StepCost, "usd" | "cells" | "model"> & { sessionBuild?: true | undefined }): Cells {
   if (step.cells) return step.cells;
   if (!step.usd) return {};
-  return { [cellOf(step.model ?? OWNER_MODEL, step.sessionBuild ? "session" : FALLBACK_TRANSPORT)]: step.usd };
+  return { [cellOf(step.model ?? UNRECORDED_MODEL,step.sessionBuild ? "session" : FALLBACK_TRANSPORT)]: step.usd };
 }
 
 /** What a list of steps cost in all: dollars, the same by cell, and how many steps were recorded before the runner kept costs. */

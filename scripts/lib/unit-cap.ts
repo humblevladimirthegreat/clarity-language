@@ -4,28 +4,29 @@
  * `MAX_WORKERS` sets it, from the environment or else the main checkout's `.env`; unset or empty in both, it is 4,
  * which fits the cloud machine's memory. Run as a script, it prints this machine's cap.
  */
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../../src/define-cli.mjs";
-import type { GitRun } from "./git-run.ts";
+import { cleanGit, type GitRun } from "./git-run.ts";
 import { readEnvFile } from "./load-env.ts";
-import { mainRoot, UnitWorktreeError } from "../unit-worktree.ts";
 
 export const UNIT_CAP_ENV = "MAX_WORKERS";
 export const DEFAULT_UNIT_CAP = 4;
 
 /**
  * The main checkout's `.env`, which a run or unit worktree does not have (it is gitignored); `cwd`'s own when git
- * cannot name the main checkout. `run` is the git that asks, `mainRoot`'s own when not given.
+ * cannot name the main checkout. `run` is the git that asks, `cleanGit.gitRaw` when not given. It asks git as
+ * `mainRoot` of unit-worktree.ts does, without importing that script, so the model registry that reads the file stays
+ * out of the script's import cycles.
  */
-export function mainEnvFile(cwd: string = process.cwd(), run?: GitRun): string {
-  try {
-    return join(mainRoot(cwd, run), ".env");
-  } catch (error) {
-    if (!(error instanceof UnitWorktreeError)) throw error; // git failed: not a git checkout
-    return join(cwd, ".env");
-  }
+export function mainEnvFile(cwd: string = process.cwd(), run: GitRun = cleanGit.gitRaw): string {
+  const args = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
+  const r = run(cwd, ...args);
+  if (!r.ok && r.reason === "spawn") throw new Error(`git ${args.join(" ")} did not start: ${r.out}`);
+  // fallback: git failed, so `cwd` is not a git checkout: its own .env
+  if (!r.ok) return join(cwd, ".env");
+  return join(dirname(resolve(cwd, r.out.trim())), ".env");
 }
 
 /**

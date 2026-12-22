@@ -288,7 +288,7 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(s.deps, { resume: true }).run(), 0);
     assert.deepEqual(s.owners.map((o) => `${o.phase} ${o.rest} ${o.final} ${o.transport}`), ["alpha:1 false false session", "alpha:2 false true session", "alpha:2 true true session"]);
     // The flag reaches conduct's arguments, with the session transport's or without.
-    const launch: PhaseLaunch = { rest: true, final: true, model: "opus", effort: "high", fableOverride: false, contextThreshold: 200000, transport: "session" };
+    const launch: PhaseLaunch = { rest: true, final: true, model: "opus", effort: "high", modelOverrides: {}, contextThreshold: 200000, transport: "session" };
     const conduct = ["alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
     assert.deepEqual(phaseArgs("alpha", "2", launch).slice(3), [...conduct, "--rest", "--transport", "session", "--final"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }).slice(3), [...conduct, "--final", "--fix-handoff"]);
@@ -426,9 +426,9 @@ describe("run-queue loop", () => {
     assert.equal(r.w.lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
 
-  it("launches each phase owner on its resolved model and records it: fable with fableOverride on and the default owner", async () => {
+  it("launches each phase owner on its resolved model and records it: fable with the override opus=fable and the default owner", async () => {
     const w = world(["alpha"]);
-    w.limits = limitsOf({ ceiling: 98 }, { ...NO_STANDING, fableOverride: true });
+    w.limits = limitsOf({ ceiling: 98 }, { ...NO_STANDING, modelOverrides: { opus: "fable" } });
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(
       w.owners.map((o) => `${o.phase} ${o.model}`),
@@ -548,12 +548,12 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     w.afterPhase = (n) => {
-      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { fableOverride: true });
+      if (n === 1) w.limits = limitsOf({ ceiling: 98 }, { modelOverrides: { opus: "fable" } });
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     const retro = w.agents.find((a) => a.role === "retro")!;
     assert.deepEqual([retro.model, retro.effort], ["fable", "medium"]);
-    assert.ok(w.lines.includes("run-queue: settings: parallel 1, phaseCap 6, contextThreshold 300, fableOverride on"), w.lines.join("\n"));
+    assert.ok(w.lines.includes("run-queue: settings: parallel 1, phaseCap 6, contextThreshold 300, modelOverrides opus=fable"), w.lines.join("\n"));
   });
 
   it("a signal finishes the running phase, starts no new one, records no stop, and the next plain launch finishes", async () => {

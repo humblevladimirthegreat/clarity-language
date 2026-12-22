@@ -18,6 +18,7 @@ import type { BacklogRecords } from "./backlog-commands.ts";
 import { epicStanding, REFILL_KIND } from "./backlog-standing.ts";
 import { epicStatus } from "./epic-status.ts";
 import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES_DIR, STORY_DIRS, type StoryId, storyId } from "./plan-paths.ts";
+import { MODEL_CHOICES } from "./agent-words.ts";
 import { isModelWord } from "./run-queue-settings.ts";
 import { EFFORTS, PLAN_ID } from "./run-queue-state.ts";
 import { AREAS, epicAreasLine } from "./story-areas.ts";
@@ -47,8 +48,8 @@ export const storyFileSchema = z.strictObject({
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); required on a story not done, which `validateFiles` checks. */
   effort: z.enum(EFFORTS).exactOptional(),
   /**
-   * The model every phase owner of the story runs on, over `fableOverride` (`backlog.md#frontmatter-fields`): a model
-   * word (`isModelWord`). Left out, `OWNER_MODEL` through `fableOverride`.
+   * The model every phase owner of the story runs on, over `modelOverrides` (`backlog.md#frontmatter-fields`): a model
+   * word (`isModelWord`). Left out, `OWNER_MODEL` through `modelOverrides`.
    */
   model: z.string().refine(isModelWord).exactOptional(),
   /** The forecast in phases. */
@@ -113,7 +114,7 @@ const KEY_PROBLEMS: Record<FrontKey, string> = {
   from: "`from` must be a story id or null",
   capSplit: "`capSplit` must be true or false, or left out",
   effort: `\`effort\` must be one of ${EFFORTS.join(", ")}`,
-  model: "`model` must be a model name such as opus, one word with no `/`, or left out",
+  model: `\`model\` must be one of ${MODEL_CHOICES.join(", ")}, one word with no \`/\`, or left out`,
   size: "`size` must be a number of units or null",
   defer_until: "`defer_until` must be an ISO date or null",
   reload: "`reload` must be true or false, or left out",

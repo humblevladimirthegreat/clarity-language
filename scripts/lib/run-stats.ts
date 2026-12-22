@@ -6,6 +6,7 @@
 // hold conversation that is not the build, so they are in no other figure, dollars per point least of all.
 import { calculatedPoints, lineCells } from "./calculated-points.ts";
 import { lineRole, lineStory, lineTransport, phaseLabel, TRANSPORTS, type RunLine, type Transport } from "./full-runs-line.ts";
+import { UNRECORDED_MODEL } from "./models/names.ts";
 import { windowPoints, type Reading } from "./usage-window-deltas.ts";
 
 /** What `selectLines` keeps. Dates are ISO strings; a bare `YYYY-MM-DD` `until` takes in the whole day. */
@@ -364,7 +365,7 @@ export function runStats(selected: RunLine[], readings: Reading[]): RunStats {
       step: key.slice(key.indexOf("\u0000") + 1),
       phase: phaseLabel(phase.phase),
       budget: lineForecast(phase)!,
-      actual: usd === null ? null : calculatedPoints(usd, lineCells(usd, phase.models, lineTransport(phase), phase.owner_model ?? "opus")),
+      actual: usd === null ? null : calculatedPoints(usd, lineCells(usd, phase.models, lineTransport(phase), phase.owner_model ?? UNRECORDED_MODEL)),
       usd,
     });
   }

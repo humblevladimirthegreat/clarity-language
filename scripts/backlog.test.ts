@@ -12,6 +12,7 @@ import { CLOUD_OWNED, SESSION_OWNED } from "./lib/backlog-commands.ts";
 import { parseStoryFile, type StoryFile, storyFileText } from "./lib/backlog-files.ts";
 import { forgetStore, stateOf, storeFor } from "./lib/backlog-store-for.ts";
 import { SEED_AT, seedCloud, seedDump, seedPriority, seedSessionBuild, seedSettings } from "./lib/backlog-store-seed.ts";
+import { OWNER_MODEL } from "./lib/run-queue-state.ts";
 import { limitsOf } from "./lib/run-queue-world.ts";
 import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyFile, phaseName, storyId, epicFile } from "./lib/plan-paths.ts";
 import type { GitResult } from "./lib/git-run.ts";
@@ -337,7 +338,7 @@ describe("backlog: next, ready, show", () => {
     assert.match(out, /spent +2 units in 1 phase\n/);
     assert.match(out, /stopped +window/);
     assert.match(out, /\n {2}areas {4}tooling \(epic e\.md\)\n/);
-    assert.match(out, /\n {2}owner {4}effort none, model none \(opus, fable under `fableOverride`\)\n/);
+    assert.match(out, new RegExp(`\\n {2}owner {4}effort none, model none \\(${OWNER_MODEL} through \`modelOverrides\`\\)\\n`));
     assert.match(cli("show", "a").lines.join("\n"), /unblocks b/);
     assert.deepEqual(cli("show", "zz"), refused(["backlog: no story `zz`"], 2));
     cleanup();
@@ -442,6 +443,9 @@ describe("backlog: new", () => {
     assert.match(readFileSync(storyFile(root, "m"), "utf8"), /"effort": "high",\n  "model": "fable",\n  "size": null,/);
     assert.match(cli("show", "m").lines.join("\n"), /\n {2}owner {4}effort high, model fable\n/);
     assert.equal(cli("new", "n", "--effort", "high", "--no-cloud", "--model", "opus/high", "--areas", "tooling").code, 2, "a MODEL takes no effort");
+    assert.equal(cli("new", "n", "--effort", "high", "--no-cloud", "--model", "gpt5", "--areas", "tooling").code, 2, "a MODEL the registry lacks");
+    assert.equal(cli("new", "t", "--effort", "high", "--no-cloud", "--model", "deep", "--areas", "tooling").code, 0, "a tier");
+    assert.match(readFileSync(storyFile(root, "t"), "utf8"), /"model": "deep",/);
     cleanup();
     checkout([]);
     writeFileSync(join(root, EPICS_DIR, "n.md"), "# n\n\n**Status:** READY\n\n## Problem\n");

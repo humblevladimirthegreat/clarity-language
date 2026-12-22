@@ -31,7 +31,7 @@ function request(id: string, startMs: number, runs: string): LaunchRequest {
     model: "opus",
     effort: "high",
     contextThreshold: 200000,
-    fableOverride: false,
+    modelOverrides: {},
     result: "/repo/main/.claude/worktrees/alpha/tmp/state/full-runs/alpha-phase-2.md",
     resume: null,
     runs,

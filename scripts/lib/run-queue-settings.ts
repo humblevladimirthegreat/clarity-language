@@ -1,5 +1,5 @@
 // The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
-// the Fable override, halt on park, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
+// the model overrides, halt on park, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
 // and after a story, the story to take next, the transport its agents are launched by, and an end at once of the steps a lowered parallel owes). The backlog's store holds them, one row per key; this module is their
 // shape, defaults, refusals and the pure changes the store's settings commands make (`runner-settings-commands.ts`).
@@ -7,8 +7,9 @@ import { z } from "zod";
 
 import type { Backlog } from "./backlog.ts";
 import { TRANSPORTS, type Transport } from "./full-runs-line.ts";
+import { ALIASES, FABLE_OVERRIDE_MAP, isAlias, isModelName } from "./models/names.ts";
 import { STOP_WHENS } from "./runner-api.ts";
-import { CHECKER, DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, OWNER_MODEL, validCeiling } from "./run-queue-state.ts";
+import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, validCeiling } from "./run-queue-state.ts";
 
 const STAMP_PARTS = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
@@ -79,8 +80,11 @@ export type RunLimits = { ceiling: number | null; stories: number | null; reload
 export type QueueSettings = {
   /** How many stories may be under way at once, 0 to 5; `DEFAULT_PARALLEL` when the settings leave it out. */
   parallel: Parallel;
-  /** Whether `resolveModel` runs each `opus` launch on `fable`; false when the settings leave it out. */
-  fableOverride: boolean;
+  /**
+   * The model overrides (`resolveModel`): each alias the map names runs on the alias it maps to, after a tier resolves;
+   * `{}` when the settings leave it out.
+   */
+  modelOverrides: ModelOverrides;
   /** Whether a story that parks ends the run: no new story starts, the others finish, and the runner exits 3; false when the settings leave it out. */
   haltOnPark: boolean;
   /** How many phases a story may run before it parks with its handoff for the user; `DEFAULT_PHASE_CAP` when the settings leave it out. */
@@ -152,29 +156,66 @@ export function isCloudCap(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_CLOUD_CAP;
 }
 
-export const NO_STANDING: StandingKeys = { parallel: null, fableOverride: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null, cloudCap: null };
+export const NO_STANDING: StandingKeys = { parallel: null, modelOverrides: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null, cloudCap: null };
 
-/** The model a launch runs on: `fable` for `opus` when `fableOverride` is on, `model` otherwise. The only place the swap is spelled. */
-export function resolveModel(model: string, settings: { fableOverride: boolean }): string {
-  return settings.fableOverride && model === "opus" ? "fable" : model;
+/** The model overrides: an alias to the alias it runs on (`resolveModel`), both aliases of the registry. */
+export type ModelOverrides = Readonly<Record<string, string>>;
+
+/** One edit a launch's flags make to `modelOverrides`: `--model-override FROM=TO` sets `from` to `to`, `--no-model-override FROM` (`to` null) drops it. */
+export type ModelOverrideEdit = { from: string; to: string | null };
+
+/** The environment variable that carries the map to a `-p` phase owner, whose hook (`scripts/hooks/model-override.mjs`) reads it: `FROM=TO` pairs joined by `,`. */
+export const MODEL_OVERRIDES_ENV = "MODEL_OVERRIDES";
+
+/** What refuses `from` → `to` as a pair of `modelOverrides`, or null for a pair it takes: two aliases of the registry that differ, never a tier. */
+export function modelOverrideRefusal(from: string, to: string): string | null {
+  const bad = [from, to].filter((name) => !isAlias(name));
+  if (bad.length) return `a model override maps an alias to an alias, and ${bad.map((n) => JSON.stringify(n)).join(" and ")} ${bad.length === 1 ? "is" : "are"} none; the aliases are ${ALIASES.join(", ")}`;
+  return from === to ? `a model override maps an alias to another, not ${from} to itself` : null;
 }
 
-/** The phase owner's model for a story whose front matter names none: `OWNER_MODEL` through `resolveModel`. */
-export function ownerModel(settings: { fableOverride: boolean }): string {
-  return resolveModel(OWNER_MODEL, settings);
+/** `FROM=TO` (`--model-override`, the runner UI's field) as a pair, or the refusal naming what is wrong with it. */
+export function parseModelOverride(text: string): { from: string; to: string } | string {
+  const m = /^([^=\s]+)=([^=\s]+)$/.exec(text.trim());
+  if (!m) return `a model override is FROM=TO, two aliases, such as ${modelOverridesText(FABLE_OVERRIDE_MAP)}, not ${JSON.stringify(text)}`;
+  return modelOverrideRefusal(m[1]!, m[2]!) ?? { from: m[1]!, to: m[2]! };
 }
 
-/** The model and effort of the run merger and the auditor, and the retro's model: `CHECKER`, its model through `resolveModel`. */
-export function checkerAgent(settings: { fableOverride: boolean }): { model: string; effort: string } {
-  return { model: resolveModel(CHECKER.model, settings), effort: CHECKER.effort };
+/** `map` as `FROM=TO` pairs in its order, joined by `sep`: a space in the status line and the runner UI's field, `,` in `MODEL_OVERRIDES`. */
+export function modelOverridesText(map: ModelOverrides, sep = " "): string {
+  return Object.entries(map)
+    .map(([from, to]) => `${from}=${to}`)
+    .join(sep);
+}
+
+/** The environment a `-p` phase owner gets for `map`: `MODEL_OVERRIDES` set to its pairs, or nothing for an empty map. */
+export function modelOverridesEnv(map: ModelOverrides): Record<string, string> {
+  return Object.keys(map).length ? { [MODEL_OVERRIDES_ENV]: modelOverridesText(map, ",") } : {};
+}
+
+/** The map `edits` make over `map`, in order: a set replaces its alias's pair, a drop takes it out. */
+export function editedOverrides(map: ModelOverrides, edits: readonly ModelOverrideEdit[]): ModelOverrides {
+  const out: Record<string, string> = { ...map };
+  for (const { from, to } of edits) {
+    if (to === null) delete out[from];
+    else out[from] = to;
+  }
+  return out;
+}
+
+/** The settings a launch's model resolves through: their `modelOverrides`, null or left out for none. */
+export type OverrideSettings = { readonly modelOverrides?: ModelOverrides | null | undefined };
+
+/** The map `settings` resolve through: their `modelOverrides`, `{}` for none. */
+export function overridesOf(settings: OverrideSettings): ModelOverrides {
+  return settings.modelOverrides ?? {};
 }
 
 /** The standing settings `keys` set, each left-out one its default. */
 export function standingOf(keys: StandingKeys): QueueSettings {
-  const fableOverride = keys.fableOverride ?? false;
   return {
     parallel: keys.parallel ?? DEFAULT_PARALLEL,
-    fableOverride,
+    modelOverrides: overridesOf(keys),
     haltOnPark: keys.haltOnPark ?? false,
     phaseCap: keys.phaseCap ?? DEFAULT_PHASE_CAP,
     contextThreshold: keys.contextThreshold ?? DEFAULT_CONTEXT_THRESHOLD,
@@ -206,8 +247,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap } = settings;
-  return { parallel, fableOverride, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap };
+  const { parallel, modelOverrides, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap } = settings;
+  return { parallel, modelOverrides, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap };
 }
 
 /**
@@ -231,9 +272,23 @@ export function isStopWhen(word: string): word is StopWhen {
   return (STOP_WHENS as readonly string[]).includes(word);
 }
 
-/** Whether `word` is a model word, such as `opus` or `fable`: one word with no `/` (a story's `model`, `conduct --model`). */
+/**
+ * Whether `word` is a model word: a tier or an alias of the registry (`MODEL_NAMES`), each one word with no `/` (a
+ * story's `model`, `backlog new --model`, `conduct --model`).
+ */
 export function isModelWord(word: string): boolean {
-  return /^[^/\s]+$/.test(word);
+  return isModelName(word);
+}
+
+/** The message that refuses `value` as `modelOverrides`: its first pair's problem, or the shape it must have. */
+function modelOverridesRefusal(value: unknown): string {
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    for (const [from, to] of Object.entries(value)) {
+      const refusal = typeof to === "string" ? modelOverrideRefusal(from, to) : `a model override maps an alias to an alias, not ${from} to ${JSON.stringify(to)}`;
+      if (refusal) return `modelOverrides must be null or a map from alias to alias: ${refusal}`;
+    }
+  }
+  return `modelOverrides must be null or a map from alias to alias, such as {"${Object.keys(FABLE_OVERRIDE_MAP)[0]}":"${Object.values(FABLE_OVERRIDE_MAP)[0]}"}`;
 }
 
 
@@ -250,7 +305,7 @@ const flag = z.boolean().nullish().transform((v) => v ?? false);
  */
 export const settingsSchema = z.object({
   parallel: orNull(z.literal(PARALLEL_VALUES)),
-  fableOverride: orNull(z.boolean()),
+  modelOverrides: orNull(z.record(z.string(), z.string()).refine((map) => Object.entries(map).every(([from, to]) => modelOverrideRefusal(from, to) === null))),
   haltOnPark: orNull(z.boolean()),
   phaseCap: orNull(z.number().int().min(1)),
   contextThreshold: orNull(z.number().int().min(MIN_CONTEXT_THRESHOLD).max(MAX_CONTEXT_THRESHOLD)),
@@ -281,7 +336,7 @@ export function isSettingKey(key: string): key is SettingKey {
 /** The message that refuses each key of the settings, given the value it was given. */
 const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   parallel: parallelRefusal,
-  fableOverride: () => "fableOverride must be null, true or false",
+  modelOverrides: modelOverridesRefusal,
   haltOnPark: () => "haltOnPark must be null, true or false",
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
   contextThreshold: () => `contextThreshold must be null or a whole number of thousands of tokens, from ${MIN_CONTEXT_THRESHOLD} to ${MAX_CONTEXT_THRESHOLD}`,
@@ -320,14 +375,40 @@ export function parseSettings(text: string): RunnerSettings | string {
  */
 export function parseSettingsValue(raw: unknown): RunnerSettings | string {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not a JSON object";
-  const parsed = settingsSchema.safeParse(raw);
+  const rows = withOldOverride(raw as Record<string, unknown>);
+  if (typeof rows === "string") return rows;
+  const parsed = settingsSchema.safeParse(rows);
   if (parsed.success) return parsed.data;
   const key = parsed.error.issues[0]!.path[0] as SettingKey;
-  return SETTINGS_REFUSALS[key]((raw as Record<string, unknown>)[key]);
+  return SETTINGS_REFUSALS[key](rows[key]);
 }
 
-/** One stored setting's value parsed by its key, as the store reads a row; throws on a key that is none or a value it refuses. */
+/**
+ * The row a store from before `modelOverrides` may still hold, `true` for `FABLE_OVERRIDE_MAP`. The store parses it by
+ * key (`parseSetting`) and the settings read it (`withOldOverride`); it is no key of the settings, so the next write's
+ * rows leave it out and the store deletes it.
+ */
+const OLD_OVERRIDE_KEY = "fableOverride";
+const OLD_OVERRIDE_REFUSAL = `${OLD_OVERRIDE_KEY} must be null, true or false`;
+
+/** `rows` with the old row read: `true` as `FABLE_OVERRIDE_MAP` unless `modelOverrides` is set, `false` or null as none; its refusal for any other value. */
+function withOldOverride(rows: Record<string, unknown>): Record<string, unknown> | string {
+  if (!Object.hasOwn(rows, OLD_OVERRIDE_KEY)) return rows;
+  const { [OLD_OVERRIDE_KEY]: old, ...rest } = rows;
+  if (old !== null && old !== undefined && typeof old !== "boolean") return OLD_OVERRIDE_REFUSAL;
+  const set = rest["modelOverrides"] !== null && rest["modelOverrides"] !== undefined;
+  return old === true && !set ? { ...rest, modelOverrides: FABLE_OVERRIDE_MAP } : rest;
+}
+
+/**
+ * One stored setting's value parsed by its key, as the store reads a row, the old row `fableOverride` (`OLD_OVERRIDE_KEY`)
+ * included; throws on a key that is none or a value it refuses.
+ */
 export function parseSetting(key: string, value: unknown): unknown {
+  if (key === OLD_OVERRIDE_KEY) {
+    if (value === null || typeof value === "boolean") return value;
+    throw new Error(OLD_OVERRIDE_REFUSAL);
+  }
   if (!isSettingKey(key)) throw new Error(`${JSON.stringify(key)} is not a key of the runner's settings`);
   const parsed = settingsSchema.shape[key].safeParse(value);
   if (!parsed.success) throw new Error(SETTINGS_REFUSALS[key](value));
@@ -336,7 +417,8 @@ export function parseSetting(key: string, value: unknown): unknown {
 
 /**
  * What a launch's flags set: the run keys' `--ceiling`, `--stories`, `--skip-retro` and `--transport`, and the standing keys'
- * `--parallel` and `--fable-override` / `--no-fable-override`.
+ * `--parallel`, and `--model-override FROM=TO` / `--no-model-override FROM` (`modelOverrides`, the edits in
+ * command-line order).
  */
 export type LaunchFlags = {
   ceiling?: number | undefined;
@@ -344,8 +426,15 @@ export type LaunchFlags = {
   skipRetro?: boolean | undefined;
   transport?: Transport | undefined;
   parallel?: Parallel | undefined;
-  fableOverride?: boolean | undefined;
+  modelOverrides?: readonly ModelOverrideEdit[] | undefined;
 };
+
+/** The stored map after a launch's `edits` over `existing`'s: null (the default, none) for an empty one; with no edits, the stored one stands. */
+function launchOverrides(existing: ModelOverrides | null | undefined, edits: readonly ModelOverrideEdit[] | undefined): ModelOverrides | null {
+  if (!edits?.length) return existing ?? null;
+  const map = editedOverrides(existing ?? {}, edits);
+  return Object.keys(map).length ? map : null;
+}
 
 /**
  * The settings a launch writes. Each standing flag sets its own key; the others stand. `--ceiling` or `--stories`
@@ -359,7 +448,7 @@ export type LaunchFlags = {
 export function launchSettings(existing: RunnerSettings | null, flags: LaunchFlags, reloaded = false, resumed = false): RunnerSettings | null {
   const standing: StandingKeys = {
     parallel: flags.parallel ?? existing?.parallel ?? null,
-    fableOverride: flags.fableOverride ?? existing?.fableOverride ?? null,
+    modelOverrides: launchOverrides(existing?.modelOverrides, flags.modelOverrides),
     haltOnPark: existing?.haltOnPark ?? null,
     phaseCap: existing?.phaseCap ?? null,
     contextThreshold: existing?.contextThreshold ?? null,
@@ -431,12 +520,13 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 
 /**
  * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)`,
- * and `, fableOverride on`, `, haltOnPark on`, `, prioritize largest`, `, focus <epic>` and `, cloudCap N` (above 0)
- * end the line when those keys are set.
+ * and `, modelOverrides FROM=TO …` (the stored map's pairs), `, haltOnPark on`, `, prioritize largest`,
+ * `, focus <epic>` and `, cloudCap N` (above 0) end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
   const s = standingOf(keys);
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
-  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${s.fableOverride ? ", fableOverride on" : ""}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}${s.cloudCap > 0 ? `, cloudCap ${s.cloudCap}` : ""}`;
+  const overrides = keys.modelOverrides && Object.keys(keys.modelOverrides).length ? `, modelOverrides ${modelOverridesText(keys.modelOverrides)}` : "";
+  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${overrides}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}${s.cloudCap > 0 ? `, cloudCap ${s.cloudCap}` : ""}`;
 }

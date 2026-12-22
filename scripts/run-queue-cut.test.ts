@@ -44,7 +44,7 @@ describe("run-queue: a cut story (queues.md#cutting-a-story)", () => {
   });
 
   it("passes the reason to conduct after --final", () => {
-    const launch: PhaseLaunch = { rest: false, final: true, cut: "scope grew", model: "opus", effort: "high", fableOverride: false, contextThreshold: 200000 };
+    const launch: PhaseLaunch = { rest: false, final: true, cut: "scope grew", model: "opus", effort: "high", modelOverrides: {}, contextThreshold: 200000 };
     assert.deepEqual(phaseArgs("alpha", "2", launch).slice(-3), ["--final", "--cut", "scope grew"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, cutRest: "idea" }).slice(-5), ["--final", "--cut", "scope grew", "--cut-rest", "idea"]);
   });

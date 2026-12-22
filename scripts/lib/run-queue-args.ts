@@ -3,7 +3,8 @@
  * `scripts/run-queue.ts` reads them at its entry point.
  */
 import { CliRefusal, type CliIo, type CliSpec, defineCli, type Parsed } from "../../src/define-cli.mjs";
-import { EPIC_FILE, isCloudCap, MAX_CLOUD_CAP, STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
+import { ALIASES, isAlias } from "./models/names.ts";
+import { EPIC_FILE, isCloudCap, MAX_CLOUD_CAP, type ModelOverrideEdit, parseModelOverride, STOP_WHENS, type Parallel, type StopWhen, isParallel, isStopWhen, parallelWord, TRANSPORTS, type Transport } from "./run-queue-settings.ts";
 import { validCeiling } from "./run-queue-state.ts";
 import { nextTimeOfDay } from "./runner-stops.ts";
 
@@ -23,8 +24,11 @@ export type QueueArgs = {
   /** `--transport`: how this run's agents are launched; absent clears a stored one on a fresh start. */
   transport?: Transport;
   parallel?: Parallel;
-  /** `--fable-override` (true) or `--no-fable-override` (false), the later one winning; absent keeps the file's. */
-  fableOverride?: boolean;
+  /**
+   * `--model-override FROM=TO` (`{ from, to }`) and `--no-model-override FROM` (`{ from, to: null }`), in command-line
+   * order, applied in that order over the standing key `modelOverrides`; absent keeps the file's map.
+   */
+  modelOverrides?: ModelOverrideEdit[];
   when?: StopWhen;
   /** `--stop after-story <id>`: the story to stop after. */
   stopAfter?: string;
@@ -45,8 +49,8 @@ export const QUEUE_SPEC = {
     "again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to by\n" +
     "each launch), exiting with its code (128 plus the signal's number when a signal ended it); a child that exits for\n" +
     "a reload is started again, with no flags, on the code as it now stands. A run needs a limit, from --stories or\n" +
-    "--ceiling or from the runner's settings in the backlog's store. --parallel and the fable flags\n" +
-    "each set the standing key of that name, which carries over to later launches.",
+    "--ceiling or from the runner's settings in the backlog's store. --parallel sets the standing key of that name, and\n" +
+    "--model-override and --no-model-override edit the standing key `modelOverrides`; each carries over to later launches.",
   flags: {
     resume: {
       type: "boolean",
@@ -123,11 +127,30 @@ export const QUEUE_SPEC = {
         "take-up, a rebase, the run merger and the merge run to their end first. Each such story idles with no slot and\n" +
         "goes on, its phase as a rest and an ended step from its start, when a raise gives it one",
     },
-    "fable-override": {
-      type: "boolean",
-      help: "set the standing key `fableOverride` on: each `opus` launch runs on `fable`, except a phase owner's whose story names its `model` (the later of the two fable flags wins)",
+    "model-override": {
+      type: "string",
+      value: "FROM=TO",
+      multiple: true,
+      check: (value) => {
+        const pair = parseModelOverride(value);
+        if (typeof pair === "string") throw new CliRefusal(`--model-override: ${pair}`);
+        return true;
+      },
+      help:
+        "set FROM to TO in the standing key `modelOverrides`, two different aliases of the model registry (never a tier):\n" +
+        "each launch whose model resolves to FROM runs on TO, except a phase owner's whose story names its `model`.\n" +
+        "Edits apply in command-line order with --no-model-override's",
     },
-    "no-fable-override": { type: "boolean", help: "set the standing key `fableOverride` off (the later of the two fable flags wins)" },
+    "no-model-override": {
+      type: "string",
+      value: "FROM",
+      multiple: true,
+      check: (value) => {
+        if (!isAlias(value)) throw new CliRefusal(`--no-model-override: a model override maps an alias, and ${JSON.stringify(value)} is none; the aliases are ${ALIASES.join(", ")}`);
+        return true;
+      },
+      help: "drop FROM, an alias, from the standing key `modelOverrides`; edits apply in command-line order with --model-override's",
+    },
     stop: {
       type: "boolean",
       help:
@@ -217,13 +240,16 @@ const STOP_SHAPE = `--stop [${STOP_WHENS.map((w) => (w === "after-story" ? "afte
  */
 export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, argv: readonly string[]): QueueArgs {
   const out: QueueArgs = { mode: "run", resume: flags.resume };
-  for (const { name } of given) {
+  for (const { name, value } of given) {
     if (name === "stop" || name === "status" || name === "reload") out.mode = name;
     else if (name === "focus-epic") out.mode = "focus";
     else if (name === "now") out.mode = "parallel";
     else if (name === "cloud-cap") out.mode = "cloud-cap";
-    else if (name === "fable-override") out.fableOverride = true;
-    else if (name === "no-fable-override") out.fableOverride = false;
+    else if (name === "model-override" || name === "no-model-override") {
+      const word = String(value);
+      const pair = name === "model-override" ? (parseModelOverride(word) as { from: string; to: string }) : { from: word, to: null };
+      (out.modelOverrides ??= []).push(pair);
+    }
   }
   if (flags["skip-retro"]) out.skipRetro = true;
   if (flags.transport !== undefined) out.transport = flags.transport as Transport;

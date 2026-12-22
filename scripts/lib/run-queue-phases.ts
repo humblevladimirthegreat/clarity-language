@@ -23,7 +23,8 @@ import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, checkerAgent, contextTokens, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
+import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
+import { checkerAgent, resolveModel, storyOwnerModel } from "./runner-models.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type NewStepCost, type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
 import type { Command } from "./backlog-commands.ts";
@@ -203,7 +204,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
 
 /**
  * Story `story`'s owner launch for phase `phase` (`PhaseLaunch`), resolved once, so the launch and the phase's records
- * agree on the owner's model: the story's own `model` on main, over `fableOverride`, else `OWNER_MODEL` through it. It
+ * agree on the owner's alias: the story's own `model` on main resolved, over `modelOverrides`, else `OWNER_MODEL`
+ * resolved through them (`storyOwnerModel`). It
  * runs at the story's `effort`; it is final at the `phaseCap` or at the phase of the user's cut (`cut`); the rest of a
  * phase that ended partway goes out under `--ended` (`endedPartway`); `transport` is the one the pass read.
  */
@@ -215,7 +217,7 @@ function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, c
   const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
   // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
   const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
-  return { rest, ...partway, final, ...cutFields, model: story.spec.model ?? ownerModel(s), effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+  return { rest, ...partway, final, ...cutFields, model: storyOwnerModel(story.spec.model, s), effort, modelOverrides: overridesOf(s), contextThreshold: contextTokens(s.contextThreshold), ...transport };
 }
 
 /** A phase's `phase-ended` but for how it ended (`PhaseEndAt`): the owner's spend, and its cost when it has one. */
@@ -367,9 +369,11 @@ export type PhaseLaunch = {
   cut?: string | undefined;
   /** Where the user's cut sends its rest when not into a new story (`--cut-rest`). */
   cutRest?: Exclude<CutRest, "story"> | undefined;
+  /** The alias the owner runs on, resolved (`storyOwnerModel`), which its records keep. */
   model: string;
   effort: string;
-  fableOverride: boolean;
+  /** The runner's model overrides, alias to alias (`--model-override`, carried to the owner's subagents); `{}` for none. */
+  modelOverrides: ModelOverrides;
   /** The context hook's threshold for the owner's session, in tokens (`PHASE_OWNER_CONTEXT`). */
   contextThreshold: number;
   /** `session` to launch the owner through the driver session (`conduct --transport session`); absent, a `claude -p` process. */
@@ -1150,7 +1154,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd, tr.get(id).life.takenUp ?? null);
-  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
+  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, overridesOf(s), resize);
   const transport = sessionTransport(tr);
   // An abort's retro is never ended: its mark comes first (`stopNowOf`), and an abort is no pause now (`holdsWork`).
   const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its retro", ends: holdsWork }, (stopped) => tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...transport, ended: stopped }));
@@ -1214,7 +1218,7 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   tr.deps.step(id, "optimize");
   tr.begin(id, cwd, "optimize");
   tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
-  const model = resolveModel("opus", tr.settings);
+  const model = resolveModel("deep", tr.settings);
   const session = sessionTransport(tr).transport;
   const transport = session ? ["--transport", "session"] : [];
   // Under the session transport the applier launches through the driver session: the story waits in its slot for one,

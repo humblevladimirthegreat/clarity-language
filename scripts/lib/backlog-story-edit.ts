@@ -16,7 +16,7 @@ import type { GitRun } from "./git-run.ts";
 import { commitFiles } from "./main-commit.ts";
 import { epicFile, storyFile, storyId } from "./plan-paths.ts";
 import type { StoryAgentKey, StoryFlag } from "./runner-api.ts";
-import { EFFORTS } from "./agent-words.ts";
+import { EFFORTS, MODEL_CHOICES } from "./agent-words.ts";
 import { isModelWord } from "./run-queue-settings.ts";
 
 /** The git that commits (the real `git` of git-run.ts outside tests) and the clock the backlog is read at. */
@@ -107,7 +107,7 @@ export function setStoryFlag(root: Checkout, id: string, flag: StoryFlag, on: bo
 
 /**
  * Sets story `id`'s `effort` or `model` (`key`) to `value` and commits its file; a `model` of null is left out, so its
- * phase owners run on the default, opus or fable under the Fable override. An `effort` is never cleared, since a story
+ * phase owners run on the default, `OWNER_MODEL` through `modelOverrides`. An `effort` is never cleared, since a story
  * not done needs one, and is one of `EFFORTS`; a `model` is a model word (`isModelWord`). Only a story the runner has not taken up takes it
  * (`underWayRefusal`), as for a move; a value the file already holds commits nothing.
  */
@@ -118,7 +118,7 @@ export function setStoryAgent(root: Checkout, id: string, key: StoryAgentKey, va
   const busy = underWayRefusal(root, story, "changes its agent");
   if (busy) return busy;
   if (key === "effort" && (value === null || !(EFFORTS as readonly string[]).includes(value))) return { ok: false, reason: `effort must be one of ${EFFORTS.join(", ")}` };
-  if (key === "model" && value !== null && !isModelWord(value)) return { ok: false, reason: "model must be a model name such as opus, one word with no `/`, or null for the default" };
+  if (key === "model" && value !== null && !isModelWord(value)) return { ok: false, reason: `model must be one of ${MODEL_CHOICES.join(", ")}, one word with no \`/\`, or null for the default` };
   const shown = value ?? "the default";
   if ((story[key] ?? null) === value) return { ok: true, message: `runner-ui: ${id}'s ${key} is already ${shown}; nothing to change`, commit: null };
   const { [key]: _old, ...rest } = storyFileOf(root, id);

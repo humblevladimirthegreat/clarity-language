@@ -4,6 +4,7 @@
  * A phase owner's prompt is `conduct.ts`'s (`buildPrompt`).
  */
 import { runBranch, STORIES_DIR } from "./plan-paths.ts";
+import { type ModelOverrides, modelOverridesText } from "./run-queue-settings.ts";
 
 export function mergerPrompt(id: string, cwd: string, result: string): string {
   return [
@@ -27,19 +28,20 @@ export function verifyFixPrompt(id: string, cwd: string, result: string): string
 /**
  * `spent`: the story's cost line (`storySpentLine`), each step's dollars. `pack`: the retro pack's
  * path (`retroPack` of run-queue-phases.ts), named in place of the session list; null, when the pack failed, for the
- * session ids. `fableOverride`: the runner's setting for the run, named so Fable spend is not read as a surprise.
+ * session ids. `modelOverrides`: the runner's map for the run (`overridesOf`), named so spend on a model the map moved
+ * to is not read as a surprise.
  * `sizes`: when the story ran far from its size, the `resize-candidates` lines and phase 1's *Resized* line
  * (`reportResized`), for the retro's resize step (`queues.md#retro-and-optimize`); null, and the prompt says to resize
  * nothing, when it did not.
  */
-export function retroPrompt(id: string, sessions: string[], inefficient: string[], sameFix: string[], spent: string, pack: string | null, fableOverride: boolean, sizes: RetroResize | null): string {
+export function retroPrompt(id: string, sessions: string[], inefficient: string[], sameFix: string[], spent: string, pack: string | null, modelOverrides: ModelOverrides, sizes: RetroResize | null): string {
   return [
     `Write the retro of the run of \`${id}.md\`, which \`npm run run-queue\` ran phase by phase, one phase owner a phase.`,
     pack === null ? `Session ids (phase owners, merger): ${sessions.join(", ")}` : `Measurement and ledger triage: ${pack}; read it first`,
     `Each step's cost: ${spent}`,
-    fableOverride
-      ? "The runner's `fableOverride` setting was on: the phase owners, their `opus` subagents and the checker defaults ran on `fable`, so read their spend at Fable prices."
-      : "The runner's `fableOverride` setting was off.",
+    Object.keys(modelOverrides).length
+      ? `The runner's \`modelOverrides\` setting was \`${modelOverridesText(modelOverrides)}\`: the phase owners on the default tier, their subagents and the checker defaults ran each alias on the left as the one on the right, so read their spend at the prices of the model they ran on.`
+      : "The runner's `modelOverrides` setting was empty: every model ran as it resolved.",
     `Inefficient lines of the phase reports:\n${inefficient.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
     `Same fix again lines of the phase reports, the root-cause ideas their owners wrote:\n${sameFix.map((l, i) => `${i + 1}. ${l}`).join("\n")}`,
     sizes === null
