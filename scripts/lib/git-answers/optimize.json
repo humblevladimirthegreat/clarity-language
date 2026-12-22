@@ -1,8 +1,134 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "4bdfc37d3dd09d09",
+  "sceneHash": "cda3556f4bd5d9b0",
   "scenes": {
     "lands": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha-2.md": "tips\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha.md": "tips\n",
+          "page.md": "main's page\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "opt/alpha",
+            "<root>/.claude/worktrees/opt-alpha",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at cc1624a base",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--all",
+            "--allow-empty",
+            "-m",
+            "the applier's tips"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch opt/alpha is up to date.",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Updating cc1624a..52bdcd5\nFast-forward",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/opt-alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Deleted branch opt/alpha (was 52bdcd5).",
+          "tree": "8687fc2e30110dd6"
+        }
+      ]
+    },
+    "lockHeld": {
       "tree": {
         "dotGit": "folder",
         "files": {

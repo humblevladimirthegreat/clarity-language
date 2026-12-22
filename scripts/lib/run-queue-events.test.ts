@@ -19,7 +19,8 @@ describe("the events of a story's run", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     const events = w.store.events();
     const kinds = events.map((event) => event.command.kind);
-    assert.equal(kinds.at(-1), "done");
+    // The optimize after the merge records its spend on the done story.
+    assert.deepEqual(kinds.slice(-2), ["done", "spend-recorded"]);
 
     // The log replayed from a backlog with no record: each event is accepted, and the record it leaves is one a
     // store would read back, parsed here from its JSON as a store holds it.

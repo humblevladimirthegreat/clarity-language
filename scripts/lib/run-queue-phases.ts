@@ -1253,7 +1253,7 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
       await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
     }
   });
-  if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id} its optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);
+  if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id}'s optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);
   spend(tr, id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }

@@ -89,6 +89,15 @@ describe("optimize", () => {
     assert.equal(existsSync(lockOf(root)), false);
   });
 
+  it("lands holding the merge lock: while a live pid holds it the landing waits with no rebase, then lands and frees it", async () => {
+    const { result } = await replayAsync(SCENES, "lockHeld");
+    assert.equal(result.code, 0);
+    assert.equal(result.waited.at(-1), "root: symbolic-ref --short HEAD", "no rebase while the merge lock is held");
+    assert.ok(result.fake.lines.includes(`optimize: merge lock held by pid ${process.ppid}; waiting`), result.fake.lines.join("\n"));
+    assert.ok(result.fake.gitCalls.includes("root: merge --ff-only opt/alpha"));
+    assert.equal(result.lockLeft, false);
+  });
+
   it("applies in place: no worktree, landing or cleanup, only the applier on the checkout's own branch, on the model the deps give", async () => {
     const { result, root } = await replayAsync(SCENES, "inPlace");
     const { code, fake } = result;

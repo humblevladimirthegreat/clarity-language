@@ -16,9 +16,9 @@
 // logs why once each time the reason changes, its blocks included (queues.md#idling). For each story: make the run worktree, run each phase through `conduct` (a phase owner)
 // once the ceiling check passes (the 7-day window's reading below the ceiling), with the checks, until an owner reports DONE: after a HANDOFF the handoff check, one fix of a failed
 // handoff, and the next phase on the handoff, up to `phaseCap` phases; rebasing onto main
-// before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro, and after a
-// retro that exits 0 the optimize, in place (output in tmp/logs/queue/optimize-<id>.log), so the merge
-// carries both. Each status change writes the story's record in the store and commits nothing. Any stop records its
+// before each phase when main has moved, then rebase, merge into main, fold the run state and remove the worktree. Before the rebase, in that worktree: the retro,
+// so the merge carries it; after the merge, and a retro that exits 0, the optimize in the main checkout, as the plain
+// launcher with its own landing (output in tmp/logs/queue/optimize-<id>.log). Each status change writes the story's record in the store and commits nothing. Any stop records its
 // reason in the story's record, commits nothing, and exits 3; a resume clears the stop and carries on from where the story stood. A blocking decision (a
 // phase's `PARKED`, or the phase cap) parks the story instead: the park and its decisions go in the backlog's store, a
 // started run's state moves on the run branch, nothing is written on main, and the runner goes on with the next story.
@@ -178,7 +178,7 @@ export type Deps = {
   merged(id: string): void;
   /** Told the stories under way, one per slot, each time that list changes; empty once none is. */
   stories(ids: string[]): void;
-  /** Told the step a story under way is in (rebase, gate, fix inside a phase; audit, retro, optimize, merge at its end); null when it leaves one. */
+  /** Told the step a story under way is in (rebase, gate, fix inside a phase; audit, retro, merge, optimize at its end); null when it leaves one. */
   step(id: string, step: RunStep | null): void;
   /** Told the runner files merge `id` changed with no reload at `parallel` above 1 (the lock's stale-code note). */
   staleCode(id: string, files: string[]): void;

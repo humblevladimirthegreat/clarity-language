@@ -20,7 +20,7 @@ import type { GitResult } from "../git-run.ts";
 import { epicFile, epicPath, phaseName } from "../plan-paths.ts";
 import { narrow } from "../run-queue-life.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { merge, runPhases } from "../run-queue-phases.ts";
+import { merge, optimizeMerged, runPhases } from "../run-queue-phases.ts";
 import { sendCommand } from "../run-queue-store.ts";
 import { putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
@@ -218,7 +218,10 @@ export const SCENES = defineScenes("run-queue-merge", {
       for (const [id, exit, spent] of cases) {
         w.retroExit = exit;
         finish(w, id, { spent });
-        await merging(w, id);
+        // The local runner's end (`LocalMode.finishEnd`): the merge, then the optimize after it.
+        const tr = new QueueRun(w.deps, { resume: false });
+        await merge(tr, id);
+        await optimizeMerged(tr, id);
       }
       return w;
     },

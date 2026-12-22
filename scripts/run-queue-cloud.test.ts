@@ -37,7 +37,6 @@ describe("run-queue single story", () => {
     assert.ok(w.agents.some((a) => a.role === "retro"));
     // The watcher runs the plain launcher once the landing has pushed main (`optimizeLanded`).
     assert.ok(!w.detached.some((d) => d.includes("optimize")), w.detached.join("\n"));
-    assert.ok(w.lines.includes("run-queue: alpha runs no optimize in the cloud; its watcher runs it once the landing has pushed main"), w.lines.join("\n"));
     assert.ok(!w.mainGit.some((a) => a[0] === "merge" || a[0] === "worktree"));
     assert.deepEqual(w.merges, []);
     const spent = w.story("alpha").spent!;

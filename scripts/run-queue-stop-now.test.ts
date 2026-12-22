@@ -216,7 +216,9 @@ function heldWorld(step: EndedStep, transport: Transport): { w: World; started: 
 describe("run-queue: a pause now (queues.md#cutting-a-story)", () => {
   for (const transport of ["process", "session"] as const) {
     for (const step of ENDED_STEPS) {
-      it(`ends the ${step} at once under ${transport}, keeps the story's work with no stop, and the step goes on when the pause lifts`, async () => {
+      // The optimize follows the merge: the story is done, so its tips file waits, and the step does not go on.
+      const after = step === "optimize";
+      it(`ends the ${step} at once under ${transport}, keeps the story's work with no stop, and ${after ? "its tips file waits" : "the step goes on when the pause lifts"}`, async () => {
         const { w, started } = heldWorld(step, transport);
         const run = new QueueRun(w.deps, { resume: false }).run();
         await until(started);
@@ -227,7 +229,8 @@ describe("run-queue: a pause now (queues.md#cutting-a-story)", () => {
         const held = w.story("alpha");
         assert.deepEqual([held.stop, readPause(w.root, "alpha")?.now], [undefined, true]);
         const phaseStep = step === "owner" || step === "fix" || step === "gate";
-        assert.equal(held.status, phaseStep ? "running" : "finishing");
+        assert.equal(held.status, phaseStep ? "running" : after ? "done" : "finishing");
+        if (after) assert.ok(w.lines.includes("run-queue: alpha's optimize ended partway; its tips file waits for `npm run optimize -- alpha`"), w.lines.join("\n"));
         // A phase's owner or fix that ended partway has its spend marked so; an ended gate is owed.
         if (step === "owner" || step === "fix") assert.equal(held.spent?.at(-1)?.interrupted, true);
         if (step === "gate") assert.equal("gateOwed" in held && held.gateOwed, true);
@@ -245,7 +248,7 @@ describe("run-queue: a pause now (queues.md#cutting-a-story)", () => {
         const roles = w.agents.map((a) => a.role);
         if (step === "auditor") assert.deepEqual(roles, ["auditor", "auditor", "retro"]);
         if (step === "retro") assert.deepEqual(roles, ["retro", "retro"]);
-        if (step === "optimize") assert.equal(w.detached.filter((d) => d.includes(" optimize ")).length, 2);
+        if (after) assert.equal(w.detached.filter((d) => d.includes(" optimize ")).length, 1);
       });
     }
   }
