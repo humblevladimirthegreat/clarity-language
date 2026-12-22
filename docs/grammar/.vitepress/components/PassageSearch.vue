@@ -1,25 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { withBase } from 'vitepress'
-import {
-  exampleLink,
-  examplePassages,
-  matchWords,
-  passageOf,
-  search,
-  stepWords,
-  type ExampleSpan,
-  type Passage,
-  type SearchMatch,
-  type SearchResult,
-} from '@search-browser'
+import { exampleLink, passageOf, search, shownResult, spanIndexes, type ExampleSpan, type ShownMatch, type ShownResult } from '@search-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
 import { useSearchHighlight } from '../composables/useSearchHighlight'
+import ExampleSearchWorker from './passage-search.worker?worker'
+import type { SearchReply, SearchRequest } from './passage-search.worker'
 
 /**
  * The structural search over the passage pasted above, or over every sentence example of the grammar
- * (docs/meta/structural-search.md#where-it-runs, #corpus).
+ * (docs/meta/structural-search.md#where-it-runs, #corpus). The examples are searched in a Web Worker, so the page
+ * stays responsive.
  */
 const text = useInspectorText()
 const highlight = useSearchHighlight()
@@ -28,50 +20,108 @@ const { tables, status } = useClassifyTables()
 const query = ref('')
 /** What the search reads: the pasted passage, or the grammar's examples. */
 const corpus = ref<'passage' | 'examples'>('passage')
-const result = shallowRef<SearchResult | null>(null)
+const result = shallowRef<ShownResult | null>(null)
 const queryError = ref('')
 const busy = ref(false)
 /** The match whose clause is marked in the passage, as `heading index:match index`. */
 const chosen = ref('')
 
-/** The grammar's examples and their passages, loaded and read on the first search over them, then kept. */
+/** The grammar's examples, loaded when the reader first chooses them, then kept. */
 const spans = shallowRef<ExampleSpan[] | null>(null)
-let examples: Passage[] | null = null
+/** Whether the worker has read the examples, which a search waits for. */
+const examplesRead = ref(false)
 
-const spanOf = (passage: string): ExampleSpan => {
-  const span = spans.value?.[Number(passage)]
-  if (!span) throw new Error(`structural search: no grammar example for the passage ${passage}`)
-  return span
+/**
+ * The worker, and the searches it owes a reply. It starts when the reader chooses the examples, not on the first search:
+ * its parser starts cold and takes several seconds to read them, which can pass while the reader types a query.
+ */
+let worker: Worker | null = null
+let unmounted = false
+const waiting = new Map<number, { resolve: (r: ShownResult) => void; reject: (e: Error) => void }>()
+let lastId = 0
+
+function stopWorker() {
+  worker?.terminate()
+  worker = null
+  examplesRead.value = false
 }
 
-async function examplesOf(): Promise<Passage[]> {
-  if (!spans.value) spans.value = (await import('../lib/search-examples.data')).data
-  examples ??= examplePassages(spans.value, tables.value!)
-  return examples
+function startWorker(examples: ExampleSpan[]): Worker {
+  const started = new ExampleSearchWorker()
+  started.onmessage = ({ data }: MessageEvent<SearchReply>) => {
+    if ('read' in data) {
+      examplesRead.value = true
+      return
+    }
+    const asked = waiting.get(data.id)
+    if (!asked) throw new Error(`structural search: the worker answered a search nobody asked (${data.id})`)
+    waiting.delete(data.id)
+    if ('error' in data) asked.reject(new Error(data.error))
+    else asked.resolve(data.result)
+  }
+  // The worker failed to load, or hit a bug: every search it owes fails, and the next search starts a new one.
+  started.onerror = (event) => {
+    stopWorker()
+    for (const { reject } of waiting.values()) reject(new Error(event.message || 'The search could not start.'))
+    waiting.clear()
+  }
+  started.postMessage({ spans: examples } satisfies SearchRequest)
+  return started
 }
+
+/** The worker with the examples posted to it, started when there is none. */
+async function exampleWorker(): Promise<Worker> {
+  spans.value ??= (await import('../lib/search-examples.data')).data
+  if (unmounted) throw new Error('structural search: the page closed before the examples loaded')
+  return (worker ??= startWorker(spans.value))
+}
+
+async function searchExamples(q: string): Promise<ShownResult> {
+  const running = await exampleWorker()
+  return new Promise((resolve, reject) => {
+    const id = ++lastId
+    waiting.set(id, { resolve, reject })
+    running.postMessage({ id, query: q } satisfies SearchRequest)
+  })
+}
+
+onBeforeUnmount(() => {
+  unmounted = true
+  stopWorker()
+})
+
+async function searchPassage(q: string): Promise<ShownResult> {
+  // Let the page show that it is busy before the search holds the main thread.
+  await nextTick()
+  await new Promise((done) => setTimeout(done, 0))
+  return shownResult(search(q, [passageOf('inspect', text.value, tables.value!)], { tables: tables.value! }))
+}
+
+/** Counts the times the results were cleared: a search that ends after a later clear is stale, and shows nothing. */
+let clears = 0
 
 function clear() {
+  clears++
+  busy.value = false
   result.value = null
+  queryError.value = ''
   chosen.value = ''
   highlight.value = null
 }
 
 async function run() {
   clear()
-  queryError.value = ''
   if (!tables.value || !query.value.trim()) return
+  const started = clears
   busy.value = true
   try {
-    // Let the page show that it is busy before the search holds the main thread.
-    await nextTick()
-    await new Promise((done) => setTimeout(done, 0))
-    const passages = corpus.value === 'examples' ? await examplesOf() : [passageOf('inspect', text.value, tables.value)]
-    result.value = search(query.value, passages, { tables: tables.value })
+    const found = await (corpus.value === 'examples' ? searchExamples(query.value) : searchPassage(query.value))
+    if (started === clears) result.value = found
   } catch (err) {
     // fallback: user input that is reported: the query the reader typed did not parse or holds no sentence
-    queryError.value = err instanceof Error ? err.message : String(err)
+    if (started === clears) queryError.value = err instanceof Error ? err.message : String(err)
   } finally {
-    busy.value = false
+    if (started === clears) busy.value = false
   }
 }
 
@@ -79,23 +129,34 @@ async function run() {
 watch(text, () => {
   if (corpus.value === 'passage') clear()
 })
-watch(corpus, clear)
+watch(corpus, (chosenCorpus) => {
+  clear()
+  if (chosenCorpus !== 'examples') return
+  // fallback: best effort, a head start only: a search that finds no worker starts one, and shows what went wrong
+  exampleWorker().catch(() => {})
+})
 
 const overExamples = computed(() => corpus.value === 'examples')
-const hrefOf = (passage: string) => withBase(exampleLink(spanOf(passage)))
-const placeOf = (passage: string) => {
-  const span = spanOf(passage)
-  return `${span.page.replace(/\.md$/, '')}${span.section ? `: ${span.section}` : ''}`
+
+/** Every place an example's text appears, as links to its section; two spans of one section share a link. */
+function placesOf(passage: string): { href: string; label: string }[] {
+  const places = new Map<string, string>()
+  for (const i of spanIndexes(passage)) {
+    const span = spans.value?.[i]
+    if (!span) throw new Error(`structural search: no grammar example for the passage ${passage}`)
+    places.set(withBase(exampleLink(span)), `${span.page.replace(/\.md$/, '')}${span.section ? `: ${span.section}` : ''}`)
+  }
+  return [...places].map(([href, label]) => ({ href, label }))
 }
 
-function choose(key: string, m: SearchMatch) {
+function choose(key: string, m: ShownMatch) {
   if (chosen.value === key) {
     chosen.value = ''
     highlight.value = null
     return
   }
   chosen.value = key
-  highlight.value = matchWords(m).map((w) => w.at)
+  highlight.value = m.words.map((w) => w.at)
 }
 
 const fill = computed(() => result.value?.question === 'fill')
@@ -104,12 +165,10 @@ const verdict = computed(() => {
   const r = result.value
   if (!r) return ''
   if (!r.any) return 'No match.'
-  return fill.value ? '' : `Yes, under ${r.headings.map((g) => g.heading.title).join('; ')}.`
+  return fill.value ? '' : `Yes, under ${r.headings.map((g) => g.title).join('; ')}.`
 })
 
-const clauseOf = (m: SearchMatch) => matchWords(m).map((w) => w.raw).join(' ')
-const stepsOf = (m: SearchMatch) => m.steps.map(stepWords).join(', ') || 'none'
-const labelsOf = (m: SearchMatch) => [...m.evidenceLabels, ...m.switchLabels, m.inForce ? 'in force' : 'former']
+const clauseOf = (m: ShownMatch) => m.words.map((w) => w.raw).join(' ')
 
 const tally = computed(() => {
   const r = result.value
@@ -148,17 +207,19 @@ const tally = computed(() => {
       <button type="submit" :disabled="status !== 'ready' || busy || !query.trim()">Search</button>
     </form>
     <p v-if="busy" class="verdict" role="status">
-      {{ overExamples && !spans ? "Reading the grammar's examples…" : 'Searching…' }}
+      {{ overExamples && !examplesRead ? "Reading the grammar's examples…" : 'Searching…' }}
     </p>
     <p v-if="queryError" class="warn" role="status">{{ queryError }}</p>
     <template v-if="result">
       <p v-if="verdict" class="verdict" role="status">{{ verdict }}</p>
-      <section v-for="(group, g) in result.headings" :key="group.heading.title" class="heading-group">
-        <h3 class="heading-title">{{ group.heading.title }} <span class="count">({{ group.matches.length }})</span></h3>
+      <section v-for="(group, g) in result.headings" :key="group.title" class="heading-group">
+        <h3 class="heading-title">{{ group.title }} <span class="count">({{ group.matches.length }})</span></h3>
         <ul class="matches">
-          <li v-for="(m, i) in group.matches" :key="`${m.passage}-${m.sentence}-${m.match.reading.id}`">
+          <li v-for="(m, i) in group.matches" :key="i">
             <div v-if="overExamples" class="match example">
-              <a class="place" :href="hrefOf(m.passage)">{{ placeOf(m.passage) }}</a>
+              <span class="places">
+                <a v-for="p in placesOf(m.passage)" :key="p.href" class="place" :href="p.href">{{ p.label }}</a>
+              </span>
               <code class="clause">{{ clauseOf(m) }}</code>
             </div>
             <button
@@ -175,12 +236,12 @@ const tally = computed(() => {
             <dl class="fields">
               <template v-if="fill">
                 <dt>Answer</dt>
-                <dd>{{ m.answer.map((a) => a.text).join(', ') }}</dd>
+                <dd>{{ m.answer.join(', ') }}</dd>
               </template>
               <dt>Steps</dt>
-              <dd>{{ stepsOf(m) }}</dd>
+              <dd>{{ m.steps.join(', ') || 'none' }}</dd>
               <dt>Labels</dt>
-              <dd>{{ labelsOf(m).join('; ') }}</dd>
+              <dd>{{ m.labels.join('; ') }}</dd>
             </dl>
           </li>
         </ul>
@@ -189,7 +250,9 @@ const tally = computed(() => {
         <h3 class="heading-title">Not read <span class="count">({{ result.notRead.length }})</span></h3>
         <ul>
           <li v-for="(n, i) in result.notRead" :key="i">
-            <a v-if="overExamples" class="place" :href="hrefOf(n.passage)">{{ placeOf(n.passage) }}</a>
+            <span v-if="overExamples" class="places">
+              <a v-for="p in placesOf(n.passage)" :key="p.href" class="place" :href="p.href">{{ p.label }}</a>
+            </span>
             <code>{{ n.text }}</code>
             <ul>
               <li v-for="(what, w) in n.what" :key="w">{{ what.split('\n')[0] }}</li>
@@ -304,6 +367,12 @@ const tally = computed(() => {
 .match[aria-pressed='true'] {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-brand-soft);
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.75rem;
 }
 
 .place {
