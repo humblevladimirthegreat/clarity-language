@@ -2,11 +2,18 @@
 import { nameLabelStem } from "../forms/name-labels.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { ROLE_PART, REACH_VOWEL, POINTER_VOWEL } from "./morph-gloss-tables.js";
+import { ROLE, roleCode } from "./role-jobs.js";
+import type { RolePart } from "./types.js";
 
-/** Role part label → its consonant (`agent` → `z`), the inverse of `ROLE_PART`. */
-export const PART_BY_LABEL: Record<string, string> = Object.fromEntries(
-  Object.entries(ROLE_PART).map(([part, label]) => [label, part]),
-);
+/** Role part label → its role (`agent` → the subject's), the inverse of `ROLE_PART`. */
+const PART_BY_LABEL: ReadonlyMap<string, RolePart> = new Map(Object.values(ROLE).map((part) => [ROLE_PART[part], part]));
+
+/** A role part label's letters in codes (`agent` → `z`), as a role word or a pointer built in codes holds its part; throws on a label no part has. */
+export function partCode(label: string): string {
+  const part = PART_BY_LABEL.get(label);
+  if (part === undefined) throw new Error(`no role part is labelled ${label}`);
+  return roleCode(part);
+}
 
 /** Label reach label → its vowel (`episode` → `u`), the inverse of `REACH_VOWEL`. */
 export const REACH_BY_LABEL: Record<string, string> = Object.fromEntries(
@@ -15,7 +22,7 @@ export const REACH_BY_LABEL: Record<string, string> = Object.fromEntries(
 
 /** A role word's front, `REACH-PART` (`episode-agent`), then the rest. */
 export const ROLE_FRONT = new RegExp(
-  `^(${Object.keys(REACH_BY_LABEL).join("|")})-(${Object.keys(PART_BY_LABEL).join("|")})(.*)$`,
+  `^(${Object.keys(REACH_BY_LABEL).join("|")})-(${[...PART_BY_LABEL.keys()].join("|")})(.*)$`,
 );
 
 /** Role pointer label → its vowel (`same` → `e`), the inverse of `POINTER_VOWEL`. */

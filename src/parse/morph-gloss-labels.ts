@@ -19,7 +19,7 @@ import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { memberSpelling } from "./set-jobs.js";
 import { spanJobOfColumn, type HookParts } from "./hook-members.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -591,7 +591,7 @@ function rolePieces(word: LexWord, family: XFamily, tables: ClassifyTables): str
     pos: word.pos,
   });
   const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
-  return [`${roleFront(family.reachVowel, family.part && roleCode(family.part))}-${host.join("-x-")}${ability}`];
+  return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
 }
 
 /** A hook prefix: the hook, the seam, then the stem, and any label reach. */
@@ -967,7 +967,7 @@ export function markShorthandRuns(words: LexWord[], ctxByIndex: MorphGlossContex
  * spelling (`g+`, `g+3`). The preferred surface is unmarked.
  */
 export function numberSurfaceSuffix(raw: string, stem: NumberStem, ctx: MorphGlossContext): string {
-  const spelled = /^(?:th|[zdbvgwhxy])?[a-z][a-z']*$/.test(raw);
+  const spelled = /^[a-z][a-z']*$/.test(raw);
   const short = ctx.shorthandRun || prefersNumberShorthand(stem);
   if (spelled) return short ? ".spelled" : "";
   return short ? "" : ".short";

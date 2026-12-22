@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { placedAfter } from "../forms/drill-sets.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
-import { codeMember, readCode, spellCode, spellRole } from "./word-codes.js";
+import { codeMember, readCode, spellCode } from "./word-codes.js";
 import { ROLE, roleOfCode } from "./role-jobs.js";
 
 /** The default inventory with `set`'s members moved: each job of `moves` takes its value. */
@@ -52,12 +52,8 @@ describe("the code table", () => {
     assert.equal(spellCode("parser.TIME_JOINS", "al", endings, { pos: ROLE.subject }), "am");
   });
 
-  it("writes a role letter from its code as the inventory spells its job, and reads it back", () => {
+  it("reads a role letter back to its code", () => {
     const roles = moved("form.roleLetter", { subject: "d", object: "z", stance: "h", adverb: "th" });
-    assert.equal(spellRole("z", roles), "d");
-    assert.equal(spellRole("th", roles), "h");
-    assert.equal(spellRole("v", roles), "v");
     assert.equal(readCode("form.roleLetter", "d", roles), "z");
-    assert.throws(() => spellRole("gl", roles), /no role letter has the code gl/);
   });
 });

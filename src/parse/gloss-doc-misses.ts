@@ -12,6 +12,7 @@ import { buildGlossIndex, type GlossIndex, glossToAgeben } from "./gloss-inverse
 import { GlossSpellError } from "./gloss-assemble.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { isParseRejection } from "./try-parse.js";
+import { frontLeaf, splitLeaf } from "./leaf-front.js";
 
 /** One doc line `glossToAgeben` could not spell: where, the line, its gloss, the leaf it stopped on and its family. */
 export type SpellMiss = {
@@ -43,9 +44,10 @@ function docLines(dir: string, into = new Map<string, string>()): Map<string, st
  */
 export function glossFamily(leaf: string): string {
   if (!leaf) return "(line)";
-  const m = leaf.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?(.*)$/)!;
-  const first = m[2]!.split("-")[0] || m[2]!;
-  return `${m[1] ?? ""}${first.replace(/\d+/g, "_N")}`;
+  const { front, label } = splitLeaf(leaf);
+  const first = label.split("-")[0] || label;
+  const family = first.replace(/\d+/g, "_N");
+  return front === undefined ? family : frontLeaf(front, family);
 }
 
 /**

@@ -29,7 +29,8 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, spellCode, spellFront } from "./word-codes.js";
+import { codeInventory, spellCode } from "./word-codes.js";
+import { frontOf, frontSpelling } from "./leaf-front.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -48,7 +49,7 @@ import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, b
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
-import { ROLE, roleCode, roleSpelling } from "./role-jobs.js";
+import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -236,11 +237,12 @@ function withoutWrittenEnding(body: string, inventory: FormInventory): string {
  * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
  * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)). The word
  * parser gives the role letter and the ending as their codes, so the front and the ending cut off are those codes as
- * `inventory` writes them (`spellFront`, `spellCode`).
+ * `inventory` writes them (`frontSpelling`, `spellCode`).
  */
 export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   let body = word.raw;
-  const prefix = spellFront(word.gl ? "gl" : word.bl ? "bl" : word.pos === undefined ? "" : roleCode(word.pos), inventory);
+  const front = frontOf(word);
+  const prefix = front === undefined ? "" : frontSpelling(front, inventory);
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
   const code = `${word.ending ? endingCode(word.ending) : ""}${word.resumeSense ? endingCode(word.resumeSense) : ""}`;

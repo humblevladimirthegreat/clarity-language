@@ -7,7 +7,7 @@
  * number stands, never what it is called.
  */
 import { ENDING } from "../parse/ending-jobs.js";
-import { roleOfCodeIn } from "../parse/role-jobs.js";
+import { ROLE, roleOfCodeIn, type RoleJob } from "../parse/role-jobs.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
@@ -260,8 +260,8 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
   return fractionLabel(n);
 }
 
-/** The role letter of each scale a digitless shared number ranks on (comparative-arity.md#amount-scale, #frequency-scale, #time-scale). */
-const SCALE_LETTER: Record<string, string> = { amount: "g", frequency: "h", time: "b" };
+/** The role of each scale a digitless shared number ranks on (comparative-arity.md#amount-scale, #frequency-scale, #time-scale). */
+const SCALE_ROLE: Partial<Record<string, RoleJob>> = { amount: ROLE.adjective, frequency: ROLE.adverb, time: ROLE.extraNoun };
 
 /**
  * The other scales a digitless `/ɡ/` number names by its own kind (comparative-arity.md#amount-scale: `grol` by placing,
@@ -282,9 +282,9 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
     if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
     return numberDetailLeaf(detail);
   }
-  const letter = SCALE_LETTER[scale];
+  const role = SCALE_ROLE[scale];
   const ending = detail.values["ending"];
-  const label = letter === undefined || ending === undefined ? undefined : scaleLabel(letter, ending === ENDING.abstract);
+  const label = role === undefined || ending === undefined ? undefined : scaleLabel(role, ending === ENDING.abstract);
   if (label === undefined) throw noRule(`a ${scale} scale on -${ending ?? "?"}`);
   // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
   if (detail.values["marker"] !== "+") throw noRule(`a scale word with marker ${detail.values["marker"] ?? "?"}`);

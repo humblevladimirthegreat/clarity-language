@@ -16,6 +16,7 @@ import { fillSelf } from "../learner-name.js";
 import { stripFormTags } from "../forms/form-tag.js";
 import { posEnglishLemmaList, type PublishedRow } from "../lexicon-search.js";
 import { type EntryKind } from "./entry-kinds.js";
+import { leafLabel } from "../parse/leaf-front.js";
 
 export { type EntryKind };
 
@@ -97,7 +98,6 @@ const TEACH_HEADER = /^teach$/i;
 const CUE_HEADER = /^english\b/i;
 /** The recipe section whose `###` headings name the English cue of each table under them. */
 export const MANY_JOBS_ID = "many-jobs";
-const ROLE_PREFIX = /^(th|[zdbvgwhxy])-/;
 
 function stem(word: string): string {
   if (word.length > 4 && word.endsWith("ies")) return `${word.slice(0, -3)}y`;
@@ -264,7 +264,7 @@ function tableRows(lines: string[]): TableRow[] {
 }
 
 function glossEnglish(gloss: string): string {
-  return gloss.replace(ROLE_PREFIX, "").replace(/[-.]/g, " ").trim();
+  return leafLabel(gloss).replace(/[-.]/g, " ").trim();
 }
 
 /** Every English ↔ Ageben pairing on one page. See-also sections are skipped. */
