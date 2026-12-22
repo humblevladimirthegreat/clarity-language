@@ -135478,5 +135478,489 @@
       "id": "rulings-binders-and-rank-glosses",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T23:03:04.651Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7043,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:03:06.167Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:03:06.157Z",
+      "id": "generic-ui-resolution",
+      "kind": "taken-up"
+    },
+    "seq": 7044,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:03:07.011Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7045,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:03:07.036Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "run-started"
+    },
+    "seq": 7046,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:15:12.812Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "phase-started",
+      "session": "15feca9d-bbef-4e89-8277-7acf64e8d514"
+    },
+    "seq": 7047,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:15:28.832Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 4.7
+      },
+      "finished": "3",
+      "id": "forms-opaque-codes",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 4.7
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 4.7
+      }
+    },
+    "seq": 7048,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:17:22.602Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "session-added",
+      "session": "2c127646-9379-4238-9212-c53e146241f6"
+    },
+    "seq": 7049,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:17:24.904Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 0.31
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0.31
+      }
+    },
+    "seq": 7050,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:20:52.497Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "design-search-whole-inventory",
+        "kind": "story"
+      },
+      "value": 3.1
+    },
+    "seq": 7051,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:20:54.235Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "design-search-letters-and-landing",
+        "kind": "story"
+      },
+      "value": 3.2
+    },
+    "seq": 7052,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:27:46.404Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "phase-started",
+      "session": "5ff1cbbd-e545-4e5c-9985-2f37d0f5cd81"
+    },
+    "seq": 7053,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:27:47.996Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.24
+      },
+      "finished": "1",
+      "id": "generic-ui-resolution",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 4.24
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.24
+      }
+    },
+    "seq": 7054,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:27:48.144Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "finishing"
+    },
+    "seq": 7055,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:27:48.180Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:27:48.169Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "ff06ca55d093421a6621a3f3cc761fc9cca2441d",
+      "step": "retro",
+      "tip": "182ddf15aef9fb031d16518914023f176ab2dca0"
+    },
+    "seq": 7056,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:33.559Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 0.35
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.35
+      }
+    },
+    "seq": 7057,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:33.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:28:33.586Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "ff06ca55d093421a6621a3f3cc761fc9cca2441d",
+      "step": "rebase",
+      "tip": "182ddf15aef9fb031d16518914023f176ab2dca0"
+    },
+    "seq": 7058,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:33.754Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:28:33.739Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "ff06ca55d093421a6621a3f3cc761fc9cca2441d",
+      "step": "rebase",
+      "tip": "8e1026cd8db295d905b9cbea9a7a36e9bd201c28"
+    },
+    "seq": 7059,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:37.259Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-resolution",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7060,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:37.324Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:28:37.305Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "ff06ca55d093421a6621a3f3cc761fc9cca2441d",
+      "step": "merge",
+      "tip": "01e2ed8dca7e6e5149bb4b53045de32d6da1f7e9"
+    },
+    "seq": 7061,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:37.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:28:37.514Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "81999cde2aa7f52939fc81d67e6bb7b425f5dd8c",
+      "step": "fold",
+      "tip": "01e2ed8dca7e6e5149bb4b53045de32d6da1f7e9"
+    },
+    "seq": 7062,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:38.109Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:28:38.096Z",
+      "id": "generic-ui-resolution",
+      "kind": "step-begun",
+      "main": "81999cde2aa7f52939fc81d67e6bb7b425f5dd8c",
+      "step": "cleanup",
+      "tip": "01e2ed8dca7e6e5149bb4b53045de32d6da1f7e9"
+    },
+    "seq": 7063,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:28:38.639Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 11,
+        "lines": {
+          "backlog": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 307,
+            "moved": 0,
+            "removed": 70
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 32,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 15,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 179,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 534,
+        "lines_modified": 71,
+        "lines_removed": 75
+      },
+      "id": "generic-ui-resolution",
+      "kind": "done"
+    },
+    "seq": 7064,
+    "subject": {
+      "id": "generic-ui-resolution",
+      "kind": "story"
+    }
   }
 ]
