@@ -1,16 +1,93 @@
 {
   "created": "2026-12-22T03:17:55.782Z",
   "life": {
+    "changes": {
+      "commits": 8,
+      "files_changed": 18,
+      "lines": {
+        "backlog": {
+          "added": 1419,
+          "moved": 0,
+          "removed": 3
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 1419,
+      "lines_modified": 0,
+      "lines_removed": 3
+    },
     "finished": [],
-    "phase": "1",
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "f1937c39-1bff-439b-aa93-27c056401332"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 0
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 9.5099488
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-22T04:11:37.023Z"
   },
   "priority": {
@@ -20,9 +97,15 @@
   },
   "sessionBuild": {
     "claimed": "2026-12-22T04:11:37.023Z",
+    "landingBegun": {
+      "at": "2026-12-22T04:42:35.500Z",
+      "main": "31c4a85181b0dea8ca04c9b9b744d0a1ca20faaf",
+      "step": "merged",
+      "tip": "078d7419ffa606ec7db34b4a7fa04df79932f3eb"
+    },
     "reading": {
       "resets_at": "2026-12-29T03:00:00.000Z",
-      "used": 0
+      "used": 1
     },
     "sessions": [
       "f1937c39-1bff-439b-aa93-27c056401332"
