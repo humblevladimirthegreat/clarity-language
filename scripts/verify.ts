@@ -18,7 +18,7 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
-import { docTests, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
@@ -391,7 +391,7 @@ function docTestsFor(unrecorded: string[]): (paths: readonly string[]) => string
  * test-doc-reads` judges one: no entry that covers the whole checkout (`tracked`), or one of another source hash.
  */
 export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlySet<string>, map: DocReads, hashOf: (test: string) => string): string[] {
-  return [...new Set(paths)].filter((path) => testFiles.has(path) && (!map[path]?.tracked || map[path].hash !== hashOf(path))).sort();
+  return [...new Set(paths)].filter((path) => testFiles.has(path) && !recorded(map, path, hashOf(path))).sort();
 }
 
 /**

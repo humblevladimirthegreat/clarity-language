@@ -22,6 +22,15 @@ export function sourceHash(text: string): string {
   return createHash("sha1").update(text).digest("hex").slice(0, 12);
 }
 
+/**
+ * Whether a test has a current record: an entry that covers the whole checkout (`tracked`) made from the source whose
+ * hash is `hash`. The rule `npm run test-doc-reads` lists by and `verify --since` reports by.
+ */
+export function recorded(map: DocReads, test: string, hash: string): boolean {
+  const entry = map[test];
+  return entry !== undefined && entry.tracked === true && entry.hash === hash;
+}
+
 /** A test's logged paths as the map stores them: sorted, unique, and without the files a listed directory already covers. */
 export function normalizeReads(lines: readonly string[]): string[] {
   const all = [...new Set(lines.map((l) => l.trim()).filter(Boolean))];
