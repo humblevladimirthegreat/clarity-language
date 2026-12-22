@@ -4,7 +4,7 @@
  * sample doc pairs (example blocks, table rows, checkpoint answers), build the real prompt for each
  * with its own gloss held out of the example pool, translate with an isolated small model, judge
  * the reply against the doc English with a stronger model, and report the miss rate per
- * construction ID and per label. Calls `claude -p`, so it costs money and is not part of `npm test`.
+ * construction ID and per label. Calls a paid model, so it costs money and is not part of `npm test`.
  *
  * Output goes to `tmp/state/llm-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per pair; a rerun with the
  * same settings reuses rows whose prompt is unchanged), `report.md`, and `report.json`.
@@ -35,7 +35,7 @@ const cli = defineCli({
     "Phase 3 of the translation prompt (llm-gloss-prompt.md): samples doc pairs (example blocks, table rows, checkpoint\n" +
     "answers), builds the real prompt for each with its own gloss held out of the example pool, translates with an\n" +
     "isolated small model, judges the reply against the doc English with a stronger model, and reports the miss rate per\n" +
-    "construction ID and per label. Calls `claude -p`, so it costs money. Writes tmp/state/llm-eval/: results.jsonl (one\n" +
+    "construction ID and per label. Calls a paid model, so it costs money. Writes tmp/state/llm-eval/: results.jsonl (one\n" +
     "row per pair; a rerun with the same settings reuses rows whose prompt is unchanged), report.md and report.json.",
   flags: {
     n: { type: "string", value: "N", default: "200", check: wholeNumber, help: "pairs to sample, shared across the kinds by pool size" },

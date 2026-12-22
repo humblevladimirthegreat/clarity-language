@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * The fresh-reader test (docs/meta/procedures/fresh-reader.md): for each named section, a model that reads it as a
- * learner does predicts sentences the grammar accepts and rejects, and the parser scores them. Calls `claude -p`, so
+ * learner does predicts sentences the grammar accepts and rejects, and the parser scores them. Calls a paid model, so
  * it costs money: it runs on request only, refuses inside a run or under `verify`, and nothing in the build or
  * `npm test` calls it. Output goes to `tmp/state/fresh-reader/` (gitignored; paid results, never cleaned):
  * `replies.jsonl` (each reply by model and prompt, reused by a rerun), and `report.md`.
@@ -38,7 +38,7 @@ const cli = defineCli({
   summary:
     "The fresh-reader test: for each section, a model reads the agent summaries of the reading path up to it and the\n" +
     "section's prose, tables and examples (never its own summary or row block), predicts sentences the grammar accepts\n" +
-    "and rejects, and the parser scores them. Calls `claude -p`, so it costs money; refuses inside a run or under\n" +
+    "and rejects, and the parser scores them. Calls a paid model, so it costs money; refuses inside a run or under\n" +
     "`npm run verify`. Writes tmp/state/fresh-reader/: replies.jsonl (replies by model and prompt, reused by a rerun)\n" +
     "and report.md. Procedure: docs/meta/procedures/fresh-reader.md.",
   flags: {

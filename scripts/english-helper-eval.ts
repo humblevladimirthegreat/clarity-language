@@ -10,7 +10,7 @@
  * in the prompt (word), shown as a pattern, or missing (coverage.ts)?
  *
  * Shortcuts: a draft equal to an accepted answer is right with no further call, and a draft
- * that does not parse is wrong with no further call. Calls `claude -p`, so it costs money and is
+ * that does not parse is wrong with no further call. Calls a paid model, so it costs money and is
  * not part of `npm test`.
  *
  * Output goes to `tmp/state/english-helper-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per item; a
@@ -69,7 +69,7 @@ const cli = defineCli({
     "sampled English → Ageben checkpoint item: the helper's LLM prompt with the item's own answers held out, a small\n" +
     "model's Ageben draft, the free checks (exact match, parse, unknown words, the verify checks), a back-translation, and\n" +
     "a stronger model's verdict against the item's English; each miss is read against the free metrics. A draft equal to\n" +
-    "an accepted answer is right, and one that does not parse is wrong, with no further call. Calls `claude -p`, so it\n" +
+    "an accepted answer is right, and one that does not parse is wrong, with no further call. Calls a paid model, so it\n" +
     "costs money. Writes tmp/state/english-helper-eval/: results.jsonl (one row per item; a rerun with the same settings\n" +
     "reuses rows whose prompt is unchanged), report.md and report.json. The sample is spread evenly over the three levels.",
   flags: {
