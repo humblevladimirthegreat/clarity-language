@@ -1,7 +1,58 @@
 {
   "created": "2026-12-22T17:25:32.643Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.43
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-22T18:32:02.088Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(b). It covers the classes the story names and leaves out the plain endings, which have no second reading beyond the letter itself. The forecast is 3 phases in all, against about 4 for (a). A later trade of forms then respells the pages' fragments correctly, vowels included, which (c) does not secure.",
+          "text": "**Which tags the worklist lists, now that they are counted.** You chose the tags commit `3cca6787a` wrote that the same-form test also lists, expecting about 500. There are 3,769, on 104 pages. That test also looks in the wrong place. It compares a tag with the tables that copy its spelling: every plain ending `-m` is listed because two other tables copy the `-m` ending. The wrong tags have another cause. The compound seam `x`, the plural `x`, the reach seam `th`, the role marker `w` and the single series vowels are recorded as the same form as the *letter*, and the tagger set the letter aside without looking at what stood behind it. The test also misses the wrong `the`, `tho` and `mx` tags the story names, because each spells only one member. How many of the listed tags are wrong is not known until they are read. The tagger would use the same test to refuse a tag (decision 3), so the test you chose would make it refuse most plain endings.\n   - (a) Keep the test as decided: 3,769 tags on 104 pages, most of the extra ones plain endings and role letters. The `the`, `tho` and `mx` tags would have to be added to it.\n   - (b) Narrow it to the rule-written tags with a real second reading: a member hidden behind the letter, or letters that also spell a seam or marker plus another form (`the`, `tho`, `mx`, `wu`), and the bare tail letters of `root-tails.md`. That is 1,939 tags on 85 pages, about 1,000 lines to read.\n   - (c) As (b), without the single vowels `a`, `e`, `o`, `u`: 862 tags on 60 pages. The vowels would keep tags such as `form.forceVowel.and` on the size-series `a` of `label-seams.md`, which a later trade could respell wrongly.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (b). It covers the classes the story names and leaves out the plain endings, which have no second reading beyond the letter itself. The forecast is 3 phases in all, against about 4 for (a). A later trade of forms then respells the pages' fragments correctly, vowels included, which (c) does not secure."
+        }
+      ],
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "75668351-e917-4e09-b5db-ae871a4a9132"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "cells": {
+          "opus/process": 1.43
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.43
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-22T18:24:53.438Z"
   },
   "priority": {
     "at": "2026-12-22T17:25:32.643Z",
