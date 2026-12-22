@@ -103,7 +103,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 ❤️,heart,abe,body,one,,,compassion,the heart feels for others; compassion is caring about their suffering,,center; middle; central,
 🩷,pink,ebule,nature,one,none,b,,the pink heart is pink,,,
 💋,lips,elebe,body,one,small,l,,,,,
-💯,hundred,uhura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,m.w:completely,totally; entirely; fully; altogether,very-and-slightly.md#beginner-practice
+💯,hundred,uhura,counting,holds,none,h,completeness,a hundred out of a hundred is the whole mark,,totally; entirely; fully; altogether,very-and-slightly.md#beginner-practice
 💢,anger,anemu,mind,takes-away,,n,offense,anger symbol shows rage; offense is the offended person's sense of being wronged,,,
 🫯,fight,uvuvu,doing,takes-away,none,v,struggle,fighting stance pushes through opposition; struggle is pushing through what holds you back,,battle; tackle,knowing.md#beginner-practice
 💥,boom,ubuvu,doing,takes-away,none,b,consequence,collision bursts; consequence is the unobservable follow-on,,outcome; result; effect,
@@ -300,7 +300,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 🐪,camel,egaza,creature,holds,big,g,endurance,camel endures the desert,,,
 🦙,llama,alaza,creature,holds,big,l,composure,no drama llama stays composed,,,
 🦒,giraffe,ehazo,creature,order,big,h,overview,giraffe sees the overview,,,contrary-to.md#intermediate-practice
-🐘,elephant,elaze,creature,one,big,l,big,elephant is large in size,m.w:very,large; substantial,clause.md#beginner-practice
+🐘,elephant,elaze,creature,one,big,l,big,elephant is large in size,,large; substantial,clause.md#beginner-practice
 🦣,mammoth,omazu,creature,takes-away,big,m,enormity,mammoth is enormous in scale,,enormous; massive,
 🦏,rhinoceros,erazu,creature,takes-away,big,r,charge,rhino charges headlong,,,
 🦛,hippopotamus,uhaze,creature,one,big,h,bulk,hippo is sheer bulk,,majority; mass; fat,
@@ -801,7 +801,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,engli
 💎,gemstone,uhele,nature,one,small,h,preciousness,a gem is rare and held dear; preciousness is that quality of the stone,,jewel; gem,
 🔇,mute,emowu,tool,takes-away,medium,m,suppression,mute silences all sound; suppression is holding back expression,,,
 🔈,quiet,ugowu,tool,takes-away,medium,g,volume,quiet is sound turned low; volume is level of sound,,,spans.md#beginner-practice
-🔉,audio,adowe,tool,one,medium,d,voice,audio carries a speaking voice; voice is audible expression,m.w:quite,representative,very-and-slightly.md#beginner-practice
+🔉,audio,adowe,tool,one,medium,d,voice,audio carries a speaking voice; voice is audible expression,,representative,very-and-slightly.md#beginner-practice
 🔊,sound,ezuwa,tool,holds,none,z,amplification,a loudspeaker sends out sound; amplification is making louder,v:shout,noise; loud,
 📣,megaphone,amowo,tool,order,medium,m,announcement,megaphone broadcasts to the crowd; announcement is public declaration,,announce; advertise; ad,
 📯,post-horn,oboro,counting,order,medium,b,summons,a posthorn calls people to gather; summons is calling to come,,,

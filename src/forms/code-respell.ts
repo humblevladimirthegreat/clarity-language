@@ -36,6 +36,9 @@ function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, strin
   });
 }
 
+/** The `parser.*` sets of whole content words the respeller trades whole, as it does a closed word set no code table row reads. */
+const WHOLE_WORD_PARSER_SETS: ReadonlySet<string> = new Set(["parser.DEGREE_WORDS"]);
+
 /** Sets `from` to `to` in `map`; an error when another set already moves `from` elsewhere. */
 function put(map: Map<string, string>, from: string, to: string, set: string): void {
   const had = map.get(from);
@@ -92,8 +95,10 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
     const end = plainEndings.find((code) => word.endsWith(code));
     return end === undefined ? undefined : `${word.slice(0, -end.length)}${endingCode(ENDING.resume)}`;
   };
+  // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
+  // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.
   for (const set of Object.keys(defaultFormInventory().sets)) {
-    if (!set.startsWith("closed.") || rowSets.has(set)) continue;
+    if (!(set.startsWith("closed.") || WHOLE_WORD_PARSER_SETS.has(set)) || rowSets.has(set)) continue;
     for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
       put(words, code, written, set);
       const [from, to] = [resumeOf(code), resumeOf(written)];

@@ -19,6 +19,7 @@ import type {
   SharedRecord,
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
+import { degreeJob } from "../parse/mark-context.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory, jobOfFormIn } from "../forms/inventory.js";
@@ -435,8 +436,15 @@ export function wordDetailOf(key: string, word: LexWord, kind: string, row: Clas
 
 function detailAt(anchor: string, key: string, word: LexWord, kind: string, tables: ClassifyTables | undefined): Detail {
   const values = wordValues(word, tables);
+  // A degree word says its job (very-and-slightly.md#grading-a-quality): `wohalal` is *extremely*, whatever root and
+  // ending spell it, so a respelling of the set leaves its meaning as it was.
+  const degree = tables && degreeJob(word, tables.inventory);
+  if (degree) {
+    delete values["ending"];
+    values["degree"] = degree;
+  }
   // A plain content word's root is what the adjective, adverb or degree word says (clause.md#adjectives-ɡ).
-  if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
+  else if (word.reading === "ordinary" && word.family.kind === "content") values["root"] = word.family.roots.join("");
   // An ability word's root is the act or quality it says *can* of (can-and-cant.md#ability): `guzemexam` and
   // `gozuyexam` are two adjectives.
   if (word.family.kind === "x" && word.family.xFamily === "ability") values["root"] = word.family.leftRoots.join("");

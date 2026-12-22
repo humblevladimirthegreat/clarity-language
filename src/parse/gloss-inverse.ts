@@ -302,9 +302,12 @@ function readAsRoots(root: string, roots: ReadonlySet<string>): string[] {
  * root (`CLOSED`: the house cast, the greeting's wave), a sake root, the hostless ability root, a root that begins a
  * closed form or an overlay's sense form (`abe` of `abel`, `INTUITION.strong`; a pronoun's root, a linker's), a
  * compound that begins with one (an overlay's sense form and then a root, glossed as the two), and a listed hook
- * compound, which ends in a hook (`owurolaem`). `tables` are code tables, whose forms are the codes.
+ * compound, which ends in a hook (`owurolaem`), and a degree word's root, whose word glosses by its job (`ohala` of
+ * `wohalal`, `w-extremely`). `tables` are code tables, whose forms are the codes: a degree word is its one-letter role
+ * letter, its root and its one-letter ending.
  */
 function closedNamedRoots(tables: ClassifyTables): Set<string> {
+  const degreeRoots = new Set(Object.values(membersByJob(tables.inventory, "parser.DEGREE_WORDS")).map((form) => form.slice(1, -1)));
   const forms = [
     ...Object.values(tables.inventory.sets).flatMap((set) => Object.values(set)),
     ...[...tables.overlays.values()].map((row) => row.senseForm),
@@ -320,7 +323,7 @@ function closedNamedRoots(tables: ClassifyTables): Set<string> {
   return new Set(
     [...indexedRoots(tables)].filter(
       (root) =>
-        closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || begins.has(root) || startsWithForm(root) || /[lmn]$/.test(root),
+        closed.has(root) || tables.sakeGloss.has(root) || root === tables.hostlessAbilityRoot || degreeRoots.has(root) || begins.has(root) || startsWithForm(root) || /[lmn]$/.test(root),
     ),
   );
 }
