@@ -7,7 +7,9 @@
  * general-purpose). These carry every tool the session has and pay for them
  * on every turn; `worker` or a more specific agent usually fits
  * (docs/meta/procedures/conducting.md#running-with-subagents).
- * Every other type, `fork` included, runs without a prompt.
+ * Also denied: an `Explore` call with no `model` or no `effort`, which that
+ * section's *Model and effort* asks for on every launch. Every other type, `fork`
+ * included, runs without a prompt.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the
  * call goes on) otherwise. A crash blocks the call (`failClosed`).
@@ -26,6 +28,24 @@ export function genericType(raw) {
   return GENERIC.has(type) ? type : null;
 }
 
+/** For an `Explore` call's `tool_input`, which of `model` and `effort` are missing or blank; else []. */
+export function exploreMissing(toolInput) {
+  if (toolInput?.subagent_type !== "Explore") return [];
+  return ["model", "effort"].filter((k) => typeof toolInput[k] !== "string" || toolInput[k].trim() === "");
+}
+
+function deny(reason) {
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: reason,
+      },
+    }),
+  );
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   failClosed(() => {
     const input = JSON.parse(readFileSync(0, "utf8"));
@@ -40,14 +60,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         `user. Summarize why you think a new agent type is warranted (what the prebuilt agents lack), what the new ` +
         `agent would do, and which tools it would have access to. Create the definition in .claude/agents/ and ` +
         `spawn it only with their OK.`;
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: "PreToolUse",
-            permissionDecision: "deny",
-            permissionDecisionReason: reason,
-          },
-        }),
+      deny(reason);
+      return;
+    }
+    const missing = exploreMissing(input?.tool_input);
+    if (missing.length > 0) {
+      logFire("deny-generic-agent", "deny", input);
+      deny(
+        `This Explore launch has no ${missing.join(" and ")}. ` +
+          `docs/meta/procedures/conducting.md#running-with-subagents, *Model and effort*: pass the Agent tool's model and effort ` +
+          `on every launch; "an \`Explore\` launch passes \`effort: low\`", with the model the question needs. ` +
+          `Relaunch with both set.`,
       );
     }
   });

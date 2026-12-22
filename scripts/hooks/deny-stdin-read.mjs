@@ -165,16 +165,61 @@ export function stageReadsStdin(words) {
 /** Output redirections (`> f`, `2>&1`, `&>> f`, `>| f`), removed before the command is split at `&`. */
 const OUTPUT_REDIRECT = /(?:\d*|&)>{1,2}[&|]?\s*[^\s<>;|&()]*/g;
 
+/** The word a command substitution leaves in its statement: one operand, whatever it prints. */
+const SUBST = "__SUBST__";
+
+/**
+ * The (masked) command with each `$(…)` and `` `…` `` replaced by `SUBST`, so a substitution standing as an argument
+ * counts as one operand of its statement, and its own text moved to the end of the statement it sits in (before the
+ * next `;`, `&`, `||`, newline or parenthesis), where it is checked as statements of its own. Nested substitutions are
+ * lifted the same way; an unclosed one runs to the end.
+ */
+function liftSubstitutions(text) {
+  let out = "";
+  let pending = [];
+  const flush = () => {
+    for (const inner of pending) out += `;${inner};`;
+    pending = [];
+  };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "$" && text[i + 1] === "(") {
+      let depth = 1;
+      let j = i + 2;
+      for (; j < text.length && depth > 0; j++) {
+        if (text[j] === "(") depth++;
+        else if (text[j] === ")") depth--;
+      }
+      const end = depth === 0 ? j - 1 : text.length;
+      pending.push(liftSubstitutions(text.slice(i + 2, end)));
+      out += SUBST;
+      i = depth === 0 ? j - 1 : text.length;
+    } else if (c === "`") {
+      const close = text.indexOf("`", i + 1);
+      const end = close < 0 ? text.length : close;
+      pending.push(liftSubstitutions(text.slice(i + 1, end)));
+      out += SUBST;
+      i = end;
+    } else {
+      if (";&\n()".includes(c) || (c === "|" && text[i + 1] === "|")) flush();
+      out += c;
+    }
+  }
+  flush();
+  return out;
+}
+
 /**
  * Why a command would block reading stdin, or null: only a command that holds a heredoc or here-string is inspected,
  * since only such a command gets an open stdin. Statements inside a loop body (`do … done`) are skipped, since a
- * `done < file` or a pipe into the loop may feed them.
+ * `done < file` or a pipe into the loop may feed them. A command substitution is one operand of the statement it
+ * stands in (`grep x $(cat list)` has a file), and its own text is checked as statements of their own.
  */
 export function stdinReader(command) {
   if (!hasHeredoc(command)) return null;
   const masked = maskCommand(command).replace(ARITHMETIC, " ").replace(OUTPUT_REDIRECT, " ");
   let depth = 0;
-  for (const statement of masked.split(/&&|\|\||[;&\n()]|\$\(|`/)) {
+  for (const statement of liftSubstitutions(masked).split(/&&|\|\||[;&\n()]/)) {
     let words = statement.trim().split(/\s+/).filter(Boolean);
     const outer = depth === 0;
     for (const w of words) {

@@ -8,11 +8,12 @@
  * - `killall`, whatever its arguments;
  * - `pkill` with no selector that names an id (`-P` / `--parent`, `-g` / `--pgroup`, `-s` / `--session`,
  *   `-F` / `--pidfile`);
- * - `kill` in a command that also runs `pgrep` or `pidof` by name (`kill $(pgrep -f x)`, `pgrep x | xargs kill`);
+ * - `kill` in a command that also runs `pgrep` or `pidof` by name, when a target of the kill is not a literal pid or
+ *   `-<pgid>` (`kill $(pgrep -f x)`, `pgrep x | xargs kill`: a substitution leaves the kill no target word);
  * - `kill` with the target `-1`, every process the user may signal.
  *
- * Passes: `kill <pid>`, `kill -- -<pgid>`, `pkill -P <pid>`, `pgrep` alone (it only lists), and any mention as an
- * argument or inside quotes or a heredoc (`grep pkill`, a commit message).
+ * Passes: `kill <pid>`, `kill -- -<pgid>`, `pkill -P <pid>`, `pgrep` alone (it only lists), `pgrep -af x; kill 123 456`
+ * (the pids written out), and any mention as an argument or inside quotes or a heredoc (`grep pkill`, a commit message).
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks
  * the call (`failClosed`).
@@ -50,6 +51,12 @@ function killTargets(args) {
   return args.slice(i);
 }
 
+/** True when a `kill`'s targets are all written out as pids or `-<pgid>`; false for none (a substitution or `xargs` feeds them). */
+const literalTargets = (args) => {
+  const targets = killTargets(args);
+  return targets.length > 0 && targets.every((t) => /^-?\d+$/.test(t));
+};
+
 /** Why a shell command is denied, or null: the way it picks processes by name, or `kill -1`. */
 export function patternKill(command) {
   const calls = segments(command).map(call).filter(Boolean);
@@ -59,7 +66,7 @@ export function patternKill(command) {
   const kills = calls.filter((c) => c.name === "kill");
   if (kills.some((c) => killTargets(c.args).includes("-1"))) return "kill -1, every process you may signal";
   const lister = byName("pgrep") ?? calls.find((c) => c.name === "pidof");
-  if (kills.length && lister) return `kill on what ${lister.name} finds by name`;
+  if (lister && kills.some((c) => !literalTargets(c.args))) return `kill on what ${lister.name} finds by name`;
   return null;
 }
 
