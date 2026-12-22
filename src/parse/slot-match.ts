@@ -253,7 +253,7 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
 function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): string | undefined {
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "holder") return undefined;
-  return tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))?.kind;
+  return tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade}`))?.kind;
 }
 
 /** Whether the word has the slot's `root`: its set's member (`rootIsMember`), else its root as `slotRoot` reads it. */

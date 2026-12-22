@@ -62,7 +62,7 @@ describe("specRecords", () => {
     for (const r of records) {
       assert.equal(r.meaning.length, spec.log.entries[spec.sentences.find((s) => s.id === r.id)!.turn]!.readings.length, r.id);
     }
-    assert.ok(record("f1").meaning[0]!.frames.some((f) => f.key === "overlay:evidential:th"));
+    assert.ok(record("f1").meaning[0]!.frames.some((f) => f.key === "overlay:evidential:stance"));
   });
 
   it("gives each sentence its round trip", () => {

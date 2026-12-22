@@ -32,7 +32,7 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
   });
 
   it("a sake word in a list stays left", () => {
-    assert.deepEqual(translate(logOf("zanal godethur guwathal gal."), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake:g"]);
+    assert.deepEqual(translate(logOf("zanal godethur guwathal gal."), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake:adjective"]);
   });
 });
 

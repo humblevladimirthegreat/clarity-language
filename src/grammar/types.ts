@@ -871,7 +871,7 @@ export type ConstructionRow = {
    * after its own in the set's order, so each two members are compared once.
    */
   eachMember?: true;
-  /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.g`). */
+  /** A member row's id where it is not `<id>.<member>`: a template with `{member}` (`overlay.{member}.adjective`). */
   memberId?: string;
   /**
    * The classification key the row's id maps to, on a row that states no `reads.classKey` (which names the key itself).

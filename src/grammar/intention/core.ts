@@ -18,13 +18,13 @@ export const grammar = {
         { cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["attitude", "ability"] },
         { cites: [{ anchor: "intention.md#plan", quote: "Next to another word about the whole sentence, the earlier of the two covers the later" }], with: ["intention"] },
       ],
-      members: [{ id: "aim", keys: ["overlay:want:th", "overlay:plan:th", "overlay:decision:th"], claims: false, anchor: "evidentiality.md#carry-forward" }],
+      members: [{ id: "aim", keys: ["overlay:want:stance", "overlay:plan:stance", "overlay:decision:stance"], claims: false, anchor: "evidentiality.md#carry-forward" }],
       // The four forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
-        { key: "overlay:plan:th", reach: "clause", anchor: "intention.md#plan", inShortReply: "dropped" },
-        { key: "overlay:decision:th", reach: "clause", anchor: "want-and-decide.md#decision-revisability", inShortReply: "dropped" },
-        { key: "overlay:attempt:h", reach: "clause", anchor: "try.md#trying" },
-        { key: "overlay:want:th", reach: "clause", anchor: "want-and-decide.md#want", inShortReply: "dropped" },
+        { key: "overlay:plan:stance", reach: "clause", anchor: "intention.md#plan", inShortReply: "dropped" },
+        { key: "overlay:decision:stance", reach: "clause", anchor: "want-and-decide.md#decision-revisability", inShortReply: "dropped" },
+        { key: "overlay:attempt:adverb", reach: "clause", anchor: "try.md#trying" },
+        { key: "overlay:want:stance", reach: "clause", anchor: "want-and-decide.md#want", inShortReply: "dropped" },
       ],
       boundaryColumn: "outerFrames",
       // No wrap and no composesWith: the solver's intention rows stay code, and a composesWith would change `pairRule`.
@@ -33,12 +33,12 @@ export const grammar = {
   constructions: [
     // ---- the overlay rows (`lexicon-overlays.csv`, kinds plan, attempt, want and decision) ----
     {
-      id: "overlay.plan.th",
+      id: "overlay.plan.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.plan" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:stance", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
       prefer: { preferSlot: "late" },
@@ -48,7 +48,7 @@ export const grammar = {
         table: {
           row: 56,
           title: "Your intention: PLAN, WANT or DECISION",
-          keys: "`overlay:plan:th`, `overlay:want:th`, `overlay:decision:th` (frame:intention) as the reading's only frame",
+          keys: "`overlay:plan:stance`, `overlay:want:stance`, `overlay:decision:stance` (frame:intention) as the reading's only frame",
           anchors: "`intention.md#plan`, `want-and-decide.md#want`",
           program: "`holds(W(T)) :- on(Id).` and no `holds(T)`: the intention claims no act. `W` is `plan`, `want` or `decision` by the key (`ZONE_INTENTIONS`; `zazozon thagom vowurol.`: `plan(owuro(z(azozo)))`), and the word goes to `Translation.notes`. A question with one is asked inside its wrap (`prepare` in `solve.ts`); with a force word (`yel zawan vowurol thagom.`) it asks the listener's, and stays left. The slot is `translate-holder.ts`'s, the wrap `wrapOf`'s. Beside `uom` and its stance (row 63, `zazozon vowurol uom thebam thagom.`) the intention is written the same way, and the mark against the stance needs the act. Attempt, a second intention, any other frame beside it, a carried holder, and a list claim stay left",
         },
@@ -81,12 +81,12 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.attempt.h",
+      id: "overlay.attempt.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.attempt" }],
       eachMember: true,
-      memberId: "overlay.{member}.h",
-      reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:h", reach: "clause" },
+      memberId: "overlay.{member}.adverb",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:adverb", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
       prefer: { preferSlot: "late" },
@@ -110,12 +110,12 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.want.th",
+      id: "overlay.want.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.want" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:stance", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
       prefer: { preferSlot: "late" },
@@ -154,12 +154,12 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.decision.th",
+      id: "overlay.decision.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.decision" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:stance", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
       prefer: { preferSlot: "late" },
@@ -284,7 +284,7 @@ export const grammar = {
   pairExceptions: [
     {
       // A command or a question over WANT, PLAN or DECISION: `noRow` as found (`pairRule`, translate-pairs.ts: neither
-      // frame lists the other in `composesWith`). Reading: `yel zawan vowurol thalom.` → `edge:force > overlay:want:th`.
+      // frame lists the other in `composesWith`). Reading: `yel zawan vowurol thalom.` → `edge:force > overlay:want:stance`.
       over: "force",
       under: "intention",
       rules: "noRow",

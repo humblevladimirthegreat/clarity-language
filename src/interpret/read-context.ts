@@ -28,7 +28,7 @@ import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } 
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -73,26 +73,26 @@ export function wordKey(word: LexWord, closes?: number[]): string {
     case "x":
       // The `overlay.ability` set's word on `/w/` (`wodaxam`) grades the adjective after it and is keyed by its overlay
       // (can-and-cant.md#ability-fallback), as the `/h/` one is in the scope record (scope.ts `wordFrames`).
-      if (family.xFamily === "ability" && pos === ROLE.nextDescriber && word.hostOverlay?.kind === "ability") return "overlay:ability:w";
+      if (family.xFamily === "ability" && pos === ROLE.nextDescriber && word.hostOverlay?.kind === "ability") return "overlay:ability:nextDescriber";
       if (family.xFamily === "holder" || family.xFamily === "ability" || family.xFamily === "pointer") return `xFamily:${family.xFamily}`;
       // A numeric prefix (numeric-derivation.md) is a built content word; on `/th/` it is a stance word built on its root,
       // as an ordinary root there is (tone-marks.md#speech-manner).
-      if (family.xFamily === "numeric") return pos === ROLE.stance ? "slot:th" : "xFamily:numeric";
+      if (family.xFamily === "numeric") return pos === ROLE.stance ? "slot:stance" : "xFamily:numeric";
       break;
   }
   switch (word.reading) {
     case "overlay":
       return word.overlay ? overlayClassKey(word.overlay) : "lexReading:overlay";
     case "sake":
-      return pos === ROLE.adjective ? "lexReading:sake:g" : "lexReading:sake";
+      return pos === ROLE.adjective ? "lexReading:sake:adjective" : "lexReading:sake";
     case "restrictor":
-      return pos === ROLE.nextDescriber ? "lexReading:restrictor:w" : "lexReading:restrictor";
+      return pos === ROLE.nextDescriber ? "lexReading:restrictor:nextDescriber" : "lexReading:restrictor";
     case "number":
-      return pos === ROLE.stance ? "lexReading:number:th" : "lexReading:number";
+      return pos === ROLE.stance ? "lexReading:number:stance" : "lexReading:number";
     case "ordinary":
-      if (pos === ROLE.stance && family.kind === "content") return "slot:th";
-      if (pos === ROLE.adverb) return "unit:h";
-      if (pos === ROLE.nextDescriber) return "slot:w";
+      if (pos === ROLE.stance && family.kind === "content") return "slot:stance";
+      if (pos === ROLE.adverb) return "unit:adverb";
+      if (pos === ROLE.nextDescriber) return "slot:nextDescriber";
       if (pos === ROLE.adjective) return "slot:adj";
       return "lexReading:ordinary";
     // fallback: every other reading keys by its name; a key with no row is the caller's noRow (classOf)
@@ -320,7 +320,7 @@ export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
 export function holderHostValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !tables || !family.leftRoots[0]) return {};
-  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const row = tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade ?? ""}`));
   return row ? { gloss: row.gloss } : {};
 }
 
@@ -336,9 +336,9 @@ export function fromScope(frame: ScopeFrame, ctx: Ctx): Frame {
   // spans.md#y-spans) keeps its words on the frame.
   if (frame.word?.family.kind === "writingSpan") out.values["payload"] = frame.word.family.payload;
   // A stance word built on an ordinary root (tone-marks.md#speech-manner, clause.md#stance-th): the root is the stance.
-  if (frame.key === "slot:th" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
+  if (frame.key === "slot:stance" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
   // One built with a numeric prefix (numeric-derivation.md) keeps how it was built, its stem as the root (builtValues).
-  if (frame.key === "slot:th" && frame.word?.family.kind === "x") Object.assign(out.values, builtValues(frame.word), { root: stemOf(frame.word) });
+  if (frame.key === "slot:stance" && frame.word?.family.kind === "x") Object.assign(out.values, builtValues(frame.word), { root: stemOf(frame.word) });
   return {
     ...out,
     family: frame.family,
@@ -386,7 +386,7 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, ctx:
   const copies = [...byScope.values()];
   for (const h of copies) {
     const next = (h.words[0]?.at ?? -2) + 1;
-    const own = h.family === "holder" || (h.key === "overlay:may:th" && !h.holderHost);
+    const own = h.family === "holder" || (h.key === "overlay:may:stance" && !h.holderHost);
     if (own && copies.some((f) => f.family === "hinge" && f.values["gloss"] === "although" && f.words[0]?.at === next)) h.values["reach"] = "expectation";
   }
   for (const o of scope.order) reading.order.push({ over: byScope.get(o.over)!, under: byScope.get(o.under)!, kind: o.kind, anchors: o.anchors });
@@ -675,7 +675,7 @@ export function termValues(word: LexWord): Record<string, string> {
  * frame missing from the scope record is an `unread` entry, never placed here (interpreter.md#reader-rules, rule 3).
  */
 export function placeFrame(key: string, word: LexWord, here: Here): Frame {
-  // The resolve stage may file the word under another key of the same family (`overlay:ability:h` for the
+  // The resolve stage may file the word under another key of the same family (`overlay:ability:adverb` for the
   // `xFamily:ability` word `hodaxol`): one word, one frame of that family.
   const family = classOf(key)?.cls.slice("frame:".length);
   const existing = here.reading.frames.find((f) => f.words[0] === word && (f.key === key || f.family === "holder" || f.family === family));

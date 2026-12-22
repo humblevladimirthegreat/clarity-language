@@ -44,7 +44,7 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       }
       // A likeness word as the quality a rank join places its members on (`zazozon zalazun zol hewem bladozal`), written
       // as the likeness relation word before a verb is (details-likeness.ts), its model the `bl-` word right after it.
-      if (detail.key === "overlay:likeness:h") {
+      if (detail.key === "overlay:likeness:adverb") {
         return relationWord(detail, "h", { degree: (d) => plainWord(d, "w", d.values["root"], tables), landmark: (term) => landmarkOf(term, tables, style) });
       }
       // A say word in that place (`bahelan balazun baol hwubar`) is written from the say frame the reader keeps on it,
@@ -57,7 +57,7 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       if (detail.frames?.some((frame) => frame.family === "hinge")) return sharedHinge(detail, tables, style);
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
-      return [plainWord(word, detail.key === "unit:h" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
+      return [plainWord(word, detail.key === "unit:adverb" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
     },
     landmark: (term) => landmarkOf(term, tables, style),
   };

@@ -192,7 +192,7 @@ describe("run: questions and shared replies", () => {
       assert.equal(r!.outcome, "ok", told);
       const [match] = r!.readings[0]!.matches!;
       const families = match!.path.frames.map((f) => `${f.frame.family}:${f.frame.key}`);
-      assert.ok(families.includes("attitude:slot:th") && families.includes("binder:slot:newMember"), `${told}: ${families.join(", ")}`);
+      assert.ok(families.includes("attitude:slot:stance") && families.includes("binder:slot:newMember"), `${told}: ${families.join(", ")}`);
       assert.deepEqual(shapes(r!), ["yes", "why"], told);
     }
   });

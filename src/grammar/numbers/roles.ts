@@ -7,7 +7,7 @@ export const grammar = {
   constructions: [
     // ---- the reading of a number word (lexReading:number, src/interpret/read-context.ts) ----
     {
-      // Any number word off `/th/` (on `/th/` it is `lexReading:number:th`, the stance family's). No field picks out
+      // Any number word off `/th/` (on `/th/` it is `lexReading:number:stance`, the stance family's). No field picks out
       // a number word (`WORD_KINDS` has no `number`), so the slot is bare: run-state R2, Fields.
       id: "word.reading.number",
       shape: "word",
@@ -41,11 +41,11 @@ export const grammar = {
 
     // ---- the roles (their registry entries, src/grammar/registry.ts) ----
     {
-      id: "number.pos.v",
+      id: "number.pos.verb",
       idKey: "wordFamily:number",
       shape: "word",
       summary: "number as verb",
-      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.v" }],
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.verb" }],
       status: "allowed",
       cite: [
         { anchor: "number-roles.md#number-as-verb-by-marker", quote: "On `/v/`, the number is the verb, and the marker decides which action it names." },
@@ -64,11 +64,11 @@ export const grammar = {
       differ: [["zalazun dodoram vradol.", "zalazun dodoram vrudol."]],
     },
     {
-      id: "number.pos.y",
+      id: "number.pos.act",
       idKey: "wordFamily:number",
       shape: "word",
       summary: "number as interjection",
-      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.y" }],
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.act" }],
       status: "allowed",
       cite: [{
         anchor: "number-roles.md#number-as-interjection-by-marker",
@@ -81,11 +81,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "number.pos.x",
+      id: "number.pos.joiner",
       idKey: "wordFamily:number",
       shape: "word",
       summary: "number as discourse marker",
-      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.x" }],
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.joiner" }],
       status: "allowed",
       cite: [{
         anchor: "number-roles.md#number-as-discourse-marker-by-marker",
@@ -99,11 +99,11 @@ export const grammar = {
       differ: [["xradol zazozon veruvol.", "xrudol zazozon veruvol."]],
     },
     {
-      id: "number.pos.th",
+      id: "number.pos.stance",
       idKey: "wordFamily:number",
       shape: "word",
       summary: "number as stance",
-      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.th" }],
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.stance" }],
       status: "allowed",
       cite: [
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "When you have no figure to give, leave the digits out." },
@@ -472,7 +472,7 @@ export const grammar = {
       {
         anchor: "number-roles.md#number-as-adverb-by-marker",
         quote: "With no digits, `hrar` *how many times?* and `hrer` *when?* are blanks.",
-        why: "a blank's reading on `/h/`, which `number.pos.h` (numbers/core.ts) and the fill pages own; no rule of this page",
+        why: "a blank's reading on `/h/`, which `number.pos.adverb` (numbers/core.ts) and the fill pages own; no rule of this page",
       },
       {
         anchor: "number-roles.md#intermediate-pick-one",
@@ -487,7 +487,7 @@ export const grammar = {
     noise: [
       { anchor: "number-roles.md#number-as-verb-by-marker", quote: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
       { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
-      { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.h states" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.adverb states" },
       { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "English *Three!* as a score or count = `re` (`y_3`); *Three more!* = `ra` (`yragel`).", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
       { anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
       { anchor: "number-roles.md#number-as-degree", quote: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },

@@ -18,7 +18,7 @@ import {
 import type { NpLevel } from "../types.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npPackageRule } from "./package-rules.js";
-import { ROLE, roleCode } from "../role-jobs.js";
+import { ROLE } from "../role-jobs.js";
 
 /**
  * Defines the noun-phrase rules on the sentence parser, one set per slot (`/z/`, `/d/`, `/b/`), into `p.npSets`.
@@ -77,11 +77,10 @@ export function npRules(p: GrammarParser, level: NpLevel) {
  * see {@link ChainState}), ending as `end`: one part that is the last, or a part and the rest after it.
  */
 function npCoordRule(p: GrammarParser, level: NpLevel, start: PartStart, end: ListEnd) {
-  // The rule name keeps the slot's letters (forms-job-role-letters-rows removes this).
-  return p.RULE(`${roleCode(level)}Coord${start === "First" ? "" : start}${end}`, () => {
+  return p.RULE(`${level}Coord${start === "First" ? "" : start}${end}`, () => {
     const { part, list } = npSet(p, level);
     const parts = part[start];
-    const label = { LABEL: `${roleCode(level)}CoordPart` };
+    const label = { LABEL: `${level}CoordPart` };
     const lastEnds = end === "Closed" ? (["Closed", "Tagged"] as const) : end === "GroundsClosed" ? (["GroundsClosed", "GroundsTagged"] as const) : ([end] as const);
     p.or(1, [
       ...lastEnds.map((last, i) => ({ ALT: () => p.subrule(i + 1, parts[last], label) })),
@@ -103,8 +102,7 @@ function npCoordRule(p: GrammarParser, level: NpLevel, start: PartStart, end: Li
  * {@link npJoinCloseRule}), `Tagged` when a group tag closes it; `Grounds…` when its last bar hosts `barl`.
  */
 function npCoordPartRule(p: GrammarParser, level: NpLevel, start: PartStart, end: PartEnd) {
-  // The rule name keeps the slot's letters (forms-job-role-letters-rows removes this).
-  return p.RULE(`${roleCode(level)}CoordPart${start === "First" ? "" : start}${end}`, () => {
+  return p.RULE(`${level}CoordPart${start === "First" ? "" : start}${end}`, () => {
     const { pkg, tag, close } = npSet(p, level);
     const groupTag = NP_HEAD[level].tag;
     const grounds = end.startsWith("Grounds");
@@ -164,8 +162,7 @@ function npCoordPartRule(p: GrammarParser, level: NpLevel, start: PartStart, end
  * adjective; `Closed`: a scale, or a factor.
  */
 function npJoinCloseRule(p: GrammarParser, level: NpLevel, variant: CloseEnd) {
-  // The rule name keeps the slot's letters (forms-job-role-letters-rows removes this).
-  return p.RULE(`${roleCode(level)}JoinClose${variant}`, () => {
+  return p.RULE(`${level}JoinClose${variant}`, () => {
     // A `/w/` right before the join word details the list (respectively `wazem`, joins.md § Respectively).
     p.MANY(() => {
       p.CONSUME(WBefore[NP_W_TARGET[level]], { LABEL: "W" });

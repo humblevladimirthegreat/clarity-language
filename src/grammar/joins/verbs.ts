@@ -46,7 +46,7 @@ export const grammar = {
       differ: [["zazozon vugudol dabedal vozedal val.", "zazozon vugudol vozedal val dabedal."]],
     },
     {
-      id: "sentence.vpItemUnit.dCoord",
+      id: "sentence.vpItemUnit.objectCoord",
       shape: "placement",
       summary: "/d/ phrase inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["object"] }, min: 1 }] },
@@ -59,7 +59,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.vpItemUnit.bCoord",
+      id: "sentence.vpItemUnit.extraNounCoord",
       shape: "placement",
       summary: "/b/ phrase inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["extraNoun"] }, min: 1 }] },
@@ -123,7 +123,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "shared", slot: { roles: ["adverb"] }, min: 1, max: 1 }] },
       reads: {
         class: "detail:adverb",
-        classKey: "unit:h",
+        classKey: "unit:adverb",
         classAnchor: "clause.md#adverbs-h",
         classNote: "Default for a plain `/h/` word. An `/h/` word with a restrictor, ability, or overlay reading takes that word's row first; an occasion on a restrictor's list is this row (`restrictors.md#only-when-never-hal`), and a word with a frame reading of its own ends that list. A plain `/h/` resume the resolver binds (`hazuror`, *on that day*) hosts its pronoun term, with the antecedent it names (`pronouns.md#resume-r`)",
       },
@@ -264,7 +264,7 @@ export const grammar = {
           { name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:adverb", classKey: "unit:h", classAnchor: "clause.md#adverbs-h" },
+      reads: { class: "detail:adverb", classKey: "unit:adverb", classAnchor: "clause.md#adverbs-h" },
       status: "allowed",
       cite: [{ anchor: "verb-and-stance-joins.md#stance-joins", quote: "The join is about the run of stance words it attaches to, so it takes no part in which word covers which in the clause." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "a `/th/` join word after stance words is about that stance run only (the word or run it attaches to) and takes no part in which word covers which" }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "a join denies or weighs what it attaches to" }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Nothing SHARED after an `/h/` or `/th/` join." }],
       accept: [{ text: "zazozon vowurol thahum blerulal thul.", teach: true }, { text: "zazozon vowurol thahum blerulal thohem blalazun thol.", teach: true }, { text: "zazozon vowurol thahum blerulal thal.", teach: true }],
@@ -317,7 +317,7 @@ export const grammar = {
           { name: "standIn", slot: { kind: "standIn" }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "detail:adverb", classKey: "unit:h", classAnchor: "clause.md#adverbs-h" },
+      reads: { class: "detail:adverb", classKey: "unit:adverb", classAnchor: "clause.md#adverbs-h" },
       status: "allowed",
       cite: [
         { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "Put the join word between the hinge and `blarl` instead." },

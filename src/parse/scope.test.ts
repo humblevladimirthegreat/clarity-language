@@ -194,7 +194,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a join word on -l a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
     const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => `${f.key} ${f.word.raw}`));
-    assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:th thahum", "joinSeries:everythingBut blual"]);
+    assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:stance thahum", "joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
     // An `a`-series join binds nothing, here as in a role.
@@ -207,7 +207,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const [receiver] = scopeOf("z-Azozon | v-tell | b-dog");
     assert.deepEqual(receiver!.frames.map((f) => f.key), ["slot:newMember"]);
     const [landmark] = scopeOf("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
-    assert.deepEqual(landmark!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:th"]);
+    assert.deepEqual(landmark!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:stance"]);
     assert.deepEqual(orders(landmark!), ["binder>stance clause.md#which-covers-which"]);
   });
 

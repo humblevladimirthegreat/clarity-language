@@ -1,7 +1,7 @@
 // The rows of the hinge part of dependents.md and more-hinges.md (the dependents family): the clause hinges; what the
 // engines do today (filled in P3 of grammar-tables-speech-dependents).
 //
-// The hinge family row, with its forms `overlay:clause_hinge:th`, `:g` and `:h`, is in hinge.ts. Here: one word row per
+// The hinge family row, with its forms `overlay:clause_hinge:stance`, `:adjective` and `:adverb`, is in hinge.ts. Here: one word row per
 // hinge overlay this file's pages anchor, the two retired hinge shapes, and the time hinges' class keys. A time hinge's
 // key drops its role letter (`overlay:clause_hinge:*:after`, `overlayClassKey` in src/interpret/classes.ts), so the
 // `/h/` and `/ɡ/` rows of one time root read the same key, and each cites that key's hand anchor (`dependents.md#hinges`)
@@ -14,16 +14,16 @@ export const grammar = {
   constructions: [
     // ---- the `/th/` hinges (dependents.md#hinges, #so-that) ----
     {
-      id: "overlay.because.th",
+      id: "overlay.because.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "because" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "nounCondition",
         table: {
           row: 21,
           title: "A `bl-` noun as a `/th/` hinge's condition",
-          keys: "`overlay:clause_hinge:th` (frame:hinge)",
+          keys: "`overlay:clause_hinge:stance` (frame:hinge)",
           anchors: "`because-and-iff.md#choosing-a-hinge`",
           program: "Rows 5 to 7 and 10 with the noun as its kind K, matched as *there is K* (`zazozon vowurol thahum blerulal.`: `holds(erula)`, `holds(cause(erula, owuro(z(azozo))))`). A `bl-` name is the named event, as row 59's obstacle: the outcome and `cause(C, O)` with the name as C, and no claim that the name is there (`zazozon vowurol thahum blalazun.`: `holds(cause(alazu, owuro(z(azozo))))`)",
         },
@@ -62,16 +62,16 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.although.th",
+      id: "overlay.although.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "although" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "although",
         table: {
           row: 59,
           title: "*Although*",
-          keys: "`overlay:clause_hinge:th` with gloss `although` (`thezem`, frame:hinge, member `although`), alone, under a holder whose seam word is a channel, under MAY right before it, or right before `thohem` (*even if*)",
+          keys: "`overlay:clause_hinge:stance` with gloss `although` (`thezem`, frame:hinge, member `although`), alone, under a holder whose seam word is a channel, under MAY right before it, or right before `thohem` (*even if*)",
           anchors: "`dependents.md#hinges`, `holder.md#what-the-holder-covers`, `contrary-to.md#contrary-to-holder`, `because-and-iff.md#unless-and-even-if`",
           program: "`holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).` and the marker `holds(although(Cond, Out)) :- on(Id).`, your expectation that the obstacle `Cond` (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes it) would normally have stopped `Out`; no rule derives anything from the marker, and it clashes with nothing. A `bl-` name is the named one as `Cond` (`zazozon vowurol thezem blalazun.`: `although(alazu, owuro(z(azozo)))`), with no `holds(Cond)`, since no row claims that a name is there. A holder right before `thezem` (its frame marked `values.reach: \"expectation\"` in `copyScope`; the `holder` × `hinge.although` pair exception) takes only the marker, `holds(view(H, although(Cond, Out)))` with `via`, and `Out` and `Cond` stay your claim. A holder elsewhere in the clause wraps all three, as *Holders* row 1 does. MAY right before `thezem` (marked the same way; the `stance.may` × `hinge.although` pair exception) hedges only the marker, as MAY right before *because* hedges only the link: `holds(Out) :- on(Id).`, `holds(Cond) :- on(Id).`, the gate `{ maybe(Id) } :- on(Id).`, `holds(although(Cond, Out)) :- maybe(Id), on(Id).` and `holds(may(although(Cond, Out))) :- on(Id).`. *Even if*, `thezem` right before `thohem` on one condition (the `hinge.although` over `hinge.if` pair in hinge.ts), claims `Out` and the marker and not `Cond` (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(although(ezuve(z(alazu)), owuro(z(azozo))))`); under a holder or MAY it stays left. MAY elsewhere in the clause, a denied or universal claim, any other frame beside it, a carried holder and a say word stay left",
         },
@@ -92,17 +92,17 @@ export const grammar = {
     },
     {
       // Taught in *So that*, anchored on #hinges.
-      id: "overlay.soThat.th",
+      id: "overlay.soThat.stance",
       shape: "word",
       reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThat" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "soResult",
         table: {
           row: 90,
           title: "*So that* `thovam`: your own aim for the event, the outcome not claimed",
-          keys: "`overlay:clause_hinge:th` with gloss `so-that` (`thovam`, frame:hinge), alone in the clause",
+          keys: "`overlay:clause_hinge:stance` with gloss `so-that` (`thovam`, frame:hinge), alone in the clause",
           anchors: "`dependents.md#so-that`, `dependents.md#hinges`",
           program: "`holds(Out) :- on(Id).` and the marker `holds(aim(Out, Res)) :- on(Id).`, your own aim that the event `Out` bring about the outcome `Res`, the clause after `blarl`, which is not claimed (\"Unlike `thahum`, it does not claim the outcome happened\"; `zazozon vowurol thovam blarl zalazun vehohel.`: `holds(owuro(z(azozo)))` and `holds(aim(owuro(z(azozo)),ehohe(z(alazu))))`). No rule derives anything from the marker, and it clashes with nothing. A `bl-` word in place of `blarl`, a question's blank, and what row 79 leaves stay left",
         },
@@ -124,16 +124,16 @@ export const grammar = {
     },
     // ---- the `/h/` hinges (dependents.md#hinges, #time-hinges) ----
     {
-      id: "overlay.although.h",
+      id: "overlay.although.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "although" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adverb", reach: "clause" },
       solve: {
         fn: "soResult",
         table: {
           row: 91,
           title: "*Whereas* `hezem`: two facts side by side, both claimed",
-          keys: "`overlay:clause_hinge:h` with gloss `whereas` (`hezem`, frame:hinge), alone in the clause",
+          keys: "`overlay:clause_hinge:adverb` with gloss `whereas` (`hezem`, frame:hinge), alone in the clause",
           anchors: "`dependents.md#hinges`",
           program: "`holds(Out) :- on(Id).` and `holds(Res) :- on(Id).`, the event and the clause after `blarl`, with no marker, since *whereas* \"expects nothing either way\" (`zazozon vowurol hezem blarl zalazun vezuvel.`: `holds(owuro(z(azozo)))` and `holds(ezuve(z(alazu)))`). A `bl-` word in place of `blarl` and what row 79 leaves stay left",
         },
@@ -144,7 +144,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.while.h",
+      id: "overlay.while.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "while" }],
       reads: {
@@ -174,7 +174,7 @@ export const grammar = {
       differ: [["zazozon vowurol herom blozulul.", "zazozon vowurol harum blozulul."]],
     },
     {
-      id: "overlay.until.h",
+      id: "overlay.until.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until", classNote: "time hinge, any PoS" },
@@ -189,7 +189,7 @@ export const grammar = {
       differ: [["zazozon vowurol harum blozulul.", "zazozon vowurol huvahum blozulul."]],
     },
     {
-      id: "overlay.by.h",
+      id: "overlay.by.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by", classNote: "time hinge, any PoS" },
@@ -204,7 +204,7 @@ export const grammar = {
       differ: [["zazozon vowurol huvahum blozulul.", "zazozon vowurol habam blozulul."]],
     },
     {
-      id: "overlay.before.h",
+      id: "overlay.before.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before", classNote: "time hinge, any PoS" },
@@ -218,7 +218,7 @@ export const grammar = {
       differ: [["zazozon vehohel habam blozulul.", "zazozon vehohel halam blozulul."]],
     },
     {
-      id: "overlay.after.h",
+      id: "overlay.after.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after", classNote: "time hinge, any PoS" },
@@ -240,16 +240,16 @@ export const grammar = {
     },
     // ---- the result hinge (more-hinges.md#result-hinge) ----
     {
-      id: "overlay.soResult.h",
+      id: "overlay.soResult.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "soResult" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adverb", reach: "clause" },
       solve: {
         fn: "soResult",
         table: {
           row: 79,
           title: "The result hinge `hahom`: the result really happened",
-          keys: "`overlay:clause_hinge:h` with gloss `so-result` (`hahom`, frame:hinge), alone in the clause",
+          keys: "`overlay:clause_hinge:adverb` with gloss `so-result` (`hahom`, frame:hinge), alone in the clause",
           anchors: "`more-hinges.md#result-hinge`",
           program: "Row 10's terms with the event as the cause: `holds(Out) :- on(Id).`, `holds(Res) :- on(Id).` and `holds(cause(Out, Res)) :- on(Id).`, the result `Res` the clause after `blarl` (`zazozon vowurol hahom blarl zalazun veruvol.`: `holds(eruvo(z(alazu)))`, `holds(cause(owuro(z(azozo)), eruvo(z(alazu))))`) or a `bl-` noun as its kind, as row 21 writes a condition (`zazozon welazem gadamul hahom blezuvel.`: `holds(cause(isa(azozo, adamu), ezuve))`). A degree word stays on the event's term. Any other frame beside the hinge, a denial, an *or* list, a `bl-` name as the result and a result clause with frames of its own stay left",
         },
@@ -274,7 +274,7 @@ export const grammar = {
     },
     // ---- the hinges on a noun (more-hinges.md#time-hinge-on-noun) ----
     {
-      id: "overlay.while.g",
+      id: "overlay.while.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "while" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
@@ -292,7 +292,7 @@ export const grammar = {
       differ: [["zalazun dowurol gerom blozulul vayebel.", "zalazun dowurol herom blozulul vayebel."]],
     },
     {
-      id: "overlay.until.g",
+      id: "overlay.until.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
@@ -309,7 +309,7 @@ export const grammar = {
       differ: [["zalazun dowurol garum blozulul vayebel.", "zalazun dowurol guvahum blozulul vayebel."]],
     },
     {
-      id: "overlay.by.g",
+      id: "overlay.by.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
@@ -325,7 +325,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.before.g",
+      id: "overlay.before.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
@@ -342,7 +342,7 @@ export const grammar = {
       differ: [["zalazun dowurol gabam blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
     },
     {
-      id: "overlay.after.g",
+      id: "overlay.after.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
@@ -362,11 +362,11 @@ export const grammar = {
       differ: [["zalazun dowurol galam blozulul vayebel.", "zalazun dowurol halam blozulul vayebel."]],
     },
     {
-      id: "overlay.clauseHinge.g.obstacleGoal",
+      id: "overlay.clauseHinge.adjective.obstacleGoal",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge" }],
-      memberId: "overlay.{member}.g",
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      memberId: "overlay.{member}.adjective",
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "more-hinges.md#time-hinge-on-noun", quote: "After a noun, **`gezem`** puts the obstacle in the `bl-` word, and **`govam`** puts the goal there." }],
       accept: [],
@@ -463,7 +463,7 @@ export const grammar = {
       { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", why: "a memory cue and the root's noun reading; no form is ruled out" },
     ],
     pending: [
-      { anchor: "more-hinges.md#result-hinge", quote: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:th > overlay:clause_hinge:h`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
+      { anchor: "more-hinges.md#result-hinge", quote: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
     ],
   },
 } satisfies GrammarFile;

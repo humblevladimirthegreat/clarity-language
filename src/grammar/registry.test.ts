@@ -74,14 +74,14 @@ describe("registry fields", () => {
   });
 
   it("an overlay row's reader goes on its overlay entry, which takes its anchor and summary from the inventory row", () => {
-    const files = [file([row({ id: "overlay.soThat.th", reader: "the speaker's aim" })])];
+    const files = [file([row({ id: "overlay.soThat.stance", reader: "the speaker's aim" })])];
     assert.equal(registryOf(files).constructions.size, 0);
-    const overlays = [{ job: "soThat", senseForm: "ovam", pos: "th", anchor: "dependents.md#hinges", kind: "clause_hinge", gloss: "so-that" }];
-    assert.deepEqual(constructionRegistryOf(files, overlays).get("overlay.soThat.th"), { anchor: "dependents.md#hinges", summary: "clause_hinge overlay so-that", reader: "the speaker's aim" });
+    const overlays = [{ job: "soThat", senseForm: "ovam", role: "stance", anchor: "dependents.md#hinges", kind: "clause_hinge", gloss: "so-that" }];
+    assert.deepEqual(constructionRegistryOf(files, overlays).get("overlay.soThat.stance"), { anchor: "dependents.md#hinges", summary: "clause_hinge overlay so-that", reader: "the speaker's aim" });
   });
 
   it("the registry of the grammar files holds the rows' entries and one per overlay", () => {
-    const registry = constructionRegistry([{ job: "soThat", senseForm: "ovam", pos: "g", anchor: "more-hinges.md#time-hinge-on-noun", kind: "clause_hinge", gloss: "so-that" }]);
+    const registry = constructionRegistry([{ job: "soThat", senseForm: "ovam", role: "adjective", anchor: "more-hinges.md#time-hinge-on-noun", kind: "clause_hinge", gloss: "so-that" }]);
     assert.equal(registry.size, CONSTRUCTIONS.size + 1);
   });
 });
@@ -91,7 +91,7 @@ describe("registry field check", () => {
     const rows = [
       row({ summary: "a fixture line", taughtAt: "fixture.md#taught", reader: "a note", rejection: "polarOrder", message: "one polar word", messageAt: "fixture.md#taught" }),
       setRow({ memberEntries: { statement: { summary: "the statement word", taughtAt: "fixture.md#taught", reader: "a note" } } }),
-      row({ id: "overlay.soThat.th", reader: "the speaker's aim" }),
+      row({ id: "overlay.soThat.stance", reader: "the speaker's aim" }),
     ];
     assert.deepEqual(findings(file(rows, [rule({ message: "ends in a period", messageAt: "fixture.md#taught" })])), []);
   });
@@ -122,7 +122,7 @@ describe("registry field check", () => {
   });
 
   it("fails a summary on an overlay row", () => {
-    assert.deepEqual(findings(file([row({ id: "overlay.soThat.th", summary: "a line" })])), ["overlay.soThat.th [registry] an overlay row takes no summary: its summary is its inventory row's"]);
+    assert.deepEqual(findings(file([row({ id: "overlay.soThat.stance", summary: "a line" })])), ["overlay.soThat.stance [registry] an overlay row takes no summary: its summary is its inventory row's"]);
   });
 
   it("fails a messageAt with no message, on a construction row and a word rule", () => {

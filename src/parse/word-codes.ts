@@ -12,7 +12,6 @@ import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./
 import type { Series } from "./series-jobs.js";
 import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
 import type { Ending, Pos } from "./types.js";
-import { roleCode } from "./role-jobs.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -92,7 +91,7 @@ export function codeMember(sets: CodeSets, code: string, inventory: FormInventor
     if (job === undefined) continue;
     const member = formOfJob(inventory, set, job);
     if (row.part !== "sense" || !at?.overlays) return { set, member };
-    if (at.pos === undefined || !at.overlays.has(overlayKey(roleCode(at.pos), member))) continue;
+    if (at.pos === undefined || !at.overlays.has(overlayKey(at.pos, member))) continue;
     if (member !== code) return { set, member };
     same ??= { set, member };
   }

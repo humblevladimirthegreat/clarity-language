@@ -9,7 +9,7 @@ import {
   type UnitEnd,
 } from "../sentence-shapes.js";
 import type { NpLevel } from "../types.js";
-import { ROLE, roleCode } from "../role-jobs.js";
+import { ROLE } from "../role-jobs.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import { npPackageBody } from "./package-rules.js";
@@ -206,8 +206,7 @@ function unitKinds(p: GrammarParser): {
 }[] {
   const np = (level: NpLevel) => {
     const r = npSet(p, level);
-    // The CST label keeps the slot's letters (forms-job-role-letters-rows removes this).
-    const unit = { label: `${roleCode(level)}Coord`, kind: level };
+    const unit = { label: `${level}Coord`, kind: level };
     const end = (listEnd: ListEnd) => listEnd.replace(/^Grounds/, "").toLowerCase() as UnitEnd;
     // A list whose last bar hosts `barl` ends the main clause, so the chain goes on as at the start (`…Free`).
     const lists = (start: "First" | "Free") =>

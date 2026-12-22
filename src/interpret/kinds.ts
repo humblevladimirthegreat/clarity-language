@@ -25,8 +25,8 @@ export type KindRow = {
 export type NotStatedRow = { key: string; when?: (frame: Frame) => boolean; anchors: readonly string[]; why: string };
 
 const SAY = "wordFamily:say";
-const CHANNEL = "overlay:evidential:th";
-const NOTIONAL = "overlay:notional:th";
+const CHANNEL = "overlay:evidential:stance";
+const NOTIONAL = "overlay:notional:stance";
 const REHEARSE = "NOTIONAL-rehearse";
 
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
@@ -42,17 +42,17 @@ const isNorm = (input: KindInput): boolean =>
 
 export const NOT_STATED: readonly NotStatedRow[] = [
   {
-    key: "overlay:may:th",
+    key: "overlay:may:stance",
     anchors: ["knowing.md#may"],
     why: "MAY claims neither that the act happens nor why.",
   },
   {
-    key: "overlay:plan:th",
+    key: "overlay:plan:stance",
     anchors: ["intention.md#plan"],
     why: "A plan is about a later act and makes no claim that it happens.",
   },
   {
-    key: "overlay:attempt:h",
+    key: "overlay:attempt:adverb",
     anchors: ["try.md#trying"],
     why: "Trying makes no claim that the act happens.",
   },
@@ -100,13 +100,13 @@ export const KIND_ROWS: readonly KindRow[] = [
   },
   {
     kind: "decision",
-    fits: (input) => has(input, "overlay:decision:th"),
+    fits: (input) => has(input, "overlay:decision:stance"),
     anchors: ["want-and-decide.md#decision-revisability"],
     why: "DECISION says the speaker has made a choice.",
   },
   {
     kind: "wish",
-    fits: (input) => has(input, "overlay:want:th"),
+    fits: (input) => has(input, "overlay:want:stance"),
     anchors: ["want-and-decide.md#want"],
     why: "WANT says the speaker wants the act.",
   },

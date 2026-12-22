@@ -21,7 +21,7 @@ import {
 } from "../tokens.js";
 import { NP_HEAD, wOf, wTargetOfHead, type ParserRule } from "../sentence-shapes.js";
 import type { NpLevel } from "../types.js";
-import { ROLE, roleCode } from "../role-jobs.js";
+import { ROLE } from "../role-jobs.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs } from "./modifier-rules.js";
 
@@ -116,8 +116,8 @@ export function npPackageRule(p: GrammarParser, level: NpLevel, variant: "Packag
   const head = NP_HEAD[level];
   const noun = { type: head.noun, label: undefined };
   const span = { type: head.span, label: "WritingSpan" };
-  // The rule name and the tag's CST label keep the slot's letters (forms-job-role-letters-rows removes this).
-  const tag = { type: head.tag, label: roleCode(level).toUpperCase() };
+  // The tag takes the head noun's CST label, so a reader finds the phrase's head under one key.
+  const tag = { type: head.tag, label: head.noun.name };
   // A stand-in in a list is one whose run reaches the list's join ({@link OdoZList}); any other is a phrase of its own.
   const heads = {
     Package: [noun, { type: head.standInList, label: "Odo" }, span],
@@ -128,7 +128,7 @@ export function npPackageRule(p: GrammarParser, level: NpLevel, variant: "Packag
     Tag: [tag],
   }[variant];
   const tagged = { Package: "optional", NounTagged: "required", StandInTagged: "required" } as const;
-  return p.RULE(`${roleCode(level)}${variant}`, () =>
+  return p.RULE(`${level}${variant}`, () =>
     npPackageBody(p, heads, {
       gl: { [ROLE.subject]: p.glPackageZ, [ROLE.object]: p.glPackageD, [ROLE.extraNoun]: p.glPackageB }[level],
       tag: head.tag,

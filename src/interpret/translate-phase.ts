@@ -61,5 +61,5 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
  */
 export function detailPhase(d: Detail): PhaseName | undefined {
   const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  return f?.key === "overlay:phasal:w" && d.key === "slot:adj" && !f.hosted && !f.inner?.length && !f.content?.length ? stageOf(f) : undefined;
+  return f?.key === "overlay:phasal:nextDescriber" && d.key === "slot:adj" && !f.hosted && !f.inner?.length && !f.content?.length ? stageOf(f) : undefined;
 }

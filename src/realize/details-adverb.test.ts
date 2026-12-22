@@ -22,11 +22,11 @@ import { adverbDetail } from "./details-adverb.js";
 describe("adverbDetail", () => {
   it("writes an /h/ word before the verb", () => {
     const placed = out();
-    assert.equal(adverbDetail(detail("adverb", "unit:h", { gloss: "fast" }), placed, context()), true);
+    assert.equal(adverbDetail(detail("adverb", "unit:adverb", { gloss: "fast" }), placed, context()), true);
     assert.deepEqual(placed.before, ["h-fast"]);
   });
   it("has no rule for another degree key", () => {
-    assert.equal(adverbDetail(detail("degree", "slot:w"), out(), context()), false);
+    assert.equal(adverbDetail(detail("degree", "slot:nextDescriber"), out(), context()), false);
   });
 });
 

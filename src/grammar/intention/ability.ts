@@ -16,8 +16,8 @@ export const grammar = {
       forms: [
         { key: "lexReading:ability", reach: "clause", anchor: "can-and-cant.md#ability" },
         { key: "xFamily:ability", reach: "word", anchor: "can-and-cant.md#ability", note: "Inside the verb or adjective word; reaches that word's claim" },
-        { key: "overlay:ability:h", reach: "clause", anchor: "can-and-cant.md#ability-fallback" },
-        { key: "overlay:ability:w", reach: "adjective", anchor: "can-and-cant.md#ability-fallback", note: "adjective reach" },
+        { key: "overlay:ability:adverb", reach: "clause", anchor: "can-and-cant.md#ability-fallback" },
+        { key: "overlay:ability:nextDescriber", reach: "adjective", anchor: "can-and-cant.md#ability-fallback", note: "adjective reach" },
       ],
       boundaryColumn: "outerFrames",
     },
@@ -133,12 +133,12 @@ export const grammar = {
     },
     // ---- the special word `oda` (`overlay.ability`, one member) ----
     {
-      id: "overlay.ability.h",
+      id: "overlay.ability.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ability", root: "ability" }],
-      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:adverb", reach: "clause" },
       // Row 61 serves all four forms: this word, the vowel in the verb or in a `/ɡ/` quality (`word.xFamily.ability`) and
-      // `oda` on `/w/` (`overlay.ability.w`), which the normal reading (normalize.ts) gives the vowel built into its
+      // `oda` on `/w/` (`overlay.ability.nextDescriber`), which the normal reading (normalize.ts) gives the vowel built into its
       // adjective, and a verbless claim's one plain quality the verb's. The user's decisions of 2026-12-14
       // (ability-solver-row); the quality is a ruling of story rulings-knowing-frames (agent-rulings.tsv).
       solve: {
@@ -157,7 +157,7 @@ export const grammar = {
         table: {
           row: 61,
           title: "Can and can't: the ability vowel",
-          keys: "`xFamily:ability` on the claim's verb, on an adjective detail and on a verbless claim's one role word, which the normal reading gives `oda` on `/w/` (`overlay:ability:w`) too, and `overlay:ability:h` (frame:ability) as the reading's only frame",
+          keys: "`xFamily:ability` on the claim's verb, on an adjective detail and on a verbless claim's one role word, which the normal reading gives `oda` on `/w/` (`overlay:ability:nextDescriber`) too, and `overlay:ability:adverb` (frame:ability) as the reading's only frame",
           anchors: "`can-and-cant.md#ability`, `can-and-cant.md#ability-fallback`",
           program: "`holds(able(V, T)) :- on(Id).` and no `holds(T)`: an ability claims no act. `V` is the ability vowel (`zazozon vozuyexul.`: `able(u,ozuye(z(azozo)))`); on an adjective the detail is `able(V, Adj)`, by the plain word (`zazozon dogozel guzemexal vayebel.` and `zazozon dogozel wodaxal guzemel vayebel.`: `dt(\"slot:adj\",able(a,\"guzemel\"))`), and on a name's adjective it gives no `isa(Name, Adj)`. With no verb `T` is `act(unnamed(Id), ..)`, an activity the reading does not name (`zazozon hodaxol.`: `able(o,act(unnamed(\"t:0.0\"),z(azozo)))`); `oda` on `/v/` alone (`zazozon vodaxol.`) reads as on `/h/` and is the same term. A resumed `oda` word on `-r` is its antecedent's activity again, by the resume link (`anaphor:content`) to the latest `oda` word with its stem, the ability vowel included (`zazozon hodaxol. zalazun hodaxor.`: `act(unnamed(\"t:0.0\"),z(alazu))` in the second); after an antecedent that names its activity (`hodaxol dodozel vowurol`) it stays left. A program with one also gets `holds(able(a, T)) :- holds(T), abl(T).`, one `abl(T)` fact per act an ability term names, and the clashes `u` against `a`, `o` and `e`, and `e` against a stated `a` (`fired(R, ..)`, `R != able`), so `o` and `e` never clash with a stated act, nor `e` with the *can* that act gives. A verbless claim whose one predicate is a role word with the ability vowel, or `oda` on `/w/` before one, is `able(V, isa(X, K))` (`zalazun gwuzaruyoxam.`: `able(a,isa(alazu,aruyo))`). The row reads the normal reading (`interpreter.md#equal-readings`), so one whose predicate is a plain `/ɡ/` quality with the vowel, or `oda` on `/w/` before one, is its verb form (`zazozon gozuyexal.` and `zazozon wodaxal gozuyel.`: `able(a,ozuye(z(azozo)))`, as `zazozon vozuyexal.`), and the two spellings of an adjective's ability are one term. A stated quality gives *can* of its verb form, as a stated act does: `asact(Q, A).` per ability term on a verb with only a doer and its quality claim (`asact(isa(azozo,ozuye),ozuye(z(azozo))).`) and `holds(able(a, A)) :- holds(Q), asact(Q, A).`, so `zazozon gozuyel.` answers `zazozon vozuyexal?` in either spelling. Any other frame beside the ability, a carried frame and a list claim stay left",
         },
@@ -185,24 +185,24 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.ability.w",
+      id: "overlay.ability.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.ability", root: "ability" }],
-      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:w", reach: "adjective" },
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:" }, { anchor: "can-and-cant.md#ability-fallback", quote: "or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat)" }],
       accept: [{ text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon dogozel wodaxam guzemel vayebel.", "zazozon dogozel guzemel vayebel."]],
     },
-    // `oda` on `/v/` alone is the clause's ability, as on `/h/`: the scope stage files it under `overlay:ability:h`
+    // `oda` on `/v/` alone is the clause's ability, as on `/h/`: the scope stage files it under `overlay:ability:adverb`
     // (`hostlessAbilityVerb`, scope.ts) and the reader gives the clause no verb (read.ts), so row 61 encodes it as
     // `hodaxol` (the user's decision 6 of grammar-rulings, 2026-12-15).
     {
-      id: "overlay.ability.v",
+      id: "overlay.ability.verb",
       shape: "word",
       slots: [{ roles: ["verb"], set: "overlay.ability", root: "ability" }],
-      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:adverb", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "On `/v/`, in the verb's place, `oda` says the same as on `/h/`:" },
@@ -265,7 +265,7 @@ export const grammar = {
       shape: "word",
       summary: "intention adverb on /h/ (hostless ability, try, a say word, RESIDUE, FORMER): covers the whole clause like a /th/ word",
       slots: [{ roles: ["adverb"] }],
-      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
+      reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:adverb", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
       prefer: { preferSlot: "late" },
@@ -361,7 +361,7 @@ export const grammar = {
     judged: ["can-and-cant.md"],
     noise: [
       { anchor: "can-and-cant.md#can-and-cant", quote: "Ageben puts English *can* and *can't* inside the verb or adjective: after the root you write `x` and a vowel, and the vowel also says whether a *can't* is for now, not yet, or never.", why: "the page's introduction; *never* names a vowel's meaning, and #can-xa and #can-t-xe-xo-xu state the rule" },
-      { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.ability.h)" },
+      { anchor: "can-and-cant.md#can-and-cant", quote: "When no single root names the activity, the special word `oda` takes the same `x` and vowel instead.", why: "the page's introduction to #ability-fallback, which states the rule (overlay.ability.adverb)" },
       { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "(cue: `u` ≈ never, `e` ≈ not yet, `o` ≈ a dip)", why: "a cue; *never* names the vowel's meaning, which the section's scale sentence states" },
       { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "Put `e` or `u` in its place, and the sentence says *not yet* or *never*:", why: "*never* names the vowel's meaning in an example's lead-in, not a rule" },
       { anchor: "can-and-cant.md#beginner-ageben-to-english", quote: "*Ahelan can never run.*", why: "a Practice answer, an English gloss" },

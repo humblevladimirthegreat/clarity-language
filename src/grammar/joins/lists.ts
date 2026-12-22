@@ -241,7 +241,7 @@ export const grammar = {
 
     // ---- noun lists: parts of items, each closed by its join (np-rules.ts) ----
     {
-      id: "sentence.zCoord.zCoordPart",
+      id: "sentence.subjectCoord.subjectCoordPart",
       shape: "placement",
       summary: "/z/ phrase parts",
       placement: {
@@ -272,7 +272,7 @@ export const grammar = {
       differ: [["zedudal zogudal zel zowulal zal", "zedudal zogudal zal zowulal zel"], ["zazozon zol", "zol"]],
     },
     {
-      id: "sentence.dCoord.dCoordPart",
+      id: "sentence.objectCoord.objectCoordPart",
       shape: "placement",
       summary: "/d/ phrase parts",
       placement: {
@@ -292,7 +292,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.bCoord.bCoordPart",
+      id: "sentence.extraNounCoord.extraNounCoordPart",
       shape: "placement",
       summary: "/b/ phrase parts",
       placement: {
@@ -312,7 +312,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.zCoordPart.npConjunct",
+      id: "sentence.subjectCoordPart.npConjunct",
       shape: "placement",
       summary: "/z/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["subject"] }, min: 1 }] },
@@ -324,7 +324,7 @@ export const grammar = {
       differ: [["zodozel gamahum zogozel zal vowurol.", "zodozel zogozel zal gamahum vowurol."]],
     },
     {
-      id: "sentence.dCoordPart.npConjunct",
+      id: "sentence.objectCoordPart.npConjunct",
       shape: "placement",
       summary: "/d/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["object"] }, min: 1 }] },
@@ -335,7 +335,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.bCoordPart.npConjunct",
+      id: "sentence.extraNounCoordPart.npConjunct",
       shape: "placement",
       summary: "/b/ conjunct",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["extraNoun"] }, min: 1 }] },
@@ -346,7 +346,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.zCoordPart.npJoinClose",
+      id: "sentence.subjectCoordPart.npJoinClose",
       shape: "placement",
       summary: "/z/ join after its conjuncts",
       at: ["listLast"],
@@ -362,7 +362,7 @@ export const grammar = {
       reject: [{ text: "zal zazozon zalazun vowurol.", rejection: "leftFence" }],
     },
     {
-      id: "sentence.dCoordPart.npJoinClose",
+      id: "sentence.objectCoordPart.npJoinClose",
       shape: "placement",
       summary: "/d/ join after its conjuncts",
       at: ["listLast"],
@@ -377,7 +377,7 @@ export const grammar = {
       reject: [{ text: "zazozon dal dodozel dogozel vayebel.", rejection: "leftFence" }],
     },
     {
-      id: "sentence.bCoordPart.npJoinClose",
+      id: "sentence.extraNounCoordPart.npJoinClose",
       shape: "placement",
       summary: "/b/ join after its conjuncts",
       at: ["listLast"],
@@ -604,7 +604,7 @@ export const grammar = {
 
     // ---- a part with no items: the standalone join (np-rules.ts, vp-rules.ts) ----
     {
-      id: "sentence.zCoordPart.standaloneJoin",
+      id: "sentence.subjectCoordPart.standaloneJoin",
       shape: "placement",
       summary: "standalone /z/ join",
       taughtAt: "joins.md#standalone-phrase",
@@ -616,7 +616,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.dCoordPart.standaloneJoin",
+      id: "sentence.objectCoordPart.standaloneJoin",
       shape: "placement",
       summary: "standalone /d/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["object"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
@@ -632,7 +632,7 @@ export const grammar = {
       differ: [["zazozon dal vayebel.", "zazozon dam vayebel."]],
     },
     {
-      id: "sentence.bCoordPart.standaloneJoin",
+      id: "sentence.extraNounCoordPart.standaloneJoin",
       shape: "placement",
       summary: "standalone /b/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },

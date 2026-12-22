@@ -8,6 +8,7 @@ import { jobsBySeries, seriesOfCode } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 import { hookMemberName, hookMembersOfCode } from "./hook-members.js";
 import { memberOfCode } from "./set-jobs.js";
+import { roleOfCode } from "./role-jobs.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
@@ -20,11 +21,11 @@ describe("construction sets", () => {
   });
 
   it("lists in each group ids of the row registry, under the group's prefix", () => {
-    // The ending, series, stand-in, hook and range groups keep the form table's spellings; their row ids take the job
+    // The ending, plural, series, stand-in, hook and range groups keep the form table's spellings; their row ids take the job
     // (a hook's, the job in the first hook set holding it: `hook.add` for `al`).
     const standIn = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
     const member = (name: keyof typeof PREFIXES, key: string) =>
-      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key))
+      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "WORD_PLURAL_CONSTRUCTIONS" ? roleOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key))
         : name === "HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(hookMembersOfCode(key))
         : name === "RANGE_MEMBER_CONSTRUCTIONS" ? memberOfCode("parser.RANGE_MEMBER_CONSTRUCTIONS", key)
         : key;

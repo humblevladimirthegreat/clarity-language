@@ -177,7 +177,7 @@ const graded = (d: Detail): boolean => d.key === "slot:adj" && !!d.details?.some
  * The stage a phase word on `/w/` gives its adjective (already-still-yet.md#stage-of-change), by the first part of its
  * gloss: `wawum guzemel` is *still*.
  */
-const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:w")?.values["gloss"]?.split(".")[0];
+const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "overlay:phasal:nextDescriber")?.values["gloss"]?.split(".")[0];
 
 /**
  * The ability vowel on an adjective (can-and-cant.md#ability): built into it or `oda` on `/w/` before it, which the

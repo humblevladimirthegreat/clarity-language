@@ -511,7 +511,7 @@ describe("grammar row shared-table traits", () => {
   // A phasal overlay row by its member's job (`alreadyLasting`), its witness spelled with the member's letters.
   const overlay = (member: OverlayPhasalJob, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
     ...base,
-    id: `overlay.${member}.h`,
+    id: `overlay.${member}.adverb`,
     slots: [{ roles: ["adverb"], set: "overlay.phasal", root: member }],
     accept: [`h${memberCode("overlay.phasal", member)} zazozon.`],
     ...extra,
@@ -545,12 +545,12 @@ describe("grammar row shared-table traits", () => {
       ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount", "offsetRow: except entry 1's amount is its partner, an offset: write `offset: true`, not its amount"],
     );
     assert.deepEqual(run(overlay("alreadyLasting"), overlay("alreadyForNow"), overlay("stillLasting", { summary: "s" })), [
-      'overlay.alreadyLasting.h: overlay.alreadyLasting.h, overlay.alreadyForNow.h, overlay.stillLasting.h differ only in their member: fold them in one row with `memberId: "overlay.{member}.h"` and `members`',
+      'overlay.alreadyLasting.adverb: overlay.alreadyLasting.adverb, overlay.alreadyForNow.adverb, overlay.stillLasting.adverb differ only in their member: fold them in one row with `memberId: "overlay.{member}.adverb"` and `members`',
     ]);
-    const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ roles: ["adverb"], set: "overlay.phasal" }] };
+    const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.adverb", memberId: "overlay.{member}.adverb", slots: [{ roles: ["adverb"], set: "overlay.phasal" }] };
     assert.deepEqual(run({ ...folded, members: { alreadyLasting: {}, zezel: {} } }, { ...folded, members: { alreadyLasting: {} } }), [
-      "overlay.phasal.h: members key zezel is no member of overlay.phasal",
-      "overlay.phasal.h: a folded group names two or more members: write a lone member's row as written, not `members`",
+      "overlay.phasal.adverb: members key zezel is no member of overlay.phasal",
+      "overlay.phasal.adverb: a folded group names two or more members: write a lone member's row as written, not `members`",
     ]);
   });
 
@@ -568,7 +568,7 @@ describe("grammar row shared-table traits", () => {
         { ...base, id: "between" },
         overlay("alreadyForNow"),
         overlay("stillLasting", { reads: { class: "structure" } }),
-        { ...overlay("notYetSure"), id: "overlay.notYetSure.th" },
+        { ...overlay("notYetSure"), id: "overlay.notYetSure.stance" },
       ),
       [],
     );

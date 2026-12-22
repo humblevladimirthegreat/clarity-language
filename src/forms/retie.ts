@@ -46,7 +46,7 @@ export type FormsRetieContext = {
 };
 
 const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
-/** An overlay construction id (`overlay.soThat.h`): it names the row's job, which no trade moves. */
+/** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
 const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
 
 /** The context for `map`; `english` is the common English list a source literal is checked against. */
@@ -255,7 +255,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
 /**
  * A source file's literals respelled: a literal `rewritableClass` admits (a sentence, phrase or template with no
  * English word, or in a test one word with a role letter) by its words, and Markdown in a string as a page; an overlay
- * construction id (`overlay.soThat.h`) names a job and stays. Row witnesses under `src/grammar/` are literals too.
+ * construction id (`overlay.soThat.adverb`) names a job and stays. Row witnesses under `src/grammar/` are literals too.
  */
 export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext): FormsRetieResult {
   const isTest = /\.test\.[mc]?ts$/.test(fileName);

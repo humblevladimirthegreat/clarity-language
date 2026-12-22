@@ -124,7 +124,7 @@ const iffValues = (values: Record<string, string>): Record<string, string> =>
 
 /** A `/ɡ/` hinge read as its own term (`zerulal gohel blugalal.`): the word is the hinge its one detail carries. */
 function hingePredicate(term: Extract<Term, { kind: "thing" }>): void {
-  if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:g" && d.words[0] === term.head)) return;
+  if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:adjective" && d.words[0] === term.head)) return;
   term.root = PLAIN_IFF.root;
   term.values = { ...term.values, ending: PLAIN_IFF.ending };
 }

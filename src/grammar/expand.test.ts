@@ -87,11 +87,11 @@ describe("set rows", () => {
   });
 
   it("names member rows by the set row's memberId where it has one", () => {
-    const rows = expandRows([{ ...setRow, memberId: "overlay.{member}.g" }, { ...plain, id: "overlay.except.g" }]);
+    const rows = expandRows([{ ...setRow, memberId: "overlay.{member}.adjective" }, { ...plain, id: "overlay.except.adjective" }]);
     const members = HOOK_JOBS.filter((m) => m !== "except");
     assert.deepEqual(
       rows.map((r) => [r.id, r.memberId]),
-      [...members.map((m) => [`overlay.${m}.g`, undefined]), ["overlay.except.g", undefined]],
+      [...members.map((m) => [`overlay.${m}.adjective`, undefined]), ["overlay.except.adjective", undefined]],
     );
   });
 
@@ -231,8 +231,8 @@ describe("shared tables", () => {
 
   it("writes a members row as its member rows in key order, each member's lists after the row's", () => {
     const group: ConstructionRow = {
-      id: "overlay.phasal.h",
-      memberId: "overlay.{member}.h",
+      id: "overlay.phasal.adverb",
+      memberId: "overlay.{member}.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.phasal" }],
       status: "allowed",
@@ -242,8 +242,8 @@ describe("shared tables", () => {
       members: { alreadyForNow: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: ["zalazun haver."] }, alreadyLasting: { reader: "note" } },
     };
     const rows = expandRows([group]);
-    assert.deepEqual(rows.map((row) => row.id), ["overlay.alreadyForNow.h", "overlay.alreadyLasting.h"]);
-    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.h", shape: "word", slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
+    assert.deepEqual(rows.map((row) => row.id), ["overlay.alreadyForNow.adverb", "overlay.alreadyLasting.adverb"]);
+    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.adverb", shape: "word", slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
     assert.deepEqual([rows[1]!.reader, rows[1]!.cite], ["note", [cite]]);
     const { memberId: _memberId, ...noId } = group;
     assert.throws(() => expandRows([noId]), /needs a memberId/);

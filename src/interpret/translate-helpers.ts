@@ -28,10 +28,10 @@ export const RESERVED = new Set([
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
-export const CLIMATES: Readonly<Record<string, "residue" | "former">> = { "overlay:residue:h": "residue", "overlay:former_climate:h": "former" };
+export const CLIMATES: Readonly<Record<string, "residue" | "former">> = { "overlay:residue:adverb": "residue", "overlay:former_climate:adverb": "former" };
 
 /** Row 72: the phase words' clause keys, `/h/` (*already*, *still*, *no longer*) and `/th/` (*not yet*). */
-export const PHASE_KEYS: ReadonlySet<string> = new Set(["overlay:phasal:h", "overlay:phasal:th"]);
+export const PHASE_KEYS: ReadonlySet<string> = new Set(["overlay:phasal:adverb", "overlay:phasal:stance"]);
 
 /**
  * Decision 4 (solver-followups N1, notional.md#notional-as-if-framing): one holder per supposition, the stated
@@ -43,7 +43,7 @@ export const notionalHolder = (id: string): string => wrapHolder(NOTIONAL, { Id:
 export const isNotionalHolder = (holder: string): boolean => holder.startsWith(`${NOTIONAL}(`);
 
 /** R4b decision 3: the intention adverbs after `uom` and their zone terms (contrary-to.md#contrary-to-stance). */
-export const ZONE_INTENTIONS: Record<string, string> = { "overlay:plan:th": "plan", "overlay:want:th": "want", "overlay:decision:th": "decision" };
+export const ZONE_INTENTIONS: Record<string, string> = { "overlay:plan:stance": "plan", "overlay:want:stance": "want", "overlay:decision:stance": "decision" };
 
 export const str = (s: string): string => JSON.stringify(s);
 /**
@@ -191,7 +191,7 @@ export function accountReading(tr: Translator, reading: Reading, parts: Part[]):
 /** R3-1 row 3: the MAY frame a `thul` stance list denies (`thomam thul`), when that is the reading's one stance list. */
 export function mayDenied(reading: Reading): Frame | undefined {
   const f = thulDenied(reading);
-  return f?.key === "overlay:may:th" ? f : undefined;
+  return f?.key === "overlay:may:stance" ? f : undefined;
 }
 
 /** R2-1 row 6: the *because* hinge a `thul` stance list denies (*not because*), when that is the reading's one stance list. */
@@ -224,7 +224,7 @@ export function nounHinge(reading: Reading): NounHinge | undefined {
   const detail = pred.details.length === 1 ? pred.details[0]! : undefined;
   const frame = detail?.frames?.length === 1 ? detail.frames[0]! : undefined;
   const cond = detail?.hosted;
-  if (!detail || !frame || detail.key !== "overlay:clause_hinge:g" || frame.key !== detail.key || detail.content?.length || cond?.kind !== "thing") return undefined;
+  if (!detail || !frame || detail.key !== "overlay:clause_hinge:adjective" || frame.key !== detail.key || detail.content?.length || cond?.kind !== "thing") return undefined;
   if (z.named || z.details.length || cond.named || cond.details.length) return undefined;
   return { outcome: z, detail, frame, cond };
 }
@@ -237,7 +237,7 @@ export function nounHinge(reading: Reading): NounHinge | undefined {
 export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge | undefined {
   const [needs, fact] = z.details;
   const hinge = (d: Detail | undefined, gloss: string): Frame | undefined =>
-    d?.key === "overlay:clause_hinge:g" && d.values["gloss"] === gloss && d.frames?.length === 1 && d.frames[0]!.key === d.key && !d.content?.length ? d.frames[0] : undefined;
+    d?.key === "overlay:clause_hinge:adjective" && d.values["gloss"] === gloss && d.frames?.length === 1 && d.frames[0]!.key === d.key && !d.content?.length ? d.frames[0] : undefined;
   if (z.details.length !== 2 || z.named || !needs || !fact) return undefined;
   const needsFrame = hinge(needs, "only-if");
   const frame = hinge(fact, "because");
@@ -253,14 +253,14 @@ export function stackedNounHinge(z: Extract<Term, { kind: "thing" }>): NounHinge
  */
 export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Frame> } | undefined {
   if (reading.frames.some((f) => f.key === "xFamily:holder")) return undefined;
-  const channels = reading.frames.filter((f) => f.key === "overlay:evidential:th" && !f.holderHost);
+  const channels = reading.frames.filter((f) => f.key === "overlay:evidential:stance" && !f.holderHost);
   const channel = channels[0];
   if (channels.length !== 1 || !channel || channel.inner?.length) return undefined;
   // Rows 67 and 68: RESIDUE or FORMER beside the channel is its own row's (translate-climate.ts), never the channel's.
   // Row 71: so is MIRATIVE (translate-holder.ts). Row 63: so is the `uom` pair, whose own channel is inside it.
   // Row 72: so is a phase word (translate-phase.ts).
-  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && !PHASE_KEYS.has(f.key) && f.key !== "overlay:mirative:th" && f.key !== "hookJob:zone");
-  if (!rest.every((f) => f.key === "lexReading:number:th" && !f.inner?.length)) return undefined;
+  const rest = reading.frames.filter((f) => f !== channel && f.key !== "slot:newMember" && f.key !== "edge:vocative" && !statementAct(f) && !CLIMATES[f.key] && !PHASE_KEYS.has(f.key) && f.key !== "overlay:mirative:stance" && f.key !== "hookJob:zone");
+  if (!rest.every((f) => f.key === "lexReading:number:stance" && !f.inner?.length)) return undefined;
   return { channel, frames: new Set([channel, ...rest]) };
 }
 
@@ -353,7 +353,7 @@ export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
   return { ...claim, verb: swap(claim.verb), roles, predicate: claim.predicate.map((p) => swap(p)!), details };
 }
 
-export const HINGE_KEYS = new Set(["overlay:clause_hinge:th", "overlay:clause_hinge:g"]);
+export const HINGE_KEYS = new Set(["overlay:clause_hinge:stance", "overlay:clause_hinge:adjective"]);
 /** R4e-1: a condition hinge's gloss and its conditional term's name; the closed `thohel` and `thebel` are `iff` (because-and-iff.md#closed-hinges). */
 export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff", "iff.enough": "iff", "iff.needed": "iff" };
 

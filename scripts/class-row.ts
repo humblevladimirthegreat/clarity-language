@@ -30,7 +30,7 @@ const cli = defineCli({
       name: "KEY",
       variadic: true,
       help:
-        "the full key a `left` entry names (`joinSeries:anythingBut`, `overlay:clause_hinge:th`); a type or a partial key\n" +
+        "the full key a `left` entry names (`joinSeries:anythingBut`, `overlay:clause_hinge:stance`); a type or a partial key\n" +
         "(`joinSeries`, `overlay:clause_hinge`) lists every row under it",
     },
   ],

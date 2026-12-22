@@ -10,8 +10,8 @@ import type { FramePath, PathFrame } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import type { Frame, Reading, Term } from "./types.js";
 
-const CHANNEL = "overlay:evidential:th";
-const NUMBER = "lexReading:number:th";
+const CHANNEL = "overlay:evidential:stance";
+const NUMBER = "lexReading:number:stance";
 const HOLDER = "xFamily:holder";
 
 /** One channel on a path, or a stance number with no channel beside it. */

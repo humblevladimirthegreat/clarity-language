@@ -274,7 +274,7 @@ export function writeTraitRows(source: readonly ConstructionRow[]): Construction
 export function expandRows(source: readonly ConstructionRow[], jobs: MemberJobs = {}): ConstructionRow[] {
   const rows = writeTraitRows(source);
   if (!rows.some((row) => row.eachMember)) return rows;
-  // A set row's own id is no written row: a member may take it (`overlay.mirative.th`, the member whose job is its set's).
+  // A set row's own id is no written row: a member may take it (`overlay.mirative.stance`, the member whose job is its set's).
   const written = new Set(rows.filter((row) => !row.eachMember).map((row) => row.id));
   return rows.flatMap((row) => {
     if (!row.eachMember) return [row];

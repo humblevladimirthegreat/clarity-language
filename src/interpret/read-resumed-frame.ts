@@ -1,6 +1,6 @@
 /**
  * A `/th/` resume of a hinge (resume-sense.md#how-english-approximates-r: "`thoher` after `thohem` is the same condition
- * again"): the frame the scope stage filed as a plain stance word (`slot:th`) is the hinge again, with the same condition.
+ * again"): the frame the scope stage filed as a plain stance word (`slot:stance`) is the hinge again, with the same condition.
  */
 import { classOf } from "./classes.js";
 import { frameOf, link, wordKey, type Here } from "./read-context.js";
@@ -46,7 +46,7 @@ function hostedWord(word: LexWord, here: Here): LexWord | undefined {
  * the hinge's key, family and values, and hosts the hinge's own condition term, one place for the condition.
  */
 export function resumedHinge(frame: Frame, word: LexWord, here: Here): void {
-  if (frame.key !== "slot:th" || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
+  if (frame.key !== "slot:stance" || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
   const first = firstResumed(word, here);
   if (!first?.overlay) return;
   const key = wordKey(first);

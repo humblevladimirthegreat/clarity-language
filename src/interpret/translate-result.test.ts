@@ -36,7 +36,7 @@ describe("translate: row 79, the result hinge `hahom` (more-hinges.md#result-hin
 
   it("a front stance word over the hinge stays left, by the stance's own lack of a row", () => {
     const t = translate(logOf("thevemem zazozon vowurol hahom blarl zalazun veruvol."), { lexicon: tables });
-    assert.deepEqual(t.left.map((l) => l.key), ["slot:th"]);
+    assert.deepEqual(t.left.map((l) => l.key), ["slot:stance"]);
   });
 });
 
@@ -53,7 +53,7 @@ describe("translate: row 90, *so that* `thovam` (dependents.md#so-that)", () => 
   });
 
   it("a `bl-` word in place of `blarl` stays left", () => {
-    assert.deepEqual(translate(logOf("zazozon vowurol thovam blalazun."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+    assert.deepEqual(translate(logOf("zazozon vowurol thovam blalazun."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 });
 

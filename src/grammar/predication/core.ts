@@ -112,10 +112,10 @@ export const grammar = {
 
     // ---- identity: `gorel` and its hosted `/b/` label ----
     {
-      id: "overlay.identity.g",
+      id: "overlay.identity.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.identity" }],
-      reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
+      reads: { class: "structure", classKey: "overlay:identity:adjective", classNote: "fills `claim.predicate`" },
       // The realizer writes the `/ɡ/` word right after the noun it describes (`relationWord`, src/realize/details-likeness.ts).
       prefer: { preferSlot: "afterHost", realize: "beforeNounRelations" },
       status: "allowed",
@@ -126,7 +126,7 @@ export const grammar = {
         },
         { anchor: "predication.md#identity", quote: "The second label goes on `bl-` whatever it is: a common noun or a pronoun works as well as a name." },
         { anchor: "predication.md#identity", quote: "With *no* `bl-` word after it, `gorel` points back to the one already mentioned: *the same one again*." },
-        // The collective `-x` (`word.plural.g`) on `gorel`: the subject's group, as one unit, is the one the `bl-` word names.
+        // The collective `-x` (`word.plural.adjective`) on `gorel`: the subject's group, as one unit, is the one the `bl-` word names.
         { anchor: "collectives.md#adjectives-g", quote: "`-x` on `gorel` ([identity](/predication#identity)) works the same way: the group as one unit is the one that the `bl-` word names." },
         { anchor: "predication.md#identity", quote: "two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-` right after `gorel`" },
         { anchor: "predication.md#identity", quote: "The `bl-` label may be a name, a common noun or a pronoun" },
@@ -195,7 +195,7 @@ export const grammar = {
 
     {
       // A hostless `gorem` after a noun: the ordinary root `ore` on `-m` with no `bl-` word, read as any `/ɡ/`
-      // adjective (`slot:adj`), the open twin of the hostless `gorel` (`overlay.identity.g`); a trace mark
+      // adjective (`slot:adj`), the open twin of the hostless `gorel` (`overlay.identity.adjective`); a trace mark
       // (`addReadingConstructions`, construction-trace.ts). Like `gorel` it needs no earlier noun of that kind to parse.
       id: "reading.looseIdentityHostless",
       idKey: "slot:adj",
@@ -235,7 +235,7 @@ export const grammar = {
       ],
     },
     // The collective `-x` on `gorel` (once `reserved.identityPlural`) is `allowed`: its witnesses and its cite are on
-    // `overlay.identity.g` above.
+    // `overlay.identity.adjective` above.
     // A `/z/` or `/d/` word as the second label is rejected by the rows that raise it: `joinlessRun` (joins/lists.ts)
     // for a second `/z/`, `shortReplyNoSentence` (fill-ask.ts) for a `/d/`, each with its witness and a cite on
     // predication.md#identity.

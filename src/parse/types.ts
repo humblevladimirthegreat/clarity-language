@@ -235,11 +235,14 @@ export type OverlayJob = MemberJob<OverlaySet>;
  * A reader tests the job, never the sense form's letters, so a trade of the sense forms changes no reading.
  */
 export type LexOverlay = {
-  /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<pos>`) name. */
+  /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<role>`) name. */
   job: OverlayJob;
   /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
   senseForm: string;
+  /** The row's `pos` letters as the CSV writes them (`th`, `cite`): for showing, never for a test or a key. */
   pos: string;
+  /** The role the row's `pos` spells, by job (`stance`), or its `pos` when it names none (`cite`): what ids and keys name. */
+  role: string;
   kind: OverlayKind;
   gloss: string;
   definition: string;

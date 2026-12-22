@@ -92,8 +92,8 @@ export type ActionPartRow = { part: ActionPart; anchors: readonly string[]; why:
 
 const ONLY_IF = "only-if";
 const IF = "if";
-const HINGE = "overlay:clause_hinge:th";
-const CAUSE = "overlay:cause:th";
+const HINGE = "overlay:clause_hinge:stance";
+const CAUSE = "overlay:cause:stance";
 
 export const ACTION_PARTS: readonly ActionPartRow[] = [
   {

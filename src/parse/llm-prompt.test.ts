@@ -78,7 +78,7 @@ describe("translation prompt core", () => {
   it("writes reader notes in gloss notation, not maintainer slash notation", () => {
     const readers = constructionReaders(tables);
     assert.deepEqual(
-      ["word.xFamily.holder", "number.calendar", "join.rankMore", "sentence.zCoordPart.bar"].filter((id) => !readers.has(id)),
+      ["word.xFamily.holder", "number.calendar", "join.rankMore", "sentence.subjectCoordPart.bar"].filter((id) => !readers.has(id)),
       [],
     );
     assert.deepEqual(
@@ -149,13 +149,13 @@ function pair(gloss: string, constructions: string[], note: string | null = null
 }
 
 describe("selectExamples", () => {
-  const common = ["sentence.unit.zCoord", "sentence.unit.vpCoord"];
+  const common = ["sentence.unit.subjectCoord", "sentence.unit.vpCoord"];
   const pool = [
     pair("z-dog | v-walk", common),
     pair("z-cat | v-walk", common),
     pair("z-Azozon | th-CLUES-Alazun | v-walk", [...common, "word.xFamily.holder"], "the clue is Alazun's"),
-    pair("[z-A | z-B | z-rank/more | g-big]", ["join.rankMore", "sentence.unit.zCoord"]),
-    pair("z-A | th-PATTERN | v-walk", [...common, "overlay.pattern.th"]),
+    pair("[z-A | z-B | z-rank/more | g-big]", ["join.rankMore", "sentence.unit.subjectCoord"]),
+    pair("z-A | th-PATTERN | v-walk", [...common, "overlay.pattern.stance"]),
   ];
 
   it("prefers rare shared features and covers new ones first", () => {
@@ -190,7 +190,7 @@ describe("selectExamples", () => {
 
 describe("buildPrompt", () => {
   const context: PromptContext = {
-    index: [pair("z-dog | v-walk", ["sentence.unit.zCoord"]), pair("z-A | th-CLUES-B | v-walk", ["word.xFamily.holder"], "the clue is B's")],
+    index: [pair("z-dog | v-walk", ["sentence.unit.subjectCoord"]), pair("z-A | th-CLUES-B | v-walk", ["word.xFamily.holder"], "the clue is B's")],
     labelGlosses: new Map([["CLUES", "Evidential: reasoned from clues about this case"]]),
     readers: new Map([["word.xFamily.holder", "HOLDER NOTE"]]),
   };

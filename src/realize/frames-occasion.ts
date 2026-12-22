@@ -36,7 +36,7 @@ export function wordsAt(slots: FrameSlots, position: string | undefined): string
 function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
   if (!detail.hosted) return adverb(detail, slots.tables);
   const gloss = detail.values["gloss"];
-  if (detail.key !== "unit:h" || !gloss || detail.values["root"] || detail.content || detail.frames?.length || detail.details?.length) {
+  if (detail.key !== "unit:adverb" || !gloss || detail.values["root"] || detail.content || detail.frames?.length || detail.details?.length) {
     throw noRule(`a hooked occasion ${detail.key} that is not one plain word`);
   }
   return unit([`h-${gloss}`, landmarkOf(detail.hosted, slots.tables)]);
@@ -99,7 +99,7 @@ function listSharedDetails(slots: FrameSlots): Set<MeaningDetail> {
  * stands in the clause only as a reply's answer to an asked one (replies.ts: `yel war guzemel zazozon. wal.`).
  */
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
-  if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:w") return false;
+  if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:nextDescriber") return false;
   const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
   // Written inside the verb list, it can't stand first to cover another frame.
   if (!pieces.length) {
@@ -108,7 +108,7 @@ export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSl
   }
   if (frame.values["ask"] !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
   // The `/w/` one has no row with a `prefer` (its restrictor row is `/h/`'s), so it keeps the `restrictors` position.
-  else if (frame.key === "lexReading:restrictor:w") slots.restrictors.push(...pieces);
+  else if (frame.key === "lexReading:restrictor:nextDescriber") slots.restrictors.push(...pieces);
   else wordsAt(slots, preferOf("word.reading.restrictor").preferSlot).push(...pieces);
   return true;
 }

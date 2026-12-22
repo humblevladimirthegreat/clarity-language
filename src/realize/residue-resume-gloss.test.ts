@@ -1,6 +1,6 @@
 /**
  * A resume on **-r** of a word the reader glosses (terms.ts `plainWord`): `←` and that word's label, not its root's on
- * **-l** (glosses.md#round-trip), as a `/ɡ/` predicate, a `slot:w` degree and a `unit:h` adverb, each spelled after the
+ * **-l** (glosses.md#round-trip), as a `/ɡ/` predicate, a `slot:nextDescriber` degree and a `unit:adverb` adverb, each spelled after the
  * turn's earlier line (say-people-places.md).
  */
 import assert from "node:assert/strict";

@@ -291,7 +291,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.unit.zCoord",
+      id: "sentence.unit.subjectCoord",
       idKey: "unit:np",
       shape: "placement",
       summary: "/z/ subject phrase",

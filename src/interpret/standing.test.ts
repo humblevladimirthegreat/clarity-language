@@ -189,7 +189,7 @@ describe("standing: owners, stacks and frames never asserted", () => {
     const told = ownerStep(steps, "told");
     assert.equal(told.party?.kind === "thing" && told.party.root, "azozo");
     assert.equal(commitment(steps, { kind: "told", party: told.party }).value, "yes");
-    assert.deepEqual(standingOf(read("zalazun throdol vudurul.")[0]!.path).map(label), ["?lexReading:number:th"]);
+    assert.deepEqual(standingOf(read("zalazun throdol vudurul.")[0]!.path).map(label), ["?lexReading:number:stance"]);
   });
 
   it("a denial inside a report: the speaker is not committed, the source denies", () => {

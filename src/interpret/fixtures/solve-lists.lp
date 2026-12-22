@@ -156,10 +156,10 @@ fired("t:0.7",tie(dt("slot:adj","gamahum"),alazu,azozo,abstract)) :- on("t:0.7")
 on("t:0.8").
 holds(owuro(z(ls("t:0.8",z)))) :- on("t:0.8").
 fired("t:0.8",owuro(z(ls("t:0.8",z)))) :- on("t:0.8").
-holds(tie(dt("unit:h","hahunom"),azozo,alazu,concrete)) :- on("t:0.8").
-fired("t:0.8",tie(dt("unit:h","hahunom"),azozo,alazu,concrete)) :- on("t:0.8").
-holds(tie(dt("unit:h","hahunom"),alazu,azozo,concrete)) :- on("t:0.8").
-fired("t:0.8",tie(dt("unit:h","hahunom"),alazu,azozo,concrete)) :- on("t:0.8").
+holds(tie(dt("unit:adverb","hahunom"),azozo,alazu,concrete)) :- on("t:0.8").
+fired("t:0.8",tie(dt("unit:adverb","hahunom"),azozo,alazu,concrete)) :- on("t:0.8").
+holds(tie(dt("unit:adverb","hahunom"),alazu,azozo,concrete)) :- on("t:0.8").
+fired("t:0.8",tie(dt("unit:adverb","hahunom"),alazu,azozo,concrete)) :- on("t:0.8").
 holds(owuro(z(X))) :- member(ls("t:0.8",z),X,G), on("t:0.8").
 fired("t:0.8",owuro(z(X))) :- member(ls("t:0.8",z),X,G), on("t:0.8").
 % t:0.9
@@ -184,8 +184,8 @@ fired("t:0.10",more(dt("slot:adj","gamahum"),alazu,azozo)) :- on("t:0.10").
 on("t:0.11").
 holds(elune(z(ls("t:0.11",z)))) :- on("t:0.11").
 fired("t:0.11",elune(z(ls("t:0.11",z)))) :- on("t:0.11").
-holds(more(dt("unit:h","hahunom"),azozo,ahela)) :- on("t:0.11").
-fired("t:0.11",more(dt("unit:h","hahunom"),azozo,ahela)) :- on("t:0.11").
+holds(more(dt("unit:adverb","hahunom"),azozo,ahela)) :- on("t:0.11").
+fired("t:0.11",more(dt("unit:adverb","hahunom"),azozo,ahela)) :- on("t:0.11").
 holds(elune(z(X))) :- member(ls("t:0.11",z),X,G), on("t:0.11").
 fired("t:0.11",elune(z(X))) :- member(ls("t:0.11",z),X,G), on("t:0.11").
 % t:0.12

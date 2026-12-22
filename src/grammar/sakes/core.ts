@@ -34,11 +34,11 @@ export const grammar = {
       // The six forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
         { key: "lexReading:sake", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped", note: "Met, unmet, motive, prescription. On `/th/` it is about the whole claim (`for-a-sake.md#whose-stake`); on `/ɡ/` it nests under its noun. A `bl-` is whose stake (`party`). Feeling words read here too (`how-you-feel.md#feeling-word`); after one whose urge moves you relative to someone (`e`, `o`, `u`), the `bl-` is the urge's landmark (`hosted`, `reading:feelingLandmark`)" },
-        { key: "lexReading:sake:g", reach: "noun", anchor: "for-a-sake.md#whose-stake" },
+        { key: "lexReading:sake:adjective", reach: "noun", anchor: "for-a-sake.md#whose-stake" },
         { key: "xFamily:sake", reach: "clause", anchor: "sakes.md#word-shape", note: "The sake seam; read as `lexReading:sake`" },
-        { key: "overlay:sake:th", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
-        { key: "overlay:sake:w", reach: "adjective", anchor: "sakes.md#personal-possession", note: "adjective reach" },
-        { key: "overlay:stimulus:g", reach: "noun", anchor: "sakes.md#personal-possession", note: "a sake about a noun you do not possess; nests under its noun" },
+        { key: "overlay:sake:stance", reach: "clause", anchor: "sakes.md#word-shape", inShortReply: "dropped" },
+        { key: "overlay:sake:nextDescriber", reach: "adjective", anchor: "sakes.md#personal-possession", note: "adjective reach" },
+        { key: "overlay:stimulus:adjective", reach: "noun", anchor: "sakes.md#personal-possession", note: "a sake about a noun you do not possess; nests under its noun" },
       ],
       boundaryColumn: "outerFrames",
       // Its layer gives the other value; its word is no `/th/` word, so it carries (read-reply.ts `carries`).
@@ -208,7 +208,7 @@ export const grammar = {
         table: {
           row: 48,
           title: "A sake word on a noun: how that belonging stands toward a sake, and whose stake it is",
-          keys: "`lexReading:sake:g` (a sake word on `/ɡ/` as the only predicate)",
+          keys: "`lexReading:sake:adjective` (a sake word on `/ɡ/` as the only predicate)",
           anchors: "`sakes.md#met`, `for-a-sake.md#whose-stake`",
           program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, a, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
         },
@@ -318,12 +318,12 @@ export const grammar = {
     // A member is the overlay form (`uwam`), not the root a sake word is built on (`uwa`), so `{member}` cannot spell
     // the member's own sake word: every member row carries the page's fixed sentences.
     {
-      id: "overlay.sake.th",
+      id: "overlay.sake.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.sake" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:stance", reach: "clause" },
       status: "allowed",
       cite: [{ anchor: "sakes.md#word-shape", quote: "Every sake root works the same way on `/th/`:" }, { anchor: "sakes.md#word-shape", quote: "Any sake root works on `/th/`, and two `/th/` sake words can stand together" }],
       accept: [
@@ -339,12 +339,12 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.sake.w",
+      id: "overlay.sake.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.sake" }],
       eachMember: true,
-      memberId: "overlay.{member}.w",
-      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:w", reach: "adjective" },
+      memberId: "overlay.{member}.nextDescriber",
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, { anchor: "sakes.md#personal-possession", quote: "Any sake root and either stance vowel can go before `goyom`." }, { anchor: "sakes.md#personal-possession", quote: "The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself)." }, { anchor: "for-a-sake.md#attachment-sites", quote: "`/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours" }, { anchor: "for-a-sake.md#attachment-sites", quote: "before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot)." }],
       accept: [
@@ -362,10 +362,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.stimulus.g",
+      id: "overlay.stimulus.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.stimulus", root: "stimulus" }],
-      reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:g", reach: "noun" },
+      reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:adjective", reach: "noun" },
       status: "allowed",
       cite: [
         { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." },
@@ -433,7 +433,7 @@ export const grammar = {
       { anchor: "sakes.md#sake-inventory", quote: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
       { anchor: "sakes.md#which-sake", quote: "Pick the sake by what pays off", why: "a gloss of what pays off for each sake, for picking one; no form rule" },
       { anchor: "sakes.md#which-sake", quote: "No pick among the eight → `uda`.", why: "restates the inventory's gloss of `uda`, the unspecified sake, as advice on picking; no form rule" },
-      { anchor: "sakes.md#which-sake", quote: "An act that serves two sakes: name both.", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.th)" },
+      { anchor: "sakes.md#which-sake", quote: "An act that serves two sakes: name both.", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.stance)" },
       { anchor: "sakes.md#which-sake", quote: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense)", why: "glosses telling easily mixed sakes apart by meaning; no form rule" },
       { anchor: "sakes.md#time-horizon-endings-on-met", quote: "Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure).", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out" },
       { anchor: "sakes.md#time-horizon-endings-on-met", quote: "Neither end is better.", why: "a remark on the endings' worth; no form rule" },

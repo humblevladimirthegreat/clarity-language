@@ -812,9 +812,9 @@ export function enforceDirectiveRemarks(result: ParseResult, inventory: FormInve
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {
       if (holderHost) continue;
-      if (key === "overlay:mirative:th") throw new ConstructionError("directiveMirative", word.raw);
-      if (key === "overlay:may:th") throw new ConstructionError("directiveMay", word.raw);
-      if (key === "overlay:evidential:th" && word.overlay?.gloss.split(".")[0] !== "REPORTED") {
+      if (key === "overlay:mirative:stance") throw new ConstructionError("directiveMirative", word.raw);
+      if (key === "overlay:may:stance") throw new ConstructionError("directiveMay", word.raw);
+      if (key === "overlay:evidential:stance" && word.overlay?.gloss.split(".")[0] !== "REPORTED") {
         throw new ConstructionError("directiveChannel", word.raw);
       }
     }

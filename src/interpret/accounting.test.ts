@@ -66,11 +66,11 @@ describe("accounting guard: the drops it catches", () => {
       [["zahelan zuol wrodol gelazem."], ["noRow joinSeries:rankLess"]],
       // R4b-16, R4b-17: a resume pronoun under a universal hinge is the member; a denied one stays left (R4e decision 2).
       [["zual geyel gwozeduyol thewum blarl zeyer veduyol."], []],
-      [["zual gogozel vezuvel thohem thul blarl zogozer guzemel."], ["noRow overlay:clause_hinge:th"]],
+      [["zual gogozel vezuvel thohem thul blarl zogozer guzemel."], ["noRow overlay:clause_hinge:stance"]],
       // R4e-7, R4b-8 (D15): a person as a /ɡ/ hinge's outcome, or of `gahum` or the `gebem gahum` stack, is left.
-      [["zazozon gohem blerulal."], ["noRow overlay:clause_hinge:g"]],
-      [["zazozon gahum blerulal."], ["noRow overlay:clause_hinge:g"]],
-      [["zazozon gebem gahum blerulal."], ["noRow overlay:clause_hinge:g"]],
+      [["zazozon gohem blerulal."], ["noRow overlay:clause_hinge:adjective"]],
+      [["zazozon gahum blerulal."], ["noRow overlay:clause_hinge:adjective"]],
+      [["zazozon gebem gahum blerulal."], ["noRow overlay:clause_hinge:adjective"]],
       // R4c-5: a hosting /ɡ/ word and a hook after a noun join, and a verb join's /h/ or /d/, use their SHARED parts.
       [["zalazun degodel dededel dal gegunum blahelan vozedal."], []],
       [["zodozel zogozel zal om blahelan vowurol."], []],

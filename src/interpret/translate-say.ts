@@ -329,10 +329,10 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   const rest = holder ? inner.slice(1) : inner;
   if (rest.length > 1 || (!holder && !rest.length)) return bad;
   const f = rest[0];
-  const host = holder?.inner?.length === 1 && holder.inner[0]!.key === "overlay:evidential:th" ? holder.inner[0] : undefined;
+  const host = holder?.inner?.length === 1 && holder.inner[0]!.key === "overlay:evidential:stance" ? holder.inner[0] : undefined;
   // Hope after `uom` (`theguyom`, the parser's only speaker attitude there) is written as an intention is: `hope(Who)`.
-  const intention = f ? (ZONE_INTENTIONS[f.key] ?? (f.key === "slot:th" && f.words.length === 1 && isZoneHope(f.words[0]!) ? "hope" : undefined)) : undefined;
-  const channel = f ? (f.key === "overlay:evidential:th" && !f.holderHost ? f : undefined) : host;
+  const intention = f ? (ZONE_INTENTIONS[f.key] ?? (f.key === "slot:stance" && f.words.length === 1 && isZoneHope(f.words[0]!) ? "hope" : undefined)) : undefined;
+  const channel = f ? (f.key === "overlay:evidential:stance" && !f.holderHost ? f : undefined) : host;
   const gloss = intention ? undefined : channel?.values["gloss"];
   if (holder && (!host || !(intention || (!f && gloss)))) return bad;
   if (intention || gloss) {

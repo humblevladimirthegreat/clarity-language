@@ -99,7 +99,7 @@ export const grammar = {
 
     // ---- the direct object ----
     {
-      id: "sentence.unit.dCoord",
+      id: "sentence.unit.objectCoord",
       shape: "placement",
       summary: "/d/ object phrase",
       placement: {
@@ -157,7 +157,7 @@ export const grammar = {
 
     // ---- extra nouns: the receiver (plain `/b/`) and the hosted `bl-` word ----
     {
-      id: "sentence.unit.bCoord",
+      id: "sentence.unit.extraNounCoord",
       shape: "placement",
       summary: "unhosted /b/ phrase",
       placement: {
@@ -279,12 +279,12 @@ export const grammar = {
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
     {
-      id: "overlay.like.h",
+      id: "overlay.like.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
-        classKey: "overlay:likeness:h",
+        classKey: "overlay:likeness:adverb",
         classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal hewem vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
       },
       // The realizer writes `h-like` and its landmark right before the verb (`likenessDetail`, src/realize/details-likeness.ts).

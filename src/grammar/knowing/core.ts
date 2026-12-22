@@ -1,5 +1,5 @@
 // The rows of knowing.md and dated-channel.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
-// LIVE and MEMORY (`overlay.memory.th`, `overlay.live.th`) are named by the `overlay.evidential` set row of P3, not here.
+// LIVE and MEMORY (`overlay.memory.stance`, `overlay.live.stance`) are named by the `overlay.evidential` set row of P3, not here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -29,13 +29,13 @@ export const grammar = {
     {
       // The reader moves the next word's ending to the unpicked value (read-context.ts); `Reads.values` sets fixed
       // values only, so that part is not stated here (F5).
-      id: "overlay.unpicked.w",
+      id: "overlay.unpicked.nextDescriber",
       shape: "word",
       reader: "`w-UNPICKED` before a word in `-m` leaves that word's ending choice open: `z-X | [w-UNPICKED | th-MAY] | v-cry` = X may cry, said with no claim about what follows (MAY alone, not *we'll see*). It never adds a meaning of its own; drop it and the `-m` word reads as its usual middle.",
       slots: [{ roles: ["nextDescriber"], set: "overlay.unpicked" }],
       reads: {
         class: "detail:unpicked",
-        classKey: "overlay:unpicked:w",
+        classKey: "overlay:unpicked:nextDescriber",
         attaches: "word",
         classNote: "Right before an `-m` word: a detail of that word's frame (`details`), whose ending it leaves unclaimed: the reader moves the frame's `values.ending` to `values.unpicked`, so no rule reads the `-m` member (MAY's follow-up, a sake's horizon, a grade) and the frame reads as its bare host. Right before the tie `zoem` or a hooked join on `-m`: a detail of that join's part (`parts[i].details`), whose `values.ending` (and the list's, for its last join) moves to `values.unpicked`",
       },
@@ -472,13 +472,13 @@ export const grammar = {
         },
       ],
       // A frame key's anchor is this row's, the section where a learner first meets the key's frame (`FamilyRow.forms`,
-      // ../types.ts): LIVE and MEMORY teach the evidential on knowing.md, so `overlay:evidential:th` is anchored there
-      // while its set row (`overlay.evidential.th`, channels.ts) sits on evidentiality.md, where the other channels are.
+      // ../types.ts): LIVE and MEMORY teach the evidential on knowing.md, so `overlay:evidential:stance` is anchored there
+      // while its set row (`overlay.evidential.stance`, channels.ts) sits on evidentiality.md, where the other channels are.
       forms: [
-        { key: "overlay:evidential:th", reach: "clause", anchor: "knowing.md#live-vs-memory", note: "On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`)" },
-        { key: "overlay:evidential:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
-        { key: "overlay:may:th", reach: "clause", anchor: "knowing.md#may" },
-        { key: "overlay:may:w", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
+        { key: "overlay:evidential:stance", reach: "clause", anchor: "knowing.md#live-vs-memory", note: "On your own claim, row 1 with the frame in `notes` (D8); a stance number beside it goes to the notes too. A date (a `re` label: `bl_#22,7`, digitless `blrel`) hosted on a channel word stays the channel's hosted number and also gives the claim the detail `h_#22,7` gives (`adverb`, `lexReading:number`, the label's values, no words of its own), so the event carries the same absolute time either way; no sign rule applies (`dated-channel.md#counting-from-now`)" },
+        { key: "overlay:evidential:nextDescriber", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
+        { key: "overlay:may:stance", reach: "clause", anchor: "knowing.md#may" },
+        { key: "overlay:may:nextDescriber", reach: "adjective", anchor: "mood-on-one-adjective.md#mood-on-one-adjective", note: "adjective reach" },
         { key: "joinSeries:and:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:rankMore:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:inOrder:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
@@ -488,10 +488,10 @@ export const grammar = {
         { key: "joinSeries:andOr:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:equalRank:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
         { key: "joinSeries:anythingBut:standalone", reach: "clause", anchor: "verb-and-stance-joins.md#standalone-stance-joins" },
-        { key: "lexReading:number:th", reach: "clause", anchor: "number-roles.md#number-as-stance-by-marker" },
+        { key: "lexReading:number:stance", reach: "clause", anchor: "number-roles.md#number-as-stance-by-marker" },
       ],
       boundaryColumn: "outerFrames",
-      // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:th` → `channel`); MAY does not.
+      // A channel carries forward with its offset (carry.ts `CARRY_KEYS`, `overlay:evidential:stance` → `channel`); MAY does not.
       // The channel's own traits (`layer: ground`, `carry: frame`) carry it in `carriedFrame` (traits.ts `carriesOf`).
       carryCite: { anchor: "dated-channel.md#counting-from-now", quote: "your later claims with no channel keep it, and they keep its offset too" },
       // Its layer gives the other value; a `/th/` word drops (read-reply.ts `carries`).

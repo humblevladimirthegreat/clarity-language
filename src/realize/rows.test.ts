@@ -67,14 +67,14 @@ describe("realizer rows: rows given whole", () => {
   });
 
   it("expands a set row into its member rows, each with the set row's prefer", () => {
-    const setRow = rowIn(joinsRelations, "overlay.joinRelation.h");
+    const setRow = rowIn(joinsRelations, "overlay.joinRelation.adverb");
     const prefer = rowIn(joinsRelations, "token.joinRelationH").prefer!;
     const file: GrammarFile = { file: "test.ts", constructions: [{ ...setRow, prefer }] };
-    // Each member row's id names its job (`overlay.include.h`), in the set's order.
+    // Each member row's id names its job (`overlay.include.adverb`), in the set's order.
     const members = membersOf("overlay.joinRelation").map((code) => memberOfCode("overlay.joinRelation", code));
     assert.deepEqual(
       preferRowsOf([file]),
-      members.map((member) => ({ id: `overlay.${member}.h`, prefer })),
+      members.map((member) => ({ id: `overlay.${member}.adverb`, prefer })),
     );
   });
 });

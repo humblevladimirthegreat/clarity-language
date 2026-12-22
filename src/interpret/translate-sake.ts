@@ -41,7 +41,7 @@ export function sakeOf(reading: Reading): SakeClaim | undefined {
   if (thing.details.some((d) => d.frames?.length || d.content?.length || d.hosted)) return undefined;
   const [detail, ...rest] = pred.details;
   const frame = detail?.frames?.length === 1 ? detail.frames[0] : undefined;
-  if (!detail || rest.length || detail.key !== "lexReading:sake:g" || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
+  if (!detail || rest.length || detail.key !== "lexReading:sake:adjective" || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
   if (!frame || frame.key !== detail.key || frame.content?.length || frame.hosted || frame.inner?.length) return undefined;
   if (!Object.keys(frame.values).every((k) => SAKE_VALUES.has(k)) || !frame.values["root"] || !frame.values["stanceVowel"] || !frame.values["ending"]) return undefined;
   return { thing, detail, frame };

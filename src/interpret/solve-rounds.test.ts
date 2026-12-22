@@ -354,7 +354,7 @@ describe("solve: ranks and ties (R1-8, R4c-1, R4c-2 and D17, R4c decisions 1 to 
     const t = translate(r([], ["zazozon zol wohalal gamahum."]), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(most\(dt\("slot:adj","gamahum"\),azozo\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:w"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:nextDescriber"]);
   });
 
   it("R4c-2 (D17): r2, a tie answers either order and says nothing of the quality; r6, three tied pairwise", async () => {
@@ -482,7 +482,7 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.equal(await said(n(["n2"]), "yel zalazun vudurul."), "yes");
     assert.equal(await said(n(["n3"]), "yel zazozon vezuvel."), "yes");
     assert.equal(await said(n(["n5"]), "yel zalazun vudurul."), "yes");
-    assert.deepEqual(translate(n(["n1"]), { lexicon: tables }).notes.map((x) => x.frame.key), ["overlay:evidential:th", "lexReading:number:th"]);
+    assert.deepEqual(translate(n(["n1"]), { lexicon: tables }).notes.map((x) => x.frame.key), ["overlay:evidential:stance", "lexReading:number:stance"]);
     assert.deepEqual((await clashes(n(["n1", "n4"]), base)).clashes.map((x) => x.readings), [["t:0.0", "t:0.1"]]);
   });
 
@@ -728,7 +728,7 @@ describe("solve: NOTIONAL (R4d decision O-6, decision 4)", () => {
 
   it("lk41, NOTIONAL and the sentence it carries to are view(notional(Id), T), never your claim; steps inside it clash", async () => {
     assert.deepEqual(left(lk("lk41")), []);
-    assert.deepEqual(notes(lk("lk41")), ["t:0.0 overlay:notional:th", "t:0.1 carry:notional"]);
+    assert.deepEqual(notes(lk("lk41")), ["t:0.0 overlay:notional:stance", "t:0.1 carry:notional"]);
     assert.equal(await said(lk("lk41"), "yel zazozon vehohel."), "unknown");
     assert.equal(await said(lk("lk41"), "yel zazozon vowurol."), "unknown");
     const program = translate(lk("lk41"), { lexicon: tables }).program;

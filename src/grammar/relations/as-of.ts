@@ -69,7 +69,7 @@ export const grammar = {
     // `overlay.clauseHinge` holds the other hinges too, so plain rows, one per id. The key's `*` keeps the word's own
     // letter (read-context.ts): `/h/` the clause, `/ɡ/` one noun, `/th/` the stances.
     {
-      id: "overlay.asOfLedger.h",
+      id: "overlay.asOfLedger.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
@@ -92,7 +92,7 @@ export const grammar = {
       differ: [["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon hunom bl_#22,7 vehohel al blohahal."]],
     },
     {
-      id: "overlay.asOfLedger.g",
+      id: "overlay.asOfLedger.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -109,7 +109,7 @@ export const grammar = {
     },
     {
       // On `/w/` the word reads this key; inside an as-of pair the reader gives the pair's `slot:asOf` instead.
-      id: "overlay.asOfLedger.w",
+      id: "overlay.asOfLedger.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -122,7 +122,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedger.th",
+      id: "overlay.asOfLedger.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -149,7 +149,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.h",
+      id: "overlay.asOfLedgerResume.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -159,7 +159,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.g",
+      id: "overlay.asOfLedgerResume.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -172,7 +172,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.w",
+      id: "overlay.asOfLedgerResume.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -185,7 +185,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.th",
+      id: "overlay.asOfLedgerResume.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
@@ -201,7 +201,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.h",
+      id: "overlay.asOfBookmark.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
@@ -216,7 +216,7 @@ export const grammar = {
       differ: [["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon henam bl_#22,7 vehohel al blohahal."]],
     },
     {
-      id: "overlay.asOfBookmark.g",
+      id: "overlay.asOfBookmark.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -229,7 +229,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.w",
+      id: "overlay.asOfBookmark.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -242,7 +242,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.th",
+      id: "overlay.asOfBookmark.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -260,7 +260,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.h",
+      id: "overlay.asOfBookmarkResume.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -270,7 +270,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.g",
+      id: "overlay.asOfBookmarkResume.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -283,7 +283,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.w",
+      id: "overlay.asOfBookmarkResume.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
@@ -296,7 +296,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.th",
+      id: "overlay.asOfBookmarkResume.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },

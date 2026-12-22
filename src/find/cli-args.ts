@@ -42,7 +42,7 @@ Several query flags must all match.
 
 Construction IDs are dotted: a head, then parts. Word IDs come from the word alone: word.family.<family>,
 word.reading.<reading>, word.ending.<ending>, word.xFamily.<xFamily>, and overlay.<sense form>.<pos>
-(overlay.patternStrong.th). Parse IDs name a rule or a slot: sentence.* (grammar rules), join.<series>,
+(overlay.patternStrong.stance). Parse IDs name a rule or a slot: sentence.* (grammar rules), join.<series>,
 restrictor.<job>, hook.<form>, number.*, role.*, pointer.*, scope.*, force.*, sake.*, tone.*, resolve.*
 (bindings). List them all with --constructions.
 

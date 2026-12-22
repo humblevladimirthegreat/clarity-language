@@ -1,7 +1,7 @@
 // The rows of because-and-iff.md and fault.md (the causation family): because, unless, even if, the closed hinges
 // and fault; what the engines do today (filled in P3 of grammar-tables-spans-causation).
 //
-// The hinge family row, with its forms `overlay:clause_hinge:th` and `:g`, is in hinge.ts. Here: one word row per
+// The hinge family row, with its forms `overlay:clause_hinge:stance` and `:adjective`, is in hinge.ts. Here: one word row per
 // hinge overlay these pages anchor, reading the family row's form keys, and the `hingeStack` rejection. The closed
 // time hinge `erol` makes no hinge frame (`hingeSense("while.only")` is `while`, a time hinge, scope.ts), so its rows
 // read the class key `overlay:clause_hinge:*:while.only` with no family.
@@ -12,11 +12,11 @@ export const grammar = {
   constructions: [
     // ---- choosing the hinge (because-and-iff.md#choosing-a-hinge) ----
     {
-      id: "overlay.clauseHinge.g.because",
+      id: "overlay.clauseHinge.adjective.because",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge" }],
-      memberId: "overlay.{member}.g",
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      memberId: "overlay.{member}.adjective",
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       accept: [],
       reject: [],
@@ -87,10 +87,10 @@ export const grammar = {
     },
     // ---- closed hinges (because-and-iff.md#closed-hinges) ----
     {
-      id: "overlay.iffEnough.th",
+      id: "overlay.iffEnough.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffEnough" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` says B is enough and no other route leads there:" },
@@ -115,10 +115,10 @@ export const grammar = {
       differ: [["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
     },
     {
-      id: "overlay.iffEnough.g",
+      id: "overlay.iffEnough.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "iffEnough" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
       accept: [{ text: "zerulal gohel blugalal.", teach: true }],
@@ -126,10 +126,10 @@ export const grammar = {
       differ: [["zerulal gohel blugalal.", "zerulal gohem blugalal."]],
     },
     {
-      id: "overlay.iffNeeded.th",
+      id: "overlay.iffNeeded.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffNeeded" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thebel` says B is the only requirement, which English puts as *all it takes*:" },
@@ -146,10 +146,10 @@ export const grammar = {
       differ: [["zazozon vowurol thebel blarl zalazun vezuvel.", "zazozon vowurol thebem blarl zalazun vezuvel."]],
     },
     {
-      id: "overlay.iffNeeded.g",
+      id: "overlay.iffNeeded.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "iffNeeded" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
       accept: [{ text: "zerulal gebel blugalal.", teach: true }],
@@ -158,10 +158,10 @@ export const grammar = {
     },
     {
       // `thoval blurl` parses: `hingeSense("so-that.only")` is `so-that`, an undo host (enforce-structure.ts).
-      id: "overlay.soThatOnly.th",
+      id: "overlay.soThatOnly.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThatOnly" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thovam` is *so that*, your aim for the event, and `thoval` says B is the whole aim:" },
@@ -173,10 +173,10 @@ export const grammar = {
       differ: [["zazozon vowurol thoval blarl zalazun vezuvel.", "zazozon vowurol thovam blarl zalazun vezuvel."]],
     },
     {
-      id: "overlay.soThatOnly.g",
+      id: "overlay.soThatOnly.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "soThatOnly" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
       accept: [{ text: "zalazun goval blugalal.", teach: true }],
@@ -184,7 +184,7 @@ export const grammar = {
       differ: [["zalazun goval blugalal.", "zalazun govam blugalal."]],
     },
     {
-      id: "overlay.whileOnly.h",
+      id: "overlay.whileOnly.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "whileOnly" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only", classNote: "closed time hinge (*only while*), `/h/` or `/ɡ/`" },
@@ -199,7 +199,7 @@ export const grammar = {
       differ: [["zazozon vowurol herol blozulul.", "zazozon vowurol herom blozulul."]],
     },
     {
-      id: "overlay.whileOnly.g",
+      id: "overlay.whileOnly.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "whileOnly" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only" },
@@ -215,11 +215,11 @@ export const grammar = {
     },
     // ---- fault (fault.md#fault) ----
     {
-      id: "overlay.clauseHinge.th.fault",
+      id: "overlay.clauseHinge.stance.fault",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge" }],
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
         { anchor: "fault.md#fault", quote: "With `-l` you say the reason broke a rule that whoever acted could have kept (someone did wrong), and with `-r` you say it was one cause among others." },
@@ -277,9 +277,9 @@ export const grammar = {
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Beginner gave you a hinge for *if*, *only if*, *if and only if* and *because*.", why: "recalls the beginner pages; no form is ruled out" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "The table sets them side by side and adds *only because*.", why: "introduces the table; no form is ruled out" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Sometimes the reason is a fact and the outcome is the part that's only possible.", why: "leads into `blarth` + MAY, which the next sentences show; no form is ruled out" },
-      { anchor: "because-and-iff.md#choosing-a-hinge", quote: "**Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows.", why: "points to #closed-hinges, whose rows (`overlay.iffEnough.th`, `overlay.iffNeeded.th`) state the forms" },
+      { anchor: "because-and-iff.md#choosing-a-hinge", quote: "**Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows.", why: "points to #closed-hinges, whose rows (`overlay.iffEnough.stance`, `overlay.iffNeeded.stance`) state the forms" },
       { anchor: "because-and-iff.md#closed-hinges", quote: "Otherwise keep `-m`, the ending to use [when you're not sure](/knowing#when-unsure): it leaves open whether B is the only one.", why: "advice on choosing the ending; both endings parse" },
-      { anchor: "because-and-iff.md#closed-hinges", quote: "*Only if* doesn't say that, so for *only if* keep `thebem`.", why: "advice to keep `thebem`; `overlay.onlyIf.th` (causation/core.ts) states it" },
+      { anchor: "because-and-iff.md#closed-hinges", quote: "*Only if* doesn't say that, so for *only if* keep `thebem`.", why: "advice to keep `thebem`; `overlay.onlyIf.stance` (causation/core.ts) states it" },
       { anchor: "because-and-iff.md#closed-hinges", quote: "have no closed form, since none of them has a closed reading that matches something English says.", why: "the hand bullets of § Closed-root endings in unassigned-reserved.md keep these; the engine reads the spellings as plain words or whole-stem resumes" },
       { anchor: "because-and-iff.md#intermediate-english-to-ageben", quote: "*There is pressure if and only if there is rain: rain is enough, and no other route leads to it.*", why: "a practice prompt" },
       { anchor: "because-and-iff.md#intermediate-english-to-ageben", quote: "Also correct: `zegewam gewum blerulal.` (*if and only if* in one word, without starting from *enough*)", why: "a practice answer" },
@@ -294,7 +294,7 @@ export const grammar = {
       { anchor: "because-and-iff.md#intermediate-ageben-to-english", quote: "*There is pressure only because there is rain.*", why: "a practice answer's translation" },
       { anchor: "because-and-iff.md#intermediate-ageben-to-english", quote: "z-Ahelan | v-see | [b-bell | [g-so-that.only | bl-departure]]", why: "a practice answer's gloss" },
       { anchor: "because-and-iff.md#intermediate-ageben-to-english", quote: "*Ahelan sees the bell that is only for the departure.*", why: "a practice answer's translation" },
-      { anchor: "because-and-iff.md#intermediate-pick-one", quote: "`gebem` only says rain is needed.", why: "a practice answer; `overlay.iffNeeded.g` states the closed form" },
+      { anchor: "because-and-iff.md#intermediate-pick-one", quote: "`gebem` only says rain is needed.", why: "a practice answer; `overlay.iffNeeded.adjective` states the closed form" },
       // fault.md
       { anchor: "fault.md#beginner-english-to-ageben", quote: "(no one is to blame)", why: "a practice answer's translation note" },
       { anchor: "fault.md#beginner-ageben-to-english", quote: "(no one is to blame)", why: "a practice answer's translation note" },
@@ -310,12 +310,12 @@ export const grammar = {
   summaries: {
     judged: ["fault.md", "because-and-iff.md"],
     noise: [
-      { anchor: "fault.md#fault", quote: "Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`.", why: "advice on choosing the ending from what happened, which the `-l` sentence's reading (`overlay.becauseFault.th`) implies; every ending parses" },
+      { anchor: "fault.md#fault", quote: "Could not have done otherwise (slipped, never told the rule) → `-m` or `-r`.", why: "advice on choosing the ending from what happened, which the `-l` sentence's reading (`overlay.becauseFault.stance`) implies; every ending parses" },
       { anchor: "fault.md#fault", quote: "Hindsight makes an outcome look avoidable → ask whether it was before `-l`, for your own acts too.", why: "advice on judging fault before choosing `-l`; no form is ruled out" },
       { anchor: "fault.md#fault", quote: "Unsure whether there was fault → `thahum` (#when-unsure).", why: "advice on which ending to choose when unsure, a pointer to knowing.md#when-unsure; every ending parses" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact.", why: "advice on choosing among the hinges, whose readings the next sentences and their rows state; no form is ruled out" },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity).", why: "a lexicon gloss of the roots as plain words; no hinge form is ruled out" },
-      { anchor: "because-and-iff.md#closed-hinges", quote: "Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first.", why: "advice on choosing among three forms that read alike (the `same` pairs of `overlay.iffEnough.th` and `overlay.iffNeeded.th` with `thewum`); each parses" },
+      { anchor: "because-and-iff.md#closed-hinges", quote: "Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first.", why: "advice on choosing among three forms that read alike (the `same` pairs of `overlay.iffEnough.stance` and `overlay.iffNeeded.stance` with `thewum`); each parses" },
     ],
     pending: [
       { anchor: "fault.md#fault", quote: "Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`).", why: "the solver keeps the outcome and the condition claimed under MAY right before *because* (ruling R4b-5, the `stance.may` over `hinge.because` pair in knowing/may.ts): after `zazozon vudurul thomam thahul blarl zalazun vezuyol.`, `yel zazozon vudurul.` and `yel zalazun vezuyol.` answer yes; only the cause link and its fault marker are hedged" },

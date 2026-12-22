@@ -300,7 +300,7 @@ const claimText = (claim: Claim): string =>
  * words with `blar` (*what for?*, *under what condition?*) wait for their rows.
  */
 const whyFrame = (question: Reading): Reading["frames"][number] | undefined =>
-  question.frames.find((f) => f.key === "overlay:clause_hinge:th" && /^because(\.|$)/.test(f.values["gloss"] ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === SERIES.and);
+  question.frames.find((f) => f.key === "overlay:clause_hinge:stance" && /^because(\.|$)/.test(f.values["gloss"] ?? "") && f.hosted?.kind === "blank" && f.hosted.word.family?.kind === "joinMarker" && f.hosted.word.family.series === SERIES.and);
 
 /**
  * The fill job (R4c-9 to R4c-11, D10; questions.md#fill-ask, #fill-all, fill-ask-roles.md#fill-ask-arity): what fills

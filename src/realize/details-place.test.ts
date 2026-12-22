@@ -22,7 +22,7 @@ import { placeDetail } from "./details-place.js";
 describe("placeDetail", () => {
   it("writes a locative relation before the verb", () => {
     const placed = out();
-    assert.equal(placeDetail(detail("place", "overlay:locative:h", { gloss: "in" }, HOSTED), placed, context()), true);
+    assert.equal(placeDetail(detail("place", "overlay:locative:adverb", { gloss: "in" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-in | bl-x]"]);
   });
   it("buffers an extra-noun hook, keeping a from-to pair in one bracket", () => {

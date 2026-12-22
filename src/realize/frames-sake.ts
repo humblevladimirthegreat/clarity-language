@@ -60,11 +60,11 @@ export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): stri
 }
 
 /**
- * A plain degree word (a `slot:w` degree detail with nothing on it), as the reader puts one on a sake frame (read.ts
+ * A plain degree word (a `slot:nextDescriber` degree detail with nothing on it), as the reader puts one on a sake frame (read.ts
  * `frameDetails`, read-terms.ts `modifier`).
  */
 function plainDegree(d: MeaningDetail): boolean {
-  return d.key === "slot:w" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;
+  return d.key === "slot:nextDescriber" && d.kind === "degree" && !d.content && !d.hosted && !d.details?.length && !d.frames?.length;
 }
 
 /** Whether the reader puts degree words on the frame: a `/th/` sake word, or a `/w/` feeling word (one with its emotion tail). */
@@ -131,7 +131,7 @@ export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables)
     return [...sakeDegrees(frame, tables), sakeWordAlone(frame, tables)];
   });
   const degrees = (detail.details ?? []).map((d) => {
-    if (d.key !== "slot:w" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);
+    if (d.key !== "slot:nextDescriber" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);
     return plainWord(d, "w", d.values["root"], tables);
   });
   const word = unit([...degrees, ...words, `g-${gloss}`]);

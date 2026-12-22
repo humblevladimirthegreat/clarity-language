@@ -13,7 +13,7 @@ export const grammar = {
   constructions: [
     // ---- the bar: a stance word right before a rank join ----
     {
-      id: "sentence.zCoordPart.bar",
+      id: "sentence.subjectCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
@@ -84,7 +84,7 @@ export const grammar = {
       ],
     },
     {
-      id: "sentence.dCoordPart.bar",
+      id: "sentence.objectCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
@@ -116,7 +116,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.bCoordPart.bar",
+      id: "sentence.extraNounCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",

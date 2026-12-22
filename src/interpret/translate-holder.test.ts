@@ -24,13 +24,13 @@ describe("translate: another channel inside a holder's view (row 53, holder.md#w
     assert.match(t.program, /^holds\(view\(azozo,uduru\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(t.program, /^via\("t:0\.0",clues\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(uduru/m);
-    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:th"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:stance"]);
     assert.equal(await ask(["zalazun theyomazozon thugem vudurul."], "zalazun theyomazozon vudurul."), "yes");
     assert.equal(await ask(["zalazun theyomazozon thugem vudurul."], "zalazun vudurul."), "unknown");
   });
 
   it("MAY as the seam word over another channel, or a stance number beside it, stays left", () => {
-    assert.deepEqual(left("zalazun thomamazozon thugem vudurul."), ["overlay:evidential:th"]);
+    assert.deepEqual(left("zalazun thomamazozon thugem vudurul."), ["overlay:evidential:stance"]);
     assert.deepEqual(left("zalazun theyomazozon thebam throgel vudurul."), ["frameCombination"]);
   });
 });
@@ -49,7 +49,7 @@ describe("translate: grounds on a holder's seam word (row 87, holder.md#what-the
 
   it("grounds after another channel under the holder stay left, and the holder's", async () => {
     const text = "zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.";
-    assert.deepEqual(left(text), ["overlay:evidential:th"]);
+    assert.deepEqual(left(text), ["overlay:evidential:stance"]);
     assert.equal(await ask([text], "zahelan vozumul."), "unknown");
   });
 });
@@ -60,7 +60,7 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, []);
       assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
+      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:stance"]);
       assert.equal(await ask([text], "zazozon vowurol."), "yes");
     }
   });
@@ -70,7 +70,7 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
       const t = translate(logOf(text), { lexicon: tables });
       assert.deepEqual(t.left, []);
       assert.match(t.program, /^holds\(view\(azozo,uduru\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
-      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
+      assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:stance"]);
       assert.equal(await ask([text], "zalazun theyomazozon vudurul."), "yes");
       assert.equal(await ask([text], "zalazun vudurul."), "unknown");
     }
@@ -82,15 +82,15 @@ describe("translate: an attitude or speech manner (rows 54 and 55, feelings.md#s
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(t.program, /^holds\(sake\(owuro\(z\(azozo\)\),alazu,/m);
-    assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:th"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["slot:stance"]);
     assert.equal(await ask([text], "zazozon vowurol."), "yes");
   });
 
   it("beside another frame, a carried channel, or another channel under a holder, it stays left", () => {
     for (const text of ["zalazun theguyom thomam vudurul.", "zalazun theguyom theyomazozon thugem vudurul.", "zazozon thugem theguyom vowurol thudathum."]) {
-      assert.deepEqual(left(text), [text.includes("thudathum") ? "overlay:evidential:th" : "slot:th"], text);
+      assert.deepEqual(left(text), [text.includes("thudathum") ? "overlay:evidential:stance" : "slot:stance"], text);
     }
-    assert.deepEqual(translate(logOf("zalazun thebam vudurul.", "zazozon theguyom vowurol."), { lexicon: tables }).left.map((l) => l.key), ["slot:th"]);
+    assert.deepEqual(translate(logOf("zalazun thebam vudurul.", "zazozon theguyom vowurol."), { lexicon: tables }).left.map((l) => l.key), ["slot:stance"]);
   });
 });
 
@@ -105,7 +105,7 @@ describe("translate: MIRATIVE (row 71, mirative.md#mirative)", () => {
     for (const text of ["zalazun themem vudurul.", "zalazun themel vudurul.", "zalazun themer vudurul."]) {
       const t = notes(text);
       assert.match(t.program, /^holds\(uduru\(z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m, text);
-      assert.deepEqual(t.keys, ["overlay:mirative:th"], text);
+      assert.deepEqual(t.keys, ["overlay:mirative:stance"], text);
       assert.equal(await ask([text], "zalazun vudurul."), "yes", text);
       assert.equal(await ask([text], "zalazun vowurol."), "unknown", text);
     }
@@ -114,22 +114,22 @@ describe("translate: MIRATIVE (row 71, mirative.md#mirative)", () => {
   it("beside your own channel, stated or carried: the channel's row, both in the notes", async () => {
     const stated = notes("zalazun thugem themel vowurol.");
     assert.match(stated.program, /^holds\(owuro\(z\(alazu\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.deepEqual(stated.keys.sort(), ["overlay:evidential:th", "overlay:mirative:th"]);
+    assert.deepEqual(stated.keys.sort(), ["overlay:evidential:stance", "overlay:mirative:stance"]);
     assert.equal(await ask(["zalazun thugem themel vowurol."], "zalazun vowurol."), "yes");
     const carried = notes("zalazun thebam vudurul.", "zazozon themem vowurol.");
     assert.match(carried.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.1"\)\.$/m);
-    assert.deepEqual(carried.keys, ["overlay:evidential:th", "overlay:mirative:th"]);
+    assert.deepEqual(carried.keys, ["overlay:evidential:stance", "overlay:mirative:stance"]);
   });
 
   it("beside an attitude or your own motive word: their rows, the surprise in the notes", async () => {
     const hoped = notes("zazozon theguyom themem vowurol.");
     assert.match(hoped.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.deepEqual(hoped.keys, ["slot:th", "overlay:mirative:th"]);
+    assert.deepEqual(hoped.keys, ["slot:stance", "overlay:mirative:stance"]);
     assert.equal(await ask(["zazozon theguyom themem vowurol."], "zazozon vowurol."), "yes");
     const motive = notes("zazozon themem vowurol thudathum blalazun.");
     assert.match(motive.program, /^holds\(owuro\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(motive.program, /^holds\(sake\(owuro\(z\(azozo\)\),alazu,/m);
-    assert.deepEqual(motive.keys, ["overlay:mirative:th"]);
+    assert.deepEqual(motive.keys, ["overlay:mirative:stance"]);
     assert.equal(await ask(["zazozon themem vowurol thudathum blalazun."], "zazozon vowurol."), "yes");
   });
 
@@ -141,10 +141,10 @@ describe("translate: MIRATIVE (row 71, mirative.md#mirative)", () => {
 
   it("with a holder, stated or carried, or beside any other frame, it stays left", () => {
     for (const text of ["zalazun themem theyomazozon vudurul.", "zazozon themem thomam vowurol.", "zazozon themem hual vowurol.", "zazozon haram themem vowurol.", "zazozon theyum themem vowurol.", "zazozon themem themel vowurol."]) {
-      assert.deepEqual(left(text), ["overlay:mirative:th"], text);
+      assert.deepEqual(left(text), ["overlay:mirative:stance"], text);
     }
-    assert.deepEqual(left("zazozon thugem themem vowurol thudathum."), ["overlay:evidential:th"]);
-    assert.deepEqual(translate(logOf("zalazun theyomazozon vudurul.", "zazozon themem vowurol."), { lexicon: tables }).left.map((l) => l.key), ["overlay:mirative:th"]);
+    assert.deepEqual(left("zazozon thugem themem vowurol thudathum."), ["overlay:evidential:stance"]);
+    assert.deepEqual(translate(logOf("zalazun theyomazozon vudurul.", "zazozon themem vowurol."), { lexicon: tables }).left.map((l) => l.key), ["overlay:mirative:stance"]);
   });
 });
 
@@ -161,7 +161,7 @@ describe("translate: \`uom\` and its stance beside another word of yours (row 63
     const stated = read("zazozon vowurol uom thagom thebam.");
     assert.match(stated.program, walk);
     assert.match(stated.program, againstPlan);
-    assert.deepEqual(stated.keys, ["overlay:evidential:th"]);
+    assert.deepEqual(stated.keys, ["overlay:evidential:stance"]);
     assert.equal(await ask(["zazozon vowurol uom thagom thebam."], "zazozon vowurol."), "yes");
     const carried = read("zalazun thebam vudurul.", "zazozon vowurol uom thagom.");
     assert.match(carried.program, /^holds\(against\(owuro\(z\(azozo\)\),plan\(sp\("a"\)\)\)\) :- on\("t:0\.1"\)\.$/m);
@@ -173,14 +173,14 @@ describe("translate: \`uom\` and its stance beside another word of yours (row 63
     assert.match(t.program, /^holds\(plan\(owuro\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.match(t.program, /^holds\(against\(owuro\(z\(azozo\)\),channel\(reported,sp\("a"\)\)\)\) :- holds\(owuro\(z\(azozo\)\)\), on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, walk);
-    assert.deepEqual(t.keys, ["overlay:plan:th"]);
+    assert.deepEqual(t.keys, ["overlay:plan:stance"]);
     assert.equal(await ask([text], "zazozon vowurol."), "unknown");
     assert.equal(await ask([text], "zazozon thagom vowurol."), "yes");
     assert.equal(await ask([text], text), "yes");
   });
 
   it("beside an attitude, your own motive word or MIRATIVE: each read as it is without the pair (items 17 to 19)", async () => {
-    for (const [text, keys] of [["zazozon theguyom vowurol uom thagom.", ["slot:th"]], ["zazozon vowurol uom thagom thudathum blalazun.", []], ["zazozon vowurol uom thagom themem.", ["overlay:mirative:th"]], ["zazozon theguyom themem vowurol uom thagom.", ["slot:th", "overlay:mirative:th"]]] as const) {
+    for (const [text, keys] of [["zazozon theguyom vowurol uom thagom.", ["slot:stance"]], ["zazozon vowurol uom thagom thudathum blalazun.", []], ["zazozon vowurol uom thagom themem.", ["overlay:mirative:stance"]], ["zazozon theguyom themem vowurol uom thagom.", ["slot:stance", "overlay:mirative:stance"]]] as const) {
       const t = read(text);
       assert.match(t.program, walk, text);
       assert.match(t.program, againstPlan, text);
@@ -208,15 +208,15 @@ describe("translate: \`uom\` and its stance beside another word of yours (row 63
 
   it("beside any other frame, a holder, or a word of yours no row reads it with, it stays left", () => {
     for (const [text, key] of [
-      ["zazozon theguyom vowurol uom thagom thomam.", "slot:th"],
-      ["zazozon thugem theguyom vowurol uom thagom.", "overlay:evidential:th"],
-      ["zazozon thalom vowurol uom thebam thagom.", "overlay:want:th"],
-      ["zalazun haram vudurul uom thagom thebam.", "overlay:residue:h"],
+      ["zazozon theguyom vowurol uom thagom thomam.", "slot:stance"],
+      ["zazozon thugem theguyom vowurol uom thagom.", "overlay:evidential:stance"],
+      ["zazozon thalom vowurol uom thebam thagom.", "overlay:want:stance"],
+      ["zalazun haram vudurul uom thagom thebam.", "overlay:residue:adverb"],
       ["zazozon vowurol uom thagom theyomalazun.", "frameCombination"],
     ] as const) {
       assert.deepEqual(left(text), [key], text);
     }
-    assert.deepEqual(translate(logOf("zazozon thebam vowurol.", "zalazun theguyom vudurul uom thagom."), { lexicon: tables }).left.map((l) => l.key), ["slot:th"]);
+    assert.deepEqual(translate(logOf("zazozon thebam vowurol.", "zalazun theguyom vudurul uom thagom."), { lexicon: tables }).left.map((l) => l.key), ["slot:stance"]);
   });
 
   it("the fixture's questions (solve-contrary.txt)", async () => {
@@ -262,7 +262,7 @@ describe("translate: an intention, yours or a holder's (rows 56 and 57, intentio
   });
 
   it("stacked, under MAY as the seam word, or on a list claim, it stays left", () => {
-    for (const [text, key] of [["zuwen thalol thagom vowurol.", "overlay:want:th"], ["zazozon thomamazozon thagom vowurol.", "overlay:plan:th"], ["zazozon zalazun zal thagom vowurol.", "overlay:plan:th"]]) {
+    for (const [text, key] of [["zuwen thalol thagom vowurol.", "overlay:want:stance"], ["zazozon thomamazozon thagom vowurol.", "overlay:plan:stance"], ["zazozon zalazun zal thagom vowurol.", "overlay:plan:stance"]]) {
       assert.deepEqual(left(text!), [key], text);
     }
   });

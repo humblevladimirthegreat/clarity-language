@@ -13,7 +13,7 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 
 /** The MAY stance (knowing.md#follow-up-endings-may): its `-l` form, `thomal`, asks whether it is so. */
-const MAY = "overlay:may:th";
+const MAY = "overlay:may:stance";
 /** The universal restrictor `hual` / `huam` (usually-vs-must.md#a-general-claim-and-how-you-know-it). */
 const RESTRICTOR = "lexReading:restrictor";
 /** The only weak strength: `-r`, evidence you could only gesture at (evidentiality.md#evidence-strength). */

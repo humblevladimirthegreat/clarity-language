@@ -178,10 +178,10 @@ export const grammar = {
     // ---- topic words and dependents (`#topic-dependents`) ----
     {
       // The one `/h/` of-relation this family anchors, with the `reads` of the five in relations/of-and-locative.ts.
-      id: "overlay.about.h",
+      id: "overlay.about.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "about" }],
-      reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
+      reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       status: "allowed",
       cite: [
         { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },

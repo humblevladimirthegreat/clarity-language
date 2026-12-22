@@ -91,7 +91,7 @@ function pairClaims(claim: Claim): MemberClaims | undefined {
   }
   const d = shared[0];
   if (hosted.length || shared.length !== 1 || !d || d.hosted || d.details?.length || d.words.length !== 1) return undefined;
-  if (d.key !== "overlay:likeness:g" || d.values["role"] !== "distribute" || d.words[0]!.family.kind !== "content") return undefined;
+  if (d.key !== "overlay:likeness:adjective" || d.values["role"] !== "distribute" || d.words[0]!.family.kind !== "content") return undefined;
   return { claims: likenessPairs(z, d).map((pair) => ({ claim: pair })), used: [d] };
 }
 

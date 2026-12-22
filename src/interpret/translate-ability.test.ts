@@ -37,7 +37,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     // The ability vowel is part of the stem, so another vowel resumes nothing and is an activity of its own.
     assert.deepEqual(acts("zazozon hodaxol. zalazun hodaxar."), ['act(unnamed("t:0.0"),z(azozo))', 'act(unnamed("t:0.1"),z(alazu))']);
     // An antecedent that named its activity has no row yet.
-    assert.deepEqual(tr("zazozon hodaxol dodozel vowurol. zalazun hodaxor.").left.map((l) => `${l.reading} ${l.reason} ${l.key}`), ["t:0.1 noRow overlay:ability:h"]);
+    assert.deepEqual(tr("zazozon hodaxol dodozel vowurol. zalazun hodaxor.").left.map((l) => `${l.reading} ${l.reason} ${l.key}`), ["t:0.1 noRow overlay:ability:adverb"]);
   });
 
   it("`oda` on /h/ with a verb is the same term as the vowel in the verb", async () => {
@@ -189,6 +189,6 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
 
   it("an ability beside another frame stays left", () => {
     assert.deepEqual(tr("zazozon thomam vozuyexal.").left.map((l) => l.key), ["xFamily:ability"]);
-    assert.deepEqual(tr("zazozon thomam hodaxal dodozel vowurol.").left.map((l) => l.key), ["overlay:ability:h"]);
+    assert.deepEqual(tr("zazozon thomam hodaxal dodozel vowurol.").left.map((l) => l.key), ["overlay:ability:adverb"]);
   });
 });

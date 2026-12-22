@@ -22,8 +22,8 @@ import type { PartyEvidence, ViewMatch } from "./view.js";
 import { ENDING } from "../parse/ending-jobs.js";
 
 /** The speaker's channel frame's key and member, and the `th#N` hand number's key, as `project` gives them. */
-const CHANNEL = "overlay:evidential:th";
-const HAND = "lexReading:number:th";
+const CHANNEL = "overlay:evidential:stance";
+const HAND = "lexReading:number:stance";
 
 /**
  * An added channel's strength ending: `-m`, the form to use when unsure of the strength (evidentiality.md#evidence-strength,

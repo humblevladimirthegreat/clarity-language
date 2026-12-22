@@ -61,7 +61,7 @@ export const grammar = {
     // ---- the part consonant and the reach vowel (trace only: `role.part.${part}`, `role.scope.${reachVowel}`) ----
     // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
     {
-      id: "role.part.z",
+      id: "role.part.subject",
       idKey: "xFamily:role",
       shape: "word",
       summary: "agent z",
@@ -72,7 +72,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.d",
+      id: "role.part.object",
       idKey: "xFamily:role",
       shape: "word",
       summary: "patient d",
@@ -89,7 +89,7 @@ export const grammar = {
       differ: [["zazozon dogozel vayebel. zwudayeber veruvol.", "zazozon dogozel vayebel. zwuzayeber veruvol."]],
     },
     {
-      id: "role.part.b",
+      id: "role.part.extraNoun",
       idKey: "xFamily:role",
       shape: "word",
       summary: "recipient b",

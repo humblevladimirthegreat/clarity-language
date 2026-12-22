@@ -20,7 +20,7 @@ export type EntrySource = { id: string; file: string; entry: RegistryEntry; site
 /** What a rejection id's entry rests on: the id, the row that carries the message, and where the row sits. */
 export type MessageSource = { id: string; file: string; row: string; message: string; messageAt?: string; site: string | undefined };
 
-/** An overlay row's construction id prefix: `overlay.<job>.<pos>`, whose summary is its inventory row's. */
+/** An overlay row's construction id prefix: `overlay.<job>.<role>` (the role by job), whose summary is its inventory row's. */
 export const OVERLAY_PREFIX = "overlay.";
 
 /** The slot index a set row expands over: its first slot that names a set and no root (as `expandRows` takes it). */
@@ -105,15 +105,15 @@ export function registryOf(files: readonly GrammarFile[]): {
   return { constructions, overlayReaders, rejections };
 }
 
-/** An overlay inventory row, as `constructionRegistry` reads it (`data/lexicon-overlays.csv`). */
-export type OverlayEntrySource = { job: string; senseForm: string; pos: string; anchor: string; kind: string; gloss: string };
+/** An overlay inventory row, as `constructionRegistry` reads it (`data/lexicon-overlays.csv`, its role read by the tables). */
+export type OverlayEntrySource = { job: string; senseForm: string; role: string; anchor: string; kind: string; gloss: string };
 
 /** The registry of the given files with one `overlay.*` entry per overlay row: its anchor and gloss, and its row's `reader`. */
 export function constructionRegistryOf(files: readonly GrammarFile[], overlays: Iterable<OverlayEntrySource>): Map<string, ConstructionEntry> {
   const { constructions, overlayReaders } = registryOf(files);
   const registry = new Map(constructions);
   for (const o of overlays) {
-    const id = `${OVERLAY_PREFIX}${o.job}.${o.pos}`;
+    const id = `${OVERLAY_PREFIX}${o.job}.${o.role}`;
     const reader = overlayReaders.get(id);
     registry.set(id, { anchor: o.anchor, summary: `${o.kind} overlay ${o.gloss}`, ...(reader ? { reader } : {}) });
   }

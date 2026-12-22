@@ -42,11 +42,11 @@ export const isOpenList = (frame: MeaningFrame): boolean =>
 
 /** A decision for now: `thoger`. */
 export const isRevisable = (frame: MeaningFrame): boolean =>
-  frame.family === "intention" && frame.key === "overlay:decision:th" && frame.values["ending"] === ENDING.resume;
+  frame.family === "intention" && frame.key === "overlay:decision:stance" && frame.values["ending"] === ENDING.resume;
 
 /** A sketch plan: `thagor`. */
 export const isSketch = (frame: MeaningFrame): boolean =>
-  frame.family === "intention" && frame.key === "overlay:plan:th" && frame.values["ending"] === ENDING.resume;
+  frame.family === "intention" && frame.key === "overlay:plan:stance" && frame.values["ending"] === ENDING.resume;
 
 /**
  * Consent: the say of someone the act affects (permission-consent.md#consent): the one it is done to (`d`) or the

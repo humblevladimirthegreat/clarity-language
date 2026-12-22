@@ -21,7 +21,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("feelings.md: a feeling root on /th/ is a speaker attitude; the same root as a label is the claim", () => {
     const [stance] = read("z-Azozon | th-hostility | v-walk");
-    assert.deepEqual([families(stance!), frame(stance!, "attitude").key], [["attitude"], "slot:th"]);
+    assert.deepEqual([families(stance!), frame(stance!, "attitude").key], [["attitude"], "slot:stance"]);
     const [label] = read("z-speaker | g-angry");
     assert.deepEqual(families(label!), []);
   });
@@ -266,7 +266,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
   it("clause.md:97: concern covers the new dog, which covers the doubt (clause.md#which-covers-which, joins.md#everything-ua)", () => {
     const [reading] = placedAll("th-concern | z-dog | th-doubt | v-walk");
     const [concern, dog, doubt] = reading!.frames.map((f) => f.words[0]!.raw);
-    assert.deepEqual(reading!.frames.map((f) => f.key), ["slot:th", "slot:newMember", "slot:th"]);
+    assert.deepEqual(reading!.frames.map((f) => f.key), ["slot:stance", "slot:newMember", "slot:stance"]);
     assert.deepEqual(byWord(reading!), [`${concern}>${dog}`, `${concern}>${doubt}`, `${dog}>${doubt}`]);
     assert.equal(reading!.frames[1]!.hosted, reading!.claim.roles.subject);
   });
@@ -339,14 +339,14 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
 
   it("a hook's landmark brings in a new member: its frame hosts the landmark and covers a later stance word", () => {
     const [reading] = placedAll("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
-    assert.deepEqual([reading!.frames.map((f) => f.key), orders(reading!)], [["slot:newMember", "overlay:may:th"], ["binder>stance rule"]]);
+    assert.deepEqual([reading!.frames.map((f) => f.key), orders(reading!)], [["slot:newMember", "overlay:may:stance"], ["binder>stance rule"]]);
     const hook = reading!.claim.details.find((d) => d.hosted);
     assert.equal(reading!.frames[0]!.hosted, hook?.hosted);
   });
 
   it("a role phrase of a verb-list item is a new member of that item's reading; a shared one, of the clause's", () => {
     const [reading] = placedAll("z-Azozon | [v-see | [d-bird | v-eat] | v-and] | th-MAY");
-    assert.deepEqual(reading!.frames.map((f) => f.key), ["overlay:may:th"]);
+    assert.deepEqual(reading!.frames.map((f) => f.key), ["overlay:may:stance"]);
     const verb = reading!.claim.verb;
     const item = verb?.kind === "list" ? verb.members.find((m) => m.kind === "clause") : undefined;
     const inner = item?.kind === "clause" ? item.reading : undefined;
@@ -357,7 +357,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
 
   it("a call commutes with every frame in its clause and is no force frame (speech-moves.md#vocative)", () => {
     const [reading] = placedAll("y-Azozon | y-question | z-Azozon | v-walk | th-MAY");
-    assert.deepEqual([reading!.frames.map((f) => `${f.family} ${f.key}`), orders(reading!), reading!.frames[0]!.party?.kind], [["call edge:vocative", "force edge:force", "stance overlay:may:th"], ["force>stance rule"], "thing"]);
+    assert.deepEqual([reading!.frames.map((f) => `${f.family} ${f.key}`), orders(reading!), reading!.frames[0]!.party?.kind], [["call edge:vocative", "force edge:force", "stance overlay:may:stance"], ["force>stance rule"], "thing"]);
   });
 
   it("a greeting gets a greeting frame; a one-name answer after the act word does not (word-endings.md#greeting, questions.md#fill-ask)", () => {
@@ -905,7 +905,7 @@ describe("reader (C13): values the realizer reads", () => {
       const [holder] = bar!.inner ?? [];
       assert.equal(holder?.key, "xFamily:holder", text);
       assert.ok(holder?.party?.kind === "thing" && holder.party.root === "alazu", text);
-      assert.ok(holder?.inner?.[0]?.key === "overlay:evidential:th" && holder.inner[0].holderHost, text);
+      assert.ok(holder?.inner?.[0]?.key === "overlay:evidential:stance" && holder.inner[0].holderHost, text);
       assert.ok(!reading!.frames.some((f) => f.family === "holder" || f.holderHost), text);
       assert.deepEqual(reading!.unread, [], text);
     }
@@ -996,7 +996,7 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
 describe("reader (C14): values the realizer reads", () => {
   it("pronouns.md#resume-r: a plain `/h/` resume hosts its pronoun, with the thing it names", () => {
     const [, second] = readText("zazozon varowem. zalazun hazozor vemowul.", tables);
-    const resume = second!.claim.details.find((d) => d.key === "unit:h");
+    const resume = second!.claim.details.find((d) => d.key === "unit:adverb");
     assert.ok(resume?.hosted?.kind === "pronoun" && resume.hosted.antecedent?.kind === "thing" && resume.hosted.antecedent.root === "azozo");
   });
 

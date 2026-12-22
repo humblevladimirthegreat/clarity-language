@@ -44,13 +44,13 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
   it("a hosted relation with no model gives each ordered pair of members, on /h/ the clause and on SHARED /ɡ/ row 28's term", async () => {
     const h = tr("zazozon zalazun zal hewem vowurol.");
     assert.deepEqual(h.left, []);
-    const pair = (a: string, b: string) => `owuro(z(${a}),w(dt("overlay:likeness:h","hewem",${b},w)))`;
+    const pair = (a: string, b: string) => `owuro(z(${a}),w(dt("overlay:likeness:adverb","hewem",${b},w)))`;
     assert.deepEqual(derived(h.program).map((d) => d[0]), [pair("azozo", "alazu"), pair("alazu", "azozo")]);
     assert.equal(await ask(["zazozon zalazun zal hewem vowurol."], "yel zazozon hewem blalazun vowurol."), "yes");
     assert.equal(await ask(["zazozon zalazun zal hewem vowurol."], "yel zazozon hewem blahelan vowurol."), "unknown");
     const g = tr("zazozon zalazun zal gewem vowurol.");
     assert.deepEqual(g.left, []);
-    const like = (a: string, b: string) => `isa(${a},kd(ewe,w(dt("overlay:likeness:g","gewem",${b},w))))`;
+    const like = (a: string, b: string) => `isa(${a},kd(ewe,w(dt("overlay:likeness:adjective","gewem",${b},w))))`;
     assert.deepEqual(derived(g.program), [[like("azozo", "alazu"), 'owuro(z(ls("t:0.0",z)))'], [like("alazu", "azozo"), 'owuro(z(ls("t:0.0",z)))']]);
     // Row 28, the verbless case: the same terms as the list's own heads, with no term to hold from.
     const verbless = tr("zazozon zalazun zal gewem.");

@@ -132,7 +132,7 @@ export const grammar = {
       reject: ["harth", "tharn", "warl", "harl", "thorm", "hurm", "worth", "thern", "haern", "thuorn", "zazozon waern vowurol.", "zazozon vowurol huarn."],
     },
     {
-      id: "reserved.standInRole.v",
+      id: "reserved.standInRole.verb",
       shape: "word",
       complementOf: "standInRole",
       slots: [{ roles: ["verb"], set: "parser.JOIN_SERIES", endings: ["standInLocked", "standInOpen", "standInBack"] }],
@@ -251,13 +251,13 @@ export const grammar = {
     // `gohevem` takes the stand-in before it, `glohevem` the one after it: the side follows the marker's `gl-`, which no
     // partner field states (run-state R8, Fields).
     {
-      id: "overlay.unpicked.g",
+      id: "overlay.unpicked.adjective",
       shape: "word",
       reader: "`g-UNPICKED` right after a stand-in on `-rm` (or `gl-UNPICKED` right before it) leaves the stand-in's ending choice open: `z-X | v-tell | b-Y | [d-to-clause.open | g-UNPICKED] | v-sit` = X tells Y to sit, with no claim whether that is the whole instruction or only its gist. It never adds a meaning of its own; drop it and the stand-in reads as its usual `-rm`.",
       slots: [{ roles: ["adjective"], set: "overlay.unpicked" }],
       reads: {
         class: "detail:unpicked",
-        classKey: "overlay:unpicked:g",
+        classKey: "overlay:unpicked:adjective",
         attaches: "word",
         classNote: "Beside a stand-in on `-rm` (`gohevem` right after it, `glohevem` right before it): a detail of the stand-in's `standIn` link (`details`), not one of its adjectives; the link's `values.ending` moves to `values.unpicked`",
       },
@@ -585,7 +585,7 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "Azozon says so).", why: "the second sentence of the example's English gloss; no rule" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rl` / `-rm` hold a place for the next sentence instead.", why: "recalls the forward stand-ins of #stand-in and dependents.md, whose rows state them; no form is ruled out here" },
       { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer.", why: "a pattern to learn the five verbs by, tying their vowels to the polar words; the spellings and readings are the sentence before's, and no form is ruled out" },
-      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "One fixed form per content type, no locked / open pair.", why: "says the `-rn` words have no open form beside them; it names no spelling to rule out (`varl` and `varm` are reserved by `reserved.standInRole.v`, for another reason)" },
+      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "One fixed form per content type, no locked / open pair.", why: "says the `-rn` words have no open form beside them; it names no spelling to rule out (`varl` and `varm` are reserved by `reserved.standInRole.verb`, for another reason)" },
     ],
     pending: [
       { anchor: "stand-in-vowels.md#stand-in", quote: "One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`).", why: "the reading leaves the dependent's subject empty (`zazozon vezuyol balazun dorl vehohel.`: `claim verb vehohel` with no `/z/`), and no field states which role fills it (run-state R8, Differences 1)" },
@@ -594,7 +594,7 @@ export const grammar = {
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it.", why: "the reader looks back over everything said (`earlierFor`, read.ts: `derth` after a *by the way* still finds the question), a scope rule that no row field states (run-state R8, Fields)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
       { anchor: "stand-in-vowels.md#stand-in-back", quote: "A greeting claims nothing → a hello is skipped; a bare name that answers a question is content.", why: "the reader passes over a greeting (`zalazun vehohel. ahelan. zazozon vezuyol darth.`: `darth` to the first sentence), by `earlierFor` (read.ts), a scope rule that no row field states (run-state R8, Fields)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan).", why: "the reader orders so (`thahum blarth` first: `overlay:clause_hinge:th > overlay:plan:th`; last: the reverse), by the hinge family's `order: text`, whose `textCites` name this section; a family row's cite backs no sentence, and no construction row states it" },
+      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan).", why: "the reader orders so (`thahum blarth` first: `overlay:clause_hinge:stance > overlay:plan:stance`; last: the reverse), by the hinge family's `order: text`, whose `textCites` name this section; a family row's cite backs no sentence, and no construction row states it" },
     ],
   },
 } satisfies GrammarFile;

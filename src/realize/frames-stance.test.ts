@@ -25,7 +25,7 @@ function realized(text: string): string[] {
   });
 }
 const writers = hostedWriters(() => undefined, tables);
-const frame = (values: Record<string, string>): MeaningFrame => ({ family: "attitude", key: "slot:th", values }) as unknown as MeaningFrame;
+const frame = (values: Record<string, string>): MeaningFrame => ({ family: "attitude", key: "slot:stance", values }) as unknown as MeaningFrame;
 
 describe("stance word resumes", () => {
   it("write a stance word on -r as its root's resume", () => {
@@ -43,7 +43,7 @@ describe("stance word places", () => {
     // (clause.md#which-covers-which).
     assert.deepEqual(realized("zanal thebam blalazun throdol el blubogal."), ["zanal thebam blalazun throdol el blubogal."]);
     // `stancePlace` counts only `lexReading:restrictor` under a stance word in verb-first order: a `/w/` answer
-    // (`lexReading:restrictor:w`) stands alone in its reply, since `huvum wal.` and `wal huvum.` do not read, so no stance
+    // (`lexReading:restrictor:nextDescriber`) stands alone in its reply, since `huvum wal.` and `wal huvum.` do not read, so no stance
     // word can cover one (fill-ask-jobs.md#short-replies).
     assert.deepEqual(realized("yel war guzemel zazozon. yel wal."), ["yel zazozon war guzemel.", "yel wal."]);
   });

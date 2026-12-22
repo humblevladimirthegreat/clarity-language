@@ -13,17 +13,17 @@ export const grammar = {
   constructions: [
     // ---- respectively (`wubam`) ----
     {
-      id: "overlay.respectively.w",
+      id: "overlay.respectively.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.pairing", root: "respectively" }],
-      reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
+      reads: { class: "link", classKey: "overlay:pairing:nextDescriber", classNote: "*Respectively*: pairs two lists' members by position" },
       solve: {
         fn: "Translator.verbJoin",
         heads: [{ term: "T[v]", over: "verb", body: ["member(ls(Id, P), X, k)"] }],
         table: {
           row: 44,
           title: "*Respectively* pairs a verb list with the subject list (R4d-10)",
-          keys: "`overlay:pairing:w` (link) on a verb list",
+          keys: "`overlay:pairing:nextDescriber` (link) on a verb list",
           anchors: "`list-structure.md#respectively`",
           program: "Row 11 paired by index, the verb as the second list: per verb k, `holds(V_k(z(X), …)) :- member(ls(Id, z), X, k), on(Id).` and no list-term claim (`zazozon zalazun zal vowurol veruvol wubam val.`); the pool keeps each verb's claim on its member. An adjective list is row 11's paired `isa(X, K_k)` (`zazozon zalazun zal gelazem gamezem wubam gal.`). An exception skips its member, as row 42",
         },
@@ -255,7 +255,7 @@ export const grammar = {
           table: {
             row: 28,
             title: "Likeness among the members (R4c-6)",
-            keys: "`shared:distribute` with `overlay:likeness:g`",
+            keys: "`shared:distribute` with `overlay:likeness:adjective`",
             anchors: "`relations.md` (likeness)",
             program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule. The verbless case of row 76, which derives the same terms from a claim with a verb",
           },

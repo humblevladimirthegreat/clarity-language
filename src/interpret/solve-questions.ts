@@ -33,7 +33,7 @@ export const framesBesideAsk = (reading: Reading): Reading["frames"] => reading.
  * The question runs without it, as {@link couldBe}, whichever job is called. A holder's MAY stays the holder's (R3-6).
  */
 export function questionMay(reading: Reading, f: Reading["frames"][number]): boolean {
-  return f.key === "overlay:may:th" && !f.holderHost && !reading.frames.some((g) => g.key === "xFamily:holder");
+  return f.key === "overlay:may:stance" && !f.holderHost && !reading.frames.some((g) => g.key === "xFamily:holder");
 }
 
 const mayQuestion = (question: Reading | Claim): question is Reading =>

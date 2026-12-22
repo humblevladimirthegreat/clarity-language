@@ -110,7 +110,7 @@ function isKept(word: string, ctx: SourceRetieContext): boolean {
 }
 
 const NAME_RE = /(?<![A-Za-z])[A-Z][a-z]+(?![A-Za-z])/g;
-/** An overlay construction id (`overlay.soThat.th`), which names its row's job. */
+/** An overlay construction id (`overlay.soThat.stance`), which names its row's job. */
 const OVERLAY_ID_RE = /^overlay\.[A-Za-z]+\.[a-z]+$/;
 
 /** A source file opts out of the retie with `// retie: skip` on a line of its own (its spellings are arbitrary). */
@@ -293,7 +293,7 @@ function rewriteLiteral(literal: SourceLiteral, isTest: boolean, realLexicon: bo
     for (const change of local) result.changes.push({ ...change, index: sourceAt(change.index) });
   };
 
-  // Construction id of an overlay (`overlay.soThat.th`): it names the row's job, which a respelling never moves.
+  // Construction id of an overlay (`overlay.soThat.stance`): it names the row's job, which a respelling never moves.
   if (OVERLAY_ID_RE.test(decoded.value)) return result;
 
   let value = decoded.value;

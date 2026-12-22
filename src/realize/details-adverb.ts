@@ -1,5 +1,5 @@
 /**
- * Plain adverbs for the realizer (clause.md#adverbs-h): an `/h/` word (`unit:h`) or a number read as an adverb
+ * Plain adverbs for the realizer (clause.md#adverbs-h): an `/h/` word (`unit:adverb`) or a number read as an adverb
  * (number-roles.md#number-as-verb-by-marker), written right before the verb by the claim's `adverb` writer (terms.ts).
  */
 import type { MeaningDetail } from "./meaning.js";
@@ -9,7 +9,7 @@ import { hNumberLeaf } from "./numbers.js";
 
 /** The keys a plain adverb comes under. */
 export const isPlainAdverb = (detail: MeaningDetail): boolean =>
-  detail.key === "unit:h" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values["ask"] === "fillAsk");
+  detail.key === "unit:adverb" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values["ask"] === "fillAsk");
 
 /**
  * The `adverb` and `degree` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a

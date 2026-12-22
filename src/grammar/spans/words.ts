@@ -14,11 +14,11 @@ export const grammar = {
   constructions: [
     // ---- the mention marker (`spans-as-words.md#mention`) ----
     {
-      id: "overlay.mention.g",
+      id: "overlay.mention.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.mention", root: "mention" }],
       predicate: "markMentions",
-      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g", classNote: "fills a `literal` term" },
+      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:adjective", classNote: "fills a `literal` term" },
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
@@ -46,11 +46,11 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.nameMention.g",
+      id: "overlay.nameMention.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.mention", root: "nameMention" }],
       predicate: "markMentions",
-      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g" },
+      reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:adjective" },
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#mention", quote: "To talk about a word or phrase itself, as a spelling (*the word “odoze” is small*), put the **mention marker** before a span." },
@@ -204,7 +204,7 @@ export const grammar = {
     noise: [
       { anchor: "spans-as-words.md#written-only", quote: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "spans-as-words.md#mention", quote: "English: *the word …* / *the phrase …*, keep the Ageben spelling.", why: "how to put a mention into English; no Ageben form is ruled out" },
-      { anchor: "spans-as-words.md#gl-spans", quote: "Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.mention.g); no rule of its own" },
+      { anchor: "spans-as-words.md#gl-spans", quote: "Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.mention.adjective); no rule of its own" },
       { anchor: "spans-as-words.md#one-of-a-title", quote: "Cue: `^` points up to the name the thing falls under.", why: "a memory aid for the mark; it states no rule" },
     ],
     pending: [

@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/pronouns/pointers.ts",
   constructions: [
     // ---- the pointer word (`classify.ts` reads it `xFamily:pointer`, and its binding `anaphor:pointer`) ----
-    // The parts past `z`, `d` and `b` (`pointer.part.h` … `.v`) are role-parts.md's.
+    // The parts past `z`, `d` and `b` (`pointer.part.adverb` … `.v`) are role-parts.md's.
     {
       id: "word.xFamily.pointer",
       shape: "word",
@@ -67,7 +67,7 @@ export const grammar = {
     },
     // ---- the part consonant: the role the person had in the earlier event ----
     {
-      id: "pointer.part.z",
+      id: "pointer.part.subject",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the doer",
@@ -81,7 +81,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.part.d",
+      id: "pointer.part.object",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the undergoer",
@@ -95,7 +95,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.part.b",
+      id: "pointer.part.extraNoun",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the extra party",

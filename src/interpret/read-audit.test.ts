@@ -193,7 +193,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const hinges = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "hinge");
     // CAUSE: "`thewom` right before the hinge, and the trigger in the hinge's `/b/`".
     const [cause, hinge] = hinges(readText("zazozon vowurol thewom thohem blerulal.", tables)[0]!);
-    assert.equal(cause?.key, "overlay:cause:th");
+    assert.equal(cause?.key, "overlay:cause:stance");
     assert.ok(hinge?.hosted?.kind === "thing" && cause?.hosted === hinge.hosted);
     // *Even if*: "put the *although* hinge `thezem` right before `thohem`".
     const [although, iff] = hinges(readText("zazozon vowurol thezem thohem blarl zalazun vezuvel.", tables)[0]!);
@@ -217,7 +217,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const hinges = (reading: Reading) => {
       const [pred, more] = reading.claim.predicate;
       assert.equal(more, undefined);
-      return pred?.kind === "thing" ? pred.details.filter((d) => d.key === "overlay:clause_hinge:g") : [];
+      return pred?.kind === "thing" ? pred.details.filter((d) => d.key === "overlay:clause_hinge:adjective") : [];
     };
     const [needs, fact] = hinges(readText("zazozon gebem gahum blalazun.", tables)[0]!);
     assert.deepEqual([needs?.values["gloss"], fact?.values["gloss"], fact?.hosted?.kind === "thing" && fact.hosted.root, needs?.hosted === fact?.hosted], ["only-if", "because", "alazu", true]);
@@ -231,13 +231,13 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const role = (text: string): (string | undefined)[] => readText(text, tables)[0]!.claim.details.map((d) => `${d.key} ${d.values["role"]}`);
     // The word may sit anywhere in the clause; exchange and proxy follow the rule.
     for (const text of ["zazozon zalazun zal hewem vowurol.", "zazozon zalazun zal vowurol hewem.", "hewem zazozon zalazun zal vowurol."]) {
-      assert.deepEqual(role(text), ["overlay:likeness:h distribute"], text);
+      assert.deepEqual(role(text), ["overlay:likeness:adverb distribute"], text);
     }
-    assert.deepEqual(role("zazozon zalazun zal heham vowurol."), ["overlay:exchange:h distribute"]);
-    assert.deepEqual(role("zazozon zalazun zal hanem vowurol."), ["overlay:proxy:h distribute"]);
+    assert.deepEqual(role("zazozon zalazun zal heham vowurol."), ["overlay:exchange:adverb distribute"]);
+    assert.deepEqual(role("zazozon zalazun zal hanem vowurol."), ["overlay:proxy:adverb distribute"]);
     // A `bl-` word names the model, and one subject or a joined object has no other members to be it.
     for (const text of ["zazozon zalazun zal hewem bladozal vowurol.", "zazozon hewem vowurol.", "zazozon dalazun dahelan dal hewem vayebel."]) {
-      assert.deepEqual(role(text), ["overlay:likeness:h undefined"], text);
+      assert.deepEqual(role(text), ["overlay:likeness:adverb undefined"], text);
     }
   });
 
@@ -463,11 +463,11 @@ describe("reader audit (R8): doc examples, one per test, checked against the doc
   it("fill-ask-jobs.md#when: an asked `har` is a blank in the occasion place, and the reply's `/h/` word answers it", () => {
     const [question, reply] = readText("yel har zahelan vowurol. hanurul.", tables);
     assert.equal(question!.frames.some((f) => f.key.startsWith("lexReading:restrictor")), false);
-    const blank = question!.claim.details.find((d) => d.key === "unit:h");
+    const blank = question!.claim.details.find((d) => d.key === "unit:adverb");
     assert.deepEqual([blank?.kind, blank?.words[0]?.raw, blank?.hosted?.kind], ["adverb", "har", "blank"]);
     const answer = reply!.links.find((l) => l.kind === "answer");
     assert.deepEqual([answer?.words[0]?.raw, answer?.to], ["har", question!.id]);
-    assert.deepEqual(reply!.claim.details.map((d) => [d.key, d.words[0]?.raw]), [["unit:h", "hanurul"]]);
+    assert.deepEqual(reply!.claim.details.map((d) => [d.key, d.words[0]?.raw]), [["unit:adverb", "hanurul"]]);
     // In a statement `har` is *sometimes*, the restrictor frame, with no blank.
     const [statement] = readText("har zahelan vowurol.", tables);
     assert.deepEqual([statement!.frames.map((f) => f.key), statement!.claim.details], [["lexReading:restrictor"], []]);

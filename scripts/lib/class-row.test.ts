@@ -28,7 +28,7 @@ const TEXT = `export const file: GrammarFile = {
       family: "polarity",
       forms: [
         { key: "joinSeries:anythingBut", reach: "list", anchor: "joins.md#negation-u" },
-        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
+        { key: "overlay:clause_hinge:stance", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
       ],
     },
   ],
@@ -45,7 +45,7 @@ const FILE = {
       family: "polarity",
       forms: [
         { key: "joinSeries:anythingBut", reach: "list", anchor: "joins.md#negation-u" },
-        { key: "overlay:clause_hinge:th", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
+        { key: "overlay:clause_hinge:stance", reach: "clause", anchor: "causation.md#if", note: "a hinge" },
       ],
     },
   ],
@@ -54,12 +54,12 @@ const CLASS_TABLE = {
   "unit:np": { cls: "structure", anchor: "clause.md#who-acts" },
   "joinSeries:anythingBut": { cls: "frame:polarity", anchor: "joins.md#negation-u" },
   "joinSeries:not:kind": { cls: "frame:binder", anchor: "joins.md#kind" },
-  "overlay:clause_hinge:th": { cls: "frame:hinge", anchor: "causation.md#if" },
+  "overlay:clause_hinge:stance": { cls: "frame:hinge", anchor: "causation.md#if" },
 };
 const NOTES = new Map([
   ["unit:np", "A role phrase"],
   ["joinSeries:not:kind", "No K"],
-  ["overlay:clause_hinge:th", "a hinge"],
+  ["overlay:clause_hinge:stance", "a hinge"],
 ]);
 
 describe("class-row", () => {
@@ -81,7 +81,7 @@ describe("class-row", () => {
       // A frame key comes from its form.
       { file: fix, line: 17, key: "joinSeries:anythingBut", cls: "frame:polarity", anchor: "joins.md#negation-u", note: "" },
       { file: BY_HAND, key: "joinSeries:not:kind", cls: "frame:binder", anchor: "joins.md#kind", note: "No K" },
-      { file: fix, line: 18, key: "overlay:clause_hinge:th", cls: "frame:hinge", anchor: "causation.md#if", note: "a hinge" },
+      { file: fix, line: 18, key: "overlay:clause_hinge:stance", cls: "frame:hinge", anchor: "causation.md#if", note: "a hinge" },
     ]);
     assert.equal(formatRow(rows[1]!), "src/grammar/fix.ts:17  joinSeries:anythingBut  frame:polarity  joins.md#negation-u  (no note)");
     assert.equal(formatRow(rows[0]!), "src/grammar/fix.ts:6  unit:np  structure  clause.md#who-acts  A role phrase");

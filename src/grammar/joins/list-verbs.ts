@@ -2,8 +2,8 @@
 //
 // Two groups. The token row is the list verb word: a `/v/` word from the `list_verb` overlay rows (classify.ts reads
 // the overlay's kind as the reading `listVerb`; `token.listVerb` → `lexReading:listVerb`, classes.ts TOKEN_TABLE). The
-// set row over `overlay.listVerb` gives one row per sense form (`overlay.includes.v`, as the parser names them), each with
-// the overlay class key `overlay:list_verb:v`. No row holds the object: the parser takes a list verb with no `/d/`
+// set row over `overlay.listVerb` gives one row per sense form (`overlay.includes.verb`, as the parser names them), each with
+// the overlay class key `overlay:list_verb:verb`. No row holds the object: the parser takes a list verb with no `/d/`
 // phrase (`zazozon van.`), and no rule reads one.
 import type { GrammarFile } from "../types.js";
 
@@ -50,12 +50,12 @@ export const grammar = {
 
     // ---- the inventory: one row per sense form (`lexicon-overlays.csv`, kind `list_verb`) ----
     {
-      id: "overlay.listVerb.v",
+      id: "overlay.listVerb.verb",
       shape: "word",
       slots: [{ roles: ["verb"], set: "overlay.listVerb" }],
       eachMember: true,
-      memberId: "overlay.{member}.v",
-      reads: { class: "structure", classKey: "overlay:list_verb:v", classNote: "as `lexReading:listVerb`" },
+      memberId: "overlay.{member}.verb",
+      reads: { class: "structure", classKey: "overlay:list_verb:verb", classNote: "as `lexReading:listVerb`" },
       status: "allowed",
       cite: [
         { anchor: "list-verbs.md#list-verbs", quote: "The four single vowels are the four join vowels, and the cues below read each as a move" },

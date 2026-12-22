@@ -6,6 +6,7 @@
 import { viewEndingCode } from "./words.js";
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { detailsAt, extraNoun, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { detailEntry } from "./entries.js";
@@ -15,7 +16,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** A hosted relation (relations.md, locative-relations.md, of-relations.md, join-relations.md): its `/h/` word. */
 export const isRelation = (detail: MeaningDetail): boolean =>
-  detail.key === "lexReading:joinRelation" || (detail.key.startsWith("overlay:") && detail.key.endsWith(":h") && (detail.kind === "place" || detail.kind === "relation"));
+  detail.key === "lexReading:joinRelation" || (detail.key.startsWith("overlay:") && detail.key.endsWith(`:${ROLE.adverb}`) && (detail.kind === "place" || detail.kind === "relation"));
 
 /**
  * The `relation` detail realizer (details.ts), and the locative half of the `place` one (details-place.ts): `h-GLOSS`

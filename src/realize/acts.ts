@@ -132,9 +132,9 @@ function described(rule: "turnWord" | "reaction", head: string, details: readonl
     throw new Error(`realizer rows: ${id} places a turn word's describing word at ${slot ?? "no position"}, not beside it`);
   };
   for (const detail of details ?? []) {
-    if (detail.key === "slot:w") {
+    if (detail.key === "slot:nextDescriber") {
       // A call takes no `/w/` (`turnWordModifier`, more-turn-words.md#describe-turn-word).
-      if (rule !== "reaction") throw noRule("slot:w on a call");
+      if (rule !== "reaction") throw noRule("slot:nextDescriber on a call");
       side("sentence.reaction.W").push(plainWord(detail, "w", detail.values["root"], tables));
     } else if (detail.key === "slot:adj" && detail.values["ending"] === ENDING.named && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
@@ -314,7 +314,7 @@ export function callFrame(frame: MeaningFrame, _index: number, slots: FrameSlots
  * ordinary root (tone-marks.md#speech-manner), placed as MAY is (frames-stance.ts).
  */
 export function attitudeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
-  if (frame.key === "slot:th") return stanceFrame(frame, index, slots);
+  if (frame.key === "slot:stance") return stanceFrame(frame, index, slots);
   const tone = toneOf(frame);
   if (tone) {
     if (tone.scope !== "rest" || slots.sentenceMark) throw noRule("a sentence tone mark that is not one free-standing mark");

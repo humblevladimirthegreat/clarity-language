@@ -31,7 +31,7 @@ const NOTE_ROWS: NoteRow[] = [
     // Row 53: a channel that is not the seam word, with no grounds after its `blarl` (a hosted stand-in, as `groundsOf`
     // reads one): how the holder knows.
     slot: "heldChannel",
-    takes: (f, holder) => holder && f.key === "overlay:evidential:th" && !f.holderHost && !f.inner?.length && (!f.hosted || f.hosted.kind === "thing"),
+    takes: (f, holder) => holder && f.key === "overlay:evidential:stance" && !f.holderHost && !f.inner?.length && (!f.hosted || f.hosted.kind === "thing"),
     fits: (reading, frames, f) =>
       !!frames.holder &&
       !!frames.channel &&
@@ -42,7 +42,7 @@ const NOTE_ROWS: NoteRow[] = [
     // Rows 54 and 55: your attitude or speech manner, alone, beside row 63's `uom` pair, or over a holder whose seam
     // word is a channel.
     slot: "attitude",
-    takes: (f) => f.key === "slot:th",
+    takes: (f) => f.key === "slot:stance",
     fits: (reading, frames, f) =>
       frames.holder
         ? !!frames.channel && only(frames, ["attitude", "holder", "channel"]) && readingPair(reading, frames, f, frames.holder).rule === "composes"
@@ -53,7 +53,7 @@ const NOTE_ROWS: NoteRow[] = [
     // are filled, or carried), or beside an attitude, a motive word or row 63's `uom` pair. With a holder the surprise
     // is the holder's, which has no row.
     slot: "mirative",
-    takes: (f) => f.key === "overlay:mirative:th",
+    takes: (f) => f.key === "overlay:mirative:stance",
     fits: (reading, frames, f) =>
       only(frames, ["mirative", "attitude", "motive", "zone"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel"),
   },

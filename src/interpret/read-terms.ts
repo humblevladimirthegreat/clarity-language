@@ -431,8 +431,8 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
     // A degree word or a special number right before a `/w/` restrictor grades the restrictor, its occasion frame, not the
     // adjective (very-and-slightly.md#grading-a-quality, `restrictor.degree`); a `/w/` occasion word there is the restrictor's.
     const before = word.at === undefined ? undefined : word.at - 1;
-    const grades = (frame.family === "sake" && frame.values["horizon"]) || frame.key === "lexReading:restrictor:w";
-    const degree = grades && before !== undefined ? into.details?.find((d) => d.kind === "degree" && d.words[0]?.at === before && (frame.family === "sake" ? d.key === "slot:w" : gradesRestrictorHere(d.words[0]!, here))) : undefined;
+    const grades = (frame.family === "sake" && frame.values["horizon"]) || frame.key === "lexReading:restrictor:nextDescriber";
+    const degree = grades && before !== undefined ? into.details?.find((d) => d.kind === "degree" && d.words[0]?.at === before && (frame.family === "sake" ? d.key === "slot:nextDescriber" : gradesRestrictorHere(d.words[0]!, here))) : undefined;
     if (degree) {
       into.details = into.details!.filter((d) => d !== degree);
       if (!into.details.length) delete into.details;

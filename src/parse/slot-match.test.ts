@@ -10,7 +10,7 @@ import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { hookMembersOfCode } from "./hook-members.js";
-import { ROLE, roleCode, roleOfCode } from "./role-jobs.js";
+import { ROLE, roleOfCode } from "./role-jobs.js";
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its member's column and its ending as its member's", () => {
@@ -254,7 +254,7 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
       const word = lex(`${row.pos}${key.split("\0")[1]}`);
       if (!word.overlay || !word.pos) continue;
       seen++;
-      assert.equal(word.overlay.kind, tables.overlays.get(overlayKey(roleCode(word.pos), word.overlay.senseForm))?.kind, word.raw);
+      assert.equal(word.overlay.kind, tables.overlays.get(overlayKey(word.pos, word.overlay.senseForm))?.kind, word.raw);
     }
     assert.ok(seen > 20, `only ${seen} overlay words read`);
   });

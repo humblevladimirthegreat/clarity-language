@@ -200,7 +200,7 @@ export const grammar = {
     // one shared act, as a verb's own `-x` is (`collective`, steps.ts: the list's `values.plural`). No slot field holds
     // the plural `-x`.
     {
-      id: "join.plural.v",
+      id: "join.plural.verb",
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", roles: ["verb"] }],
       status: "allowed",

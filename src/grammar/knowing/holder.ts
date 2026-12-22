@@ -45,7 +45,7 @@ export const grammar = {
           table: {
             row: 70,
             title: "A holder's view of an imagined scene",
-            keys: "`overlay:notional:th` (row 45) beside `xFamily:holder` whose seam word is a channel, in either text order, and nothing else; the `carriedFrame` links `carry:holder` and `carry:notional` to one reading",
+            keys: "`overlay:notional:stance` (row 45) beside `xFamily:holder` whose seam word is a channel, in either text order, and nothing else; the `carriedFrame` links `carry:holder` and `carry:notional` to one reading",
             anchors: "`notional.md#follow-up-endings-notional`, `holder.md#what-the-holder-covers`",
             program: "`holds(view(H, view(notional(Id), T))) :- on(Id).` with the seam word's `via(Id, Channel)`: the holder's view covers the scene, so the imagining is the holder's (`zalazun theyomazozon theyum vudurul.`: `view(azozo,view(notional(\"t:0.0\"),uduru(z(alazu))))`). No `holds(T)`, no `view(H, T)` (the holder does not think it happened) and no `view(notional(Id), T)` of yours, so *did Alazun leave?* and *does Azozon gather that Alazun left?* are *unknown*. The holder over notional pair is the rule and the seam channel over NOTIONAL data (`src/grammar/knowing/holder.ts`). A later bare sentence that carries both from that reading takes the same wrap. MAY as the seam word, any other frame beside the two, and a carried pair on a sentence with a frame stay left",
           },

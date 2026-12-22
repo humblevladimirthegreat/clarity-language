@@ -5,13 +5,13 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/relations/core.ts",
   constructions: [
-    // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.like.h` is a row of clause/core.ts ----
-    // An overlay word reads `overlay:<kind>:<pos>` (classes.ts); `ewel` has kind `likeness`, so its rows carry the likeness keys.
+    // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.like.adverb` is a row of clause/core.ts ----
+    // An overlay word reads `overlay:<kind>:<role>` (classes.ts); `ewel` has kind `likeness`, so its rows carry the likeness keys.
     {
-      id: "overlay.like.g",
+      id: "overlay.like.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.likeness", root: "like" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:adjective" },
       // The realizer writes it as one of the term's adjectives, `g-GLOSS` with its landmark as a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
@@ -40,12 +40,12 @@ export const grammar = {
     },
     // On `/w/` the word reads this key; inside a likeness pair the reader gives the pair's `slot:likeness` instead.
     {
-      id: "overlay.like.w",
+      id: "overlay.like.nextDescriber",
       shape: "word",
       slots: [{ roles: ["nextDescriber"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
-        classKey: "overlay:likeness:w",
+        classKey: "overlay:likeness:nextDescriber",
         classNote: "The `/w/` word of a likeness pair (`wewem`); the pair reads as `slot:likeness`",
       },
       status: "allowed",
@@ -163,12 +163,12 @@ export const grammar = {
 
     // ---- exchange (`eham`) and proxy (`anem`): one-member overlay sets, plain rows ----
     {
-      id: "overlay.inExchangeFor.h",
+      id: "overlay.inExchangeFor.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.exchange", root: "inExchangeFor" }],
       reads: {
         class: "detail:relation",
-        classKey: "overlay:exchange:h",
+        classKey: "overlay:exchange:adverb",
         classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal heham vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
       },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
@@ -187,10 +187,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.inExchangeFor.g",
+      id: "overlay.inExchangeFor.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.exchange", root: "inExchangeFor" }],
-      reads: { class: "detail:relation", classKey: "overlay:exchange:g" },
+      reads: { class: "detail:relation", classKey: "overlay:exchange:adjective" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#exchange", quote: "On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a hammer*)." },
@@ -204,12 +204,12 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.onBehalfOf.h",
+      id: "overlay.onBehalfOf.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.proxy", root: "onBehalfOf" }],
       reads: {
         class: "detail:relation",
-        classKey: "overlay:proxy:h",
+        classKey: "overlay:proxy:adverb",
         classNote: "With no `bl-` word in a clause whose subject is an `a` join, the model is the other members (`zazozon zalazun zal hanem vowurol.`): the detail stays the claim's and carries `values.role` `distribute`, each member to each other member, as a SHARED `/ɡ/` relation word after the join does",
       },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
@@ -233,10 +233,10 @@ export const grammar = {
       differ: [["zazozon dogobal hanem blalazun vuruyel.", "zazozon dogobal vuruyel ol blalazun."]],
     },
     {
-      id: "overlay.onBehalfOf.g",
+      id: "overlay.onBehalfOf.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.proxy", root: "onBehalfOf" }],
-      reads: { class: "detail:relation", classKey: "overlay:proxy:g" },
+      reads: { class: "detail:relation", classKey: "overlay:proxy:adjective" },
       status: "allowed",
       cite: [
         { anchor: "relations.md#proxy", quote: "On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*)." },
@@ -248,12 +248,12 @@ export const grammar = {
 
     // ---- like B and nothing else (`ewel`, the likeness set's `-l` member, closed as same-role `ewel` is): the same keys as `ewem`'s rows ----
     {
-      id: "overlay.likeClosed.h",
+      id: "overlay.likeClosed.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "likeClosed" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:adverb" },
       // The realizer writes it as `h-GLOSS` with its degree words before it and its landmark as a `bl-` word, right
-      // before the verb with the other hosted relations (as `overlay.like.h`, clause/core.ts).
+      // before the verb with the other hosted relations (as `overlay.like.adverb`, clause/core.ts).
       prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
@@ -280,11 +280,11 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.likeClosed.g",
+      id: "overlay.likeClosed.adjective",
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.likeness", root: "likeClosed" }],
-      reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
-      // As `overlay.like.g`: one of the term's adjectives, its landmark a `bl-` word.
+      reads: { class: "detail:likeness", classKey: "overlay:likeness:adjective" },
+      // As `overlay.like.adjective`: one of the term's adjectives, its landmark a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
       cite: [
@@ -422,7 +422,7 @@ export const grammar = {
       {
         anchor: "relations.md#beginner-ageben-to-english",
         quote: "*The guard finds a mirror like Ahelan's and no one else's.*",
-        why: "It translates one practice answer; the `overlay.likeClosed.g` row states the reading.",
+        why: "It translates one practice answer; the `overlay.likeClosed.adjective` row states the reading.",
       },
       {
         anchor: "relations.md#beginner-ageben-to-english",
@@ -444,7 +444,7 @@ export const grammar = {
       {
         anchor: "relations.md#likeness",
         quote: "You aren't claiming that the model event happened; you only compare the walk to it.",
-        why: "The sentence is about `hewem` + `blarl`, whose row `overlay.like.h` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
+        why: "The sentence is about `hewem` + `blarl`, whose row `overlay.like.adverb` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
       },
       {
         anchor: "social-ties.md#social-relations",
@@ -467,7 +467,7 @@ export const grammar = {
       { anchor: "relations.md#proxy", quote: "Cue: same root as `anel` *id*.", why: "a memory cue; no form is ruled out" },
       { anchor: "social-ties.md#genitive", quote: "B's act → its own sentence.", why: "a pointer to the resume form of pronouns.md#resume-r for *B's act*; no form is ruled out" },
       { anchor: "social-ties.md#social-relations", quote: "a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive).", why: "a pointer back to #genitive, where `hookJob.genitive` backs what `om` after a person says" },
-      { anchor: "social-ties.md#social-relations", quote: "Other side of the tie without repeating anyone → role compound with part consonant `b` (`zwubamayar`).", why: "a pointer to the role compound of roles.md#the-extra-b-party-b, whose row `role.part.b` states the form (`zazozon gawem blalazun. zwubawer veruvol.`)" },
+      { anchor: "social-ties.md#social-relations", quote: "Other side of the tie without repeating anyone → role compound with part consonant `b` (`zwubamayar`).", why: "a pointer to the role compound of roles.md#the-extra-b-party-b, whose row `role.part.extraNoun` states the form (`zazozon gawem blalazun. zwubawer veruvol.`)" },
       { anchor: "social-ties.md#social-relations", quote: "Plain *'s* on a thing = `om`; ownership = `gegunum`.", why: "a pointer back to #genitive, whose backed sentences state both forms" },
     ],
     pending: [

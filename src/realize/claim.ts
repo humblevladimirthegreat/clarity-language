@@ -292,7 +292,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
-    detail.key === "unit:h" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
+    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers, tables.inventory);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
@@ -467,10 +467,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   core.lead ??= toldFirst ? [...questionLead, ...before, ...after] : questionLead;
   // The roles before the verb (the subject's and object's rows name one position: they are one group), the verb, the
   // predicate and the roles after it go where their rows place them.
-  placeAt(core, BODY_POSITIONS, ["sentence.unit.zCoord", "sentence.unit.dCoord"], toldFirst ? [] : holdsSentence ? [...before, ...after] : before);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.subjectCoord", "sentence.unit.objectCoord"], toldFirst ? [] : holdsSentence ? [...before, ...after] : before);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.vpCoord"], verb);
   placeAt(core, BODY_POSITIONS, ["sentence.unit.predicate"], predicate);
-  placeAt(core, BODY_POSITIONS, ["sentence.unit.bCoord"], holdsSentence ? [] : after);
+  placeAt(core, BODY_POSITIONS, ["sentence.unit.extraNounCoord"], holdsSentence ? [] : after);
   const context: BodyContext = { slots, said, early, framedEarly, late, hinges, says, details: verbListFront.length ? { ...details, before: [] } : details, front, asked, writers, carrying, restMarks, withAttached, order };
   const fill = (position: BodyPosition): readonly string[] => {
     const filled = core[position] ?? bodyPieceTable()[position]?.(context);

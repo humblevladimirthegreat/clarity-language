@@ -70,7 +70,7 @@ function withSlots<T>(slots: Readonly<Record<string, PreferSlot>>, run: () => T)
 describe("realizer: the body and opening positions its rows name (realizer.md#code)", () => {
   it("places the roles, the verb and the opening words where their rows put them", () => {
     assert.deepEqual(realized("zazozon vezuyol balazun."), ["zazozon vezuyol balazun."]);
-    assert.deepEqual(withSlots({ "sentence.unit.vpCoord": "after", "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), ["zazozon balazun vezuyol."]);
+    assert.deepEqual(withSlots({ "sentence.unit.vpCoord": "after", "sentence.unit.extraNounCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), ["zazozon balazun vezuyol."]);
     // `forceFrame` (acts.ts) files the act word under the position `sentence.leftEdge.Force` names, and `toneMarked` places
     // each position's words where its row says, so swapping the two rows writes each word where it stood before.
     assert.deepEqual(withSlots({ "sentence.leftEdge.turnWord": "actWords", "sentence.leftEdge.reaction": "actWords", "sentence.leftEdge.Force": "opening" }, () => realized("yalazun yol vowurol.")), ["yalazun yol vowurol."]);
@@ -110,7 +110,7 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
   });
 
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {
-    assert.throws(() => withSlots({ "sentence.unit.zCoord": "after" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.zCoord, sentence\.unit\.dCoord/);
-    assert.throws(() => withSlots({ "sentence.unit.bCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.bCoord place a piece in verb/);
+    assert.throws(() => withSlots({ "sentence.unit.subjectCoord": "after" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.subjectCoord, sentence\.unit\.objectCoord/);
+    assert.throws(() => withSlots({ "sentence.unit.extraNounCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.extraNounCoord place a piece in verb/);
   });
 });

@@ -93,19 +93,19 @@ describe("reader: a reply of /w/ words alone", () => {
 
   it("fill-ask-jobs.md#short-replies: the `/th/` word a lone `welazem.` grades comes into the reply, graded", () => {
     const readings = readParse(parse("zazozon vowurol thebam. welazem.", tables), { tables });
-    assert.deepEqual(frames(readings[1]!), ["overlay:evidential:th thebam {degree welazem}"]);
+    assert.deepEqual(frames(readings[1]!), ["overlay:evidential:stance thebam {degree welazem}"]);
     assert.deepEqual(details(readings[1]!), []);
-    assert.deepEqual(frames(readings[0]!), ["overlay:evidential:th thebam"]);
+    assert.deepEqual(frames(readings[0]!), ["overlay:evidential:stance thebam"]);
   });
 
   it("fill-ask-jobs.md#short-replies: a lone `welazem.` grades a MAY word, the one gradable word of a clause with no claim", () => {
     const reading = reply("zazozon vowurol thomam. welazem.");
-    assert.deepEqual(frames(reading), ["overlay:may:th thomam {degree welazem}"]);
+    assert.deepEqual(frames(reading), ["overlay:may:stance thomam {degree welazem}"]);
   });
 
   it("fill-ask-jobs.md#short-replies: after a reply, the graded `/th/` word comes from the sentence that said it", () => {
     const reading = reply("zazozon vowurol thebam. zodozel. welazem.");
-    assert.deepEqual(frames(reading), ["slot:newMember zodozel", "overlay:evidential:th thebam {degree welazem}"]);
+    assert.deepEqual(frames(reading), ["slot:newMember zodozel", "overlay:evidential:stance thebam {degree welazem}"]);
   });
 
   it("fill-ask-jobs.md#short-replies: after a verbless claim, `welazem.` grades the predicate, and the MAY word does not carry", () => {
@@ -179,7 +179,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       ["it corrects the user", "zodozel om blalazun veruvol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
       ["the user it replaces takes its binder with it", "zodozel om blogozel veruvol. om blohahal.", ["[zodozel]", "[blohahal]", "zodozel hookJob:genitive om blohahal"]],
       ["a second reply replaces the first", "yel zodozel om blar vowurol. om blazozon. om blalazun.", ["[zodozel]", "zodozel hookJob:genitive om blalazun"]],
-      ["a later reply keeps the user", "yel zodozel om blar vowurol. om blazozon. hadurom.", ["[zodozel]", "zodozel hookJob:genitive om blazozon", "claim unit:h"]],
+      ["a later reply keeps the user", "yel zodozel om blar vowurol. om blazozon. hadurom.", ["[zodozel]", "zodozel hookJob:genitive om blazozon", "claim unit:adverb"]],
     ];
     assert.deepEqual(
       rows.map(([name, text]) => [name, users(last(text))]),
@@ -243,7 +243,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   it("fill-ask-jobs.md#short-replies: a reply's own ability word takes the place of the carried one", () => {
     const reading = readParse(parse("zazozon hodaxol. zazozon hodaxol.", tables), { tables })[1]!;
     assert.deepEqual(
-      reading.frames.filter((f) => f.key === "overlay:ability:h").map((f) => f.words[0]?.raw),
+      reading.frames.filter((f) => f.key === "overlay:ability:adverb").map((f) => f.words[0]?.raw),
       ["hodaxol"],
     );
     assert.deepEqual(reading.order, []);

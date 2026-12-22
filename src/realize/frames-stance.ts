@@ -30,10 +30,10 @@ import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word
  * (`word.xFamily.holder`), a stance word that covers no framed noun (one row read for all, the PLAN word's
- * `overlay.planAtlas.th`), and a channel with grounds (`stance.channel.grounds`).
+ * `overlay.planAtlas.stance`), and a channel with grounds (`stance.channel.grounds`).
  */
 const HOLDER_ROW = "word.xFamily.holder";
-const STANCE_ROW = "overlay.planAtlas.th";
+const STANCE_ROW = "overlay.planAtlas.stance";
 const GROUNDS_ROW = "stance.channel.grounds";
 
 /** The stance-word place the row `id` prefers; throws, naming the row, when it names a position a stance word cannot take. */
@@ -64,23 +64,23 @@ function positionWords(slots: FrameSlots, id: string): string[] {
  * put an intention adverb anywhere in the sentence").
  */
 const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
-  "overlay:may:th": ["stance", "th"],
-  "overlay:evidential:th": ["stance", "th"],
-  "overlay:phasal:h": ["phase", "h"],
-  "overlay:phasal:th": ["phase", "th"],
-  "overlay:residue:h": ["residue", "h"],
-  "overlay:former_climate:h": ["residue", "h"],
-  "overlay:notional:th": ["notional", "th"],
-  "overlay:mirative:th": ["mirative", "th"],
+  "overlay:may:stance": ["stance", "th"],
+  "overlay:evidential:stance": ["stance", "th"],
+  "overlay:phasal:adverb": ["phase", "h"],
+  "overlay:phasal:stance": ["phase", "th"],
+  "overlay:residue:adverb": ["residue", "h"],
+  "overlay:former_climate:adverb": ["residue", "h"],
+  "overlay:notional:stance": ["notional", "th"],
+  "overlay:mirative:stance": ["mirative", "th"],
   "lexReading:sake": ["sake", "th"],
-  "slot:th": ["attitude", "th"],
-  "overlay:plan:th": ["intention", "th"],
-  "overlay:want:th": ["intention", "th"],
-  "overlay:decision:th": ["intention", "th"],
-  "overlay:attempt:h": ["intention", "h"],
+  "slot:stance": ["attitude", "th"],
+  "overlay:plan:stance": ["intention", "th"],
+  "overlay:want:stance": ["intention", "th"],
+  "overlay:decision:stance": ["intention", "th"],
+  "overlay:attempt:adverb": ["intention", "h"],
   "lexReading:ability": ["ability", "h"],
-  "overlay:ability:h": ["ability", "h"],
-  "lexReading:number:th": ["stance", "th"],
+  "overlay:ability:adverb": ["ability", "h"],
+  "lexReading:number:stance": ["stance", "th"],
 };
 
 /**
@@ -96,7 +96,7 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   if (frame.party || frame.content || frame.inner?.length || frame.details?.some((d) => !isWordAside(d)) || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (tone-marks.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
-  if (frame.key === "slot:th") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
+  if (frame.key === "slot:stance") return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "root" || key === "ending" || (frame.values["built"] === "numeric" && (key === "built" || key === "number" || key === "approx")));
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
@@ -164,7 +164,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
     return sakeWordGloss(frame, tables);
   }
-  if (frame.key === "slot:th") {
+  if (frame.key === "slot:stance") {
     const { root, ending } = frame.values;
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
     // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's

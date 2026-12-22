@@ -10,7 +10,7 @@ import { Unrealized } from "./gaps.js";
 const QUOTE: MeaningTerm = { kind: "quote", readings: [] };
 const slots = (roles: MeaningReading["claim"]["roles"], details: MeaningReading["claim"]["details"] = []): FrameSlots =>
   ({ view: { id: "t", frames: [], order: [], unordered: [], claim: { roles, predicate: [], details }, links: [] } }) as unknown as FrameSlots;
-const LIKE = { kind: "likeness", key: "overlay:likeness:h", values: {}, hosted: QUOTE } as MeaningReading["claim"]["details"][number];
+const LIKE = { kind: "likeness", key: "overlay:likeness:adverb", values: {}, hosted: QUOTE } as MeaningReading["claim"]["details"][number];
 const frame = (ending: string, hosted?: MeaningTerm): MeaningFrame => ({ family: "quote", key: "unit:writingSpan", values: { ending }, hosted });
 
 describe("quoteFrame", () => {

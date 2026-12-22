@@ -106,7 +106,7 @@ function resumeLink(reading: Reading, f: Frame): Link | undefined {
  */
 function resumedActivity(tr: Translator, resume: Link, seen = new Set<Link>()): string | undefined {
   const word = resume.bind!.antecedent!;
-  const earlier = [...tr.byId.values()].find((r) => r.frames.some((f) => f.key === "overlay:ability:h" && f.words[0] === word));
+  const earlier = [...tr.byId.values()].find((r) => r.frames.some((f) => f.key === "overlay:ability:adverb" && f.words[0] === word));
   if (!earlier || seen.has(resume) || earlier.claim.verb || predicateAbility(earlier.claim)) return undefined;
   seen.add(resume);
   const back = earlier.links.find((l) => l.kind === "anaphor" && l.bind?.antecedent && l.words.includes(word));
