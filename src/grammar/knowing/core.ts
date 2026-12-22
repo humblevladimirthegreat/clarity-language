@@ -222,7 +222,7 @@ export const grammar = {
         adjacent: true,
         slot: { family: ["number"], body: { markers: ["ra", "ru"] } },
         offset: true,
-        // The time units of measures-and-percent.md#stock-units: second, minute, hour, day, week, month, year.
+        // The time units of measures-and-percent.md#stock-units: second, minute, hour, day, week, month, year (`intentionHost` names them too).
         amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] },
         except: [
           { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
@@ -352,6 +352,78 @@ export const grammar = {
         "zazozon havem bl_#22,7 vowurol.",
         "zazozon vowurol thudathum bl_#22,7.",
         "zazozon vowurol thohem bl_#22,7.",
+      ],
+    },
+    {
+      // A counted noun (`blodozel grazal`, *five dogs*) in the `/b/` of a word whose page gives it no job there. The words
+      // are the ones left once each owning section's jobs for a `/b/` are taken out: a channel's source or grounds,
+      // CAUSE's causer, a sake's stake, who says a say word, a hinge's or a relation's B, a price after exchange, an
+      // ordinary `/h/` word's landmark. WANT, PLAN and DECISION have their own row (`intentionHost`). A time measure
+      // (`blugorum grugel`) and a number that is itself the `/b/` raise `offsetHost` first, since the site
+      // (`enforceOffsetHost`, src/parse/enforce-structure.ts) runs this row after it, on every clause's `/h/` units and on a bar.
+      id: "countHost",
+      shape: "partner",
+      rejection: "countHost",
+      slots: [
+        { roles: ["adverb"], set: "overlay.residue" },
+        { roles: ["adverb"], set: "overlay.formerClimate" },
+        { roles: ["stance"], set: "overlay.may" },
+        { roles: ["stance"], holderKind: ["may"] },
+        { roles: ["stance"], set: "overlay.notional" },
+        { roles: ["stance"], set: "overlay.mirative" },
+        // a speaker attitude: a `/th/` word on an ordinary root, or a numeric `/th/` word (`th+70`)
+        { roles: ["stance"], family: ["content"], reading: ["ordinary"] },
+        { roles: ["stance"], family: ["number"] },
+        { roles: ["adverb"], set: "overlay.phasal" },
+        { roles: ["stance"], set: "overlay.phasal" },
+        { roles: ["adverb"], set: "overlay.attempt" },
+        { roles: ["adverb"], set: "overlay.ability" },
+      ],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
+      status: "open",
+      note: "The count has no job in this word's `/b/`: no page gives it one, and no reading is guessable (*formerly five grams' worth* would be a guess).",
+      advice: "Give the counted noun a role of its own (`zazozon helam dodozel grazal vayebel.`).",
+      message: "a counted noun in /b/ goes only after a word whose page gives it a job there (a source, a stake, a price, a landmark); RESIDUE, FORMER, MAY, NOTIONAL, MIRATIVE, an attitude, a phase word, an attempt and the ability word give it none",
+      cite: [
+        { anchor: "residue-and-former.md#former-climate", quote: "A counted noun such as *five dogs* has no job in `/b/` right after either word, so it isn't a sentence there." },
+        { anchor: "residue-and-former.md#former-climate", quote: "A counted noun (*five dogs*) in `/b/` right after RESIDUE or FORMER = not a sentence." },
+        { anchor: "knowing.md#may", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it isn't a sentence there." },
+        { anchor: "knowing.md#may", quote: "A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence." },
+        { anchor: "notional.md#notional-as-if-framing", quote: "A counted noun such as *five dogs* has no job in `/b/` right after NOTIONAL, so it isn't a sentence there." },
+        { anchor: "notional.md#notional-as-if-framing", quote: "A counted noun (*five dogs*) in `/b/` right after NOTIONAL = not a sentence." },
+        { anchor: "mirative.md#mirative", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MIRATIVE, so it isn't a sentence there." },
+        { anchor: "mirative.md#mirative", quote: "A counted noun (*five dogs*) in `/b/` right after MIRATIVE = not a sentence." },
+        { anchor: "feelings.md#speaker-attitude", quote: "A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there." },
+        { anchor: "feelings.md#speaker-attitude", quote: "A counted noun (*five dogs*) in `/b/` right after an attitude = not a sentence." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "A counted noun such as *five dogs* has no job in `/b/` right after any of these four words, so it isn't a sentence there." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "A counted noun (*five dogs*) in `/b/` right after any of the four = not a sentence." },
+        { anchor: "try.md#trying", quote: "A counted noun such as *five dogs* has no job in `/b/` right after `howam`, so it isn't a sentence there." },
+        { anchor: "try.md#trying", quote: "A counted noun (*five dogs*) in `/b/` right after `howam` = not a sentence." },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "A counted noun such as *five dogs* has no job in `/b/` right after the special word on `/h/`, so it isn't a sentence there." },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "A counted noun (*five dogs*) in `/b/` right after the word on `/h/` = not a sentence." },
+      ],
+      accept: [
+        "zazozon helam dodozel grazal vayebel.",
+        // the words whose `/b/` has a job for the count: whose stake, the source, the causer, the price, the condition
+        "zazozon vowurol thudathum blodozel grazal.",
+        "zazozon vowurol thebam blodozel grazal.",
+        "zazozon vowurol thewom blodozel grazal.",
+        "zazozon danal heham bluberem grazal veham.",
+        "zazozon vowurol thahum blodozel grazal.",
+      ],
+      reject: [
+        "zazozon danal helam bluberem grazal veham.",
+        "zazozon danal haram bluberem grazal veham.",
+        "zazozon danal thomam bluberem grazal veham.",
+        "zazozon danal thomamazozon bluberem grazal veham.",
+        "zazozon danal theyum bluberem grazal veham.",
+        "zazozon danal themem bluberem grazal veham.",
+        "zazozon danal theguyom bluberem grazal veham.",
+        "zazozon danal th+70 bluberem grazal veham.",
+        "zazozon danal havem bluberem grazal veham.",
+        "zazozon danal thelom bluberem grazal veham.",
+        "zazozon danal howam bluberem grazal veham.",
+        "zazozon danal hodaxam bluberem grazal veham.",
       ],
     },
     {

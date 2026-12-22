@@ -398,9 +398,10 @@ export type Partner = {
   /**
    * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
    * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
-   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out.
+   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out (after a `/b/` its `amountOn`
+   * picks out, when it has one).
    */
-  except?: { host: Slot; partner: Slot; amount?: Slot; offset?: true }[];
+  except?: { host: Slot; partner: Slot; amount?: Slot; amountOn?: Slot; offset?: true }[];
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
   /**

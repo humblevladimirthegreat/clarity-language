@@ -41,7 +41,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #knowing: 1 grammar row cite (src/grammar/)
-- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
+- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 16 grammar row cites (src/grammar/)
 - #follow-up-endings-may: 2 overlay rows, 10 grammar row cites (src/grammar/)
 - #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 20 grammar row cites (src/grammar/)
 - #ending-traits: 8 grammar row cites (src/grammar/)
@@ -62,7 +62,7 @@ family stance | seat body | order text | forms overlay:evidential:stance/clause,
 English *I think* can be a guess, a memory, or a conclusion from clues, and the listener has to work out which. Ageben keeps the ordinary verb and adds a `/th/` stance word that says which: MAY for what could be so, or a word for how you know it. That way a guess stays marked as a guess.
 
 ### MAY {#may}
-<!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
+<!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #may | rows d5b33a516415 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/knowing/may.ts)
@@ -114,6 +114,8 @@ English *I think* has two uses, and only one of them is MAY. In *I think Alazun 
 **Compare with:** `zazozon vevemel.` is *Azozon thinks*, a report of the act of thinking. Nothing in it is marked as a guess.
 
 MAY goes only on a claim, a sentence that says how things are or could be. A [command, request, or prohibition](/speech-moves#speech-act-beginner) tells someone what to do or not to do, so it isn't a claim, and MAY has no meaning there. It doesn't turn the command `yol vowurol.` (*Walk!*) into a gentler suggestion, for example. Leave it off and give the command as it is.
+
+A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it isn't a sentence there.
 
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>

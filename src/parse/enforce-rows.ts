@@ -254,7 +254,7 @@ function checkAfterRow(row: RejectionRow): void {
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
     refuse("the parser reads a partner after the word with no count, ending condition, skipped roles or agreement");
   }
-  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : [])]) checkSlot(row.id, slot);
+  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : []), ...(pair.amountOn ? [pair.amountOn] : [])]) checkSlot(row.id, slot);
   if (partner.amount) checkSlot(row.id, partner.amount);
   if (partner.amountOn) checkSlot(row.id, partner.amountOn);
 }
@@ -309,7 +309,7 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   const found = partnerFound(partner, placed.after, placed, tables);
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
-  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables))) return;
+  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables, pair.amountOn))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
 }
 

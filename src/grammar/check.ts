@@ -674,6 +674,10 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
       checkSlot(pair.host, `${what} except host`, inList, field);
       checkSlot(pair.partner, `${what} except partner`, inList, field);
       if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
+      if (pair.amountOn) {
+        if (!pair.amount && !pair.offset) field(`${what} except amountOn goes on a pair with an amount or an offset`);
+        checkSlot(pair.amountOn, `${what} except amountOn`, inList, field);
+      }
     }
   }
   // The amount after a hosted `/b/` is read on the word after the host only.

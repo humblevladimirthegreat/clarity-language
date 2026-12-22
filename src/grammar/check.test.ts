@@ -813,6 +813,9 @@ describe("grammar row fields", () => {
       "partner amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: { ...unit, roots: [] } } }), ["partner amountOn roots names no root; omit it"]);
+    // An except pair's amountOn, with the pair's amount or offset only.
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amountOn: unit }] } }), []);
+    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...after.partner!.except![0]!, amountOn: unit }] } }), ["partner except amountOn goes on a pair with an amount or an offset"]);
     const when = { ...after.partner!, slot: { roles: ["extraNoun" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",

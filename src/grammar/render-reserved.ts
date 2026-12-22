@@ -47,6 +47,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "relations|same-role-words.md#same-role-words": "Role-letter structure",
   "knowing|knowing.md#when-unsure": "Closed-root endings",
   "knowing|dated-channel.md#counting-from-now": "Hosted relations",
+  "knowing|residue-and-former.md#former-climate": "Hosted relations",
   "knowing|evidentiality.md#hand-depth": "Numbers — free forms",
   "knowing|evidentiality.md#evidentiality": "Pronouns and plurality",
   "knowing|evidentiality.md#carry-forward": "Turn words (`/y/`)",
