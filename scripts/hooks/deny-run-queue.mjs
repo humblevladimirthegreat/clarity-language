@@ -48,6 +48,10 @@
  * runner's settings need no rule here: they live in the backlog's store, which refuses every settings command from a
  * Claude Code session (docs/meta/procedures/queues.md#the-settings).
  *
+ * Also denied, the same way: a write to the grants folder (`tmp/state/queues/run-queue-grants/`), whose grants the grant
+ * launcher runs as the user's commands; only grant-run-queue.mjs writes a grant, from the user's own message
+ * (docs/meta/procedures/queues.md#granted-commands).
+ *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise. A crash blocks the call (`failClosed`).
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -559,6 +563,16 @@ export const isReloadCommandFile = (path) => /(?:^|\/)tmp\/state\/queues\/reload
 const COMMAND_MENTION = /\breload-command\.json\b/;
 const READERS = new Set(["cat", "head", "tail", "less", "more", "grep", "rg", "jq", "wc", "ls", "stat", "diff", "file"]);
 
+/** True when a path is in the grants folder, which only the grant hook and the grant launcher write (`run-queue-grant.ts`). */
+export const isGrantFile = (path) => /(?:^|\/)run-queue-grants\//.test(path);
+
+const GRANT_MENTION = /\brun-queue-grants\//;
+
+/** True when a shell command may write the grants folder: it names a path in it outside a plain read. */
+export function writesGrant(command) {
+  return writesMentioned(command, GRANT_MENTION);
+}
+
 /** True when a shell command may write the command at reload: it names it outside a plain read. */
 export function writesReloadCommand(command) {
   return writesMentioned(command, COMMAND_MENTION);
@@ -582,8 +596,9 @@ function writesMentioned(command, mention) {
 export const REASON =
   "Starting, resuming, stopping or reloading the runner is the user's to do, in their own terminal: the runner runs for days " +
   "and starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
-  "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead. `npm run run-queue -- --status` " +
-  "is allowed.";
+  "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead; with no terminal, the user may grant one " +
+  "command by sending `authorize run-queue [flags]` as a message of its own (queues.md#granted-commands). " +
+  "`npm run run-queue -- --status` is allowed.";
 
 export const LONE_CLAIM_REASON =
   "A claim (npm run run-story -- <id> --session, with or without --force or --again) must be the whole command: no cd, pipe, " +
@@ -615,6 +630,11 @@ export const COMMAND_REASON =
   "reload, outside this session's permissions: the user sets it in the runner UI's At next reload part. Give the user the " +
   "command to set there instead. Reading it (Read, cat, jq) is allowed.";
 
+export const GRANT_REASON =
+  "The grants folder (tmp/state/queues/run-queue-grants/) holds the runner commands the user granted, which the grant " +
+  "launcher runs as the user's: only the grant hook writes a grant, from the user's own message, and only the launcher " +
+  "a result. Reading it (Read, cat, jq) is allowed.";
+
 /**
  * The deny reason for a tool call, or null to let it run. `claimOf(id)` reads story `id`'s `sessionBuild` part (null
  * for none); by default from the store of the clone `input.cwd` is in (`storedClaim`).
@@ -628,8 +648,10 @@ export function denial(input, claimOf = (id) => storedClaim(input?.cwd, id)) {
     if (startsUi(tool.command)) return UI_REASON;
     if (callsUiControl(tool.command)) return CONTROL_REASON;
     if (writesReloadCommand(tool.command)) return COMMAND_REASON;
+    if (writesGrant(tool.command)) return GRANT_REASON;
   }
   if (typeof tool.file_path === "string" && isReloadCommandFile(tool.file_path)) return COMMAND_REASON;
+  if (typeof tool.file_path === "string" && isGrantFile(tool.file_path)) return GRANT_REASON;
   return null;
 }
 

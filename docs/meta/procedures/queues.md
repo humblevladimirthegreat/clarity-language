@@ -40,6 +40,15 @@ A run stays in the foreground. The command makes its launch checks (already runn
 - **Resume** with `--resume` only after a recorded stop ([stops](#stops)), which means a failure, never a graceful stop or a park. `--resume` clears a stop recorded before the launch, and lifts no park and no hold. No stopped story is resumed without it or `backlog resume`, beside a lifted park too; a parked story is taken up without it once its last decision is answered ([lifting a park](#lifting-a-park)).
 - **Reload** after changing the runner's own code: [reload](#reload).
 
+### Granted commands {#granted-commands}
+<!-- when: task=start-runner; edits=scripts/hooks/grant-run-queue.mjs, scripts/run-queue-grants.ts, scripts/lib/run-queue-grant.ts -->
+
+With no terminal at hand, the user grants one runner command by sending, as a whole message of one line, `authorize run-queue [flags]` (the flags `npm run run-queue -- --help` lists). No session can grant one, and none runs the command itself:
+
+- **The grant.** The UserPromptSubmit hook `scripts/hooks/grant-run-queue.mjs` reads the message through `run-queue`'s own parser (`grantOf`, `scripts/lib/run-queue-grant.ts`) and writes one grant to `tmp/state/queues/run-queue-grants/`. A launch, `--resume` included, runs with `--transport process` only: the hook adds it when the message names no transport and refuses any other. `--status` and `--help` need no grant. The hook blocks the message, with the reason shown to the user, for refused flags, an entry point no person types into (only `cli`, `claude-vscode` and `claude-desktop`, so a `claude -p` child cannot grant), or a launcher with no fresh heartbeat. A granted message goes on to the session with a note that names the grant's result file.
+- **The launcher.** `npm run run-queue-grants` (`scripts/run-queue-grants.ts`) runs in the dev container, started by `.devcontainer/post-start.sh`, logging to `tmp/logs/queue/grants.log`. Every 2 s it renews its heartbeat and runs each pending grant once: it checks the grant again, then starts `run-queue` with its words, detached in the main checkout and with no Claude Code session's variables, so the runner and the store take it as the user's. A grant the launcher has not reached in 10 minutes lapses. `<id>.result.json` says `started`, then `exited` with the output's tail (a launch's refusal at once, a stop within seconds, a run when it ends), or `refused` or `expired`.
+- **The guards.** `deny-run-queue.mjs` denies any session's write to the grants folder. `grant-run-queue.mjs` denies a sent or scheduled prompt that holds the grant's words (ScheduleWakeup, CronCreate, RemoteTrigger, SendMessage, SendToProject), a Bash command that sets `CLAUDE_CODE_ENTRYPOINT`, and one that gives a `claude` session a prompt holding them.
+
 ### Idling
 <a id="idling"></a>
 <!-- when: task=start-runner, handle-stop; edits=scripts/run-queue.ts, scripts/lib/run-queue-modes.ts, scripts/lib/run-queue-phases.ts -->
