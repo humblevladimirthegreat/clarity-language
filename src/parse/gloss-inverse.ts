@@ -36,6 +36,7 @@ import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
 import { shapeRowsOverridden } from "./word-shape-rows.js";
+import { FilledMap } from "./filled-map.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { ROLE, roleCode } from "./role-jobs.js";
 import { frontText, frontLeaf, HOSTED, LEAF_FRONTS, LEFT_BOUND, leafLabel, leafPattern, NAME_FRONTS, ROLE_FRONTS, type LeafFront } from "./leaf-front.js";
@@ -380,7 +381,7 @@ type ClosedEntries<T extends Entry> = Pick<ReadonlyMap<string, ReadonlySet<T>>, 
  * order, then the closed entries, part by part, as buildGlossIndex lists them; a walk over the map fills every root
  * and every hooked join first. Read-only.
  */
-class FilledOnLookup<T extends Entry> extends Map<string, Set<T>> {
+class FilledOnLookup<T extends Entry> extends FilledMap<T> {
   private readonly settled = new Set<string>();
   private whole = false;
 
@@ -392,77 +393,31 @@ class FilledOnLookup<T extends Entry> extends Map<string, Set<T>> {
     super();
   }
 
-  override get(key: string): Set<T> | undefined {
-    return this.settle(key);
-  }
-
-  override has(key: string): boolean {
-    return this.settle(key) !== undefined;
-  }
-
-  override keys(): MapIterator<string> {
-    this.settleAll();
-    return super.keys();
-  }
-
-  override values(): MapIterator<Set<T>> {
-    this.settleAll();
-    return super.values();
-  }
-
-  override entries(): MapIterator<[string, Set<T>]> {
-    this.settleAll();
-    return super.entries();
-  }
-
-  override [Symbol.iterator](): MapIterator<[string, Set<T>]> {
-    this.settleAll();
-    return super[Symbol.iterator]();
-  }
-
-  override forEach(callback: (value: Set<T>, key: string, map: Map<string, Set<T>>) => void, thisArg?: unknown): void {
-    this.settleAll();
-    super.forEach(callback, thisArg);
-  }
-
-  override set(): this {
-    throw new Error("the bare gloss index is read-only");
-  }
-
-  override delete(): boolean {
-    throw new Error("the bare gloss index is read-only");
-  }
-
-  override clear(): void {
-    throw new Error("the bare gloss index is read-only");
-  }
-
   /** `key`'s forms: its roots' entries in walk order, then the closed ones; kept once the key is settled. */
-  private settle(key: string): Set<T> | undefined {
-    if (this.whole || this.settled.has(key)) return super.get(key);
+  protected override settle(key: string): Set<T> | undefined {
+    if (this.whole || this.settled.has(key)) return this.filled(key);
     const merged = new Set<T>();
     for (const root of this.fills.rootsFor(key)) for (const value of this.entriesOf(root).get(key) ?? []) put(merged, value);
     for (const part of this.closed) for (const value of part.get(key) ?? []) put(merged, value);
     const found = merged.size ? merged : undefined;
     if (shapeRowsOverridden()) return found;
     this.settled.add(key);
-    if (found) super.set(key, found);
+    if (found) this.keep(key, found);
     return found;
   }
 
   /** Every key, as buildGlossIndex adds them: each root's entries in walk order, then the closed ones. */
-  private settleAll(): void {
+  protected override settleAll(): void {
     if (this.whole) return;
     const sets = new Map<string, Set<T>>();
     for (const root of this.fills.all()) for (const [key, values] of this.entriesOf(root)) for (const value of values) add(sets, key, value);
     for (const part of this.closed) for (const [key, values] of part) for (const value of values) add(sets, key, value);
-    super.clear();
-    for (const [key, set] of sets) super.set(key, set);
+    this.keepAll(sets);
     if (!shapeRowsOverridden()) this.whole = true;
   }
 }
 
-// ── The series index's hooked joins, filled on lookup ──
+// ── The hooked joins, filled on lookup ──
 
 /**
  * The hooked join forms of one tables object ({@link indexHookedJoinForms}), each hook's under one front glossed the
@@ -537,49 +492,110 @@ function push<T>(map: Map<string, T[]>, key: string, value: T): void {
   else map.set(key, [value]);
 }
 
-const seriesIndexes = new WeakMap<ClassifyTables, GlossIndex>();
+/** The series index of one tables object, in parts: what every caller's copy starts from. */
+type SeriesParts = { forms: readonly ClosedEntries<BuiltWord>[]; roots: readonly ClosedEntries<string>[]; sakes: Map<string, string>; ability: string | undefined };
+
+const seriesPartsOf = new WeakMap<ClassifyTables, SeriesParts>();
 
 /**
- * Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. Built once
- * per tables object and copied on every call, so a caller may add to its copy; built afresh and stored nowhere while
- * `withWordShapeRows` swaps the shape rows.
+ * Only the closed join / hook forms: callers that spell a few roots add them with {@link indexRootForms}. Its parts are
+ * made once per tables object and each call gets an index of its own over them, so a caller may add to it; its hooked
+ * joins are glossed on lookup ({@link HookedJoinFills}). Built whole and stored nowhere while `withWordShapeRows` swaps
+ * the shape rows.
  */
 export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  if (shapeRowsOverridden()) return buildSeriesGlossIndex(tables);
-  let index = seriesIndexes.get(tables);
-  if (!index) seriesIndexes.set(tables, (index = buildSeriesGlossIndex(tables)));
-  return copyGlossIndex(index);
-}
-
-/** A copy a caller may add to: new maps and sets, each in the same insertion order. */
-function copyGlossIndex(index: GlossIndex): GlossIndex {
-  const copySets = <T extends Entry>(map: Map<string, Set<T>>) => new Map([...map].map(([key, set]) => [key, new Set(set)]));
+  const overridden = shapeRowsOverridden();
+  let parts = overridden ? undefined : seriesPartsOf.get(tables);
+  if (!parts) {
+    parts = seriesParts(tables);
+    if (!overridden) seriesPartsOf.set(tables, parts);
+  }
   return {
-    tables: index.tables,
-    inventory: index.inventory,
-    forms: copySets(index.forms),
-    roots: copySets(index.roots),
-    ...(index.sakes && { sakes: new Map(index.sakes) }),
-    ability: index.ability,
+    ...emptyIndex(tables),
+    sakes: new Map(parts.sakes),
+    ability: parts.ability,
+    forms: overridden ? mergedEntries(parts.forms) : new SeriesForms(parts.forms),
+    roots: mergedEntries(parts.roots),
   };
 }
 
-/** The series index whole: its parts merged in buildGlossIndex's order, every hooked join glossed. */
-function buildSeriesGlossIndex(tables: ClassifyTables): GlossIndex {
-  const { before, hooked, after } = seriesParts(tables);
-  const index: GlossIndex = { ...before, forms: new Map(), roots: new Map() };
-  for (const part of [before.forms, hooked, after.forms]) for (const [key, values] of part) for (const value of values) add(index.forms, key, value);
-  for (const part of [before.roots, after.roots]) for (const [key, values] of part) for (const value of values) add(index.roots, key, value);
-  return index;
+/** The closed join / hook forms of `tables` in buildGlossIndex's order ({@link closedParts}), with its sakes and ability root. */
+function seriesParts(tables: ClassifyTables): SeriesParts {
+  const { before, hooked, after } = closedParts(codeTables(tables));
+  return { forms: [before.forms, hooked, after.forms], roots: [before.roots, after.roots], sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined };
+}
+
+/** The entries of `parts` in one map, part by part, in new sets. */
+function mergedEntries<T extends Entry>(parts: readonly ClosedEntries<T>[]): Map<string, Set<T>> {
+  const merged = new Map<string, Set<T>>();
+  for (const part of parts) for (const [key, values] of part) for (const value of values) add(merged, key, value);
+  return merged;
 }
 
 /**
- * The closed join / hook forms of `tables` in buildGlossIndex's order ({@link closedParts}), the first part with the
- * sakes and the ability root of `tables`.
+ * One caller's `forms` of the series index: a key's closed entries are merged into a set of its own the first time it is
+ * looked up, so what the caller adds reaches no other index. A walk lists the closed keys in order, then the keys the
+ * caller added.
  */
-function seriesParts(tables: ClassifyTables): { before: GlossIndex; hooked: HookedJoinFills; after: RootEntries } {
-  const { before, hooked, after } = closedParts(codeTables(tables));
-  return { before: { ...emptyIndex(tables), sakes: sakeRoots(tables), ability: tables.hostlessAbilityRoot ?? undefined, ...before }, hooked, after };
+class SeriesForms extends FilledMap<BuiltWord> {
+  private readonly settled = new Set<string>();
+  private whole = false;
+
+  constructor(private readonly parts: readonly ClosedEntries<BuiltWord>[]) {
+    super();
+  }
+
+  override set(key: string, value: Set<BuiltWord>): this {
+    this.settled.add(key);
+    this.keep(key, value);
+    return this;
+  }
+
+  protected override settle(key: string): Set<BuiltWord> | undefined {
+    if (this.whole || this.settled.has(key)) return this.filled(key);
+    this.checkRows();
+    const merged = new Set<BuiltWord>();
+    for (const part of this.parts) for (const value of part.get(key) ?? []) put(merged, value);
+    this.settled.add(key);
+    if (merged.size) this.keep(key, merged);
+    return this.filled(key);
+  }
+
+  protected override settleAll(): void {
+    if (this.whole) return;
+    this.checkRows();
+    const all = mergedEntries(this.parts);
+    for (const [key, set] of this.filledEntries()) all.set(key, set);
+    this.keepAll(all);
+    this.whole = true;
+  }
+
+  /** A form glossed under swapped shape rows would stay in this index after the swap: an index read there is made there. */
+  private checkRows(): void {
+    if (shapeRowsOverridden()) throw new Error("a series gloss index made outside withWordShapeRows is read inside it: call seriesGlossIndex there");
+  }
+}
+
+const closedGlossesOf = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
+
+/**
+ * The gloss the series index files a built closed word under: an act word (`yel` → `y-question`), a speech-act verb
+ * (`vaorn` → `v-confirm`) or a stand-in word (`blarl` → `bl-that-clause`), whose gloss there names more than the word
+ * alone; of the first context that gives it one, `undefined` when the index holds no such form.
+ */
+export function closedGloss(word: BuiltWord, tables: ClassifyTables): string | undefined {
+  const codes = codeTables(tables);
+  const text = builtText(word);
+  const kept = closedGlossesOf.get(codes) ?? new Map<string, string | undefined>();
+  if (!shapeRowsOverridden()) {
+    if (kept.has(text)) return kept.get(text);
+    closedGlossesOf.set(codes, kept);
+  }
+  const { forms } = seriesGlossIndex(tables);
+  const holds = (gloss: string): boolean => [...(forms.get(gloss) ?? [])].some((had) => builtText(had) === text);
+  const gloss = CONTEXTS.map((ctx) => glossOne(word, codes, ctx)).find((one) => one !== undefined && holds(one));
+  if (!shapeRowsOverridden()) kept.set(text, gloss);
+  return gloss;
 }
 
 /** The closed forms of one code tables object, in three parts ({@link closedParts}); read-only. */

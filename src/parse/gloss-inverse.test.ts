@@ -3,14 +3,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { builtText, part } from "../forms/built.js";
+import { builtText, memberParts, part } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { readData } from "../repo-paths.js";
 import { createClassifyTablesFromRows } from "./classify.js";
-import { bareGlossIndex, buildGlossIndex, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, indexRootForms, restrictorGloss, seriesGlossIndex } from "./gloss-inverse.js";
+import { bareGlossIndex, buildGlossIndex, closedGloss, fillAskGloss, type GlossIndex, glossToAgeben, indexLineForms, indexRootForms, restrictorGloss, seriesGlossIndex } from "./gloss-inverse.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { tryCorpusParse } from "./corpus-parse.js";
 import { morphGlossLine } from "./morph-gloss.js";
@@ -188,7 +188,7 @@ describe("bareGlossIndex: hooked joins filled on lookup", () => {
 });
 
 /** A whole map as a walk lists it. */
-const walk = <T>(map: Map<string, Set<T>>) => [...map].map(([key, set]) => [key, [...set]]);
+const walk = <T>(map: Map<string, Set<T>>): [string, T[]][] => [...map].map(([key, set]) => [key, [...set]]);
 
 describe("bareGlossIndex: shared across tables with the same code tables", () => {
   it("answers as an index built whole under each of two traded sets, each with its own pronouns", () => {
@@ -218,9 +218,9 @@ describe("bareGlossIndex: shared across tables with the same code tables", () =>
 });
 
 describe("seriesGlossIndex", () => {
-  const content = (built: GlossIndex) => ({ forms: built.forms, roots: built.roots, sakes: built.sakes });
+  const content = (built: GlossIndex) => ({ forms: walk(built.forms), roots: walk(built.roots), sakes: built.sakes });
 
-  it("hands each call an equal copy that a caller may add to", () => {
+  it("hands each call an equal index that a caller may add to", () => {
     const first = seriesGlossIndex(tables);
     const second = seriesGlossIndex(tables);
     assert.notEqual(first, second);
@@ -231,6 +231,25 @@ describe("seriesGlossIndex", () => {
     indexRootForms(first, root, tables);
     assert.ok(first.forms.size > before);
     assert.deepEqual(content(seriesGlossIndex(tables)), content(second));
+  });
+
+  it("keeps what a caller adds before a walk, to a closed key and to a new one, in that caller's index alone", () => {
+    const [zadded, znew] = [[part("written", "zadded")], [part("written", "znew")]];
+    const plain = seriesGlossIndex(tables);
+    const added = seriesGlossIndex(tables);
+    added.forms.get("z-by-x-wh")!.add(zadded);
+    added.forms.set("z-new", new Set([znew]));
+    assert.equal(added.forms.has("z-no-such"), false);
+    assert.equal(plain.forms.get("z-by-x-wh")!.has(zadded), false);
+    const expected = walk(plain.forms).map(([key, forms]) => [key, key === "z-by-x-wh" ? [...forms, zadded] : forms]);
+    assert.deepEqual(walk(added.forms), [...expected, ["z-new", [znew]]]);
+  });
+
+  it("finds by lookup what a walk lists, the hooked joins among them", () => {
+    const walked = walk(seriesGlossIndex(tables).forms);
+    const asked = seriesGlossIndex(tables);
+    assert.ok(walked.some(([key]) => key === "z-by-x-wh"));
+    assert.deepEqual(walked.map(([key]) => [key, [...asked.forms.get(key)!]]), walked);
   });
 
   it("builds afresh and keeps nothing while the shape rows are swapped", () => {
@@ -244,5 +263,14 @@ describe("seriesGlossIndex", () => {
     // Outside the swap the index is kept: a later change to the tables is not seen.
     own.sakeGloss.set(sakeRoot, sakeLabel);
     assert.equal(seriesGlossIndex(own).sakes?.has(sakeLabel), false);
+    // An index made outside would keep a form glossed under the swapped rows.
+    const outside = seriesGlossIndex(tables);
+    assert.throws(() => withWordShapeRows([], () => outside.forms.get("y-question")), /made outside withWordShapeRows/);
+  });
+});
+
+describe("closedGloss", () => {
+  it("gives a closed word the gloss the index files it under, and a content word none", () => {
+    assert.deepEqual(["yel", "yaol", "vaorn", "blarl", "zodozel"].map((surface) => closedGloss(memberParts(surface), tables)), ["y-question", "y-yes", "v-confirm", "bl-that-clause", undefined]);
   });
 });

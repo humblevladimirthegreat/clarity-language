@@ -7,9 +7,10 @@ import { part } from "../forms/built.js";
 import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
+import { closedGloss } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
-import { closedLeaf, isPlainEnding, leaf } from "./words.js";
+import { isPlainEnding, leaf } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -34,7 +35,7 @@ function actOfParts(series: string | undefined, ending: string | undefined): { s
  */
 function actLeaf(series: string | undefined, ending: string | undefined, tables: ClassifyTables): string | undefined {
   const code = isSeries(series) && isEnding(ending) ? actPartsCode(series, ending) : undefined;
-  return code && closedLeaf([part("root", code)], tables);
+  return code && closedGloss([part("root", code)], tables);
 }
 
 /** A view's series as a gap's detail shows it: its code letters, or the value as it is when it is no series. */
