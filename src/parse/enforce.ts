@@ -304,6 +304,10 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
   if (last && sentences > 1 && !turnEnded(last, spanClosed)) throw new ConstructionError("finalPeriod", `the last of ${sentences} sentences`);
   const places = { seen: new Set<LexWord>(), shaped: new Set<LexWord>() };
   visitResult(result, structureVisitor(tables, places));
+  // A short reply whose hook is not its blank's, held by the resolve stage (`fillAnswers`), comes after the structure
+  // rows, so a fault of the reply's own hook word (`hookResumeNoun`, `hookStandIn`) is named first.
+  const held = result.resolve?.heldRejection;
+  if (held) throw new ConstructionError(held.rejection, held.detail);
   visitResult(result, {
     enter(node) {
       enforceTagHost(node);

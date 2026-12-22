@@ -316,6 +316,9 @@ const ROWS: Row[] = [
   { invalid: "yel zazozon vowurol bar. zalazun.", rejection: "replyLetterMismatch", valid: "yel zazozon vowurol bar. balazun." },
   { invalid: "yel war guzemel zazozon. hanurul.", rejection: "replyLetterMismatch", valid: "yel var zazozon. vowurol." },
   { invalid: "yel zodozel om blar vowurol. el blohahal.", rejection: "replyHookMismatch", valid: "yel zodozel om blar vowurol. om blazozon." },
+  // A reply whose own hook word is malformed is refused for that, before its hook is matched against the blank's.
+  { invalid: "yel el blar zahelan vowurol. uer blohahal.", rejection: "hookResumeNoun", valid: "yel el blar zahelan vowurol. el blohahal." },
+  { invalid: "yel zazozon vowurol ul blar. ur blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "yel zazozon vowurol ul blar. ul blarl zalazun vezuvel." },
   { invalid: "alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel.", rejection: "pointerUnbound", valid: "alazuxan. zazozon vowurol. zwuzer vehohel." },
   { invalid: "zwuzer vowurol.", rejection: "pointerUnbound", valid: "zazozon vowurol. zwuzer vehohel." },
   { invalid: "zazozon vowurol. vwuzer.", rejection: "pointerSlot", valid: "zazozon vowurol. zalazun vowuror." },
