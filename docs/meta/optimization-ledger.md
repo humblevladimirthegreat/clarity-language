@@ -2625,7 +2625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `lookup-chain` hook fired for: whether their later lookups come in parallel calls or chained commands, and how many weighted tokens their later one-lookup chains still cost
 - **Harm:** an owner that batches lookups that depend on each other and redoes them, or that the nudge makes halt or hand off early
 - **Probe:** `hook lookup-chain`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - runner-and-cloud-fixes 2026-12-11: not exercised, `lookup-chain` cannot fire without the runner's threshold variable; the session's 4-turn chain (calls 108 to 111, 76k) went un-nudged (finding 4)
   - interactive-claims 2026-12-11: not exercised, probe matched nothing
@@ -2681,7 +2681,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-placement-and-cites 2026-12-21: helped, `lookup-chain` fired for P1's owner at the calls 12-14 chain (16:18) and at calls 38-41 (16:48); after the first fire it batched its reads (calls 15-17 and 30-31), and no flagged chain came after either fire
   - cloud-push-probe 2026-12-21: no effect, the `lookup-chain` nudge fired once (14:24:58, after call 8); the owner's later lookups (calls 12, 14, 15) still came one per turn, about 20k weighted, the chain too small to save much
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, `lookup-chain` fired in P1 at 17:48 (calls 10-12) and 18:26; the owner still made one-lookup chains at calls 35-37 (36k) and 63-65 (40k)
-  - forms-job-closed-sets 2026-12-21: no effect, 12 fires over 6 owners, and one-lookup chains after the fires still cost about 370k weighted (P1 calls 35-42 102k, P2 calls 44-74 171k, P4 117-119 50k, P5 59-61 48k)
+  - forms-job-closed-sets 2026-12-21: no effect, 12 fires over 6 owners, and one-lookup chains after the fires still cost about 370k weighted (P1 calls 35-42 102k, P2 calls 44-74 171k, P4 117-119 50k, P5 59-61 48k); the third `no effect` in a row, but `git revert` of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test (OPT-071 reworked them), so the fix stays
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
