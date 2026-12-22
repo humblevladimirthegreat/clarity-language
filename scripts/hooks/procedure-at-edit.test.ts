@@ -191,6 +191,12 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`confirm \(N\):` line/);
   });
 
+  it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
+    assert.match(warning.text, /`npm run sweep -- --diff`, start it first, in its own call with `run_in_background`/);
+    assert.match(warning.text, /`npm run sweep -- --wait`/);
+  });
+
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
     assert.match(warning.text, /`--write-baseline --unchecked`/);
