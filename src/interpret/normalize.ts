@@ -11,13 +11,14 @@
  * point at; a normal reading passes through unchanged. No Node API: the browser entry exports equal, which reads it.
  */
 import { invariant } from "../assert.js";
-import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { carriedOf, setCarried } from "./reply-clause.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { ENDING, endingOfCode } from "../parse/ending-jobs.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { asCode } from "../forms/spelling.js";
+import type { Ending } from "../parse/types.js";
+import { senseParts } from "../parse/word-codes.js";
+
 
 /** Each object the pass made, so a normal object passes through. */
 const NORMAL = new WeakSet<object>();
@@ -117,17 +118,21 @@ function rewriteThing(term: Extract<Term, { kind: "thing" }>): void {
  * hinge is the plain one: its gloss and ending on `/th/` and on a noun's `/ɡ/` word, and as a `/ɡ/` predicate its root
  * and ending too.
  */
-const PLAIN_IFF = { gloss: "iff", root: DATA_FORMS["overlay.clauseHinge"].iff.slice(0, -1), ending: endingOfCode(asCode(DATA_FORMS["overlay.clauseHinge"].iff.slice(-1))) };
+const plainIff = (): { gloss: string; root: string; ending: Ending } => {
+  const { stem, ending } = senseParts("overlay.clauseHinge", "iff");
+  return { gloss: "iff", root: stem, ending };
+};
 const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
 
 const iffValues = (values: Record<string, string>): Record<string, string> =>
-  IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: PLAIN_IFF.gloss, ending: PLAIN_IFF.ending } : values;
+  IFF_CLOSED.has(values["gloss"] ?? "") ? { ...values, gloss: plainIff().gloss, ending: plainIff().ending } : values;
 
 /** A `/ɡ/` hinge read as its own term (`zerulal gohel blugalal.`): the word is the hinge its one detail carries. */
 function hingePredicate(term: Extract<Term, { kind: "thing" }>): void {
   if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:adjective" && d.words[0] === term.head)) return;
-  term.root = PLAIN_IFF.root;
-  term.values = { ...term.values, ending: PLAIN_IFF.ending };
+  const { root, ending } = plainIff();
+  term.root = root;
+  term.values = { ...term.values, ending };
 }
 
 /** What the ability vowel adds to an adjective's values; every other value is the plain word's. */

@@ -1,13 +1,13 @@
 /**
  * Words read by job (grammar-tables.md#code-table): a word of a set of the code table (`CODE_TABLE`, code-table.ts) is
- * found by its spelling in the given inventory, and its letters are read as the default inventory spells its job. The
- * grammar rows and the reader's frames name such a word by those default letters (its *code*), so a trade that
- * respells it changes no reading. `readCode` reads a code, and `spellCode` writes one as an inventory spells it, each
+ * found by its spelling in the given inventory and read as its *code*, which names its job, so a trade that respells
+ * it changes no reading. `readCode` reads a code, and `spellCode` writes one as an inventory spells it, each
  * from its set's row.
  */
 import { invariant } from "../assert.js";
-import { codeOfJob, type FormInventory, formOfJob, holdsCodes, jobOfCodeIn, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
-import { asCode, asSpelling, type Code, defaultSpelling, heldSpelling, type Spelling } from "../forms/spelling.js";
+import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "../forms/inventory.js";
+import { asCode, asSpelling, type Code, type Spelling } from "../forms/spelling.js";
+import { endingOfText } from "./ending-jobs.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
 import type { Series } from "./series-jobs.js";
@@ -58,7 +58,7 @@ export function formJob(sets: CodeSets, form: Spelling, inventory: FormInventory
   return undefined;
 }
 
-/** The set and job a code names (its spelling in the default inventory), in the first of `sets` that holds it. */
+/** The set and job a code names, in the first of `sets` that holds it. */
 export function codeJob(sets: CodeSets, code: Code): { set: CodeSetName; job: string } | undefined {
   for (const set of setsOf(sets)) {
     const job = holdsCodes(set) ? jobOfCodeIn(set, code) : undefined;
@@ -68,7 +68,7 @@ export function codeJob(sets: CodeSets, code: Code): { set: CodeSetName; job: st
 }
 
 /**
- * The code of a word part `form` in `inventory`: the default spelling of its job, in the first of `sets` that holds it
+ * The code of a word part `form` in `inventory`: that of its job in the first of `sets` that holds it
  * at `at`; undefined when none does. `form` is the part as its set holds a member (`heldSpelling` for a `sense` or
  * `rootEnding` set).
  */
@@ -119,7 +119,7 @@ export function spellCode(sets: CodeSets, code: Code, inventory: FormInventory, 
 
 /** A series and ending code (`ual`), its series and its ending spelled as `inventory` spells them. */
 function partsSpelled(code: Code, inventory: FormInventory, table: readonly CodeSetRow[]): Spelling {
-  const split = /^([aeiou]*)(.*)$/.exec(code)!;
+  const split = /^([aeiou]*)(.*)$/.exec(codeText(code))!;
   const [series, ending] = [spellCode(codeSets("series", table), asCode(split[1]!), inventory, undefined, table), spellCode(codeSets("ending", table), asCode(split[2]!), inventory, undefined, table)];
   return asSpelling(`${series}${ending}`);
 }
@@ -160,7 +160,7 @@ export function actPartsJob(series: Series, ending: Ending): { set: CodeSetName;
   return jobOfParts(codeSets("word").filter(isPartsSet), series, ending);
 }
 
-/** The code (`yol`, the default spelling) of the act word whose parts are `series` and `ending`; undefined for parts no act word has. */
+/** The code of the act word whose parts are `series` and `ending`; undefined for parts no act word has. */
 export function actPartsCode(series: Series, ending: Ending): Code | undefined {
   const found = actPartsJob(series, ending);
   return found && codeOfJob(found.set, found.job);
@@ -191,33 +191,26 @@ export function hostKey(stem: string, grade: string | undefined): string {
 }
 
 /**
- * The spellings in `inventory` of every hook a hooked join can be written with: each member of the `hook` sets whose
- * code or spelling ends in **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
+ * The codes of every hook a hooked join can be written with: each member of the `hook` sets that the tree spells on
+ * **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
  */
-export function hookedJoinHookSpellings(inventory: FormInventory): Spelling[] {
-  const out = new Set<Spelling>();
-  for (const set of codeSets("hook")) {
-    for (const [job, spelling] of Object.entries(membersByJob(inventory, set))) {
-      if (/[lmr]$/.test(codeOfJob(set, job)) || /[lmr]$/.test(spelling)) out.add(spelling);
-    }
-  }
-  return [...out];
+export function hookedJoinHookCodes(): Code[] {
+  const codes = codeSets("hook").flatMap((set) => Object.values(codesByJob(set)));
+  return [...new Set(codes.filter((code) => /[lmr]$/.test(codeText(code))))];
 }
 
-/** Each spelling-keyed hook table, keyed by code, per inventory (`hookCodeKeyed`). */
-const codeKeyedTables = perInventory(() => new WeakMap<object, Readonly<Record<Code, string>>>());
+/** The code of the member that the tree's own data or a reading writes as `text` (`codeText`), in the first of `sets` that holds it; undefined when none does. */
+export function codeOfText(sets: CodeSets, text: string): Code | undefined {
+  for (const set of setsOf(sets)) {
+    const job = holdsCodes(set) ? jobOfText(set, text) : undefined;
+    if (job !== undefined) return codeOfJob(set, job);
+  }
+  return undefined;
+}
 
-/**
- * A table keyed by hook spelling in `inventory` (`extraNoun`, `hookInClause`), keyed by each spelling's code instead
- * (`readCode`): the realizer reads a hook the reader gave as its code here, so a table a trade respells, and one an
- * inventory moves itself, both read as the inventory says.
- */
-export function hookCodeKeyed(table: Readonly<Record<Spelling, string>>, inventory: FormInventory): Readonly<Record<Code, string>> {
-  const tables = codeKeyedTables(inventory);
-  let keyed = tables.get(table);
-  if (!keyed) tables.set(table, (keyed = Object.fromEntries(Object.entries(table).map(([key, label]) => {
-    // A hook the table lists and no set holds is its own letters under every inventory.
-    return [readCode(codeSets("hook"), asSpelling(key), inventory) ?? asCode(key), label];
-  }))));
-  return keyed;
+/** A `sense` member's stem, as text, and its ending, by its job (`overlay.clauseHinge` *iff*): what the reader gives a word of it as its root and its ending. */
+export function senseParts(set: CodeSetName, job: string): { stem: string; ending: Ending } {
+  const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(codeOfJob(set, job)));
+  invariant(split, () => `an overlay's sense form is a stem and a one-letter ending: ${set} ${job}`);
+  return { stem: split[1]!, ending: endingOfText(split[2]!) };
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { memberCode } from "../parse/set-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
 import type { OverlayPhasalJob } from "./sets.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
@@ -513,7 +513,7 @@ describe("grammar row shared-table traits", () => {
     ...base,
     id: `overlay.${member}.adverb`,
     slots: [{ roles: ["adverb"], set: "overlay.phasal", root: member }],
-    accept: [`h${memberCode("overlay.phasal", member)} zazozon.`],
+    accept: [`h${memberText("overlay.phasal", member)} zazozon.`],
     ...extra,
   });
 

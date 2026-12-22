@@ -6,14 +6,14 @@
 
 import { createToken, type IToken, Lexer, type TokenType } from "chevrotain";
 import { invariant } from "../assert.js";
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, membersByJob, perInventory, codeText } from "../forms/inventory.js";
 
 import type { LexWord, Pos, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn, STAND_IN_SERIES } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
 import { codeSets, readCode } from "./word-codes.js";
 import { ENDING } from "./ending-jobs.js";
-import { ROLE, roleOfCode } from "./role-jobs.js";
+import { ROLE, roleOfText } from "./role-jobs.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =
@@ -469,7 +469,7 @@ export const joinByPos = perInventory((inventory): Readonly<Partial<Record<Pos, 
       invariant(token, `JOIN_BY_POS: no join token for job ${job}`);
       const code = readCode(codeSets("roleLetter"), form, inventory);
       invariant(code, `JOIN_BY_POS: ${form} is no role letter of inventory ${inventory.name}`);
-      return [roleOfCode(code), token];
+      return [roleOfText(codeText(code)), token];
     }),
   ),
 );

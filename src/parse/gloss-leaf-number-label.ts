@@ -5,7 +5,7 @@
 import { built, endingPart, frontPartsOf, part, type BuiltWord } from "../forms/built.js";
 import { digitSyllables, NUMBER_ENDING } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { codeOfJob, formOfJob, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, formOfJob, membersByJob, perInventory, type FormInventory, codeText } from "../forms/inventory.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
@@ -19,7 +19,7 @@ import { ROLE } from "./role-jobs.js";
  */
 const letterNames = perInventory((inventory) => {
   const out = new Map<string, string>();
-  for (const [job, name] of Object.entries(membersByJob(inventory, "form.letterName"))) out.set(codeOfJob("form.letter", job), name);
+  for (const [job, name] of Object.entries(membersByJob(inventory, "form.letterName"))) out.set(codeText(codeOfJob("form.letter", job)), name);
   return out;
 });
 

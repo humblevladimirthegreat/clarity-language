@@ -1,13 +1,13 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
 import { assertNever, invariant } from "../assert.js";
-import { defaultFormInventory, formOfJob, membersByJob, perInventory, jobOfCodeIn } from "../forms/inventory.js";
+import { defaultFormInventory, formOfJob, membersByJob, perInventory, codeText, heldSpelling, jobOfText } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeRow, codeSets, spellCode, hostKey } from "./word-codes.js";
-import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
+import { ENDING, endingCode, endingSpelling, endingText } from "./ending-jobs.js";
 import { seriesCode, seriesSpelling } from "./series-jobs.js";
 import { isPartsSet, jobOfParts } from "./series-parts.js";
 import { isMemberJob } from "./set-jobs.js";
@@ -18,7 +18,7 @@ import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, Pos, RolePart, Unit } from "./types.js";
 import { HOOK_MEMBER_SETS, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
 import { ROLE, roleCode } from "./role-jobs.js";
-import { type Code, asCode, heldSpelling } from "../forms/spelling.js";
+import { type Code } from "../forms/spelling.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -81,9 +81,9 @@ function hookPart(set: string, word: LexWord, tables?: SlotTables): string | und
   return formOfJob(inventory, source, job);
 }
 
-/** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
+/** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); as the tree spells it with no inventory. */
 const spelled = (part: CodePart, code: Code | undefined, tables: SlotTables | undefined, pos?: Pos): string | undefined =>
-  code === undefined || !tables?.inventory ? code : spellCode(codeSets(part), code, tables.inventory, pos === undefined ? undefined : { pos });
+  code === undefined ? undefined : !tables?.inventory ? codeText(code) : spellCode(codeSets(part), code, tables.inventory, pos === undefined ? undefined : { pos });
 
 /** The part of a word a code table row's members spell, its code as the tables' inventory spells it, by the row's part. */
 function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) => string | undefined {
@@ -146,7 +146,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === ROLE.act ? word.raw : undefined),
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
-    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ? endingCode(word.ending) : "") : undefined,
+    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ? endingText(word.ending) : "") : undefined,
 };
 
 /** Each set's members in an inventory, built once per set. */
@@ -181,7 +181,7 @@ function memberRoot(slot: Slot, tables?: SlotTables): string {
   // default inventory: an inventory without the set trades none of its members, so each keeps the tree's spelling
   if (isKeyedByJob(set)) return formOfJob(inventory && Object.hasOwn(inventory.sets, set) ? inventory : defaultFormInventory(), set, slot.root!);
   if (!inventory || !Object.hasOwn(inventory.sets, set)) return slot.root!;
-  const job = jobOfCodeIn(set, asCode(slot.root!));
+  const job = jobOfText(set, slot.root!);
   return job === undefined ? slot.root! : formOfJob(inventory, set, job);
 }
 
@@ -215,7 +215,7 @@ function joinSeam(word: LexWord): string | undefined {
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
   const { ending } = hookParts(hook);
-  return ending === ENDING.resume || ending === ENDING.abstract || ending === ENDING.concrete ? `${endingCode(ending)}x` : undefined;
+  return ending === ENDING.resume || ending === ENDING.abstract || ending === ENDING.concrete ? `${endingText(ending)}x` : undefined;
 }
 
 /** The hooked-join seams `joinSeam` gives. */

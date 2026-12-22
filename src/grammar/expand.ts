@@ -7,11 +7,11 @@ import type { RejectionId } from "./ids.generated.js";
 import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../parse/code-table.js";
-import { seriesOfCode } from "../parse/series-jobs.js";
+import { seriesOfText } from "../parse/series-jobs.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
-import { JOB_SETS, type JobSet, memberCode, memberJob, memberOfCode } from "../parse/set-jobs.js";
+import { JOB_SETS, type JobSet, memberJob, memberText, memberOfText } from "../parse/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
-import { asCode } from "../forms/spelling.js";
+
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -40,7 +40,7 @@ export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set
  * by its spelling. A witness spells it.
  */
 export const memberKey = (set: string, member: string): string =>
-  SERIES_SETS.has(set) ? seriesOfCode(asCode(member)) : isKeyedByJob(set) ? memberOfCode(set, asCode(member)) : member;
+  SERIES_SETS.has(set) ? seriesOfText(member) : isKeyedByJob(set) ? memberOfText(set, member) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);
@@ -115,7 +115,7 @@ function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: s
   if (at < 0) fail(row, "members, but no slot names a set with no root");
   const set = row.slots![at]!.set!;
   return Object.entries(row.members!).map(([member, own]) => {
-    const spelling = isKeyedByJob(set) ? memberCode(set, memberJob(set, member)) : member;
+    const spelling = isKeyedByJob(set) ? memberText(set, memberJob(set, member)) : member;
     const fill = (text: string): string => text.split(MEMBER).join(spelling);
     const fillKey = (text: string): string => text.split(MEMBER).join(member);
     const accept = (list: readonly Accept[]): Accept[] => list.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) }));

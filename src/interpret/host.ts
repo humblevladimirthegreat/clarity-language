@@ -13,7 +13,7 @@ import type { Log } from "./log.js";
 import type { MatchOptions, Switch, TermSite } from "./match.js";
 import type { Match } from "./ask.js";
 import type { Claim, ClaimRole, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { roleText } from "../parse/role-jobs.js";
 import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
@@ -76,7 +76,7 @@ export function blankSites(claim: Claim): BlankSite[] {
     if ("details" in t && t.details) details(t.details, at);
   };
   if (claim.verb) term(claim.verb, "verb");
-  for (const [role, t] of Object.entries(claim.roles) as [ClaimRole, Term][]) term(t, roleCode(role));
+  for (const [role, t] of Object.entries(claim.roles) as [ClaimRole, Term][]) term(t, roleText(role));
   claim.predicate.forEach((t, i) => term(t, `predicate.${i}`));
   details(claim.details, "claim");
   return out;

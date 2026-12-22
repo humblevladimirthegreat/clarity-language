@@ -16,10 +16,8 @@ import { loadClosedWords, type ClosedWordRow } from "../src/closed-words.ts";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.ts";
 import { hookLabel } from "../src/parse/morph-gloss-labels.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
-import { roleOfCode } from "../src/parse/role-jobs.js";
+import { roleOfText } from "../src/parse/role-jobs.js";
 import { readData } from "../src/repo-paths.ts";
-import { asCode } from "../src/forms/spelling.js";
-
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The generated file, from the repo root. */
 export const INVENTORY_JOBS_FILE = "src/interpret/inventory-jobs.generated.ts";
@@ -54,7 +52,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
     claim(joinJob, row.senseForm, row.job, "join-relation sense form");
     claim(joinSense, row.job, row.senseForm, "join-relation job");
     const glosses = joinGloss.get(row.job) ?? new Map<string, string>();
-    claim(glosses, roleOfCode(asCode(row.pos)), row.gloss, `join-relation ${row.job} on`);
+    claim(glosses, roleOfText(row.pos), row.gloss, `join-relation ${row.job} on`);
     joinGloss.set(row.job, glosses);
   }
   const str = (v: string): string => JSON.stringify(v);

@@ -18,7 +18,7 @@ import type { Ctx } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Frame, Reading } from "./types.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 /** The size series from the most time down (`a>o>e>u`), as the token.greeting row's `reads.values.scale` gives it. */
 const SCALE: readonly string[] = (() => {
@@ -46,7 +46,7 @@ export function bidRow(tr: Translator, reading: Reading, f: Frame): void {
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
   const vowel = f.values["stanceVowel"]!;
-  const who = tr.term(f.hosted!, roleCode(ROLE.subject), ctx);
+  const who = tr.term(f.hosted!, roleText(ROLE.subject), ctx);
   tr.fromRow(ctx, 80, { values: { Who: who, V: vowel, N: String(SCALE.length - SCALE.indexOf(vowel)) } });
   tr.fromRow(ctx, 81);
   tr.use(f);

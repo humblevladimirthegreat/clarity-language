@@ -31,7 +31,7 @@ import { shownExpected } from "./expected-list.js";
 import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { seriesSpelling, type Series } from "./series-jobs.js";
-import { extraNounCode, hookCode } from "./hook-members.js";
+import { hookText, extraNounText } from "./hook-members.js";
 import { roleSpelling } from "./role-jobs.js";
 import { frontOf, frontSpelling } from "./leaf-front.js";
 
@@ -302,17 +302,17 @@ function familyChips(family: MorphWordFamily): string[] {
       if (family.rightRoots?.length) chips.push(`right ${family.rightRoots.join("+")}`);
       if (family.reachVowel) chips.push(`reach ${family.reachVowel}`);
       if (family.part) chips.push(`part ${shownRole(family.part)}`);
-      if (family.hook) chips.push(`hook ${extraNounCode(family.hook)}`);
+      if (family.hook) chips.push(`hook ${extraNounText(family.hook)}`);
       if (family.stanceVowel) chips.push(`stance ${family.stanceVowel}`);
       if (family.numberStem) chips.push(`num ${family.numberStem.marker}${family.approx ? " mx" : ""}`);
       return chips;
     }
     case "hook":
-      return [`hook ${hookCode(family.members)}`];
+      return [`hook ${hookText(family.members)}`];
     case "hookCompound":
-      return [`hook-compound ${extraNounCode(family.hook)}`, `stem ${family.leftRoot}`];
+      return [`hook-compound ${extraNounText(family.hook)}`, `stem ${family.leftRoot}`];
     case "joinMarker":
-      return family.hook ? [`hook ${hookCode(family.hook)}`, `join ${spellSeries(family.series)}`] : [`join ${spellSeries(family.series)}`];
+      return family.hook ? [`hook ${hookText(family.hook)}`, `join ${spellSeries(family.series)}`] : [`join ${spellSeries(family.series)}`];
     case "writingSpan": {
       const marks = family.marks.length ? family.marks.join("") : "";
       return [`writing ${family.bracket}${marks}`];
@@ -348,7 +348,7 @@ export function chipsFor(word: LexWord): string[] {
   } else {
     chips.push(...familyChips(word.family));
   }
-  if (word.hookCompound) chips.push(`hook ${extraNounCode(word.hookCompound.hook)}`);
+  if (word.hookCompound) chips.push(`hook ${extraNounText(word.hookCompound.hook)}`);
   if (word.potentialCompounds?.length) chips.push("potential compound");
   chips.push(word.reading);
   return chips;
@@ -377,7 +377,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
   }
   if (word.hookCompound) {
     rows.push({ label: "hook compound", value: word.hookCompound.stem });
-    rows.push({ label: "fused hook", value: extraNounCode(word.hookCompound.hook) });
+    rows.push({ label: "fused hook", value: extraNounText(word.hookCompound.hook) });
   }
   for (const candidate of word.potentialCompounds ?? []) {
     rows.push({
@@ -393,18 +393,18 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     }
     if (family.reachVowel) rows.push({ label: "reach", value: family.reachVowel });
     if (family.part) rows.push({ label: "part", value: shownRole(family.part) });
-    if (family.hook) rows.push({ label: "hook", value: extraNounCode(family.hook) });
+    if (family.hook) rows.push({ label: "hook", value: extraNounText(family.hook) });
     if (family.stanceVowel) rows.push({ label: "stance", value: family.stanceVowel });
   } else if (family.kind === "number") {
     rows.push({ label: "marker", value: String(family.stem.marker) });
     if (family.stem.digitlessExp) rows.push({ label: "exponent", value: family.stem.digitlessExp });
   } else if (family.kind === "hook") {
-    rows.push({ label: "form", value: hookCode(family.members) });
+    rows.push({ label: "form", value: hookText(family.members) });
   } else if (family.kind === "hookCompound") {
     rows.push({ label: "left", value: family.leftRoot + family.leftEnding });
-    rows.push({ label: "fused hook", value: extraNounCode(family.hook) });
+    rows.push({ label: "fused hook", value: extraNounText(family.hook) });
   } else if (family.kind === "joinMarker") {
-    if (family.hook) rows.push({ label: "hook", value: hookCode(family.hook) });
+    if (family.hook) rows.push({ label: "hook", value: hookText(family.hook) });
     rows.push({
       label: word.reading === "standIn" || word.reading === "standInNamed" ? "stand-in" : "series",
       value: spellSeries(family.series),
@@ -437,7 +437,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   const family = word.family;
 
   if (family.kind === "joinMarker" && family.hook) {
-    return { line: `hooked join ${hookCode(family.hook)} + ${spellSeries(family.series)}`, href: "hooked-joins.html#hooked-joins" };
+    return { line: `hooked join ${hookText(family.hook)} + ${spellSeries(family.series)}`, href: "hooked-joins.html#hooked-joins" };
   }
   if (family.kind === "x" && family.xFamily === "sake") {
     return { line: "sakes (sake + th)", href: "sakes.html" };
@@ -464,7 +464,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
     return { line: "role pointer", href: "pronouns.html#role-pointers" };
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix") {
-    return { line: `hook prefix ${family.hook ? extraNounCode(family.hook) : ""}`.trim(), href: "hook-compounds.html#hook-prefixes" };
+    return { line: `hook prefix ${family.hook ? extraNounText(family.hook) : ""}`.trim(), href: "hook-compounds.html#hook-prefixes" };
   }
   if (family.kind === "writingSpan") {
     return { line: "span fence", href: "spans.html" };

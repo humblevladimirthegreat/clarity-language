@@ -63,7 +63,7 @@ import {
 } from "./reply.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 export type Outcome = "parse" | "beyond" | "refused" | "ok";
 
@@ -244,7 +244,7 @@ export function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, 
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.["plural"] === "x") {
-    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : roleCode(each.role)}` });
+    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : roleText(each.role)}` });
   }
   if (!host.refer && CLAIM_ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;

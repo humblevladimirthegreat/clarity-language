@@ -8,9 +8,8 @@
  */
 import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
 import type { FormInventory } from "../forms/inventory.js";
-import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
+import { namedInPackage, spanHookLabel } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
@@ -24,14 +23,15 @@ import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import type { HookLabels } from "../parse/hook-members.js";
+import { hookLabels, spanJobOfColumn } from "../parse/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
- * Each range hook's label by its spelling (vowels and ending) in an inventory, for `hookWord`: the glosser's own table
- * (`spanHookGloss`), so the realizer writes what the glosser writes (-m `.approx`, -n `.named`, -r `some.`).
+ * Each range hook's label by its column and ending, for `hookWord`: the glosser's own (`spanHookLabel`), so the realizer writes what the glosser writes (-m `.approx`, -n `.named`, -r `some.`).
  */
-export const spanLabels = spanHookGloss;
+export const spanLabels: HookLabels = (found) => (spanJobOfColumn(found.column) === undefined ? undefined : spanHookLabel(found));
 
 /** Each in-clause hook's label by its spelling in an inventory (`parser.HOOK_IN_CLAUSE`), for `hookWord`: the glosser's `hookInClause`. */
 export const inClauseLabels = hookInClause;
@@ -124,9 +124,9 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 
 /**
  * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
- * `series` and `ending` off its code (`readHookMembers`, src/parse/word.ts), so `table` is keyed by code (`hookCodeKeyed`).
+ * `series` and `ending` off its members, so `table` is read by the hook's column and ending (`hookLabels`, src/parse/hook-members.ts).
  */
-export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
+export function hookWord(detail: MeaningDetail, table: HookLabels, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
   const label = gloss ? sameRoleLabel(gloss, ending) : hookValueLabel(table, series, ending);
@@ -149,7 +149,7 @@ export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, s
  * z-Ahelan]`): its `hookWord`, the package carrying a lone label's `.named` (`namedInPackage`), as the glosser writes
  * it; a hook bracketed with its degree words or restrictor keeps its own (`[w-never | taking-turns.named]`).
  */
-export function titledHookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
+export function titledHookWord(detail: MeaningDetail, table: HookLabels, writers: DetailWriters): string {
   const word = hookWord(detail, table, writers);
   return word.startsWith("[") ? word : namedInPackage(word);
 }
@@ -212,7 +212,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = hookValueLabel(hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), frame.values["series"], frame.values["ending"]);
+  const label = hookValueLabel(hookLabels(extraNoun(tables.inventory), tables.inventory), frame.values["series"], frame.values["ending"]);
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

@@ -20,9 +20,9 @@ import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumbe
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { roleText } from "../parse/role-jobs.js";
 
 export { throughAntecedent };
 
@@ -165,7 +165,7 @@ export function plainWords(d: Detail): string {
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
   if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
   const value = d.values["ending"];
-  const ending = value === undefined ? "" : endingCode(value as Ending);
+  const ending = value === undefined ? "" : endingText(value as Ending);
   const built = `x${f.values["stanceVowel"] ?? ""}${ending}`;
   return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
 }
@@ -567,7 +567,7 @@ function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: str
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
-      if (other ? !termMatch(term, other, state, `${prefix}${roleCode(letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
+      if (other ? !termMatch(term, other, state, `${prefix}${roleText(letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
     }
     const predicateOk = query.predicate.every((term, i) =>
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
@@ -592,7 +592,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
       const other = island.claim.roles[letter];
       if (!other) continue;
       const ok = tryIn(state, () => {
-        if (!termMatch(query, other, state, `${prefix}${roleCode(letter)}`)) return false;
+        if (!termMatch(query, other, state, `${prefix}${roleText(letter)}`)) return false;
         state.islands.push(island);
         state.undo.push(() => state.islands.pop());
         return true;

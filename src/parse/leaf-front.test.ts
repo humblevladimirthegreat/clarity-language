@@ -3,13 +3,13 @@ import { describe, it } from "node:test";
 
 import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
 import { frontText, frontLeaf, frontOf, frontOfText, frontSpelling, HOSTED, LEAF_FRONTS, leafLabel, leafPattern, LEFT_BOUND, refront, splitLeaf } from "./leaf-front.js";
-import { ROLE, ROLE_SET, roleCode } from "./role-jobs.js";
+import { ROLE, ROLE_SET, roleText } from "./role-jobs.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 describe("leaf fronts", () => {
   it("spells each front and reads it back, a bound one as its role letter and l", () => {
     for (const front of LEAF_FRONTS) assert.equal(frontOfText(frontText(front)), front);
-    assert.deepEqual([frontText(LEFT_BOUND), frontText(HOSTED)], [`${roleCode(ROLE.adjective)}l`, `${roleCode(ROLE.extraNoun)}l`]);
+    assert.deepEqual([frontText(LEFT_BOUND), frontText(HOSTED)], [`${roleText(ROLE.adjective)}l`, `${roleText(ROLE.extraNoun)}l`]);
     assert.equal(frontOfText("q"), undefined);
   });
 

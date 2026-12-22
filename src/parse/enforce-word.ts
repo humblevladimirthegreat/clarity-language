@@ -12,9 +12,10 @@ import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
+import { hookParts } from "./hook-members.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS: ReadonlySet<RolePart> = new Set([ROLE.subject, ROLE.object, ROLE.extraNoun]);
@@ -28,7 +29,7 @@ function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook:
   const hook = joinHook(word);
   if (!hook) return;
   if (!(word.bl && afterHook)) enforceWordRow("hookedJoinSlot", word, tables);
-  if (hook.endsWith(endingCode(ENDING.resume))) enforceWordRow("hookedJoinPointBack", word, tables);
+  if (hookParts(hook).ending === ENDING.resume) enforceWordRow("hookedJoinPointBack", word, tables);
   if (word.pos !== ROLE.adverb) return;
   enforceWordRow("hookedJoinRestrictor", word, tables);
   enforceWordRow("hookedJoinTime", word, tables);

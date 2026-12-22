@@ -6,8 +6,8 @@
  * (ending-jobs.ts) and the join series (series-jobs.ts) have lookups of their own. Uses no Node API, since the site
  * bundles the parser.
  */
-import { codeOfJob, codesByJob, formOfJob, jobOfCodeIn, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import type { Code, Spelling } from "../forms/spelling.js";
+import { codeOfJob, codesByJob, codeText, formOfJob, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "../forms/inventory.js";
+import type { Code, CodeText, Spelling } from "../forms/spelling.js";
 import type {
   ClosedDiscourseHookJob,
   ClosedPointBackHookJob,
@@ -161,9 +161,21 @@ export function memberJob<S extends JobSet>(set: S, value: string): MemberJob<S>
   return value;
 }
 
-/** A member's code letters, for a code or key built from parts: the default inventory's spelling of its job. */
+/** A member's code. */
 export function memberCode<S extends JobSet>(set: S, job: MemberJob<S>): Code {
   return codeOfJob(set, job);
+}
+
+/** A member's letters as text (`codeText`), for a key, a cite or a message. */
+export function memberText<S extends JobSet>(set: S, job: MemberJob<S>): CodeText {
+  return codeText(memberCode(set, job));
+}
+
+/** The member the tree's own data writes as `text`; throws on text `set` has no member for. */
+export function memberOfText<S extends JobSet>(set: S, text: string): MemberJob<S> {
+  const job = jobOfText(set, text);
+  if (job === undefined) throw new Error(`${text} spells no member of ${set}`);
+  return job as MemberJob<S>;
 }
 
 /** The member whose code is `code`, or undefined when `set` has none. */
@@ -174,7 +186,7 @@ export function memberOfCodeIn<S extends JobSet>(set: S, code: Code): MemberJob<
 /** The member whose code is `code`; throws on a code `set` has no member for. */
 export function memberOfCode<S extends JobSet>(set: S, code: Code): MemberJob<S> {
   const job = memberOfCodeIn(set, code);
-  if (job === undefined) throw new Error(`${code} spells no member of ${set}`);
+  if (job === undefined) throw new Error(`${codeText(code)} spells no member of ${set}`);
   return job;
 }
 

@@ -5,9 +5,8 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { hookMembersOfCode } from "./hook-members.js";
+import { hookMembersOfText } from "./hook-members.js";
 import { ROLE } from "./role-jobs.js";
-import { asCode, asSpelling } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;
@@ -27,7 +26,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => hookLabel("qqq", { hookJob: "span" }, tables.inventory), UnknownWordError);
     assert.throws(() => hookLabel("al", { hookJob: "span" }, tables.inventory), /no range hook gloss label for "al"/);
     assert.throws(() => hookLabel("oel", { hookJob: "bogus" as never }, tables.inventory), /hook job/);
-    assert.throws(() => hookedJoinHookLabel(asSpelling("qqq"), ROLE.subject, tables.inventory), /hooked-join hook/);
+    assert.throws(() => hookedJoinHookLabel(undefined, ROLE.subject), /hooked-join hook/);
   });
 
   it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {
@@ -62,7 +61,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => xPieces(x({ xFamily: "sake", leftRoots: [] }, { reading: "sake" }), tables), /no host root/);
     assert.throws(() => xPieces(x({ xFamily: "numeric" }), tables), /no number stem/);
     assert.throws(() => xPieces(x({ xFamily: "holder", leftRoots: ["qqqq"], rightRoots: [ROOT] }), tables), /no holder overlay row/);
-    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: hookMembersOfCode(asCode("oel")) } }), tables), /xPieces on a hook word/);
+    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: hookMembersOfText("oel") } }), tables), /xPieces on a hook word/);
   });
 
   it("a root with no lexicon row is an unknown word, and a row with no English throws", () => {

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { defaultFormInventory, membersByJob, movedFormInventory } from "../forms/inventory.js";
-import { SERIES, SERIES_SET, isSeries, seriesCode, seriesJob, seriesOfCode, seriesSpelling } from "./series-jobs.js";
-import { spellingMoves, asCode } from "../forms/spelling.js";
+import { SERIES, SERIES_SET, isSeries, seriesJob, seriesSpelling, seriesText, seriesOfText } from "./series-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("series jobs", () => {
   it("names every job of the series set, and each series' job back", () => {
@@ -12,9 +12,9 @@ describe("series jobs", () => {
   });
 
   it("reads a code's letters as a series and spells it back, and throws on letters that are none", () => {
-    for (const series of Object.values(SERIES)) assert.equal(seriesOfCode(seriesCode(series)), series);
-    assert.equal(seriesCode(SERIES.everythingBut), formOf("everythingBut"));
-    assert.throws(() => seriesOfCode(asCode("x")), /spells no series/);
+    for (const series of Object.values(SERIES)) assert.equal(seriesOfText(seriesText(series)), series);
+    assert.equal(seriesText(SERIES.everythingBut), formOf("everythingBut"));
+    assert.throws(() => seriesOfText("x"), /spells no series/);
     assert.equal(isSeries("x"), false);
   });
 

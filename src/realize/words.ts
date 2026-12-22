@@ -9,15 +9,18 @@
  * tables give the word as their inventory spells it, and the line is spelled from the glosses
  * (grammar-tables.md#forms-drill).
  */
-import { built, builtText, endingPart, frontParts, memberParts, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
+import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
+import { ENDING, isEnding, endingCode } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 import type { Code } from "../forms/spelling.js";
+import type { HookLabels } from "../parse/hook-members.js";
+import { codeOfText, codeSets } from "../parse/word-codes.js";
+import { hookColumnOfText } from "../parse/hook-members.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
@@ -30,47 +33,44 @@ export function isPlainEnding(value: string | undefined, among?: readonly WordEn
   return (value === ENDING.concrete || value === ENDING.abstract || value === ENDING.named) && (among === undefined || among.includes(value));
 }
 
-/** A view value that holds an ending (`values.ending`), as its code letters for a code built from parts; throws on a value that is no ending. */
+/** A view value that holds an ending (`values.ending`), as its code; throws on a value that is no ending. */
 export function viewEndingCode(value: string): Code {
   if (!isEnding(value)) throw new Error(`no ending ${value} in the view`);
   return endingCode(value);
 }
 
-const hookLabels = new WeakMap<object, ReadonlyMap<string, ReadonlyMap<string, string>>>();
-
 /**
- * The label `table`, keyed by hook code (`hookCodeKeyed`), gives the hook a view's values hold, a tuple of its vowels,
- * as the reader reads them off its code (read-context.ts), and its ending; undefined for a hook it does not list, or a
- * value missing.
+ * The label `labels` (`hookLabels`) gives the hook a view's values hold, a tuple of its vowels, as the reader writes
+ * them (`hookVowelsText`), and its ending; undefined for a hook it does not list, or a value missing.
  */
-export function hookValueLabel(table: Readonly<Record<string, string>>, series: string | undefined, ending: string | undefined): string | undefined {
+export function hookValueLabel(labels: HookLabels, series: string | undefined, ending: string | undefined): string | undefined {
   if (series === undefined || ending === undefined) return undefined;
-  let byVowels = hookLabels.get(table);
-  if (!byVowels) {
-    const out = new Map<string, Map<string, string>>();
-    for (const [hook, label] of Object.entries(table)) {
-      const vowels = hook.slice(0, -1);
-      (out.get(vowels) ?? out.set(vowels, new Map()).get(vowels)!).set(hook.slice(-1), label);
-    }
-    hookLabels.set(table, (byVowels = out));
-  }
-  return byVowels.get(series)?.get(viewEndingCode(ending));
+  if (!isEnding(ending)) throw new Error(`no ending ${ending} in the view`);
+  const column = hookColumnOfText(series);
+  return column && labels({ column, ending });
 }
 
-/** A view's series value (`values.series`) as code letters; throws on a value that is no series. */
+/** A view's series value (`values.series`) as its code; throws on a value that is no series. */
 export function viewSeriesCode(value: string): Code {
   if (!isSeries(value)) throw new Error(`no series ${value} in the view`);
   return seriesCode(value);
 }
 
+/** A view's hook value (`values.hook`) as its code; throws on a value that is no hook. */
+function viewHookCode(value: string): Code {
+  const code = codeOfText(codeSets("hook"), value);
+  if (code === undefined) throw new Error(`no hook ${value} in the view`);
+  return code;
+}
+
 /** A view's ending value (`values.ending`) as a part of a built word; throws on a value that is no ending. */
 export function viewEnding(value: string): BuiltPart {
-  return part("ending", viewEndingCode(value));
+  return codePart("ending", viewEndingCode(value));
 }
 
 /** A view's series value (`values.series`) as a part of a built word; throws on a value that is no series. */
 export function viewSeries(value: string): BuiltPart {
-  return part("series", viewSeriesCode(value));
+  return codePart("series", viewSeriesCode(value));
 }
 
 /** A gloss whose first word is a `b-` leaf, in brackets or not, with that leaf hosted (`[b-dog-x | g-five]` → `[bl-dog-x | g-five]`); any other gloss as it is. */
@@ -136,12 +136,12 @@ export function wordLeaf(word: BuiltWord, tables: ClassifyTables): string | unde
 
 /** The leaf gloss of a name word (`alazun`, with no role letter) under `pos`; undefined when it glosses as none. */
 export function nameLeaf(pos: LeafFront, name: string, tables: ClassifyTables): string | undefined {
-  return wordLeaf(built(frontParts(pos), memberParts(name)), tables);
+  return wordLeaf(built(frontParts(pos), textParts(name)), tables);
 }
 
 /** A say word (permission-consent.md#say-words): `h`, `w`, its reach, whose say, its answer and its ending, if the view has one. */
 export function sayWordOf(reach: string, whose: RoleJob, answer: string, ending: string | undefined): BuiltWord {
-  return built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), part("part", roleCode(whose)), part("answer", answer), ending === undefined ? [] : viewEnding(ending));
+  return built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", roleCode(whose)), part("answer", answer), ending === undefined ? [] : viewEnding(ending));
 }
 
 /** An ability word (can-and-cant.md#ability): its letter, its root, `x`, the ability vowel and its ending. */
@@ -151,7 +151,7 @@ export function abilityWordOf(pos: LeafFront, root: string, vowel: string, endin
 
 /** A sake word (sakes.md#word-shape), or a feeling word with its horizon and urge before the ending (how-you-feel.md#feeling-word). */
 export function sakeWordOf(pos: LeafFront, root: string, vowel: string, ending: string, horizon?: string, locus?: string): BuiltWord {
-  const urge = horizon ? [part("horizon", viewEndingCode(horizon)), part("locus", locus ?? "")] : [];
+  const urge = horizon ? [codePart("horizon", viewEndingCode(horizon)), part("locus", locus ?? "")] : [];
   return built(frontParts(pos), part("root", root), TH_SEAM, part("stance", vowel), urge, viewEnding(ending));
 }
 
@@ -187,6 +187,6 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;
   if (!series || !ending) return undefined;
-  const word = built(frontParts(pos), hook === undefined ? [] : [part("hook", hook), X_SEAM], viewSeries(series), viewEnding(ending));
+  const word = built(frontParts(pos), hook === undefined ? [] : [codePart("hook", viewHookCode(hook)), X_SEAM], viewSeries(series), viewEnding(ending));
   return values["ask"] === undefined ? restrictorGloss(word, tables, listed) : fillAskGloss(word, tables);
 }

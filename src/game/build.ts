@@ -27,7 +27,7 @@ import type { EngineData } from "./engine.js";
 import { FIXED } from "./generate.js";
 import type { GateData } from "./gating.js";
 import type { RecastRule } from "./recast.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 
@@ -115,7 +115,7 @@ export function ruleFromFix(wrong: string, right: string, why: string, source: s
     if (diff.length === 1) return { kind: "word", from: w[diff[0]!]!, to: r[diff[0]!]!, ...base };
     const sorted = (xs: string[]) => [...xs].sort().join(" ");
     const first = r[0]!;
-    if (sorted(w) === sorted(r) && w[0] !== first && first.startsWith(roleCode(ROLE.act))) return { kind: "front", from: roleCode(ROLE.act), to: "", ...base };
+    if (sorted(w) === sorted(r) && w[0] !== first && first.startsWith(roleText(ROLE.act))) return { kind: "front", from: roleText(ROLE.act), to: "", ...base };
   }
   return undefined;
 }

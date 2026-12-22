@@ -31,7 +31,7 @@ import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { ENDING_SET, endingSpelling, isEnding } from "../parse/ending-jobs.js";
-import { isSeries, seriesCode } from "../parse/series-jobs.js";
+import { isSeries, seriesText } from "../parse/series-jobs.js";
 import { ROLE, type RoleJob, roleSpelling } from "../parse/role-jobs.js";
 import { atomSpellings } from "../parse/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
@@ -342,7 +342,7 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
     return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) {
-    const form = isSeries(slot.root) ? seriesCode(slot.root) : slot.root;
+    const form = isSeries(slot.root) ? seriesText(slot.root) : slot.root;
     return [{ set: "", entries: [{ member: form, form, english: "" }] }];
   }
   return [];

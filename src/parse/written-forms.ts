@@ -3,12 +3,12 @@
  * the rewriters can share them without loading the example search.
  */
 import type { MorphWord } from "./types.js";
-import { roleCode } from "./role-jobs.js";
+import { roleText } from "./role-jobs.js";
 
 /** The PoS prefix as written: the letter, with its `l` on a `gl-` / `bl-` word. */
 export function posPrefix(word: MorphWord): string {
   if (!word.pos) return "";
-  return word.gl || word.bl ? `${roleCode(word.pos)}l` : roleCode(word.pos);
+  return word.gl || word.bl ? `${roleText(word.pos)}l` : roleText(word.pos);
 }
 
 /**

@@ -5,11 +5,11 @@
  * or a pointer into the parse.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingCode } from "../parse/ending-jobs.js";
+import { endingText } from "../parse/ending-jobs.js";
 import type { AnaphorKind, NumberStem, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
 import { carriedOf } from "../interpret/reply-clause.js";
-import { extraNounCode } from "../parse/hook-members.js";
+import { extraNounText } from "../parse/hook-members.js";
 import { hookCompoundCode } from "../parse/hook-compounds.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
@@ -447,7 +447,7 @@ export class Projector {
     // A hook prefix on a listed hook compound (hook-compounds.md#hook-prefixes: `guoxowurolul`, *against-x-leave*) has
     // the compound's own row as its stem, as the glosser names it; the view's `stemHook` says it was fused.
     if (family.kind === "x" && family.xFamily === "hookPrefix" && family.stemHook && family.rightRoots?.length === 1) {
-      const fusedStem = `${family.rightRoots[0]}${endingCode(family.stemHook.leftEnding)}${extraNounCode(family.stemHook.hook)}`;
+      const fusedStem = `${family.rightRoots[0]}${endingText(family.stemHook.leftEnding)}${extraNounText(family.stemHook.hook)}`;
       const row = this.tables.compounds.get(fusedStem)?.concrete;
       if (row) return [[{ sense: row }]];
     }

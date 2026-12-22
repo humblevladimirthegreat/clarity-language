@@ -46,7 +46,7 @@ const MESSAGES: Record<Rule, string> = {
   uncalled: `\`${DEFAULT_INVENTORY}\` renamed or passed on uncalled, which hides the call; call it where it is read`,
   "bare-marker": `a \`// ${MARKER}:\` marker with no reason; say why the tree's own spelling is wanted`,
   cast: `a cast to a spelling or a code; start the type with \`asSpelling\` or \`asCode\`, or turn one into the other through its job (\`readCode\`, \`spellCode\`)`,
-  coded: "`coded` imported; a code is read by a code lookup of the inventory module (`codeOfJob`, `codesOf`)",
+  coded: "`coded` imported; a code is read by a code lookup of the inventory module (`codeOfJob`, `codesIn`)",
 };
 
 /** Whether giving a value of type `from` the type `to` makes text a spelling or a code. */

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { formatReadings } from "../interpret/cli.js";
 import { readText } from "../interpret/read.js";
 import { parseOverlayCsv } from "../lexicon-search.js";
-import { endingOfCode } from "../parse/ending-jobs.js";
+import { endingOfText } from "../parse/ending-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -16,7 +16,7 @@ import { compareLines, drillContext, drillSet, forward, movedTables, resultLine,
 import { jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
-import { asCode, asSpelling } from "./spelling.js";
+import { asSpelling } from "./spelling.js";
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
@@ -37,7 +37,7 @@ describe("forms drill sets", () => {
     const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
     assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
-    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${endingOfCode(asCode(h.member))}`)));
+    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${endingOfText(h.member)}`)));
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 

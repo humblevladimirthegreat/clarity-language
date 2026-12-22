@@ -42,7 +42,7 @@ import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, 
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 /**
  * How the walk runs a clause join: each member in turn (`sequence`), each in turn with the later members denied
@@ -375,7 +375,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
   const askPerson = (question: Question<E>, site: Site, own = false): Promise<Answer<E> | undefined> => new Promise((reply) => signal({ question, site, reply, own }));
 
   /** *Which one?* for a role (or the place) that refers to several: the entity the person picks, or undefined when dropped. */
-  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, name: string = roleCode(role)): Promise<E | undefined> => {
+  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, name: string = roleText(role)): Promise<E | undefined> => {
     const draft = whichOneDraft(role);
     const answer = await askPerson({ kind: "which", about: `${name}: several referents`, candidates, role, ...draft }, site, true);
     return answer?.kind === "which" ? answer.entity : undefined;

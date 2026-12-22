@@ -30,17 +30,17 @@ import { memberJob, memberOfCode } from "./set-jobs.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, type FormInventory, codesOf, jobOfCodeIn } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, jobOfCodeIn, codeText, defaultSpelling, heldSpelling } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
-import { joinSeriesOf } from "./series.js";
 import { codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts, hostKey } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
-import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
-import { isSeries, SERIES, seriesCode, seriesOfCode, seriesSpelling, type Series } from "./series-jobs.js";
+import { ENDING, endingCode, endingJob, endingSpelling, endingText, endingOfText } from "./ending-jobs.js";
+import { isSeries, SERIES, seriesSpelling, type Series, seriesText, seriesOfText } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
-import { ROLE, roleOfCodeIn } from "./role-jobs.js";
-import { type Spelling, asCode, asSpelling, defaultSpelling, heldSpelling } from "../forms/spelling.js";
+import { ROLE, roleOfTextIn } from "./role-jobs.js";
+import { type Spelling, asSpelling } from "../forms/spelling.js";
+import { joinSeriesNames } from "./series.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -113,7 +113,7 @@ const NON_ROLE_POS: ReadonlySet<string> = new Set<NonRolePos>(["cite", "gl", "bl
  */
 export function overlayTableRow(row: OverlayRow): OverlayTableRow {
   if (NON_ROLE_POS.has(row.pos)) return { ...row, role: row.pos as NonRolePos };
-  const role = roleOfCodeIn(asCode(row.pos));
+  const role = roleOfTextIn(row.pos);
   invariant(role !== undefined, () => `overlay row ${row.pos}${row.senseForm}: ${row.pos} spells no role`);
   return { ...row, role };
 }
@@ -148,7 +148,7 @@ function overlaySenseForm(word: MorphWord): Spelling | null {
   }
 
   if (family.kind === "joinMarker") {
-    return heldSpelling(seriesCode(family.series), endingCode(ending));
+    return heldSpelling(seriesText(family.series), endingCode(ending));
   }
 
   return null;
@@ -163,13 +163,13 @@ function overlayCodeShape(word: MorphWord, kind: string, senseForm: Spelling, ta
   if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm, tables);
   const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
   if (code === undefined || defaultSpelling(code) === senseForm) return word;
-  const split = /^(.*[aeiou])([lmnr])$/.exec(code);
-  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${code}`);
-  const [stem, ending] = [split[1]!, endingOfCode(asCode(split[2]!))];
+  const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(code));
+  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${codeText(code)}`);
+  const [stem, ending] = [split[1]!, endingOfText(split[2]!)];
   if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
   // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
-  return { ...word, family: { ...family, series: seriesOfCode(asCode(stem)) }, ending };
+  return { ...word, family: { ...family, series: seriesOfText(stem) }, ending };
 }
 
 /**
@@ -238,7 +238,7 @@ const NAMED_STAND_IN_SERIES: ReadonlySet<Series> = new Set([
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
 export function joinFenceGloss(series: Series, ending: Ending | undefined, inventory: FormInventory): string {
-  const job = codesOf(joinSeriesOf)[seriesCode(series)]?.english ?? `join ${series}`;
+  const job = joinSeriesNames(series)?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -702,7 +702,7 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
   if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) return undefined;
   if (family.leftRoots.every((root) => tables.sakeRoots.has(root))) return undefined;
   if (family.leftRoots.length !== 1 || (family.locus?.length ?? 0) !== 1) return undefined;
-  const anchor = `${family.stanceVowel}${endingCode(family.horizon)}${family.locus}`;
+  const anchor = `${family.stanceVowel}${endingText(family.horizon)}${family.locus}`;
   return { ...word, family: { kind: "x", xFamily: "lateral", leftRoots: family.leftRoots, rightRoots: [anchor] } };
 }
 
@@ -720,7 +720,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
     const host = root.slice(0, cut);
     const grade = root[cut]!;
     const holder = root.slice(cut + 1);
-    if (grade !== endingCode(ENDING.concrete) && grade !== endingCode(ENDING.abstract) && grade !== endingCode(ENDING.resume)) continue;
+    if (grade !== endingText(ENDING.concrete) && grade !== endingText(ENDING.abstract) && grade !== endingText(ENDING.resume)) continue;
     if (!/^[aeou]/.test(holder)) continue;
     const row = tables.overlays.get(hostKey(host, grade));
     if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });

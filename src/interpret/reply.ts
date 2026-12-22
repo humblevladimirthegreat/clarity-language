@@ -25,7 +25,7 @@ import type { ParseResult } from "../parse/types.js";
 import type { BlankSite } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode, roleSpelling } from "../parse/role-jobs.js";
+import { ROLE, roleSpelling, roleText } from "../parse/role-jobs.js";
 import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../parse/leaf-front.js";
 
 /** A line before it is spelled: morph gloss and its English. */
@@ -141,7 +141,7 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
   const leaves = roles.flatMap((role) => {
     if (role === ROLE.subject) return [];
     const term = step.claim.roles[role];
-    const leaf = term ? answerLeaf(term, roleCode(role), tables) : undefined;
+    const leaf = term ? answerLeaf(term, roleText(role), tables) : undefined;
     if (!leaf) return [];
     // A common noun takes *the* (*I didn't open the box*); a pronoun or a named thing stays bare.
     const end = throughAntecedent(term!);
@@ -275,7 +275,7 @@ export function answerLeaf(term: Term, at: string, tables: ClassifyTables, place
   const t = end.kind === "pronoun" && end.sort === "generic" ? thing(end.word) : end;
   if (t.kind !== "thing" && t.kind !== "speaker" && t.kind !== "listener" && t.kind !== "we") return undefined;
   const word = t.kind === "thing" ? t.head : t.word;
-  const leaf = atRole(morphGlossFor(word, tables), place ? roleCode(ROLE.extraNoun) : at);
+  const leaf = atRole(morphGlossFor(word, tables), place ? roleText(ROLE.extraNoun) : at);
   const english = t.kind === "speaker" ? "me" : t.kind === "listener" ? "you" : t.kind === "we" ? "us" : t.kind === "thing" && t.named ? namedEnglish(t.root) : leafLabel(leaf).replace(/^←/, "");
   return place ? placeLeaf({ leaf, english }, place) : { leaf, english };
 }

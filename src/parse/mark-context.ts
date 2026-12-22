@@ -84,8 +84,8 @@ import {
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
-import { barSeries, formSet, isScaleStem, rankSeries } from "./series.js";
-import { jobOfFormIn, type FormInventory, codesOf } from "../forms/inventory.js";
+import { formSet, isScaleStem } from "./series.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
@@ -94,9 +94,8 @@ import type { NpLevel } from "./types.js";
 // A cycle (enforce-rows.ts imports enforce.ts, which imports this file): `partnerHolds` is called only while marking, never at load.
 import { partnerHolds } from "./enforce-rows.js";
 import { ENDING } from "./ending-jobs.js";
-import { SERIES, seriesCode } from "./series-jobs.js";
+import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
-import type { Code } from "../forms/spelling.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -110,10 +109,10 @@ function joinSeries(token: IToken): string {
   return family?.kind === "joinMarker" ? family.series : "";
 }
 
-/** A join token's series as code letters, for a lookup in a set of a table's forms; "" on any other token. */
-function joinSeriesCode(token: IToken): Code | undefined {
+/** A join token's series, for a lookup in a series set (`seriesIn`); undefined on any other token. */
+function seriesOfJoin(token: IToken): Series | undefined {
   const family = (token.payload as LexWord | undefined)?.family;
-  return family?.kind === "joinMarker" ? seriesCode(family.series) : undefined;
+  return family?.kind === "joinMarker" ? family.series : undefined;
 }
 
 function isStanceWord(token: IToken): boolean {
@@ -169,8 +168,8 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      const series = joinSeriesCode(tok);
-      if (series === undefined || !codesOf(barSeries).has(series) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
+      const series = seriesOfJoin(tok);
+      if (series === undefined || !seriesIn("parser.BAR_SERIES", series) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -695,8 +694,8 @@ function isHookedNounJoin(token: IToken): boolean {
 }
 
 function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
-  const series = token && joinSeriesCode(token);
-  return !!token && series !== undefined && tokenIs(token, JoinZ, JoinD, JoinB) && codesOf(rankSeries).has(series);
+  const series = token && seriesOfJoin(token);
+  return !!token && series !== undefined && tokenIs(token, JoinZ, JoinD, JoinB) && seriesIn("parser.RANK_SERIES", series);
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */

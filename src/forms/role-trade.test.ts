@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
-import { asCode } from "./spelling.js";
+
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 const members: { job: string; form: string }[] = ROLE_LETTER_FORMS.members;
@@ -24,7 +24,7 @@ assert.deepEqual([subject.form, object.form], ["z", "d"], "the test trades the t
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
 const { builtWordParser } = await import("../parse/word-grammar.js");
-const { ROLE, roleCode, roleOfCode } = await import("../parse/role-jobs.js");
+const { ROLE, roleText, roleOfText } = await import("../parse/role-jobs.js");
 const { parseWithTables } = await import("../parse/parse-core.js");
 const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { readText } = await import("../interpret/read.js");
@@ -307,8 +307,8 @@ const ROUND_TRIPS = [
 
 describe("a trade of z and d committed to the tree", () => {
   it("spells subject as d and object as z, and reads each spelling back as its job", () => {
-    assert.deepEqual([roleCode(ROLE.subject), roleCode(ROLE.object)], ["d", "z"]);
-    assert.deepEqual([roleOfCode(asCode("d")), roleOfCode(asCode("z"))], [ROLE.subject, ROLE.object]);
+    assert.deepEqual([roleText(ROLE.subject), roleText(ROLE.object)], ["d", "z"]);
+    assert.deepEqual([roleOfText("d"), roleOfText("z")], [ROLE.subject, ROLE.object]);
   });
 
   for (const { text, ...expected } of CASES) {

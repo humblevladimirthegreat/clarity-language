@@ -4,13 +4,11 @@
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
 import { crosses } from "../parse/boundaries.js";
-import { endingOfCode } from "../parse/ending-jobs.js";
+import { endingOfText } from "../parse/ending-jobs.js";
 import type { Ending } from "../parse/types.js";
 import type { FramePath, PathFrame } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import type { Frame, Reading, Term } from "./types.js";
-import { asCode } from "../forms/spelling.js";
-
 const CHANNEL = "overlay:evidential:stance";
 const NUMBER = "lexReading:number:stance";
 const HOLDER = "xFamily:holder";
@@ -154,7 +152,7 @@ function entry(channel: Placed | undefined,numbers: readonly Placed[]): Evidence
  */
 function seamGrade(frame: Frame): Ending | undefined {
   const family = frame.words[0]?.family;
-  return family?.kind === "x" && family.grade ? endingOfCode(asCode(family.grade)) : undefined;
+  return family?.kind === "x" && family.grade ? endingOfText(family.grade) : undefined;
 }
 
 /** The holder frame of a seam host: the one on the same word, in the host's reading. */

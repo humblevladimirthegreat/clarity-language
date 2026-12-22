@@ -12,13 +12,13 @@
  */
 import type { Detail, Frame, Link, Reading, StanceList, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingCode } from "../parse/ending-jobs.js";
+import { endingText } from "../parse/ending-jobs.js";
 import type { LexWord } from "../parse/types.js";
 import { formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
 import { Projector } from "../realize/meaning.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { spokenMarker } from "../parse/number-marker.js";
-import { extraNounCode } from "../parse/hook-members.js";
+import { extraNounText } from "../parse/hook-members.js";
 
 /**
  * One (part key, field) row: uncarried count, carried count, how many uncarried values the key holds (`inKey`), how many
@@ -88,7 +88,7 @@ export function wordFields(word: LexWord, inventory: FormInventory, onTerm = fal
     landmark: x?.landmark ? "x" : undefined,
     approx: x?.approx ? "x" : undefined,
     grade: x?.grade,
-    stemHook: x?.stemHook ? `${endingCode(x.stemHook.leftEnding)}${extraNounCode(x.stemHook.hook)}` : undefined,
+    stemHook: x?.stemHook ? `${endingText(x.stemHook.leftEnding)}${extraNounText(x.stemHook.hook)}` : undefined,
     leftEnding: family.kind === "hookCompound" ? family.leftEnding : undefined,
     tag: family.kind === "tag" ? family.vowels.join("") : undefined,
     writingEndingMark: family.kind === "number" ? family.writingEndingMark : undefined,

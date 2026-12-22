@@ -11,18 +11,17 @@ import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
 import { builtText, type BuiltWord } from "./built.js";
-import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, holdsCodes } from "./inventory.js";
+import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, codeText, defaultSpelling, holdsCodes } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, isDefaultInventory, resumeOnStem, spellSequence, stemOf, type Inventory, type TradeSlot } from "./respell.js";
-import { roleCode } from "../parse/role-jobs.js";
-import { defaultSpelling } from "./spelling.js";
+import { roleText } from "../parse/role-jobs.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
-const roleCodes = (): string[] => Object.values(codesByJob("form.roleLetter"));
+const roleCodes = (): string[] => Object.values(codesByJob("form.roleLetter")).map(codeText);
 
 /**
  * A row's members as `[code, written, member]`, each written as `inventory` spells its job, a sense member's ending
@@ -35,7 +34,7 @@ function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, strin
     if (!Object.hasOwn(spelled, job)) return [];
     const member = spelled[job]!;
     const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : member;
-    return written === defaultSpelling(code) ? [] : [[code, written, member]];
+    return written === defaultSpelling(code) ? [] : [[codeText(code), written, member]];
   });
 }
 
@@ -84,7 +83,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
         }
       }
       else if (row.part === "rootEnding") for (const pos of roleCodes()) put(senses, pos + code, written, row.set);
-      else if (row.part === "seriesEnding") for (const pos of row.after ?? []) put(senses, roleCode(pos) + code, written, row.set);
+      else if (row.part === "seriesEnding") for (const pos of row.after ?? []) put(senses, roleText(pos) + code, written, row.set);
       else put(slot(row.part === "roleLetter" ? "pos" : row.part), code, written, row.set);
     }
   }
@@ -93,10 +92,10 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   // before the ending of the linker it resumes, as that linker is spelled (`xugohul … xugohur`), so it is traded whole
   // too: the word step reads a word alone, never the linker before it (`spellSequence`).
   const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
-  const plainEndings = [ENDING.concrete, ENDING.abstract, ENDING.named].map(endingCode);
+  const plainEndings = [ENDING.concrete, ENDING.abstract, ENDING.named].map(endingText);
   const resumeOf = (word: string): string | undefined => {
     const end = plainEndings.find((code) => word.endsWith(code));
-    return end === undefined ? undefined : `${word.slice(0, -end.length)}${endingCode(ENDING.resume)}`;
+    return end === undefined ? undefined : `${word.slice(0, -end.length)}${endingText(ENDING.resume)}`;
   };
   // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
   // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.

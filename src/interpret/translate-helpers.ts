@@ -9,7 +9,7 @@ import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
@@ -335,15 +335,15 @@ export function deniableTerms(claim: Claim): Term[] {
 }
 
 export function placeOf(claim: Claim, term: Term): string {
-  if (claim.verb === term) return roleCode(ROLE.verb);
-  for (const r of CLAIM_ROLES) if (claim.roles[r] === term) return roleCode(r);
+  if (claim.verb === term) return roleText(ROLE.verb);
+  for (const r of CLAIM_ROLES) if (claim.roles[r] === term) return roleText(r);
   const i = claim.predicate.indexOf(term);
   return predicatePlace(claim, i);
 }
 
 /** The place of a claim's predicate word `i`: the adjective code, numbered when the claim has several. */
 export function predicatePlace(claim: Claim, i: number): string {
-  const code = roleCode(ROLE.adjective);
+  const code = roleText(ROLE.adjective);
   return claim.predicate.length > 1 ? `${code}${i + 1}` : code;
 }
 

@@ -1,11 +1,11 @@
 /** Morph-gloss job tables, shared types, and number words ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { type HookJob } from "./hook-jobs.js";
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, membersByJob, perInventory, jobOfCodeIn } from "../forms/inventory.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { type Ending, type LexWord, type NumberGroup, type Pos, type RolePart, type SayPart } from "./types.js";
 import { ENDING, isEnding } from "./ending-jobs.js";
-import { SERIES, type Series } from "./series-jobs.js";
+import { SERIES, type Series, isSeries, seriesCode } from "./series-jobs.js";
 import { frontLeaf } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
 import type { Spelling } from "../forms/spelling.js";
@@ -121,6 +121,12 @@ export const JOIN_JOB_STANDALONE_GLOSS: Readonly<Record<string, string>> = {
 
 /** Standalone readings by spelling in the given inventory (`parser.JOIN_JOB_STANDALONE`). */
 export const joinJobStandalone = glossBySpelling("parser.JOIN_JOB_STANDALONE", JOIN_JOB_STANDALONE_GLOSS);
+
+/** A series' standalone reading, or undefined for a series with none. */
+export function standaloneJoinGloss(series: Series): string | undefined {
+  const job = isSeries(series) ? jobOfCodeIn("parser.JOIN_JOB_STANDALONE", seriesCode(series)) : undefined;
+  return job === undefined ? undefined : JOIN_JOB_STANDALONE_GLOSS[job];
+}
 
 /**
  * A stance join on **-r** asked under a question ([verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins)):
@@ -248,8 +254,8 @@ const EXTRA_NOUN_LABEL: Record<string, string> = {
  */
 export const extraNoun = perInventory((inventory): Readonly<Record<Spelling, string>> => byForm(inventory, "parser.HOOK_EXTRA_NOUN", EXTRA_NOUN_LABEL));
 
-/** Hook gloss by spelling in the given inventory for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
-export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", {
+/** Hook gloss by its `parser.HOOK_EXTRA_NOUN` job for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
+export const HOOK_EXTRA_NOUN_GLOSS: Readonly<Record<string, string>> = {
   inThere: "in.there",
   there: "there",
   fromThere: "from.there",
@@ -258,7 +264,10 @@ export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", {
   withIt: "with.it",
   throughThere: "through.there",
   ...EXTRA_NOUN_LABEL,
-});
+};
+
+/** {@link HOOK_EXTRA_NOUN_GLOSS} by spelling in the given inventory. */
+export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", HOOK_EXTRA_NOUN_GLOSS);
 
 /** Degree word gloss by its `parser.DEGREE_WORDS` job ([very-and-slightly.md](../../docs/grammar/beginner/very-and-slightly.md#grading-a-quality)). */
 const DEGREE_JOB_GLOSS: Record<string, string> = {

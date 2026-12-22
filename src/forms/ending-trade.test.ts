@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
-import { asCode } from "./spelling.js";
+
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 const members: { job: string; form: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
@@ -24,7 +24,7 @@ assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the t
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
 const { builtWordParser } = await import("../parse/word-grammar.js");
-const { ENDING, endingCode, endingOfCode } = await import("../parse/ending-jobs.js");
+const { ENDING, endingText, endingOfText } = await import("../parse/ending-jobs.js");
 const { parseWithTables } = await import("../parse/parse-core.js");
 const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { readText } = await import("../interpret/read.js");
@@ -78,8 +78,8 @@ const CASES = [
 
 describe("a trade of -l and -n committed to the tree", () => {
   it("spells concrete as n and named as l, and reads each spelling back as its job", () => {
-    assert.deepEqual([endingCode(ENDING.concrete), endingCode(ENDING.named)], ["n", "l"]);
-    assert.deepEqual([endingOfCode(asCode("n")), endingOfCode(asCode("l"))], [ENDING.concrete, ENDING.named]);
+    assert.deepEqual([endingText(ENDING.concrete), endingText(ENDING.named)], ["n", "l"]);
+    assert.deepEqual([endingOfText("n"), endingOfText("l")], [ENDING.concrete, ENDING.named]);
   });
 
   for (const { text, ...expected } of CASES) {

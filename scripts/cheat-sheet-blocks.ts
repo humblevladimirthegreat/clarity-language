@@ -45,7 +45,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { ENDING, endingSpelling } from "../src/parse/ending-jobs.js";
-import { seriesCode, seriesSpelling } from "../src/parse/series-jobs.js";
+import { seriesSpelling, seriesText } from "../src/parse/series-jobs.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
@@ -431,7 +431,7 @@ function arityRows(params: Params): string {
   const items = params["items"]?.map(Number);
   const stage = params["stage"]?.[0];
   const cells = JOIN_ARITY.filter(
-    (c) => (!series || series.includes(seriesCode(c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
+    (c) => (!series || series.includes(seriesText(c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
   );
   if (!cells.length) throw new Error("no arity cell matches the block's parameters");
   const english = (c: ArityCell, grid = false) =>

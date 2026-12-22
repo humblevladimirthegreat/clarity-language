@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
-import { endingOfCode } from "../parse/ending-jobs.js";
+import { endingOfText } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 
@@ -21,7 +21,7 @@ const detail = (kind: string, key: string, values: Record<string, string> = {}, 
 import { rangeDetail } from "./details-range.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf } from "../parse/leaf-front.js";
-import { spellingMoves, asCode } from "../forms/spelling.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {
@@ -55,7 +55,7 @@ describe("rangeDetail", () => {
     const base = defaultFormInventory();
     const [including, except] = [formOfJob(base, "parser.HOOK_IN_CLAUSE", "including"), formOfJob(base, "parser.HOOK_IN_CLAUSE", "except")];
     const traded = movedFormInventory(base, "parser.HOOK_IN_CLAUSE", spellingMoves([[including, except], [except, including]]), "including and except traded");
-    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfCode(asCode(except.slice(-1))), part: "subject" }, HOSTED);
+    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfText(except.slice(-1)), part: "subject" }, HOSTED);
     const [plain, moved] = [out(), out()];
     assert.equal(rangeDetail(hook, plain, context()), true);
     assert.equal(rangeDetail(hook, moved, { ...context(), inventory: traded }), true);

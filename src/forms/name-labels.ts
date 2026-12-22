@@ -5,7 +5,7 @@
  * gloss, a morph line or a recorded value as the traded inventory labels its names. Uses no Node API, since the site
  * bundles the parser, which reads this.
  */
-import { ENDING, endingCode, endingSpelling } from "../parse/ending-jobs.js";
+import { ENDING, endingSpelling, endingText } from "../parse/ending-jobs.js";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS } from "../root-shape.js";
 import type { FormInventory } from "./inventory.js";
 
@@ -52,10 +52,10 @@ export function respellNameLabels(text: string, from: string, to: string): strin
  * a gloss written under `inventory` is read against it so.
  */
 export function codeNameLabels(text: string, inventory: FormInventory): string {
-  return respellNameLabels(text, endingSpelling(ENDING.named, inventory), endingCode(ENDING.named));
+  return respellNameLabels(text, endingSpelling(ENDING.named, inventory), endingText(ENDING.named));
 }
 
 /** `text`'s name labels as `inventory` writes them: from the code's spelling of `named` to `inventory`'s; the inverse of {@link codeNameLabels}. */
 export function spelledNameLabels(text: string, inventory: FormInventory): string {
-  return respellNameLabels(text, endingCode(ENDING.named), endingSpelling(ENDING.named, inventory));
+  return respellNameLabels(text, endingText(ENDING.named), endingSpelling(ENDING.named, inventory));
 }

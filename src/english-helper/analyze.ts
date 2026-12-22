@@ -11,7 +11,7 @@ import { searchEnglish } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
 import { BANDS } from "../lint/learning-order.js";
 import { frontText, HOSTED } from "../parse/leaf-front.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
 import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type GrammarJob } from "./cues.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
@@ -20,7 +20,7 @@ import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type Lexicon
 import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
-import { ENDING, endingCode, endingSpelling } from "../parse/ending-jobs.js";
+import { ENDING, endingSpelling, endingText } from "../parse/ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { memberSpelling } from "../parse/set-jobs.js";
 
@@ -279,8 +279,8 @@ function holderNoun(data: HelperData, owner: TaggedTerm, earlier: readonly Tagge
 
 /** The `/th/` word a channel or MAY gloss names (`CLUES` → its overlay row on `/th/`). */
 function channelHost(data: HelperData, gloss: string): string | undefined {
-  const row = lookupLexicon(data.lexicon, [gloss]).find((s) => s.tier === "overlay" && s.pos === roleCode(ROLE.stance));
-  return row && `${roleCode(ROLE.stance)}${row.form}`;
+  const row = lookupLexicon(data.lexicon, [gloss]).find((s) => s.tier === "overlay" && s.pos === roleText(ROLE.stance));
+  return row && `${roleText(ROLE.stance)}${row.form}`;
 }
 
 /** The channel the sentence's English names for someone else's mind ({@link HOLDER_CHANNELS}), else the default. */
@@ -383,7 +383,7 @@ function spellJoinVowel(data: HelperData, job: JobSuggestion, terms: readonly Ta
   if (k >= terms.length) return;
   const role = roleOf(k);
   if (!role || !JOIN_ROLES.has(role)) return;
-  const word = `${roleCode(role)}${vowel}${endingCode(ending)}`;
+  const word = `${roleText(role)}${vowel}${endingText(ending)}`;
   if (!data.wordParses || data.wordParses(word)) job.phrase = word;
 }
 
@@ -393,7 +393,7 @@ const nameRoots = new WeakMap<LexiconIndex, Map<string, LexiconSuggestion>>();
 function nameRoot(data: HelperData, t: TaggedTerm): LexiconSuggestion | undefined {
   let byForm = nameRoots.get(data.lexicon);
   if (!byForm) nameRoots.set(data.lexicon, (byForm = rootsByForm(data.lexicon)));
-  const named = endingCode(ENDING.named);
+  const named = endingText(ENDING.named);
   return t.normal.endsWith(named) ? byForm.get(t.normal.slice(0, -named.length)) : undefined;
 }
 
@@ -404,13 +404,13 @@ function asRootSuggestion(data: HelperData, s: LexiconSuggestion, role: RoleJob 
   const out: RootSuggestion = { ...s, kind: "lexicon", ...(role ? { role: shownRole(role) } : {}), ...(role && ROLE_LINKS[role] ? { roleLink: ROLE_LINKS[role] } : {}), ...(name ? { name: true } : {}) };
   const ending = name ? ENDING.named : sideEnding(s.side);
   if (role && ending && SPELLED_TIERS.has(s.tier)) {
-    const word = `${roleCode(role)}${s.form}${endingCode(ending)}`;
+    const word = `${roleText(role)}${s.form}${endingText(ending)}`;
     if (!data.wordParses || data.wordParses(word)) out.word = word;
   }
   if (role && s.tier === "alias" && s.senses) {
     const sides = (["concrete", "abstract"] as const).flatMap((side) => {
       const sense = s.senses![side];
-      const word = `${roleCode(role)}${s.form}${endingCode(sideEnding(side)!)}`;
+      const word = `${roleText(role)}${s.form}${endingText(sideEnding(side)!)}`;
       return sense && (!data.wordParses || data.wordParses(word)) ? [{ side, sense, word }] : [];
     });
     if (sides.length) out.sideWords = sides;
@@ -472,7 +472,7 @@ function compoundSuggestions(data: HelperData, modifier: { term: TaggedTerm; slo
   const ending = sideEnding(head.side);
   if (!ending) return [];
   const stem = `${left.form}x${head.form}`;
-  const form = `${roleCode(role)}${stem}${endingCode(ending)}`;
+  const form = `${roleText(role)}${stem}${endingText(ending)}`;
   if (data.wordParses && !data.wordParses(form)) return [];
   const part = (english: string, s: RootSuggestion) => ({ english, form: s.form, emoji: s.emoji, sense: s.sense });
   return [{ kind: "live", tier: "live", form, stem, role: shownRole(role), parts: [part(modifier.term.normal, left), part(head.sense, head)], link: COMPOUND_LINKS.live }];
@@ -519,7 +519,7 @@ function roleSuggestions(data: HelperData, t: TaggedTerm, role: RoleJob | undefi
     const stems = [...(modRoot ? [{ stem: `${modRoot.form}x${root.form}`, modifier: { english: modifier!.normal, root: modRoot.form } }] : []), { stem: root.form }];
     for (const { stem, modifier: mod } of stems) {
       for (const practiced of [true, false]) {
-        const form = `${roleCode(role)}w${practiced ? "o" : "u"}${roleCode(ROLE.subject)}${stem}${endingCode(ending)}`;
+        const form = `${roleText(role)}w${practiced ? "o" : "u"}${roleText(ROLE.subject)}${stem}${endingText(ending)}`;
         if (data.wordParses && !data.wordParses(form)) continue;
         out.push({
           kind: "role",
@@ -649,14 +649,14 @@ function addExamples(data: HelperData, suggestions: Suggestion[], words: readonl
 /** A lone count or rank word spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`, *third* → `grogel`. */
 function numberWord(data: HelperData, t: TaggedTerm): string | undefined {
   if (t.value === undefined || !Number.isInteger(t.value) || t.value < 0) return undefined;
-  const word = `${roleCode(ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${digitsToSyllables(String(t.value))}l`;
+  const word = `${roleText(ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${digitsToSyllables(String(t.value))}l`;
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
 const spelled = (form: string | undefined) => (form ? { form } : {});
 
 /** The role letters a row writes a number on, the adjective's as written and as the pages name its sound. */
-const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map(roleCode), shownRole(ROLE.adjective)].join("|");
+const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map(roleText), shownRole(ROLE.adjective)].join("|");
 /** A number word as a row writes it: role, marker syllable, digit syllables, ending (`zrazal`, `zrawal`, `zrodol`). */
 const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)([lmnr])$`);
 /** A number in digit notation: role, marker, mantissa, optional exponent (`g#2e1`, `g#-1e0`). */
@@ -687,7 +687,7 @@ function numberCuePhrase(data: HelperData, job: GrammarJob, run: readonly Tagged
     const digits = spoken ? undefined : digitWord.exec(w);
     if (!spoken && !digits) return w;
     const [, role, marker, body, tail] = (spoken ?? digits)!;
-    const out = `${beforeNoun ? roleCode(ROLE.adjective) : role}${marker}${swap.get(body!) ?? body}${tail ?? ""}`;
+    const out = `${beforeNoun ? roleText(ROLE.adjective) : role}${marker}${swap.get(body!) ?? body}${tail ?? ""}`;
     if (out !== w) changed = true;
     return out;
   });
@@ -698,7 +698,7 @@ function numberCuePhrase(data: HelperData, job: GrammarJob, run: readonly Tagged
 /** Capital initials as a letter code with `@` on the slot's role (*the DH* → `z@_dh`; initials.md#initials). */
 function initialsWord(data: HelperData, t: TaggedTerm, role: RoleJob): string | undefined {
   if (!NOUN_ROLES.has(role)) return undefined;
-  const word = `${roleCode(role)}@_${t.text.toLowerCase()}`;
+  const word = `${roleText(role)}@_${t.text.toLowerCase()}`;
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
@@ -740,7 +740,7 @@ function nounFollows(terms: readonly TaggedTerm[], end: number): boolean {
 
 const HOOK_FORM = /^[aeiou]{1,2}[lmnr]$/;
 /** A hosted relation as a row writes it: an adverb or an adjective word, the adjective's letter also as its sound. */
-const isHostedForm = (form: string): boolean => [roleCode(ROLE.adverb), roleCode(ROLE.adjective), shownRole(ROLE.adjective)].some((role) => form.startsWith(role) && /^[a-z]+$/.test(form.slice(role.length)));
+const isHostedForm = (form: string): boolean => [roleText(ROLE.adverb), roleText(ROLE.adjective), shownRole(ROLE.adjective)].some((role) => form.startsWith(role) && /^[a-z]+$/.test(form.slice(role.length)));
 
 /** Sections whose lone-hook rows are extra-noun hooks (a lone `al` elsewhere is *including*). */
 const EXTRA_NOUN_SECTION = /^(?:hooks|ending-grids|extra-noun-hooks)\.md#extra-noun/;
@@ -752,8 +752,8 @@ const EXTRA_NOUN_SECTION = /^(?:hooks|ending-grids|extra-noun-hooks)\.md#extra-n
 function hookHead(form: string, link: string): string | undefined {
   const parts = formPieces(form);
   const head = parts[0]!;
-  if (HOOK_FORM.test(head) && (parts.includes(`/${roleCode(ROLE.extraNoun)}/`) || (parts.length === 1 && EXTRA_NOUN_SECTION.test(link)))) return head;
-  if (isHostedForm(head) && parts.includes(`/${roleCode(ROLE.extraNoun)}/`)) return head;
+  if (HOOK_FORM.test(head) && (parts.includes(`/${roleText(ROLE.extraNoun)}/`) || (parts.length === 1 && EXTRA_NOUN_SECTION.test(link)))) return head;
+  if (isHostedForm(head) && parts.includes(`/${roleText(ROLE.extraNoun)}/`)) return head;
   return undefined;
 }
 
@@ -765,7 +765,7 @@ function landmarkWord(slots: readonly Slot[], n: number): RootSuggestion | undef
   for (const next of slots.slice(n + 1)) {
     if (next.skipped || BEFORE_LANDMARK.has(next.cls)) continue;
     if (next.cls !== "noun") return undefined;
-    return next.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && !!s.word?.startsWith(roleCode(ROLE.extraNoun)));
+    return next.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && !!s.word?.startsWith(roleText(ROLE.extraNoun)));
   }
   return undefined;
 }
@@ -803,10 +803,10 @@ function reachWord(data: HelperData, slot: Slot, seam: string): string | undefin
     const word =
       s.kind === "lexicon" && !s.name && s.word
         ? s.ingOf
-          ? `${roleCode(ROLE.verb)}${s.form}${s.word.slice(-1)}`
+          ? `${roleText(ROLE.verb)}${s.form}${s.word.slice(-1)}`
           : s.word
         : s.kind === "role"
-          ? `${roleCode(ROLE.verb)}${s.root}${s.form.slice(-1)}`
+          ? `${roleText(ROLE.verb)}${s.root}${s.form.slice(-1)}`
           : undefined;
     if (!word) continue;
     const seamed = `${word.slice(0, -1)}${seam}${word.slice(-1)}`;
@@ -882,7 +882,7 @@ function spellSakes(data: HelperData, slots: readonly Slot[], text: string): voi
   const owned = slots.some((slot) => slot.text.toLowerCase() === "my");
   const role = vowel === "a" || vowel === "u" ? (owned ? ROLE.adjective : ROLE.nextDescriber) : ROLE.stance;
   for (const s of roots) {
-    const word = `${roleCode(role)}${s.form}th${vowel}${endingCode(ending)}`;
+    const word = `${roleText(role)}${s.form}th${vowel}${endingText(ending)}`;
     if (data.wordParses && !data.wordParses(word)) continue;
     s.phrase = role === ROLE.nextDescriber ? `${word} goyem` : word;
   }

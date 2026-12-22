@@ -6,9 +6,9 @@
  */
 import type { ClauseFeatures, TaggedTerm } from "./tag.js";
 import type { RouteClass } from "./wordnet-index.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { memberCode, type MemberJob } from "../parse/set-jobs.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { type MemberJob, memberText } from "../parse/set-jobs.js";
+import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
 
 export type DetectorHit = {
   /** Detector id (`past`, `modal-can`, …). */
@@ -70,7 +70,7 @@ export const ROLE_LINKS: Readonly<Partial<Record<RoleJob, string>>> = {
 };
 
 /** A role letter as the pages name its sound (`/ɡ/` for the written `g`). */
-export const shownRole = (role: RoleJob): string => roleCode(role).replace("g", "ɡ");
+export const shownRole = (role: RoleJob): string => roleText(role).replace("g", "ɡ");
 
 /** Classes the lexicon leaves out on purpose (wordnet-index.ts routes) → the sections that say them. */
 export const ROUTE_LINKS: Readonly<Record<RouteClass, string[]>> = {
@@ -219,10 +219,10 @@ const BOUNDED_JOIN: Readonly<Record<string, string>> = {
   nobody: "al", nothing: "al",
 };
 /** An extra-noun hook's code, by its member. */
-const extraNounHookCode = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberCode("parser.HOOK_EXTRA_NOUN", member);
+const extraNounHookCode = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberText("parser.HOOK_EXTRA_NOUN", member);
 /** A hook as written before the seam: a concrete hook drops its ending, a zone keeps its `m` (extra-noun-hooks.md#extra-noun-intermediate). */
 function seamForm(code: string): string {
-  const concrete = endingCode(ENDING.concrete);
+  const concrete = endingText(ENDING.concrete);
   return code.endsWith(concrete) ? code.slice(0, -concrete.length) : code;
 }
 /** The extra-noun hook a preposition names, as written before the seam. */
@@ -242,14 +242,14 @@ const TIME_SEAM_HOOK_MEMBER: Readonly<Record<string, MemberJob<"parser.TIME_HOOK
   since: "from", until: "toward", till: "toward", during: "in", throughout: "through", around: "near", at: "at",
 };
 const TIME_SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(TIME_SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(memberCode("parser.TIME_HOOKS", member))]),
+  Object.entries(TIME_SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(memberText("parser.TIME_HOOKS", member))]),
 );
 
 /** A closed join with its open twin (`zexual` / `zexuam`), or the one form. */
 function withOpen(form: string): string {
-  const concrete = endingCode(ENDING.concrete);
+  const concrete = endingText(ENDING.concrete);
   return form.endsWith(concrete)
-    ? `\`${form}\` (no exceptions) or \`${form.slice(0, -concrete.length)}${endingCode(ENDING.abstract)}\` (as far as I know)`
+    ? `\`${form}\` (no exceptions) or \`${form.slice(0, -concrete.length)}${endingText(ENDING.abstract)}\` (as far as I know)`
     : `\`${form}\``;
 }
 
@@ -257,7 +257,7 @@ function withOpen(form: string): string {
 export function hookedJoinSpelling(join: string, preposition: string, role: RoleJob): string | undefined {
   const hook = role === ROLE.adverb ? TIME_SEAM_HOOK[preposition] : SEAM_HOOK[preposition];
   const series = role === ROLE.adverb ? BOUNDED_RESTRICTOR[join] : BOUNDED_JOIN[join];
-  return hook && series ? `${roleCode(role)}${hook}x${series}` : undefined;
+  return hook && series ? `${roleText(role)}${hook}x${series}` : undefined;
 }
 /** Restrictors whose times a hook can bound (*never since …*, *always until …*). */
 export const BOUNDABLE_RESTRICTORS = new Set(["never", "always", "sometimes"]);
@@ -299,7 +299,7 @@ export function detectHook(c: HookContext): DetectorHit[] {
   }
   const out: DetectorHit[] = [];
   if (c.next?.cls === "question" || c.stranded) out.push({ id: "hook-blank", label: `*${c.word}* + a question word: the hook + blank \`blar\` (\`${extraNounHookCode("at")} blar\` *where?*, \`${extraNounHookCode("using")} blar\` *with what?*)`, links: [...HOOK_LINKS.blank] });
-  else if (c.next && RESUME_TARGETS.has(c.next.normal)) out.push({ id: "hook-resume", label: `*${c.word} ${c.next.normal}*: the hook points back with -r (\`${memberCode("closed.pointBackHook", "onIt")}\` *on it*)`, links: [...HOOK_LINKS.resume] });
+  else if (c.next && RESUME_TARGETS.has(c.next.normal)) out.push({ id: "hook-resume", label: `*${c.word} ${c.next.normal}*: the hook points back with -r (\`${memberText("closed.pointBackHook", "onIt")}\` *on it*)`, links: [...HOOK_LINKS.resume] });
   if (c.bounds) {
     const form = hookedJoinSpelling(c.bounds.word, c.word, c.bounds.role);
     const spelled = form ? `${withOpen(form)} + the landmark as a \`bl-\` word` : "the hook's vowels, `x`, the join, then the landmark as a `bl-` word";
@@ -382,7 +382,7 @@ export const HOLDER_FEELING: DetectorHit = {
  * else undefined. The person is at least four letters and ends as a noun does (holder.md#naming-a-holder).
  */
 export function holderHost(word: string): string | undefined {
-  const stance = roleCode(ROLE.stance);
+  const stance = roleText(ROLE.stance);
   if (!word.startsWith(stance)) return undefined;
   const host = /^([aeiou](?:th|[bdghlmnrvwyz])[aeiou][lmr])[aeiou][a-z]{2,}[nlrx]$/.exec(word.slice(stance.length))?.[1];
   return host && `${stance}${host}`;

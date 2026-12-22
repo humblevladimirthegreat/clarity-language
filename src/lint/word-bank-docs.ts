@@ -16,7 +16,7 @@ import { collectExamples } from "../find/examples.js";
 import { practiceRanges } from "./practice-sections.js";
 import { normalizeEnglish } from "../lexicon-published-lint.js";
 import { bankRows, practiceBank, findRootsTable, decodeEntities, isForeignPayload, foreignPayload, drillStartOf, vocabUses, bankRoots } from "./word-bank-tables.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 
 export type WordBankFinding = {
   line: number;
@@ -174,9 +174,9 @@ function allowedSenses(
 
   const senseForm =
     morph.family.kind === "content" && morph.family.roots.length === 1 && ending
-      ? morph.family.roots[0]! + endingCode(ending)
+      ? morph.family.roots[0]! + endingText(ending)
       : morph.family.kind === "joinMarker" && ending
-        ? morph.family.series + endingCode(ending)
+        ? morph.family.series + endingText(ending)
         : null;
 
   for (const row of tables.overlays.values()) {

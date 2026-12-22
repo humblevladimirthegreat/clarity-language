@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { builtText, memberParts, part } from "../forms/built.js";
+import { builtText, part, textParts } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
@@ -271,6 +271,6 @@ describe("seriesGlossIndex", () => {
 
 describe("closedGloss", () => {
   it("gives a closed word the gloss the index files it under, and a content word none", () => {
-    assert.deepEqual(["yel", "yaol", "vaorn", "blarl", "zodozel"].map((surface) => closedGloss(memberParts(surface), tables)), ["y-question", "y-yes", "v-confirm", "bl-that-clause", undefined]);
+    assert.deepEqual(["yel", "yaol", "vaorn", "blarl", "zodozel"].map((surface) => closedGloss(textParts(surface), tables)), ["y-question", "y-yes", "v-confirm", "bl-that-clause", undefined]);
   });
 });

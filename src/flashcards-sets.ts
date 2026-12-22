@@ -3,7 +3,7 @@
  */
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, SCALE_ENDING_KINDS, SET_MODEL, type FlashcardInputs, type OverlayNote, type SetNote } from "./flashcards.js";
 import type { OverlayRow } from "./lexicon-search.js";
-import { ENDING, endingCode } from "./parse/ending-jobs.js";
+import { ENDING, endingText } from "./parse/ending-jobs.js";
 
 /** Fewest word notes that make a set. */
 export const SET_MIN_MEMBERS = 3;
@@ -42,7 +42,7 @@ export function setCloze(members: readonly OverlayNote[], english: (member: Over
 export function setMembers(wordNotes: readonly OverlayNote[]): Map<string, OverlayNote[]> {
   const groups = new Map<string, OverlayNote[]>();
   for (const note of wordNotes) {
-    if (SCALE_ENDING_KINDS.has(note.fields.kind) && !note.fields.form.endsWith(endingCode(ENDING.abstract))) continue;
+    if (SCALE_ENDING_KINDS.has(note.fields.kind) && !note.fields.form.endsWith(endingText(ENDING.abstract))) continue;
     const tag = cpTag(note);
     const page = tag.split("::")[2]!;
     const key = setNoteKey(note.fields.kind, page);

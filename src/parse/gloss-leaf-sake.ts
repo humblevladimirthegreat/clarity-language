@@ -1,21 +1,21 @@
 /** Leaf family: sake words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, frontParts, part, TH_SEAM, type BuiltWord } from "../forms/built.js";
+import { built, frontParts, part, TH_SEAM, type BuiltWord, codePart, endingPart } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { splitLeaf } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
-import { endingCode } from "./ending-jobs.js";
 import type { Ending } from "./types.js";
+import { endingCode } from "./ending-jobs.js";
 
 /** Label → its letters, from a letters → label table. */
 function byLabel(table: Record<string, string>): Map<string, string> {
   return new Map(Object.entries(table).map(([letters, label]) => [label, letters]));
 }
 
-/** Label → its ending's code letters, from a table keyed by ending. */
-function byLabelOfEnding(table: Partial<Record<Ending, string>>): Map<string, string> {
-  return new Map(Object.entries(table).map(([ending, label]) => [label!, endingCode(ending as Ending)]));
+/** Label → its ending, from a table keyed by ending. */
+function byLabelOfEnding(table: Partial<Record<Ending, string>>): Map<string, Ending> {
+  return new Map(Object.entries(table).map(([ending, label]) => [label!, ending as Ending]));
 }
 
 const STANCE = byLabel(SAKE_STANCE);
@@ -43,13 +43,13 @@ export function sakeCandidates(core: string, index: GlossIndex): BuiltWord[] {
       const width = grain!.split("-").length;
       if (rest.slice(0, width).join("-") !== grain) continue;
       const stem = built(frontParts(front), part("root", root), TH_SEAM, part("stance", vowel));
-      const code = endingCode(ending as Ending);
+      const grainEnding = ending as Ending;
       const tail = rest.slice(width);
-      if (tail.length === 0) out.push([...stem, part("ending", code)]);
+      if (tail.length === 0) out.push([...stem, endingPart(grainEnding)]);
       if (tail.length !== 2) continue;
       const urge = URGE.get(tail[0]!);
       const duration = DURATION.get(tail[1]!);
-      if (urge && duration) out.push([...stem, part("horizon", code), part("locus", urge), part("ending", duration)]);
+      if (urge && duration) out.push([...stem, codePart("horizon", endingCode(grainEnding)), part("locus", urge), endingPart(duration)]);
     }
   }
   return out;

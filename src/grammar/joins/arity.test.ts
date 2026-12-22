@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isSeries, seriesCode } from "../../parse/series-jobs.js";
+import { isSeries, seriesText } from "../../parse/series-jobs.js";
 import { JOIN_ARITY } from "./arity.js";
 
 describe("JOIN_ARITY", () => {
@@ -17,6 +17,6 @@ describe("JOIN_ARITY", () => {
   });
 
   it("puts the -r ending on one-vowel joins only", () => {
-    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(seriesCode(c.series).length, 1, `z${seriesCode(c.series)}r`);
+    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(seriesText(c.series).length, 1, `z${seriesText(c.series)}r`);
   });
 });

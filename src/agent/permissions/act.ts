@@ -8,7 +8,7 @@ import { spell } from "../../interpret/reply.js";
 import type { Claim, Reading, Term } from "../../interpret/types.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { ENDING } from "../../parse/ending-jobs.js";
-import { ROLE, roleCode, type RoleJob } from "../../parse/role-jobs.js";
+import { ROLE, type RoleJob, roleText } from "../../parse/role-jobs.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, nameLeaf, rootOf } from "../../realize/words.js";
 
@@ -43,7 +43,7 @@ export function senseLeaf(role: RoleJob, sense: string | undefined, what: string
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
   const word = leaf(role, root, ENDING.concrete, tables);
-  invariant(word !== undefined, () => `the root ${root} has no ${roleCode(role)}- form`);
+  invariant(word !== undefined, () => `the root ${root} has no ${roleText(role)}- form`);
   return word;
 }
 

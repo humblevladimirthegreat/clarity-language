@@ -15,8 +15,8 @@ import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
-import { asCode, defaultSpelling } from "../forms/spelling.js";
+import { roleText } from "../parse/role-jobs.js";
+import { asSpelling } from "../forms/spelling.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -125,7 +125,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     // compound's is `set(P, C)` (its part and its event without the member), and the leftovers are inside it,
     // `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const own = domain ? `set(${roleCode(domain.part)},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
+    const own = domain ? `set(${roleText(domain.part)},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
     const set = [own, ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
     const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
     tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);
@@ -147,7 +147,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
  */
 function boundClaim(tr: Translator, bound: UniversalBound, list: Term, ctx: Ctx): string {
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
-  const hook = { ...bound.join, raw: defaultSpelling(asCode(bound.relation)) };
+  const hook = { ...bound.join, raw: asSpelling(bound.relation) };
   const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
   return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }

@@ -5,11 +5,11 @@
  */
 
 import { parseCsv } from "./csv.js";
-import { ENDING, endingCode } from "./parse/ending-jobs.js";
-import { ROLE, roleOfCodeIn } from "./parse/role-jobs.js";
+import { ENDING, endingText } from "./parse/ending-jobs.js";
+import { ROLE, roleOfTextIn } from "./parse/role-jobs.js";
 import type { Pos } from "./parse/types.js";
 import type { Spelling } from "./forms/spelling.js";
-import { asCode, asSpelling } from "./forms/spelling.js";
+import { asSpelling } from "./forms/spelling.js";
 
 /** The roles in the order `posEnglishLemmaList` lists their English. */
 const POS_ENGLISH_ORDER: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.nextDescriber, ROLE.adverb, ROLE.stance, ROLE.act, ROLE.joiner];
@@ -17,7 +17,7 @@ const POS_ENGLISH_ORDER: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extra
 const POS_ENGLISH_LEMMA_RE = /^[a-z]+(?:-[a-z]+)*$/;
 const POS_ENGLISH_PIECE_RE = /^(m\.)?([a-z]+):([a-z]+(?:-[a-z]+)*)$/;
 
-/** Each role's English, by role: the CSV's role letters are read as roles (`roleOfCodeIn`) when the cell is parsed. */
+/** Each role's English, by role: the CSV's role letters are read as roles (`roleOfTextIn`) when the cell is parsed. */
 export type PosEnglishMap = {
   concrete: Partial<Record<Pos, string>>;
   abstract: Partial<Record<Pos, string>>;
@@ -189,7 +189,7 @@ export function parseEnglishByPos(
     }
     const metaphor = Boolean(match[1]);
     const letter = match[2]!;
-    const pos = roleOfCodeIn(asCode(letter));
+    const pos = roleOfTextIn(letter);
     const lemma = match[3]!;
     if (pos === undefined || !POS_ENGLISH_LEMMA_RE.test(lemma)) {
       throw new Error(`${label}bad english_by_pos piece "${piece}"`);
@@ -446,7 +446,7 @@ export function senseFormRoot(senseForm: string): string {
 }
 
 /** The one-letter endings a sense form can end in, as the letters of its code. */
-const SENSE_FORM_ENDINGS = (): string[] => [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map(endingCode);
+const SENSE_FORM_ENDINGS = (): string[] => [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map(endingText);
 
 export function senseFormEnding(senseForm: string): string | null {
   const match = senseForm.match(new RegExp(`(${SENSE_FORM_ENDINGS().join("|")})$`));
@@ -463,7 +463,7 @@ export function splitPosPrefixedQuery(query: string): { pos: string | null; stem
   if (q.length < 2) return { pos: null, stem: q };
   const pos = q.startsWith("th") ? "th" : q[0]!;
   const stem = q.slice(pos.length);
-  if (roleOfCodeIn(asCode(pos)) !== undefined && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
+  if (roleOfTextIn(pos) !== undefined && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
     return { pos, stem };
   }
   return { pos: null, stem: q };
@@ -511,8 +511,8 @@ export function attachOverlays(rows: PublishedRow[], overlays: OverlayRow[]): Ma
     }
 
     const keys: Array<[string, string]> = [
-      [`${row.root}\0${endingCode(ENDING.concrete)}`, ENDING.concrete],
-      ...(row.abstract ? [[`${row.root}\0${endingCode(ENDING.abstract)}`, ENDING.abstract] as [string, string]] : []),
+      [`${row.root}\0${endingText(ENDING.concrete)}`, ENDING.concrete],
+      ...(row.abstract ? [[`${row.root}\0${endingText(ENDING.abstract)}`, ENDING.abstract] as [string, string]] : []),
     ];
 
     for (const [key] of keys) {

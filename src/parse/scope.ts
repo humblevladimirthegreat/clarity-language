@@ -12,18 +12,18 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { jobOfFormIn, type FormInventory, codesOf } from "../forms/inventory.js";
+import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
-import { actWord, binderSeries } from "./series.js";
+import { actWord } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
 import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
-import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
 import { hostKey } from "./word-codes.js";
 
@@ -637,7 +637,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       const join = hostedListJoin(hosted);
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
-      const binder = join && series && codesOf(binderSeries).has(seriesCode(series)) ? frame(`joinSeries:${series}`, join) : undefined;
+      const binder = join && series && seriesIn("parser.BINDER_SERIES", series) ? frame(`joinSeries:${series}`, join) : undefined;
       if (binder) frames.push(binder);
     }
     if (unit.kind === "np") {
@@ -649,7 +649,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
         // fallback: a scope given no tables reads the default spellings, as every engine does
-          if (codesOf(binderSeries).has(seriesCode(series))) {
+          if (seriesIn("parser.BINDER_SERIES", series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

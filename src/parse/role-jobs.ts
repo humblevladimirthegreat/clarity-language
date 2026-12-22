@@ -5,8 +5,8 @@
  *
  * A word's role (`Pos`) is its job, so a site still testing a letter fails to compile.
  */
-import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
-import type { Code, Spelling } from "../forms/spelling.js";
+import { codeOfJob, codeText, formOfJob, jobOfText, type FormInventory } from "../forms/inventory.js";
+import type { Code, CodeText, Spelling } from "../forms/spelling.js";
 import type { Pos } from "./types.js";
 
 /** The role-letter set. */
@@ -42,25 +42,27 @@ export function isRole(value: unknown): value is Pos {
   return typeof value === "string" && ROLES.has(value);
 }
 
-/**
- * A role's code letters, for a code or key built from parts (a gloss key, a classification key, the solver's atom, a
- * word spelled from its parts): the default inventory's spelling of its job.
- */
+/** A role's code, for a word built from its parts. */
 export function roleCode(pos: Pos): Code {
   return codeOfJob(ROLE_SET, roleJob(pos));
 }
 
-/** The role a code's letters spell (a word's first letters); throws on a non-member. */
-export function roleOfCode(code: Code): Pos {
-  const job = jobOfCodeIn(ROLE_SET, code);
-  if (job === undefined || !Object.hasOwn(ROLE, job)) throw new Error(`${code} spells no role of ${ROLE_SET}`);
-  return ROLE[job as RoleJob];
+/** A role's letter as text (`codeText`), for a key, the solver's atom, a match path or a message. */
+export function roleText(pos: Pos): CodeText {
+  return codeText(roleCode(pos));
 }
 
-/** The role a code's letters spell, or undefined when they spell none. */
-export function roleOfCodeIn(code: Code): Pos | undefined {
-  const job = jobOfCodeIn(ROLE_SET, code);
+/** The role whose letter the tree's own data or a reading writes as `text` (`roleText`), or undefined when none is. */
+export function roleOfTextIn(text: string): Pos | undefined {
+  const job = jobOfText(ROLE_SET, text);
   return job !== undefined && Object.hasOwn(ROLE, job) ? ROLE[job as RoleJob] : undefined;
+}
+
+/** The role whose letter the tree's own data or a reading writes as `text`; throws on a non-member. */
+export function roleOfText(text: string): Pos {
+  const role = roleOfTextIn(text);
+  if (role === undefined) throw new Error(`${text} spells no role of ${ROLE_SET}`);
+  return role;
 }
 
 /** What a learner sees for a role (a message, a gloss label, a cue): the inventory's spelling of its job. */

@@ -5,7 +5,7 @@ import { placedAfter } from "../forms/drill-sets.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
 import { codeMember, readCode, spellCode } from "./word-codes.js";
-import { ROLE, roleOfCode } from "./role-jobs.js";
+import { ROLE, roleOfText } from "./role-jobs.js";
 import { asCode, asSetForms, asSpelling } from "../forms/spelling.js";
 
 /** The default inventory with `set`'s members moved: each job of `moves` takes its value. */
@@ -23,7 +23,7 @@ describe("the code table", () => {
   it("places a set after the role letters its grammar rows place it after", () => {
     for (const row of CODE_TABLE) {
       if (!row.set.startsWith("parser.") || row.same !== undefined) continue;
-      assert.deepEqual(placedAfter(row.set)?.map((code) => roleOfCode(asCode(code))), row.after, row.set);
+      assert.deepEqual(placedAfter(row.set)?.map((code) => roleOfText(code)), row.after, row.set);
     }
   });
 

@@ -15,7 +15,7 @@ import {
 import { anchorUrl } from "./flashcards-overlays.js";
 import { STANCE_GRADE_BY_ENDING } from "./parse/overlay-grade.js";
 import type { OverlayRow } from "./lexicon-search.js";
-import { ENDING, endingCode, endingSpelling } from "./parse/ending-jobs.js";
+import { ENDING, endingSpelling, endingText } from "./parse/ending-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
 
 export type EndingNoteInputs = Pick<FlashcardInputs, "overlays" | "checkpoints" | "anchorSection">;
@@ -75,11 +75,11 @@ export function endingNote(kind: string, inputs: EndingNoteInputs): SetNote {
   const covered = inputs.overlays.filter((r) => r.kind === kind && coveredByEndingNote(r));
   if (covered.length === 0) throw new Error(`ending note ${kind}: no -l / -r rows`);
   const stems = new Set(covered.map((r) => r.senseForm.slice(0, -1)));
-  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(r.senseForm.slice(0, -1)) && ENDINGS.some((e) => r.senseForm.endsWith(endingCode(e))));
+  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(r.senseForm.slice(0, -1)) && ENDINGS.some((e) => r.senseForm.endsWith(endingText(e))));
   const readings: Record<string, string> = {};
   for (const e of ENDINGS) {
-    const found = new Set(members.filter((r) => r.senseForm.endsWith(endingCode(e))).map((r) => endingReading(r.gloss) ?? SCALE_READINGS[ENDING.abstract]!));
-    if (found.size !== 1) throw new Error(`ending note ${kind}: -${endingCode(e)} reads ${found.size === 0 ? "nothing" : [...found].join(" / ")}`);
+    const found = new Set(members.filter((r) => r.senseForm.endsWith(endingText(e))).map((r) => endingReading(r.gloss) ?? SCALE_READINGS[ENDING.abstract]!));
+    if (found.size !== 1) throw new Error(`ending note ${kind}: -${endingText(e)} reads ${found.size === 0 ? "nothing" : [...found].join(" / ")}`);
     readings[e] = [...found][0]!;
   }
   const index = new Map(inputs.checkpoints.map((c, i) => [c.anchor, i]));
@@ -89,7 +89,7 @@ export function endingNote(kind: string, inputs: EndingNoteInputs): SetNote {
     return { row, cp, at: index.get(cp.anchor)! };
   });
   const first = placed.reduce((a, b) => (b.at < a.at ? b : a));
-  const forms = [...new Set(members.filter((r) => r.senseForm.endsWith(endingCode(ENDING.abstract))).map((r: OverlayRow) => r.senseForm))];
+  const forms = [...new Set(members.filter((r) => r.senseForm.endsWith(endingText(ENDING.abstract))).map((r: OverlayRow) => r.senseForm))];
   const fields = {
     text: `${endingCloze(readings)}<br><span class="forms">${forms.map((f) => `<code>${f}</code>`).join(" · ")}</span>`,
     title: `${kind[0]!.toUpperCase()}${kind.slice(1)} endings`,

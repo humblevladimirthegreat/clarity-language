@@ -8,7 +8,7 @@ import { isAndList, isEvery } from "../interpret/host.js";
 import { termValue } from "../interpret/value.js";
 import type { Detail, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import type { Look } from "./adapter.js";
 import { holderIn, type Names } from "./narrow.js";
 
@@ -54,7 +54,7 @@ export function soughtBy(term: Term, names: Names): Sought | { unread: string } 
       if (t.head.plural) return { unread: `a group (${t.head.raw})` };
       if (!t.named) return look(t.root, t.details);
       const { rest, ...of } = split(t.details);
-      return rest.length ? { unread: "a description on a name" } : { kind: "look", look: { name: `${t.root}${endingCode(ENDING.named)}` }, ...of };
+      return rest.length ? { unread: "a description on a name" } : { kind: "look", look: { name: `${t.root}${endingText(ENDING.named)}` }, ...of };
     }
     case "pronoun": {
       const root = t.values?.["root"];

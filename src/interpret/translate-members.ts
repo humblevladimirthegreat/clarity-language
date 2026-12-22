@@ -26,7 +26,7 @@ import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
@@ -75,7 +75,7 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
     // A same-role word's `values.part` names a role, or `verb` for two verbs.
     const role = isClaimRole(part) ? part : undefined;
     if (!role || !claim.roles[role]) return undefined;
-    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: roleCode(role) } });
+    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: roleText(role) } });
   }
   return out;
 }

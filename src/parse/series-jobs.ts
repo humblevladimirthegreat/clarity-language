@@ -6,8 +6,8 @@
  * of `parser.JOIN_SERIES_CONSTRUCTIONS`, which the other series sets (`parser.KIND_SERIES`, `parser.RANK_SERIES`,
  * `parser.STAND_IN_CONSTRUCTIONS`, …) name by `same`. Uses no Node API, since the site bundles the parser.
  */
-import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
-import type { Code, Spelling } from "../forms/spelling.js";
+import { codeOfJob, codesIn, codeText, formOfJob, jobOfText, type FormInventory } from "../forms/inventory.js";
+import type { Code, CodeText, Spelling } from "../forms/spelling.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
 import type { ParserJoinSeriesConstructionsJob } from "../grammar/sets.generated.js";
 import type { FormTable } from "../grammar/types.js";
@@ -53,19 +53,26 @@ export function seriesJob(series: string): SeriesJob {
   return series;
 }
 
-/**
- * A series' code letters, for a code or key built from parts (an overlay sense form's `an`, the solver's `sa` atom):
- * the default inventory's spelling of its job.
- */
+/** A series' code, for a word built from its parts. */
 export function seriesCode(series: Series): Code {
   return codeOfJob(SERIES_SET, seriesJob(series));
 }
 
-/** The series a code's letters spell (the series part of a restrictor's or an act word's code); throws on a non-member. */
-export function seriesOfCode(code: Code): Series {
-  const job = jobOfCodeIn(SERIES_SET, code);
-  if (job === undefined || !isSeries(job)) throw new Error(`${code} spells no series of ${SERIES_SET}`);
+/** A series' letters as text (`codeText`), for a key, the solver's `sa` atom or a message. */
+export function seriesText(series: Series): CodeText {
+  return codeText(seriesCode(series));
+}
+
+/** The series the tree's own data writes as `text` (the stem of an overlay's sense form); throws on a non-member. */
+export function seriesOfText(text: string): Series {
+  const job = jobOfText(SERIES_SET, text);
+  if (job === undefined || !isSeries(job)) throw new Error(`${text} spells no series of ${SERIES_SET}`);
   return job;
+}
+
+/** Whether `series` is in a series set (`parser.RANK_SERIES`), whose members name theirs by `same`. */
+export function seriesIn(set: string, series: Series): boolean {
+  return codesIn(set).has(seriesCode(series));
 }
 
 /** What a learner sees for a series (a message, a gloss label, a cue): the inventory's spelling of its job. */

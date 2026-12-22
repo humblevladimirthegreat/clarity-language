@@ -27,7 +27,7 @@ import { askView, nameKey, view, type ViewMatch } from "./view.js";
 import { formatSearch } from "../search/format.js";
 import { search } from "../search/search.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { roleText } from "../parse/role-jobs.js";
 
 const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");
@@ -130,7 +130,7 @@ const frameName = (f: Frame): string => `${f.key}${f.member ? `:${f.member}` : "
 function formatClaim(c: Claim): string[] {
   const out: string[] = [];
   const bits = [`verb ${formatTerm(c.verb)}`];
-  for (const role of CLAIM_ROLES) if (c.roles[role]) bits.push(`${roleCode(role)} ${formatTerm(c.roles[role])}`);
+  for (const role of CLAIM_ROLES) if (c.roles[role]) bits.push(`${roleText(role)} ${formatTerm(c.roles[role])}`);
   if (c.predicate.length) bits.push(`pred ${c.predicate.map(formatTerm).join(", ")}`);
   out.push(`claim ${bits.join(" | ")}`);
   if (c.clauses) out.push(`clauses ${formatTerm(c.clauses)}`);

@@ -32,7 +32,7 @@ export function holderCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const parts = core.split("-");
   const out: BuiltWord[] = [];
   for (let k = 2; k < parts.length; k++) {
-    const hosts = onRole(index.forms.get(parts.slice(0, k).join("-")) ?? [], ROLE.stance).filter((host) => host.at(-1)!.slot === "ending" && endings.some((one) => host.at(-1)!.code.endsWith(one)));
+    const hosts = onRole(index.forms.get(parts.slice(0, k).join("-")) ?? [], ROLE.stance).filter((host) => host.at(-1)!.slot === "ending" && endings.some((one) => host.at(-1)!.code === one));
     if (hosts.length === 0) continue;
     const holders = onRole(codeCandidates(frontLeaf(ROLE.subject, parts.slice(k).join("-")), index, false), ROLE.subject);
     for (const host of hosts) for (const holder of holders) out.push([...host, ...holder.slice(1)]);

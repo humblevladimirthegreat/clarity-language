@@ -4,9 +4,9 @@
  * becomes a role here. The realizer's meaning view keys a claim's roles by the role itself, which a reading's
  * `values.part` and `values.pos` hold too.
  */
-import { ROLE, roleOfCodeIn } from "../parse/role-jobs.js";
+import { ROLE, roleOfTextIn } from "../parse/role-jobs.js";
 import type { ClaimRole } from "./types.js";
-import { asCode } from "../forms/spelling.js";
+
 
 export type { ClaimRole };
 
@@ -21,7 +21,7 @@ export function isClaimRole(value: unknown): value is ClaimRole {
 
 /** The claim role a code spells, or undefined when it spells none (a verb's `v`, an adverb's `h`, any other text). */
 export function claimRoleOfCodeIn(code: string | undefined): ClaimRole | undefined {
-  const role = code === undefined ? undefined : roleOfCodeIn(asCode(code));
+  const role = code === undefined ? undefined : roleOfTextIn(code);
   return isClaimRole(role) ? role : undefined;
 }
 

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { defaultFormInventory, membersByJob, movedFormInventory } from "../forms/inventory.js";
-import { ENDING, ENDING_SET, endingCode, endingJob, endingOfCode, endingSpelling, isEnding } from "./ending-jobs.js";
-import { spellingMoves, asCode } from "../forms/spelling.js";
+import { ENDING, ENDING_SET, endingJob, endingSpelling, isEnding, endingText, endingOfText } from "./ending-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("ending jobs", () => {
   it("names every job of the ending set, and each ending's job back", () => {
@@ -12,8 +12,8 @@ describe("ending jobs", () => {
   });
 
   it("reads a code's letters as an ending and spells it back, and throws on letters that are none", () => {
-    for (const ending of Object.values(ENDING)) assert.equal(endingOfCode(endingCode(ending)), ending);
-    assert.throws(() => endingOfCode(asCode("x")), /spells no ending/);
+    for (const ending of Object.values(ENDING)) assert.equal(endingOfText(endingText(ending)), ending);
+    assert.throws(() => endingOfText("x"), /spells no ending/);
     assert.equal(isEnding("x"), false);
   });
 

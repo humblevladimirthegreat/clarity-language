@@ -7,8 +7,8 @@ import { describe, it } from "node:test";
 
 import { rankSeries } from "../parse/series.js";
 import { readCode, spellCode } from "../parse/word-codes.js";
-import { codeOfJob, codesOf, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory } from "./inventory.js";
-import { asCode, asSpelling, defaultSpelling, heldSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
+import { codeOfJob, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
+import { asCode, asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
 
 const SET = "overlay.joinRelation";
 const base = defaultFormInventory();
@@ -51,13 +51,32 @@ describe("a spelling and a code", () => {
     assert.equal(defaultSpelling(code), spelled);
   });
 
+  it("a code has no letters to compare, cut or pass on as text; its text is `codeText`", () => {
+    const code = codeOfJob(SET, "include");
+    const text: string = codeText(code);
+    // @ts-expect-error a code is no literal's equal
+    assert.ok(!(code === "zzz"));
+    // @ts-expect-error a code has no string method
+    code.startsWith;
+    // @ts-expect-error a code keys a Map, never a record
+    ({} as Record<string, string>)[code];
+    // @ts-expect-error a code is no text
+    const cut: string = code;
+    assert.equal(jobOfText(SET, text), "include");
+    // @ts-expect-error nor is a code's text a code again: `jobOfText` finds its job
+    jobOfCodeIn(SET, codeText(code));
+    // @ts-expect-error nor a spelling
+    asSpelling(codeText(code));
+    void cut;
+  });
+
   it("key a table by one of the two", () => {
     const code = codeOfJob("parser.JOIN_SERIES", "rank/more");
-    assert.ok(codesOf(rankSeries).has(code));
+    assert.ok(codesIn("parser.RANK_SERIES").has(code));
     // @ts-expect-error a table of an inventory's spellings holds no code
     rankSeries(traded).has(code);
     // @ts-expect-error a table of codes holds no spelling
-    codesOf(rankSeries).has(asSpelling("o"));
+    codesIn("parser.RANK_SERIES").has(asSpelling("o"));
   });
 
   it("build a longer value of the side its lookup reads", () => {

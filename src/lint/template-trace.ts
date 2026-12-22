@@ -16,7 +16,7 @@
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
-import { memberCode, type MemberJob } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../parse/set-jobs.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
 export class TraceError extends Error {}
@@ -37,7 +37,7 @@ const fillers = closedDerived(() => {
     swan,
     word: [`z${swan}n`, `v${walk}l`, `g${swan}l`, `b${swan}n`, `z${swan}n v${walk}l`, `d${swan}n`, `h${swan}l`, `w${swan}l`],
     named: {
-      HOOK: HOOK_FILLERS.map((member) => memberCode("closed.discourseHook", member)),
+      HOOK: HOOK_FILLERS.map((member) => memberText("closed.discourseHook", member)),
       BODY: [`z${swan}n v${walk}l`, `v${walk}l`],
       LINKER: ["xal", "xel"],
       JOIN: ["zal", "zel", "zol"],

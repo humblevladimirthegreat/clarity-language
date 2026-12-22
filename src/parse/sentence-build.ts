@@ -9,7 +9,7 @@ import {
 } from "./tokens.js";
 import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, type ClassifyTables } from "./classify.js";
 import { scopeClause, scopeIsland } from "./verb-items.js";
-import { actWord, isScaleStem, rankSeries } from "./series.js";
+import { actWord, isScaleStem } from "./series.js";
 import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
 import type {
   BodyClause,
@@ -37,9 +37,8 @@ import type {
 import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING } from "./ending-jobs.js";
-import { SERIES, seriesCode } from "./series-jobs.js";
+import { SERIES, seriesIn } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
-import { codesOf } from "../forms/inventory.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -434,7 +433,7 @@ function buildNpPackage(cst: CstNode): NpPackage {
 function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
   const { family } = item.word;
-  return series !== undefined && codesOf(rankSeries).has(seriesCode(series)) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return series !== undefined && seriesIn("parser.RANK_SERIES", series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
 function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {

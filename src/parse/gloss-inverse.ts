@@ -16,9 +16,9 @@
  */
 
 import { CLOSED } from "../closed-roots.js";
-import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, part, PLURAL, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
+import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, codePart, part, PLURAL, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts } from "../forms/built.js";
 import { codeTables, spellBuilt } from "../forms/code-respell.js";
-import { defaultFormInventory, type FormInventory, formsOfJobs, membersByJob, perInventory, codesByJob, codesOf } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, formsOfJobs, membersByJob, perInventory, codesByJob, codeText, codesIn, heldSpelling } from "../forms/inventory.js";
 import { codeNameLabels, spelledNameLabels } from "../forms/name-labels.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
@@ -28,19 +28,18 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { Ending, ParseResult, Pos } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { codeSets, hookedJoinHookSpellings, spellCode } from "./word-codes.js";
-import { timeHooks, timeJoins } from "./series.js";
+import { codeSets, hookedJoinHookCodes } from "./word-codes.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
-import { extraNounCode, type HookColumn, hookMemberOfParts } from "./hook-members.js";
+import { extraNounCode, type HookColumn, hookMemberOfParts, hookMembersOfCode } from "./hook-members.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
 import { shapeRowsOverridden } from "./word-shape-rows.js";
 import { FilledMap } from "./filled-map.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { ENDING, endingCode, endingText, endingOfText, endingsIn } from "./ending-jobs.js";
 import { ROLE, roleCode } from "./role-jobs.js";
 import { frontText, frontLeaf, HOSTED, LEAF_FRONTS, LEFT_BOUND, leafLabel, leafPattern, NAME_FRONTS, ROLE_FRONTS, type LeafFront } from "./leaf-front.js";
-import { type Code, type Spelling, heldSpelling } from "../forms/spelling.js";
+import { type Code, type Spelling } from "../forms/spelling.js";
 
 /** The endings a content root is glossed under when building the index, in the given inventory: **-l**, **-m**, **-n**. */
 export const glossEndings = perInventory((inventory): readonly Spelling[] => Object.values(membersByJob(inventory, "parser.ENDINGS")));
@@ -312,7 +311,7 @@ class RootFills {
 function readAsRoots(root: string, roots: ReadonlySet<string>): string[] {
   const read = [root];
   for (let end = 3; end < root.length; end++) if (roots.has(root.slice(0, end))) read.push(root.slice(0, end));
-  for (const ending of ROOT_ENDINGS) if (roots.has(root + endingCode(ending))) read.push(root + endingCode(ending));
+  for (const ending of ROOT_ENDINGS) if (roots.has(root + endingText(ending))) read.push(root + endingText(ending));
   return read;
 }
 
@@ -440,7 +439,7 @@ class HookedJoinFills implements ClosedEntries<BuiltWord> {
     this.groups.forEach((group, at) => {
       let label: string;
       try {
-        label = hookedJoinHookLabel(spellCode(codeSets("hook"), group.hook, codes.inventory), group.pos, codes.inventory);
+        label = hookedJoinHookLabel(hookMembersOfCode(group.hook).extraNoun, group.pos);
       } catch (error) {
         // A hook with no hooked-join label glosses no surface as a hooked join: its forms, if any, are found by their keys.
         if (!(error instanceof GlossLabelError)) throw error;
@@ -646,14 +645,14 @@ function indexPronounForms(index: GlossIndex, codes: ClassifyTables, inventory: 
       const gloss = glossOne(surface, codes, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
-      add(index.roots, leafLabel(gloss), (spelled[job] ?? code).replace(/[mn]x?$/, ""));
+      add(index.roots, leafLabel(gloss), (spelled[job] ?? codeText(code)).replace(/[mn]x?$/, ""));
     }
   }
 }
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */
 function indexSameRoleForms(index: GlossIndex, codes: ClassifyTables): void {
-  for (const row of codes.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), memberParts(row.senseForm));
+  for (const row of codes.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), textParts(row.senseForm));
 }
 
 /**
@@ -669,7 +668,7 @@ function indexOverlayForms(index: GlossIndex, codes: ClassifyTables): void {
     // A same-role row is a citation with no role letter, indexed apart (`indexSameRoleForms`).
     if (row.pos === SAME_ROLE_POS) continue;
     for (const front of [row.pos, ...(row.role === ROLE.adjective ? [frontText(LEFT_BOUND)] : [])]) {
-      const surface = built(frontPartsOf(front), memberParts(row.senseForm));
+      const surface = built(frontPartsOf(front), textParts(row.senseForm));
       for (const ctx of CONTEXTS) {
         const gloss = glossOne(surface, codes, ctx);
         if (gloss) add(index.forms, gloss, surface);
@@ -680,7 +679,7 @@ function indexOverlayForms(index: GlossIndex, codes: ClassifyTables): void {
 }
 
 function indexSeriesForms(index: GlossIndex, codes: ClassifyTables): void {
-  const hooks = new Map(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)).map((hook) => [hook, [part("hook", hook)]] as [string, BuiltWord])));
+  const hooks = new Map(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)).map((hook) => [codeText(hook), [codePart("hook", hook)]] as [string, BuiltWord])));
   for (const series of indexSeries(codes.inventory)) {
     for (const ending of joinEndings(codes.inventory)) {
       // A hosted `bl-` join is a whole landmark (`hewom blar`, `zexual blual`).
@@ -742,17 +741,17 @@ function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
   const hooks = [...new Set<Code>([
     // Every hook the grid has on **-r** is a point-back.
     ...gridHooks(ENDING.concrete, ENDING.abstract, ENDING.resume),
-    ...codesOf(hookedJoinHookSpellings),
+    ...hookedJoinHookCodes(),
   ])];
   const joins = indexSeries(codes.inventory).flatMap((series) => {
     const [vowels, resume] = [part("series", series), endingPart(ENDING.resume)];
     return [[vowels, endingPart(ENDING.concrete)], [vowels, endingPart(ENDING.abstract)], [vowels, resume], [vowels, resume, PLURAL]];
   });
-  const group = (front: LeafFront, pos: Pos, hook: Code, joins: readonly BuiltWord[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => built(frontParts(front), part("hook", hook), X_SEAM, join)) });
+  const group = (front: LeafFront, pos: Pos, hook: Code, joins: readonly BuiltWord[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => built(frontParts(front), codePart("hook", hook), X_SEAM, join)) });
   return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
     ...([ROLE.subject, ROLE.object, ROLE.extraNoun, HOSTED] as const).flatMap((front) => hooks.map((hook) => group(front, front === HOSTED ? ROLE.extraNoun : front, hook, joins))),
-    ...[...codesOf(timeHooks)].map((hook) => group(ROLE.adverb, ROLE.adverb, hook, [...codesOf(timeJoins)].map(memberParts))),
+    ...[...codesIn("parser.TIME_HOOKS")].map((hook) => group(ROLE.adverb, ROLE.adverb, hook, [...codesIn("parser.TIME_JOINS")].map(memberParts))),
   ];
 }
 
@@ -762,7 +761,7 @@ function indexSayForms(index: GlossIndex, codes: ClassifyTables): void {
     for (const whose of [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb]) {
       for (const answer of ["a", "e", "o", "u"]) {
         for (const ending of [ENDING.concrete, ENDING.abstract, ENDING.resume]) {
-          const surface = built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), part("part", roleCode(whose)), part("answer", answer), endingPart(ending));
+          const surface = built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", roleCode(whose)), part("answer", answer), endingPart(ending));
           const gloss = glossOne(surface, codes, {});
           if (gloss) add(index.forms, gloss, surface);
         }
@@ -788,7 +787,7 @@ function listedHookCompounds(codes: ClassifyTables): ReadonlyMap<string, BuiltWo
     for (const root of indexedRoots(codes)) {
       // default inventory: the dictionary writes its stems so
       const cite = /[lmn]$/.test(root) ? parseHookCompoundCite(root, defaultFormInventory()) : null;
-      if (cite) out.set(stemKey(root.slice(0, -1), root.slice(-1)), [part("root", cite.leftRoot), part("leftEnding", endingCode(cite.leftEnding)), part("hook", extraNounCode(cite.hook))]);
+      if (cite) out.set(stemKey(root.slice(0, -1), root.slice(-1)), [part("root", cite.leftRoot), codePart("leftEnding", endingCode(cite.leftEnding)), codePart("hook", extraNounCode(cite.hook))]);
     }
     hookCompoundParts.set(codes, (listed = out));
   }
@@ -798,7 +797,7 @@ function listedHookCompounds(codes: ClassifyTables): ReadonlyMap<string, BuiltWo
 /** A stem on an ending: a listed hook compound's stem and last letter are its root, its cited ending and its hook, which keeps its own ending. */
 export function stemOn(stem: BuiltWord, ending: BuiltPart, tables: ClassifyTables): BuiltWord {
   const last = stem.at(-1);
-  const hooked = last?.slot === "root" ? listedHookCompounds(codeTables(tables)).get(stemKey(last.code, ending.code)) : undefined;
+  const hooked = last?.slot === "root" ? listedHookCompounds(codeTables(tables)).get(stemKey(last.text, ending.text)) : undefined;
   return hooked ? [...stem.slice(0, -1), ...hooked] : [...stem, ending];
 }
 
@@ -812,9 +811,9 @@ export function indexRootForms(index: GlossIndex, root: string, tables: Classify
   const codes = codeTables(tables);
   const hooked = /[lmn]$/.test(root);
   const stem = hooked ? root.slice(0, -1) : root;
-  for (const ending of hooked ? [root.slice(-1)] : glossEndings(codes.inventory)) {
+  for (const ending of hooked ? [endingOfText(root.slice(-1))] : endingsIn("parser.ENDINGS")) {
     for (const front of [...LEAF_FRONTS, undefined]) {
-      const surface = built(frontParts(front), stemOn([part("root", stem)], part("ending", ending), codes));
+      const surface = built(frontParts(front), stemOn([part("root", stem)], endingPart(ending), codes));
       const gloss = glossOne(surface, codes, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -855,9 +854,9 @@ export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   const glosses = new Map<string, string>();
   const roots = new Set<string>([...codes.published.keys(), ...codes.compounds.keys()]);
   for (const root of roots) {
-    for (const ending of glossEndings(codes.inventory)) {
+    for (const ending of endingsIn("parser.ENDINGS")) {
       for (const front of NAME_FRONTS) {
-        const surface = built(frontParts(front), part("root", root), part("ending", ending));
+        const surface = built(frontParts(front), part("root", root), endingPart(ending));
         const gloss = glossOne(surface, codes, {});
         if (!gloss) continue;
         glosses.set(builtText(surface), gloss);
@@ -903,7 +902,7 @@ function builtFrontClashes(
   const bodies = [
     ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => built(part("marker", marker), part("digits", exp)))),
     ...LABELED_BODIES.map((body) => part("digits", body)),
-    ...gridHooks(ENDING.abstract).map((hook) => part("hook", hook)),
+    ...gridHooks(ENDING.abstract).map((hook) => codePart("hook", hook)),
   ];
   const noun = frontParts(ROLE.subject);
   const tail = [X_SEAM, part("root", stem), endingPart(ENDING.concrete)];
@@ -923,10 +922,10 @@ function builtFrontClashes(
     const compound = built(noun, part("root", root), tail);
     const front = frontLabel(compound);
     if (front) senses.set(front, compound);
-    for (const ending of codesOf(glossEndings)) {
+    for (const ending of endingsIn("parser.ENDINGS")) {
       for (const front of NAME_FRONTS) {
-        if (tables.overlays.has(overlayKey(front === LEFT_BOUND ? ROLE.adjective : front, heldSpelling(root, ending)))) continue;
-        const surface = built(frontParts(front), part("root", root), part("ending", ending));
+        if (tables.overlays.has(overlayKey(front === LEFT_BOUND ? ROLE.adjective : front, heldSpelling(root, endingCode(ending))))) continue;
+        const surface = built(frontParts(front), part("root", root), endingPart(ending));
         const gloss = glosses.get(builtText(surface));
         const body = gloss && leafLabel(gloss);
         if (body) senses.set(body, surface);

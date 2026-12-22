@@ -5,7 +5,7 @@
  */
 
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import { hookCompoundFromMorph, parseHookCompoundCite } from "../parse/hook-compounds.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -89,7 +89,7 @@ export function rewriteParsedWord(
   if (family.xFamily === "hookPrefix" && family.rightRoots?.length === 1 && !map.has(family.rightRoots[0]!)) {
     const stem = family.rightRoots[0]!;
     // default inventory: a citation of the tree, spelled as the tree spells it
-    const parts = parseHookCompoundCite(`${stem}${word.ending ? endingCode(word.ending) : ""}`, defaultFormInventory());
+    const parts = parseHookCompoundCite(`${stem}${word.ending ? endingText(word.ending) : ""}`, defaultFormInventory());
     const next = parts && map.get(parts.leftRoot);
     if (next) return spliceRoots(word, [stem], [`${next}${stem.slice(parts.leftRoot.length)}`]);
   }
@@ -140,7 +140,7 @@ function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>):
 function hookResumeStem(word: MorphWord, stem: string, map: ReadonlyMap<string, string>): string | undefined {
   if (word.ending !== ENDING.resume) return undefined;
   // default inventory: a citation of the tree, spelled as the tree spells it
-  const parts = parseHookCompoundCite(`${stem}${endingCode(ENDING.concrete)}`, defaultFormInventory());
+  const parts = parseHookCompoundCite(`${stem}${endingText(ENDING.concrete)}`, defaultFormInventory());
   const next = parts && map.get(parts.leftRoot);
   return next ? `${next}${stem.slice(parts.leftRoot.length)}` : undefined;
 }

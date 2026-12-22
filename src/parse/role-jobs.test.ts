@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { defaultFormInventory, membersByJob, movedFormInventory } from "../forms/inventory.js";
-import { isRole, ROLE, ROLE_SET, roleCode, roleJob, roleOfCode, roleOfCodeIn, roleSpelling } from "./role-jobs.js";
-import { spellingMoves, asCode } from "../forms/spelling.js";
+import { isRole, ROLE, ROLE_SET, roleJob, roleSpelling, roleText, roleOfText, roleOfTextIn } from "./role-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("role jobs", () => {
   it("names every job of the role-letter set in the table's order, and each role's job back", () => {
@@ -12,10 +12,10 @@ describe("role jobs", () => {
   });
 
   it("reads a code's letters as a role and spells it back, and throws on letters that are none", () => {
-    for (const pos of Object.values(ROLE)) assert.equal(roleOfCode(roleCode(pos)), pos);
-    assert.equal(roleOfCodeIn(roleCode(ROLE.stance)), ROLE.stance);
-    assert.equal(roleOfCodeIn(asCode("q")), undefined);
-    assert.throws(() => roleOfCode(asCode("q")), /spells no role/);
+    for (const pos of Object.values(ROLE)) assert.equal(roleOfText(roleText(pos)), pos);
+    assert.equal(roleOfTextIn(roleText(ROLE.stance)), ROLE.stance);
+    assert.equal(roleOfTextIn("q"), undefined);
+    assert.throws(() => roleOfText("q"), /spells no role/);
     assert.equal(isRole("q"), false);
   });
 

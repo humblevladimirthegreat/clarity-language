@@ -79,7 +79,7 @@ describe("code respell", () => {
     const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "ul", "em") };
     const [stem, ending] = [part("root", "owurolu"), endingPart(ENDING.concrete)];
     const leave = stemOn([stem], ending, tables);
-    assert.deepEqual(leave.map(({ slot, code }) => `${slot}:${code}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
+    assert.deepEqual(leave.map(({ slot, text }) => `${slot}:${text}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
     assert.deepEqual(stemOn([stem], endingPart(ENDING.resume), tables).map(({ slot }) => slot), ["root", "ending"]);
     assert.equal(spellBuilt(built(frontParts(ROLE.verb), leave), moved), "vowuromem");
     assert.equal(spellBuilt(built(frontParts(ROLE.verb), stem, ending), moved), "vowurolum");

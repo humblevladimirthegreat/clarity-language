@@ -18,7 +18,7 @@ import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./typ
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleText } from "../parse/role-jobs.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */
 export const UNMADE = "";
@@ -469,7 +469,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
         answers[site.at] = { leaf: c.gen.mention(world, where.landmark, ROLE.extraNoun, view), english: nameOf(c, where.landmark, view) };
         learn(world, world.player, id);
         noteTold(world, `told-place:${id}`);
-      } else if (site.at === roleCode(ROLE.subject) && claim.verb?.kind === "thing") {
+      } else if (site.at === roleText(ROLE.subject) && claim.verb?.kind === "thing") {
         // Who? (`zar`)
         const verb = claim.verb.root;
         const doerState = DOER_STATES[c.lex.concrete(verb)];
@@ -477,7 +477,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
           ? Object.values(world.entities).filter((e) => e.state.includes(doerState) && !e.state.includes("gone")).map((e) => e.id)
           : [...new Set(world.events.filter((e) => e.verb === verb && e.agent).map((e) => e.agent!))].reverse();
         if (doers[0]) answers[site.at] = { leaf: c.gen.mention(world, doers[0], ROLE.subject, view), english: nameOf(c, doers[0], view) };
-      } else if (site.at === roleCode(ROLE.object) && id && claim.verb?.kind === "thing") {
+      } else if (site.at === roleText(ROLE.object) && id && claim.verb?.kind === "thing") {
         // What? (`dar`)
         const verb = claim.verb.root;
         const concrete = c.lex.concrete(verb);

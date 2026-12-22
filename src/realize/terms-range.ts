@@ -12,7 +12,6 @@ import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { refront } from "../parse/leaf-front.js";
-import { codesOf } from "../forms/inventory.js";
 
 /** The ranges lifted out of a count, which the count's own leaf leaves out. */
 const lifted = new WeakSet<MeaningDetail>();
@@ -44,7 +43,7 @@ export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory:
     const hosted = hostedOf(span);
     // The range's far end is a count like the near one: a number on `/ɡ/`, written as a role number is, on its letter.
     if (hosted.kind !== "number") throw new Unrealized("noRule", `a count's range to a ${hosted.kind}`);
-    const hook = (titled ? titledHookWord : hookWord)(span, codesOf(spanLabels), writers);
+    const hook = (titled ? titledHookWord : hookWord)(span, spanLabels, writers);
     const written = [hook, refront(numberTermLeaf(hosted, ROLE.subject), ROLE.adjective)];
     lifted.add(span);
     return written;

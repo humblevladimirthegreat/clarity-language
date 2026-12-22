@@ -15,8 +15,8 @@ import { payloadGloss } from "../../realize/terms-literal.js";
 import { rootOf } from "../../realize/words.js";
 import { checkPermission, readTurns, type CheckOptions, type PermissionResult } from "./check.js";
 import { ACTION_SENSES, type ActionClass, type ToolCall } from "./act.js";
-import { ENDING, endingCode } from "../../parse/ending-jobs.js";
-import { ROLE, roleCode } from "../../parse/role-jobs.js";
+import { ENDING, endingText } from "../../parse/ending-jobs.js";
+import { ROLE, roleText } from "../../parse/role-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */
 export type AskStateOptions = CheckOptions & Pick<ToolCall, "kind" | "folders">;
@@ -43,7 +43,7 @@ function actionOf(verb: Term | undefined, tables: ClassifyTables): ActionClass |
 }
 
 /** The name word a named term is (`azozon`), as a call names its agent. */
-const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && t.values?.["ending"] === ENDING.named ? `${t.root}${endingCode(ENDING.named)}` : undefined);
+const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && t.values?.["ending"] === ENDING.named ? `${t.root}${endingText(ENDING.named)}` : undefined);
 
 const payloadOf = (t: Term | undefined): string | undefined => (t?.kind === "literal" ? t.payload : undefined);
 
@@ -67,7 +67,7 @@ type Asked = typeof ROLE.subject | typeof ROLE.object;
 /** A fill answer's leaf: a name for `zar`, a span for `dar`. */
 function fillLeaf(at: Asked, call: ToolCall, term: Term, tables: ClassifyTables): { leaf: string; english: string } {
   if (at === ROLE.object) return { leaf: payloadGloss(ROLE.object, { bracket: "<", payload: call.payload }), english: call.payload };
-  const leaf = answerLeaf(term, roleCode(ROLE.subject), tables);
+  const leaf = answerLeaf(term, roleText(ROLE.subject), tables);
   if (!leaf) throw new Error(`the name ${call.agent} has no answer leaf`);
   return leaf;
 }
@@ -107,7 +107,7 @@ export async function askState(turns: readonly Turn[], question: string, options
   const seen = new Map<string, { call: ToolCall; term: Term }>();
   for (const m of ask(bare, log)) {
     if (!m.path.frames.some((p) => isSay(p.frame))) continue;
-    const bound = m.binding.blanks.find((b) => b.at === roleCode(at))?.term;
+    const bound = m.binding.blanks.find((b) => b.at === roleText(at))?.term;
     const call: ToolCall | undefined =
       at === ROLE.subject ? (nameOf(bound) ? { action, payload: payloadOf(d)!, agent: nameOf(bound)!, ...facts } : undefined) : payloadOf(bound) !== undefined ? { action, payload: payloadOf(bound)!, agent: nameOf(z)!, ...facts } : undefined;
     if (call && bound && !seen.has(at === ROLE.subject ? call.agent : call.payload)) seen.set(at === ROLE.subject ? call.agent : call.payload, { call, term: bound });
@@ -118,5 +118,5 @@ export async function askState(turns: readonly Turn[], question: string, options
     if (answerOf(result, answer) === "yes") answers.push({ call, result, term });
   }
   const reply = answers.length ? firstReply("fillFragment", fillFragmentDrafts(answers.map((a) => fillLeaf(at, a.call, a.term, tables))), tables, { phrase: true }) : polarReply("cannotSay", tables);
-  return { kind: "fill", at: roleCode(at), answers: answers.map(({ call, result }) => ({ call, result })), reply: spelled(reply, "fill") };
+  return { kind: "fill", at: roleText(at), answers: answers.map(({ call, result }) => ({ call, result })), reply: spelled(reply, "fill") };
 }

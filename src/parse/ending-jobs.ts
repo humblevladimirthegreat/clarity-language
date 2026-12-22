@@ -3,8 +3,8 @@
  * job through these lookups, never by the letters an inventory spells it with, so a trade of the set's form table moves
  * spellings and no reading. Uses no Node API, since the site bundles the parser.
  */
-import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
-import type { Code, Spelling } from "../forms/spelling.js";
+import { codeOfJob, codesIn, codeText, formOfJob, jobOfText, type FormInventory } from "../forms/inventory.js";
+import type { Code, CodeText, Spelling } from "../forms/spelling.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 import type { Ending } from "./types.js";
 
@@ -40,19 +40,31 @@ export function isEnding(value: unknown): value is Ending {
   return typeof value === "string" && JOBS.has(value);
 }
 
-/**
- * An ending's code letters, for a code or key built from parts (a pronoun's `rootEnding` code, a gloss key
- * `${pos}${series}…`, a hook's form): the default inventory's spelling of its job.
- */
+/** An ending's code, for a word built from its parts. */
 export function endingCode(ending: Ending): Code {
   return codeOfJob(ENDING_SET, endingJob(ending));
 }
 
-/** The ending a code's letters spell (a hook form's last letter, a span's ending mark); throws on a non-member. */
-export function endingOfCode(code: Code): Ending {
-  const job = jobOfCodeIn(ENDING_SET, code);
-  if (job === undefined || !isEnding(job)) throw new Error(`${code} spells no ending of ${ENDING_SET}`);
+/** An ending's letters as text (`codeText`), for a key, a cite or a message. */
+export function endingText(ending: Ending): CodeText {
+  return codeText(endingCode(ending));
+}
+
+/** The ending the tree's own data or a reading writes as `text` (a sense form's last letter, a seam's grade); throws on a non-member. */
+export function endingOfText(text: string): Ending {
+  const job = jobOfText(ENDING_SET, text);
+  if (job === undefined || !isEnding(job)) throw new Error(`${text} spells no ending of ${ENDING_SET}`);
   return job;
+}
+
+/** The endings of an ending set (`parser.ENDINGS`), in its order. */
+export function endingsIn(set: string): Ending[] {
+  return [...codesIn(set)].map((code) => endingOfText(codeText(code)));
+}
+
+/** Whether `ending` is in an ending set (`parser.RESPECTIVELY_ENDINGS`), whose members name theirs by `same`. */
+export function endingIn(set: string, ending: Ending): boolean {
+  return codesIn(set).has(endingCode(ending));
 }
 
 /** The ending a word is written with: a resume pinned to one sense is written as the composed ending (`-rl`, `-rm`, resume-sense.md#resume-sense). */

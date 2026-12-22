@@ -10,7 +10,7 @@ import {
   type OverlayRow,
   type PublishedRow,
 } from "../../src/lexicon-search.js";
-import { ROLE, isRole, roleCode } from "../../src/parse/role-jobs.js";
+import { ROLE, isRole, roleText } from "../../src/parse/role-jobs.js";
 import type { Pos } from "../../src/parse/types.js";
 import { invariant } from "../../src/assert.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
@@ -121,8 +121,8 @@ export function roleSubjects(data: LexiconData): Subject[] {
         if (!lemma) continue;
         out.push({
           kind: "role",
-          key: `${row.emoji}#${sense}.${roleCode(pos)}`,
-          label: `${row.root}#${sense}.${roleCode(pos)}`,
+          key: `${row.emoji}#${sense}.${roleText(pos)}`,
+          label: `${row.root}#${sense}.${roleText(pos)}`,
           protected: isProtectedRow(row, hosts),
           data: {
             sense: sense === "concrete" ? row.concrete : row.abstract,

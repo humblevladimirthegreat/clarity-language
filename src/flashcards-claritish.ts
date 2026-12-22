@@ -15,7 +15,7 @@ import { cellEnglish, plain, readFormula, readSheet, type Sheet } from "./clarit
 import { spans, swapEnding } from "./lint/cheat-sheet-tables.js";
 import { CLARITISH_FOLDER, claritishSheetTables, onlyPage } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
-import { ENDING, endingCode } from "./parse/ending-jobs.js";
+import { ENDING, endingText } from "./parse/ending-jobs.js";
 
 /** The Claritish note type: its own model, never shared with the Ageben packs. */
 export const CLARITISH_MODEL = "Claritish";
@@ -144,7 +144,7 @@ function backHtml(form: string, meanings: readonly ClaritishMeaning[], keywords:
 function rowPlaces(cells: readonly ({ form: string; ending: string } & ClaritishReading)[], keepAll: boolean, place: (form: string, reading: ClaritishReading) => Place, where: string): Place[] {
   const reading = (c: ClaritishReading): ClaritishReading => ({ ...(c.label ? { label: c.label } : {}), ...(c.detail ? { detail: c.detail } : {}) });
   if (keepAll) return cells.map((c) => place(c.form, reading(c)));
-  const main = cells.find((c) => c.ending === endingCode(ENDING.abstract));
+  const main = cells.find((c) => c.ending === endingText(ENDING.abstract));
   if (!main) throw new Error(`${where}: no \`-m\` cell`);
   const p = place(main.form, reading(main));
   const also = cells.filter((c) => c !== main).map((c) => ({ form: c.form, ...reading(c) }));

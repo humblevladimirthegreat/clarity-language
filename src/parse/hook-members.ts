@@ -6,10 +6,11 @@
  * (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`, `parser.EXTRA_NOUN_HOOKS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
-import { perInventory, type FormInventory } from "../forms/inventory.js";
-import type { Code, Spelling } from "../forms/spelling.js";
+import { invariant } from "../assert.js";
+import { codeText, jobOfText, perInventory, type FormInventory } from "../forms/inventory.js";
+import { asSpelling, type Code, type CodeText, type Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING, endingText } from "./ending-jobs.js";
 import { memberCode, memberOfCodeIn, memberOfSpelling, type MemberJob } from "./set-jobs.js";
 import type { Ending } from "./types.js";
 
@@ -37,9 +38,14 @@ export function hookMembersOfSpelling(form: Spelling, inventory: FormInventory):
   return membersBy((set) => memberOfSpelling(set, form, inventory));
 }
 
-/** The members a hook whose letters are `code` is (each set's default spelling, the word parser's reading). */
+/** The members a hook whose code is `code` is, one per set holding it. */
 export function hookMembersOfCode(code: Code): HookMembers {
   return membersBy((set) => memberOfCodeIn(set, code));
+}
+
+/** The members a hook the tree's own data or a reading writes as `text` (`hookText`) is, one per set holding it. */
+export function hookMembersOfText(text: string): HookMembers {
+  return membersBy((set) => jobOfText(set, text) as never);
 }
 
 /**
@@ -59,10 +65,9 @@ function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefin
 }
 
 /**
- * The code of a hook word: the default spelling of its member in the first set holding it (`al` for `{ discourseHook:
- * "add", extraNoun: "in" }`), for a reader of a hook's vowels or ending, or its id, whatever set it sits in; a reader of
- * one set's member asks `hookCodeIn` or reads its key. Every spelling the word grammar reads as a hook is in some set,
- * so one in none throws.
+ * The code of a hook word: its member's in the first set holding it, for a word built from its parts, whatever set it
+ * sits in; a reader of one set's member asks `hookCodeIn` or reads its key, and one of its vowels or ending
+ * `hookParts`. Every spelling the word grammar reads as a hook is in some set, so one in none throws.
  */
 export function hookCode(members: HookMembers): Code {
   for (const key of KEYS) {
@@ -70,6 +75,11 @@ export function hookCode(members: HookMembers): Code {
     if (job !== undefined) return memberCode(HOOK_MEMBER_SETS[key], job as never);
   }
   throw new Error(`a hook word in no hook set: ${JSON.stringify(members)}`);
+}
+
+/** A hook word's letters as text (`codeText` of `hookCode`: `al` for `{ discourseHook: "add", extraNoun: "in" }`), for a reading's value, a key or a message. */
+export function hookText(members: HookMembers): CodeText {
+  return codeText(hookCode(members));
 }
 
 /**
@@ -101,12 +111,17 @@ export function hookMemberKey(set: string): HookMemberKey | undefined {
 /** The sets of the code table whose members are `parser.HOOK_EXTRA_NOUN`'s (`same:`). */
 const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
 
-/** The code of an extra-noun hook (a hook prefix's, a hook compound's): its job's default spelling (`al` for `in`). */
+/** The code of an extra-noun hook (a hook prefix's, a hook compound's). */
 export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): Code {
   return memberCode("parser.HOOK_EXTRA_NOUN", job);
 }
 
-/** The code of `members` in the set `key` names: its member's default spelling there, or undefined when not in it. */
+/** An extra-noun hook's letters as text (`codeText`: `al` for `in`), for a reading's value, a key or a message. */
+export function extraNounText(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): CodeText {
+  return codeText(extraNounCode(job));
+}
+
+/** The code of `members` in the set `key` names, or undefined when not in it. */
 export function hookCodeIn(members: HookMembers, key: HookMemberKey): Code | undefined {
   const job = members[key];
   return job === undefined ? undefined : memberCode(HOOK_MEMBER_SETS[key], job as never);
@@ -225,6 +240,47 @@ export function hookMemberOfParts<K extends HookMemberKey>(key: K, found: HookPa
     if (its.column === found.column && its.ending === found.ending) return job as MemberJob<HookMemberSet<K>>;
   }
   return undefined;
+}
+
+/** The column's **-l** extra-noun hook. */
+function columnHook(column: HookColumn): MemberJob<"parser.HOOK_EXTRA_NOUN"> {
+  const job = hookMemberOfParts("extraNoun", { column, ending: ENDING.concrete });
+  invariant(job !== undefined, () => `the hook column ${column} has no extra-noun hook on ${ENDING.concrete}`);
+  return job;
+}
+
+/** A column's vowels as text (`ae`), as a reading's `values.series` shows a hook's. */
+export function hookVowelsText(column: HookColumn): string {
+  return extraNounText(columnHook(column)).slice(0, -endingText(ENDING.concrete).length);
+}
+
+/** The column whose vowels a reading's `values.series` writes as `vowels` (`hookVowelsText`), or undefined when none has them. */
+export function hookColumnOfText(vowels: string): HookColumn | undefined {
+  const job = jobOfText("parser.HOOK_EXTRA_NOUN", `${vowels}${endingText(ENDING.concrete)}`) as MemberJob<"parser.HOOK_EXTRA_NOUN"> | undefined;
+  return job && hookPartsIn({ extraNoun: job }, "extraNoun")!.column;
+}
+
+/** A hook table's label by its hook's parts; undefined for a hook the table does not list. */
+export type HookLabels = (found: HookParts) => string | undefined;
+
+/** Each spelling-keyed hook table by its hooks' parts, per inventory (`hookLabels`). */
+const labelsByParts = perInventory(() => new WeakMap<object, HookLabels>());
+
+/**
+ * A table keyed by hook spelling in `inventory` (`extraNoun`, `hookInClause`), read by each hook's column and ending,
+ * which every hook set its spelling is in shares: a reading holds a hook so, and a table a trade respells reads alike.
+ */
+export function hookLabels(table: Readonly<Record<Spelling, string>>, inventory: FormInventory): HookLabels {
+  const tables = labelsByParts(inventory);
+  let labels = tables.get(table);
+  if (!labels) {
+    const byParts = new Map(Object.entries(table).map(([key, label]) => {
+      const { column, ending } = hookParts(hookMembersOfSpelling(asSpelling(key), inventory));
+      return [`${column} ${ending}`, label];
+    }));
+    tables.set(table, (labels = ({ column, ending }) => byParts.get(`${column} ${ending}`)));
+  }
+  return labels;
 }
 
 /** The two-vowel columns, whose hooks are the stacked hooks (extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m). */

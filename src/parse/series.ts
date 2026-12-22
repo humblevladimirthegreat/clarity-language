@@ -3,10 +3,11 @@
  * (proposals: parser-rule-consolidation B7).
  */
 import { invariant } from "../assert.js";
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, jobOfCodeIn, membersByJob, perInventory } from "../forms/inventory.js";
 import type { ParserJoinSeriesJob } from "../grammar/sets.generated.js";
 import type { LexWord, NumberStem } from "./types.js";
-import { hookCode } from "./hook-members.js";
+import type { HookMembers } from "./hook-members.js";
+import { isSeries, type Series, seriesCode } from "./series-jobs.js";
 import type { Spelling } from "../forms/spelling.js";
 
 /** Each join series job's name in word cards. */
@@ -37,6 +38,12 @@ export const joinSeriesOf = perInventory((inventory): Readonly<Record<Spelling, 
   ),
 );
 
+/** A join series' names (`joinSeriesOf`), by the series itself; undefined for a value that is no series. */
+export function joinSeriesNames(series: Series): { english: string; job: string } | undefined {
+  const job = isSeries(series) ? jobOfCodeIn("parser.JOIN_SERIES", seriesCode(series)) : undefined;
+  return job === undefined ? undefined : { english: JOIN_SERIES_ENGLISH[job as ParserJoinSeriesJob], job };
+}
+
 /** A form table's spellings as a set, in the given inventory: what a module-level set of a table's forms becomes. */
 export const formSet = (set: string): ((inventory: FormInventory) => ReadonlySet<Spelling>) =>
   perInventory((inventory) => new Set(Object.values(membersByJob(inventory, set))));
@@ -50,9 +57,9 @@ export const scaleSeries = formSet("parser.SCALE_SERIES");
 /** Series whose shared `/ɡ/` names a kind or domain: `ua` everything but, `ue` anything but (list-structure.md#a-word-for-the-whole-list). */
 export const kindSeries = formSet("parser.KIND_SERIES");
 
-/** A hooked join's hook, as its code (hook-members.ts; `ol`, `om`, `or`, hooked-joins.md#hooked-joins); undefined on any other word. */
-export function joinHook(word: LexWord | undefined): string | undefined {
-  return word?.family.kind === "joinMarker" && word.family.hook ? hookCode(word.family.hook) : undefined;
+/** A hooked join's hook, as its members (hook-members.ts; hooked-joins.md#hooked-joins); undefined on any other word. */
+export function joinHook(word: LexWord | undefined): HookMembers | undefined {
+  return word?.family.kind === "joinMarker" ? word.family.hook : undefined;
 }
 
 /** Hooks whose free **-r** points back (in-clause-hooks.md#hook-resume), so a hooked join may take `r` before its seam. */

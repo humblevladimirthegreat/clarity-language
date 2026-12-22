@@ -4,7 +4,6 @@
  */
 import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
 import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
@@ -22,6 +21,7 @@ import type { HostedWriters } from "./frames.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
+import { hookLabels } from "../parse/hook-members.js";
 
 /**
  * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
@@ -83,7 +83,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
     degree: (degree) => plainWord(degree, ROLE.nextDescriber, degree.values["root"], tables),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
-  return unit([hookWord(detail, hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
+  return unit([hookWord(detail, hookLabels(extraNoun(tables.inventory), tables.inventory), writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
 }
 
 /**

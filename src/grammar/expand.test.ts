@@ -6,10 +6,8 @@ import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, firstSolve, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
-import { memberCode, memberOfCode } from "../parse/set-jobs.js";
+import { memberText, memberOfText } from "../parse/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
-import { asCode } from "../forms/spelling.js";
-
 const cite = { anchor: "fixture.md#ends", quote: "q" };
 
 const setRow: ConstructionRow = {
@@ -27,7 +25,7 @@ const setRow: ConstructionRow = {
 };
 
 /** The discourse hooks' jobs in the set's order: the member rows' keys (closed.discourseHook is keyed by job). */
-const HOOK_JOBS = GRAMMAR_SETS["closed.discourseHook"].members.map((m) => memberOfCode("closed.discourseHook", asCode(m)));
+const HOOK_JOBS = GRAMMAR_SETS["closed.discourseHook"].members.map((m) => memberOfText("closed.discourseHook", m));
 
 const plain: ConstructionRow = { id: "plain", shape: "word", slots: [{ set: "closed.discourseHook" }], status: "allowed", cite, accept: [], reject: [] };
 
@@ -116,7 +114,7 @@ describe("set rows", () => {
 describe("set row fields", () => {
   // The member rows' keys are jobs; their witnesses spell each member.
   const jobs = expandRows([setRow]).map((row) => row.id.slice("hook.".length));
-  const members = jobs.map((job) => memberCode("closed.discourseHook", job as never));
+  const members = jobs.map((job) => memberText("closed.discourseHook", job as never));
 
   it("writes a pair that names {other} once for each member after the row's own, so each two members meet once", () => {
     const differ: [string, string][] = [

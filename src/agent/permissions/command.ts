@@ -4,7 +4,7 @@
  * role's own noun says what kind of thing the value is. No word is spelled by hand: each value is spelled from its gloss.
  */
 import { ENDING } from "../../parse/ending-jobs.js";
-import { ROLE, roleCode } from "../../parse/role-jobs.js";
+import { ROLE, roleText } from "../../parse/role-jobs.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { CLAIM_ROLES, type ClaimRole } from "../../interpret/claim-roles.js";
 import { readText } from "../../interpret/read.js";
@@ -29,7 +29,7 @@ export type RoleValue = { name: string } | { payload: string; kind?: ResourceKin
 export type CommandCall = { claim: Claim; agent: string; roles?: Partial<Record<Exclude<ClaimRole, "subject">, RoleValue>> };
 
 /** The role letter as the messages write it. */
-const at = (role: ClaimRole): string => `/${roleCode(role)}/`;
+const at = (role: ClaimRole): string => `/${roleText(role)}/`;
 
 /** Whether a term names one thing by itself: a name (not one of a name, nor a kind) or an opaque payload. */
 function namesOne(term: Term): boolean {

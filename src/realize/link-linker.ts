@@ -8,7 +8,7 @@
  */
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
@@ -28,7 +28,7 @@ import { frontLeaf, leafLabel } from "../parse/leaf-front.js";
 export function topicLeaf(values: Record<string, string>, tables: ClassifyTables): string {
   const { root, ending, built } = values;
   if (!root || !ending) throw noRule("a topic word with no root or ending");
-  const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingCode(ENDING.named)}`);
+  const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingText(ENDING.named)}`);
   let head: string;
   if (ending === ENDING.resume) {
     if (built) throw noRule("a built topic word on -r");

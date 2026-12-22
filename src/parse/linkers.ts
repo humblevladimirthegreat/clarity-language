@@ -4,14 +4,13 @@
  * where one is taught. Every other `/x/` content word sets the topic (topic.md#topic): **-l** / **-m** / **-n**
  * introduce it and **-r** returns to it, so none of those is listed.
  */
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, membersByJob, perInventory, heldSpelling } from "../forms/inventory.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { ENDING, endingCode, endingText } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
-import { heldSpelling } from "../forms/spelling.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -43,7 +42,7 @@ export function isTopicCompound(word: LexWord): boolean {
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord, inventory: FormInventory): string | undefined {
   if (word.pos !== ROLE.joiner || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingCode(word.ending))];
+  return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingText(word.ending))];
 }
 
 /** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */

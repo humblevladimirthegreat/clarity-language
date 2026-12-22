@@ -5,7 +5,7 @@
  */
 import type { OverlayKind } from "../lexicon-search.js";
 
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { ENDING, endingText } from "./ending-jobs.js";
 import { ROLE } from "./role-jobs.js";
 import type { Ending } from "./types.js";
 
@@ -38,6 +38,6 @@ export const GRADED_STANCE_KINDS: ReadonlySet<OverlayKind> = new Set<OverlayKind
 export function stanceGrade(row: { role: string; kind: OverlayKind; senseForm: string }): StanceGrade | undefined {
   if (row.role !== ROLE.stance || !GRADED_STANCE_KINDS.has(row.kind)) return undefined;
   const code = row.senseForm.slice(-1);
-  const ending = SCALE_ENDINGS.find((scale) => endingCode(scale) === code);
+  const ending = SCALE_ENDINGS.find((scale) => endingText(scale) === code);
   return ending === undefined ? undefined : STANCE_GRADE_BY_ENDING[ending];
 }

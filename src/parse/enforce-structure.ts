@@ -11,19 +11,19 @@ import type { FormInventory } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { formSet, joinHook, rankSeries, respectivelyEndings, actWord } from "./series.js";
+import { formSet, joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, Pos, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { ENDING, endingIn } from "./ending-jobs.js";
+import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
 import { memberSpelling } from "./set-jobs.js";
 import { HOSTED, frontSpelling } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
-import { codesOf } from "../forms/inventory.js";
+import { hookParts } from "./hook-members.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -31,7 +31,7 @@ import { codesOf } from "../forms/inventory.js";
  */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
-  if (hook && !hook.endsWith(endingCode(ENDING.resume)) && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
+  if (hook && hookParts(hook).ending !== ENDING.resume && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
 }
 
 /**
@@ -76,7 +76,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !(part.join!.ending && codesOf(respectivelyEndings).has(endingCode(part.join!.ending)))) {
+    if (joinModifiers.length > 0 && !(part.join!.ending && endingIn("parser.RESPECTIVELY_ENDINGS", part.join!.ending))) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -104,7 +104,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (codesOf(rankSeries).has(seriesCode(s)) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (seriesIn("parser.RANK_SERIES", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;

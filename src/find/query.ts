@@ -10,8 +10,8 @@ import { TERM_KEYS, type TermKey } from "./term-keys.js";
 import { endingSpelling } from "../parse/ending-jobs.js";
 import { isSeries, seriesSpelling } from "../parse/series-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { extraNounCode, hookCode } from "../parse/hook-members.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { hookText, extraNounText } from "../parse/hook-members.js";
+import { roleText } from "../parse/role-jobs.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -193,11 +193,11 @@ function markerValues(stem: NumberStem | undefined): string[] {
 export function formValues(word: LexWord): string[] {
   const { family } = word;
   const forms: string[] = [];
-  if (family.kind === "hook") forms.push(hookCode(family.members));
-  if (family.kind === "hookCompound") forms.push(extraNounCode(family.hook));
-  if (family.kind === "joinMarker" && family.hook) forms.push(hookCode(family.hook));
-  if (family.kind === "x" && family.hook) forms.push(extraNounCode(family.hook));
-  if (word.hookCompound) forms.push(extraNounCode(word.hookCompound.hook));
+  if (family.kind === "hook") forms.push(hookText(family.members));
+  if (family.kind === "hookCompound") forms.push(extraNounText(family.hook));
+  if (family.kind === "joinMarker" && family.hook) forms.push(hookText(family.hook));
+  if (family.kind === "x" && family.hook) forms.push(extraNounText(family.hook));
+  if (word.hookCompound) forms.push(extraNounText(word.hookCompound.hook));
   return forms;
 }
 
@@ -260,7 +260,7 @@ export function hitWord(item: FoundWord): HitWord {
   const stem = numberStem(word);
   return {
     raw: word.raw,
-    role: word.pos === undefined ? null : roleCode(word.pos),
+    role: word.pos === undefined ? null : roleText(word.pos),
     family: family.kind,
     series: seriesValue(word) ?? null,
     form: first(formValues(word)),
@@ -286,7 +286,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
   const { family } = word;
   switch (key) {
     case "role":
-      return [word.pos === undefined ? "" : roleCode(word.pos)];
+      return [word.pos === undefined ? "" : roleText(word.pos)];
     case "ending":
       // default inventory: a query names an ending by the tree's letters
       return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];

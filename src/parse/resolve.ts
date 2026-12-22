@@ -28,9 +28,9 @@ import type {
   Unit,
   Utterance,
 } from "./types.js";
-import { defaultFormInventory, type FormInventory, codesOf } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { frontOf, frontSpelling, HOSTED } from "./leaf-front.js";
-import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
+import { actWord, isDigitless, joinHook, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
@@ -45,8 +45,8 @@ import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { markerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { ENDING, endingCode, endingSpelling, writtenEndingOf } from "./ending-jobs.js";
-import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { ENDING, endingSpelling, writtenEndingOf } from "./ending-jobs.js";
+import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
 import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
@@ -300,9 +300,9 @@ function isJoinGap(word: LexWord): boolean {
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : undefined;
   if (series === undefined) return "ordinary";
-  if (codesOf(scaleSeries).has(seriesCode(series))) return "scale";
+  if (seriesIn("parser.SCALE_SERIES", series)) return "scale";
   if (series === SERIES.equalRank) return "equative";
-  if (codesOf(kindSeries).has(seriesCode(series))) return "kind";
+  if (seriesIn("parser.KIND_SERIES", series)) return "kind";
   if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
@@ -861,7 +861,7 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
     return;
   }
   const hook = joinHook(word);
-  if (!hook?.endsWith(endingCode(ENDING.resume))) return;
+  if (!hook || hookParts(hook).ending !== ENDING.resume) return;
   const time = word.pos === ROLE.adverb;
   const found = [...ctx.landmarks].reverse().find((landmark) => !time || landmark.time);
   ctx.anaphors.push({ pronoun: word, kind: "landmark", ...(found ? { antecedent: found.word } : {}) });

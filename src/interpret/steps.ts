@@ -12,9 +12,10 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, endingText } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { hookMembersOfText, hookParts, hookVowelsText } from "../parse/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
@@ -209,6 +210,6 @@ export function universalBound(target: Term): UniversalBound | undefined {
   const join = bound?.words[0];
   const hook = bound?.values["hook"];
   if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
-  const relation = bound.hosted.kind === "pronoun" ? `${hook.slice(0, -1)}${endingCode(ENDING.concrete)}` : hook;
+  const relation = bound.hosted.kind === "pronoun" ? `${hookVowelsText(hookParts(hookMembersOfText(hook)).column)}${endingText(ENDING.concrete)}` : hook;
   return { join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }

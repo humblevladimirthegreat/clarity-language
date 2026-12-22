@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { endingCode, endingSense, morphDetails, roleCode, type InspectConstruction, type InspectToken } from '@parse-browser'
+import { endingText, endingSense, morphDetails, roleText, type InspectConstruction, type InspectToken } from '@parse-browser'
 import { data as roleLetters } from '../lib/role-letters.data'
 import { roleTitle } from '../lib/role-letters'
 
@@ -45,11 +45,11 @@ const emit = defineEmits<{
   <div v-else-if="token.kind === 'word'" class="card">
     <header>
       <span class="surface">{{ token.raw }}</span>
-      <span v-if="token.word.pos" class="chip pos" :title="roleTitle(roleLetters, roleCode(token.word.pos))">
-        /{{ roleCode(token.word.pos) }}/ {{ roleLetters[roleCode(token.word.pos)]?.name }}
+      <span v-if="token.word.pos" class="chip pos" :title="roleTitle(roleLetters, roleText(token.word.pos))">
+        /{{ roleText(token.word.pos) }}/ {{ roleLetters[roleText(token.word.pos)]?.name }}
       </span>
       <span v-if="token.word.ending" class="chip ending">
-        -{{ endingCode(token.word.ending) }} {{ endingSense(token.word.ending, token.word) }}
+        -{{ endingText(token.word.ending) }} {{ endingSense(token.word.ending, token.word) }}
       </span>
     </header>
     <p class="gloss">{{ token.gloss }}</p>

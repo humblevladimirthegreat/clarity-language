@@ -8,8 +8,8 @@ import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { formSet } from "./series.js";
-import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
-import { extraNounCode, hookPartsIn } from "./hook-members.js";
+import { ENDING, endingSpelling, endingText } from "./ending-jobs.js";
+import { hookPartsIn, extraNounText } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
 import { isMemberJob, memberSpelling } from "./set-jobs.js";
 import { invariant } from "../assert.js";
@@ -60,7 +60,7 @@ export type HookCompoundParts = {
  * was written in. The compound tables are keyed by it, so a word written under a trade of the endings finds its row.
  */
 export function hookCompoundCode(parts: HookCompoundParts): string {
-  return `${parts.leftRoot}${endingCode(parts.leftEnding)}${extraNounCode(parts.hook)}`;
+  return `${parts.leftRoot}${endingText(parts.leftEnding)}${extraNounText(parts.hook)}`;
 }
 
 /** Whether a spelling is one of the extra-noun hooks of the given inventory. */
