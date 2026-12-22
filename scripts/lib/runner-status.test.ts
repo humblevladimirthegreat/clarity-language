@@ -167,6 +167,7 @@ describe("runner-status", () => {
       assert.deepEqual(s.stories[1]!.held, { by: "s-run", paths: ["scripts/a.ts", "src/"] });
       assert.match(runnerLine(s), /, at s-stop \(held\), held for s-run: scripts\/a\.ts, src\/, 2 stories merged in this run; parallel 2: up to 8 workers at once \(MAX_WORKERS 4 per slot\)$/);
       assert.equal(runnerLine({ ...s, running: false }), "not running; parallel 2: up to 8 workers at once (MAX_WORKERS 4 per slot)");
+      assert.match(runnerLine({ ...s, host: "box" }), /^running, pid \d+ on host box \(not checked from here\) since /, "a runner on another machine says where");
     });
 
     it("shows the load log's last sample on its own line after the lock line, the advice on parallel after it, and the samples with no story under way last", () => {

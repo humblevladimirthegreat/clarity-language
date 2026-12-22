@@ -1,6 +1,7 @@
 // The runner's lock (tmp/state/queues/runner.lock), its log paths, and the checks `npm run run-queue` makes before it
 // launches, stops or reloads the runner, each returning the runner's message instead of printing it.
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { hostname } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
@@ -13,7 +14,8 @@ import { RUN_STEPS, type RunStep } from "./story-stage.ts";
 
 /**
  * What the lock holds: the runner child's pid on line 1, then one `key value` line each: `pid-start <ticks>`, when that
- * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `started <ISO time>`, the
+ * pid's process started (`processStartTicks`), so a reused pid is told from the holder; `host <name>`, the machine the
+ * holder runs on (`thisHost`), so a reader on another machine, which cannot see its pid, counts it as running; `started <ISO time>`, the
  * run's start; `merged <id> <id> …`, the stories merged in this run, in order; `story <id> [<id>]`, the stories
  * under way, one per slot, while the runner works on any; `step <id> <step> [<ISO time>]`, the step a story under way
  * is in (`RunStep`: an in-phase step or an end step) and when it entered that step (`stepAt`; a line with no time leaves it out), one line per
@@ -46,6 +48,7 @@ export { END_STEPS, type EndStep } from "./story-stage.ts";
 const runnerLockSchema = z.object({
   pid: z.number().int().nonnegative(),
   pidStart: z.number().int().nonnegative().optional(),
+  host: z.string().min(1).optional(),
   started: z.string().nullable(),
   merged: z.array(z.string()),
   stories: z.array(z.string()),
@@ -185,6 +188,30 @@ export function holderAlive(pid: number, pidStart: number | undefined, since: nu
   return start === null || start === pidStart;
 }
 
+/**
+ * The name of the machine this process runs on (`os.hostname()`), as a lock's `host` line records it. A devcontainer and
+ * the WSL install it runs beside share the checkout but not their processes: each has its own hostname, and neither
+ * can signal or read /proc for the other's pids, so a pid check from the other side reads a live holder as dead.
+ */
+export function thisHost(): string {
+  return hostname();
+}
+
+/** The `host <name>` line, newline included, that a lock records for its holder on this machine (`thisHost`). */
+export function hostLine(): string {
+  return `host ${thisHost()}\n`;
+}
+
+/** The name on the first `host <name>` line of `text`, or undefined when it has none (a lock an older writer left). */
+export function hostOf(text: string): string | undefined {
+  return /^host (\S+)$/m.exec(text)?.[1];
+}
+
+/** Whether `host`, a lock's `host` line, names another machine than this one: its holder's pid cannot be checked from here. */
+export function foreignHost(host: string | undefined, here = thisHost()): boolean {
+  return host !== undefined && host !== here;
+}
+
 /** The `pid-start <ticks>` line, newline included, that a lock or pid file holds for `pid`; empty where its ticks cannot be read. */
 export function pidStartLine(pid: number, startOf: (pid: number) => number | null = processStartTicks): string {
   const start = startOf(pid);
@@ -200,7 +227,9 @@ export function pidStartOf(text: string): number | undefined {
 /**
  * The merge lock (`cloud-runs.md#the-merge-lock`): held for the length of a merge, by the
  * runner and by a watcher alike, so one merge runs at a time. It holds the holder's pid on line 1, then `since <ISO time>`,
- * then `pid-start <ticks>` (`pidStartLine`) where the holder's start can be read.
+ * then `pid-start <ticks>` (`pidStartLine`) where the holder's start can be read, then `host <name>` (`hostLine`). A lock
+ * whose `host` names another machine counts as held whatever its pid (`foreignHost`), since its pid cannot be checked
+ * from here: the user removes it on that machine's side if no process there holds it.
  */
 export function mergeLockPath(root = REPO_ROOT): string {
   return join(root, tmpRel("state", "queues", "merge.lock"));
@@ -237,7 +266,7 @@ function mergeLockHolder(file: string): number | null {
 }
 
 /** The merge lock `file`'s holder, as `mergeLockHolder` gives it, with the ticks of its `pid-start` line, if any; null when there is no file. */
-function mergeLockRead(file: string): { pid: number; pidStart: number | undefined } | null {
+function mergeLockRead(file: string): { pid: number; pidStart: number | undefined; host: string | undefined } | null {
   let text: string;
   try {
     text = readFileSync(file, "utf8");
@@ -247,7 +276,7 @@ function mergeLockRead(file: string): { pid: number; pidStart: number | undefine
   }
   const pidLine = text.split("\n")[0]!.trim();
   const parsed = mergeLockSchema.safeParse({ pid: pidLine === "" ? 0 : Number(pidLine) });
-  return { pid: parsed.success ? parsed.data.pid : 0, pidStart: pidStartOf(text) };
+  return { pid: parsed.success ? parsed.data.pid : 0, pidStart: pidStartOf(text), host: hostOf(text) };
 }
 
 /**
@@ -294,7 +323,7 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
     try {
       const fd = openSync(file, "wx");
       try {
-        writeSync(fd, `${pid}\nsince ${new Date().toISOString()}\n${pidStartLine(pid)}`);
+        writeSync(fd, `${pid}\nsince ${new Date().toISOString()}\n${pidStartLine(pid)}${hostLine()}`);
       } finally {
         closeSync(fd);
       }
@@ -307,9 +336,10 @@ export async function withMergeLock<T>(root: string, fn: (waitedMs: number) => P
     const holder = read.pid;
     const stat = statSync(file, { throwIfNoEntry: false });
     const writing = holder === 0 && Date.now() - (stat?.mtimeMs ?? 0) < MERGE_LOCK_WRITING_MS;
-    if (writing || (holder > 0 && holderAlive(holder, read.pidStart, stat?.mtimeMs))) {
+    const foreign = holder > 0 && foreignHost(read.host);
+    if (writing || foreign || (holder > 0 && holderAlive(holder, read.pidStart, stat?.mtimeMs))) {
       if (!waiting && holder > 0) {
-        opts.log(`run-queue: merge lock held by pid ${holder}; waiting`);
+        opts.log(foreign ? `run-queue: merge lock held by pid ${holder} on host ${read.host}, which this machine cannot check; waiting (remove ${relative(root, file)} if no process there holds it)` : `run-queue: merge lock held by pid ${holder}; waiting`);
         opts.onWait?.(new Date());
       }
       waiting ||= holder > 0;
@@ -365,6 +395,7 @@ export function readLockChecked(root: string): { ok: true; lock: RunnerLock | nu
   for (const line of rest) {
     const [key = "", ...values] = line.trim().split(/\s+/);
     if (key === "pid-start" && /^\d+$/.test(values[0] ?? "")) lock.pidStart = Number(values[0]);
+    else if (key === "host" && values[0]) lock.host = values[0];
     else if (key === "started" && values[0]) lock.started = values[0];
     else if (key === "story" && values[0]) lock.stories = values;
     else if (key === "merged" && !(values.length === 1 && /^\d+$/.test(values[0]!))) lock.merged = values;
@@ -396,6 +427,7 @@ export function readLock(root: string): RunnerLock | null {
 export function lockText(lock: RunnerLock): string {
   const lines = [String(lock.pid)];
   if (lock.pidStart !== undefined) lines.push(`pid-start ${lock.pidStart}`);
+  if (lock.host) lines.push(`host ${lock.host}`);
   if (lock.started) lines.push(`started ${lock.started}`);
   if (lock.merged.length) lines.push(`merged ${lock.merged.join(" ")}`);
   if (lock.stories.length) lines.push(`story ${lock.stories.join(" ")}`);
@@ -498,13 +530,13 @@ function carried(lock: RunnerLock): Pick<RunnerLock, "stopAfter" | "cloudLaunche
  * Takes the lock for the runner child `pid` and writes it. A child a reload started keeps the run's start, merged
  * ids, fired mark, cloud-launched stories and cloud stop from the lock its launcher holds (`carried`); any other child starts the run at `now` with none merged, no
  * mark, none launched into the cloud and no stop. Either starts with no stale-code note, so a reload clears it. The lock records each holder's start
- * (`startOf`, `pid-start`), the child's here and the launcher's on a hand-over.
+ * (`startOf`, `pid-start`), the child's here and the launcher's on a hand-over, and the machine they run on (`host`).
  */
 export function takeLock(root: string, reloaded: boolean, pid = process.pid, now = new Date(), startOf: (pid: number) => number | null = processStartTicks): HeldLock {
   const held = reloaded ? readLock(root) : null;
-  const withStart = (p: number): Pick<RunnerLock, "pid" | "pidStart"> => {
+  const withStart = (p: number): Pick<RunnerLock, "pid" | "pidStart" | "host"> => {
     const start = startOf(p);
-    return start === null ? { pid: p } : { pid: p, pidStart: start };
+    return start === null ? { pid: p, host: thisHost() } : { pid: p, pidStart: start, host: thisHost() };
   };
   const lock: RunnerLock = { ...withStart(pid), started: held?.started ?? now.toISOString(), merged: [...(held?.merged ?? [])], stories: [], ...(held ? carried(held) : {}) };
   writeLock(root, lock);
@@ -590,13 +622,16 @@ export function takeLock(root: string, reloaded: boolean, pid = process.pid, now
  * The pid is the holder when it is alive and its start (`startOf`) matches the lock's `pid-start`, or cannot be read.
  * A lock with no `pid-start` falls back to the start estimate against the lock's last write (`alive`'s `since`), or a
  * live pid that runs the runner's script: the estimate drifts with wall-clock steps, so it alone would read a
- * long-running runner as a reused pid.
+ * long-running runner as a reused pid. A lock whose `host` names another machine than `here` reads as running, with
+ * that `host`, since its pid cannot be checked from here (`foreignHost`): a devcontainer's runner seen from the WSL
+ * install beside it, or the other way round.
  */
-export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, startOf: (pid: number) => number | null = processStartTicks): { running: boolean; pid: number } {
+export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, startOf: (pid: number) => number | null = processStartTicks, here = thisHost()): { running: boolean; pid: number; host?: string } {
   const lock = readLock(root);
   const pid = lock?.pid ?? 0;
   const reloaded = env[QUEUE_RELOAD_ENV] === "1";
   if (pid === 0 || (reloaded && pid === ppid)) return { running: false, pid };
+  if (foreignHost(lock?.host, here)) return { running: true, pid, host: lock!.host! };
   if (lock?.pidStart !== undefined) {
     const start = startOf(pid);
     return { running: alive(pid) && (start === null || start === lock.pidStart), pid };
@@ -613,8 +648,8 @@ export function isRunning(root: string, env: NodeJS.ProcessEnv = process.env, pp
  * code is read from an upgraded copy (`storeFor`'s `readOnly`), since the runner upgrades it only once it has started.
  */
 export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolean, env: NodeJS.ProcessEnv = process.env): string | null {
-  const { running, pid } = isRunning(root);
-  if (running) return `run-queue: the runner is already running, pid ${pid}`;
+  const { running, pid, host } = isRunning(root);
+  if (running) return `run-queue: the runner is already running, pid ${pid}${host ? ` on host ${host}` : ""}`;
   if (settingsWriter(env) === "agent") return "run-queue: a Claude Code session does not launch the runner or change its settings; the user launches it";
   if (!launchSettings(storedSettings(root, { readOnly: true }), flags, reloaded)) return "run-queue: set a limit: --stories N or --ceiling PERCENT (the store holds no runner settings to take them from; see npm run run-queue -- --help)";
   return null;
@@ -626,11 +661,13 @@ export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolea
  * as SIGTERM instead, and a clear has no stop to clear.
  */
 export function askStop(root: string, when: StopWhen, by: Who = settingsWriter()): { ok: boolean; message: string } {
-  const { running, pid } = isRunning(root);
+  const { running, pid, host } = isRunning(root);
   if (!running) return { ok: true, message: "run-queue: the runner is not running" };
   const clear = String(when) === "clear";
   if (by !== "agent" && storedSettings(root) === null) {
     if (clear) return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings in the store, so it has no stop to clear` };
+    // Its pid names another machine's process, so no signal is sent from here.
+    if (host) return { ok: false, message: `run-queue: the runner (pid ${pid}) runs on host ${host} and has no settings in the store; stop it from that machine` };
     // With no settings to write the stop to, a signal stops it instead.
     process.kill(pid, "SIGTERM");
     return { ok: true, message: `run-queue: the runner (pid ${pid}) has no settings in the store; sent SIGTERM, so it stops after its running step` };

@@ -125,6 +125,8 @@ export type RunnerSlot = {
 export type RunnerStatus = {
   running: boolean;
   pid: number | null;
+  /** The machine the runner runs on, set only when it is another than this one (`isRunning`): its pid cannot be checked from here. */
+  host?: string;
   started: string | null;
   stories: RunnerSlot[];
   idle: RunnerSlot[];
@@ -349,7 +351,7 @@ export function decisionLines(park: Park, indent: string): string[] {
  * (each callee's own default when absent), for a test.
  */
 export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.env, ppid = process.ppid, opts: { backlog?: Backlog; backupBehind?: (root: string) => BackupLag | null; claims?: ClaimReadOptions; git?: GitRun; gitInput?: GitInputRun } = {}): RunnerStatus {
-  const { running, pid } = isRunning(root, env, ppid);
+  const { running, pid, host } = isRunning(root, env, ppid);
   const checked = readLockChecked(root);
   const lock = running && checked.ok ? checked.lock : null;
   const backlog = opts.backlog ?? loadBacklog(root, new Date());
@@ -422,6 +424,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
   return {
     running,
     pid: running ? pid : null,
+    ...(host ? { host } : {}),
     started: lock?.started ?? null,
     stories,
     idle,
@@ -603,7 +606,8 @@ function lockLine(status: RunnerStatus): string {
   if (!status.running) return `not running${idleText(status)}${parkedText(status)}${workers}`;
   const since = status.started ? ` since ${logStamp(new Date(status.started))}` : "";
   const at = status.stories.map((s) => `, at ${s.id} (${slotWord(s, false, true)})${slotPark(s)}${s.held ? `, held for ${s.held.by}: ${s.held.paths.join(", ")}` : ""}${s.wait ? `, waiting ${s.wait}` : ""}`).join("");
-  return `running, pid ${status.pid}${since}${at}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
+  const host = status.host ? ` on host ${status.host} (not checked from here)` : "";
+  return `running, pid ${status.pid}${host}${since}${at}${idleText(status)}${parkedText(status)}, ${status.merged.length} ${status.merged.length === 1 ? "story" : "stories"} merged in this run${workers}`;
 }
 
 // ── Logs ──
