@@ -16,6 +16,7 @@ import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
 import { wordLeaf } from "./words.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
 
@@ -59,7 +60,7 @@ describe("realizer: the discourse special term entry", () => {
     assert.equal(pronounWordLeaf(ROLE.subject, "speaker", tables), "z-speaker");
     assert.equal(pronounWordLeaf(ROLE.act, "listener", tables), "y-listener");
     const [speaker, listener] = [formOfJob(tables.inventory, "closed.pronoun", "speaker"), formOfJob(tables.inventory, "closed.pronoun", "listener")];
-    const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", new Map([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
+    const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", spellingMoves([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
     assert.equal(pronounWordLeaf(ROLE.subject, "speaker", traded), "z-speaker");
     assert.equal(wordLeaf(`z${speaker}`, traded), "z-speaker");
   });

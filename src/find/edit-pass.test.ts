@@ -12,6 +12,7 @@ import type { LexWord } from "../parse/types.js";
 import { CURRENT_PARSER, type FindParse } from "./examples.js";
 import { parseFindArgs, runPass, scanFile } from "./pass.js";
 import type { ScopeParser } from "./scope-diff.js";
+import { asSpelling } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
 const here = dirname(fileURLToPath(import.meta.url));
@@ -156,7 +157,7 @@ const stubParse: FindParse = (text, t, options) => {
     if (isLexWord(node)) {
       const entry = node.at === undefined ? undefined : old.get(node.at);
       if (!entry || node.raw !== entry.twin || node.family.kind !== "joinMarker") return node;
-      if (!copiesOf.has(node)) copiesOf.set(node, { ...node, raw: entry.raw, family: { ...node.family, series: entry.series as Series } });
+      if (!copiesOf.has(node)) copiesOf.set(node, { ...node, raw: asSpelling(entry.raw), family: { ...node.family, series: entry.series as Series } });
       return copiesOf.get(node);
     }
     if (seen.has(node)) return node;

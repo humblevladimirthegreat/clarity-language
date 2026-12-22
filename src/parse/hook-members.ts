@@ -6,7 +6,8 @@
  * (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`, `parser.EXTRA_NOUN_HOOKS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
-import type { FormInventory } from "../forms/inventory.js";
+import { perInventory, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING } from "./ending-jobs.js";
 import { memberCode, memberOfCodeIn, memberOfSpelling, type MemberJob } from "./set-jobs.js";
@@ -32,14 +33,21 @@ export type HookMembers = { readonly [K in HookMemberKey]?: MemberJob<HookMember
 const KEYS = Object.keys(HOOK_MEMBER_SETS) as HookMemberKey[];
 
 /** The members a hook spelled `form` in `inventory` is, one per set holding it. */
-export function hookMembersOfSpelling(form: string, inventory: FormInventory): HookMembers {
+export function hookMembersOfSpelling(form: Spelling, inventory: FormInventory): HookMembers {
   return membersBy((set) => memberOfSpelling(set, form, inventory));
 }
 
 /** The members a hook whose letters are `code` is (each set's default spelling, the word parser's reading). */
-export function hookMembersOfCode(code: string): HookMembers {
+export function hookMembersOfCode(code: Code): HookMembers {
   return membersBy((set) => memberOfCodeIn(set, code));
 }
+
+/**
+ * The hook sets' spellings in `inventory`, as one text: two inventories with the same text read every hook word as the
+ * same members, so they may share a word parser's memo (`wordParserOf`, word.ts). A set the inventory does not hold is
+ * left out.
+ */
+export const hookSetsText = perInventory((inventory): string => JSON.stringify(KEYS.map((key) => Object.entries(inventory.sets[HOOK_MEMBER_SETS[key]] ?? {}))));
 
 function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefined): HookMembers {
   const out: Partial<Record<HookMemberKey, string>> = {};
@@ -50,18 +58,13 @@ function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefin
   return out as HookMembers;
 }
 
-/** Whether two hook words are the same members. */
-export function sameHookMembers(a: HookMembers, b: HookMembers): boolean {
-  return KEYS.every((key) => a[key] === b[key]);
-}
-
 /**
  * The code of a hook word: the default spelling of its member in the first set holding it (`al` for `{ discourseHook:
  * "add", extraNoun: "in" }`), for a reader of a hook's vowels or ending, or its id, whatever set it sits in; a reader of
  * one set's member asks `hookCodeIn` or reads its key. Every spelling the word grammar reads as a hook is in some set,
  * so one in none throws.
  */
-export function hookCode(members: HookMembers): string {
+export function hookCode(members: HookMembers): Code {
   for (const key of KEYS) {
     const job = members[key];
     if (job !== undefined) return memberCode(HOOK_MEMBER_SETS[key], job as never);
@@ -99,12 +102,12 @@ export function hookMemberKey(set: string): HookMemberKey | undefined {
 const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
 
 /** The code of an extra-noun hook (a hook prefix's, a hook compound's): its job's default spelling (`al` for `in`). */
-export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): string {
+export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): Code {
   return memberCode("parser.HOOK_EXTRA_NOUN", job);
 }
 
 /** The code of `members` in the set `key` names: its member's default spelling there, or undefined when not in it. */
-export function hookCodeIn(members: HookMembers, key: HookMemberKey): string | undefined {
+export function hookCodeIn(members: HookMembers, key: HookMemberKey): Code | undefined {
   const job = members[key];
   return job === undefined ? undefined : memberCode(HOOK_MEMBER_SETS[key], job as never);
 }

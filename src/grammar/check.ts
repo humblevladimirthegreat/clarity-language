@@ -567,6 +567,7 @@ function checkFields(row: ConstructionRow, add: Add): void {
   if (!listed && row.slotsList !== undefined) field("slotsList goes only on a word row with a rejection, slots and no predicate");
   if (row.prefer) checkPrefer(row.prefer, field);
   if (row.reads?.named === false && !(row.slots ?? []).some((s) => !s.endings || s.endings.some((e) => e === ENDING.named || e === ENDING.nameInstance))) {
+    // default inventory: the tree's spelling, as the message shows it
     const inventory = defaultFormInventory();
     field(`reads named false goes on a row with a slot that may end in -${endingSpelling(ENDING.named, inventory)} or -${endingSpelling(ENDING.nameInstance, inventory)}`);
   }
@@ -862,7 +863,7 @@ export function wordFailure(word: string, tables: ClassifyTables): WordFailure |
 
 /** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. A rejected word misses nothing; any other throw is rethrown. */
 export function missesLexicon(word: string, tables: ClassifyTables): boolean {
-  return unlessRejected(() => withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown")) ?? false;
+  return unlessRejected(() => withLexiconClosedRoots(tables.published, () => classify(parseWord(word, tables.wordParser), tables).reading === "unknown")) ?? false;
 }
 
 function rejectOf(reject: Reject, rejection: string | undefined): { text: string; expected: string | undefined } {

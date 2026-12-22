@@ -15,6 +15,7 @@ import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontCode, HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { type Code, asCode } from "../forms/spelling.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
@@ -28,13 +29,18 @@ export function isPlainEnding(value: string | undefined, among?: readonly WordEn
 }
 
 /** A view value that holds an ending (`values.ending`), as its code letters for a code built from parts; throws on a value that is no ending. */
-export function viewEndingCode(value: string): string {
+export function viewEndingCode(value: string): Code {
   if (!isEnding(value)) throw new Error(`no ending ${value} in the view`);
   return endingCode(value);
 }
 
+/** The code of the hook a view's values hold: its vowels, held as their code, and its ending; `?` for one missing, which no hook table lists. */
+export function hookValueCode(series: string | undefined, ending: string | undefined): Code {
+  return asCode(`${series ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`);
+}
+
 /** A view's series value (`values.series`) as code letters; throws on a value that is no series. */
-export function viewSeriesCode(value: string): string {
+export function viewSeriesCode(value: string): Code {
   if (!isSeries(value)) throw new Error(`no series ${value} in the view`);
   return seriesCode(value);
 }
@@ -126,7 +132,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
  * `pos`, the series and the ending, a hooked one's hook before the seam (`hoexual`, hooked-joins.md#hooked-joins), read
  * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal); an
  * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`). The
- * hook, series and ending are codes, as the reader read them (`hookShape`, `restrictorShape`, src/parse/classify.ts).
+ * hook, series and ending are codes, as the reader read them (`readHookMembers`, src/parse/word.ts; `restrictorShape`, src/parse/classify.ts).
  */
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;

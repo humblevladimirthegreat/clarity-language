@@ -524,6 +524,7 @@ function staleRoot(word: string, ctx: SourceRetieContext): string | undefined {
 
 /** A root's name label as the tree spells a name (`egeva` → `Egevan`): the default inventory's `named` ending (name-labels.ts). */
 function englishName(root: string): string {
+  // default inventory: the tree's spelling of a name, as its pages write it
   return nameLabel(root, defaultFormInventory());
 }
 

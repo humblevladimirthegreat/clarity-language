@@ -15,6 +15,7 @@ import type { Inventory } from "../../../src/forms/respell.js";
 import type { ClassifyTables } from "../../../src/parse/classify.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import type { Candidate } from "./cost.js";
+import { asSpelling } from "../../../src/forms/spelling.js";
 
 /** A built candidate: the tables the engines run under, the respeller's inventory, and each set's moves, form to form. */
 export type Built = { tables: ClassifyTables; to: Inventory; moves: Map<string, Map<string, string>> };
@@ -97,7 +98,7 @@ export function buildCandidate(candidate: Candidate, ctx: DrillContext, verdicts
     if (!madeOf) throw new Error(`candidate ${candidate.name}: no grammar set ${set}`);
     const roles = senseRoles(set, ctx.index, ctx.overlays);
     const jobs = new Map(Object.entries(membersByJob(ctx.tables.inventory, set)).map(([job, form]) => [form, job]));
-    const moved = [...setMoves].map(([from, to]) => ({ job: jobs.get(from)!, from, to, roles: [...roles(from)] }));
+    const moved = [...setMoves].map(([from, to]) => ({ job: jobs.get(asSpelling(from))!, from, to, roles: [...roles(from)] }));
     map.sets.push({ set, madeOf: { kind: madeOf.kind, ...(madeOf.slot ? { slot: madeOf.slot } : {}) }, moved, added: [], removed: [] });
   }
   const to = mapInventory(map);

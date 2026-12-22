@@ -5,8 +5,9 @@
  * tree's own spelling, so the gloss a learner reads spells the letter the tree writes. Uses no Node API, since the site
  * bundles the glosser.
  */
-import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { ROLE, roleSpelling, type RoleJob } from "./role-jobs.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { asCode, joinCodes, type Code } from "../forms/spelling.js";
+import { ROLE, roleCode, roleSpelling, type RoleJob } from "./role-jobs.js";
 import type { Pos } from "./types.js";
 
 /** A leaf's front, by its job: a role, a left-bound adjective (left-bound-adjectives.md), or a hosted extra noun (clause.md#extra-nouns). */
@@ -31,9 +32,11 @@ export function frontSpelling(front: LeafFront, inventory: FormInventory): strin
   return roleSpelling(front, inventory);
 }
 
-/** A front's code letters, as a leaf's text and a word built in codes hold it: the default inventory's spelling. */
-export function frontCode(front: LeafFront): string {
-  return frontSpelling(front, defaultFormInventory());
+/** A front's code, as a leaf's text and a word built in codes hold it: its role letter's code, then `l` when it is bound. */
+export function frontCode(front: LeafFront): Code {
+  if (front === LEFT_BOUND) return joinCodes(roleCode(ROLE.adjective), asCode("l"));
+  if (front === HOSTED) return joinCodes(roleCode(ROLE.extraNoun), asCode("l"));
+  return roleCode(front);
 }
 
 /** The front a leaf's letters before its hyphen spell, or undefined when they spell none. */

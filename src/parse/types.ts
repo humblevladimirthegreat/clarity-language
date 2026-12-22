@@ -3,6 +3,7 @@
  * the sentence tree (stage 3), and the discourse layer that resolve adds (stage 4), with the parse options and result.
  */
 
+import type { Spelling } from "../forms/spelling.js";
 import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
@@ -183,7 +184,7 @@ export type TagVowel = "a" | "e" | "o" | "u";
  */
 export type MorphWord = {
   /** The word as written. */
-  raw: string;
+  raw: Spelling;
   pos?: Pos;
   /** Left-bound `/ɡ/` only (`gl-`). */
   gl?: boolean;
@@ -238,7 +239,7 @@ export type LexOverlay = {
   /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<role>`) name. */
   job: OverlayJob;
   /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
-  senseForm: string;
+  senseForm: Spelling;
   /** The row's `pos` letters as the CSV writes them (`th`, `cite`): for showing, never for a test or a key. */
   pos: string;
   /** The role the row's `pos` spells, by job (`stance`), or its `pos` when it names none (`cite`): what ids and keys name. */

@@ -9,6 +9,7 @@ import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-construc
 import { hookMemberName, hookMembersOfCode } from "./hook-members.js";
 import { memberOfCode } from "./set-jobs.js";
 import { roleOfCode } from "./role-jobs.js";
+import { asCode } from "../forms/spelling.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
@@ -25,16 +26,16 @@ describe("construction sets", () => {
     // (a hook's, the job in the first hook set holding it: `hook.add` for `al`).
     const standIn = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
     const member = (name: keyof typeof PREFIXES, key: string) =>
-      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "WORD_PLURAL_CONSTRUCTIONS" ? roleOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key))
-        : name === "HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(hookMembersOfCode(key))
-        : name === "RANGE_MEMBER_CONSTRUCTIONS" ? memberOfCode("parser.RANGE_MEMBER_CONSTRUCTIONS", key)
+      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(asCode(key)) : name === "WORD_PLURAL_CONSTRUCTIONS" ? roleOfCode(asCode(key)) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(asCode(key)) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(asCode(key)))
+        : name === "HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(hookMembersOfCode(asCode(key)))
+        : name === "RANGE_MEMBER_CONSTRUCTIONS" ? memberOfCode("parser.RANGE_MEMBER_CONSTRUCTIONS", asCode(key))
         : key;
     const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${member(name, key)}`).filter((id) => !CONSTRUCTIONS.has(id)));
     assert.deepEqual(missing, []);
   });
 
   it("maps each series to a member of its group", () => {
-    const series = lists.JOIN_SERIES_CONSTRUCTIONS.map(seriesOfCode) as readonly string[];
+    const series = lists.JOIN_SERIES_CONSTRUCTIONS.map((code) => seriesOfCode(asCode(code))) as readonly string[];
     const strays = (group: Record<string, string>, members: readonly string[]) =>
       Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
     assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);

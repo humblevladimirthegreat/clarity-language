@@ -6,7 +6,6 @@
  */
 import { asSeries, seriesCode } from "../parse/series-jobs.js";
 import { assertNever } from "../assert.js";
-import { codeInventory } from "../parse/word-codes.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
@@ -17,7 +16,7 @@ import { morphGlossFor } from "../parse/morph-gloss.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { UnknownWordError, type MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { rankSeries } from "../parse/series.js";
-import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, codesOf } from "../forms/inventory.js";
 import type { LexWord } from "../parse/types.js";
 import type { Badge, Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
 import {
@@ -36,6 +35,7 @@ import {
 } from "../interpret/list-walk.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import type { Code } from "../forms/spelling.js";
 
 /** Nodes at this depth and deeper start folded: the default view shows two layers below the root. */
 const DEFAULT_DEPTH = 2;
@@ -92,12 +92,12 @@ function frameBadge(frame: Frame, inventory: FormInventory): Badge {
 }
 
 /** A meaning value's series as its code letters; throws on a value that is no series. */
-const viewSeries = (series: string): string => seriesCode(asSeries(series));
+const viewSeries = (series: string): Code => seriesCode(asSeries(series));
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [rankSeries(codeInventory()).has(viewSeries(series)) ? "rank" : "set"];
+  return [codesOf(rankSeries).has(viewSeries(series)) ? "rank" : "set"];
 }
 
 /**
@@ -264,7 +264,7 @@ class Builder {
     this.frameBadges.set(node, frames);
     frames.push(frame);
     // fallback: a map given no tables reads the default spellings, as every engine does
-    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory()));
+    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory())); // default inventory: no tables given, so the words are the tree's
   }
 
   /** A top-level frame's index in the node's badges, or -1 (a frame nested in another has no index of its own). */
@@ -340,7 +340,7 @@ class Builder {
   private list(sink: Sink, list: ListTerm, role: RoleJob | undefined, frames: Frame[]): MapNode[] {
     const members = list.members.flatMap((m) => this.term(sink, m, role));
     // fallback: a map given no tables reads the default spellings, as the engines do
-    const inventory = this.tables?.inventory ?? defaultFormInventory();
+    const inventory = this.tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
     const bracket: Bracket = {
       from: 0,
       to: 0,

@@ -25,6 +25,7 @@ import { isAgebenRootShape } from "../root-shape.js";
 import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeEntities, HTML_CODE_RE } from "./ageben-words.js";
 import { ROLE } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
+import { asSpelling } from "../forms/spelling.js";
 
 /**
  * Whole-span checks ([grammar-docs.md § Marking Ageben](../../docs/meta/grammar-docs.md#marking-ageben)).
@@ -177,7 +178,7 @@ export function isActWordMention(text: string, tables: ClassifyTables): boolean 
   const trimmed = text.trim();
   if (/[.?!]$/.test(trimmed)) return false;
   const words = spanWords(trimmed);
-  return words.length > 1 && words.every((word) => actWordJob(word, tables.inventory) !== undefined);
+  return words.length > 1 && words.every((word) => actWordJob(asSpelling(word), tables.inventory) !== undefined);
 }
 
 /** Receives each sentence span that parses, with its parse; `moved` when it follows `<!-- lint: moved -->`. */
@@ -260,7 +261,7 @@ export function wordSpanConstructions(text: string, tables: ClassifyTables): str
   const { core } = peelLintChunk(text.trim());
   if (!isAgebenLintCandidate(core)) return [];
   // A word that does not parse exercises nothing here: the per-word lint reports it.
-  const word = unlessRejected(() => classify(parseWord(core), tables));
+  const word = unlessRejected(() => classify(parseWord(core, tables.wordParser), tables));
   if (!word) return [];
   return [`token.${classifyTokenBranch(word, tables.inventory).branch}`, ...wordConstructions(word)];
 }
@@ -434,7 +435,7 @@ export type NativeOpaqueIssue = { text: string; index: number; payload: string }
 function readsAsAgebenWord(word: string, tables: ClassifyTables): boolean {
   if (!/^[a-z]+$/.test(word) || !isAgebenLintCandidate(word)) return false;
   if (isAgebenRootShape(word) || looksLikeFullSpelledWord(word)) return true;
-  return unlessRejected(() => classifiedShape(parseWord(word), tables)) !== undefined;
+  return unlessRejected(() => classifiedShape(parseWord(word, tables.wordParser), tables)) !== undefined;
 }
 
 /**

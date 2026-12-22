@@ -237,7 +237,7 @@ export function seriesValue(word: LexWord): string | undefined {
  */
 export function seriesLetters(series: string): string {
   // fallback: a parser from before the series were read by job (`find --from`) holds the series' letters
-  return isSeries(series) ? seriesSpelling(series, defaultFormInventory()) : series;
+  return isSeries(series) ? seriesSpelling(series, defaultFormInventory()) : series; // default inventory: a query names a series by the tree's letters
 }
 
 export function pointerValue(word: LexWord): string | undefined {
@@ -288,6 +288,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
     case "role":
       return [word.pos === undefined ? "" : roleCode(word.pos)];
     case "ending":
+      // default inventory: a query names an ending by the tree's letters
       return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];
     case "root":
       if (family.kind === "content") return family.roots;
@@ -297,7 +298,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
     case "family":
       return family.kind === "x" ? [family.kind, family.xFamily] : [family.kind];
     case "overlay":
-      return [word.overlay?.senseForm, word.hostOverlay?.senseForm].filter((form): form is string => Boolean(form));
+      return [word.overlay?.senseForm, word.hostOverlay?.senseForm].filter((form) => form !== undefined);
     case "overlayKind":
       return overlayKinds(word);
     case "frame":

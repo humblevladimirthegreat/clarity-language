@@ -11,6 +11,7 @@ import type { LexWord } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
+import { heldSpelling } from "../forms/spelling.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -76,7 +77,7 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
   const root = word.family.roots.length === 1 ? word.family.roots[0]! : undefined;
-  if (root !== undefined && word.ending !== undefined && clearingLinkers(inventory).has(root + endingCode(word.ending))) return "clear";
+  if (root !== undefined && word.ending !== undefined && clearingLinkers(inventory).has(heldSpelling(root, endingCode(word.ending)))) return "clear";
   if (linkerEnglish(word, inventory)) return "none";
   return word.ending === ENDING.resume ? "return" : "introduce";
 }

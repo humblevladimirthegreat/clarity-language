@@ -8,6 +8,7 @@ import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import { memberCode, memberOfCode } from "../parse/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
+import { asCode } from "../forms/spelling.js";
 
 const cite = { anchor: "fixture.md#ends", quote: "q" };
 
@@ -26,7 +27,7 @@ const setRow: ConstructionRow = {
 };
 
 /** The discourse hooks' jobs in the set's order: the member rows' keys (closed.discourseHook is keyed by job). */
-const HOOK_JOBS = GRAMMAR_SETS["closed.discourseHook"].members.map((m) => memberOfCode("closed.discourseHook", m));
+const HOOK_JOBS = GRAMMAR_SETS["closed.discourseHook"].members.map((m) => memberOfCode("closed.discourseHook", asCode(m)));
 
 const plain: ConstructionRow = { id: "plain", shape: "word", slots: [{ set: "closed.discourseHook" }], status: "allowed", cite, accept: [], reject: [] };
 

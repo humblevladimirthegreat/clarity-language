@@ -1,6 +1,5 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { CLOSED } from "../closed-roots.js";
-import { codeInventory } from "./word-codes.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
@@ -24,6 +23,7 @@ import { jobOfParts } from "./series-parts.js";
 import { memberSpelling } from "./set-jobs.js";
 import { HOSTED, frontSpelling } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
+import { codesOf } from "../forms/inventory.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -76,7 +76,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !respectivelyEndings(codeInventory()).has(part.join!.ending ? endingCode(part.join!.ending) : "")) {
+    if (joinModifiers.length > 0 && !(part.join!.ending && codesOf(respectivelyEndings).has(endingCode(part.join!.ending)))) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -104,7 +104,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (rankSeries(codeInventory()).has(seriesCode(s)) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (codesOf(rankSeries).has(seriesCode(s)) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
@@ -810,7 +810,8 @@ export const directiveActs = formSet("parser.DIRECTIVE_ACTS");
 export function enforceDirectiveRemarks(result: ParseResult, inventory: FormInventory): void {
   for (const scope of result.resolve?.scope ?? []) {
     const utterance = result.utterances[scope.utteranceIndex];
-    if (!utterance || !directiveActs(inventory).has(actWord(utterance.left)?.raw ?? "")) continue;
+    const act = utterance && actWord(utterance.left);
+    if (!utterance || !act || !directiveActs(inventory).has(act.raw)) continue;
     if (!utterance.bodies.some((body) => body.clause === scope.clause)) continue;
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {

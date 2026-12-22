@@ -21,6 +21,7 @@ const detail = (kind: string, key: string, values: Record<string, string> = {}, 
 import { rangeDetail } from "./details-range.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf } from "../parse/leaf-front.js";
+import { spellingMoves, asCode } from "../forms/spelling.js";
 
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {
@@ -53,8 +54,8 @@ describe("rangeDetail", () => {
   it("names an in-clause hook by its job in the context's inventory, under a traded inventory too", () => {
     const base = defaultFormInventory();
     const [including, except] = [formOfJob(base, "parser.HOOK_IN_CLAUSE", "including"), formOfJob(base, "parser.HOOK_IN_CLAUSE", "except")];
-    const traded = movedFormInventory(base, "parser.HOOK_IN_CLAUSE", new Map([[including, except], [except, including]]), "including and except traded");
-    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfCode(except.slice(-1)), part: "subject" }, HOSTED);
+    const traded = movedFormInventory(base, "parser.HOOK_IN_CLAUSE", spellingMoves([[including, except], [except, including]]), "including and except traded");
+    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfCode(asCode(except.slice(-1))), part: "subject" }, HOSTED);
     const [plain, moved] = [out(), out()];
     assert.equal(rangeDetail(hook, plain, context()), true);
     assert.equal(rangeDetail(hook, moved, { ...context(), inventory: traded }), true);

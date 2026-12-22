@@ -2,9 +2,7 @@
  * The discourse specials as role terms (speech-roles: `speaker`, `listener`, `we`): the `TERM_REALIZERS` entry for
  * their kinds, and their pronoun words.
  */
-import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { codeInventory } from "../parse/word-codes.js";
 import { termEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -12,6 +10,7 @@ import { unit, withPlural, adjectives, cited } from "./terms.js";
 import { wordLeaf, type Ending } from "./words.js";
 import { frontCode, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
+import { codeOfJob } from "../forms/inventory.js";
 
 /** The discourse specials by term kind, as their `closed.pronoun` jobs (pronouns.md#special-pronouns). */
 export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youAndMe" } as const;
@@ -21,7 +20,7 @@ export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youA
  * gloss index glosses it.
  */
 export function pronounWordLeaf(pos: LeafFront, job: string, tables: ClassifyTables): string {
-  const out = wordLeaf(`${frontCode(pos)}${formOfJob(codeInventory(), "closed.pronoun", job)}`, tables);
+  const out = wordLeaf(`${frontCode(pos)}${codeOfJob("closed.pronoun", job)}`, tables);
   if (!out) throw new Unrealized("noSpell", `no ${frontCode(pos)} form of the ${job} pronoun`);
   return out;
 }

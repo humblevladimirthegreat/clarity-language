@@ -85,7 +85,7 @@ const OVERLAY_SETS = [
 
 /**
  * Every set read by code. Within a part, a code is read and spelled through the rows without `same`, in this order:
- * the act words before the stance and polar words, and the hook sets in the order `hookShape` tries them. The number
+ * the act words before the stance and polar words, and the hook sets in the order `HOOK_MEMBER_SETS` holds them. The number
  * markers (`form.numberMarker`, `parser.SPAN_ENDPOINT_KIND`) take no row: the word grammar gives the stem a spoken
  * marker's written twin, the `form.writtenMarker` member of its job (the number body's shape rows, shape-rows.ts), which
  * is the marker's code under any inventory, and the glosser spells it back by job (`spokenOfWritten`, number-marker.ts);

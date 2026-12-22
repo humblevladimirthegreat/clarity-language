@@ -28,8 +28,8 @@ import type {
   Unit,
   Utterance,
 } from "./types.js";
-import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, spellCode } from "./word-codes.js";
+import { defaultFormInventory, type FormInventory, codesOf } from "../forms/inventory.js";
+import { spellCode } from "./word-codes.js";
 import { frontOf, frontSpelling, HOSTED } from "./leaf-front.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
@@ -51,6 +51,7 @@ import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
 import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
+import { joinCodes } from "../forms/spelling.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
 
@@ -210,7 +211,7 @@ const MARKER_IDENTITY: Readonly<Record<NumberMarkerJob, string>> = {
 };
 
 /** Writing / speech number markers that share referential identity. */
-export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string {
+export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string { // default inventory: a caller that names none reads the tree's words
   const job = markerJob(marker, inventory);
   return job ? MARKER_IDENTITY[job] : "label";
 }
@@ -240,12 +241,12 @@ function withoutWrittenEnding(body: string, inventory: FormInventory): string {
  * `inventory` writes them (`frontSpelling`, `spellCode`).
  */
 export function wholeStem(word: MorphWord, inventory: FormInventory): string {
-  let body = word.raw;
+  let body: string = word.raw;
   const front = frontOf(word);
   const prefix = front === undefined ? "" : frontSpelling(front, inventory);
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
-  const code = `${word.ending ? endingCode(word.ending) : ""}${word.resumeSense ? endingCode(word.resumeSense) : ""}`;
+  const code = joinCodes(...[word.ending, word.resumeSense].flatMap((ending) => (ending ? [endingCode(ending)] : [])));
   const ending = code && spellCode("parser.WORD_ENDING_CONSTRUCTIONS", code, inventory);
   if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
   // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
@@ -301,9 +302,9 @@ function isJoinGap(word: LexWord): boolean {
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : undefined;
   if (series === undefined) return "ordinary";
-  if (scaleSeries(codeInventory()).has(seriesCode(series))) return "scale";
+  if (codesOf(scaleSeries).has(seriesCode(series))) return "scale";
   if (series === SERIES.equalRank) return "equative";
-  if (kindSeries(codeInventory()).has(seriesCode(series))) return "kind";
+  if (codesOf(kindSeries).has(seriesCode(series))) return "kind";
   if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
@@ -1033,7 +1034,7 @@ function buildResolve(
   // An aside's words start from what passes in where the aside sits (spans.md#asides-th); a text or a cite from nothing.
   const ctx: Ctx = {
     // fallback: a resolve given no tables reads the default spellings, as every engine does
-    inventory: tables?.inventory ?? defaultFormInventory(),
+    inventory: tables?.inventory ?? defaultFormInventory(), // default inventory: no tables given, so the words are the tree's
     ...(cite ? { cite } : {}),
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],

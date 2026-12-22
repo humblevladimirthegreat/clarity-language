@@ -27,20 +27,20 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos } from "./types.js";
 import { memberJob, memberOfCode } from "./set-jobs.js";
-import { hookMembersOfSpelling, hookParts, sameHookMembers } from "./hook-members.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, codesOf, jobOfCodeIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { codeInventory, codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts } from "./word-codes.js";
+import { codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts, hostKey } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
-import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
 import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, seriesOfCode, seriesSpelling, type Series } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
 import { ROLE, roleOfCodeIn } from "./role-jobs.js";
+import { type Spelling, asCode, asSpelling, defaultSpelling, heldSpelling } from "../forms/spelling.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -113,7 +113,7 @@ const NON_ROLE_POS: ReadonlySet<string> = new Set<NonRolePos>(["cite", "gl", "bl
  */
 export function overlayTableRow(row: OverlayRow): OverlayTableRow {
   if (NON_ROLE_POS.has(row.pos)) return { ...row, role: row.pos as NonRolePos };
-  const role = roleOfCodeIn(row.pos);
+  const role = roleOfCodeIn(asCode(row.pos));
   invariant(role !== undefined, () => `overlay row ${row.pos}${row.senseForm}: ${row.pos} spells no role`);
   return { ...row, role };
 }
@@ -135,16 +135,20 @@ function overlayFromRow(row: OverlayTableRow): LexOverlay {
   };
 }
 
-function overlaySenseForm(word: MorphWord): string | null {
+/**
+ * The sense form an overlay row would list the word under: its stem and its ending's code, a spelling, since the tables'
+ * rows hold it as the inventory spells it.
+ */
+function overlaySenseForm(word: MorphWord): Spelling | null {
   const { family, ending } = word;
   if (!ending) return null;
 
   if (family.kind === "content" && family.roots.length === 1) {
-    return family.roots[0]! + endingCode(ending);
+    return heldSpelling(family.roots[0]!, endingCode(ending));
   }
 
   if (family.kind === "joinMarker") {
-    return seriesCode(family.series) + endingCode(ending);
+    return heldSpelling(seriesCode(family.series), endingCode(ending));
   }
 
   return null;
@@ -154,18 +158,18 @@ function overlaySenseForm(word: MorphWord): string | null {
  * An overlay word with its stem and ending as its job's code, the default sense form (`readCode`), so every rule
  * that reads the word's ending or series reads its job; the word as it is when its code is its spelling.
  */
-function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tables: ClassifyTables): MorphWord {
+function overlayCodeShape(word: MorphWord, kind: string, senseForm: Spelling, tables: ClassifyTables): MorphWord {
   const { family } = word;
   if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm, tables);
   const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
-  if (code === undefined || code === senseForm) return word;
+  if (code === undefined || defaultSpelling(code) === senseForm) return word;
   const split = /^(.*[aeiou])([lmnr])$/.exec(code);
   invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${code}`);
-  const [stem, ending] = [split[1]!, endingOfCode(split[2]!)];
+  const [stem, ending] = [split[1]!, endingOfCode(asCode(split[2]!))];
   if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
   // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
-  return { ...word, family: { ...family, series: seriesOfCode(stem) }, ending };
+  return { ...word, family: { ...family, series: seriesOfCode(asCode(stem)) }, ending };
 }
 
 /**
@@ -177,13 +181,13 @@ function joinOverlayShape(
   word: MorphWord,
   family: Extract<MorphWord["family"], { kind: "joinMarker" }>,
   kind: string,
-  senseForm: string,
+  senseForm: Spelling,
   tables: ClassifyTables,
 ): MorphWord {
   const set = overlaySetOf(kind);
   // The sense form as this parse's inventory spells it, so a trade of the overlay set itself moves the job.
   const code = readCode(set, senseForm, tables.inventory);
-  const job = code === undefined ? undefined : jobOfFormIn(codeInventory(), set, code);
+  const job = code === undefined ? undefined : jobOfCodeIn(set, code);
   const parts = job !== undefined && isPartsSet(set) ? partsOf(set, job) : undefined;
   invariant(parts, () => `series-parts.ts names no parts for the join overlay ${set} ${senseForm}`);
   return parts.series === family.series && parts.ending === word.ending ? word : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
@@ -209,7 +213,7 @@ export function isAsOfOverlay(word: { overlay?: { kind: string; gloss: string } 
 }
 
 /** A restrictor (restrictors.md): an `/h/` or `/w/` join word of a join series on `-l` or `-m`, or of a one-vowel series on `-r`. */
-function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInventory()): boolean {
+function isRestrictor(word: MorphWord): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== ROLE.adverb && pos !== ROLE.nextDescriber) return false;
@@ -234,7 +238,7 @@ const NAMED_STAND_IN_SERIES: ReadonlySet<Series> = new Set([
 
 /** Fence-join gloss (not restrictors, list verbs, or `/y/` force/polar). */
 export function joinFenceGloss(series: Series, ending: Ending | undefined, inventory: FormInventory): string {
-  const job = joinSeriesOf(codeInventory())[seriesCode(series)]?.english ?? `join ${series}`;
+  const job = codesOf(joinSeriesOf)[seriesCode(series)]?.english ?? `join ${series}`;
   const close = ending ? JOIN_ENDING_GLOSS[ending] : undefined;
   return close ? `${job} (${close})` : job;
 }
@@ -250,7 +254,7 @@ export const STAND_IN_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.
  * back (`darth` / `durth` / …, that same content already said), or a lexicalized name
  * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/` or a noun letter, `vaorn` / `daorn`).
  */
-export function standInKind(word: MorphWord, inventory: FormInventory = defaultFormInventory()): StandInKind | undefined {
+export function standInKind(word: MorphWord): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
   if (word.pos === ROLE.joiner || word.pos === ROLE.act || !word.pos) return undefined;
   const { series } = word.family;
@@ -495,14 +499,15 @@ function finishTables(
 }
 
 /**
- * The generated default parser, for an inventory whose word grammar is the default's; an inventory that spells a part of
- * a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and tests reach.
+ * The parser over the generated default grammar, for an inventory whose word grammar is the default's; an inventory
+ * that spells a part of a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and
+ * tests reach.
  */
 function defaultWordParserFor(inventory: FormInventory): WordParser {
   if (!spellsWordsAsDefault(inventory)) {
     throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/parse/word-grammar.ts`);
   }
-  return DEFAULT_WORD_PARSER;
+  return wordParserOf(DEFAULT_WORD_GRAMMAR, inventory);
 }
 
 /**
@@ -514,7 +519,7 @@ export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
-  inventory: FormInventory = defaultFormInventory(),
+  inventory: FormInventory = defaultFormInventory(), // default inventory: tables built for the default, unless the caller names another
   wordParser?: WordParser,
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
@@ -539,7 +544,7 @@ export function createClassifyTablesFromRows(
   publishedRows: PublishedRow[],
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
-  inventory: FormInventory = defaultFormInventory(),
+  inventory: FormInventory = defaultFormInventory(), // default inventory: tables built for the default, unless the caller names another
   wordParser?: WordParser,
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
@@ -558,7 +563,7 @@ export function createClassifyTablesFromRows(
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
 function hostOverlay(word: MorphWord, tables: ClassifyTables): { hostOverlay?: LexOverlay } {
   const host = word.family.kind === "x" ? word.family.leftRoots[0] : undefined;
-  const row = host && word.pos ? tables.overlays.get(overlayKey(word.pos, `${host}${endingCode(ENDING.abstract)}`)) : undefined;
+  const row = host && word.pos ? tables.overlays.get(overlayKey(word.pos, heldSpelling(host, endingCode(ENDING.abstract)))) : undefined;
   return row && (row.kind === "sake" || row.kind === "ability") ? { hostOverlay: overlayFromRow(row) } : {};
 }
 
@@ -571,7 +576,7 @@ export function isGroundsChannel(word: LexWord, tables: ClassifyTables): boolean
   const family = word.family;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
       : word.overlay
         ? { kind: word.overlay.kind, gloss: word.overlay.gloss }
         : undefined;
@@ -609,7 +614,7 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.reading === "ability") return true;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
       : word.overlay
         ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
         : undefined;
@@ -633,7 +638,7 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   if (family.kind === "say") return family.answer === "u" || family.answer === "o";
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
       : word.overlay
         ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
         : undefined;
@@ -717,7 +722,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
     const holder = root.slice(cut + 1);
     if (grade !== endingCode(ENDING.concrete) && grade !== endingCode(ENDING.abstract) && grade !== endingCode(ENDING.resume)) continue;
     if (!/^[aeou]/.test(holder)) continue;
-    const row = tables.overlays.get(overlayKey(ROLE.stance, `${host}${grade}`));
+    const row = tables.overlays.get(hostKey(host, grade));
     if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });
   }
   return hosts;
@@ -753,7 +758,7 @@ export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean 
   const root = family.roots[0]!;
   const match = /^(.+?)([lmr])w[aeou]/.exec(root);
   if (!match) return false;
-  const row = tables.overlays.get(overlayKey(ROLE.stance, `${match[1]}${match[2]}`));
+  const row = tables.overlays.get(hostKey(match[1]!, match[2]));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }
 
@@ -782,7 +787,6 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
   const shaped =
     actWordShape(word, tables) ??
     pronounShape(word, tables) ??
-    hookShape(word, tables) ??
     restrictorShape(word, tables) ??
     tailLateral(word, tables) ??
     landmarkLateral(word) ??
@@ -827,7 +831,7 @@ function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord 
 /** The job of the pronoun on `root` with the word's ending and plural, as the tables' inventory spells it. */
 function pronounJobOf(word: MorphWord, root: string, tables: ClassifyTables): ClosedPronounJob | undefined {
   if (word.resumeSense) return undefined;
-  const found = readCode(codeSets("rootEnding"), `${root}${word.ending ? endingCode(word.ending) : ""}${word.plural ? "x" : ""}`, tables.inventory);
+  const found = readCode(codeSets("rootEnding"), heldSpelling(root, word.ending && endingCode(word.ending), word.plural), tables.inventory);
   return found === undefined ? undefined : memberOfCode("closed.pronoun", found);
 }
 
@@ -835,27 +839,6 @@ function pronounJobOf(word: MorphWord, root: string, tables: ClassifyTables): Cl
 function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWord["family"]): MorphWord {
   const { plural: _, ...rest } = word;
   return { ...rest, ...(parts.plural ? { plural: true } : {}), family, ending: parts.ending };
-}
-
-/**
- * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), found by
- * the word as written in the tables' inventory, and its first member's ending (`hookParts`). Every rule, gloss and reader
- * of a hook reads the member of the set its position reads, so a trade of one set changes no reading of another. The
- * hook sets spell a hook word whole, so its members are read from the word as written (`raw`), not from the letters the
- * word parser gives (the row `HookForm.1`'s codes, whose ending the parser of an inventory that trades the endings
- * already reads as its code: `al` as `ar` when **-r** is written **-l**). A hooked join's hook needs no shape: the word
- * parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
- * undefined for any other word, or one whose members are already those.
- */
-function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
-  const family = word.family;
-  if (family.kind !== "hook") return undefined;
-  const members = hookMembersOfSpelling(word.raw, tables.inventory);
-  if (Object.keys(members).length === 0) return undefined;
-  // The ending is the member's (hook-members.ts `hookParts`), not the letters': a trade within a set may move it.
-  const { ending } = hookParts(members);
-  if (sameHookMembers(members, family.members) && ending === word.ending) return undefined;
-  return { ...word, family: { kind: "hook", members }, ending };
 }
 
 /**
@@ -867,7 +850,7 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
 function restrictorShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (word.pos === undefined || family.kind !== "joinMarker" || word.ending === undefined) return undefined;
-  const written = seriesSpelling(family.series, tables.inventory) + endingSpelling(word.ending, tables.inventory);
+  const written = asSpelling(`${seriesSpelling(family.series, tables.inventory)}${endingSpelling(word.ending, tables.inventory)}`);
   const parts = wholeWordParts(codeSets("seriesEnding"), written, tables.inventory, { pos: word.pos });
   return parts === undefined || (parts.series === family.series && parts.ending === word.ending) ? undefined : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
 }
@@ -937,7 +920,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
       return { ...word, ...hostOverlay(word, tables), reading: "ability" };
     },
   },
-  { source: "restrictor", match: (word, tables) => (isRestrictor(word, tables.inventory) ? { ...word, reading: "restrictor" } : undefined) },
+  { source: "restrictor", match: (word) => (isRestrictor(word) ? { ...word, reading: "restrictor" } : undefined) },
   { source: "standIn", match: (word) => (isStandIn(word) ? { ...word, reading: "standIn" } : undefined) },
   {
     source: "standInNamed",
@@ -1100,7 +1083,7 @@ const CLAUSE_ROLE_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun,
 /** The same-role row a bare word spells with `ending` (its own by default): `abam` on 🎒, whatever ending it was written with. */
 export function sameRoleRow(word: MorphWord, tables: ClassifyTables, ending: Ending | undefined = word.ending): OverlayTableRow | undefined {
   if (word.pos || word.plural || word.family.kind !== "content" || word.family.roots.length !== 1 || !ending) return undefined;
-  return tables.overlays.get(overlayKey(SAME_ROLE_POS, `${word.family.roots[0]}${endingCode(ending)}`));
+  return tables.overlays.get(overlayKey(SAME_ROLE_POS, heldSpelling(word.family.roots[0]!, endingCode(ending))));
 }
 
 /** A bare word on a same-role root with any ending: the ending decides whether it has a reading. */

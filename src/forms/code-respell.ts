@@ -14,26 +14,27 @@ import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
-import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
+import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, holdsCodes } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, resumeOnStem, stemOf, type Inventory, type TradeSlot } from "./respell.js";
 import { roleCode } from "../parse/role-jobs.js";
+import { defaultSpelling } from "./spelling.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
-const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
+const roleCodes = (): string[] => Object.values(codesByJob("form.roleLetter"));
 
 /**
  * A row's members as `[code, written, member]`, each written as `inventory` spells its job, a sense member's ending
  * included; `member` is the job's member as `inventory` spells it, its ending not respelled.
  */
 function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, string, string][] {
-  if (!Object.hasOwn(inventory.sets, row.set) || !Object.hasOwn(defaultFormInventory().sets, row.set)) return [];
+  if (!Object.hasOwn(inventory.sets, row.set) || !holdsCodes(row.set)) return [];
   const spelled = membersByJob(inventory, row.set);
-  return Object.entries(membersByJob(defaultFormInventory(), row.set)).flatMap(([job, code]): [string, string, string][] => {
+  return Object.entries(codesByJob(row.set)).flatMap(([job, code]): [string, string, string][] => {
     if (!Object.hasOwn(spelled, job)) return [];
     const member = spelled[job]!;
     const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : member;
-    return written === code ? [] : [[code, written, member]];
+    return written === defaultSpelling(code) ? [] : [[code, written, member]];
   });
 }
 
@@ -98,6 +99,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   };
   // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
   // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.
+  // default inventory: the words in codes are built for the default, which spells each as its code
   for (const set of Object.keys(defaultFormInventory().sets)) {
     if (!(set.startsWith("closed.") || WHOLE_WORD_PARSER_SETS.has(set)) || rowSets.has(set)) continue;
     for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
@@ -142,12 +144,13 @@ function sameCodeRows(a: CodeRows, b: CodeRows): boolean {
  * fills, gloss-inverse.ts) is built once for them all.
  */
 export function codeTables(tables: ClassifyTables): ClassifyTables {
+  // default inventory: tables built for the default hold codes already
   if (tables.inventory === defaultFormInventory()) return tables;
   let codes = codeTablesOf.get(tables);
   if (codes) return codes;
   const overlays = [...tables.overlays.values()].map((row) => {
     const code = readCode(overlaySetOf(row.kind), row.senseForm, tables.inventory);
-    return code === undefined || code === row.senseForm ? row : { ...row, senseForm: code };
+    return code === undefined || defaultSpelling(code) === row.senseForm ? row : { ...row, senseForm: defaultSpelling(code) };
   });
   const rows: CodeRows = [[...tables.published.values()], overlays, [...tables.compounds.values()]];
   const shared = sharedCodeTables.findIndex((entry) => sameCodeRows(rows, entry.rows));
@@ -172,6 +175,7 @@ const spellersOf = new WeakMap<ClassifyTables, Speller | null>();
 function spellerOf(tables: ClassifyTables): Speller | null {
   let speller = spellersOf.get(tables);
   if (speller !== undefined) return speller;
+  // default inventory: tables built for the default hold codes already
   const to = tables.inventory === defaultFormInventory() ? DEFAULT_INVENTORY : respellerInventory(tables.inventory, codeTables(tables).overlays.values());
   speller = isDefaultInventory(to) ? null : { to, spelled: new Map() };
   spellersOf.set(tables, speller);

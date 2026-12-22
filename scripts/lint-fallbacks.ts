@@ -18,6 +18,7 @@ import ts from "typescript";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { readProject } from "./lib/deps.ts";
+import { bareMarkers, isMarked, lineMarkers } from "./lib/line-markers.ts";
 
 const cli = defineCli({
   summary:
@@ -36,7 +37,6 @@ export const PROJECTS = ["tsconfig.json", "scripts/runner-ui/tsconfig.json", "do
 /** The folders whose `.mjs`, `.js` and `.cjs` files are read too. */
 export const JS_DIRS = ["src", "scripts", "docs/grammar/.vitepress"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "cache", ".temp", "generated"]);
-const MARKER = /^\/\/\s*fallback:(.*)$/;
 /** The temp bundle Vite writes beside a config or data loader and deletes once loaded; a killed build leaves it behind (gitignored). */
 const VITE_TEMP = /\.timestamp-.*\.mjs$/;
 
@@ -49,38 +49,8 @@ const MESSAGES: Record<Rule, string> = {
 };
 
 /** True for a test file, which the lint does not read. */
-function isTest(file: string): boolean {
+export function isTest(file: string): boolean {
   return /\.test\.[cm]?[jt]s$/.test(file);
-}
-
-/** Every `//` comment of the file, by its 0-based line. */
-function lineComments(sf: ts.SourceFile): Map<number, string[]> {
-  const out = new Map<number, string[]>();
-  const seen = new Set<number>();
-  const add = (ranges: ts.CommentRange[] | undefined): void => {
-    for (const r of ranges ?? []) {
-      if (r.kind !== ts.SyntaxKind.SingleLineCommentTrivia || seen.has(r.pos)) continue;
-      seen.add(r.pos);
-      const line = sf.getLineAndCharacterOfPosition(r.pos).line;
-      const list = out.get(line) ?? [];
-      list.push(sf.text.slice(r.pos, r.end));
-      out.set(line, list);
-    }
-  };
-  if (!sf.text.includes("fallback:")) return out;
-  // Every token, not only every node: a comment in an empty block or before a closing brace is a token's trivia.
-  const visit = (node: ts.Node): void => {
-    add(ts.getLeadingCommentRanges(sf.text, node.pos));
-    add(ts.getTrailingCommentRanges(sf.text, node.end));
-    for (const child of node.getChildren(sf)) visit(child);
-  };
-  visit(sf);
-  return out;
-}
-
-/** The marker's reason, trimmed, when `comment` is a `// fallback:` marker. */
-function markerReason(comment: string): string | undefined {
-  return MARKER.exec(comment)?.[1]?.trim();
 }
 
 /** True when a function's body begins at `node`, so what runs in it is not the enclosing code's. */
@@ -223,13 +193,9 @@ export function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, file: s
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  const comments = lineComments(sf);
-  const reasons = (line: number): (string | undefined)[] => (comments.get(line) ?? []).map(markerReason);
-  const marked = (line: number): boolean => [...reasons(line), ...reasons(line - 1)].some((r) => !!r);
-  const out: Finding[] = hits.filter((h) => !marked(h.line)).map((h) => ({ file, line: h.line + 1, rule: h.rule, message: MESSAGES[h.rule] }));
-  for (const [line, texts] of comments) {
-    if (texts.some((t) => markerReason(t) === "")) out.push({ file, line: line + 1, rule: "bare-marker", message: MESSAGES["bare-marker"] });
-  }
+  const markers = lineMarkers(sf, "fallback");
+  const out: Finding[] = hits.filter((h) => !isMarked(markers, h.line)).map((h) => ({ file, line: h.line + 1, rule: h.rule, message: MESSAGES[h.rule] }));
+  for (const line of bareMarkers(markers)) out.push({ file, line: line + 1, rule: "bare-marker", message: MESSAGES["bare-marker"] });
   return out;
 }
 

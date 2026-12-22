@@ -60,7 +60,7 @@ export type LexiconCsvText = { published: string; overlays: string; compounds: s
 
 /** Word shape and lexicon only: the sentence parser takes seconds to build, and one word needs no clause. */
 export function wordParsesWith(tables: ClassifyTables): (word: string) => boolean {
-  return (word) => unlessRejected(() => classifyAll(parseWords(word), tables).every((w) => w.reading !== "unknown")) ?? false;
+  return (word) => unlessRejected(() => classifyAll(parseWords(word, tables.wordParser, tables.inventory), tables).every((w) => w.reading !== "unknown")) ?? false;
 }
 
 export function createHelperData(payload: HelperPayload, csv: LexiconCsvText, tables: ClassifyTables): HelperData {

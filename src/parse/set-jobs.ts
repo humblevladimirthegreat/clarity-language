@@ -6,7 +6,8 @@
  * (ending-jobs.ts) and the join series (series-jobs.ts) have lookups of their own. Uses no Node API, since the site
  * bundles the parser.
  */
-import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, codesByJob, formOfJob, jobOfCodeIn, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import type {
   ClosedDiscourseHookJob,
   ClosedPointBackHookJob,
@@ -146,12 +147,12 @@ export const JOB_SETS: readonly JobSet[] = Object.keys({
 
 /** A set's members' jobs, in the set's order. */
 export function memberJobs<S extends JobSet>(set: S): readonly MemberJob<S>[] {
-  return Object.keys(membersByJob(defaultFormInventory(), set)) as MemberJob<S>[];
+  return Object.keys(codesByJob(set)) as MemberJob<S>[];
 }
 
 /** Whether `value` is the job of a member of `set`. */
 export function isMemberJob<S extends JobSet>(set: S, value: unknown): value is MemberJob<S> {
-  return typeof value === "string" && Object.hasOwn(membersByJob(defaultFormInventory(), set), value);
+  return typeof value === "string" && Object.hasOwn(codesByJob(set), value);
 }
 
 /** A member's job, checked: a value read as a job (a row's key, a meaning value); throws on one `set` has no member for. */
@@ -161,28 +162,28 @@ export function memberJob<S extends JobSet>(set: S, value: string): MemberJob<S>
 }
 
 /** A member's code letters, for a code or key built from parts: the default inventory's spelling of its job. */
-export function memberCode<S extends JobSet>(set: S, job: MemberJob<S>): string {
-  return formOfJob(defaultFormInventory(), set, job);
+export function memberCode<S extends JobSet>(set: S, job: MemberJob<S>): Code {
+  return codeOfJob(set, job);
 }
 
 /** The member whose code is `code`, or undefined when `set` has none. */
-export function memberOfCodeIn<S extends JobSet>(set: S, code: string): MemberJob<S> | undefined {
-  return jobOfFormIn(defaultFormInventory(), set, code) as MemberJob<S> | undefined;
+export function memberOfCodeIn<S extends JobSet>(set: S, code: Code): MemberJob<S> | undefined {
+  return jobOfCodeIn(set, code) as MemberJob<S> | undefined;
 }
 
 /** The member whose code is `code`; throws on a code `set` has no member for. */
-export function memberOfCode<S extends JobSet>(set: S, code: string): MemberJob<S> {
+export function memberOfCode<S extends JobSet>(set: S, code: Code): MemberJob<S> {
   const job = memberOfCodeIn(set, code);
   if (job === undefined) throw new Error(`${code} spells no member of ${set}`);
   return job;
 }
 
 /** The member `inventory` spells as `form`, or undefined when `set` has none so spelled. */
-export function memberOfSpelling<S extends JobSet>(set: S, form: string, inventory: FormInventory): MemberJob<S> | undefined {
+export function memberOfSpelling<S extends JobSet>(set: S, form: Spelling, inventory: FormInventory): MemberJob<S> | undefined {
   return jobOfFormIn(inventory, set, form) as MemberJob<S> | undefined;
 }
 
 /** What a learner sees for a member (a message, a gloss label, a cue): the inventory's spelling of its job. */
-export function memberSpelling<S extends JobSet>(set: S, job: MemberJob<S>, inventory: FormInventory): string {
+export function memberSpelling<S extends JobSet>(set: S, job: MemberJob<S>, inventory: FormInventory): Spelling {
   return formOfJob(inventory, set, job);
 }

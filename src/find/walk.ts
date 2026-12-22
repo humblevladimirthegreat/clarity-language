@@ -183,7 +183,7 @@ export function collectFileSpans(file: string, text: string, tables: ClassifyTab
 }
 
 function chunkMightHit(core: string, queries: FindQuery[], maps: FieldMaps | undefined, tables: ClassifyTables): boolean {
-  const word = unlessRejected(() => classify(parseWord(core), tables));
+  const word = unlessRejected(() => classify(parseWord(core, tables.wordParser), tables));
   if (!word) return false;
   const item = { word, unit: "", position: 0 };
   for (const query of queries) {

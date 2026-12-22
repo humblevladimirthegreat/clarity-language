@@ -12,6 +12,7 @@ import type { Detail, Frame, Reading, Term } from "./types.js";
 import { read, families, frame, orders, asList, tables, index, one, stanceList } from "./read-test-helpers.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { claimRoleOfCode } from "./claim-roles.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("reader: one fixture per frame family", () => {
   it("force and attitude: the act word's frame, the attitude outside the question", () => {
@@ -790,8 +791,8 @@ describe("reader: links that point back past a period", () => {
 
   it("join-relations.md#join-relations: a discourse hook's job comes from the read's inventory, none with no tables; a join-relation's is its word's overlay job", () => {
     const base = tables.inventory;
-    const hooks = movedFormInventory(base, "closed.discourseHook", new Map([["el", "aol"], ["aol", "el"]]), "traded hooks");
-    const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", new Map([["un", "an"], ["an", "un"]]), "traded") };
+    const hooks = movedFormInventory(base, "closed.discourseHook", spellingMoves([["el", "aol"], ["aol", "el"]]), "traded hooks");
+    const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", spellingMoves([["un", "an"], ["an", "un"]]), "traded") };
     const hookOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.links.find((l) => l.key === "edge:hook")?.values;
     const joinOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : [])).find((d) => d.key === "lexReading:joinRelation")?.values;
     assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", { tables: moved }), { job: "goFurther" });

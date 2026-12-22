@@ -3,9 +3,10 @@ import { describe, it } from "node:test";
 
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { codeNameLabels, nameLabel, nameLabelStem, respellNameLabels, spelledNameLabels } from "./name-labels.js";
+import { spellingMoves } from "./spelling.js";
 
 /** The tree's inventory with `concrete` and `named` of the ending set trading spellings. */
-const traded = movedFormInventory(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", new Map([["l", "n"], ["n", "l"]]), "concrete and named traded");
+const traded = movedFormInventory(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "concrete and named traded");
 
 describe("name labels", () => {
   it("labels a name with the inventory's named ending", () => {

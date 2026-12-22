@@ -6,7 +6,8 @@
  * of `parser.JOIN_SERIES_CONSTRUCTIONS`, which the other series sets (`parser.KIND_SERIES`, `parser.RANK_SERIES`,
  * `parser.STAND_IN_CONSTRUCTIONS`, …) name by `same`. Uses no Node API, since the site bundles the parser.
  */
-import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
 import type { ParserJoinSeriesConstructionsJob } from "../grammar/sets.generated.js";
 import type { FormTable } from "../grammar/types.js";
@@ -56,19 +57,19 @@ export function seriesJob(series: string): SeriesJob {
  * A series' code letters, for a code or key built from parts (an overlay sense form's `an`, the solver's `sa` atom):
  * the default inventory's spelling of its job.
  */
-export function seriesCode(series: Series): string {
-  return formOfJob(defaultFormInventory(), SERIES_SET, seriesJob(series));
+export function seriesCode(series: Series): Code {
+  return codeOfJob(SERIES_SET, seriesJob(series));
 }
 
 /** The series a code's letters spell (the series part of a restrictor's or an act word's code); throws on a non-member. */
-export function seriesOfCode(code: string): Series {
-  const job = jobOfFormIn(defaultFormInventory(), SERIES_SET, code);
+export function seriesOfCode(code: Code): Series {
+  const job = jobOfCodeIn(SERIES_SET, code);
   if (job === undefined || !isSeries(job)) throw new Error(`${code} spells no series of ${SERIES_SET}`);
   return job;
 }
 
 /** What a learner sees for a series (a message, a gloss label, a cue): the inventory's spelling of its job. */
-export function seriesSpelling(series: Series, inventory: FormInventory): string {
+export function seriesSpelling(series: Series, inventory: FormInventory): Spelling {
   return formOfJob(inventory, SERIES_SET, seriesJob(series));
 }
 

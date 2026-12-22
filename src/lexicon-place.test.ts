@@ -5,6 +5,7 @@ import type { CompoundRow } from "./lexicon-compounds.ts";
 import { annealShortRoots, englishRank, parseFrequencyRanks, placePublishedRoots, rowPriority, shortRootGuards } from "./lexicon-place.ts";
 import type { OverlayRow } from "./lexicon-search.ts";
 import { shortRootCandidates } from "./word-converter.ts";
+import { asSpelling } from "./forms/spelling.js";
 
 const V = "aeou";
 const C = "bdghylmnrvwz";
@@ -59,7 +60,7 @@ describe("frequency priority", () => {
 describe("placement", () => {
   const overlay: OverlayRow = {
     job: "fixture",
-    senseForm: "alodom",
+    senseForm: asSpelling("alodom"),
     pos: "th",
     emoji: "🗳️",
     kind: "sake",
@@ -108,7 +109,7 @@ describe("placement", () => {
   });
 
   it("keeps a new root from sharing its first two letters with a kept root in the same overlay group", async () => {
-    const compass: OverlayRow = { ...overlay, senseForm: "alodam", emoji: "🧭", gloss: "purpose" };
+    const compass: OverlayRow = { ...overlay, senseForm: asSpelling("alodam"), emoji: "🧭", gloss: "purpose" };
     const placed = await place(
       [{ emoji: "🧭", concrete: "compass", abstract: "direction", englishByPos: "", kind: "body", shape: "one" }],
       [overlay, compass],
@@ -150,7 +151,7 @@ describe("placement", () => {
   });
 
   it("checks five-letter rows against a moved short root's new holder host", async () => {
-    const fishing: OverlayRow = { ...overlay, senseForm: "evor", emoji: "🎣", kind: "evidential", gloss: "recalled" };
+    const fishing: OverlayRow = { ...overlay, senseForm: asSpelling("evor"), emoji: "🎣", kind: "evidential", gloss: "recalled" };
     const placed = await place(
       [
         { emoji: "🎣", concrete: "fishing", abstract: "memory", englishByPos: "", root: "evo", kind: "doing", shape: "takes-away" },
@@ -213,7 +214,7 @@ describe("placement", () => {
       kind: "sign",
       shape: "holds",
     }));
-    const overlays = rows.map((row) => ({ ...overlay, emoji: row.emoji, senseForm: `${row.emoji}m` }));
+    const overlays = rows.map((row) => ({ ...overlay, emoji: row.emoji, senseForm: asSpelling(`${row.emoji}m`) }));
     await assert.rejects(place(rows, overlays, { annealRestarts: 1, annealSteps: 20 }), /sign \/ holds has 5 rows and 4 free forms/);
   });
 });

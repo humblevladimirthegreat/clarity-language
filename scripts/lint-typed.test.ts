@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { splitParts } from "./lib/build-jobs.ts";
-import { FALLBACKS_LABEL, LOAD_ORDER_LABEL, typedLints, UNUSED_RESULTS_LABEL } from "./lint-typed.ts";
+import { FALLBACKS_LABEL, INVENTORY_SIDES_LABEL, LOAD_ORDER_LABEL, typedLints, UNUSED_RESULTS_LABEL } from "./lint-typed.ts";
 
 const made: string[] = [];
 after(() => {
@@ -22,11 +22,17 @@ export function git(cwd: string): GitResult {
 }
 `;
 
-/** A temp project with a tsconfig.json and the git module, plus `files` (path → text). */
+/** The two types `lint inventory sides` reads. */
+const SPELLING = `declare const SIDE: unique symbol;
+export type Spelling = string & { readonly [SIDE]: "spelling" };
+export type Code = string & { readonly [SIDE]: "code" };
+`;
+
+/** A temp project with a tsconfig.json, the git module and the spelling module, plus `files` (path → text). */
 function project(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), "lint-typed-"));
   made.push(root);
-  for (const [path, text] of Object.entries({ "tsconfig.json": JSON.stringify(TSCONFIG), "scripts/lib/git-run.ts": GIT_RUN, ...files })) {
+  for (const [path, text] of Object.entries({ "tsconfig.json": JSON.stringify(TSCONFIG), "scripts/lib/git-run.ts": GIT_RUN, "src/forms/spelling.ts": SPELLING, ...files })) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   }
@@ -36,7 +42,7 @@ function project(files: Record<string, string>): string {
 /** The build's view of the job: each lint's label, exit code and output. */
 function asBuilt(root: string): { label: string; code: number; out: string }[] {
   const { lines, code } = typedLints(root, ["tsconfig.json"], ["scripts"]);
-  return splitParts(lines.join("\n"), [FALLBACKS_LABEL, UNUSED_RESULTS_LABEL, LOAD_ORDER_LABEL], code);
+  return splitParts(lines.join("\n"), [FALLBACKS_LABEL, UNUSED_RESULTS_LABEL, LOAD_ORDER_LABEL, INVENTORY_SIDES_LABEL], code);
 }
 
 describe("lint-typed", () => {
@@ -44,14 +50,17 @@ describe("lint-typed", () => {
     const root = project({
       "scripts/swallow.ts": "export function f(g: () => void): void {\n  try {\n    g();\n  } catch {\n    return;\n  }\n}\n",
       "scripts/drop.ts": 'import { git } from "./lib/git-run.ts";\ngit(".");\n',
+      "src/cast.ts": 'import type { Code } from "./forms/spelling.ts";\nexport const code = "l" as Code;\n',
     });
-    const [fallbacks, unused] = asBuilt(root);
+    const [fallbacks, unused, , sides] = asBuilt(root);
     assert.equal(fallbacks!.code, 1);
     assert.match(fallbacks!.out, /^scripts\/swallow\.ts:4: catch-all: /m);
     assert.doesNotMatch(fallbacks!.out, /drop\.ts/);
     assert.equal(unused!.code, 1);
     assert.match(unused!.out, /^scripts\/drop\.ts:2: a git result is thrown away unread/m);
     assert.doesNotMatch(unused!.out, /swallow\.ts/);
+    assert.equal(sides!.code, 1);
+    assert.match(sides!.out, /^src\/cast\.ts:2: cast: /m);
   });
 
   it("passes a lint with no finding while the other fails", () => {

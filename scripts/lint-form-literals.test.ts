@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { countsByLength, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { asSetForms } from "../src/forms/spelling.js";
 
-const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": { question: "yel", statement: "yal" }, "parser.SERIES": { either: "ae", one: "a" } } });
+const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: "yel", statement: "yal" }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
 
 /** The findings of one file's text, as `line value` (a bare marker as `line bare`). */
 function lint(text: string, minLength = 3): string[] {

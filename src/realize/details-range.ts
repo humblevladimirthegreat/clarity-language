@@ -6,11 +6,12 @@
  */
 import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail } from "./meaning.js";
-import { codeInventory, hookCodeKeyed } from "../parse/word-codes.js";
+import { hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, hookWord, hostedOf, inClauseLabels, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import type { RoleJob } from "../parse/role-jobs.js";
+import { codesOf } from "../forms/inventory.js";
 
 /**
  * A same-role word's detail (same-role-words.md#same-role-words): *before*, *after* and *while* under the same-role
@@ -38,7 +39,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
       if (out.clauseName !== undefined) throw new Unrealized("noRule", "two span hooks on -n that each name the whole clause");
       out.clauseName = left as RoleJob;
     }
-    out.before.push((titled ? titledHookWord : hookWord)(detail, spanLabels(codeInventory()), context));
+    out.before.push((titled ? titledHookWord : hookWord)(detail, codesOf(spanLabels), context));
     return true;
   }
   const job = detail.values["part"];
@@ -51,7 +52,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
   const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === ENDING.named && !detail.values["gloss"];
   if (named) out.named.add(part);
-  const table = detail.key === "hookJob:span" ? spanLabels(codeInventory()) : hookCodeKeyed(inClauseLabels(context.inventory), context.inventory);
+  const table = detail.key === "hookJob:span" ? codesOf(spanLabels) : hookCodeKeyed(inClauseLabels(context.inventory), context.inventory);
   const word = (named ? titledHookWord : hookWord)(detail, table, context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));
   return true;

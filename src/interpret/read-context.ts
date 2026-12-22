@@ -1,6 +1,6 @@
 /** Reader context: word keys, the `Ctx` and `Here` records, scope copying, and the frame builders every reader group shares. */
 import { invariant } from "../assert.js";
-import { overlayKey, type ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables } from "../parse/classify.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
 import { CLOSED } from "../closed-roots.js";
 import { endsAt } from "../parse/discourse-slots.js";
@@ -30,6 +30,7 @@ import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontCode, LEFT_BOUND } from "../parse/leaf-front.js";
+import { hostKey } from "../parse/word-codes.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -321,7 +322,7 @@ export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
 export function holderHostValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !tables || !family.leftRoots[0]) return {};
-  const row = tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
   return row ? { gloss: row.gloss } : {};
 }
 
@@ -528,7 +529,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   if (kind === "discourse" && word.family.kind === "hook") {
     // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
     if (!tables) return {};
-    // A hook's form is its code (`hookShape`, src/parse/classify.ts): its job is the word as written in the inventory.
+    // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
     const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
     if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
     return { job };
@@ -536,7 +537,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const values = wordValues(word);
   const family = word.family;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  const inventory = tables?.inventory ?? defaultFormInventory();
+  const inventory = tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
   if (family.kind === "hook") gloss = hookLabel(word.raw, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);

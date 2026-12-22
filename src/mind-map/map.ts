@@ -79,7 +79,7 @@ function place(text: string, parsed: ParseResult, unparsed: Unparsed[], tables: 
   const readings = readParse(parsed, tables ? { tables } : {});
   const contexts = tables && text ? morphGlossContexts(text, tables, parsed) : [];
   // fallback: a map given no tables reads the default spellings, as every engine does
-  const stretches = topicStretches(readings, tables?.inventory ?? defaultFormInventory());
+  const stretches = topicStretches(readings, tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
   return placeLinks(buildMap(stretches, unparsed, tables, contexts), linkLayer(readings));
 }
 

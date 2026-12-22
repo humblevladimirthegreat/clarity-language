@@ -6,6 +6,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";
 import type { AmbiguityConflict } from "./types.js";
+import { asSpelling } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
 
@@ -32,7 +33,7 @@ describe("checkAmbiguity", () => {
       [
         {
           job: "clues",
-          senseForm: "al",
+          senseForm: asSpelling("al"),
           pos: "h",
           emoji: "",
           kind: "evidential",

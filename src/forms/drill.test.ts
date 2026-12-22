@@ -16,6 +16,7 @@ import { compareLines, drillContext, drillSet, forward, movedTables, resultLine,
 import { jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
+import { asCode, asSpelling } from "./spelling.js";
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
@@ -36,7 +37,7 @@ describe("forms drill sets", () => {
     const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
     assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
-    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${endingOfCode(h.member)}`)));
+    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${endingOfCode(asCode(h.member))}`)));
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 
@@ -186,8 +187,8 @@ describe("forms drill", () => {
     const ctx = drillContext(texts.map((text, line) => ({ kind: "doc" as const, text, page: "p.md", line })));
     const swap = new Map([["welazem", "wohalal"], ["wohalal", "welazem"]]);
     const tables = movedTables(new Map([["parser.DEGREE_WORDS", swap]]), undefined, ctx, "very and extremely traded");
-    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", "wohalal"), "very");
-    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", "welazem"), "extremely");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("wohalal")), "very");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("welazem")), "extremely");
     const to = respellerInventory(tables.inventory, codeTables(tables).overlays.values());
     const traded = texts.map((text) => respellText(text, DEFAULT_INVENTORY, to));
     assert.deepEqual(traded.slice(3), ["zazozon wohalal gelazem. zalazun wohalar gugowul.", "zarowel wohalal gerulol. zalazun dohalar vayebel.", "zarowel wohalal gerulol. zuzewel gohalar."]);

@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
+import { asCode } from "./spelling.js";
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 const members: { job: string; form: string }[] = ROLE_LETTER_FORMS.members;
@@ -307,7 +308,7 @@ const ROUND_TRIPS = [
 describe("a trade of z and d committed to the tree", () => {
   it("spells subject as d and object as z, and reads each spelling back as its job", () => {
     assert.deepEqual([roleCode(ROLE.subject), roleCode(ROLE.object)], ["d", "z"]);
-    assert.deepEqual([roleOfCode("d"), roleOfCode("z")], [ROLE.subject, ROLE.object]);
+    assert.deepEqual([roleOfCode(asCode("d")), roleOfCode(asCode("z"))], [ROLE.subject, ROLE.object]);
   });
 
   for (const { text, ...expected } of CASES) {

@@ -7,6 +7,7 @@ import { type FormInventory, membersByJob, perInventory } from "../forms/invento
 import type { ParserJoinSeriesJob } from "../grammar/sets.generated.js";
 import type { LexWord, NumberStem } from "./types.js";
 import { hookCode } from "./hook-members.js";
+import type { Spelling } from "../forms/spelling.js";
 
 /** Each join series job's name in word cards. */
 const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {
@@ -26,7 +27,7 @@ const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {
  * Join series by spelling, in the given inventory: `english` names the job in word cards, `job` in morph glosses
  * ([joins.md](../../docs/grammar/joins.md)).
  */
-export const joinSeriesOf = perInventory((inventory): Readonly<Record<string, { english: string; job: string }>> =>
+export const joinSeriesOf = perInventory((inventory): Readonly<Record<Spelling, { english: string; job: string }>> =>
   Object.fromEntries(
     Object.entries(membersByJob(inventory, "parser.JOIN_SERIES")).map(([job, form]) => {
       const english = (JOIN_SERIES_ENGLISH as Readonly<Record<string, string>>)[job];
@@ -37,7 +38,7 @@ export const joinSeriesOf = perInventory((inventory): Readonly<Record<string, { 
 );
 
 /** A form table's spellings as a set, in the given inventory: what a module-level set of a table's forms becomes. */
-export const formSet = (set: string): ((inventory: FormInventory) => ReadonlySet<string>) =>
+export const formSet = (set: string): ((inventory: FormInventory) => ReadonlySet<Spelling>) =>
   perInventory((inventory) => new Set(Object.values(membersByJob(inventory, set))));
 
 /** Series whose shared item ranks (`o` / `uo` / `ao`) or equates (`oe`). */

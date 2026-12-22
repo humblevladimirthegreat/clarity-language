@@ -93,14 +93,15 @@ export function blockSite(anchor: string): { page: string; id: string } {
 export const endingSpellings = (endings: readonly Ending[]): string[] =>
   endings.map((e) => {
     invariant(isEnding(e), `${e} is no ending of ${ENDING_SET}`);
+    // default inventory: the tree's spelling, as the row's text shows it
     return endingSpelling(e, defaultFormInventory());
   });
 
 /** A row's roles as the default inventory spells them, for a reader (`th|w`); throws on a value that is no role. */
-export const roleSpellings = (roles: readonly RoleJob[]): string[] => roles.map((role) => roleSpelling(role, defaultFormInventory()));
+export const roleSpellings = (roles: readonly RoleJob[]): string[] => roles.map((role) => roleSpelling(role, defaultFormInventory())); // default inventory: the tree's spelling, as the row's text shows it
 
 /** A row's unit kinds, the `adverb` unit spelled as its role is (`unit h|hook`). */
-const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? roleSpelling(kind, defaultFormInventory()) : kind));
+const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? roleSpelling(kind, defaultFormInventory()) : kind)); // default inventory: the tree's spelling, as the row's text shows it
 
 /** A slot as one string: a unit's kind, roles, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {

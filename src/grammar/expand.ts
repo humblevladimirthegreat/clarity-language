@@ -11,6 +11,7 @@ import { seriesOfCode } from "../parse/series-jobs.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { JOB_SETS, type JobSet, memberCode, memberJob, memberOfCode } from "../parse/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
+import { asCode } from "../forms/spelling.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -39,7 +40,7 @@ export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set
  * by its spelling. A witness spells it.
  */
 export const memberKey = (set: string, member: string): string =>
-  SERIES_SETS.has(set) ? seriesOfCode(member) : isKeyedByJob(set) ? memberOfCode(set, member) : member;
+  SERIES_SETS.has(set) ? seriesOfCode(asCode(member)) : isKeyedByJob(set) ? memberOfCode(set, asCode(member)) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);

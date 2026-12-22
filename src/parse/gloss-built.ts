@@ -5,8 +5,7 @@ import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { hookExtraNoun } from "./morph-gloss-tables.js";
-import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory } from "./word-codes.js";
+import { formOfJob, perInventory, type FormInventory, codesOf } from "../forms/inventory.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { leafPattern } from "./leaf-front.js";
 
@@ -124,7 +123,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
   if (at < 0) return [];
   const [front, rest] = [body.slice(0, at), body.slice(at + 3)];
   const stems = chainStems(rest, index);
-  const hooks = hookByLabel(codeInventory()).get(front) ?? [];
+  const hooks = codesOf(hookByLabel).get(front) ?? [];
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
   const fronts = [...hooks, ...(number ? [`${number}${about ? endingCode(ENDING.abstract) : ""}`] : [])];
@@ -136,5 +135,5 @@ export function builtCandidates(core: string, index: GlossIndex): string[] {
   const leaf = leafPattern(String.raw`([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])`).exec(core);
   if (!leaf) return [];
   const front = leaf[1] ?? "";
-  return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(codeInventory()).map((ending) => `${front}${stem}${ending}`));
+  return builtStems(leaf[2]!, index).flatMap((stem) => codesOf(glossEndings).map((ending) => `${front}${stem}${ending}`));
 }

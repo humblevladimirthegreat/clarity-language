@@ -8,6 +8,7 @@ import { ENDING, isEnding } from "./ending-jobs.js";
 import { SERIES, type Series } from "./series-jobs.js";
 import { frontLeaf } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
+import type { Spelling } from "../forms/spelling.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {
@@ -91,22 +92,22 @@ export const markedPronoun = closedDerived(
  * Spelling in `inventory` → value for the members of `set` whose job `values` names, in the set's order; a job `values`
  * lacks is left out, and a value with no member throws.
  */
-export function byForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<string, T> {
+export function byForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<Spelling, T> {
   const members = membersByJob(inventory, set);
   for (const job of Object.keys(values)) if (!Object.hasOwn(members, job)) throw new Error(`${set} has no member with job ${job}`);
-  const out: Record<string, T> = {};
+  const out: Record<Spelling, T> = {};
   for (const [job, form] of Object.entries(members)) if (Object.hasOwn(values, job)) out[form] = values[job]!;
   return out;
 }
 
 /** Every member of `set` in `inventory`, by its spelling → its value by job; a member with no value throws. */
-export function everyByForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<string, T> {
+export function everyByForm<T>(inventory: FormInventory, set: string, values: Readonly<Record<string, T>>): Record<Spelling, T> {
   for (const job of Object.keys(membersByJob(inventory, set))) if (!Object.hasOwn(values, job)) throw new Error(`${set}: no value for job ${job}`);
   return byForm(inventory, set, values);
 }
 
 /** A gloss table keyed by job, read by spelling in a given inventory: every member of `set` must have a value. */
-const glossBySpelling = (set: string, values: Readonly<Record<string, string>>): ((inventory: FormInventory) => Readonly<Record<string, string>>) =>
+const glossBySpelling = (set: string, values: Readonly<Record<string, string>>): ((inventory: FormInventory) => Readonly<Record<Spelling, string>>) =>
   perInventory((inventory) => everyByForm(inventory, set, values));
 
 /** Standalone readings by job ([joins.md § Vowels and endings](../../docs/grammar/joins.md#join-type-vowel-series)). */
@@ -169,7 +170,7 @@ export const JOIN_RELATION: Readonly<Partial<Record<Series, string>>> = {
  * ([hooks.md § Glue this sentence to prior talk](../../docs/grammar/beginner/hooks.md#discourse-hooks)): the
  * `closed.discourseHook` jobs, and `additionallyNamed`, the *add* hook on **-n**, which `closed.discourseHook` lacks.
  */
-export const discourseHookGloss = perInventory((inventory): Readonly<Record<string, string>> => ({
+export const discourseHookGloss = perInventory((inventory): Readonly<Record<Spelling, string>> => ({
   ...everyByForm(inventory, "closed.discourseHook", {
     add: "additionally",
     addOpen: "additionally.open",
@@ -245,7 +246,7 @@ const EXTRA_NOUN_LABEL: Record<string, string> = {
  * Each extra-noun hook's label, by its spelling (series and ending) in the given inventory
  * ([extra-noun-hooks.md](../../docs/grammar/beginner/extra-noun-hooks.md)); the realizer reads it too (`src/realize/details.ts`).
  */
-export const extraNoun = perInventory((inventory): Readonly<Record<string, string>> => byForm(inventory, "parser.HOOK_EXTRA_NOUN", EXTRA_NOUN_LABEL));
+export const extraNoun = perInventory((inventory): Readonly<Record<Spelling, string>> => byForm(inventory, "parser.HOOK_EXTRA_NOUN", EXTRA_NOUN_LABEL));
 
 /** Hook gloss by spelling in the given inventory for the extra-noun grid: extra-noun, point-back, genitive and zone hooks, and hook prefixes ([hooks.md § Extra noun](../../docs/grammar/beginner/hooks.md#extra-noun)). */
 export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", {

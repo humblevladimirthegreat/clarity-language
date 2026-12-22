@@ -19,6 +19,7 @@ import {
   searchLexicon,
 } from "./lexicon-index.js";
 import { ROLE } from "./parse/role-jobs.js";
+import { asSpelling } from "./forms/spelling.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -122,7 +123,7 @@ describe("overlay csv", () => {
       [
         {
           job: "fixture",
-          senseForm: "ewonol",
+          senseForm: asSpelling("ewonol"),
           pos: "h",
           emoji: "⛅",
           kind: "evidential",
@@ -135,7 +136,7 @@ describe("overlay csv", () => {
       [],
     );
     assert.deepEqual(errors, [
-      { row: 2, senseForm: "ewonol", pos: "h", emoji: "⛅", reason: "overlay ewonol (⛅) has no published lexicon row for that emoji" },
+      { row: 2, senseForm: asSpelling("ewonol"), pos: "h", emoji: "⛅", reason: "overlay ewonol (⛅) has no published lexicon row for that emoji" },
     ]);
   });
 });

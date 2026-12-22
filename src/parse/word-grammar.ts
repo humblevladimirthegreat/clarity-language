@@ -12,7 +12,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { readRequired } from "../fs-required.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { fillWordGrammar, spellsWordsAsDefault, wordBlocksText } from "./word-blocks.js";
-import { DEFAULT_WORD_PARSER, type WordParser, wordParserOf } from "./word.js";
+import { DEFAULT_WORD_GRAMMAR, type WordGrammar, type WordParser, wordParserOf } from "./word.js";
 
 /** The start rules `npm run generate:word` allows, read from its `--allowed-start-rules` in `package.json`. */
 function startRules(): string[] {
@@ -28,16 +28,16 @@ export function wordGrammarFor(inventory: FormInventory): string {
   return fillWordGrammar(readRequired(join(REPO_ROOT, "src/parse/word.peggy")), inventory);
 }
 
-// The parsers generated in this process, by the blocks their inventory writes: two inventories that spell words alike
-// share one, and a parser's memos never serve an inventory that spells words otherwise.
-const generated = new Map<string, WordParser>();
+// The grammars generated in this process, by the blocks their inventory writes: two inventories with the same blocks share
+// one, and `wordParserOf` keeps a parser, with its memos, for each way they spell the hook sets.
+const generated = new Map<string, WordGrammar>();
 
 /**
- * The word parser that spells words as `inventory` does: the generated default when its blocks are the default's, else
- * one `peggy` builds in memory from the template, kept for the process.
+ * The word parser that spells words as `inventory` does: over the generated default grammar when its blocks are the
+ * default's, else over one `peggy` builds in memory from the template, kept for the process.
  */
 export function wordParserFor(inventory: FormInventory): WordParser {
-  if (spellsWordsAsDefault(inventory)) return DEFAULT_WORD_PARSER;
+  if (spellsWordsAsDefault(inventory)) return wordParserOf(DEFAULT_WORD_GRAMMAR, inventory);
   return builtWordParser(inventory);
 }
 
@@ -48,11 +48,7 @@ export function wordParserFor(inventory: FormInventory): WordParser {
  */
 export function builtWordParser(inventory: FormInventory): WordParser {
   const key = wordBlocksText(inventory);
-  let parser = generated.get(key);
-  if (!parser) {
-    const grammar = peggy.generate(wordGrammarFor(inventory), { output: "parser", allowedStartRules: startRules() });
-    parser = wordParserOf(grammar);
-    generated.set(key, parser);
-  }
-  return parser;
+  let grammar = generated.get(key);
+  if (!grammar) generated.set(key, (grammar = peggy.generate(wordGrammarFor(inventory), { output: "parser", allowedStartRules: startRules() })));
+  return wordParserOf(grammar, inventory);
 }

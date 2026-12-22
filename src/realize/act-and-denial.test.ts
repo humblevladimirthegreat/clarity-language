@@ -14,6 +14,7 @@ import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
 import { warmRealizer } from "../forms/lean-test-tables.js";
+import { asCode, Spelling } from "../forms/spelling.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
@@ -54,7 +55,7 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
   /** The default tables with `closed.turn`'s question and command trading spellings, and its statement and prohibition. */
   const traded = (): ClassifyTables => {
     if (swapped) return swapped;
-    const moves = new Map<string, string>();
+    const moves = new Map<Spelling, Spelling>();
     for (const [a, b] of [["question", "command"], ["statement", "prohibition"]] as const) {
       const [x, y] = [formOfJob(tables.inventory, "closed.turn", a), formOfJob(tables.inventory, "closed.turn", b)];
       moves.set(x, y).set(y, x);
@@ -62,7 +63,7 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
     return (swapped = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded") });
   };
   /** The act frame the reader records for an act word: its code, as its series' job and its ending. */
-  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: endingOfCode(ending) } });
+  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: endingOfCode(asCode(ending)) } });
   /** Each reading of a text, read and realized under `under`. */
   const realizedUnder = (text: string, under: ClassifyTables): string[] =>
     realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));

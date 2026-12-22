@@ -34,6 +34,7 @@ import { highlightExample, slotNoteKey, slotReadings, slotTaughtByMForm, wordNot
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { BANDS } from "./lint/learning-order.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
+import { asSpelling } from "./forms/spelling.js";
 
 const pages = lessonPages();
 const inputs = loadFlashcardInputs(pages, levelReviewPages);
@@ -142,14 +143,14 @@ describe("buildNotes", () => {
     const ewel = notes.slots.find((n) => n.key === "ewel@same-role-words")!;
     assert.deepEqual(ewel.tags.filter((t) => t.startsWith("ageben::pos::")), ["ageben::pos::cite"]);
     assert.equal(ewel.guid, noteGuid("overlay", "ewel@same-role-words", "like"));
-    const set = [{ senseForm: "xam", pos: "w", kind: "may" as const }];
-    const xal = (pos: string, kind: "may" | "notional", gloss = "X-find") => ({ senseForm: "xal", pos, kind, gloss });
+    const set = [{ senseForm: asSpelling("xam"), pos: "w", kind: "may" as const }];
+    const xal = (pos: string, kind: "may" | "notional", gloss = "X-find") => ({ senseForm: asSpelling("xal"), pos, kind, gloss });
     const taught = new Set(["X-find"]);
     assert.equal(slotTaughtByMForm(xal("w", "may"), set, taught), true);
     assert.equal(slotTaughtByMForm(xal("w", "may", "X-other"), set, taught), false);
     assert.equal(slotTaughtByMForm(xal("th", "may"), set, taught), false);
     assert.equal(slotTaughtByMForm(xal("w", "notional"), set, taught), false);
-    assert.equal(slotTaughtByMForm({ ...xal("w", "may"), senseForm: "xam" }, set, taught), false);
+    assert.equal(slotTaughtByMForm({ ...xal("w", "may"), senseForm: asSpelling("xam") }, set, taught), false);
   });
 
   it("orders overlay notes by checkpoint", () => {
@@ -557,10 +558,10 @@ describe("overlayExamples", () => {
   });
 
   it("exempts only scale-ending -l / -r forms, never the lexical ones", () => {
-    assert.ok(coveredByEndingNote({ kind: "evidential", senseForm: "ubol" }));
-    assert.ok(!coveredByEndingNote({ kind: "evidential", senseForm: "ubom" }));
-    assert.ok(!coveredByEndingNote({ kind: "may", senseForm: "omal" }));
-    for (const form of LEXICAL_ENDING_FORMS) assert.ok(!coveredByEndingNote({ kind: "phasal", senseForm: form }), form);
+    assert.ok(coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubol") }));
+    assert.ok(!coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubom") }));
+    assert.ok(!coveredByEndingNote({ kind: "may", senseForm: asSpelling("omal") }));
+    for (const form of LEXICAL_ENDING_FORMS) assert.ok(!coveredByEndingNote({ kind: "phasal", senseForm: asSpelling(form) }), form);
   });
 
   it("glosses every example with the page glosser, naming the overlay's slot word", () => {

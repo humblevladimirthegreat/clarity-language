@@ -14,7 +14,7 @@ import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, viewEndingCode, wordLeaf, type Ending, type WordEnding, hostedUnit } from "./words.js";
+import { isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, viewEndingCode, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueCode } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -487,7 +487,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 /** A hook on a term: its label by series and ending (`extraNoun`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const ending = detail.values["ending"];
-  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${detail.values["series"] ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`];
+  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[hookValueCode(detail.values["series"], ending)];
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables)]);
 }

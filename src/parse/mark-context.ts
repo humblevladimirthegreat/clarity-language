@@ -1,7 +1,6 @@
 /** Before parsing: `markContext` retypes tokens by what comes after them, with the lookahead and word tests it uses. */
 
 import type { IToken, TokenType } from "chevrotain";
-import { codeInventory } from "./word-codes.js";
 import {
   B,
   D,
@@ -86,7 +85,7 @@ import {
   type TokenPayload,
 } from "./tokens.js";
 import { barSeries, formSet, isScaleStem, rankSeries } from "./series.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { jobOfFormIn, type FormInventory, codesOf } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
@@ -97,6 +96,7 @@ import { partnerHolds } from "./enforce-rows.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
+import type { Code } from "../forms/spelling.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -111,9 +111,9 @@ function joinSeries(token: IToken): string {
 }
 
 /** A join token's series as code letters, for a lookup in a set of a table's forms; "" on any other token. */
-function joinSeriesCode(token: IToken): string {
+function joinSeriesCode(token: IToken): Code | undefined {
   const family = (token.payload as LexWord | undefined)?.family;
-  return family?.kind === "joinMarker" ? seriesCode(family.series) : "";
+  return family?.kind === "joinMarker" ? seriesCode(family.series) : undefined;
 }
 
 function isStanceWord(token: IToken): boolean {
@@ -169,7 +169,8 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const tok = tokens[i]!;
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
-      if (!barSeries(codeInventory()).has(joinSeriesCode(tok)) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
+      const series = joinSeriesCode(tok);
+      if (series === undefined || !codesOf(barSeries).has(series) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -694,7 +695,8 @@ function isHookedNounJoin(token: IToken): boolean {
 }
 
 function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
-  return !!token && tokenIs(token, JoinZ, JoinD, JoinB) && rankSeries(codeInventory()).has(joinSeriesCode(token));
+  const series = token && joinSeriesCode(token);
+  return !!token && series !== undefined && tokenIs(token, JoinZ, JoinD, JoinB) && codesOf(rankSeries).has(series);
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */

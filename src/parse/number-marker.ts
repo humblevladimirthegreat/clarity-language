@@ -7,6 +7,7 @@
 import { invariant } from "../assert.js";
 import { formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import type { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
+import { asSpelling } from "../forms/spelling.js";
 
 /** A number marker's job: a member's job in `form.numberMarker`. */
 export type NumberMarkerJob = (typeof NUMBER_MARKER_FORMS.members)[number]["job"];
@@ -30,7 +31,7 @@ export function writtenMarkerJob(marker: string): NumberMarkerJob | undefined {
 
 /** A marker's job, written or spoken (`#-` and `ruo` are both `rankFromEnd`); undefined for no marker. */
 export function markerJob(marker: string, inventory: FormInventory): NumberMarkerJob | undefined {
-  return WRITTEN_MARKER_JOB[marker] ?? (jobOfFormIn(inventory, "form.numberMarker", marker) as NumberMarkerJob | undefined);
+  return WRITTEN_MARKER_JOB[marker] ?? (jobOfFormIn(inventory, "form.numberMarker", asSpelling(marker)) as NumberMarkerJob | undefined);
 }
 
 /** A job's spoken marker (`rankFromEnd` → `ruo`). */

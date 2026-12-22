@@ -16,14 +16,15 @@ import {
 } from "./inventory.ts";
 import { closedWordMoves } from "./drill-sets.ts";
 import { FORM_TABLES } from "./tables.ts";
+import { spellingMoves, asSetForms, asSpelling } from "./spelling.js";
 
 describe("form inventory", () => {
-  const inventory: FormInventory = { name: "test", sets: { "closed.turn": { command: "yol", question: "yel" } } };
+  const inventory: FormInventory = { name: "test", sets: { "closed.turn": asSetForms({ command: "yol", question: "yel" }) } };
 
   it("gives the form of a job, the job of a form, and a set's members by job", () => {
     assert.equal(formOfJob(inventory, "closed.turn", "question"), "yel");
-    assert.equal(jobOfForm(inventory, "closed.turn", "yol"), "command");
-    assert.equal(jobOfFormIn(inventory, "closed.turn", "yam"), undefined);
+    assert.equal(jobOfForm(inventory, "closed.turn", asSpelling("yol")), "command");
+    assert.equal(jobOfFormIn(inventory, "closed.turn", asSpelling("yam")), undefined);
     assert.deepEqual(membersByJob(inventory, "closed.turn"), { command: "yol", question: "yel" });
     assert.deepEqual(formsOfJobs(inventory, "closed.turn", ["question", "command"]), ["yel", "yol"]);
   });
@@ -31,8 +32,8 @@ describe("form inventory", () => {
   it("throws on an unknown set, job or form", () => {
     assert.throws(() => membersByJob(inventory, "closed.nope"), /inventory test: no spelling set closed.nope/);
     assert.throws(() => formOfJob(inventory, "closed.turn", "statement"), /closed.turn has no job statement/);
-    assert.throws(() => jobOfForm(inventory, "closed.turn", "yam"), /yam is no member of closed.turn/);
-    assert.throws(() => jobOfFormIn(inventory, "closed.nope", "yam"), /no spelling set closed.nope/);
+    assert.throws(() => jobOfForm(inventory, "closed.turn", asSpelling("yam")), /yam is no member of closed.turn/);
+    assert.throws(() => jobOfFormIn(inventory, "closed.nope", asSpelling("yam")), /no spelling set closed.nope/);
   });
 
   it("holds every data set and form table in the default, built once", () => {
@@ -42,22 +43,22 @@ describe("form inventory", () => {
   });
 
   it("moves a set's members in a new inventory and leaves the old one as it was", () => {
-    const moved = movedFormInventory(inventory, "closed.turn", new Map([["yol", "yel"], ["yel", "yol"]]), "traded");
+    const moved = movedFormInventory(inventory, "closed.turn", spellingMoves([["yol", "yel"], ["yel", "yol"]]), "traded");
     assert.equal(formOfJob(moved, "closed.turn", "command"), "yel");
-    assert.equal(jobOfForm(moved, "closed.turn", "yol"), "question");
-    assert.equal(jobOfForm(inventory, "closed.turn", "yol"), "command");
-    assert.throws(() => movedFormInventory(inventory, "closed.turn", new Map([["yam", "yol"]]), "bad"), /yam is no member/);
+    assert.equal(jobOfForm(moved, "closed.turn", asSpelling("yol")), "question");
+    assert.equal(jobOfForm(inventory, "closed.turn", asSpelling("yol")), "command");
+    assert.throws(() => movedFormInventory(inventory, "closed.turn", spellingMoves([["yam", "yol"]]), "bad"), /yam is no member/);
   });
 
   it("moves every form table member that names a moved member, through any chain of references, and a reference's root", () => {
     const base = defaultFormInventory();
     const [a, b] = [formOfJob(base, "closed.discourseHook", "addToEarlier"), formOfJob(base, "closed.discourseHook", "backToMain")];
-    const moved = movedFormInventory(base, "closed.discourseHook", new Map([[a, b], [b, a]]), "traded");
+    const moved = movedFormInventory(base, "closed.discourseHook", spellingMoves([[a, b], [b, a]]), "traded");
     assert.equal(formOfJob(moved, "parser.HOOK_EXTRA_NOUN", "inThere"), b);
     assert.equal(formOfJob(moved, "parser.POINT_BACK_HOOKS", "inThere"), b);
     assert.equal(formOfJob(moved, "parser.HOOK_EXTRA_NOUN", "there"), a);
     assert.equal(formOfJob(base, "parser.HOOK_EXTRA_NOUN", "inThere"), a);
-    const twice = movedFormInventory(moved, "parser.HOOK_EXTRA_NOUN", new Map([[b, "zzz"]]), "twice");
+    const twice = movedFormInventory(moved, "parser.HOOK_EXTRA_NOUN", spellingMoves([[b, "zzz"]]), "twice");
     assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "inThere"), "zzz");
     assert.equal(formOfJob(twice, "parser.POINT_BACK_HOOKS", "inThere"), "zzz");
     assert.equal(formOfJob(twice, "closed.discourseHook", "addToEarlier"), "zzz", "a moved reference moves the member it names");
@@ -66,7 +67,7 @@ describe("form inventory", () => {
   it("moves a reference's root with the part it cuts kept", () => {
     const base = defaultFormInventory();
     const [a, b] = [formOfJob(base, "parser.LINKER_ENGLISH", "next"), formOfJob(base, "parser.LINKER_ENGLISH", "byTheWay")];
-    const moved = movedFormInventory(base, "parser.LINKER_ENGLISH", new Map([[a, b], [b, a]]), "traded");
+    const moved = movedFormInventory(base, "parser.LINKER_ENGLISH", spellingMoves([[a, b], [b, a]]), "traded");
     const joiner = formOfJob(base, "form.roleLetter", "joiner");
     assert.equal(formOfJob(moved, "closed.linker", "next"), joiner + b);
     assert.equal(formOfJob(moved, "parser.LINKER_ENGLISH", "byTheWay"), a);
@@ -91,7 +92,7 @@ describe("form inventory", () => {
   it("builds a derived value once per inventory, never shared between two", () => {
     let builds = 0;
     const commandForm = perInventory((inv) => (builds++, formOfJob(inv, "closed.turn", "command")));
-    const moved = movedFormInventory(inventory, "closed.turn", new Map([["yol", "yel"], ["yel", "yol"]]), "traded");
+    const moved = movedFormInventory(inventory, "closed.turn", spellingMoves([["yol", "yel"], ["yel", "yol"]]), "traded");
     assert.equal(commandForm(inventory), "yol");
     assert.equal(commandForm(moved), "yel");
     assert.equal(commandForm(inventory), "yol");

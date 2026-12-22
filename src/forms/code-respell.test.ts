@@ -10,9 +10,10 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
+import { spellingMoves, asSpelling } from "./spelling.js";
 
 const tables = loadDefaultTables();
-const traded = (set: string, a: string, b: string) => movedFormInventory(defaultFormInventory(), set, new Map([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+const traded = (set: string, a: string, b: string) => movedFormInventory(defaultFormInventory(), set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
 
 /** One case per code table part: the set, the two members traded, a word built in codes and its traded spelling. */
 const CASES: Record<CodePart, [set: string, a: string, b: string, word: string, spelled: string]> = {
@@ -55,7 +56,7 @@ describe("code respell", () => {
   });
   it("reads an overlay row's traded sense form back to its code in the code tables", () => {
     const inventory = traded("overlay.evidential", "eyom", "eyol");
-    const rows = [...tables.overlays.values()].map((row) => (row.kind === "evidential" && row.senseForm === "eyom" ? { ...row, senseForm: "eyol" } : row.kind === "evidential" && row.senseForm === "eyol" ? { ...row, senseForm: "eyom" } : row));
+    const rows = [...tables.overlays.values()].map((row) => (row.kind === "evidential" && row.senseForm === "eyom" ? { ...row, senseForm: asSpelling("eyol") } : row.kind === "evidential" && row.senseForm === "eyol" ? { ...row, senseForm: asSpelling("eyom") } : row));
     const moved = { ...tables, inventory, overlays: new Map(rows.map((row) => [`${row.pos}\0${row.senseForm}`, row])) };
     const senses = [...codeTables(moved).overlays.values()].filter((row) => row.kind === "evidential").map((row) => `${row.pos}${row.senseForm}`);
     assert.deepEqual(senses.sort(), [...tables.overlays.values()].filter((row) => row.kind === "evidential").map((row) => `${row.pos}${row.senseForm}`).sort());

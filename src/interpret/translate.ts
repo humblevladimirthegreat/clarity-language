@@ -1269,7 +1269,7 @@ export class Translator {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
     const groups = new Map<object | Term, ListTerm[]>();
-    const places = [...CLAIM_ROLES, ROLE.adjective].map(roleCode);
+  const places: readonly string[] = [...CLAIM_ROLES, ROLE.adjective].map(roleCode);
     const order = (l: Term): number => places.indexOf(placeOf(claim, l).replace(/\d+$/, ""));
     for (const [l, g] of [...lists].sort((a, b) => order(a[0]) - order(b[0]))) {
       const key = g ?? l;

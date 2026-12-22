@@ -18,6 +18,7 @@ import { placeRoot } from "./place-root.ts";
 import { holderHostForms, PLACE_KIND, sizeFieldError, tailFieldsError, tailOf, type Kind, type Shape, type Size } from "./root-tails.ts";
 import { placeTailRoots, tailCompounds, type TailPlaceRow } from "./root-tails-place.ts";
 import { tmpPath } from "./tmp-paths.ts";
+import { asSpelling } from "./forms/spelling.js";
 
 const FREQ_FILE = tmpPath("cache", "en_50k.txt");
 const FREQ_URL = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt";
@@ -238,7 +239,8 @@ export function shortRootGuards(
   const isRoot = (root: string) => staticRoots.has(root) || (root.length === 3 && poolSet.has(root));
   const itemOf = new Map(items.flatMap((item, i) => (item.row.root ? [[item.row.root, i] as const] : [])));
   for (const c of context.compounds) {
-    if (isExtraNounHook(c.right, defaultFormInventory())) continue;
+    // default inventory: the compound list spells its hooks as the tree does
+    if (isExtraNounHook(asSpelling(c.right), defaultFormInventory())) continue;
     const sides = [c.left, c.right].map((root) => itemOf.get(root) ?? (staticRoots.has(root) ? "static" : null));
     // A member being re-placed as a five-letter root: the five-letter placer checks it.
     if (sides.includes(null)) continue;
@@ -548,7 +550,7 @@ export async function placePublishedRoots(
     overlays.map((overlay) => {
       const respell = moved.get(overlay.emoji);
       return respell && overlay.senseForm.startsWith(respell.from)
-        ? { ...overlay, senseForm: respell.to + overlay.senseForm.slice(respell.from.length) }
+        ? { ...overlay, senseForm: asSpelling(respell.to + overlay.senseForm.slice(respell.from.length)) }
         : overlay;
     }),
   );

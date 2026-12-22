@@ -16,13 +16,14 @@ import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { project } from "./meaning.js";
 import { warmRealizer } from "../forms/lean-test-tables.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
 
 /** The default tables with the role letters `a` and `b` traded, and the word parser that reads them so. */
 function tradedTables(a: string, b: string): ClassifyTables {
-  const inventory = movedFormInventory(defaultFormInventory(), "form.roleLetter", new Map([[a, b], [b, a]]), `role letters ${a} and ${b} traded`);
+  const inventory = movedFormInventory(defaultFormInventory(), "form.roleLetter", spellingMoves([[a, b], [b, a]]), `role letters ${a} and ${b} traded`);
   return createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, wordParserFor(inventory));
 }
 

@@ -8,6 +8,7 @@ import { enforceBindRow, readBindRow } from "./enforce-bind-rows.js";
 import { endingOfCode } from "./ending-jobs.js";
 import type { AnaphorBind, AnaphorKind } from "./types.js";
 import { ROLE } from "./role-jobs.js";
+import { asCode } from "../forms/spelling.js";
 
 const raised = (run: () => void): string | undefined => {
   try {
@@ -20,7 +21,7 @@ const raised = (run: () => void): string | undefined => {
 };
 
 /** A word as resolve hands it over: a tag, a pointer, a resume. */
-const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: endingOfCode(ending), family: { kind: "tag", vowels } }) as never;
+const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: endingOfCode(asCode(ending)), family: { kind: "tag", vowels } }) as never;
 const zwal = tag("zwal", "l", ["a"]);
 const zwar = tag("zwar", "r", ["a"]);
 const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "o" } } as never;

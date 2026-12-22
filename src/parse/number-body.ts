@@ -21,7 +21,7 @@ export function bodyStem(word: LexWord): NumberStem | undefined {
  * A word's number marker as a body's `markers` spell it, when it carries a number body with one (`bodyStem`): a written
  * marker by its spoken form (`#` is `ro`, `#-` is `ruo`).
  */
-export function bodyMarker(word: LexWord, inventory: FormInventory = defaultFormInventory()): string | undefined {
+export function bodyMarker(word: LexWord, inventory: FormInventory = defaultFormInventory()): string | undefined { // default inventory: the rows write a body's markers as the tree spells them
   const marker = bodyStem(word)?.marker;
   if (marker === undefined) return undefined;
   const job = markerJob(marker, inventory);
@@ -146,7 +146,7 @@ function exponentMatches(want: NonNullable<NumberBody["exponent"]>, stem: Number
  * Whether a word carries a number body (`bodyStem`: a number, or a numeric prefix's body) that a slot's `body` picks
  * out: every field given holds, and `{}` is any such word.
  */
-export function bodyMatches(body: NumberBody, word: LexWord, inventory: FormInventory = defaultFormInventory()): boolean {
+export function bodyMatches(body: NumberBody, word: LexWord, inventory: FormInventory = defaultFormInventory()): boolean { // default inventory: the rows write a body's markers as the tree spells them
   const stem = bodyStem(word);
   if (!stem) return false;
   // A date is a label with the calendar ordinal, so `re` picks it out as it does any label, and `roe` it alone.

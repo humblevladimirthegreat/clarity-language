@@ -71,6 +71,7 @@ export function defaultStartRules(source: string): string[] {
 
 /** The word alphabet: the letters of `form.letter`, then every other character the grammars name, whitespace aside. */
 export function wordAlphabet(...rules: GrammarRules[]): { letters: string[]; symbols: string[] } {
+  // default inventory: the alphabet is a table built for the default, whose letters both grammars are tried on
   const letters = Object.values(defaultFormInventory().sets["form.letter"]!);
   const inLetters = new Set(letters.join(""));
   const others = new Set(rules.flatMap((of) => [...grammarCharacters(of)]).filter((char) => !inLetters.has(char) && !/\s/.test(char)));

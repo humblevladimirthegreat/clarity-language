@@ -43,6 +43,7 @@ import {
 import { REPO_ROOT, dataPath } from "../src/repo-paths.js";
 import { printTailsReport } from "./lib/tails-report.js";
 import { compoundPartDrift, retieSenseForm, rowMatchesOnly } from "../src/retie/lexicon.js";
+import { asSpelling } from "../src/forms/spelling.js";
 
 const publishedPath = dataPath("lexicon-published.csv");
 
@@ -252,7 +253,7 @@ async function convertLexicon(only: string[], steps?: number): Promise<void> {
         overlayErrors.push(`${overlay.senseForm} (${overlay.pos}): does not spell ${mapped.oldRoot}; respell it to ${mapped.newRoot} by hand`);
         continue;
       }
-      overlay.senseForm = next;
+      overlay.senseForm = asSpelling(next);
     }
   };
   retieOverlaysFor(new Set([...oldToNewByEmoji.keys()]));

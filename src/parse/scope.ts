@@ -12,10 +12,9 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { codeInventory } from "./word-codes.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { jobOfFormIn, type FormInventory, codesOf } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
-import { fillsStandIn, isAsOfOverlay, isSoftWe, overlayKey, type ClassifyTables } from "./classify.js";
+import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
@@ -26,6 +25,7 @@ import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, L
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
+import { hostKey } from "./word-codes.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -298,7 +298,7 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   if (!holder) return [];
   const family = word.family;
   if (family.kind !== "x" || !tables) return [holder];
-  const row = tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
   const host = row ? overlayFrame(word, row.kind, ROLE.stance) : undefined;
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }
@@ -617,7 +617,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       const join = hostedJoin(hosted);
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
-      const binder = join && series && binderSeries(codeInventory()).has(seriesCode(series)) ? frame(`joinSeries:${series}`, join) : undefined;
+      const binder = join && series && codesOf(binderSeries).has(seriesCode(series)) ? frame(`joinSeries:${series}`, join) : undefined;
       if (binder) frames.push(binder);
     }
     if (unit.kind === "np") {
@@ -629,7 +629,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
         // fallback: a scope given no tables reads the default spellings, as every engine does
-          if (binderSeries(codeInventory()).has(seriesCode(series))) {
+          if (codesOf(binderSeries).has(seriesCode(series))) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

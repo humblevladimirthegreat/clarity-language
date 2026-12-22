@@ -46,8 +46,8 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
 
 /**
  * The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match its job table
- * (scripts/lib/build-jobs.ts), except that the build runs `lint fallbacks`, `lint unused results` and `lint load order` as one job
- * (scripts/lint-typed.ts) that reports each under its own label.
+ * (scripts/lib/build-jobs.ts), except that the build runs `lint fallbacks`, `lint unused results`, `lint load order` and
+ * `lint inventory sides` as one job (scripts/lint-typed.ts) that reports each under its own label.
  */
 export const LINT_JOBS: readonly ScopedJob[] = [
   { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
@@ -63,6 +63,7 @@ export const LINT_JOBS: readonly ScopedJob[] = [
     ["lint unused results", "scripts/lint-unused-results.ts"],
     ["lint fallbacks", "scripts/lint-fallbacks.ts"],
     ["lint load order", "scripts/lint-load-order.ts"],
+    ["lint inventory sides", "scripts/lint-inventory-sides.ts"],
     ["lint test hooks", "scripts/lint-test-hooks.ts"],
     ["lint test children", "scripts/lint-test-children.ts"],
     ["lint prose style", "scripts/lint-prose-style.ts"],

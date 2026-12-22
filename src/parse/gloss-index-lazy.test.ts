@@ -15,6 +15,7 @@ import { createClassifyTablesFromRows, type ClassifyTables } from "./classify.js
 import { loadDefaultTables } from "./default-tables.js";
 import { bareGlossIndex, buildGlossIndex, type GlossIndex } from "./gloss-inverse.js";
 import { wordParserFor } from "./word-grammar.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 const published = parsePublishedCsv(readData("lexicon-published.csv"));
 const overlays = parseOverlayCsv(readData("lexicon-overlays.csv"));
@@ -70,7 +71,7 @@ describe("bareGlossIndex: root forms filled on lookup", () => {
 
   const inventories: [string, FormInventory][] = [
     ["the default inventory", defaults.inventory],
-    ["role letters z and d traded", movedFormInventory(defaultFormInventory(), "form.roleLetter", new Map([["z", "d"], ["d", "z"]]), "role letters z and d traded")],
+    ["role letters z and d traded", movedFormInventory(defaultFormInventory(), "form.roleLetter", spellingMoves([["z", "d"], ["d", "z"]]), "role letters z and d traded")],
   ];
   for (const [label, inventory] of inventories) {
     it(`answers each key as buildGlossIndex does, under ${label}`, () => {

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
 import { frontCode, frontLeaf, frontOf, frontOfCode, frontSpelling, HOSTED, LEAF_FRONTS, leafLabel, leafPattern, LEFT_BOUND, refront, splitLeaf } from "./leaf-front.js";
 import { ROLE, ROLE_SET, roleCode } from "./role-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("leaf fronts", () => {
   it("spells each front and reads it back, a bound one as its role letter and l", () => {
@@ -13,8 +14,8 @@ describe("leaf fronts", () => {
   });
 
   it("spells a front as the given inventory spells its job", () => {
-    const [b, d] = ["extraNoun", "object"].map((job) => formOfJob(defaultFormInventory(), ROLE_SET, job)) as [string, string];
-    const traded = movedFormInventory(defaultFormInventory(), ROLE_SET, new Map([[b, d], [d, b]]), "traded");
+    const [b, d] = [formOfJob(defaultFormInventory(), ROLE_SET, "extraNoun"), formOfJob(defaultFormInventory(), ROLE_SET, "object")];
+    const traded = movedFormInventory(defaultFormInventory(), ROLE_SET, spellingMoves([[b, d], [d, b]]), "traded");
     assert.deepEqual([frontSpelling(ROLE.object, traded), frontSpelling(HOSTED, traded)], [b, `${d}l`]);
   });
 

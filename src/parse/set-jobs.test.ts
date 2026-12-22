@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { CODE_TABLE } from "./code-table.js";
 import { isMemberJob, JOB_SETS, memberCode, memberJob, memberJobs, memberOfCode, memberOfCodeIn, memberOfSpelling, memberSpelling } from "./set-jobs.js";
+import { spellingMoves, asCode, defaultSpelling } from "../forms/spelling.js";
 
 describe("the closed sets by job", () => {
   it("serve every code-table set of the word, sense, root-and-ending and hook parts", () => {
@@ -26,17 +27,17 @@ describe("the closed sets by job", () => {
 
   it("refuse what is no member", () => {
     assert.equal(isMemberJob("closed.turn", "add"), false);
-    assert.equal(memberOfCodeIn("closed.pronoun", "zzz"), undefined);
-    assert.throws(() => memberOfCode("closed.discourseHook", "zzz"), /spells no member of closed\.discourseHook/);
+    assert.equal(memberOfCodeIn("closed.pronoun", asCode("zzz")), undefined);
+    assert.throws(() => memberOfCode("closed.discourseHook", asCode("zzz")), /spells no member of closed\.discourseHook/);
     assert.throws(() => memberJob("closed.polar", "question"), /closed\.polar has no member question/);
   });
 
   it("spell a member as an inventory that moves it spells it, and read that spelling back as the job", () => {
     const [first, second] = memberJobs("closed.discourseHook");
     const [one, two] = [memberCode("closed.discourseHook", first!), memberCode("closed.discourseHook", second!)];
-    const moved = movedFormInventory(defaultFormInventory(), "closed.discourseHook", new Map([[one, two], [two, one]]), "swap");
+    const moved = movedFormInventory(defaultFormInventory(), "closed.discourseHook", spellingMoves([[one, two], [two, one]]), "swap");
     assert.equal(memberSpelling("closed.discourseHook", first!, moved), memberCode("closed.discourseHook", second!));
-    assert.equal(memberOfSpelling("closed.discourseHook", memberCode("closed.discourseHook", second!), moved), first);
+    assert.equal(memberOfSpelling("closed.discourseHook", defaultSpelling(memberCode("closed.discourseHook", second!)), moved), first);
     assert.equal(memberOfCode("closed.discourseHook", memberCode("closed.discourseHook", second!)), second, "a code stays the default's");
   });
 });

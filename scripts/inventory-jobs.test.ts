@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import type { ClosedWordRow } from "../src/closed-words.ts";
+import { asSpelling } from "../src/forms/spelling.ts";
 import type { OverlayRow } from "../src/lexicon-search.ts";
 import { INVENTORY_JOBS_FILE, renderFromData, renderInventoryJobs } from "./inventory-jobs.ts";
 
@@ -14,7 +15,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const hook = (form: string, job?: string): ClosedWordRow => ({ form, english: "", kind: "discourse-hook", anchor: "", cue: "", ...(job ? { job } : {}) });
 const join_ = (senseForm: string, pos: string, gloss: string, job?: string): OverlayRow =>
-  ({ senseForm, pos, emoji: "", kind: "join_relation", gloss, definition: "", mnemonic: "", anchor: "", ...(job ? { job } : {}) }) as OverlayRow;
+  ({ senseForm: asSpelling(senseForm), pos, emoji: "", kind: "join_relation", gloss, definition: "", mnemonic: "", anchor: "", ...(job ? { job } : {}) }) as OverlayRow;
 
 describe("renderInventoryJobs", () => {
   it("writes each table sorted by key, from the rows with a job", () => {

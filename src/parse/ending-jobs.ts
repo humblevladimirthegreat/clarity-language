@@ -3,7 +3,8 @@
  * job through these lookups, never by the letters an inventory spells it with, so a trade of the set's form table moves
  * spellings and no reading. Uses no Node API, since the site bundles the parser.
  */
-import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 import type { Ending } from "./types.js";
 
@@ -43,18 +44,18 @@ export function isEnding(value: unknown): value is Ending {
  * An ending's code letters, for a code or key built from parts (a pronoun's `rootEnding` code, a gloss key
  * `${pos}${series}…`, a hook's form): the default inventory's spelling of its job.
  */
-export function endingCode(ending: Ending): string {
-  return formOfJob(defaultFormInventory(), ENDING_SET, endingJob(ending));
+export function endingCode(ending: Ending): Code {
+  return codeOfJob(ENDING_SET, endingJob(ending));
 }
 
 /** The ending a code's letters spell (a hook form's last letter, a span's ending mark); throws on a non-member. */
-export function endingOfCode(code: string): Ending {
-  const job = jobOfFormIn(defaultFormInventory(), ENDING_SET, code);
+export function endingOfCode(code: Code): Ending {
+  const job = jobOfCodeIn(ENDING_SET, code);
   if (job === undefined || !isEnding(job)) throw new Error(`${code} spells no ending of ${ENDING_SET}`);
   return job;
 }
 
 /** What a learner sees for an ending (a message, a gloss label, a cue): the inventory's spelling of its job. */
-export function endingSpelling(ending: Ending, inventory: FormInventory): string {
+export function endingSpelling(ending: Ending, inventory: FormInventory): Spelling {
   return formOfJob(inventory, ENDING_SET, endingJob(ending));
 }

@@ -10,10 +10,11 @@ import { segmentUtterance } from "../parse/tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
-import { actWordJob, codeInventory } from "../parse/word-codes.js";
+import { actWordJob } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
+import { defaultFormInventory } from "./inventory.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
@@ -87,7 +88,8 @@ export function respellerParts(word: MorphWord, isRoot?: (root: string) => boole
   const at = parts.findIndex((part, i) => part.slot === "root" && parts[i + 1]?.slot === "ending");
   if (at < 0) return parts;
   const cite = parts[at]!.letters + parts[at + 1]!.letters;
-  const hooked = parseHookCompoundCite(cite, codeInventory());
+  // default inventory: the word is the tree's, read before it is respelled
+  const hooked = parseHookCompoundCite(cite, defaultFormInventory());
   if (!hooked) return parts;
   if (isRoot && (!isRoot(hooked.leftRoot) || isRoot(parts[at]!.letters))) return parts;
   const left = endingCode(hooked.leftEnding);
@@ -135,7 +137,8 @@ function prefixZone(letters: string, to: Inventory): string {
 export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
   const whole = to.words.get(word.raw);
   if (whole !== undefined) return whole;
-  if (actWordJob(word.raw, codeInventory())) return word.raw;
+  // default inventory: the word is the tree's, read before it is respelled
+  if (actWordJob(word.raw, defaultFormInventory())) return word.raw;
   const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
   if (prefixLength > 0) {
     const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");

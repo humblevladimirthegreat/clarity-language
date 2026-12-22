@@ -265,7 +265,8 @@ export function enforceAsideTopics(
 export function enforceResult(result: ParseResult, tables: ClassifyTables, cite = false, afterSentence = false, spanClosed = cite): void {
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
-    const directive = directiveActs(tables.inventory).has(actWord(left)?.raw ?? "");
+    const act = actWord(left);
+  const directive = act !== undefined && directiveActs(tables.inventory).has(act.raw);
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
