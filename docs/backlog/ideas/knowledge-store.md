@@ -1,6 +1,6 @@
 # A knowledge store: one library of facts, rules, tools and methods, in Ageben
 
-**Status:** IDEA, 2026-11-16. Decided 2026-12-02 in `shared-interpretation.md` (user, decision 3): an entry is withdrawn by the same forms as an order or a grant (question 2).  
+**Status:** IDEA, 2026-11-16. Decided 2026-12-02 in `shared-interpretation.md` (user, decision 3): an entry is withdrawn by the same forms as an order or a grant (question 2). Added 2026-12-21 (user): identity by a hash of an entry's meaning, after Unison (*Identity by hash*, questions 8 to 10).  
 **Related:** the agent that reads and writes it (`ageben-agent.md`); the solver that reasons over it (`clingo-solver.md`); the search surface over the same readings (`structural-search.md`); the graph store, memory server and calibration blurbs in `various-interpreter-applications.md`; the interpreter's reader, log and matcher ([interpreter.md](../../meta/interpreter.md), `src/interpret/`); the shared readers it types and withdraws entries by ([kinds.ts](../../../src/interpret/kinds.ts), [standing.ts](../../../src/interpret/standing.ts), [in-force.ts](../../../src/interpret/in-force.ts)) and the action descriptions of `shared-interpretation.md` (`readActions`, its pilot in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt)); wizard content as morph gloss ([wizard-game.md](../../meta/wizard-game.md)); the English helper ([english-helper.md](../../meta/procedures/english-helper.md)); the WordNet link ([src/wordnet.ts](../../../src/wordnet.ts)) over the roots in [lexicon-published.csv](../../../data/lexicon-published.csv).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
@@ -51,6 +51,15 @@ One store for everything the agent knows and knows how to do. The text is the on
 - **Repair by exception.** A method that fails gains a *not when Y* clause; it is not dropped.
 - **Gap ledger.** Each *I have no method for this* is logged by root. The ledger says what to write next.
 
+**Identity by hash** (after [Unison](https://www.unison-lang.org/docs/the-big-idea/), which names each definition by a hash of its syntax tree and keeps names as labels on hashes). Here the hash is of meaning, not text: of the canonical form `sameReadings` builds from the normal reading ([equal readings](../../meta/interpreter.md#equal-readings)), keyed on lexicon rows, so a respelled root, a reordered sentence or a pack written in other words gives the same hash. It is an index over the text and never a second record.
+
+- **Admission is a lookup.** An entry whose hash is stored is the duplicate the admission gate refuses. A pair `sameReadings` calls `unsettled` has no hash equality to rely on and goes to the full comparison.
+- **Names on hashes.** A method's task is its name and its steps its body. Alternative methods are several hashes under one name; a repair is a new hash the name moves to, and the old body still resolves, so a past run's explanation names exactly what ran.
+- **Derived results keyed by their inputs' hashes:** a method's tests, its capability set (`tool-sandbox.md`), the closure a goal's slice takes, the solver rules of a slice. One whose inputs have not changed is never computed again. Each is a cache, rebuilt from the text like every other.
+- **A changed dependency makes a to-do list.** When a tool's description or a method changes, every method that uses it runs its tests again, and each that fails is listed beside the gap ledger. The admission gate refuses an entry that breaks a test; this covers an entry that changes under a method that rests on it.
+- **The proposed layer as a branch.** Proposed entries sit on a branch over the confirmed store, and confirming one merges it; a bad import batch is dropped as its branch.
+- **Late binding in a method, early binding in a plan.** A Unison definition names what it uses by hash; a method names its steps by shape, and the matcher picks the most specific match when it is used, so a new, more specific method serves old callers unedited. The two meet in the instantiated plan (`ageben-plan.md`): it records the hash of each tool and method the planner picked, so a run does what was approved, the run log says which pick a later solve would change, and a grant approved for a plan covers those hashes, not whatever a description says by the time the step runs.
+
 **First entries, in order:**
 
 1. The wizard pack, generated from the engine: each verb handler becomes a tool through its action description (the pilot covers the first ten), the world model becomes facts.
@@ -85,6 +94,12 @@ The format is universal from the start; coverage grows from what the agent fails
 6. **Imported generalisations.** A model that turns *usually* into *all* changes inference, and no gate catches it reliably. (a) Import facts only. (b) Rules and methods too, each confirmed by a person. **Recommendation:** (a) first.
 
 7. **Bridging vocabularies.** Two packs that use different roots for one idea do not find each other's entries. (a) Review each pack against the core pack's roots. (b) Stated bridging rules. **Recommendation:** (a), with (b) where two roots truly differ.
+
+8. **When the canonical form changes.** A new rewrite in `normalize`, or a new comparison in `sameReadings`, changes many hashes at once. (a) Store a canonical-form version beside each hash and rehash the store when it changes; (b) hash the text and the parse only, and compare meaning as now. **Recommendation:** (a): rehashing is a rebuild like any cache's, and (b) loses the lookup in admission. Confidence **medium**.
+
+9. **What a hash covers.** (a) The reading alone; (b) the reading and the sidecar's status and source. **Recommendation:** (a): the same claim told by two sources is one claim with two owners in the log, and a status change is not a new entry. Confidence **medium**.
+
+10. **Whether a method may pin a step.** Late binding lets a better method take over unasked, which a person who tested one exact chain may not want. (a) Never: pinning is the plan's alone; (b) a method may name a step by hash where its author says so. **Recommendation:** (a) until a stored method fails because a new, more specific one took over a step. Confidence **low**.
 
 ## Non-goals
 
