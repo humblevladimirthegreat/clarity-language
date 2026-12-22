@@ -131,7 +131,7 @@ export type BacklogStoryView = {
   priority: number | null;
   /** The effort the story's phase owners run at, its own `effort`; null when it sets none, which the runner stops it for. */
   effort: string | null;
-  /** The model the story's phase owners run on, its own `model`; null when it sets none, so they run on opus through `fableOverride`. */
+  /** The model the story's phase owners run on, its own `model`; null when it sets none, so they run on the default owner model as `modelOverrides` moves it. */
   model: string | null;
   /** The forecast in phases, null when the story has none. */
   size: number | null;

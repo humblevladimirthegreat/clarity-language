@@ -39,7 +39,6 @@ export function handoffWith(id: string, phase: string): string {
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
   return {
     parallel: 1,
-    fableOverride: false,
     modelOverrides: {},
     haltOnPark: false,
     phaseCap: 6,

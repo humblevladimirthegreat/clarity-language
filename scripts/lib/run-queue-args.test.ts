@@ -12,11 +12,26 @@ describe("run-queue args", () => {
     for (const word of ["6", "1.5", "two"]) assert.throws(() => parseArgs(["--parallel", word]), { name: "Error", message: `--parallel wants 0, 1, 2, 3, 4 or 5, not "${word}"` });
   });
 
-  it("--fable-override and --no-fable-override set fableOverride, the later one winning", () => {
-    assert.equal(parseArgs(["--fable-override"]).fableOverride, true);
-    assert.equal(parseArgs(["--no-fable-override"]).fableOverride, false);
-    assert.equal(parseArgs(["--fable-override", "--no-fable-override"]).fableOverride, false);
-    assert.equal(parseArgs(["--no-fable-override", "--fable-override"]).fableOverride, true);
+  it("--model-override and --no-model-override repeat, read in command-line order into modelOverrides", () => {
+    assert.deepEqual(parseArgs(["--model-override", "opus=fable"]).modelOverrides, [{ from: "opus", to: "fable" }]);
+    assert.deepEqual(parseArgs(["--no-model-override", "opus"]).modelOverrides, [{ from: "opus", to: null }]);
+    assert.deepEqual(parseArgs(["--model-override", "opus=fable", "--no-model-override", "opus", "--model-override=sonnet=haiku"]).modelOverrides, [
+      { from: "opus", to: "fable" },
+      { from: "opus", to: null },
+      { from: "sonnet", to: "haiku" },
+    ]);
+    assert.equal(parseArgs(["--parallel", "2"]).modelOverrides, undefined);
+  });
+
+  it("--model-override refuses what parseModelOverride refuses, and --no-model-override a word that is no alias", () => {
+    for (const word of ["opus", "deep=fable", "opus=opus", "opus=nope"]) {
+      assert.throws(() => parseArgs(["--model-override", word]), (e: Error) => e instanceof CliRefusal && e.message.startsWith("--model-override: a model override "));
+    }
+    assert.throws(() => parseArgs(["--model-override", "deep=fable"]), /"deep" is none/);
+    assert.throws(() => parseArgs(["--model-override", "opus=opus"]), /not opus to itself/);
+    for (const word of ["deep", "nope"]) {
+      assert.throws(() => parseArgs(["--no-model-override", word]), { name: "Error", message: new RegExp(`^--no-model-override: a model override maps an alias, and "${word}" is none; the aliases are `) });
+    }
   });
 
   it("--transport takes process or session", () => {
