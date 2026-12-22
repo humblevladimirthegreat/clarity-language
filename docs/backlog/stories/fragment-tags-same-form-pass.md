@@ -49,6 +49,9 @@ Lists the fragment tags that name a member hidden behind another of the same for
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). A hand tag was read when it was written, so the rule-written tags are the ones that may be wrong; (b) misses a pair nobody listed, and (c) asks for a reading pass over 5,391 sentences, most of them right.
+
+   **User decision (2026-12-22):** (a). A hand tag was read when it was written, so the rule-written tags are the ones that may be wrong; (b) misses a pair nobody listed, and (c) asks for a reading pass over 5,391 sentences, most of them right.
+
 2. **A worklist first, or the pass alone.**
    - (a) Add a listing mode to `npm run forms -- --tag-fragments`, then the pass from its list.
    - (b) The pass from a grep.
@@ -65,6 +68,9 @@ Lists the fragment tags that name a member hidden behind another of the same for
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a): a fresh tag then never names a member hidden behind another, and the list is the next reading pass's worklist.
+
+   **User decision (2026-12-22):** (a): a fresh tag then never names a member hidden behind another, and the list is the next reading pass's worklist.
+
 4. **Its order against the trade trial.** `forms-tree-trade-trial` respells `parser.WORD_ENDING_CONSTRUCTIONS` fragments, so the `l`, `m`, `n`, `r` tags that are no ending must be fixed before it runs.
    - (a) The user adds this story to `forms-tree-trade-trial`'s `after`, from the main checkout.
    - (b) This story moves into `forms-from-rows.md` as one of its stories, before the trial.
@@ -72,6 +78,8 @@ Lists the fragment tags that name a member hidden behind another of the same for
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a): the trial needs only the order, and the idea is this epic's to drain.
+
+   **User decision (2026-12-22):** (a): the trial needs only the order, and the idea is this epic's to drain.
 
 ## The change
 
