@@ -11,6 +11,7 @@ import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile, storyId } from "./lib/plan
 import { stopOf } from "./lib/run-queue-life.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import { MAIN_MOVES, REFUSAL, SCENES } from "./lib/git-scenes/run-queue-cloud.ts";
+import { decide, TWO } from "./lib/git-scenes/run-queue-park.ts";
 import { QueueRun } from "./run-queue.ts";
 import { CLOUD_LOG_LINES, PUSH_PAUSE_MS, PUSH_RETRIES } from "./lib/run-queue-modes.ts";
 import { handoffWith, quietRun, storyOf, world, type World, putStory, writeStoryFileOf } from "./lib/run-queue-world.ts";
@@ -107,6 +108,28 @@ describe("run-queue single story", () => {
       return [...w.phases, ...w.mainGit.filter((a) => a[0] === "fetch").map((a) => a.join(" ")), w.story("alpha").status];
     };
     assert.deepEqual([await resumed(false), await resumed(true)], [["alpha:2", "fetch origin main:main", "finishing"], ["alpha:2:rest", "finishing"]]);
+  });
+
+  it("takes up a parked story once its decisions are answered, fetching origin's main and rebasing onto it before the rest, which reads the answers there", async () => {
+    const w = world(["alpha"]);
+    w.outcomes = ["PARKED"];
+    w.reportBody = TWO;
+    w.afterPhase = (count) => {
+      if (count === 1) w.reportBody = "";
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 3);
+    // `decide` commits each answer into the story file on main, which is past the run branch until the rebase takes it in.
+    for (const n of [1, 2]) decide(w, "alpha", n);
+    let rebasedAt: string[] | null = null;
+    w.gitHook = (_cwd, args) => {
+      const call = args.join(" ");
+      if (call === "rebase main") rebasedAt ??= [...w.phases];
+      return call === "merge-base --is-ancestor main run/alpha" && rebasedAt === null ? { ok: false, out: "", reason: "other" } : null;
+    };
+    const from = w.git.length;
+    assert.equal(await new QueueRun(w.deps, { resume: false, single: "alpha" }).run(), 0);
+    const calls = w.git.slice(from).map(({ args }) => args.join(" ")).filter((call) => call === "fetch origin main:main" || call === "rebase main");
+    assert.deepEqual([calls.slice(0, 2), rebasedAt, w.phases], [["fetch origin main:main", "rebase main"], ["alpha:1"], ["alpha:1", "alpha:1:rest", "alpha:2"]]);
   });
 
   it("logs a failed fetch of origin's main before each phase and runs the phase with no rebase", async () => {

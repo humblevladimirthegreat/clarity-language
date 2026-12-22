@@ -1,4 +1,12 @@
-// The fake world for the runner's tests: a temp main checkout, fake agents, phases and git.
+/**
+ * The fake world for the runner's tests: a temp main checkout, fake agents, phases and git. What it does not model:
+ * - Landable marks: `handoffWith` writes `**Landable cut:** none` and names no cluster; a `handoffHook` returns a
+ *   handoff whose cut names a cluster its *Work map* marks `landable`.
+ * - A moved story file: the fake merge (`bringToMain`) carries only what a `git mv` or a `commit -- <paths>` in the
+ *   run worktree named; for the merge git makes, run the world on a scene's repo (`WorldOptions.repo`).
+ * - A retro that `checkStop` ends: the fake agent returns at once; hold it with `gate(id, "retro")`, then set the mark.
+ * - `commitFiles(cwd, files, message)`: the checkout first, the message last; only on a scene's repo, the fake git throws.
+ */
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { basename, join, dirname, relative } from "node:path";

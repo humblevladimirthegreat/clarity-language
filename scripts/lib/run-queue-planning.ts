@@ -169,8 +169,8 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
  */
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
-  // A cloud run rebases only before a fresh phase (`CloudMode.rebaseBeforePhase`); the landing's rebase takes the rest in.
-  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
+  // A cloud run leaves it to the rebase before its first phase, a fresh one (`CloudMode.rebaseBeforePhase`).
+  if (resumed && tr.mode.rebasesAtStart &&!tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");
