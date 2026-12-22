@@ -6066,7 +6066,7 @@
     "tracked": true
   },
   "src/interpret/run-ask.test.ts": {
-    "hash": "d973f450cf0c",
+    "hash": "5bce8bfd89e6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

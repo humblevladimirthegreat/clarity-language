@@ -159,3 +159,57 @@ describe("run: a turn that does not reply to the question drops the command", ()
     assert.deepEqual(roots(t.calls), ["ara"]);
   });
 });
+
+describe("run: a host whose other members answer later", () => {
+  /** A host over one box (`uboga`), whose question, statement and check members wait; `calls` is what ran, in order. */
+  function waiting(options: { stops?: string; rule?: boolean } = {}) {
+    const calls: string[] = [];
+    const host: Host = {
+      refer: (term) => {
+        const t = throughAntecedent(term);
+        if (t.kind === "thing" && t.root === BOX) return later({ kind: "several", entities: [ANA, LEE] });
+        return later(t.kind === "thing" && PEOPLE.has(t.root) ? { kind: "one", entity: t.root } : { kind: "none" });
+      },
+      referent: () => undefined,
+      handler: (root) => () => (calls.push(root), { ok: true }),
+      holds: (_claim, bound, question) => {
+        if (bound.subject?.kind === "several") return later({ ok: false, reason: "subject: several referents", which: "subject" });
+        return later([{ holds: bound.subject?.kind === "one" && bound.subject.entity === LEE, source: `${question.frames.length}` }]);
+      },
+      told: (reading) => later(reading.claim.verb ? [{ kind: "told", data: calls.push("told") }] : { ok: false, reason: "says nothing" }),
+      accepts: (reading, session, turn) => later(options.stops && turn.includes(reading) && session.at === 0 ? [options.stops] : []),
+      onlyLogs: (reading) => !!options.rule && reading.frames.filter((f) => f.family === "force").length > 1,
+    };
+    return { calls, session: createSession(host, tables) };
+  }
+
+  it("holds: live state that comes later answers, and a refusal asks which one?, answered by asking again in short", async () => {
+    const { session } = waiting();
+    assert.deepEqual(shapes(await run("yel zahelan vowurol.", session)).slice(0, 1), ["yes"]);
+    const asked = await run("yel zubogal vowurol.", session);
+    assert.deepEqual([asked.outcome, asked.readings[0]!.refused, shapes(asked)], ["refused", "subject: several referents", ["whichOne"]]);
+    assert.deepEqual(shapes(await run("yel zazozon.", session)).slice(0, 1), ["no"]);
+  });
+
+  it("told: each statement waits for the one before it, and a refusal that comes later keeps the turn out of the log", async () => {
+    const { session, calls } = waiting();
+    const said = await run("zazozon vowurol. zalazun vowurol.", session);
+    assert.deepEqual([said.outcome, said.effects.map((e) => e.data), session.log.entries.length], ["ok", [1, 2], 1]);
+    assert.equal((await run("zazozon gelazem.", session)).outcome, "refused");
+    assert.deepEqual([calls.length, session.log.entries.length], [2, 1]);
+  });
+
+  it("accepts: a part found later keeps the whole turn beyond, and nothing runs", async () => {
+    const { session, calls } = waiting({ stops: "no way there" });
+    const r = await run("yol vowurol.", session);
+    assert.deepEqual([r.outcome, r.beyond.map((b) => b.name), calls], ["beyond", ["no way there"], []]);
+  });
+
+  it("onlyLogs: a rule is logged and runs nothing, neither when given nor as a standing order", async () => {
+    const { session, calls } = waiting({ rule: true });
+    const given = await run("yol yal hual vowurol.", session);
+    assert.deepEqual([given.outcome, given.steps, session.log.entries.length], ["ok", [], 1]);
+    const next = await run("yol varal.", session);
+    assert.deepEqual([next.firings, calls], [[], ["ara"]]);
+  });
+});
