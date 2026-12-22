@@ -15,6 +15,7 @@
  * A turn with any reading beyond dispatches nothing and leaves the log as it was; a turn with a refused statement
  * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all.
  */
+import { invariant } from "../assert.js";
 import { SERIES } from "../parse/series-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
@@ -399,12 +400,12 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   // Every turn is logged (open decision 4, (a)) but one with a sentence asked as a condition: the log takes a turn whole, so it would hold the condition as said.
   if (!grounded.ids.size) {
     const log = appendTurn(session.log, { speaker: session.speaker, at: session.at, text }, tables);
-    const entry = log.entries[log.entries.length - 1];
-    if (log.rejected.length > session.log.rejected.length || !entry) {
-      const last = log.rejected.length > session.log.rejected.length ? log.rejected[log.rejected.length - 1] : undefined;
-      const broken = last ? { ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}) } : {};
-      return { outcome: "parse", error: last?.error ?? "not logged", ...broken, ...empty };
+    if (log.rejected.length > session.log.rejected.length) {
+      const last = log.rejected[log.rejected.length - 1]!;
+      return { outcome: "parse", error: last.error, ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}), ...empty };
     }
+    const entry = log.entries[log.entries.length - 1];
+    invariant(entry && log.entries.length > session.log.entries.length, "appendTurn neither logged nor rejected the turn");
     logged = log;
     readings = entry.readings;
   }
