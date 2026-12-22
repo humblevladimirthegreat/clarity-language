@@ -43,7 +43,7 @@ You can ask for *yes* or *no*, or you can leave a blank for *who* / *what* (a fi
 ### Ask (`yel` / `yem`) {#question}
 <!-- Agent summary: `yel` at the start of the turn + body = question; soft `yem` = the same question asked gently (wondering, not pressing). Body words keep their statement forms; the default order puts the verb second, right after the subject (`yel zazozon vayebel dogozel.`; statement `zazozon dogozel vayebel.`). Every person and action named → the reply expected is yes/no; a `zal` subject or a `xal` clause still asks yes/no, not *who*. A written question ends in a period, like any sentence; only one alone in its text may leave it off. No body: `yel.` = *Huh?* about what was just said, `yem.` = *Hm?* -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #question | rows 27f68fb97cf8 | prose e38f28490e62 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #question | rows c953e1c09f56 | prose e38f28490e62 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
@@ -391,7 +391,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y`{data-form=form.roleLetter.act} + two vowels + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (firm) or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows d021f0e9ce15 | prose cc3172b6fd29 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #polar-particle | rows facf98068e17 | prose cc3172b6fd29 | confirmed by agent 2026-12-22, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed

@@ -196,7 +196,7 @@ To say an island aloud, leave a break before the island (the next beat comes hal
 ### A group of clauses in braces {#clause-groups}
 <!-- Agent summary: an island may also hold a group of clauses, its clause join the binder, which joins only the clauses inside; the outer join takes the island as one item, so a group can sit on the right (`zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.` = Azozon sits, and then Alazun walks or Ahelan runs; without braces the group is on the left, (Azozon sits and then Alazun walks) or Ahelan runs). One sentence, where the other route ends the sentence and starts the next with the join; that route is closed to an `e`{data-form=parser.JOIN_SERIES.or-exactly-one} join, the island is not (`zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.`). The braces hold whole clauses: the island is one item of the outer join, nothing of a clause outside them. Still the clause's one island: no clause inside holds braces of its own. A stand-in's dependent runs to the end of the sentence, so a stand-in never sits in a clause island. Aloud: a break before the first clause and after the last. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-groups | rows efb9ac878019 | prose d35e1a0231cf | confirmed by agent 2026-12-19, prose unchanged
+stamp: #clause-groups | rows e9756f5d7d5e | prose d35e1a0231cf | confirmed by agent 2026-12-22, prose unchanged
 rows: 5 (src/grammar/spans/islands.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.islandUnit.midJoin | placement | allowed

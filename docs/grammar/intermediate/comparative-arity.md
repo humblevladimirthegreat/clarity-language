@@ -120,7 +120,7 @@ The `zul` sentence allows a tie, and the `zuol` sentence doesn't. English *no mo
 ### Place on a scale (`w#N`) {#place-on-a-scale}
 <!-- Agent summary: *the Nth ADJ-est* = the superlative shape (one name + `zol`) + an ordinal in the degree role, `/w/` right before the adjective: `wrodol` (`w#2`) second, `wrogel` (`w#3`) third; `zazozon zol wrodol gelazem.` = the second biggest. Under `zuol` the place counts from the bottom (`zazozon zuol wrodol gelazem.` = the second smallest). From second on; first place = the plain superlative. One name only: with two names the ordinal has no group to rank within; outside a rank fence an ordinal on `/w/` has no reading. A name holds one place only (the second biggest → not the biggest, not the third biggest). Near misses: an ordinal after a noun = the Nth thing (`zodozel grodol` = the second dog); a factor (*twice as big*) goes on `/h/`. Cue: `o`{data-form=parser.RANK_SERIES.rankMore} ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #place-on-a-scale | rows 1caa5da65702 | prose d6c10654cb17 | confirmed by agent 2026-12-16, prose unchanged
+stamp: #place-on-a-scale | rows f249689f7bec | prose d6c10654cb17 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   slot: w
@@ -262,7 +262,7 @@ For a named quantity such as weight or time, the scale is that quantity's own wo
 ### Frequency scale (`hral`) {#frequency-scale}
 <!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #frequency-scale | rows 69ed37d9d8f3 | prose 3ed235bddf1b | confirmed by agent 2026-12-18, prose unchanged
+stamp: #frequency-scale | rows d01dd12b8351 | prose 3ed235bddf1b | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h

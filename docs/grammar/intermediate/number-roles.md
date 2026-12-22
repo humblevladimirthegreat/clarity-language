@@ -225,7 +225,7 @@ The endings still apply. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concret
 <a id="place-on-a-scale"></a>
 <!-- Agent summary: number on `/w/` = degree position right before an adjective or adverb. Only the ordinal marker gives a new reading: `w#N` (N from 2) = Nth place on that scale, in superlative shape: `zazozon zol gelazem.` the biggest → `zazozon zol wrodol gelazem.` the second biggest. `w#N` only in this shape, one name before `zol` or `zuol`. Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number). Count or fraction on `/w/` (`w+3`) not used. With no digits, `/w/` has two blanks: `wrar` *how much?*, and `wror` *which place?* in the same shape as `w#N`. No other blank is used on `/w/` (`wrer`, `wrur`). *Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-degree | rows b69d5c665ee1 | prose 040f608e40ba | confirmed by agent 2026-12-21, prose unchanged
+stamp: #number-as-degree | rows 9175fa339473 | prose 040f608e40ba | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)
@@ -271,7 +271,7 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re`{data-form=form.numberMarker.label} (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro`{data-form=form.numberMarker.rank} (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-stance-by-marker | rows f17ba2e64299 | prose 681c0e52350c | confirmed by agent 2026-12-18, prose unchanged
+stamp: #number-as-stance-by-marker | rows 4fd152ad3ab2 | prose 681c0e52350c | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/numbers/roles.ts)
 form pos.th | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.th | word | allowed

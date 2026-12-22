@@ -31,7 +31,7 @@ You thank and apologize in Ageben by saying whose sake was served or harmed. For
 ### Saying thanks {#saying-thanks}
 <!-- Agent summary: No set phrase for *thank you*. Thanks = a lone `/th/` sake word with stance vowel `a`{data-form=form.forceVowel.and} (a met word): a whole sentence saying your sake is met, said to the one who acted. Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence). Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met): `…thal` the help lasts, `…tham` *for a while* (the most common; the open ending when unsure, knowing#when-unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #saying-thanks | rows 8380e4401ae9 | prose 71d8015a50c6 | first stamp by agent 2026-12-17
+stamp: #saying-thanks | rows 23032a449c68 | prose 71d8015a50c6 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/sakes/core.ts)
 row link.sakeAct | predicate | allowed
   slot: th reading sake
