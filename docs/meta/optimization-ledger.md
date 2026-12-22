@@ -5199,3 +5199,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit docs/grammar/**/*.md` or `bash /grammar-rows -- --summaries/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-134 Warn a grammar row edit to refresh the golden and the row blocks before the scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `714b45f1a`, `tips-from_rulings-member-claims.md` #1 (sketch 2)
+- **Cause:** in `rulings-member-claims` P1 a scoped verify (call 39, 191 s) failed on the stale golden `src/grammar/fixtures/expand-rows.jsonl`, which no warning named, and the next (call 43, 201 s) failed on a section stamp the generators had just printed in a `confirm (1):` line, since the generators and the verify ran in one command; finding and fixing the failures took calls 40 to 43 (115k)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a new path warning, `grammar-row-edit`, for `src/grammar/**/*.ts` with tests left out: refresh the golden and the row blocks, run any `confirm (N):` line, and start the scoped verify in a later call), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 6 critical-path minutes and 85k weighted tokens per run that edits grammar rows, shared with OPT-133
+- **Watch:** sessions that edit a grammar row: whether the golden and the row blocks are refreshed before the first scoped verify, whether the verify starts in a later call than the generators, and whether a scoped verify still fails on the golden or a stale stamp
+- **Harm:** a golden rewritten over a row change nobody meant, a section confirmed without a read, or a leaf that runs `--render --write` in its unit worktree
+- **Probe:** `edit src/grammar/**/*.ts` or `bash /UPDATE_GOLDEN/`
+- **Status:** trial
+- **Runs:**
