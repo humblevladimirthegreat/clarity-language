@@ -1,5 +1,5 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
-import { type ListTerm, claimMemberLists, memberList } from "./steps.js";
+import { type ListTerm, claimMemberLists, memberList, verbPlaceList } from "./steps.js";
 import { althoughAlone, expectationMay } from "./translate-although.js";
 import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
@@ -159,7 +159,8 @@ export function rowHead(row: number, i: number, values: FillValues): string {
 /**
  * The accounting guard's inventory of one reading: its frames (with the frames held inside them and a stance list's
  * own), its links, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
- * condition or a clause it holds) each list the matcher reads members of.
+ * condition or a clause it holds) each list the matcher reads members of, but a verb's place list, which a claim may
+ * keep whole ({@link verbPlaceList}).
  */
 export function readingParts(reading: Reading, members = true): Part[] {
   const out: Part[] = [];
@@ -178,7 +179,8 @@ export function readingParts(reading: Reading, members = true): Part[] {
     if (t.kind === "list") for (const d of t.sharedDetails ?? []) add("shared", d, d.key, d.words);
     if (t.kind === "blank") add("blank", t, "blank", [t.word]);
   }
-  if (members) for (const l of claimMemberLists(reading.claim, reading).keys()) if (l.kind === "list") add("list", l, `joinSeries:${l.values["series"]}`, l.join ? [l.join] : []);
+  const whole = verbPlaceList(reading.claim);
+  if (members) for (const l of claimMemberLists(reading.claim, reading).keys()) if (l.kind === "list" && l !== whole) add("list", l, `joinSeries:${l.values["series"]}`, l.join ? [l.join] : []);
   // R4d findings: an `a` verb list is a part too, which R4d-9's claim per verb uses (`verbJoin()`).
   const verb = reading.claim.verb;
   if (members && verb && memberList(verb)) add("list", verb, `joinSeries:${verb.values["series"]}`, verb.join ? [verb.join] : []);

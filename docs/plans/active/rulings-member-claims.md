@@ -26,8 +26,8 @@ none
 
 ## Clusters left
 
-1. C1: `src/interpret/steps.ts` (`claimMemberLists`), `src/interpret/steps.test.ts`, `src/interpret/translate-members.test.ts` or the row's own test, `src/grammar/hooks/core.ts` (row 75's `table`), `docs/grammar/beginner/hooks.md` (`#extra-noun`).
-2. C2: `src/interpret/translate-members.ts`, `src/interpret/translate-members.test.ts`, `src/interpret/translate-body.ts` (`memberRules`), `src/grammar/relations/same-role.ts` (row 76), `docs/grammar/intermediate/same-role-words.md`, `docs/grammar/intermediate/holder.md`, `docs/grammar/beginner/predication.md` (`#existence`).
+1. C1 (D1, D2, D3, D4, D5): `src/interpret/steps.ts` (`claimMemberLists`), `src/interpret/steps.test.ts`, `src/interpret/translate-members.test.ts` or the row's own test, `src/grammar/hooks/core.ts` (row 75's `table`), `docs/grammar/beginner/hooks.md` (`#extra-noun`).
+2. C2 (D1, D2, D3, D4, D5): `src/interpret/translate-members.ts`, `src/interpret/translate-members.test.ts`, `src/interpret/translate-body.ts` (`memberRules`), `src/grammar/relations/same-role.ts` (row 76), `docs/grammar/intermediate/same-role-words.md`, `docs/grammar/intermediate/holder.md`, `docs/grammar/beginner/predication.md` (`#existence`).
 
 ## Open files
 

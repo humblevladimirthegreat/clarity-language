@@ -86,19 +86,36 @@ export function openCount(claim: Claim): boolean {
   return !perMember;
 }
 
+/** An extra-noun hook's landmark; a locative relation's (`hedam` *between*) is one place made of its two landmarks. */
+const hookLandmark = (claim: Claim): Term | undefined => claim.details.find((d) => d.key === "hookJob:extraNoun" && d.kind === "place" && !!d.hosted && !!d.words[0])?.hosted;
+
+/**
+ * The plain *and* list of landmarks a claim's verb has (`vowurol el blohahal blezahol blal`, hooks.md#extra-noun), when
+ * no role of the claim holds a list. The claim keeps it whole as well as at each landmark, so a frame that writes no
+ * member rule (a denial, a hinge, a universal) drops nothing.
+ */
+export function verbPlaceList(claim: Claim): ListTerm | undefined {
+  const landmark = claim.verb && hookLandmark(claim);
+  const list = landmark && throughAntecedent(landmark);
+  return list && memberList(list) && ![...Object.values(claim.roles), ...claim.predicate].some((t) => throughAntecedent(t).kind === "list") ? list : undefined;
+}
+
 /**
  * The target lists whose members a query term may match in this claim (see the matcher's `infer` switch): the one list
  * of the claim, or the lists a *respectively* link pairs, each with its pairing group. None under a collective verb, and
- * none for a counted object left open ({@link openCount}). A verbless place claim's landmark is one of its terms here,
- * as it is to a denial (row 75, hooks.md#extra-noun): *at the house and the school* is at each.
+ * none for a counted object left open ({@link openCount}). A place claim's landmark is one of its terms here, as it is to
+ * a denial (row 75, hooks.md#extra-noun): *at the house and the station* is at each, with a verb or without. Beside a
+ * verb and a list in a role that no *respectively* pairs it with, the landmark list stays whole, and the role's list
+ * keeps its members.
  */
 export function claimMemberLists(target: Claim, reading: Reading | undefined): Map<Term, object | undefined> {
   const out = new Map<Term, object | undefined>();
   if (collective(target) || openCount(target)) return out;
   // A pronoun that resumes a list stands for that list (reader rule 6: the reader points it at the list term).
-  const landmark = target.verb ? undefined : target.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0])?.hosted;
-  const terms = [...Object.values(target.roles), ...target.predicate, landmark].filter((t): t is Term => t !== undefined).map(throughAntecedent);
-  const lists = terms.filter((t): t is ListTerm => t.kind === "list");
+  const landmark = target.verb ? hookLandmark(target) : target.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0])?.hosted;
+  const listsOf = (terms: (Term | undefined)[]): ListTerm[] => terms.filter((t): t is Term => t !== undefined).map(throughAntecedent).filter((t): t is ListTerm => t.kind === "list");
+  const inRoles = listsOf([...Object.values(target.roles), ...target.predicate]);
+  const lists = [...inRoles, ...listsOf([landmark])];
   for (const link of reading?.links ?? []) {
     if (link.kind !== "pairing" || !link.partners?.length) continue;
     const own = lists.find((l) => l.join !== undefined && link.words.includes(l.join));
@@ -108,7 +125,8 @@ export function claimMemberLists(target: Claim, reading: Reading | undefined): M
     const id = {};
     for (const l of group) out.set(l, id);
   }
-  if (out.size === 0 && lists.length === 1 && memberList(lists[0]!)) out.set(lists[0]!, undefined);
+  const alone = target.verb && inRoles.length ? inRoles : lists;
+  if (out.size === 0 && alone.length === 1 && memberList(alone[0]!)) out.set(alone[0]!, undefined);
   return out;
 }
 
