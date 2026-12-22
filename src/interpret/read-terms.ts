@@ -16,7 +16,7 @@ import { hostedJoin } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
-import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation } from "./read-context.js";
+import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -83,12 +83,15 @@ export function pronoun(word: LexWord, here: Here): Term {
         : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
   const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
+  // A resume of a degree word is that degree again, by its job (`resumedDegree`: `delazer` after `welazem`).
+  const resumed = resumedDegree(word, here.ctx);
+  const degree: Record<string, string> = resumed ? { degree: resumed } : {};
   // A stand-in, bound or not, keeps its vowel (`series`) and ending, which say what it stands in for (stand-in-vowels.md);
   // so does a hosted `-r` join (`thahum blar` / `bler` / `blor` / `blur`), whose vowel says which *something* it is
   // (joins.md#unspecified-member-r-phrase).
   const values: Record<string, string> | undefined =
     (bind || family.kind === "tag" || family.kind === "joinMarker" || word.reading?.startsWith("standIn")) && word.ending
-      ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...listGroup, ...role, ...known, ...tag }
+      ? { ...termValues(word), ...(word.resumeSense ? { sense: word.resumeSense } : {}), ...pointer, ...listGroup, ...role, ...known, ...tag, ...degree }
       : undefined;
   const term: Term = {
     kind: "pronoun",

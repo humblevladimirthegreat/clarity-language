@@ -124,6 +124,15 @@ describe("respell", () => {
     assert.equal(respellText("yol vowurol hewuhothawan.", DEFAULT_INVENTORY, pronoun), "yol vowurol hewuhothawanx.");
   });
 
+  it("spells a resume as the word of its own kind it resumes, else the latest of any kind", () => {
+    const degree: Inventory = { name: "welazem:wohalal", words: new Map([["welazem", "wohalal"]]), senses: new Map(), slots: {} };
+    // `welazer` is a `/w/` word, so it resumes `welazem`, not the later `gelazem` (resume-sense.md#resume-sense).
+    assert.equal(respellText("zazozon welazem gelazem. zalazun welazer gugowul.", DEFAULT_INVENTORY, degree), "zazozon wohalal gelazem. zalazun wohalar gugowul.");
+    // `gelazer` has no `/ɡ/` word of its stem before it, so it resumes `welazem`; `delazer`, a noun, the latest of any kind.
+    assert.equal(respellText("zarowel welazem gerulol. zuzewel gelazer.", DEFAULT_INVENTORY, degree), "zarowel wohalal gerulol. zuzewel gohalar.");
+    assert.equal(respellText("zazozon welazem gelazem. zalazun delazer vayebel.", DEFAULT_INVENTORY, degree), "zazozon wohalal gelazem. zalazun delazer vayebel.");
+  });
+
   it("spells a resume as its antecedent is spelled, whatever its role letter", () => {
     const linker: Inventory = { name: "xezem:xugohul", words: new Map([["xezem", "xugohul"]]), senses: new Map(), slots: {} };
     const text = "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.";

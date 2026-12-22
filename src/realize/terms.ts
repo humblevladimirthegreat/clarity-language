@@ -130,6 +130,8 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: st
   // A house name's is by the name (glosses.md#house-cast: `y-←Azozon`), as an unbound pronoun's is (terms-pronoun.ts).
   if (own === ENDING.resume && !ending) {
     if (term.values["gloss"] && !term.values["built"]) return `${pos}-←${term.values["gloss"]}`;
+    // A resume of a degree word (say-people-places.md: `yelazer.`) is `←` and the degree's label, by its job.
+    if (term.values["degree"]) return `${pos}-←${degreeLabel(term.values["degree"])}`;
     const root = term.stem.length === 1 && term.stem[0]!.length === 1 && !term.values["built"] ? oneRoot(term, tables) : undefined;
     const house = root !== undefined && HOUSE_CAST.some((name) => CLOSED[name] === root);
     const resumed = house ? leafOf(pos, root, ENDING.named, tables) : stemLeaf(term, pos, ENDING.concrete, tables);
@@ -211,6 +213,10 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const degree = detail.values["degree"];
   if (degree !== undefined) {
     const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+    // A resume of a degree word on any letter (say-people-places.md: `gelazer`, `helazer` after `welazem`) is `←` and
+    // the degree's label, as the glosser writes it; its pronoun names the degree word it resumes.
+    const resume = detail.values["ending"] === ENDING.resume && (!detail.hosted || detail.hosted.kind === "pronoun");
+    if (resume && !detail.content && !detail.details?.length && (detail.frames?.length ?? 0) === tones.length) return marked(tones, `${pos}-←${degreeLabel(degree)}`);
     if (pos !== "w" || detail.content || detail.hosted || detail.details?.length || (detail.frames?.length ?? 0) > tones.length) throw noRule(`a degree word with its own detail`);
     return marked(tones, `w-${degreeLabel(degree)}`);
   }
@@ -716,6 +722,8 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   // sentence says about the noun"): the first hinge's word, then the second with the `bl-` word they share.
   if (self && rest.length === 1 && stacksHinge(self, rest[0]!)) return unit([plainWord({ ...self, hosted: undefined }, "g", undefined, tables), plainWord(rest[0]!, "g", undefined, tables)]);
   if (!self || rest.length || self.key !== "slot:adj") throw noRule("a predicate that is not one plain adjective");
+  // A resume of a degree word as the predicate (say-people-places.md: `zuzewel gelazer.`): the degree's resume, by its job.
+  if (self.values["degree"] !== undefined) return plainWord(self, "g", undefined, tables);
   const root = oneRoot(term, tables);
   if (self.values["root"] !== root) throw noRule("a predicate whose word is not its own root");
   return plainWord(self, "g", root, tables);

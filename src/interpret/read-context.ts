@@ -326,7 +326,8 @@ export function holderHostValues(word: LexWord, tables: ClassifyTables | undefin
   return row ? { gloss: row.gloss } : {};
 }
 
-export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined): Frame {
+export function fromScope(frame: ScopeFrame, ctx: Ctx): Frame {
+  const tables = ctx.options.tables;
   // A tone mark has no word of its own (tone-marks.md#showing-your-tone).
   if (frame.tone) return toneFrame(frame.tone);
   const out = frameOf(frame.key, frame.word, undefined, tables);
@@ -348,28 +349,33 @@ export function fromScope(frame: ScopeFrame, tables: ClassifyTables | undefined)
     // A restrictor's occasion list; each word's detail joins it as the reader meets the word (readH).
     ...(frame.occasions ? { occasions: [] } : {}),
     // A call names the addressee (speech-moves.md#vocative).
-    ...(frame.key === "edge:vocative" ? { party: callTerm(frame.word) } : {}),
+    ...(frame.key === "edge:vocative" ? { party: callTerm(frame.word, ctx) } : {}),
   };
 }
 
 /**
  * Whom a call names. A call on the listener root names no one new (collectives.md#vocatives-y: "`yawanx` calls the
  * people you are addressing now"): its party is the listener term the word is in a role, so the calls that did name
- * them say who they are, through the link {@link copyScope} gives the word.
+ * them say who they are, through the link {@link copyScope} gives the word. A call on **-r** that resumes a degree
+ * word (say-people-places.md: `yelazer.`, *that much?!*) carries that word's job (`resumedDegree`).
  */
-function callTerm(word: LexWord): Term {
-  return isListenerWord(word) ? { kind: "listener", word, values: termValues(word) } : thing(word);
+function callTerm(word: LexWord, ctx: Ctx): Term {
+  if (isListenerWord(word)) return { kind: "listener", word, values: termValues(word) };
+  const term = thing(word);
+  const degree = resumedDegree(word, ctx);
+  if (degree && term.kind === "thing") term.values = { ...term.values, degree };
+  return term;
 }
 
 /** The listener root as a name (`awan`, `awanx`): *you*, whatever letter it is on. */
 const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === ENDING.named && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.headphones;
 
 /** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3); returns the frames copied, the clause's whole-clause frames. */
-export function copyScope(reading: Reading, scope: ClauseScope | undefined, tables: ClassifyTables | undefined): Frame[] {
+export function copyScope(reading: Reading, scope: ClauseScope | undefined, ctx: Ctx): Frame[] {
   if (!scope) return [];
   const byScope = new Map<ScopeFrame, Frame>();
   for (const frame of scope.frames) {
-    const copy = fromScope(frame, tables);
+    const copy = fromScope(frame, ctx);
     byScope.set(frame, copy);
     reading.frames.push(copy);
     // A call on the listener root is *you* as its role word is: the same link finds who that is (read-terms.ts
@@ -556,18 +562,41 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
  * `hewem`, *like*, `zuzewel gewer` is *a studio mic is that way*, glossed `g-←like`), so its values take the resumed
  * word's gloss, through a resume of a resume to the first word, as the parser glosses the resume, not the root's own
  * sense on another ending (`ewel`, *like* on `-l`, closed). A `-r` linker takes its resumed linker's gloss the same way
- * (`linkerLink`, read.ts).
+ * (`linkerLink`, read.ts). A resume of a degree word takes that word's job (`degree`), not its root.
  */
 export function resumedRelation(word: LexWord, here: Here, values: Record<string, string> | undefined): void {
   if (!values || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
-  let first = here.ctx.anaphors.get(word)?.antecedent;
+  const first = firstResumed(word, here.ctx);
+  if (first?.overlay?.gloss) values["gloss"] = first.overlay.gloss;
+  const degree = resumedDegree(word, here.ctx);
+  if (degree) {
+    delete values["root"];
+    values["degree"] = degree;
+  }
+}
+
+/** The word a resume reaches, through a resume of a resume to the first word; undefined when it reaches none. */
+function firstResumed(word: LexWord, ctx: Ctx): LexWord | undefined {
+  let first = ctx.anaphors.get(word)?.antecedent;
   for (const seen = new Set<LexWord>(); first?.ending === ENDING.resume && !seen.has(first); ) {
     seen.add(first);
-    const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
+    const next: LexWord | undefined = ctx.anaphors.get(first)?.antecedent;
     if (!next) break;
     first = next;
   }
-  if (first?.overlay?.gloss) values["gloss"] = first.overlay.gloss;
+  return first;
+}
+
+/**
+ * The job of the degree word a content resume reaches (say-people-places.md: `delazer` after `welazem`, *that
+ * degree*): the resume is that degree again, so it carries the job in place of its root, as the degree word does
+ * (detailAt), and a respelling of the set leaves its meaning as it was. Undefined for any other word.
+ */
+export function resumedDegree(word: LexWord, ctx: Ctx): string | undefined {
+  if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return undefined;
+  const first = firstResumed(word, ctx);
+  const tables = ctx.options.tables;
+  return first && tables ? degreeJob(first, tables.inventory) : undefined;
 }
 
 export function unread(here: Here, reason: Unread["reason"], key: string, word?: LexWord): void {

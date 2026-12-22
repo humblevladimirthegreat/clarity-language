@@ -72,7 +72,8 @@ export const grammar = {
     },
     {
       // The next word's reading is *ordinary* (a content word, not an overlay or a closed member). Its site,
-      // `enforceUnpicked` (src/parse/enforce-word.ts), runs this row after the join route and `unpickedEnding`.
+      // `enforceUnpicked` (src/parse/enforce-word.ts), runs this row after the join route and `unpickedEnding`; before
+      // `unpickedEnding` for a degree word, which is ordinary whatever ending spells it (`wohalal`).
       id: "unpickedContent",
       shape: "partner",
       rejection: "unpickedContent",
@@ -86,7 +87,7 @@ export const grammar = {
         quote: "It never goes before an ordinary noun or adjective such as `welazem`, whose ending picks a sense of the word, not a stance.",
       }, { anchor: "knowing.md#when-unsure", quote: "an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense)" }],
       accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }],
-      reject: ["zalazun wohevem welazem gonumul.", "zalazun wohevem gonumum."],
+      reject: ["zalazun wohevem welazem gonumul.", "zalazun wohevem wohalal gonumul.", "zalazun wohevem gonumum."],
     },
 
     // ---- LIVE with MEMORY (knowing.md#live-vs-memory) ----

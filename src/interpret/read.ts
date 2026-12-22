@@ -718,7 +718,7 @@ function emptyReading(id: ReadingId, utterance: number, body: number, clause: Cl
  */
 export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(clause.units)}`): Reading {
   const reading = emptyReading(`${outer.reading.id}/${path}`, outer.utterance, outer.body, clause);
-  const clauseFrames = copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx.options.tables);
+  const clauseFrames = copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx);
   const here: Here = { ...outer, reading };
   for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
@@ -883,7 +883,7 @@ function earlierMembers(reading: Reading, ctx: Ctx): void {
 
 function readClause(clause: Clause, utterance: number, body: number, id: ReadingId, ctx: Ctx): Reading {
   const reading = emptyReading(id, utterance, body, clause);
-  const clauseFrames = copyScope(reading, ctx.scopes.get(clause), ctx.options.tables);
+  const clauseFrames = copyScope(reading, ctx.scopes.get(clause), ctx);
   const here: Here = { ctx, reading, utterance, body };
   for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
   readUnits(clause.units, here, clause);
@@ -1056,7 +1056,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (whole) full.add(id);
       const reading = whole ?? said;
       const here: Here = { ctx, reading, utterance: ui, body: bi };
-      if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx.options.tables);
+      if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx);
       if (body?.wReply && !whole) readWReply(body.wReply, here);
       edgeDetails(utterance.left, here, reading.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);

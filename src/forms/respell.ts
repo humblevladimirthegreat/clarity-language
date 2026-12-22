@@ -264,9 +264,21 @@ function splitWord(parts: readonly WordPart[]): { prefix: string; stem: string; 
 }
 
 /** The stem of a spelled word as the parser reads it, or undefined when the spelling is no word. */
-function stemOf(raw: string): string | undefined {
+export function stemOf(raw: string): string | undefined {
   const parsed = tryParseWord(raw);
   return parsed ? splitWord(wordParts(parsed)).stem : undefined;
+}
+
+/**
+ * A content resume in codes on another stem (`delazer` → `dohalar` when `moved` takes `elaze` to `ohala`): the word with
+ * its stem as `moved` maps it, or undefined when the word is no content resume or `moved` leaves its stem.
+ */
+export function resumeOnStem(word: string, moved: ReadonlyMap<string, string>): string | undefined {
+  const parsed = tryParseWord(word);
+  if (parsed?.family.kind !== "content") return undefined;
+  const { prefix, stem, tail, ending } = splitWord(wordParts(parsed));
+  const to = ending === endingCode(ENDING.resume) ? moved.get(stem) : undefined;
+  return to === undefined ? undefined : prefix + to + tail;
 }
 
 /**
@@ -325,8 +337,9 @@ export type RespelledWord = TextWord & { next: string };
  * word is spelled by the inventory's rules (`spellParts`); one they leave as it is takes, when it is a holder compound
  * whose host is traded, the host's spelling (`spellHolder`), when it is a holder or a lateral whose anchor is traded,
  * the anchor's spelling (`spellAnchor`), and when it is a resume (`-r`, pronouns.md#resume-with-r),
- * the stem of the latest word before it with the same stem, as that word is spelled (`xezem … xezer` → `xugohul …
- * xugohur`), whatever its role letter. Only a content word resumes a stem: a join word's vowels are its series, and a
+ * the stem of the word it resumes, as that word is spelled (`xezem … xezer` → `xugohul … xugohur`): the latest before
+ * it with the same stem and of its own kind, else the latest of any kind, as the resolver binds it (`resumeKind`;
+ * `welazer` after `welazem gelazem` resumes `welazem`, resume-sense.md#resume-sense). Only a content word resumes a stem: a join word's vowels are its series, and a
  * join on **-r** is its unspecified member, not a resume (`gan blar` → `gaon blar`, joins.md#unspecified-member-r-phrase).
  */
 export function respelledWords(text: string, from: Inventory, to: Inventory): RespelledWord[] {
@@ -343,21 +356,34 @@ export function respelledWords(text: string, from: Inventory, to: Inventory): Re
 
 /**
  * One word of a text as `to` spells it, by the rules {@link respelledWords} gives: those that read the word alone
- * (`spellAlone`), and for a resume, the stem of the latest word before it with the same stem as `latest` holds it.
- * `latest` maps a stem as written to that stem as the trade spells it, the latest word's first; the word's own stem is
- * set in it. Throws `UnspelledWord` for a word whose parts cannot be placed, leaving `latest` as it was.
+ * (`spellAlone`), and for a resume, the stem of the word it resumes as `latest` holds it. `latest` maps a stem as
+ * written to that stem as the trade spells it, the latest word's first, and the same keyed by kind and stem for the
+ * latest of each kind; the word's own stem is set in both. Throws `UnspelledWord` for a word whose parts cannot be placed, leaving `latest` as it was.
  */
 export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<string, string>): string {
   const parts = wordParts(parsed);
   const { prefix, stem, tail, ending } = splitWord(parts);
   const content = parsed.family.kind === "content";
   let next = spellAlone(parsed, to);
+  const kind = `${resumeKind(parsed.pos)} ${stem}`;
   if (next === parsed.raw && ending === endingCode(ENDING.resume) && stem && content) {
-    const resumed = latest.get(stem);
+    const resumed = latest.get(kind) ?? latest.get(stem);
     if (resumed !== undefined) next = prefix + resumed + tail;
   }
-  if (stem && content) latest.set(stem, next === parsed.raw ? stem : (stemOf(next) ?? stem));
+  if (stem && content) {
+    const spelled = next === parsed.raw ? stem : (stemOf(next) ?? stem);
+    latest.set(stem, spelled);
+    latest.set(kind, spelled);
+  }
   return next;
+}
+
+/**
+ * A word's kind for a resume, as the resolver binds one (resume-sense.md#resume-sense): the noun roles `/z/`, `/d/`,
+ * `/b/` one kind, every other role letter its own (`bindContent`, src/parse/resolve-anaphor.ts).
+ */
+function resumeKind(pos: string | undefined): string {
+  return pos === "z" || pos === "d" || pos === "b" ? "noun" : (pos ?? "");
 }
 
 /**
