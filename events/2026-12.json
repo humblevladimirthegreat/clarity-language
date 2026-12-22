@@ -126220,5 +126220,441 @@
       "id": "model-tiers",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T12:35:32.318Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "phase-started"
+    },
+    "seq": 6609,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:35:35.901Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "interrupted": true,
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 6610,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:35:37.736Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-22T12:35:37.722Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 20,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 6611,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T12:35:38.991Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T12:35:38.979Z",
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "taken-up"
+    },
+    "seq": 6612,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:35:42.432Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6613,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:35:43.922Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "run-started"
+    },
+    "seq": 6614,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:38:09.380Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 6615,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T12:38:43.553Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-22T12:38:43.541Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 22,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 6616,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T12:42:59.729Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "provider-agnostic.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 6617,
+    "subject": {
+      "id": "provider-agnostic.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-22T12:48:48.653Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "phase-started"
+    },
+    "seq": 6618,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:48:50.317Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "interrupted": true,
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 6619,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:53:53.870Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "phase-started"
+    },
+    "seq": 6620,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:53:55.689Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 0.55
+      },
+      "finished": "2",
+      "id": "forms-degree-words",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 0.55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 0.55
+      }
+    },
+    "seq": 6621,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:53:55.923Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "finishing"
+    },
+    "seq": 6622,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T12:53:55.969Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T12:53:55.957Z",
+      "id": "forms-degree-words",
+      "kind": "step-begun",
+      "main": "a85ca434b8cb06c6ed611d4dbbf97ef360186f48",
+      "step": "retro",
+      "tip": "8330037dba7fe00a60341eee066aa876dd068f09"
+    },
+    "seq": 6623,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:27.360Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-degree-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 2.5
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.5
+      }
+    },
+    "seq": 6624,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:27.397Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T13:01:27.386Z",
+      "id": "forms-degree-words",
+      "kind": "step-begun",
+      "main": "a85ca434b8cb06c6ed611d4dbbf97ef360186f48",
+      "step": "rebase",
+      "tip": "7d35f34556348c0c884dfa1605976233ad3913bb"
+    },
+    "seq": 6625,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:27.531Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T13:01:27.518Z",
+      "id": "forms-degree-words",
+      "kind": "step-begun",
+      "main": "a85ca434b8cb06c6ed611d4dbbf97ef360186f48",
+      "step": "merge",
+      "tip": "bd23df6454e0c8add6263167ee1078499af65243"
+    },
+    "seq": 6626,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:27.868Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T13:01:27.857Z",
+      "id": "forms-degree-words",
+      "kind": "step-begun",
+      "main": "cb098483964d4472514ae9867fb96f87340bffd7",
+      "step": "fold",
+      "tip": "bd23df6454e0c8add6263167ee1078499af65243"
+    },
+    "seq": 6627,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:28.301Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T13:01:28.290Z",
+      "id": "forms-degree-words",
+      "kind": "step-begun",
+      "main": "cb098483964d4472514ae9867fb96f87340bffd7",
+      "step": "cleanup",
+      "tip": "bd23df6454e0c8add6263167ee1078499af65243"
+    },
+    "seq": 6628,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T13:01:28.870Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 37,
+        "lines": {
+          "backlog": {
+            "added": 58,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 201,
+            "moved": 1,
+            "removed": 37
+          },
+          "data": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 25,
+            "moved": 0,
+            "removed": 25
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 56,
+            "moved": 0,
+            "removed": 56
+          },
+          "test": {
+            "added": 54,
+            "moved": 0,
+            "removed": 7
+          }
+        },
+        "lines_added": 400,
+        "lines_modified": 132,
+        "lines_removed": 133
+      },
+      "id": "forms-degree-words",
+      "kind": "done"
+    },
+    "seq": 6629,
+    "subject": {
+      "id": "forms-degree-words",
+      "kind": "story"
+    }
   }
 ]
