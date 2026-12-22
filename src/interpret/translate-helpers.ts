@@ -9,6 +9,7 @@ import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -359,7 +360,7 @@ export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "onl
 function isExistenceVerb(term: Term | undefined): boolean {
   if (term?.kind !== "thing") return false;
   const w = term.head;
-  return w.pos === "v" && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
+  return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
 }
 
 /**

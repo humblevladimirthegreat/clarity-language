@@ -39,6 +39,7 @@ import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -92,7 +93,7 @@ function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord } | unde
   if (unit.kind !== "vp" || unit.coord.parts.length === 0) return undefined;
   const lastPart = unit.coord.parts.at(-1)!;
   const lastItem = lastPart.items.at(-1);
-  if (!lastPart.join && lastItem?.pos === "v" && isNamedStandIn(lastItem)) return { word: lastItem, coord: unit.coord };
+  if (!lastPart.join && lastItem?.pos === ROLE.verb && isNamedStandIn(lastItem)) return { word: lastItem, coord: unit.coord };
   return undefined;
 }
 
@@ -270,7 +271,7 @@ function foldBlankAdjs(clause: Clause): Clause {
     const join = part?.join;
     const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
     if (!part || part.items.length > 0 || part.landmark || join?.ending !== ENDING.resume || series !== SERIES.and) continue;
-    if (part.shared.length !== 1 || part.shared[0]!.word.pos !== "g") continue;
+    if (part.shared.length !== 1 || part.shared[0]!.word.pos !== ROLE.adjective) continue;
     let end = i + 1;
     while (isPlainAdjUnit(units[end])) end += 1;
     if (isGMaterial(units[end])) continue;
@@ -284,7 +285,7 @@ function foldBlankAdjs(clause: Clause): Clause {
 }
 
 function isPlainAdjUnit(unit: Unit | undefined): boolean {
-  return unit?.kind === "predicate" && unit.adj.word.pos === "g" && unit.adj.word.family.kind !== "joinMarker" && !unit.adj.word.gl;
+  return unit?.kind === "predicate" && unit.adj.word.pos === ROLE.adjective && unit.adj.word.family.kind !== "joinMarker" && !unit.adj.word.gl;
 }
 
 /**
@@ -573,7 +574,7 @@ function isBareHolder(unit: HUnit): boolean {
 /** A `/th/` PLAN or WANT word with nothing before it: the two bars someone else's goes through a holder word for. */
 function isHeldBar(unit: HUnit): boolean {
   const kind = unit.word.overlay?.kind;
-  return unit.word.pos === "th" && (kind === "plan" || kind === "want") && unit.modifiers.length === 0;
+  return unit.word.pos === ROLE.stance && (kind === "plan" || kind === "want") && unit.modifiers.length === 0;
 }
 
 function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
@@ -610,12 +611,12 @@ function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
   let level: NpCoord["level"] = "z";
   if (joinTok) {
     const pos = joinTok.pos;
-    if (pos === "d" || pos === "b") level = pos;
+    if (pos === ROLE.object || pos === ROLE.extraNoun) level = pos;
   } else {
     const firstPkg = built.flatMap((p) => p.items).find((i) => i.kind === "package");
     if (firstPkg && firstPkg.kind === "package") {
       const pos = firstPkg.package.head.pos;
-      if (pos === "d" || pos === "b" || pos === "z") level = pos;
+      if (pos === ROLE.object || pos === ROLE.extraNoun || pos === ROLE.subject) level = pos;
     }
   }
   return { level, parts: built };
@@ -707,8 +708,8 @@ function buildHookUnit(cst: CstNode): Extract<Unit, { kind: "hook" }> {
 function buildSameRolePair(cst: CstNode): Unit[] {
   const hook: Unit = { kind: "hook", word: lexWordFromToken(childToken(cst, "Hook")!), modifiers: [] };
   const blank = lexWordFromToken(childToken(cst, "Blank")!);
-  if (blank.pos === "v") return [hook, { kind: "vp", coord: { parts: [{ items: [], join: blank, shared: [] }] } }];
-  return [hook, { kind: "np", coord: { level: blank.pos === "d" ? "d" : "z", parts: [{ items: [], join: blank, shared: [] }] } }];
+  if (blank.pos === ROLE.verb) return [hook, { kind: "vp", coord: { parts: [{ items: [], join: blank, shared: [] }] } }];
+  return [hook, { kind: "np", coord: { level: blank.pos === ROLE.object ? "d" : "z", parts: [{ items: [], join: blank, shared: [] }] } }];
 }
 
 function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
@@ -856,8 +857,8 @@ function flattenGCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
     const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
     if (join) units.push({ kind: "predicate", adj: { word: join, modifiers: [] } });
     for (const item of shared) {
-      if (item.word.pos === "g") units.push({ kind: "predicate", adj: item as GPackage });
-      else if (item.word.pos === "h") units.push({ kind: "h", unit: item as HUnit });
+      if (item.word.pos === ROLE.adjective) units.push({ kind: "predicate", adj: item as GPackage });
+      else if (item.word.pos === ROLE.adverb) units.push({ kind: "h", unit: item as HUnit });
     }
   }
   return units;

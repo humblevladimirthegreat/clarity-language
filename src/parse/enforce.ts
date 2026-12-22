@@ -80,6 +80,7 @@ import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { directiveActs, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
+import { ROLE } from "./role-jobs.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
@@ -226,7 +227,7 @@ function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns
   const effect = topicEffect(linker, inventory);
   if (effect !== "return") return effect === "introduce";
   const antecedent = binds.find((bind) => bind.pronoun === linker)?.antecedent;
-  if (!antecedent || antecedent.pos !== "x") return true;
+  if (!antecedent || antecedent.pos !== ROLE.joiner) return true;
   return !linkerReturns.has(antecedent) && setsTopic(antecedent, binds, linkerReturns, inventory);
 }
 
@@ -339,7 +340,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  */
 export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
   const filled = new Map<string, Unit>();
-  const holder = standIn?.pos === "v" ? standIn : undefined;
+  const holder = standIn?.pos === ROLE.verb ? standIn : undefined;
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
     const before = units[i - 1];

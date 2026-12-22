@@ -19,6 +19,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, Unit } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
@@ -364,12 +365,12 @@ describe("enforce-rows: the unit positions", () => {
 
 describe("enforce-rows: a word rule's letters", () => {
   it("reads the letters the word rule lists, and no other", () => {
-    const letters = ["z", "d", "b", "x", "y", "g", "v", "h", "w", "th"];
+    const roles = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner, ROLE.act, ROLE.adjective, ROLE.verb, ROLE.adverb, ROLE.nextDescriber, ROLE.stance];
     assert.deepEqual(
-      ["nameInstanceSlot", "unpickedHost"].map((id) => letters.filter((pos) => wordRuleAllows(id, pos))),
+      ["nameInstanceSlot", "unpickedHost"].map((id) => roles.filter((pos) => wordRuleAllows(id, pos))),
       [
-        ["z", "d", "b", "x", "y"],
-        ["g", "h", "w", "th"],
+        [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner, ROLE.act],
+        [ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance],
       ],
     );
   });

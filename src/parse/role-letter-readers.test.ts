@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { wholeStem } from "./resolve.js";
 import { spanFrontAt, writingSpanEnd } from "./span-scan.js";
+import { ROLE } from "./role-jobs.js";
 import { joinByPos } from "./tokens.js";
 import { segmentUtterance } from "./tokenize.js";
 import { parseWord } from "./word.js";
@@ -16,8 +17,8 @@ const traded = movedFormInventory(inventory, "form.roleLetter", new Map([["z", "
 
 describe("role letter readers under a trade", () => {
   it("keys each join token by the letter's code", () => {
-    assert.equal(joinByPos(traded)["z"], joinByPos(inventory)["z"]);
-    assert.equal(joinByPos(traded)["g"], joinByPos(inventory)["g"]);
+    assert.equal(joinByPos(traded)[ROLE.subject], joinByPos(inventory)[ROLE.subject]);
+    assert.equal(joinByPos(traded)[ROLE.adjective], joinByPos(inventory)[ROLE.adjective]);
   });
 
   it("finds a span's front, and a lone role letter against a brace, as the inventory spells them", () => {

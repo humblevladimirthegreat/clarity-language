@@ -19,6 +19,7 @@ import { Projector } from "../realize/meaning.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { spokenMarker } from "../parse/number-marker.js";
 import { extraNounCode } from "../parse/hook-members.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /**
  * One (part key, field) row: uncarried count, carried count, how many uncarried values the key holds (`inKey`), how many
@@ -78,7 +79,7 @@ export function wordFields(word: LexWord, inventory: FormInventory, onTerm = fal
     ending: word.ending,
     plural: word.plural ? "x" : undefined,
     resumeSense: word.resumeSense,
-    pos: onTerm ? undefined : word.pos,
+    pos: onTerm || word.pos === undefined ? undefined : roleCode(word.pos),
     gl: word.gl ? "x" : undefined,
     bl: word.bl ? "x" : undefined,
     root: family.kind === "content" ? family.roots.join("") : undefined,

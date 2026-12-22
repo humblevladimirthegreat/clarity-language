@@ -30,6 +30,7 @@ import type {
 } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";
@@ -105,7 +106,7 @@ export function isScaleShared(item: CoordShared): item is ScaleShared {
 
 /** A shared `/ɡ/` package (adjective shared by every conjunct). */
 export function isSharedGPackage(item: CoordShared): item is GPackage {
-  return item.word.pos === "g";
+  return item.word.pos === ROLE.adjective;
 }
 
 /** Kind reference: standalone `zuan` + the kind on shared `/ɡ/` names the kind itself (joins.md § kind reference). */
@@ -125,7 +126,7 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
  * (`gebem gahum blugalal`, because-and-iff.md#choosing-a-hinge).
  */
 function stacksGHinge(lead: GPackage | undefined, hinge: GPackage | undefined): boolean {
-  const isHinge = (adj: GPackage | undefined) => adj?.word.pos === "g" && adj.word.reading === "overlay" && adj.word.overlay?.kind === "clause_hinge";
+  const isHinge = (adj: GPackage | undefined) => adj?.word.pos === ROLE.adjective && adj.word.reading === "overlay" && adj.word.overlay?.kind === "clause_hinge";
   return isHinge(lead) && !lead!.hosted && isHinge(hinge) && !!hinge!.hosted;
 }
 
@@ -170,7 +171,7 @@ export function isGreeting(clause: Clause): boolean {
 
 /** A shared `/h/` or `/th/` unit. */
 export function isSharedHUnit(item: CoordShared): item is HUnit {
-  return item.word.pos === "h" || item.word.pos === "th";
+  return item.word.pos === ROLE.adverb || item.word.pos === ROLE.stance;
 }
 
 /**
@@ -349,7 +350,7 @@ function visitShared(join: LexWord | undefined, shared: CoordShared[], v: Visito
   for (const item of shared) {
     const node: AstNode = { kind: "shared", join, item };
     if (v.enter?.(node) === SKIP) continue;
-    if (item.word.pos === "g") visitGPackage(item as GPackage, v);
+    if (item.word.pos === ROLE.adjective) visitGPackage(item as GPackage, v);
     else visitHUnit(item as HUnit, v);
     v.exit?.(node);
   }

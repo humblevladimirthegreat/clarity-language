@@ -26,6 +26,7 @@ import {
 } from "./rewrite.js";
 import { posPrefix } from "../parse/written-forms.js";
 import { endingCode } from "../parse/ending-jobs.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** One `--insert-before` / `--insert-after` flag: `text` goes next to the hit's term `index` (1-based). */
 export type IndexedText = { index: number; text: string };
@@ -105,7 +106,7 @@ function templateValue(name: string, item: FoundWord, raw: string, maps: FieldMa
       return roots.length === 0 ? lacks : { problem: `--replace: the word has ${roots.length} roots, {root} names one` };
     }
     case "pos":
-      return word.pos ? { value: word.pos } : lacks;
+      return word.pos ? { value: roleCode(word.pos) } : lacks;
     case "stem": {
       const prefix = posPrefix(word);
       return prefix && raw.startsWith(prefix) ? { value: raw.slice(prefix.length) } : lacks;

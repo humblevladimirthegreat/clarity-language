@@ -42,6 +42,7 @@ import {
 import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
 import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -297,7 +298,7 @@ function contentWordSet(set: string): boolean {
       jobs.every((job) => spellingRoot(inventory, set, job).set === set) &&
       Object.values(byJob).every((form) => {
         const word = tryParseWord(form);
-        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(word.pos);
+        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(roleCode(word.pos));
       });
     contentWordSets.set(set, known);
   }

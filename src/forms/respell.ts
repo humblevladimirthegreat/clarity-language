@@ -12,6 +12,8 @@ import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
 import { actWordJob, codeInventory } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
@@ -382,8 +384,8 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
  * A word's kind for a resume, as the resolver binds one (resume-sense.md#resume-sense): the noun roles `/z/`, `/d/`,
  * `/b/` one kind, every other role letter its own (`bindContent`, src/parse/resolve-anaphor.ts).
  */
-function resumeKind(pos: string | undefined): string {
-  return pos === "z" || pos === "d" || pos === "b" ? "noun" : (pos ?? "");
+function resumeKind(pos: Pos | undefined): string {
+  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos === undefined ? "" : roleCode(pos);
 }
 
 /**

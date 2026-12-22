@@ -7134,7 +7134,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "844a21366349",
+    "hash": "c65b883a48f7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7334,7 +7334,7 @@
     "tracked": true
   },
   "src/parse/role-letter-readers.test.ts": {
-    "hash": "afe225a9242b",
+    "hash": "a18dd112b48c",
     "reads": [
       "package.json",
       "src/parse/word.peggy",

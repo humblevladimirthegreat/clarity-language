@@ -51,6 +51,8 @@ import { thing } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE, roleOfCode } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -79,7 +81,7 @@ function edgeWords(left: LeftEdge): Set<LexWord> {
 function carries(frame: Frame, edge: Set<LexWord>): boolean {
   const word = frame.words[0];
   if (frame.key.startsWith("edge:")) return false;
-  return !word || (!edge.has(word) && word.pos !== "th");
+  return !word || (!edge.has(word) && word.pos !== ROLE.stance);
 }
 
 /**
@@ -180,10 +182,10 @@ function swap<T>(value: T, puts: ReadonlyMap<object, unknown>, done = new Map<ob
 }
 
 /** The reply's words of one letter group: those that fill a blank (`fills`), or the rest. */
-function partsOf(reply: Reading, keep: (letter: string | undefined) => boolean): Parts {
+function partsOf(reply: Reading, keep: (role: Pos | undefined) => boolean): Parts {
   const { claim } = reply;
   const roles: Claim["roles"] = {};
-  for (const [letter, term] of Object.entries(claim.roles) as [keyof Claim["roles"], Term][]) if (keep(letter)) roles[letter] = term;
+  for (const [letter, term] of Object.entries(claim.roles) as [keyof Claim["roles"], Term][]) if (keep(roleOfCode(letter))) roles[letter] = term;
   const frames = reply.frames.filter((f) => keep(f.words[0]?.pos));
   const kept = new Set(frames);
   return {
@@ -191,9 +193,9 @@ function partsOf(reply: Reading, keep: (letter: string | undefined) => boolean):
     order: reply.order.filter((o) => kept.has(o.over) && kept.has(o.under)),
     unordered: reply.unordered.filter(([a, b]) => kept.has(a) && kept.has(b)),
     claim: {
-      ...(claim.verb && keep("v") ? { verb: claim.verb } : {}),
+      ...(claim.verb && keep(ROLE.verb) ? { verb: claim.verb } : {}),
       roles,
-      predicate: keep("g") ? claim.predicate : [],
+      predicate: keep(ROLE.adjective) ? claim.predicate : [],
       details: claim.details.filter((d) => keep(d.words[0]?.pos)),
     },
   };
@@ -293,8 +295,8 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   const holder = blanks.length ? holderOf(base, blanks[0]!) : undefined;
   if (holder && holder !== base) {
     // D8: the blank sits in a nested reading. Its filler goes there; the rest of the reply covers the whole clause.
-    const letters = new Set<string>(blanks.flatMap((word) => (word.pos ? [word.pos] : [])));
-    const fills = (letter: string | undefined): boolean => letter !== undefined && letters.has(letter);
+    const letters = new Set<Pos>(blanks.flatMap((word) => (word.pos ? [word.pos] : [])));
+    const fills = (role: Pos | undefined): boolean => role !== undefined && letters.has(role);
     const filled = merge(own(holder), partsOf(reply, fills), blanks);
     const inner: Reading = { ...holder, ...filled };
     const top = own(base, carry);
@@ -492,14 +494,14 @@ function findDetail(value: unknown, test: (detail: Detail) => boolean, seen = ne
  * rebuilt clause, they cover it, as any added frame does.
  */
 function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[]): void {
-  const th = host.kind === "word" && host.word.pos === "th" ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
+  const th = host.kind === "word" && host.word.pos === ROLE.stance ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
   if (th) return gradeFrame(reply, th, w);
   const holds = (list: readonly { words: LexWord[] }[] | undefined): boolean => !!list?.some((x) => x.words.some((word) => blanks.includes(word)));
   const target =
     host.kind === "blank"
       ? blanks.length > 0 ? findDetail([reply.frames, reply.claim], (d) => holds(d.frames) || holds(d.details)) : undefined
       : host.kind === "predicate"
-        ? findDetail(reply.claim.predicate, (d) => d.words[0]?.pos === "g")
+        ? findDetail(reply.claim.predicate, (d) => d.words[0]?.pos === ROLE.adjective)
         : findDetail([reply.frames, reply.claim], (d) => d.words[0] === host.word);
   if (!target) {
     const covers: FrameOrder[] = w.frames.flatMap((over) => reply.frames.map((under) => ({ over, under, kind: "rule" as const, anchors: [ANCHOR] })));
@@ -547,7 +549,7 @@ function gradeFrame(reply: Reading, frame: Frame, w: WParts): void {
 
 /** D6: the frame of the `/th/` word a lone `/w/` reply grades, in the reading that said it. */
 function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Frame | undefined {
-  if (host?.kind !== "word" || host.word.pos !== "th") return undefined;
+  if (host?.kind !== "word" || host.word.pos !== ROLE.stance) return undefined;
   for (const reading of readings) {
     const frame = holderOf(reading, host.word)?.frames.find((f) => f.words[0] === host.word);
     if (frame) return frame;

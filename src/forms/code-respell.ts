@@ -17,6 +17,7 @@ import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
 import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, resumeOnStem, stemOf, type Inventory, type TradeSlot } from "./respell.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
 const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
@@ -81,7 +82,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
         }
       }
       else if (row.part === "rootEnding") for (const pos of roleCodes()) put(senses, pos + code, written, row.set);
-      else if (row.part === "seriesEnding") for (const pos of row.after ?? []) put(senses, pos + code, written, row.set);
+      else if (row.part === "seriesEnding") for (const pos of row.after ?? []) put(senses, roleCode(pos) + code, written, row.set);
       else put(slot(row.part === "roleLetter" ? "pos" : row.part), code, written, row.set);
     }
   }

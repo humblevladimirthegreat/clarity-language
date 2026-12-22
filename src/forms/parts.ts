@@ -9,6 +9,7 @@ import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.
@@ -139,8 +140,8 @@ class Layout {
 /** The role letter, and the `l` of a `gl-` / `bl-` word. */
 function prefix(layout: Layout, word: MorphWord): void {
   if (!word.pos) return;
-  layout.take("pos", word.pos);
-  if (posPrefix(word).length > word.pos.length) layout.take("bound", "l");
+  layout.take("pos", roleCode(word.pos));
+  if (posPrefix(word).length > roleCode(word.pos).length) layout.take("bound", "l");
 }
 
 const WRITING_MARKERS = ["_-", "+-", "#-", "_#", "#", "+", "-", "_"] as const;

@@ -48,8 +48,10 @@ import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, b
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
+import { ROLE } from "./role-jobs.js";
+import type { Pos } from "./types.js";
 
-const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
+const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
 
 /**
  * A word that a later **-r** can resume: a content word by its whole stem and pinned sense (pronouns.md#resume-r), a
@@ -280,7 +282,7 @@ function roleStem(word: LexWord, inventory: FormInventory): string | undefined {
 
 /** Whether a word is a question force: a `/y/` join word of the `e` series (`yel`, `yem`; questions.md#question). */
 export function isQuestionForce(word: LexWord | undefined): boolean {
-  if (!word || word.pos !== "y" || word.family.kind !== "joinMarker") return false;
+  if (!word || word.pos !== ROLE.act || word.family.kind !== "joinMarker") return false;
   return word.family.series === SERIES.orExactlyOne;
 }
 
@@ -318,7 +320,7 @@ function isNumberAnaphor(word: LexWord): boolean {
 export const rolePronounRoots = closedDerived(() => new Set([CLOSED.microphone, CLOSED.headphones, CLOSED.handshake]));
 
 export function isNounSlot(word: LexWord): boolean {
-  return word.pos === "z" || word.pos === "d" || word.pos === "b";
+  return word.pos === ROLE.subject || word.pos === ROLE.object || word.pos === ROLE.extraNoun;
 }
 
 function singleRoot(word: LexWord): string | undefined {
@@ -409,7 +411,7 @@ function bindTopic(ctx: Ctx, pronoun: LexWord): void {
  * it is only that linker again; a return to any other word makes that thing the topic (topic.md#topic).
  */
 function isLinkerAgain(ctx: Ctx, word: LexWord): boolean {
-  if (word.pos !== "x") return false;
+  if (word.pos !== ROLE.joiner) return false;
   return ctx.linkerReturns.has(word) || !["introduce", "return"].includes(topicEffect(word, ctx.inventory));
 }
 
@@ -758,7 +760,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
 
 /** A time hinge (`halam`, `harum`, …) or an `/h/` hooked join: its landmark is a time. */
 function hostsTime(host: LexWord | undefined): boolean {
-  if (!host || host.pos !== "h") return false;
+  if (!host || host.pos !== ROLE.adverb) return false;
   if (joinHook(host)) return true;
   return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
@@ -818,7 +820,7 @@ function pushGap(ctx: Ctx, word: LexWord): void {
   const standIn = ctx.standIn?.family;
   if (standIn?.kind === "joinMarker" && standIn.series === SERIES.orExactlyOne) ctx.innerGaps.push(word);
   else if (ctx.question) ctx.gaps.push(word);
-  else if (word.pos === "th" && word.family.kind === "joinMarker" && STACKED_SERIES.has(word.family.series)) throw new ConstructionError("stackedJoinResume", word.raw);
+  else if (word.pos === ROLE.stance && word.family.kind === "joinMarker" && STACKED_SERIES.has(word.family.series)) throw new ConstructionError("stackedJoinResume", word.raw);
 }
 
 /** The stacked series, each of two vowels (`ao`, `ua`, `uo`, `ae`, `oe`, `ue`): a `/th/` **-r** on one is a word only as a blank. */
@@ -858,7 +860,7 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
   }
   const hook = joinHook(word);
   if (!hook?.endsWith(endingCode(ENDING.resume))) return;
-  const time = word.pos === "h";
+  const time = word.pos === ROLE.adverb;
   const found = [...ctx.landmarks].reverse().find((landmark) => !time || landmark.time);
   ctx.anaphors.push({ pronoun: word, kind: "landmark", ...(found ? { antecedent: found.word } : {}) });
 }
@@ -1159,7 +1161,7 @@ export function fillAnswers(
     const roleOf = (word: LexWord): BlankRole | undefined => {
       if (rangeBlanks.has(word)) return rangeBlanks.get(word);
       if (isDigitlessNumberBlank(word)) return "number";
-      return word.pos === "z" || word.pos === "d" || word.pos === "b" ? word.pos : undefined;
+      return word.pos === ROLE.subject || word.pos === ROLE.object || word.pos === ROLE.extraNoun ? word.pos : undefined;
     };
     if (body.fragment) {
       const ask = asks.find((record) => record.utteranceIndex === i - 1);
@@ -1183,7 +1185,7 @@ export function fillAnswers(
     const blanks = ask.gaps;
     const units = body.clause.units;
     const kind = verblessKind(utterances, context, i, 0);
-    const loneVerb = units.length === 1 && units[0]!.kind === "vp" && blanks.some((blank) => blank.pos === "v");
+    const loneVerb = units.length === 1 && units[0]!.kind === "vp" && blanks.some((blank) => blank.pos === ROLE.verb);
     if (!(kind === "shortReply" || kind === "claim" || loneVerb)) return;
     // A blank keeps its letter: a range blank its ends' role, any other blank its own letter. A number blank takes a citation.
     const letters = blanks.map((blank) => roleOf(blank) ?? blank.pos);
@@ -1198,7 +1200,7 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === "th" || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === "v" ? "a lone verb" : `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`)).join(" and ");
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : `${letter === ROLE.adverb ? "an" : "a"} /${letter === ROLE.adjective ? "ɡ" : letter}/ word`)).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));

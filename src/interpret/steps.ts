@@ -14,6 +14,7 @@ import type { LexWord } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
@@ -79,9 +80,9 @@ export function collective(claim: Claim): boolean {
  */
 export function openCount(claim: Claim): boolean {
   const object = claim.roles.d && throughAntecedent(claim.roles.d);
-  const counted = object?.kind === "thing" && object.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === "g" && d.values["marker"] === "+");
+  const counted = object?.kind === "thing" && object.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === ROLE.adjective && d.values["marker"] === "+");
   if (!counted) return false;
-  const perMember = claim.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === "h" && d.values["number"] === "-1" && d.hosted?.kind === "thing" && d.hosted.head.bl === true);
+  const perMember = claim.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === ROLE.adverb && d.values["number"] === "-1" && d.hosted?.kind === "thing" && d.hosted.head.bl === true);
   return !perMember;
 }
 

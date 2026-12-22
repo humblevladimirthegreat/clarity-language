@@ -19,6 +19,7 @@ import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { memberSpelling } from "./set-jobs.js";
 import { spanJobOfColumn, type HookParts } from "./hook-members.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -138,7 +139,7 @@ const HOOKED_JOIN_TIME_RESUME: Readonly<Record<string, string>> = { inThere: "wi
 /** A hooked join's hook, read off the extra-noun grid of `inventory` (`at`, `near`, `there`; hooked-joins.md#hooked-joins). */
 export function hookedJoinHookLabel(hook: string, pos: Pos | undefined, inventory: FormInventory): string {
   const job = jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", hook);
-  if (pos === "h" && job !== undefined && Object.hasOwn(HOOKED_JOIN_TIME_RESUME, job)) return HOOKED_JOIN_TIME_RESUME[job]!;
+  if (pos === ROLE.adverb && job !== undefined && Object.hasOwn(HOOKED_JOIN_TIME_RESUME, job)) return HOOKED_JOIN_TIME_RESUME[job]!;
   return labelOf(hookExtraNoun(inventory), hook, "hooked-join hook");
 }
 
@@ -166,7 +167,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
   const { series } = family;
   const ending = word.ending;
 
-  if ((word.reading === "standInNamed" || ctx.dependentVerb) && word.pos === "v") {
+  if ((word.reading === "standInNamed" || ctx.dependentVerb) && word.pos === ROLE.verb) {
     const verbalDependent: Record<string, [string, string]> = {
       [SERIES.and]: ["state", "offer-as-view"],
       [SERIES.rankMore]: ["command", "request"],
@@ -210,11 +211,11 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
 
   if (word.reading === "listVerb") return listVerbLabel(series);
   if (word.reading === "joinRelation") {
-    if (word.pos === "h" && series === SERIES.not) return "refusing";
+    if (word.pos === ROLE.adverb && series === SERIES.not) return "refusing";
     return labelOf(JOIN_RELATION, series, "join-relation");
   }
 
-  if (word.pos === "y") {
+  if (word.pos === ROLE.act) {
     const act = actWordLabel(word, inventory);
     if (act !== undefined) return act;
   }
@@ -269,7 +270,7 @@ export function fenceJoinLabel(
   if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
       // Stance fill-ask asks for grounds, not a person: each series its own question.
-      const stanceAsk = pos === "th" ? STANCE_FILL_ASK[series] : undefined;
+      const stanceAsk = pos === ROLE.stance ? STANCE_FILL_ASK[series] : undefined;
       if (stanceAsk) return stanceAsk;
       if (series === SERIES.not) return "wh-else";
       if (series === SERIES.orExactlyOne) return "any";
@@ -282,7 +283,7 @@ export function fenceJoinLabel(
     return "something";
   }
 
-  if (ending === ENDING.named && pos === "x") {
+  if (ending === ENDING.named && pos === ROLE.joiner) {
     const sequence: Record<string, string> = {
       [SERIES.and]: "and-then",
       [SERIES.orExactlyOne]: "or-else",
@@ -460,10 +461,10 @@ function stanceNumberLabel(stem: NumberStem): string | null {
 /** A digitless number with an exponent: start and last place, the infinities, a comic hyperbole; null when none fits. */
 function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined): string | null {
   if (stem.marker === "#" && (exp === "e-" || exp === "-")) {
-    return pos === "x" ? "starting-with" : "start-place";
+    return pos === ROLE.joiner ? "starting-with" : "start-place";
   }
   if (stem.marker === "#" && exp === "e") {
-    return pos === "x" ? "finally" : "last-place";
+    return pos === ROLE.joiner ? "finally" : "last-place";
   }
   if (stem.marker === "+" && exp === "e") return "plus-infinity";
   if (stem.marker === "-" && exp === "e") return "minus-infinity";
@@ -481,8 +482,8 @@ function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined):
 /** A number with neither digits nor exponent: an offset, some amount, rank or label; null for a calendar ordinal that fits none. */
 function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory | undefined): string | null {
   // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
-  if (pos === "b" && stem.marker === "+") return "later";
-  if (pos === "b" && stem.marker === "-") return "earlier";
+  if (pos === ROLE.extraNoun && stem.marker === "+") return "later";
+  if (pos === ROLE.extraNoun && stem.marker === "-") return "earlier";
   if (stem.marker === "+") return "more-than-one";
   if (stem.marker === "-") return "negative-unspecified";
   if (stem.marker === "#") return "some-rank";
@@ -510,7 +511,7 @@ function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos
   if (stem.marker === "#") return ordinalEnglish(value);
   if (stem.marker === "+") return cardinalEnglish(value);
   // `/h/` inverse is a partition (÷N, *half as*), not a negative (numbers.md § number as adverb).
-  if (stem.marker === "-") return pos === "h" ? `divided-by-${cardinalEnglish(value)}` : `minus-${cardinalEnglish(value)}`;
+  if (stem.marker === "-") return pos === ROLE.adverb ? `divided-by-${cardinalEnglish(value)}` : `minus-${cardinalEnglish(value)}`;
   return null;
 }
 
@@ -530,7 +531,7 @@ function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | u
   }
   if (job === "plus" && !exp) return body;
   if (job === "minus" && !exp) {
-    if (pos === "h") return body ? `divided-by-${body}` : "divided-by";
+    if (pos === ROLE.adverb) return body ? `divided-by-${body}` : "divided-by";
     return body ? `minus-${body}` : "minus";
   }
   // A rank the ordinals do not spell keeps its marker, with no hyphen, so it never reads as one from the end (`#2,3`,
@@ -558,7 +559,7 @@ function stemMarkerJob(marker: string, inventory: FormInventory | undefined): Nu
  */
 export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory?: FormInventory): string {
   const exp = stem.digitlessExp;
-  if (pos === "th") {
+  if (pos === ROLE.stance) {
     const stance = stanceNumberLabel(stem);
     if (stance) return stance;
   }
@@ -677,7 +678,7 @@ function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTab
 function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
   // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
   const hostForm = `${family.leftRoots[0]}${family.grade ?? endingCode(ENDING.abstract)}`;
-  const host = tables.overlays.get(overlayKey("th", hostForm))?.gloss;
+  const host = tables.overlays.get(overlayKey(roleCode(ROLE.stance), hostForm))?.gloss;
   invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
   // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
   if (word.ending === ENDING.resume) {
@@ -795,7 +796,7 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
   // A degree word glosses by its job, not by the root it is spelled on (very-and-slightly.md#grading-a-quality).
   const degree = degreeJob(word, tables.inventory);
   if (degree) return degreeLabel(degree);
-  if (word.pos === "y" && word.ending === ENDING.concrete && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
+  if (word.pos === ROLE.act && word.ending === ENDING.concrete && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
   if (roots.length === 1) {
     return rootSense(roots[0]!, word.ending, tables, {
       named: isNameEnding(word.ending),
@@ -893,7 +894,7 @@ export function rootSense(
     return ending === ENDING.concrete ? "microphone" : "speaker";
   }
 
-  const nounSlot = opts.holder || opts.pos === undefined || opts.pos === "z" || opts.pos === "d" || opts.pos === "b";
+  const nounSlot = opts.holder || opts.pos === undefined || opts.pos === ROLE.subject || opts.pos === ROLE.object || opts.pos === ROLE.extraNoun;
   if (ending === ENDING.named && nounSlot && markedPronoun()[root]) return markedPronoun()[root]!;
 
   if (ending === ENDING.named || opts.named) {

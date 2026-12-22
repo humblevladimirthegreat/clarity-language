@@ -30,6 +30,7 @@ import type {
   BoundJoin,
 } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** One node of a line's phrase-bracket tree: a word (`i` is its index in the line), a `[ … ]` group, or sentence punctuation. */
 export type GlossNode =
@@ -90,7 +91,7 @@ function boundSlot(cur: Cursor, bound: LexWord | undefined, join: BoundJoin | un
 }
 
 function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {
-  return item.word.pos === "g" ? gPackage(cur, item as GPackage) : hUnit(cur, item as HUnit);
+  return item.word.pos === ROLE.adjective ? gPackage(cur, item as GPackage) : hUnit(cur, item as HUnit);
 }
 
 function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
@@ -424,10 +425,10 @@ function tuckClaimWords(nodes: GlossNode[], words: LexWord[]): void {
   const claim = (node: GlossNode): boolean => {
     const idx = leaves(node);
     if (idx.length === 0) return false;
-    if (idx.every((i) => words[i]!.pos === "th" || isClauseAdverb(words[i]!))) return true;
+    if (idx.every((i) => words[i]!.pos === ROLE.stance || isClauseAdverb(words[i]!))) return true;
     // A floating `/h/` unit: the `/h/` word first, then only its own `/w/`, `/h/` and `bl-` words.
     const head = words[Math.min(...idx)]!;
-    return head.pos === "h" && idx.every((i) => words[i]!.pos !== "v" && words[i]!.pos !== "z" && words[i]!.pos !== "d");
+    return head.pos === ROLE.adverb && idx.every((i) => words[i]!.pos !== ROLE.verb && words[i]!.pos !== ROLE.subject && words[i]!.pos !== ROLE.object);
   };
   const span = (node: GlossNode): [number, number] => {
     const idx = leaves(node);

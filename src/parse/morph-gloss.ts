@@ -51,6 +51,8 @@ import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, spanHookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING } from "./ending-jobs.js";
 import { hookCode, hookParts } from "./hook-members.js";
+import { ROLE, roleCode } from "./role-jobs.js";
+import type { Pos } from "./types.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -225,17 +227,17 @@ function scaleIndexes(parsed: ParseResult | undefined): Set<number> {
 /** `/ɡ/` `g-N` (whole N ≥ 2) right after a plain **-l** noun ([numbers-applied § Fractions](../../docs/grammar/measures-and-percent.md#fractions)). */
 function isFraction(word: LexWord, prev: LexWord | undefined): boolean {
   const family = word.family;
-  if (family.kind !== "number" || word.pos !== "g" || family.stem.marker !== "-" || family.stem.digitlessExp) return false;
+  if (family.kind !== "number" || word.pos !== ROLE.adjective || family.stem.marker !== "-" || family.stem.digitlessExp) return false;
   const [group, ...rest] = family.stem.groups;
   if (!group?.mantissa || rest.length || group.exponentDigits || group.decimal || group.percent) return false;
   if (Number(group.mantissa) < 2) return false;
   if (isCountBefore(prev)) return true;
-  return prev?.family.kind === "content" && (prev.ending === ENDING.concrete || prev.ending === ENDING.nameInstance) && (prev.pos === "z" || prev.pos === "d" || prev.pos === "b");
+  return prev?.family.kind === "content" && (prev.ending === ENDING.concrete || prev.ending === ENDING.nameInstance) && (prev.pos === ROLE.subject || prev.pos === ROLE.object || prev.pos === ROLE.extraNoun);
 }
 
 /** A plain `/ɡ/` count (`g+N`) right before `g-M`: the numerator of *two thirds*, in any slot, after a unit too. */
 function isCountBefore(prev: LexWord | undefined): boolean {
-  if (prev?.family.kind !== "number" || prev.pos !== "g" || prev.ending !== ENDING.concrete) return false;
+  if (prev?.family.kind !== "number" || prev.pos !== ROLE.adjective || prev.ending !== ENDING.concrete) return false;
   const { marker, groups, digitlessExp } = prev.family.stem;
   const only = groups[0];
   return (
@@ -257,7 +259,7 @@ function fractionGloss(word: LexWord): string {
 
 function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string {
   if (ctx.fraction) return fractionGloss(word);
-  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(word.pos, word.family.writingEndingMark === "~" || word.ending === ENDING.abstract) : undefined;
+  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(roleCode(word.pos), word.family.writingEndingMark === "~" || word.ending === ENDING.abstract) : undefined;
   if (scale) return scale;
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
@@ -268,7 +270,7 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
   const named = instance || family.marks.includes("@") ? "NAME." : "";
   const about = family.marks.includes("~") ? ".about" : "";
   const label = `${named}${WRITTEN_SPAN[family.bracket]}${instance ? ".instance" : ""}${about}`;
-  const prefix = word.gl ? "gl-" : word.bl ? "bl-" : word.pos ? `${word.pos}-` : "";
+  const prefix = word.gl ? "gl-" : word.bl ? "bl-" : word.pos ? `${roleCode(word.pos)}-` : "";
   let inner = "";
   if (payload) {
     if (family.bracket === "<") inner = quotePayload(payload);
@@ -326,7 +328,7 @@ function analyzeLine(
   const collectClause = (clause: ParseResult["utterances"][number]["bodies"][number]["clause"]): void => {
     const dependent = clause.dependent;
     if (!dependent) return;
-    if (dependent.orodo.pos === "v" && dependent.orodo.at !== undefined) dependentVerbIndexes.add(dependent.orodo.at);
+    if (dependent.orodo.pos === ROLE.verb && dependent.orodo.at !== undefined) dependentVerbIndexes.add(dependent.orodo.at);
     collectClause(dependent.clause);
   };
   parsed?.utterances.forEach((utterance) => utterance.bodies.forEach((body) => collectClause(body.clause)));
@@ -438,7 +440,7 @@ function contextFor(
     // A `/w/` restrictor is listed only after a `/w/` word, whose occasions sit in the adjective's bracket; an `/h/` word
     // before it lists only an `/h/` restrictor, so the gloss agrees with the reader (restrictors.md). A `/th/` word is no
     // occasion (scope.ts `restrictorOccasions`): `hual` after a motive word is bare *always* (for-a-sake.md#sake-preference).
-    const listedAfter: readonly string[] = word.pos === "w" ? ["w"] : ["h", "w"];
+    const listedAfter: readonly Pos[] = word.pos === ROLE.nextDescriber ? [ROLE.nextDescriber] : [ROLE.adverb, ROLE.nextDescriber];
     ctx.restrictorListed = Boolean(prev?.pos && listedAfter.includes(prev.pos));
   }
   return ctx;

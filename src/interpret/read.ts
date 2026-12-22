@@ -49,6 +49,7 @@ import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-c
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -132,13 +133,13 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     here.reading.claim.details.push(aside);
     return;
   }
-  if (word.pos === "th" && word.family.kind === "joinMarker" && unit.closes?.length) {
+  if (word.pos === ROLE.stance && word.family.kind === "joinMarker" && unit.closes?.length) {
     readStanceList(unit, key, here);
     return;
   }
   // An asked standalone `-r` join of any vowel (`yel thar …`, `yel thuar …`) is the fill-ask blank for the grounds, an
   // adverb detail, before its series' row: "Every vowel takes `-r` there" (verb-and-stance-joins.md#standalone-stance-joins).
-  if (word.pos === "th" && word.family.kind === "joinMarker" && word.ending === ENDING.resume && !standalone && here.ctx.blanks.has(word)) {
+  if (word.pos === ROLE.stance && word.family.kind === "joinMarker" && word.ending === ENDING.resume && !standalone && here.ctx.blanks.has(word)) {
     here.reading.claim.details.push(detailOf(key, word, "adverb", here.ctx.options.tables));
     return;
   }
@@ -146,7 +147,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // adverb such as `hanurul` sits, and no restrictor frame (fill-ask-jobs.md#when). One with occasions before it keeps
   // the frame the scope stage filed (scope.ts `clauseFrames`).
   const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
-  if (word.pos === "h" && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
+  if (word.pos === ROLE.adverb && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
     here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb", here.ctx.options.tables), hosted: buildHeadTerm(word, here, clause) });
     return;
   }
@@ -203,7 +204,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     here.reading.links.push(valuedLink(key.startsWith("lexReading:standInBack") ? "standInBack" : "standIn", key, [word], here.ctx.options.tables));
     return;
   }
-  const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === "w" ? "degree" : "adverb") : "adverb";
+  const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === ROLE.nextDescriber ? "degree" : "adverb") : "adverb";
   const detail = detailOf(key, word, kind, here.ctx.options.tables);
   resumedRelation(word, here, detail.values);
   for (const w of unit.modifiers) modifier(w, here, detail);
@@ -300,7 +301,7 @@ export function holderFrame(word: LexWord, here: Here): Frame {
   if (family.kind !== "x" || !tables) return holder;
   // Only the channels and MAY take a holder (holder.md#naming-a-holder), so the host is always an overlay row.
   const hostForm = `${family.leftRoots[0]}${family.grade ?? ""}`;
-  const row = tables.overlays.get(overlayKey("th", hostForm));
+  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), hostForm));
   invariant(row, () => `holder word on \`${hostForm}\` has no host overlay row`);
   const host = frameOf(`overlay:${row.kind}:th`, word, here);
   host.values = { ...holderHostValues(word, tables), ...host.values };
@@ -352,7 +353,7 @@ function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: 
     },
     exit: () => void parents.pop(),
   });
-  const last = words.filter((w) => w.pos !== "w").at(-1);
+  const last = words.filter((w) => w.pos !== ROLE.nextDescriber).at(-1);
   const term = last ? here.ctx.terms.get(last) : undefined;
   if (!term || !("details" in term)) return undefined;
   const host = term as { details?: Detail[] };
@@ -375,7 +376,7 @@ function titleLeft(unit: Unit, clause: Clause): string | undefined {
       return "h";
     case "np": {
       let pos: string | undefined;
-      visitUnit(before, { word: (w) => void (pos ??= w.pos === "z" || w.pos === "d" || w.pos === "b" ? w.pos : undefined) });
+      visitUnit(before, { word: (w) => void (pos ??= w.pos === ROLE.subject || w.pos === ROLE.object || w.pos === ROLE.extraNoun ? roleCode(w.pos) : undefined) });
       return pos;
     }
     // fallback: no unit before the hook, or one with no role letter (a hook, a join): nothing is titled
@@ -510,7 +511,7 @@ function eachOtherRelations(reading: Reading): void {
 /** `hewum` / `hewul`, root `ewu` on `/h/` in `-m` or `-l` with no `bl-` word (collectives.md#reciprocal). */
 function isReciprocal(detail: Detail): boolean {
   const word = detail.words.length === 1 ? detail.words[0]! : undefined;
-  if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== "h" || word.plural) return false;
+  if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== ROLE.adverb || word.plural) return false;
   return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === ENDING.abstract || word.ending === ENDING.concrete);
 }
 
@@ -538,7 +539,7 @@ function countedNumber(unit: Unit | undefined): { level: "z" | "d" | "b"; number
 }
 
 function isNumberAdj(pkg: GPackage): boolean {
-  return pkg.word.pos === "g" && pkg.word.reading === "number" && pkg.word.family.kind === "number";
+  return pkg.word.pos === ROLE.adjective && pkg.word.reading === "number" && pkg.word.family.kind === "number";
 }
 
 /**

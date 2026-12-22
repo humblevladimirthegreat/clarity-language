@@ -11,7 +11,8 @@ import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
 import type { Series } from "./series-jobs.js";
 import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
-import type { Ending } from "./types.js";
+import type { Ending, Pos } from "./types.js";
+import { roleCode } from "./role-jobs.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -20,7 +21,7 @@ export type CodeSets = CodeSetName | readonly CodeSetName[];
  * Where a word is read or written: its role letter, which a row's `after` must hold; and the overlay rows keyed by
  * `overlayKey`, which a `sense` member must have a row in on that letter.
  */
-export type CodeSite = { readonly pos?: string; readonly overlays?: ReadonlyMap<string, unknown> };
+export type CodeSite = { readonly pos?: Pos; readonly overlays?: ReadonlyMap<string, unknown> };
 
 const setsOf = (sets: CodeSets): readonly CodeSetName[] => (typeof sets === "string" ? [sets] : (sets as readonly CodeSetName[]));
 
@@ -91,7 +92,7 @@ export function codeMember(sets: CodeSets, code: string, inventory: FormInventor
     if (job === undefined) continue;
     const member = formOfJob(inventory, set, job);
     if (row.part !== "sense" || !at?.overlays) return { set, member };
-    if (at.pos === undefined || !at.overlays.has(overlayKey(at.pos, member))) continue;
+    if (at.pos === undefined || !at.overlays.has(overlayKey(roleCode(at.pos), member))) continue;
     if (member !== code) return { set, member };
     same ??= { set, member };
   }

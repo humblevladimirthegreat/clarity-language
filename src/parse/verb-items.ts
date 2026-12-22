@@ -16,6 +16,7 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
 import type { Clause, IslandUnit, LexWord, Unit, VpCoord } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 function isNp(unit: Unit | undefined, level: "z" | "d" | "b"): boolean {
   return unit?.kind === "np" && unit.coord.level === level;
@@ -45,7 +46,7 @@ function itemWord(units: Unit[], index: number): boolean {
 
 /** A `/th/` stance word or an intention adverb: on the whole claim wherever it sits (can-and-cant.md#intention-adverbs). */
 function onClaim(unit: Unit): boolean {
-  return unit.kind === "h" && (unit.unit.word.pos === "th" || isClauseAdverb(unit.unit.word));
+  return unit.kind === "h" && (unit.unit.word.pos === ROLE.stance || isClauseAdverb(unit.unit.word));
 }
 
 /** A plain `/h/` adverb: not a claim word. */

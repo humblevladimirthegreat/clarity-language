@@ -13,10 +13,11 @@ import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from 
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
-import type { AnaphorBind, Clause, ClauseCoord, LexWord, Unit } from "./types.js";
-import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
+import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
+import { checkSlot, type SlotTables, slotMatches, slotRoles, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "./number-body.js";
 import { ENDING } from "./ending-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -34,11 +35,11 @@ export const PREDICATES: Record<string, WordPredicate> = {
   // `/th/` on the record or scroll root, any ending but `-n` (D-42): no slot field names a closed root, and a slot names one root.
   retiredChannelRoot: (word) => {
     const root = word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
-    return word.pos === "th" && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== ENDING.named;
+    return word.pos === ROLE.stance && (root === CLOSED.record || root === CLOSED.scroll) && word.ending !== ENDING.named;
   },
   // A `/th/` likelihood with `%` or over 100 (number-roles.md#number-as-stance-by-marker): no slot field bounds the value
   // of a body with a point, an exponent or groups.
-  stanceLikelihoodRange: (word) => word.pos === "th" && word.family.kind === "number" && likelihoodOutOfRange(word.family.stem),
+  stanceLikelihoodRange: (word) => word.pos === ROLE.stance && word.family.kind === "number" && likelihoodOutOfRange(word.family.stem),
   // What may follow `uom` (`sentence.hookUnit.zone`): an overlay's kind from the overlay table, a say word's answer, an
   // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
   isZoneStance,
@@ -80,11 +81,11 @@ const CHECKED = new Map<string, RejectionRow>();
 // The word rules of the grammar files (`wordRules`): the letters a feature goes on.
 const WORD_RULES = new Map<string, WordRule>(GRAMMAR_FILES.flatMap((file) => (file.wordRules ?? []).map((rule) => [rule.id, rule] as const)));
 
-/** Whether the word rule `id` lists the letter `pos`: a rule no file holds, or one with no letters, is a build error, not a pass. */
-export function wordRuleAllows(id: string, pos: string): boolean {
+/** Whether the word rule `id` lists the role `pos`: a rule no file holds, or one with no letters, is a build error, not a pass. */
+export function wordRuleAllows(id: string, pos: Pos | undefined): boolean {
   const letters = WORD_RULES.get(id)?.letters;
   if (!letters) throw new Error(`word rule ${id}: no grammar file holds it with letters`);
-  return (letters as readonly string[]).includes(pos);
+  return pos !== undefined && slotRoles(letters).includes(pos);
 }
 
 /** The row the grammar files hold under `id` (a set row's member rows by their own ids), or none. */

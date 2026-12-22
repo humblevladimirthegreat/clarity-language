@@ -1,5 +1,6 @@
 import type { MorphWord, NumberGroup, NumberMarker, NumberStem } from "../parse/types.js";
 import { endingCode } from "../parse/ending-jobs.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** Spoken digit syllables and exponent sign (numbers.md § Counts, § Exponents). */
 export type NumberSyllables = {
@@ -193,7 +194,7 @@ export function numberStemToSpeechStressed(stem: NumberStem, table = NUMBER_SYLL
 
 function posPrefix(word: MorphWord): string {
   if (!word.pos) return "";
-  return word.gl ? "gl" : word.bl ? "bl" : word.pos;
+  return word.gl ? "gl" : word.bl ? "bl" : roleCode(word.pos);
 }
 
 function endingSuffix(word: MorphWord): string {

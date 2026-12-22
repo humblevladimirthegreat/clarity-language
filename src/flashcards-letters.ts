@@ -23,6 +23,7 @@ import { defaultFormInventory } from "./forms/inventory.js";
 import { memberCode, type JobSet, type MemberJob } from "./parse/set-jobs.js";
 import type { Ending } from "./parse/types.js";
 import { hookCode } from "./parse/hook-members.js";
+import { roleCode } from "./parse/role-jobs.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
 export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };
@@ -239,7 +240,7 @@ function seriesLines(series: string, pos: string | undefined): LetterLine[] {
  */
 export function wordLetters(word: string, published: ReadonlyMap<string, PublishedRow>, tables: LetterTables, context: WordContext = {}): LetterLine[] {
   const parsed = parseWord(word);
-  const pos = parsed.pos;
+  const pos = parsed.pos === undefined ? undefined : roleCode(parsed.pos);
   const lines: LetterLine[] = [];
   if (pos && parsed.gl) lines.push({ letters: "gl", text: "role: adjective before the noun" });
   else if (pos) {

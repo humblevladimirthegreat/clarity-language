@@ -26,6 +26,8 @@ import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
 /**
  * A pronoun term. Its antecedent is the word the resolver's bind names: the term already read from that word, whatever
@@ -393,7 +395,7 @@ export function addDetails(term: Term, details: Detail[]): void {
 export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
   const inventory = here.ctx.options.tables?.inventory;
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the degree words by
-  return inventory ? gradesRestrictor(word, inventory) : word.pos === "w" && word.family.kind === "number";
+  return inventory ? gradesRestrictor(word, inventory) : word.pos === ROLE.nextDescriber && word.family.kind === "number";
 }
 
 /** A `/w/` word: a degree detail, or a frame with adjective reach (rule 2). */
@@ -427,7 +429,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   resumedRelation(word, here, detail.values);
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term, as a `/h/` resume's is.
-  if (word.pos === "w" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
+  if (word.pos === ROLE.nextDescriber && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
   // A digitless `-r` degree number under a question is the blank *how big?* (digitless-exponents.md#how-big), hosted as
   // a count's blank is (`headDetail`).
   else if (here.ctx.blanks.has(word) && word.family.kind === "number") detail.hosted = { kind: "blank", word };
@@ -486,7 +488,7 @@ function unitAmounts(details: Detail[]): Detail[] {
   for (const detail of details) {
     const unit = out.at(-1);
     const word = unit?.words.length === 1 ? unit.words[0]! : undefined;
-    if (unit && word && word.pos === "g" && isUnitWord(word) && !unit.hosted && !unit.details?.some((d) => detailNumber(d)) && detailNumber(detail)) {
+    if (unit && word && word.pos === ROLE.adjective && isUnitWord(word) && !unit.hosted && !unit.details?.some((d) => detailNumber(d)) && detailNumber(detail)) {
       unit.details = [...(unit.details ?? []), detail];
     } else out.push(detail);
   }
@@ -615,7 +617,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
 }
 
 /** The scale a digitless `/h/` or `/b/` number shared after a rank join ranks on, by its letter (comparative-arity.md#frequency-scale, #time-scale). */
-const DIGITLESS_SCALE: Record<string, string> = { h: "frequency", b: "time" };
+const DIGITLESS_SCALE: Partial<Record<Pos, string>> = { [ROLE.adverb]: "frequency", [ROLE.extraNoun]: "time" };
 
 /**
  * The scale a digitless `/ɡ/` number shared after a rank join ranks on: the number's own kind, by its marker
@@ -631,7 +633,7 @@ const KIND_SCALE: Record<string, string> = { "+": "amount", "#": "rank", "#-": "
  */
 export function readCovarying(members: Reading[], words: LexWord[], join: LexWord, here: Here): void {
   const scales = words.map((word, i) => {
-    const scale = (word.pos === "g" ? KIND_SCALE["+"] : DIGITLESS_SCALE[word.pos ?? ""]) ?? "";
+    const scale = (word.pos === ROLE.adjective ? KIND_SCALE["+"] : word.pos === undefined ? undefined : DIGITLESS_SCALE[word.pos]) ?? "";
     const detail = (d: Detail): void => {
       if (d.words.includes(word)) d.values["scale"] = scale;
       d.details?.forEach(detail);
@@ -660,13 +662,13 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
 /** The shared words of one list part (list-structure.md#a-word-for-the-whole-list), each read by its class. */
 function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
   const out = shared.map((item) => {
-    const detail = item.word.pos === "g" ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
+    const detail = item.word.pos === ROLE.adjective ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
     const record = here.ctx.sharedItems.get(item);
     if (record) detail.values["role"] = noKind ? "kind" : record.role;
     // A digitless number as a rank fence's shared word names the scale it ranks on: on `/ɡ/` its own kind by its marker,
     // on `/h/` and `/b/` by its letter (comparative-arity.md#amount-scale, #frequency-scale, #time-scale).
     const pos = item.word.pos;
-    const scale = pos === "g" ? KIND_SCALE[detail.values["marker"] ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
+    const scale = pos === ROLE.adjective ? KIND_SCALE[detail.values["marker"] ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
     const ranked = detail.values["role"] === "scale" || detail.values["role"] === "equative";
     if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values["number"] ?? "")) detail.values["scale"] = scale;
     return detail;
@@ -734,7 +736,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   for (const j of noKind) noKindBinder(j, here);
   // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
   // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
-  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === "z" || join.pos === "d" || join.pos === "b") ? join.pos : undefined;
+  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === ROLE.subject || join.pos === ROLE.object || join.pos === ROLE.extraNoun) ? join.pos : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),
@@ -757,7 +759,7 @@ function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term 
   const frame = frameOf("slot:bar", unit.word, here);
   // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
   // stance-bars.md): the stem alone does not say which word stands there.
-  if (unit.word.pos && !frame.values["pos"]) frame.values["pos"] = unit.word.pos;
+  if (unit.word.pos && !frame.values["pos"]) frame.values["pos"] = roleCode(unit.word.pos);
   if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values["built"] = "ability";
   // A holder seam word as a bar (bars.md#bars, holder.md#naming-a-holder: `thabemalazun`) is its host stance seen by
   // its holder: the host row's gloss, and the holder as the frame's party, as on a holder seam in the clause.
@@ -789,7 +791,7 @@ function kindReference(coord: NpCoord, here: Here, clause: Clause): Term | undef
   if (!part || !isKindReference(part) || part.joinModifiers?.length || part.landmark || part.factor) return undefined;
   if (part.join?.family.kind !== "joinMarker" || part.join.family.hook) return undefined;
   const details = sharedDetails(part.shared, here, clause);
-  const at = details.findIndex((d) => d.kind === "adjective" && d.words.length === 1 && d.words[0]!.pos === "g" && !d.hosted);
+  const at = details.findIndex((d) => d.kind === "adjective" && d.words.length === 1 && d.words[0]!.pos === ROLE.adjective && !d.hosted);
   if (at < 0) return undefined;
   const kind = details[at]!;
   const word = kind.words[0]!;
