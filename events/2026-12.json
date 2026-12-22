@@ -127772,5 +127772,217 @@
       "id": "tooling-follow-ups-2026-12-22",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T14:26:10.337Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-role-letters-words",
+      "kind": "merge-waited",
+      "ms": 123360
+    },
+    "seq": 6682,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:26:10.460Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T14:26:10.444Z",
+      "id": "forms-job-role-letters-words",
+      "kind": "step-begun",
+      "main": "9198e125bbe5cf47f5b7c3681506c4edf7f6a1de",
+      "step": "rebase",
+      "tip": "eabf5f20bbf5ef105f06b99d64f6b1a594a5c7bd"
+    },
+    "seq": 6683,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:26:14.043Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T14:26:14.029Z",
+      "id": "forms-job-role-letters-words",
+      "kind": "step-begun",
+      "main": "9198e125bbe5cf47f5b7c3681506c4edf7f6a1de",
+      "step": "verify",
+      "tip": "45f472fe89c5f4dead8b525fd3022cbd63bb653a"
+    },
+    "seq": 6684,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:24.505Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-role-letters-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6685,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:28.732Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-role-letters-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6686,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:28.806Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T14:29:28.792Z",
+      "id": "forms-job-role-letters-words",
+      "kind": "step-begun",
+      "main": "d1f43f37b20753a7bd471e30ae4a3a3b102a0484",
+      "step": "merge",
+      "tip": "b0ca27dee7f8438f1375270ab4ec5615e8b349f2"
+    },
+    "seq": 6687,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:29.189Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T14:29:29.176Z",
+      "id": "forms-job-role-letters-words",
+      "kind": "step-begun",
+      "main": "c92b7808b6630f02e7afe8bc709c29db8557efea",
+      "step": "fold",
+      "tip": "b0ca27dee7f8438f1375270ab4ec5615e8b349f2"
+    },
+    "seq": 6688,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:29.658Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T14:29:29.645Z",
+      "id": "forms-job-role-letters-words",
+      "kind": "step-begun",
+      "main": "c92b7808b6630f02e7afe8bc709c29db8557efea",
+      "step": "cleanup",
+      "tip": "b0ca27dee7f8438f1375270ab4ec5615e8b349f2"
+    },
+    "seq": 6689,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T14:29:30.488Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 154,
+        "lines": {
+          "backlog": {
+            "added": 119,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 815,
+            "moved": 0,
+            "removed": 589
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 65,
+            "moved": 0,
+            "removed": 57
+          },
+          "test": {
+            "added": 316,
+            "moved": 0,
+            "removed": 256
+          }
+        },
+        "lines_added": 1315,
+        "lines_modified": 889,
+        "lines_removed": 902
+      },
+      "id": "forms-job-role-letters-words",
+      "kind": "done"
+    },
+    "seq": 6690,
+    "subject": {
+      "id": "forms-job-role-letters-words",
+      "kind": "story"
+    }
   }
 ]
