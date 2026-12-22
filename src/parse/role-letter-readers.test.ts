@@ -31,7 +31,7 @@ describe("role letter readers under a trade", () => {
 
   it("cuts a word's whole stem after its front as the inventory writes it", () => {
     const word = parseWord("godozel", wordParserFor(traded));
-    assert.equal(word.pos, "z");
+    assert.equal(word.pos, ROLE.subject);
     assert.equal(wholeStem(word, traded), "odoze");
   });
 });

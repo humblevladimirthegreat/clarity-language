@@ -34,6 +34,7 @@ import { assemble, resolve } from "./gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
 import { shapeRowsOverridden } from "./word-shape-rows.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { ROLE, roleOfCode } from "./role-jobs.js";
 
 const POS = ["z", "d", "b", "v", "g", "w", "h", "th", "x", "y"] as const;
 /** The endings a content root is glossed under when building the index, in the given inventory: **-l**, **-m**, **-n**. */
@@ -339,7 +340,7 @@ function rowLabels(root: string, tables: ClassifyTables): Set<string> {
   const compound = tables.compounds.get(root);
   for (const english of [row?.concrete, row?.abstract, compound?.concrete, compound?.abstract]) if (english) labels.add(hyphenEnglish(english));
   for (const ending of ROOT_ENDINGS) {
-    for (const pos of [...POS, undefined]) {
+    for (const pos of [...POS.map(roleOfCode), undefined]) {
       for (const named of [false, true]) {
         try {
           labels.add(rootSense(root, ending, tables, { named, pos }));
@@ -704,8 +705,8 @@ function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
   const group = (front: string, pos: Pos, hook: string, joins: readonly string[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => spell(front, hook, join)) });
   return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
-    ...(["z", "d", "b", "bl"] as const).flatMap((front) => hooks.map((hook) => group(front, front === "bl" ? "b" : front, hook, joins))),
-    ...[...timeHooks(codes.inventory)].map((hook) => group("h", "h", hook, [...timeJoins(codes.inventory)])),
+    ...(["z", "d", "b", "bl"] as const).flatMap((front) => hooks.map((hook) => group(front, roleOfCode(front === "bl" ? "b" : front), hook, joins))),
+    ...[...timeHooks(codes.inventory)].map((hook) => group("h", ROLE.adverb, hook, [...timeJoins(codes.inventory)])),
   ];
 }
 

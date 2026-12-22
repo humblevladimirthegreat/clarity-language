@@ -10,6 +10,7 @@ import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js"
 import { createClassifyTablesFromRows } from "./classify.js";
 import { wordParserFor } from "./word-grammar.js";
 import { DEFAULT_WORD_PARSER, parseWord } from "./word.js";
+import { ROLE } from "./role-jobs.js";
 
 const base = defaultFormInventory();
 const traded = (set: string, a: string, b: string) => movedFormInventory(base, set, new Map([[a, b], [b, a]]), `${set} traded`);
@@ -27,7 +28,7 @@ describe("word grammar in memory", () => {
     const parser = wordParserFor(traded("form.roleLetter", "z", "d"));
     assert.notEqual(parser, DEFAULT_WORD_PARSER);
     assert.deepEqual(parts(parseWord("dazozon", parser)), parts(parseWord("zazozon")));
-    assert.equal(parseWord("zazozon", parser).pos, "d");
+    assert.equal(parseWord("zazozon", parser).pos, ROLE.object);
     assert.equal(wordParserFor(traded("form.roleLetter", "z", "d")), parser, "one parser per word grammar");
   });
 

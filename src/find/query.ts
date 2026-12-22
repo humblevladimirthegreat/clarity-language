@@ -286,7 +286,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
   const { family } = word;
   switch (key) {
     case "role":
-      return [word.pos ?? ""];
+      return [word.pos === undefined ? "" : roleCode(word.pos)];
     case "ending":
       return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];
     case "root":

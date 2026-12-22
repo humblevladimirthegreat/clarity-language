@@ -8,6 +8,7 @@ import { parseWord } from "../parse/word.js";
 import { formsCorpus, formsSource } from "./corpus.js";
 import { UnspelledWord, wordParts } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** A word's parts as `slot:letters`, a hook written short with its value in brackets. */
 function shown(raw: string): string {
@@ -57,9 +58,9 @@ describe("wordParts", () => {
   }
 
   it("throws on a field it cannot place, and on letters no field explains", () => {
-    const misplaced: MorphWord = { raw: "zual", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "anythingBut" } };
+    const misplaced: MorphWord = { raw: "zual", pos: ROLE.subject, ending: "concrete", family: { kind: "joinMarker", series: "anythingBut" } };
     assert.throws(() => wordParts(misplaced), (error) => error instanceof UnspelledWord && error.word === "zual");
-    const leftover: MorphWord = { raw: "zualx", pos: "z", ending: "concrete", family: { kind: "joinMarker", series: "everythingBut" } };
+    const leftover: MorphWord = { raw: "zualx", pos: ROLE.subject, ending: "concrete", family: { kind: "joinMarker", series: "everythingBut" } };
     assert.throws(() => wordParts(leftover), UnspelledWord);
   });
 });

@@ -10,6 +10,7 @@ import { codeInventory } from "../parse/word-codes.js";
 import { jobOfFormIn } from "../forms/inventory.js";
 import { isSeries, SERIES } from "../parse/series-jobs.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
+import { roleOfCodeIn } from "../parse/role-jobs.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { numberDetailLeaf } from "./numbers.js";
@@ -22,7 +23,6 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** The glosser's ending and role letter, as its label functions take them. */
 type GlossEnding = Parameters<typeof fenceJoinLabel>[1];
-type GlossPos = Parameters<typeof fenceJoinLabel>[2];
 
 /**
  * How a realized list writes its parts: `standalone` false writes a join with no items by its listed job; a list in
@@ -75,7 +75,7 @@ function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossC
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
   if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
-  return fenceJoinLabel(series, ending as GlossEnding, pos as GlossPos, ctx, tables.inventory);
+  return fenceJoinLabel(series, ending as GlossEnding, roleOfCodeIn(pos), ctx, tables.inventory);
 }
 
 /**
@@ -120,7 +120,7 @@ export function hookFront(pos: string, hook: string | undefined, tables: Classif
   if (hook === undefined) return pos;
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
   if (jobOfFormIn(codeInventory(), "parser.HOOK_EXTRA_NOUN", hook) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
-  return `${pos}-${hookedJoinHookLabel(hook, pos as GlossPos, codeInventory())}-x`;
+  return `${pos}-${hookedJoinHookLabel(hook, roleOfCodeIn(pos), codeInventory())}-x`;
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */

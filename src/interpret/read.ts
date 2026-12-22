@@ -1160,7 +1160,7 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
   // An asked join word standing as an adverb (`yel thar …`, *why?*, verb-and-stance-joins.md) is the blank too, and
   // keeps its role letter, since the letter says what is asked: `/th/` the reason.
   const word = frame.words?.[0];
-  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: word.pos } : {}) });
+  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: roleCode(word.pos) } : {}) });
   for (const [key, child] of Object.entries(value)) if (!["source", "links", "order", "unordered", "people"].includes(key)) markAsked(child, gaps, seen);
 }
 

@@ -236,7 +236,7 @@ function fragmentParts(text: string, cite: LexWord, here: Here, tables: Classify
     const sub = tryParseWithTables(spanText(family.payload), tables, {});
     if (!sub) return undefined;
     const { outerTerm: _, ...options } = here.ctx.options;
-    parts.push({ aside, readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
+    parts.push({ aside: roleCode(aside), readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
   }
   return parts;
 }
@@ -736,7 +736,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   for (const j of noKind) noKindBinder(j, here);
   // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
   // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
-  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === ROLE.subject || join.pos === ROLE.object || join.pos === ROLE.extraNoun) ? join.pos : undefined;
+  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === ROLE.subject || join.pos === ROLE.object || join.pos === ROLE.extraNoun) ? roleCode(join.pos) : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),

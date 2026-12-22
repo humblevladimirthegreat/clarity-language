@@ -790,8 +790,8 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides, tables: Cl
   const partner = row.partner!;
   const agree = AGREE[partner.agree!];
   const nearest = (words: readonly LexWord[], side: "before" | "after") => {
-    const skip = partner.skipSide === undefined || partner.skipSide === side ? (partner.skip as readonly string[] | undefined) : undefined;
-    return words.find((w) => !skip?.includes(w.pos ?? ""));
+    const skip = partner.skipSide === undefined || partner.skipSide === side ? partner.skip && slotRoles(partner.skip) : undefined;
+    return words.find((w) => !(w.pos !== undefined && skip?.includes(w.pos)));
   };
   const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word, undefined, undefined, tables) ? word : undefined);
   const nearBefore = nearest(sides.before, "before");

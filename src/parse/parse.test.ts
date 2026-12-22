@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { isGreeting } from "./ast-walk.js";
 import { parse, SentenceParseError } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -407,7 +408,7 @@ describe("parse — comparatives manner scale", () => {
     const units = firstUnits("zalazun zazozon zol hahunom vowurol.");
     assert.deepEqual(units.map((u) => u.kind), ["np", "vp"]);
     const part = units[0]!.kind === "np" ? units[0]!.coord.parts[0] : undefined;
-    assert.deepEqual([part?.join?.raw, part?.shared.map((s) => ("raw" in s ? s.raw : `${s.word.pos} ${s.word.raw}`))], ["zol", ["h hahunom"]]);
+    assert.deepEqual([part?.join?.raw, part?.shared.map((s) => ("raw" in s ? s.raw : `${s.word.pos} ${s.word.raw}`))], ["zol", [`${ROLE.adverb} hahunom`]]);
   });
 });
 
@@ -813,7 +814,7 @@ describe("parse — contrary to a stance (uom + /th/)", () => {
       "zazozon vowurol uom thebamalazun.",
     ]) {
       const { hook, units } = zoneOf(text);
-      assert.deepEqual([hook.job, hook.zone?.word.pos, units.some((unit) => unit.kind === "h")], ["zone", "th", false], text);
+      assert.deepEqual([hook.job, hook.zone?.word.pos, units.some((unit) => unit.kind === "h")], ["zone", ROLE.stance, false], text);
     }
     for (const text of ["zazozon vowurol uom hwuvul.", "zazozon vowurol uom hwuvol."]) {
       const { hook, units } = zoneOf(text);

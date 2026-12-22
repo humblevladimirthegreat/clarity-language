@@ -855,8 +855,8 @@ export function roleStemPieces(
 ): string[] {
   return roots.map((root, i) => {
     const row = i === roots.length - 1 ? tables.published.get(root) : undefined;
-    const verb = row && !opts.named && ending !== ENDING.named ? packedRoleLemma(row, ending, "v") : undefined;
-    return rootSense(root, ending, tables, { ...opts, pos: verb ? "v" : opts.pos });
+    const verb = row && !opts.named && ending !== ENDING.named ? packedRoleLemma(row, ending, ROLE.verb) : undefined;
+    return rootSense(root, ending, tables, { ...opts, pos: verb ? ROLE.verb : opts.pos });
   });
 }
 

@@ -1033,7 +1033,7 @@ export function missingAbstractSense(word: MorphWord, tables: ClassifyTables): s
     }
     const row = tables.published.get(root);
     if (!row) continue;
-    const packed = word.pos ? row.posEnglish.abstract[word.pos as keyof typeof row.posEnglish.abstract] : undefined;
+    const packed = word.pos ? row.posEnglish.abstract[word.pos] : undefined;
     if (!row.abstract && !packed) return root;
   }
   return undefined;

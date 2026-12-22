@@ -48,7 +48,7 @@ import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, b
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE, roleCode, roleOfCode, roleSpelling } from "./role-jobs.js";
 import type { Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -240,7 +240,7 @@ function withoutWrittenEnding(body: string, inventory: FormInventory): string {
  */
 export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   let body = word.raw;
-  const prefix = spellFront(word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? ""), inventory);
+  const prefix = spellFront(word.gl ? "gl" : word.bl ? "bl" : word.pos === undefined ? "" : roleCode(word.pos), inventory);
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
   const code = `${word.ending ? endingCode(word.ending) : ""}${word.resumeSense ? endingCode(word.resumeSense) : ""}`;
@@ -793,7 +793,11 @@ export function landmarkWords(coord: NpCoord): LexWord[] {
 }
 
 /** What a reply to a blank names: a noun of that role, or a number (questions.md#fill-ask). */
-type BlankRole = "z" | "d" | "b" | "number";
+type NounRole = Extract<Pos, "subject" | "object" | "extraNoun">;
+type BlankRole = NounRole | "number";
+
+/** A noun phrase's level as its nouns' role: a level is still its letter until forms-job-role-letters-structure. */
+const levelRole = (level: NpCoord["level"]): NounRole => roleOfCode(level) as NounRole;
 
 /**
  * Range hooks in **-r**: under a question, each is a blank. A range between two nouns (`zazozon aor zahelan`) is
@@ -807,7 +811,7 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
     let role: BlankRole | undefined;
     if (units[i + 1]?.kind === "predicate") role = "number";
     else if (head?.kind === "package" && head.package.head.family.kind === "number") role = "number";
-    else if (before?.kind === "np") role = before.coord.level;
+    else if (before?.kind === "np") role = levelRole(before.coord.level);
     ctx.rangeBlanks.set(unit.word, role);
   });
 }
@@ -1188,10 +1192,11 @@ export function fillAnswers(
     const loneVerb = units.length === 1 && units[0]!.kind === "vp" && blanks.some((blank) => blank.pos === ROLE.verb);
     if (!(kind === "shortReply" || kind === "claim" || loneVerb)) return;
     // A blank keeps its letter: a range blank its ends' role, any other blank its own letter. A number blank takes a citation.
-    const letters = blanks.map((blank) => roleOf(blank) ?? blank.pos);
-    if (letters.some((letter) => !letter || letter === "number")) return;
-    const said = new Set(body.wReply ? ["w"] : replyLetters(units));
-    if (letters.every((letter) => said.has(letter!))) {
+    const blankRoles = blanks.map((blank) => roleOf(blank) ?? blank.pos);
+    const letters = blankRoles.filter((role): role is Pos => role !== undefined && role !== "number");
+    if (letters.length < blankRoles.length) return;
+    const said = new Set<Pos | "">(body.wReply ? [ROLE.nextDescriber] : replyLetters(units));
+    if (letters.every((letter) => said.has(letter))) {
       // A `bl-` blank after a hook keeps its hook too (fill-ask-jobs.md#whose): `el blohahal` does not answer `om blar`.
       const mismatch = hookMismatch({ question: utterances[ask.utteranceIndex]!, index: ask.utteranceIndex, blanks, units }, inventory);
       if (mismatch && kind === "shortReply") throw new ConstructionError("replyHookMismatch", mismatch);
@@ -1199,8 +1204,8 @@ export function fillAnswers(
     }
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
-    else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === "th" || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : `${letter === ROLE.adverb ? "an" : "a"} /${letter === ROLE.adjective ? "ɡ" : letter}/ word`)).join(" and ");
+    else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : `${letter === ROLE.adverb ? "an" : "a"} /${letter === ROLE.adjective ? "ɡ" : roleSpelling(letter, inventory)}/ word`)).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));
@@ -1242,13 +1247,13 @@ function hookMismatch(pair: { question: Utterance; index: number; blanks: readon
   return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a bl- word)`;
 }
 
-/** The letters a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */
-function replyLetters(units: readonly Unit[]): string[] {
-  return units.flatMap((unit) => {
-    if (unit.kind === "np") return [unit.coord.level];
+/** The roles a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */
+function replyLetters(units: readonly Unit[]): (Pos | "")[] {
+  return units.flatMap((unit): (Pos | "")[] => {
+    if (unit.kind === "np") return [levelRole(unit.coord.level)];
     if (unit.kind === "h") return [unit.unit.word.pos ?? ""];
-    if (unit.kind === "predicate" || unit.kind === "gCoord") return ["g"];
-    if (unit.kind === "vp") return ["v"];
+    if (unit.kind === "predicate" || unit.kind === "gCoord") return [ROLE.adjective];
+    if (unit.kind === "vp") return [ROLE.verb];
     return [];
   });
 }

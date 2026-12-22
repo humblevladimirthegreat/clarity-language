@@ -10,6 +10,7 @@ import type { ReadOptions } from "./read-context.js";
 import { movedFormInventory } from "../forms/inventory.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { read, families, frame, orders, asList, tables, index, one, stanceList } from "./read-test-helpers.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 describe("reader: one fixture per frame family", () => {
   it("force and attitude: the act word's frame, the attitude outside the question", () => {
@@ -323,7 +324,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
 
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
-    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), ["slot:newMember z"]);
+    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);
     const [counted] = placedAll("z-Azozon | v-tell | [b-dog | g-two]");
     assert.deepEqual(counted!.frames.map((f) => f.key), ["slot:newMember"]);
   });

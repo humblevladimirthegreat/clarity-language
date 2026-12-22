@@ -3,9 +3,7 @@
  * job through these lookups (`ROLE.subject`), never by the letters an inventory spells it with, so a trade of the set's
  * form table moves spellings and no reading. Uses no Node API, since the site bundles the parser.
  *
- * The flip runs in two steps (forms-job-role-letters-words): while a word's role (`Pos`) is still its letters, `ROLE`
- * gives each job's letters, so a site that names `ROLE.subject` reads as before; then `Pos` and `ROLE` become the jobs,
- * and a site still testing a letter fails to compile.
+ * A word's role (`Pos`) is its job, so a site still testing a letter fails to compile.
  */
 import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import type { Pos } from "./types.js";
@@ -18,30 +16,29 @@ export type RoleJob = "subject" | "object" | "extraNoun" | "verb" | "adjective" 
 
 /** Each role, by its job: compare a word's role with `ROLE.subject`, never with letters. */
 export const ROLE = {
-  subject: "z",
-  object: "d",
-  extraNoun: "b",
-  verb: "v",
-  adjective: "g",
-  nextDescriber: "w",
-  adverb: "h",
-  stance: "th",
-  joiner: "x",
-  act: "y",
-} as const satisfies { readonly [J in RoleJob]: Pos };
+  subject: "subject",
+  object: "object",
+  extraNoun: "extraNoun",
+  verb: "verb",
+  adjective: "adjective",
+  nextDescriber: "nextDescriber",
+  adverb: "adverb",
+  stance: "stance",
+  joiner: "joiner",
+  act: "act",
+} as const satisfies { readonly [J in RoleJob]: J };
 
-const JOB_OF_ROLE: ReadonlyMap<Pos, RoleJob> = new Map((Object.entries(ROLE) as [RoleJob, Pos][]).map(([job, pos]) => [pos, job]));
+const ROLES: ReadonlySet<string> = new Set(Object.values(ROLE));
 
 /** A role's job; throws on a value that is no role. */
 export function roleJob(pos: Pos): RoleJob {
-  const job = JOB_OF_ROLE.get(pos);
-  if (job === undefined) throw new Error(`no role ${String(pos)}`);
-  return job;
+  if (!ROLES.has(pos)) throw new Error(`no role ${String(pos)}`);
+  return pos;
 }
 
 /** Whether a value is a role. */
 export function isRole(value: unknown): value is Pos {
-  return typeof value === "string" && JOB_OF_ROLE.has(value as Pos);
+  return typeof value === "string" && ROLES.has(value);
 }
 
 /**

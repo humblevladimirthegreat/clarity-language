@@ -39,7 +39,7 @@ import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -611,12 +611,13 @@ function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
   let level: NpCoord["level"] = "z";
   if (joinTok) {
     const pos = joinTok.pos;
-    if (pos === ROLE.object || pos === ROLE.extraNoun) level = pos;
+    // A level is still its letter until forms-job-role-letters-structure.
+    if (pos === ROLE.object || pos === ROLE.extraNoun) level = roleCode(pos) as NpCoord["level"];
   } else {
     const firstPkg = built.flatMap((p) => p.items).find((i) => i.kind === "package");
     if (firstPkg && firstPkg.kind === "package") {
       const pos = firstPkg.package.head.pos;
-      if (pos === ROLE.object || pos === ROLE.extraNoun || pos === ROLE.subject) level = pos;
+      if (pos === ROLE.object || pos === ROLE.extraNoun || pos === ROLE.subject) level = roleCode(pos) as NpCoord["level"];
     }
   }
   return { level, parts: built };

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { parseCompoundCsv } from "../lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { buildLexiconIndex, lookupLexicon, rootsByForm, splitSenses } from "./lexicon.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 const published = parsePublishedCsv(
   "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core\n" +
@@ -27,7 +28,7 @@ describe("buildLexiconIndex", () => {
       [
         { tier: "root", form: "egevo", emoji: "😀", side: "concrete", sense: "grin" },
         { tier: "root", form: "egevo", emoji: "😀", side: "abstract", sense: "delight" },
-        { tier: "root", form: "egevo", emoji: "😀", side: "concrete", roles: ["v"], sense: "smile" },
+        { tier: "root", form: "egevo", emoji: "😀", side: "concrete", roles: [ROLE.verb], sense: "smile" },
       ],
     );
   });

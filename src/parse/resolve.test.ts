@@ -5,6 +5,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { visitResult } from "./ast-walk.js";
 import type { AnaphorBind, LexWord } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -619,7 +620,7 @@ describe("resolve — as-of resume (as-of.md#as-of)", () => {
   it("reads the pair outside an aside", () => {
     assert.deepEqual(snapshotsOf("zalazun henam bl_#22,7 vudurul th(zazozon henar vowurol)."), []);
     const { asides } = resolveOf("zalazun henam bl_#22,7 vudurul th(zazozon henar vowurol).");
-    assert.equal([...(asides?.values() ?? [])][0]?.asOf.get("h")?.snapshot?.raw, "bl_#22,7");
+    assert.equal([...(asides?.values() ?? [])][0]?.asOf.get(ROLE.adverb)?.snapshot?.raw, "bl_#22,7");
   });
 
   it("is not a sentence with no earlier pair of its letter, or after a goodbye", () => {

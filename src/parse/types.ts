@@ -11,6 +11,7 @@ import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated
 import type { Series } from "./series-jobs.js";
 import type { JobSet, MemberJob } from "./set-jobs.js";
 import type { HookMembers } from "./hook-members.js";
+import type { RoleJob } from "./role-jobs.js";
 
 /** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
 export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
@@ -28,8 +29,8 @@ export type PointerVowel = "a" | "e" | "o" | "u";
 /** Label-reach seam: simplex or the six stacks (label-seams.md#reach-vowels). */
 export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue" | "uo";
 
-/** Part-of-speech prefix letters (role stamps). */
-export type Pos = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "x" | "y";
+/** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from `roleCode`, `src/parse/role-jobs.ts`). */
+export type Pos = RoleJob;
 
 /** Word endings, plus the name instance `-ln` and the stand-in clusters: the members of `parser.WORD_ENDING_CONSTRUCTIONS`. */
 export type Ending = ParserWordEndingConstructionsJob;

@@ -216,7 +216,9 @@ function groupsOf(units: readonly Unit[]): { units: Unit[]; letter?: string }[] 
       i++;
       continue;
     }
-    const letter = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : unit.kind === "predicate" || unit.kind === "gCoord" ? "g" : unit.kind === "h" ? unit.unit.word.pos : undefined;
+    // A group's letter is a noun phrase's level, still its letter until forms-job-role-letters-structure, so a role joins it as its code.
+    const role = unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === "h" ? unit.unit.word.pos : undefined;
+    const letter = unit.kind === "np" ? unit.coord.level : role === undefined ? undefined : roleCode(role);
     out.push({ units: [unit], ...(letter ? { letter } : {}) });
   }
   return out;

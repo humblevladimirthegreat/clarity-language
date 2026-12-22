@@ -299,7 +299,7 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   const family = word.family;
   if (family.kind !== "x" || !tables) return [holder];
   const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade ?? ""}`));
-  const host = row ? overlayFrame(word, row.kind, "th") : undefined;
+  const host = row ? overlayFrame(word, row.kind, roleCode(ROLE.stance)) : undefined;
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }
 
@@ -340,7 +340,7 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
   let found: ScopeFrame | undefined;
   switch (word.reading) {
     case "overlay":
-      found = word.overlay ? overlayFrame(word, word.overlay.kind, pos) : undefined;
+      found = word.overlay ? overlayFrame(word, word.overlay.kind, word.pos === undefined ? "" : roleCode(word.pos)) : undefined;
       break;
     case "sake":
       found = pos === ROLE.stance ? frame("lexReading:sake", word) : undefined;
@@ -445,7 +445,7 @@ export function titledPhrases(units: readonly Unit[]): Set<NpCoord> {
 function hookModifierFrame(word: LexWord): FrameKeyRow | undefined {
   const pos = word.pos ?? "";
   if (word.reading === "restrictor") return FRAME_KEYS[pos === ROLE.nextDescriber ? "lexReading:restrictor:w" : "lexReading:restrictor"];
-  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${pos}`];
+  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${word.pos === undefined ? "" : roleCode(word.pos)}`];
   return undefined;
 }
 

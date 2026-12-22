@@ -67,7 +67,7 @@ export function morphGlossFor(
   const body = senseLabel(word, tables, ctx);
   if (word.family.kind === "hook") return body;
   const prefix =
-    word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? "");
+    word.gl ? "gl" : word.bl ? "bl" : word.pos === undefined ? "" : roleCode(word.pos);
   if (!prefix) return body;
   return `${prefix}-${body}`;
 }

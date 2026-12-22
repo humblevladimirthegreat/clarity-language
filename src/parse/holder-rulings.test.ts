@@ -10,6 +10,7 @@ import { ConstructionError } from "./enforce.js";
 import { slotMatches } from "./slot-match.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -48,8 +49,8 @@ describe("holder rulings", () => {
   });
 
   it("the x seam slot picks out a holder word only", () => {
-    const holder = { raw: "theyomazozon", pos: "th", family: { kind: "x", xFamily: "holder" } } as never;
-    const stance = { raw: "theyom", pos: "th", family: { kind: "content", roots: ["eyo"] } } as never;
+    const holder = { raw: "theyomazozon", pos: ROLE.stance, family: { kind: "x", xFamily: "holder" } } as never;
+    const stance = { raw: "theyom", pos: ROLE.stance, family: { kind: "content", roots: ["eyo"] } } as never;
     assert.equal(slotMatches({ letters: ["th"], seam: "x" }, holder), true);
     assert.equal(slotMatches({ letters: ["th"], seam: "x" }, stance), false);
   });

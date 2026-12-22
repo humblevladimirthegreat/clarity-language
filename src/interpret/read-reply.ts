@@ -51,7 +51,7 @@ import { thing } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { ROLE, roleOfCode } from "../parse/role-jobs.js";
+import { ROLE, roleCode, roleOfCode } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
@@ -579,7 +579,7 @@ export function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
-  const letter = span ? span.values["part"] : blank.pos;
+  const letter = span ? span.values["part"] : blank.pos === undefined ? undefined : roleCode(blank.pos);
   return letter === "z" || letter === "d" || letter === "b" ? letter : undefined;
 }
 
