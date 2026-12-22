@@ -4,7 +4,8 @@
  * members of each trade spellings, in the form tables themselves and in the overlay rows of lexicon-overlays.csv,
  * before anything reads them, so the default inventory is the traded one, as after a committed trade: `question` and
  * `statement` of `closed.turn` (`yel`, `yal`), `please` and `pleaseDont` of `closed.stance` (`yom`, `yum`), `yes` and
- * `no` of `closed.polar` (`yaol`, `yuol`), `clues` and `deduced` of `overlay.evidential` (`eyom`, `anam`), and
+ * `no` of `closed.polar` (`yaol`, `yuol`), `clues` and `deduced` of `overlay.evidential` (`eyom`, `anam`), `include` and `startWith` of `overlay.joinRelation`
+ * and `includes` and `startsWith` of `overlay.listVerb` (`an`, `aon`), and
  * `speaker` and `listener` of `closed.pronoun` (`uwen`, `awan`); and of the hook sets, `add` and `instance` of
  * `closed.discourseHook` (`al`, `ael`, with the `parser.HOOK_EXTRA_NOUN` members `in` and `on` that share them),
  * `inThere` and `there` of `closed.pointBackHook` (`ar`, `er`), `toward` and `through` of `parser.HOOK_EXTRA_NOUN`
@@ -26,6 +27,8 @@ const TRADES: readonly { set: keyof typeof DATA_FORMS; pair: readonly [string, s
   { set: "closed.stance", pair: ["please", "pleaseDont"], before: ["yom", "yum"] },
   { set: "closed.polar", pair: ["yes", "no"], before: ["yaol", "yuol"] },
   { set: "overlay.evidential", pair: ["clues", "deduced"], before: ["eyom", "anam"] },
+  { set: "overlay.joinRelation", pair: ["include", "startWith"], before: ["an", "aon"] },
+  { set: "overlay.listVerb", pair: ["includes", "startsWith"], before: ["an", "aon"] },
   { set: "closed.pronoun", pair: ["speaker", "listener"], before: ["uwen", "awan"] },
   { set: "closed.discourseHook", pair: ["add", "instance"], before: ["al", "ael"] },
   { set: "closed.pointBackHook", pair: ["inThere", "there"], before: ["ar", "er"] },
@@ -70,7 +73,7 @@ function tradedOverlays(csv: string): string {
     .split("\n")
     .map((line) => {
       const job = line.slice(line.lastIndexOf(",") + 1).trim();
-      const kind = line.split(",")[3];
+      const kind = line.split(",")[3]?.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
       const trade = traded.find(({ set, pair }) => set === `overlay.${kind}` && pair.includes(job));
       return trade ? `${formOfJob(inventory, trade.set, job)}${line.slice(line.indexOf(","))}` : line;
     })
@@ -117,6 +120,8 @@ const CASES = [
   { text: "yal zazozon vowurol. yuol.", gloss: "y-question | z-Azozon | v-walk . y-yes", ids: ["force.orExactlyOne", "polar.starter"], keys: ["edge:force", "edge:polar"], readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z zazozon (named)", "t:1.0", "claim verb -", "link polar edge:polar \"yuol\" -> t:0.0"] },
   { text: "thanam zalazun vowurol.", gloss: "th-CLUES | z-Alazun | v-walk", ids: ["overlay.clues.th"], keys: [], readings: ["t:0.0", "frame stance overlay:evidential:th \"thanam\" member channel", "claim verb vowurol | z zalazun (named)"] },
   { text: "theyom zalazun vowurol.", gloss: "th-DEDUCED | z-Alazun | v-walk", ids: ["overlay.deduced.th"], keys: [], readings: ["t:0.0", "frame stance overlay:evidential:th \"theyom\" member channel", "claim verb vowurol | z zalazun (named)"] },
+  { text: "zugedal gaon bluwedal.", gloss: "z-cupcake | [g-including | bl-peanut]", ids: ["overlay.include.g"], keys: [], readings: ["t:0.0", "frame binder slot:newMember \"zugedal\" hosted zugedal", "claim verb - | z zugedal | pred gaon {relation lexReading:joinRelation job:include gaon of bluwedal}"] },
+  { text: "zazozon daledel vaon.", gloss: "z-Azozon | d-apple | v-includes", ids: ["overlay.includes.v"], keys: [], readings: ["t:0.0", "frame binder slot:newMember \"daledel\" hosted daledel", "claim verb vaon | z zazozon (named) | d daledel"] },
   { text: "zawan vayebel duwen.", gloss: "z-speaker | v-see | d-listener", ids: [], keys: [], readings: ["t:0.0", "claim verb vayebel | z speaker zawan | d listener duwen", "link speaker slot:speaker \"zawan\"", "link listener slot:listener \"duwen\""] },
   { text: "zuwen vowurol.", gloss: "z-listener | v-walk", ids: [], keys: [], readings: ["t:0.0", "claim verb vowurol | z listener zuwen", "link listener slot:listener \"zuwen\""] },
   { text:  "zuvayal ael zazozon vowurol.", "gloss": "z-family | including | z-Azozon | v-walk", "ids": ["hook.add"], "keys": ["edge:hook"], "readings": ["t:0.0", "frame binder slot:newMember \"zuvayal\" hosted zuvayal", "claim verb vowurol | z zuvayal", "detail hook hookJob:clause ael of zazozon (named)"] },

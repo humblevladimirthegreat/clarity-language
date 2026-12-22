@@ -119,7 +119,7 @@ describe("forms drill", () => {
     assert.equal(verdictOf(await drillSet("parser.HOOK_JOBS", ctx)), "no-trade");
   });
 
-  it("reads a traded overlay word as its job's code, its resume too, and writes the code as the trade spells it", async () => {
+  it("reads a traded overlay word as its job's code, a join relation and a list verb too, its resume too, and writes the code as the trade spells it", async () => {
     const ctx = drillContext([
       // A bar the trade moves onto -r (`thevum` → `thevur`), which the realizer writes as the traded inventory spells it.
       { kind: "doc", text: "zazozon thevum zol gelazem.", page: "p.md", line: 1 },
@@ -127,8 +127,13 @@ describe("forms drill", () => {
       // A likeness word on another ending (`hewem` → `hewel`), whose resume finds it by the letters it is written with.
       { kind: "doc", text: "zalazun hewem blazozon vemowul. zahelan dewer vayebel.", page: "p.md", line: 3 },
       { kind: "doc", text: "zalazun hewel blazozon vemowul.", page: "p.md", line: 4 },
+      // A join relation and a list verb, whose series and ending are their job's parts (series-parts.ts), not their letters.
+      { kind: "doc", text: "zugedal gan bluwedal.", page: "p.md", line: 5 },
+      { kind: "doc", text: "zazozon daledel van.", page: "p.md", line: 6 },
+      { kind: "doc", text: "zazozon han blalazun vowurol.", page: "p.md", line: 7 },
+      { kind: "doc", text: "zazozon dumudel vun.", page: "p.md", line: 8 },
     ]);
-    for (const set of ["overlay.evidential", "overlay.likeness"]) {
+    for (const set of ["overlay.evidential", "overlay.likeness", "overlay.joinRelation", "overlay.listVerb"]) {
       const result = await drillSet(set, ctx);
       assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
       assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));

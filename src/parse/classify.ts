@@ -134,7 +134,7 @@ function overlaySenseForm(word: MorphWord): string | null {
  */
 function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tables: ClassifyTables): MorphWord {
   const { family } = word;
-  if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm);
+  if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm, tables);
   const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
   if (code === undefined || code === senseForm) return word;
   const split = /^(.*[aeiou])([lmnr])$/.exec(code);
@@ -151,9 +151,17 @@ function overlayCodeShape(word: MorphWord, kind: string, senseForm: string, tabl
  * (series-parts.ts), never those its sense form's letters spell, so a trade of the series or the endings, which leaves
  * the overlay rows' sense forms as they are, changes no reading.
  */
-function joinOverlayShape(word: MorphWord, family: Extract<MorphWord["family"], { kind: "joinMarker" }>, kind: string, senseForm: string): MorphWord {
+function joinOverlayShape(
+  word: MorphWord,
+  family: Extract<MorphWord["family"], { kind: "joinMarker" }>,
+  kind: string,
+  senseForm: string,
+  tables: ClassifyTables,
+): MorphWord {
   const set = overlaySetOf(kind);
-  const job = jobOfFormIn(codeInventory(), set, senseForm);
+  // The sense form as this parse's inventory spells it, so a trade of the overlay set itself moves the job.
+  const code = readCode(set, senseForm, tables.inventory);
+  const job = code === undefined ? undefined : jobOfFormIn(codeInventory(), set, code);
   const parts = job !== undefined && isPartsSet(set) ? partsOf(set, job) : undefined;
   invariant(parts, () => `series-parts.ts names no parts for the join overlay ${set} ${senseForm}`);
   return parts.series === family.series && parts.ending === word.ending ? word : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
