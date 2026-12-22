@@ -5186,3 +5186,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /leaf .*context threshold/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `1d4fb1442`, `tips-from_rulings-member-claims.md` #1 (sketch 1)
+- **Cause:** in `rulings-member-claims` P1 a scoped verify (call 39, 191 s) failed on an agent summary sentence with no verdict; the owner had run `--prose` and `lint:agent-summaries`, as the `grammar-markdown` warning says, but neither gives a summary sentence's verdict, and the warning did not name the check that does
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-markdown` warning: after touching an agent summary, also run `grammar-rows -- --summaries <pages>`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 3 critical-path minutes and 40k weighted tokens per run that rewords an agent summary on a judged page
+- **Watch:** sessions that edit an agent summary under `docs/grammar/`: whether they run `grammar-rows -- --summaries` before the scoped verify, and whether a scoped verify still fails on a summary sentence with no verdict
+- **Harm:** a session that adds verdicts on a page no file judges, since its line can show sentences with no verdict that never fail
+- **Probe:** `edit docs/grammar/**/*.md` or `bash /grammar-rows -- --summaries/`
+- **Status:** trial
+- **Runs:**
