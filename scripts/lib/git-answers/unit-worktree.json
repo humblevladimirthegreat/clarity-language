@@ -4715,6 +4715,54 @@
           ],
           "ok": true,
           "out": "",
+          "tree": "5517568ffb870e62"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--others",
+            "--exclude-standard"
+          ],
+          "ok": true,
+          "out": "stray.txt\n",
+          "tree": "5517568ffb870e62"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--quiet"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5517568ffb870e62"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--others",
+            "--exclude-standard"
+          ],
+          "ok": true,
+          "out": "stray.txt\n",
+          "tree": "5517568ffb870e62"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames"
+          ],
+          "ok": true,
+          "out": "",
           "tree": "bf07a563254aeb2f"
         },
         {
@@ -4975,6 +5023,54 @@
           ],
           "ok": true,
           "out": "1caee9d\n",
+          "tree": "30a36f97ae9186fd"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--others",
+            "--exclude-standard"
+          ],
+          "ok": true,
+          "out": "stray.txt\ntmp/logs/x.log\n",
+          "tree": "30a36f97ae9186fd"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30a36f97ae9186fd"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "--others",
+            "--exclude-standard"
+          ],
+          "ok": true,
+          "out": "stray.txt\ntmp/logs/x.log\n",
+          "tree": "30a36f97ae9186fd"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--cached",
+            "--quiet"
+          ],
+          "ok": true,
+          "out": "",
           "tree": "30a36f97ae9186fd"
         },
         {
