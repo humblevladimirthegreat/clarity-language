@@ -6,7 +6,8 @@ import { readText } from "../../interpret/read.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
 import { project } from "../../realize/meaning.js";
-import { checkPermission, type ActionClass, type ToolCall } from "./check.js";
+import { checkPermission } from "./check.js";
+import { type ActionClass, type ToolCall } from "./act.js";
 import { questionFor } from "./question.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).

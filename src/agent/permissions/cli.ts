@@ -11,7 +11,8 @@ import type { Turn } from "../../interpret/log.js";
 import { parseProbe } from "../../interpret/probe.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
 import { canonicalText } from "./canonical.js";
-import { checkPermission, type ActionClass, type PermissionResult, type ResourceKind, type ToolCall } from "./check.js";
+import { checkPermission, type PermissionResult } from "./check.js";
+import { type ActionClass, type ResourceKind, type ToolCall } from "./act.js";
 import { askState, type StateAnswer } from "./readback.js";
 
 const ACTIONS: readonly ActionClass[] = ["read", "write", "run", "send"];

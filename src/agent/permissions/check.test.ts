@@ -7,7 +7,8 @@ import type { SayStanding } from "../../interpret/solve-say.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
 import { endingCode } from "../../parse/ending-jobs.js";
-import { checkPermission, verdictFor, type ActionClass, type CheckOptions, type ToolCall } from "./check.js";
+import { checkPermission, verdictFor, type CheckOptions } from "./check.js";
+import { type ActionClass, type ToolCall } from "./act.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);

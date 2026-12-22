@@ -13,7 +13,8 @@ import type { ClassifyTables } from "../../parse/classify.js";
 import { unlessRejected } from "../../parse/try-parse.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { rootOf } from "../../realize/words.js";
-import { ACTION_SENSES, checkPermission, readTurns, type ActionClass, type CheckOptions, type PermissionResult, type ToolCall } from "./check.js";
+import { checkPermission, readTurns, type CheckOptions, type PermissionResult } from "./check.js";
+import { ACTION_SENSES, type ActionClass, type ToolCall } from "./act.js";
 import { ENDING, endingCode } from "../../parse/ending-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */

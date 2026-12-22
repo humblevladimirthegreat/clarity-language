@@ -16,7 +16,8 @@ import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { unknownWordsWith, type UnknownWord } from "../parse/unknown-words.js";
 import { canonicalText as canonicalWith } from "./permissions/canonical.js";
-import { checkPermission as checkWith, type CheckOptions, type PermissionResult, type ToolCall } from "./permissions/check.js";
+import { checkPermission as checkWith, type CheckOptions, type PermissionResult } from "./permissions/check.js";
+import { type ToolCall } from "./permissions/act.js";
 import { askState as askWith, type AskStateOptions, type StateAnswer } from "./permissions/readback.js";
 // Resolved by the bundle build: the three lexicon CSVs and the prompt context as JSON-safe data.
 import { compoundsCsv, contextData, overlaysCsv, publishedCsv } from "ageben:data";
@@ -86,7 +87,8 @@ export function translationPrompt(inputs: string | readonly string[], options: {
   return promptForPassage(list, tables, promptContext, options);
 }
 
-export type { ActionClass, Basis, CheckOptions, DecidingRecord, PermissionResult, ResourceKind, Silence, ToolCall, Unread } from "./permissions/check.js";
+export type { Basis, CheckOptions, DecidingRecord, PermissionResult, Silence, Unread } from "./permissions/check.js";
+export type { ActionClass, ResourceKind, ToolCall } from "./permissions/act.js";
 export type { Question } from "./permissions/question.js";
 export type { AskStateOptions, StateAnswer } from "./permissions/readback.js";
 export type { Turn } from "../interpret/log.js";
