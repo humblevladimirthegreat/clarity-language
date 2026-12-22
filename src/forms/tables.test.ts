@@ -2,7 +2,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.ts";
 import { DIGIT_FORMS } from "../grammar/forms/digit.ts";
+import { loadDefaultTables } from "../parse/default-tables.ts";
+import { ROLE } from "../parse/role-jobs.ts";
+import { tryParseWord } from "../parse/try-parse.ts";
 import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm } from "./tables.ts";
 
 describe("form tables", () => {
@@ -27,6 +31,17 @@ describe("form tables", () => {
   it("lists a table's spellings in order, and by job", () => {
     assert.deepEqual(formsOf(DIGIT_FORMS), ["mo", "ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na"]);
     assert.equal(formsByJob(DIGIT_FORMS)["nine"], "na");
+  });
+
+  it("spells each degree word on a published root, so a root's respelling that leaves the table stale fails here", () => {
+    const { published } = loadDefaultTables();
+    for (const { job, form } of DEGREE_WORDS_FORMS.members) {
+      const word = tryParseWord(form);
+      assert.equal(word?.pos, ROLE.nextDescriber, `${job}: ${form} is no /w/ word`);
+      const roots = word.family.kind === "content" ? word.family.roots : [];
+      assert.equal(roots.length, 1, `${job}: ${form} is not one root`);
+      assert.ok(published.has(roots[0]!), `${job}: ${form} is on ${roots[0]}, no root of data/lexicon-published.csv; respell the form in src/grammar/forms/degree-words.ts`);
+    }
   });
 
   it("names each table once", () => {

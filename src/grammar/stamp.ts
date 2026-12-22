@@ -272,6 +272,9 @@ export function blockChanges(old: readonly string[], now: readonly string[]): { 
   return { changed, lines };
 }
 
+/** Whether two blocks' lines name their rows, families and pairs in different orders. */
+const reordered = (old: readonly string[], now: readonly string[]): boolean => [...entities(old).keys()].join("\n") !== [...entities(now).keys()].join("\n");
+
 /**
  * The comparison a failing block and a confirm print: the page and section, each row that changed with the fields that
  * differ (from `old`, the block's lines at its stamp, when git has them), the sentences those rows quote, and the
@@ -286,7 +289,13 @@ export function stampReport(page: string, markdown: string, stale: Pick<StaleSta
   if (old) {
     const { changed, lines } = blockChanges(old, block.lines);
     out.push(...lines.map((l) => `  ${l}`));
-    if (!lines.length) out.push("  no field the block shows differs: a field it leaves out changed (a later witness, a same or differ pair)");
+    if (!lines.length) {
+      out.push(
+        reordered(old, block.lines)
+          ? "  the same rows in another order: a fold or a move changed their place"
+          : "  no field the block shows differs: a field it leaves out changed (a later witness, a same or differ pair)",
+      );
+    }
     for (const head of changed) if (head.startsWith("row ")) ids.add(head.slice(4));
     if (!lines.length) for (const r of block.content.rows) ids.add(r.id);
   } else {

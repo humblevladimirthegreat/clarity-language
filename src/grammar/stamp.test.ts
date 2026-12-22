@@ -100,6 +100,20 @@ describe("a section's stamp, from a row's change to its confirm", () => {
     assert.equal(pageBlocksOf(write(reworded, edited, true))[0]!.stamp!.kind, "proseChanged");
   });
 
+  it("says when the rows only changed their order, and when a field the block leaves out changed", () => {
+    const other: ConstructionRow = { ...row, id: "placement.other" };
+    const blockOfRows = (...rows: ConstructionRow[]): Block => renderBlocks({ file: "src/grammar/fixture.ts", constructions: rows }, {})[0]!;
+    const first = placeBlocks(page, stampBlocks(page, [blockOfRows(row, other)], ctx)).markdown;
+    /** The report's line on what differs, for the block the rows render now. */
+    const reported = (now: Block): string => {
+      const [stale] = staleStamps(first, [now]);
+      return stampReport("docs/grammar/fixture.md", first, stale!, blockWithStamp(first, stale!.stampLine))[1]!;
+    };
+    assert.equal(reported(blockOfRows(other, row)), "  the same rows in another order: a fold or a move changed their place");
+    const witness: ConstructionRow = { ...row, accept: [...row.accept!, "hazozon veruvol."] };
+    assert.match(reported(blockOfRows(witness, other)), /^ {2}no field the block shows differs: a field it leaves out changed/);
+  });
+
   it("hashes a section's prose with its blocks left out, so a block's change is no prose change", () => {
     const first = write(page, row);
     assert.equal(proseHash(first, "ends"), proseHash(page, "ends"));
