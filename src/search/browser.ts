@@ -5,7 +5,7 @@
 
 export { CHANNEL_LABELS, SWITCH_LABELS, search } from "./search.js";
 export type { Hand, HeadingGroup, NotRead, Passage, SearchFilters, SearchMatch, SearchOptions, SearchResult } from "./search.js";
-export { PASSAGE_SPEAKER, exampleLink, examplePassages, matchWords, passageOf } from "./passage.js";
-export type { ExampleSpan, PassageWord } from "./passage.js";
+export { PASSAGE_SPEAKER, exampleLink, examplePassages, matchWords, passageOf, shownResult, spanIndexes } from "./passage.js";
+export type { ExampleSpan, PassageWord, ShownMatch, ShownResult } from "./passage.js";
 export { MODE_ORDER, compareHeadings, headingOf, stepWords, termText } from "./headings.js";
 export type { Heading, HeadingKind } from "./headings.js";
