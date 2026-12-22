@@ -20,7 +20,8 @@
 // (`ownerModel`: the model the owner was launched on); and the report's outcome and verify (`reportFields`). One
 // result line is printed at exit (`resultLine`). The owner runs at `--effort` when given, else at the story file's own
 // `effort` (`launchEffort`), which the start line records as `effort`; a story with neither is refused. It runs on
-// `--model` when given, else on the story file's own `model`, else on `opus` through `--fable-override` (`launchModel`). Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
+// `--model` when given, else on the story file's own `model`, else on the tier `deep` through `--model-override`
+// (`launchModel`), each resolved to its alias, which the line records. Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
 // an older Agent tool takes no `effort`.
 //
 // With `--transport session` (the runner's run key `transport`, queues.md#the-driver-session) it starts no process:
@@ -48,9 +49,11 @@ import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
-import { contextTokens, DEFAULT_CONTEXT_THRESHOLD } from "./lib/run-queue-settings.js";
-import { resolveModel } from "./lib/runner-models.js";
-import { EFFORTS, OWNER_MODEL, reportOutcome, type SessionUsd } from "./lib/run-queue-state.js";
+import { contextTokens, DEFAULT_CONTEXT_THRESHOLD, isModelWord, MODEL_OVERRIDES_ENV, type ModelOverrides, modelOverridesEnv, parseModelOverride } from "./lib/run-queue-settings.js";
+import { MODEL_NAMES, UNRECORDED_MODEL } from "./lib/models/names.ts";
+import { resolveAlias } from "./lib/models/registry.ts";
+import { storyOwnerModel } from "./lib/runner-models.js";
+import { EFFORTS, reportOutcome, type SessionUsd } from "./lib/run-queue-state.js";
 import { mainCheckoutRoot } from "./lib/token-report-story.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -82,7 +85,7 @@ export function versionAtLeast(text: string, min: string): boolean {
  * story's own then, `launchEffort` and `launchModel`). `ended` is `--ended`, present only when given; `left` is the
  * unit worktrees the story's leaves left (`leftWorktrees`), which the launcher finds under `--ended`.
  */
-export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; fableOverride: boolean; transport?: Transport; handoff?: boolean };
+export type ConductArgs = { name: string; phase: string; rest: boolean; ended?: boolean; left?: LeftWorktree[]; final: boolean; cut?: string; cutRest?: CutBackRest; fixHandoff: boolean; fixGate: boolean; model: string | null; effort: string | null; context: number; modelOverrides: ModelOverrides; transport?: Transport; handoff?: boolean };
 
 /** The arguments of a launch whose effort and model are resolved (`launchEffort`, `launchModel`). */
 export type LaunchArgs = ConductArgs & { effort: string; model: string };
@@ -112,8 +115,8 @@ export const cli = defineCli({
     "holding the heavy lock, exclusive and shared (heavy_held_ms, shared_held_ms), its peak\n" +
     "context (peak_context, and each agent type's), context_warned when the context hook warned the owner, owner model\n" +
     "and the report's outcome (each field: `RunLine` in scripts/lib/full-runs-line.ts). The owner runs at --effort when\n" +
-    "given, else at the story's own `effort`, and on --model when given, else on the story's own `model`, else on opus\n" +
-    "(fable under --fable-override); the line records both.",
+    "given, else at the story's own `effort`, and on --model when given, else on the story's own `model`, else on the\n" +
+    "tier deep moved by --model-override, each resolved to its alias; the line records both.",
   args: [
     {
       name: "story",
@@ -178,7 +181,8 @@ export const cli = defineCli({
     model: {
       type: "string",
       value: "MODEL",
-      help: "the owner's model, overriding the story's own `model`; with neither, opus, run as fable under --fable-override",
+      check: (word) => isModelWord(word) || `a tier or an alias of the model registry: ${MODEL_NAMES.join(", ")}`,
+      help: "the owner's tier or alias, overriding the story's own `model`, run as it resolves; with neither, the tier deep, moved by --model-override",
     },
     effort: { type: "string", value: "LEVEL", choices: EFFORTS, help: "the owner's effort, overriding the story's own `effort` (the default)" },
     context: {
@@ -188,9 +192,15 @@ export const cli = defineCli({
       check: (tokens) => /^[1-9]\d*$/.test(tokens) || "a whole number of tokens above 0",
       help: `the context hook's threshold in tokens, set as ${CONTEXT_ENV}`,
     },
-    "fable-override": {
-      type: "boolean",
-      help: "set FABLE_OVERRIDE=1 for the process, so the Agent-tool hook runs `opus` subagents as `fable`",
+    "model-override": {
+      type: "string",
+      value: "FROM=TO",
+      multiple: true,
+      check: (text) => {
+        const pair = parseModelOverride(text);
+        return typeof pair === "string" ? pair : true;
+      },
+      help: `run alias FROM as alias TO: the default tier's owner, and the subagents through the Agent-tool hook, which reads the map from ${MODEL_OVERRIDES_ENV}`,
     },
     transport: {
       type: "string",
@@ -199,7 +209,7 @@ export const cli = defineCli({
       default: "process",
       help:
         "`process` starts the owner as a `claude -p` process; `session` writes a launch request and waits for the\n" +
-        "driver session to run it as a subagent (queues.md#the-driver-session), the context and Fable override\n" +
+        "driver session to run it as a subagent (queues.md#the-driver-session), the context and model overrides\n" +
         "carried in the request instead of the environment",
     },
   },
@@ -222,6 +232,17 @@ export const cli = defineCli({
 
 type Parsed = ReturnType<typeof cli.parse>;
 
+/** The map the `--model-override FROM=TO` pairs make, in order, a later pair for the same FROM replacing the earlier. */
+export function overridesFrom(pairs: readonly string[]): ModelOverrides {
+  const map: Record<string, string> = {};
+  for (const text of pairs) {
+    const pair = parseModelOverride(text);
+    if (typeof pair === "string") throw new CliRefusal(`--model-override: ${pair}`);
+    map[pair.from] = pair.to;
+  }
+  return map;
+}
+
 /** The launcher's arguments from a command line `cli` read. */
 function conductArgs({ args, flags }: Parsed): ConductArgs {
   return {
@@ -237,7 +258,7 @@ function conductArgs({ args, flags }: Parsed): ConductArgs {
     model: flags.model ?? null,
     effort: flags.effort ?? null,
     context: Number(flags.context),
-    fableOverride: flags["fable-override"],
+    modelOverrides: overridesFrom(flags["model-override"]),
     // Only a session launch carries it, so a process launch's arguments are what they were before the flag.
     ...(flags.transport === "session" ? { transport: "session" as const } : {}),
   };
@@ -396,7 +417,7 @@ export function claudeArgs(args: LaunchArgs, session: string, started: Date = ne
 /**
  * The launch request of a phase owner under the session transport: `buildPrompt`'s prompt after `launchNote`, its
  * session id the request id; the run worktree `cwd` and the unit worktrees' folder `units` (`--add-dir` of a `-p`
- * launch); the model and effort; the context threshold and the Fable override in place of their variables; the
+ * launch); the model and effort; the context threshold and the model overrides in place of their variables; the
  * report's path, the launch log and the line's key (the request id), and the HEAD at the launch.
  */
 export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; units: string; started: Date; issues: string[]; report: string; runs: string; headStart: string | null }): LaunchRequest {
@@ -414,7 +435,7 @@ export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; uni
     model: args.model,
     effort: args.effort,
     contextThreshold: args.context,
-    fableOverride: args.fableOverride,
+    modelOverrides: { ...args.modelOverrides },
     result: o.report,
     resume: null,
     runs: o.runs,
@@ -427,12 +448,12 @@ export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; uni
 /**
  * The phase owner's environment: this one's, with the context hook's threshold (`PHASE_OWNER_CONTEXT`, `context`
  * tokens) and no ceiling on how long `claude -p` waits for background tasks (by default it terminates after 600s,
- * killing a running leaf). AGENTS.md stays on. With `fableOverride` on it sets `FABLE_OVERRIDE=1`, which the
- * Agent-tool hook reads to turn subagent models `opus` into `fable`.
+ * killing a running leaf). AGENTS.md stays on. `overrides` is carried as `MODEL_OVERRIDES` (`modelOverridesEnv`, left
+ * unset for an empty map, an inherited one dropped), which the Agent-tool hook reads to move subagent models.
  */
-export function claudeEnv(env: NodeJS.ProcessEnv = process.env, fableOverride = false, context = DEFAULT_CONTEXT): NodeJS.ProcessEnv {
-  const { CLAUDE_CODE_DISABLE_CLAUDE_MDS: _off, ...kept } = env;
-  return { ...kept, [CONTEXT_ENV]: String(context), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...(fableOverride ? { FABLE_OVERRIDE: "1" } : {}) };
+export function claudeEnv(env: NodeJS.ProcessEnv = process.env, overrides: ModelOverrides = {}, context = DEFAULT_CONTEXT): NodeJS.ProcessEnv {
+  const { CLAUDE_CODE_DISABLE_CLAUDE_MDS: _off, [MODEL_OVERRIDES_ENV]: _inherited, ...kept } = env;
+  return { ...kept, [CONTEXT_ENV]: String(context), CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0", ...modelOverridesEnv(overrides) };
 }
 
 /**
@@ -444,15 +465,16 @@ export function launchEffort(given: string | null, name: string, storyText: stri
 }
 
 /**
- * The model the owner runs on, by the runner's rule (`queues.md#the-phase-owner`): `given` (`--model`) when set, else
- * the `model` of the story file's front matter (`storyText`, story `name`'s), each as it is; with neither, `OWNER_MODEL`
- * through `fableOverride` (`resolveModel`). Throws when the front matter does not read.
+ * The alias the owner runs on, by the runner's rule (`queues.md#the-phase-owner`): `given` (`--model`) when set, else
+ * the `model` of the story file's front matter (`storyText`, story `name`'s), each resolved to its alias and never
+ * moved by `overrides`; with neither, the owner's tier through `overrides` (`storyOwnerModel`). Throws when the front
+ * matter does not read or names no model of the registry.
  */
-export function launchModel(given: string | null, fableOverride: boolean, name: string, storyText: string): string {
-  return given ?? parseStoryFile(storyId(name), storyText, false).file.model ?? resolveModel(OWNER_MODEL, { fableOverride });
+export function launchModel(given: string | null, overrides: ModelOverrides, name: string, storyText: string): string {
+  return given ? resolveAlias(given) : storyOwnerModel(parseStoryFile(storyId(name), storyText, false).file.model, { modelOverrides: overrides });
 }
 
-/** The phase line's `owner_model` field: the model the owner was launched on. */
+/** The phase line's `owner_model` field: the alias the owner was launched on. */
 export function ownerModel(args: Pick<LaunchArgs, "model">): { owner_model: string } {
   return { owner_model: args.model };
 }
@@ -504,7 +526,7 @@ export function sessionCosts(file: string, proposal: string): Map<string, Sessio
   const costs = new Map<string, SessionUsd>();
   for (const o of readRunLines(file)) {
     if (o.proposal !== proposal || typeof o.cost_usd !== "number") continue;
-    costs.set(o.session, { usd: o.cost_usd, cells: lineCells(o.cost_usd, o.models, lineTransport(o), o.owner_model ?? OWNER_MODEL) });
+    costs.set(o.session, { usd: o.cost_usd, cells: lineCells(o.cost_usd, o.models, lineTransport(o), o.owner_model ?? UNRECORDED_MODEL) });
   }
   return costs;
 }
@@ -607,7 +629,7 @@ async function main(): Promise<void> {
   try {
     const text = readFileSync(story, "utf8");
     effort = launchEffort(given.effort, given.name, text);
-    model = launchModel(given.model, given.fableOverride, given.name, text);
+    model = launchModel(given.model, given.modelOverrides, given.name, text);
   } catch (e) {
     console.error(`conduct: the front matter of ${given.name}.md does not read: ${(e as Error).message}`);
     process.exit(2);
@@ -708,7 +730,7 @@ async function launchProcess(args: LaunchArgs, session: string, start: Date, uni
   const logFd = openSync(log, "w");
   const json = resultJsonPath(log);
   const jsonFd = openSync(json, "w");
-  const child = spawn("claude", claudeArgs(args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.fableOverride, args.context), stdio: ["ignore", jsonFd, logFd] });
+  const child = spawn("claude", claudeArgs(args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.modelOverrides, args.context), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {

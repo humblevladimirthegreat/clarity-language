@@ -1,6 +1,6 @@
 /**
- * The git scenes of the fable override (`run-queue-fable.test.ts`) (`git-scene.ts`): a world on a clone running story
- * alpha in two phases, the override on or off. Phase 1 changes `x.md` on the run branch while main changes it too, so
+ * The git scenes of the model overrides (`run-queue-fable.test.ts`) (`git-scene.ts`): a world on a clone running story
+ * alpha in two phases, under the map `opus=fable` or none. Phase 1 changes `x.md` on the run branch while main changes it too, so
  * the rebase before phase 2 conflicts and the run merger runs; the fake merger rebases for real, keeping the branch's
  * side, and answers `rebased`.
  */
@@ -25,9 +25,9 @@ const IGNORE: Ignore[] = [
   { path: "wt", why: "the run worktrees git checks out, which a replay holds only as the world makes them" },
 ];
 
-/** Story alpha run with the override `fableOverride`, its rebase before phase 2 conflicting; gives the world and the run's code. */
-async function conflicted(c: SceneContext, fableOverride: boolean) {
-  const w = world(["alpha"], { settings: { ...DEFAULTS, fableOverride }, repo: { root: c.root, git: c.git, gitRaw: c.gitRaw } });
+/** Story alpha run under the model overrides `modelOverrides`, its rebase before phase 2 conflicting; gives the world and the run's code. */
+async function conflicted(c: SceneContext, modelOverrides: Readonly<Record<string, string>>) {
+  const w = world(["alpha"], { settings: { ...DEFAULTS, modelOverrides }, repo: { root: c.root, git: c.git, gitRaw: c.gitRaw } });
   w.usage = [10];
   w.workHook = (_id, phase) => (phase === "1" ? { "x.md": "x on the branch\n" } : null);
   w.afterPhase = (count) => {
@@ -61,8 +61,8 @@ const scene = {
 } as const;
 
 export const SCENES = defineScenes("run-queue-fable", {
-  /** The override on. */
-  on: { ...scene, run: (c) => conflicted(c, true) },
-  /** The override off. */
-  off: { ...scene, run: (c) => conflicted(c, false) },
+  /** Under the map `opus=fable`. */
+  on: { ...scene, run: (c) => conflicted(c, { opus: "fable" }) },
+  /** Under no overrides. */
+  off: { ...scene, run: (c) => conflicted(c, {}) },
 });

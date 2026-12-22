@@ -9,7 +9,7 @@ import { replay, replayAsync } from "./git-replay.ts";
 import { SCENES, T0 } from "./git-scenes/run-queue-procs.ts";
 import { mockGit } from "./git-mock.ts";
 import { launchesDir, launchNote, type LaunchClock, type LaunchRequest } from "./launch-requests.ts";
-import { agentLogPath, childEnv, endStoryPhase, killStory, listProcs, type ProcEntry, type ProcTable, resultPath, runAgent, subagentSpans, sweepProcs, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
+import { agentLogPath, childEnv, endStoryPhase, killStory, listProcs, phaseArgs, type ProcEntry, type ProcTable, resultPath, runAgent, subagentSpans, sweepProcs, track, type AgentLaunch, type AgentSys } from "./run-queue-procs.ts";
 
 describe("run-queue procs: git's readers", () => {
   it("reads status entries, changed files and a remote tip: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
@@ -169,7 +169,7 @@ describe("run-queue procs: a launch through the driver session", () => {
         model: "opus",
         effort: "medium",
         contextThreshold: null,
-        fableOverride: false,
+        modelOverrides: {},
         result: resultPath(cwd, launch),
         resume: null,
         runs,
@@ -320,7 +320,7 @@ function sessionRequest(id: string, story: string): LaunchRequest {
     model: "opus",
     effort: "high",
     contextThreshold: null,
-    fableOverride: false,
+    modelOverrides: {},
     result: "/repo/worktree/tmp/state/queues/result.json",
     resume: null,
     runs: "/repo/worktree/tmp/state/full-runs.jsonl",
@@ -329,3 +329,12 @@ function sessionRequest(id: string, story: string): LaunchRequest {
     start: new Date(T0).toISOString(),
   };
 }
+
+describe("run-queue procs: a phase's conduct arguments", () => {
+  it("passes one --model-override FROM=TO per pair of the map, and none for an empty map", () => {
+    const launch = { rest: false, final: false, model: "opus", effort: "high", modelOverrides: { opus: "fable", sonnet: "haiku" }, contextThreshold: 200000 };
+    const conduct = ["scripts/conduct.ts", "alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
+    assert.deepEqual(phaseArgs("alpha", "2", launch).slice(2), [...conduct, "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, modelOverrides: {} }).slice(2), conduct);
+  });
+});

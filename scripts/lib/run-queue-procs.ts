@@ -356,7 +356,7 @@ function launchResult(file: string, start: Date): unknown | null {
 
 /**
  * The launch request of a queue agent under the session transport (queues.md#the-driver-session): its prompt after
- * `launchNote`, no context threshold and no Fable override (a `-p` launch of these roles sets neither variable), its
+ * `launchNote`, no context threshold and no model overrides (a `-p` launch of these roles sets neither variable), its
  * result file and launch-log line, and the agent to resume.
  */
 export function agentRequest(launch: AgentLaunch, o: { id: string; runs: string; line: string; headStart: string | null; start: Date }): LaunchRequest {
@@ -374,7 +374,7 @@ export function agentRequest(launch: AgentLaunch, o: { id: string; runs: string;
     model: launch.model,
     effort: launch.effort,
     contextThreshold: null,
-    fableOverride: false,
+    modelOverrides: {},
     result: resultPath(launch.cwd, launch),
     resume: launch.resume ?? null,
     runs: o.runs,
@@ -476,14 +476,14 @@ export type PhaseRun = { ok: boolean; exit: number; session: string | null; repo
 
 /**
  * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
- * threshold, `--rest`, `--fable-override` (which turns its subagents' `opus` into `fable`), `--transport session` under
+ * threshold, `--rest`, one `--model-override FROM=TO` per pair of `modelOverrides` (which moves its subagents' models), `--transport session` under
  * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, `--ended` for the rest of
  * a phase that ended partway, and `--fix-handoff` for the one fix of a failed handoff, or `--fix-gate` for the one fix
  * of a failed gate.
  */
 export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
-  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.ended ? ["--ended"] : []), ...(launch.fableOverride ? ["--fable-override"] : []), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
+  const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.ended ? ["--ended"] : []), ...Object.entries(launch.modelOverrides).flatMap(([from, to]) => ["--model-override", `${from}=${to}`]), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
   return ["--no-install", "tsx", "scripts/conduct.ts", id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
 }
 

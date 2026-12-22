@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { REPO_ROOT } from "../../../src/repo-paths.js";
+import { resolveAlias } from "../models/registry.ts";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { addUnits } from "../../unit-worktree.js";
 import type { SavedCandidates } from "./audit.js";
@@ -27,8 +28,8 @@ import { sweepLine } from "./sweep.js";
 export const SEARCHED_BUILDS = 3;
 /** The dollars one structural build is estimated at until a build has recorded its real cost. */
 export const STRUCTURAL_BUILD_PRIOR_USD = 20;
-/** The model the `worker` agent builds a structural move on. */
-export const WORKER_MODEL = "opus";
+/** The tier the `worker` agent builds a structural move on, resolved to its alias at the launch (`workerProcess`). */
+export const WORKER_MODEL = "deep";
 /** Where each structural build's real cost is recorded, for the next estimate. */
 export const BUILD_COSTS = tmpPath("state", "design-search", "build-costs.json");
 /** Where the worker writes its candidate file, inside its worktree. */
@@ -264,11 +265,12 @@ export const shell: Shell = (cwd, command, args) => {
   return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}` };
 };
 
-/** The real worker: `claude -p --agent worker` in the worktree, its cost read from the JSON result. */
+/** The real worker: `claude -p --agent worker` in the worktree on `model` (a tier or an alias) resolved, its cost read from the JSON result. */
 export function workerProcess(model: string = WORKER_MODEL): WorkerRun {
+  const alias = resolveAlias(model);
   return (cwd, prompt) =>
     new Promise((resolve, reject) => {
-      const child = spawn("claude", ["-p", prompt, "--agent", "worker", "--model", model, "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json"], { cwd, stdio: ["ignore", "pipe", "pipe"] });
+      const child = spawn("claude", ["-p", prompt, "--agent", "worker", "--model", alias, "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json"], { cwd, stdio: ["ignore", "pipe", "pipe"] });
       let stdout = "";
       let stderr = "";
       child.stdout.on("data", (chunk) => (stdout += chunk));

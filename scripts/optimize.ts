@@ -16,6 +16,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
+import { resolveAlias } from "./lib/models/registry.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
 import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
@@ -45,7 +46,7 @@ export type Deps = {
    * The checkout's own merge lands the commits afterwards (the run queue's, before its rebase onto main).
    */
   inPlace?: boolean;
-  /** The model the applier launches on; `opus` when absent. */
+  /** The tier or alias the applier launches on, resolved to its alias before the launch; the tier `deep` when absent. */
   model?: string;
   /** `session` to launch the applier through the driver session (the runner's run key `transport`); absent, a `claude -p` process. */
   transport?: Transport;
@@ -202,7 +203,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   };
   if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
 
-  const launch = { role: "optimization-applier", id, model: deps.model ?? "opus", effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
+  const launch = { role: "optimization-applier", id, model: resolveAlias(deps.model ?? "deep"), effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   // A launch the driver session's side gave up is no fault of the tips: an exit of its own, on which the runner waits
   // for a driver and launches the applier again from its start (queues.md#the-driver-session).
@@ -286,7 +287,7 @@ export const cli = defineCli({
         "does, the applier works on the checkout's branch, and there is no worktree of its own, landing or cleanup; the\n" +
         "run's merge lands the commits",
     },
-    model: { type: "string", value: "MODEL", default: "opus", help: "the model the applier agent runs on" },
+    model: { type: "string", value: "MODEL", default: "deep", help: "the tier or alias the applier agent runs on, resolved to its alias" },
     transport: {
       type: "string",
       value: "KIND",

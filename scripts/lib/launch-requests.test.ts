@@ -25,7 +25,7 @@ function sampleRequest(id: string, start = new Date(T0).toISOString()): LaunchRe
     model: "opus",
     effort: "high",
     contextThreshold: 200000,
-    fableOverride: false,
+    modelOverrides: {},
     result: "/repo/.claude/worktrees/alpha/tmp/state/full-runs/alpha-phase-2.md",
     resume: null,
     runs: "/repo/.claude/worktrees/alpha/tmp/state/full-runs.jsonl",
