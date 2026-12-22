@@ -45,7 +45,7 @@ export const namesIn = (claim: Claim, names: Names): Set<string> =>
 /** A claim without the application a short reply put on its `/g/`: the rest of it is what is asked. */
 export const withoutNamed = (claim: Claim, names: Names): Claim => (claim.predicate.length && claim.predicate.every((t) => namesOn(t, names).length) ? { ...claim, predicate: [] } : claim);
 
-/** *Which application?*, naming each: *held by exactly one of these?*, in the form that names one (joins.md#choice). */
+/** *Which application?*, naming each: *held by exactly one of these?*, in the form that names one (joins.md#choice-e). */
 export function whichApplication(applications: readonly string[], tables: ClassifyTables): { gloss: string; english: string } {
   const holds = senseLeaf(ROLE.verb, KIND_SENSES.folder, "the kind folder", tables).replace(/^[^-]*-/, "");
   const each = applications.map((name) => nameLeaf(HOSTED, name, tables));
