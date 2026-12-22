@@ -2,7 +2,7 @@
 {
   "epic": "generic-ui.md",
   "after": [
-    "generic-ui-host"
+    "generic-ui-two-applications"
   ],
   "related": [],
   "effort": "high",

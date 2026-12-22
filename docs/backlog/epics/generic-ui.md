@@ -136,9 +136,11 @@ One adapter per protocol, not per application. The MCP adapter uses the official
 
 1. `generic-ui-async-host`: [the host contract](#host-contract).
 2. `generic-ui-gate`: the check's half of [the gate](#the-gate), in `src/agent/permissions/` and `agent-permissions.md`; it shares no file with story 1.
-3. `generic-ui-host`: [manifests and the binding](#manifests), [kinds](#kinds), [resolution](#resolution), [two applications](#two-applications), the host's half of the gate, with an in-process stub adapter, and the meta page; after stories 1 and 2.
-4. `generic-ui-mcp`: [the MCP adapter](#adapters) and the wizard of [the first applications](#first-applications); after story 3.
-5. `generic-ui-filesystem`: the filesystem server of [the first applications](#first-applications); after story 4.
+3. `generic-ui-host`: [manifests and the binding](#manifests), [kinds](#kinds), the host's half of the gate for the person's own commands, with an in-process stub adapter, and the meta page; after stories 1 and 2.
+4. `generic-ui-resolution`: [resolution](#resolution), and the host's half of the gate for a resolution query; after story 3.
+5. `generic-ui-two-applications`: [two applications](#two-applications); after story 4, since narrowing ranks a query by the application of the act that uses its result.
+6. `generic-ui-mcp`: [the MCP adapter](#adapters) and the wizard of [the first applications](#first-applications); after story 5.
+7. `generic-ui-filesystem`: the filesystem server of [the first applications](#first-applications); after story 6.
 
 **Not checked:** the convention on an application outside the wizard (the pilot left gaps where no form says a need, such as *the door between here and E*); solve time for the gate with many applications loaded.
 
