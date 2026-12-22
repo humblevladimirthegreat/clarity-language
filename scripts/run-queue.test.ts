@@ -150,7 +150,7 @@ describe("run-queue loop", () => {
     assert.match(w.agents[0]!.prompt, /Each step's cost: alpha cost .*phase 1/, "the retro sees what each phase cost");
     // Each phase clears any step for its owner's session, a handoff's checks show as the gate, and the step clears
     // once they pass; the last phase, `DONE`, has no gate.
-    assert.deepEqual(w.stepMarks, ["alpha -", "alpha gate", "alpha -", "alpha -", "alpha gate", "alpha -", "alpha -", "alpha -", "alpha retro", "alpha optimize", "alpha merge"]);
+    assert.deepEqual(w.stepMarks, ["alpha -", "alpha gate", "alpha -", "alpha -", "alpha gate", "alpha -", "alpha -", "alpha -", "alpha retro", "alpha merge", "alpha optimize"]);
   });
 
   it("gives a handoff that fails the handoff check one fix session on the same phase, and the story goes on", async () => {
@@ -420,8 +420,7 @@ describe("run-queue loop", () => {
       { id: "runner-1", step: phaseStep(phaseName("1")), ...readings(12, 15), usd: 0, model: "opus" },
       { id: "runner-2", step: phaseStep(phaseName("2")), ...readings(15, 20), usd: 0, model: "opus" },
       { id: "runner-3", step: "retro", ...readings(20, 21), usd: 0, exit: 0 },
-      { id: "runner-4", step: "optimize", ...readings(21, 21), usd: 0 },
-      { id: "runner-5", step: "rebase", ...readings(21, 23), usd: 0 },
+      { id: "runner-4", step: "rebase", ...readings(21, 21), usd: 0 },
     ]);
     assert.equal(r.w.lines.at(-1), "run-queue: the backlog has used $0.00 over 1 story so far");
   });
@@ -854,7 +853,8 @@ describe("run-queue and the optimize launcher", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
-    assert.deepEqual(w.detached, [`${join(w.root, "wt", "alpha")} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --model opus --in-place alpha`]);
+    // After the merge, in the main checkout: the plain launcher, with a worktree and a landing of its own.
+    assert.deepEqual(w.detached, [`${w.root} ${join(w.root, "tmp", "logs", "queue", "optimize-alpha.log")} npm run -s optimize -- --model opus alpha`]);
     const failed = world(["alpha"]);
     failed.usage = [10];
     failed.retroExit = 1;
@@ -1052,7 +1052,7 @@ describe("run-queue lock and launch checks", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(seen, [["alpha"], ["alpha"], ["beta"], ["beta"]]);
     const ends = steps.filter((step) => !/ (-|gate)$/.test(step));
-    assert.deepEqual(ends, ["alpha retro", "alpha optimize", "alpha merge", "beta retro", "beta optimize", "beta merge"], "the retro, the optimize and the merge each show as their own step");
+    assert.deepEqual(ends, ["alpha retro", "alpha merge", "alpha optimize", "beta retro", "beta merge", "beta optimize"], "the retro, the merge and the optimize after it each show as their own step");
     assert.ok(steps.includes("alpha gate"), "a handoff's gate shows in the lock");
     assert.equal(readFileSync(lockPath(w.root), "utf8"), "4242\nstarted 2026-12-05T01:00:00.000Z\nmerged alpha beta\n", "the story and step lines are dropped once it finishes");
     held.stories(["gamma", "delta"]);

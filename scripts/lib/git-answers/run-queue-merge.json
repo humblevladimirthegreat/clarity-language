@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "97a43f3b178b1353",
+  "sceneHash": "2e982c336100e7a8",
   "scenes": {
     "resumed": {
       "tree": {
@@ -2191,32 +2191,6 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "842fb3a0f172879d"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "d9f0405bebb5cdcbe09750483d80cbdae26780be",
-          "tree": "842fb3a0f172879d"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/beta"
-          ],
-          "ok": true,
-          "out": "5657506f71c8896a8dbc0dc9eb67e6384678ab1c",
           "tree": "842fb3a0f172879d"
         },
         {

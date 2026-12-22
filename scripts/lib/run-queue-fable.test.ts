@@ -49,7 +49,7 @@ describe("the model overrides", () => {
       { phase: "alpha:2", model: "fable", modelOverrides: FABLE },
     ]);
     assert.deepEqual(launches(w), ["run-merger fable/high", "retro fable/medium"]);
-    assert.match(optimizeCall(w), / npm run -s optimize -- --model fable --in-place alpha$/);
+    assert.match(optimizeCall(w), / npm run -s optimize -- --model fable alpha$/);
     assert.match(w.agents.find((a) => a.role === "retro")!.prompt, /`modelOverrides` setting was `opus=fable`/);
   });
 
@@ -60,7 +60,7 @@ describe("the model overrides", () => {
       { phase: "alpha:2", model: "opus", modelOverrides: {} },
     ]);
     assert.deepEqual(launches(w), ["run-merger opus/high", "retro opus/medium"]);
-    assert.match(optimizeCall(w), / npm run -s optimize -- --model opus --in-place alpha$/);
+    assert.match(optimizeCall(w), / npm run -s optimize -- --model opus alpha$/);
     assert.match(w.agents.find((a) => a.role === "retro")!.prompt, /`modelOverrides` setting was empty/);
   });
 

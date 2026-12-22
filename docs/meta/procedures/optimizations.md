@@ -20,16 +20,16 @@ How the fixes a retro proposes get applied without the user, and how [the optimi
    - reads the open ledger entries (`npm run -s optimization-ledger -- --open`, or in a queue the triage in its [retro pack](queues.md#the-loop)) and the *Hook fires* section of the token report, and writes one line per open entry under a `## Ledger watch` section of the tips file: `OPT-NNN: <verdict>, <evidence>` ([watch verdicts](#watch-verdicts))
 
    It writes only the tips file. It writes one when it has a finding, or a watch line other than `not exercised`.
-2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher); its flags are in `--help`). The run queue passes `--in-place` and starts it in the run's own worktree: the applier commits on the run's branch, and the run's merge lands them.
+2. **The launcher**, `npm run optimize -- <name | tips path>`, makes a worktree from `main`, runs the applier there, lands the result on `main`, and prints its lines ([launcher](#launcher); its flags are in `--help`). Every caller that starts it unasked runs it this way, once the story's merge or landing has put the retro's tips file on `main`.
 3. **The applier** applies each `unattended` sketch that passes its re-check, then acts on the watch lines and the opportunities ([applier](#applier)). Everything it does not apply stays in the tips file for the user.
 
 Where the launcher starts:
 
 - **In a run**, the runner starts it in the background, in the main checkout, once the retro reports, and relays its lines ([runs.md](runs.md#ending-the-run)).
-- **In a queue**, the queue runs it with `--in-place` in the run worktree after a retro that exits 0, and waits for it before the merge ([queues.md](queues.md#the-loop), step 7). Its fixes go in on the run's branch and reach `main` with the story's merge. When the [retro gate](queues.md#the-loop) skips the retro, no optimize runs.
+- **In a queue**, the queue runs it in the main checkout once the story has merged, after a retro that exits 0, in every slot whether other slots are busy or not, and waits for it ([queues.md](queues.md#the-loop), step 8). Its fixes reach `main` with its own landing. When the [retro gate](queues.md#the-loop) skips the retro, no optimize runs.
 - **In the cloud**, the session runs none; the story's watcher runs the plain launcher once the landing has pushed `main` ([the watcher and the landing](cloud-runs.md#the-watcher-and-the-landing)).
 
-Fixes never land in the middle of a run. A run worktree keeps the tooling it was cut with, so the next run is each fix's first trial.
+A fix lands on `main` between phases of the stories under way, never inside one: a run worktree keeps the tooling it has until its next rebase onto `main`, so a fix's first trial is the first phase that starts after it lands.
 
 ## Tiers
 <a id="tiers"></a>
@@ -239,16 +239,16 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`.
 4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off), as a `claude -p` process, or with `--transport session` as a subagent of [the driver session](queues.md#the-driver-session), where its agent file's `omitClaudeMd` turns `AGENTS.md` off. Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
-5. **Landing.** The main checkout must be on `main`. Up to five tries of:
+5. **Landing.** The main checkout must be on `main`. Holding the merge lock that the runner's merges and the cloud landings hold (`withMergeLock`, `scripts/lib/runner-lock.ts`), and waiting for it while a live pid holds it, so that nothing of theirs lands between its rebase and its merge and it lands during none of their rebases or verifies, up to five tries of:
    - rebase onto `main`
    - when `main` moved, `npm run verify -- --since <the old base>`
    - `git merge --ff-only opt/<name>` in the main checkout
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** Its summary line, then one line per opportunity marked to notify.
 
-With `--in-place`, steps 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there (the retro committed it on that branch). It still takes the main checkout's lock (step 1), so a run's applier and the plain launcher's never work at once.
+With `--in-place`, steps 3, 5 and 6 are skipped: the launcher runs in the checkout it was started in, on its branch, and the tips file need only be there. It still takes the main checkout's lock (step 1), so it never works beside another applier. No caller starts it this way unasked: an applier on a run branch would edit the ledger beside the other runs' and conflict at their merges.
 
-Two callers start it unasked. The runner runs it `--in-place` in a local story's run worktree, before the merge ([retro and optimize](queues.md#retro-and-optimize)). A story run in the cloud gets no optimize in its session: its watcher runs the plain launcher, `npm run optimize -- <id>`, once the landing has pushed `main` and put the retro's tips file there ([the watcher and the landing](cloud-runs.md#the-watcher-and-the-landing)).
+Two callers start it unasked, both as the plain launcher in the main checkout. The runner runs it after a local story's merge ([retro and optimize](queues.md#retro-and-optimize)). A story run in the cloud gets no optimize in its session: its watcher runs it once the landing has pushed `main` and put the retro's tips file there ([the watcher and the landing](cloud-runs.md#the-watcher-and-the-landing)).
 
 A failure leaves the branch and the worktree for the user; `npm run optimize -- --help` lists each exit code with its cases.
 

@@ -277,32 +277,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "42ac3ba8162cddec731060e6c6d74582af097348",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "25c6b60a590d34eda645393fa06fa93d9f43811c",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/opt-refill-2026-12-05",
           "args": [
             "ls-files",
@@ -974,32 +948,6 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/backlog/stories/opt-a.md b/docs/backlog/stories/opt-a.md\nnew file mode 100644\nindex 0000000..d684256\n--- /dev/null\n+++ b/docs/backlog/stories/opt-a.md\n@@ -0,0 +1,17 @@\n+---\n+{\n+  \"epic\": \"opt.md\",\n+  \"after\": [],\n+  \"related\": [],\n+  \"effort\": \"high\",\n+  \"size\": null,\n+  \"defer_until\": null,\n+  \"kind\": \"dead-code\",\n+  \"audit\": \"auto\"\n+}\n+---\n+The part opt-a covers.\n+\n+## Definition of Done\n+\n+- The part is done.\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001eopt-refill-2026-12-05: refill source pruned of 1 quoted item(s)\n\ndiff --git a/docs/backlog/follow-ups.md b/docs/backlog/follow-ups.md\nindex a07f716..42902a1 100644\n--- a/docs/backlog/follow-ups.md\n+++ b/docs/backlog/follow-ups.md\n@@ -5 +4,0 @@\n-- 2026-12-01 (`a.md` P1): fix the dead link\n",
-          "tree": "33d3a01386dee255"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "b12cc4103405e214fa9cf0ec2a89ec9140d401cd",
-          "tree": "33d3a01386dee255"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "de56828e1708dbb4fda052037ed42fcd8490cda9",
           "tree": "33d3a01386dee255"
         },
         {
@@ -1703,32 +1651,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "42ac3ba8162cddec731060e6c6d74582af097348",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "81c148c045ea87184b7b4495e1f6593630e6f110",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/opt-refill-2026-12-05",
           "args": [
             "ls-files",
@@ -2371,32 +2293,6 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "42ac3ba8162cddec731060e6c6d74582af097348",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "bb38652ce09a20ef8a58a52f7a627de34b9995f8",
           "tree": "a902ea05f340ad33"
         },
         {
@@ -3160,32 +3056,6 @@
           ],
           "ok": true,
           "out": "\u001eopt-refill-2026-12-05: phase 2\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\ndeleted file mode 100644\nindex 908444b..0000000\n--- a/docs/plans/active/opt-refill-2026-12-05.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# opt-refill-2026-12-05: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1 and D2, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/opt-refill-2026-12-05-2.md b/work/opt-refill-2026-12-05-2.md\nnew file mode 100644\nindex 0000000..ca4d50d\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-2.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 2\n\u001eopt-refill-2026-12-05: phase 1\n\ndiff --git a/docs/plans/active/opt-refill-2026-12-05.md b/docs/plans/active/opt-refill-2026-12-05.md\nnew file mode 100644\nindex 0000000..908444b\n--- /dev/null\n+++ b/docs/plans/active/opt-refill-2026-12-05.md\n@@ -0,0 +1,33 @@\n+# opt-refill-2026-12-05: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1 and D2, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/opt-refill-2026-12-05-1.md b/work/opt-refill-2026-12-05-1.md\nnew file mode 100644\nindex 0000000..d19d11b\n--- /dev/null\n+++ b/work/opt-refill-2026-12-05-1.md\n@@ -0,0 +1 @@\n+opt-refill-2026-12-05 phase 1\n\u001ethe run branch's epic\n\ndiff --git a/docs/backlog/epics/opt.md b/docs/backlog/epics/opt.md\nindex 5104c26..a10424d 100644\n--- a/docs/backlog/epics/opt.md\n+++ b/docs/backlog/epics/opt.md\n@@ -26,0 +27 @@ Make the tools faster.\n+- The scout's file for `{story}` is written.\n",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "42ac3ba8162cddec731060e6c6d74582af097348",
-          "tree": "a902ea05f340ad33"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "34c869a7025af9c172d0931061d1e8db2d70110b",
           "tree": "a902ea05f340ad33"
         },
         {
@@ -4088,32 +3958,6 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "d07b0d617a201a93"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "274ede575fa6997ade42095ef642bea65b558dce",
-          "tree": "d07b0d617a201a93"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "d39d729e5e6d5db24d9635d8c6c244db4dcf95d4",
           "tree": "d07b0d617a201a93"
         },
         {

@@ -628,7 +628,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     runLogged: async (cwd, log, command, args) => {
       w.detached.push([cwd, log, command, ...args].join(" "));
-      if (args.includes("optimize") && (await held(basename(cwd), "optimize"))) return 143;
+      // The optimize runs in the main checkout, after the merge: its story is the command's last argument.
+      if (args.includes("optimize") && (await held(args.at(-1) ?? "", "optimize"))) return 143;
       return 0;
     },
     capture: async (cwd, command, args) => {

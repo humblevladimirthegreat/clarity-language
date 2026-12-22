@@ -107,7 +107,7 @@ describe("runner-status", () => {
     it("shows each story by its stage alone: no --status line holds the status finishing", () => {
       const s = cases().byStage.result;
       const line = runnerLine(s);
-      assert.match(line, /, at s-run \(retro\), idle with no slot: s-idle \(awaiting slot at optimize\), 0 stories merged/);
+      assert.match(line, /, at s-run \(retro\), idle with no slot: s-idle \(awaiting slot at merge\), 0 stories merged/);
       assert.match(line, /\ncloud: s-cloud .+, branch merging$/);
       assert.doesNotMatch(line.replace(/s-[a-z]+/g, "<id>"), /finishing/);
     });

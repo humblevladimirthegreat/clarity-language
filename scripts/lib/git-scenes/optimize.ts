@@ -4,13 +4,15 @@
  * git, and an applier that commits in it. A clean landing, a run in place, main moving under the landing, a rebase
  * conflict, a failed verify, a merge refused by a local change, and an applier that writes no result.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import { TIPS_DIR, optimize, type ApplierResult, type Deps } from "../../optimize.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { makeWorktree, type AgentLaunch, type AgentRun } from "../run-queue-procs.ts";
+import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
 
 export const SESSION = "0123abcd-0000-4000-8000-000000000000";
 export const RESULT: ApplierResult = {
@@ -147,6 +149,33 @@ const scene = <T>(run: (c: SceneContext) => Promise<T>, setup?: (s: SceneSetup) 
 export const SCENES = defineScenes("optimize", {
   /** A clean landing: the applier commits, the rebase has nothing to move, main fast-forwards, and the worktree and branch go. */
   lands: scene((c) => launch(c, (f) => (f.onAgent = (l) => commitApplied(c, l.cwd)))),
+  /**
+   * The merge lock names a live pid (`process.ppid`, as a runner's merge would) when the applier returns: the landing
+   * waits, with no git call, until the lock is removed 50 ms on, then lands; what git was asked while it waited.
+   */
+  lockHeld: scene(async (c) => {
+    const poll = mergeLockPoll.ms;
+    mergeLockPoll.ms = 5;
+    try {
+      const file = mergeLockPath(c.root);
+      let fake: Fake | null = null;
+      const landing = launch(c, (f) => {
+        fake = f;
+        f.onAgent = (l) => {
+          commitApplied(c, l.cwd);
+          mkdirSync(dirname(file), { recursive: true });
+          writeFileSync(file, `${process.ppid}\nsince 2026-12-05T00:00:00.000Z\n`);
+        };
+      });
+      await sleep(50);
+      const waited = [...fake!.gitCalls];
+      rmSync(file);
+      const landed = await landing;
+      return { ...landed, waited, lockLeft: existsSync(file) };
+    } finally {
+      mergeLockPoll.ms = poll;
+    }
+  }),
   /** In place, in a run worktree on `run/alpha`: only the branch is asked. */
   inPlace: scene(
     (c) => launch(c, undefined, { inPlace: true, model: "fable" }),
