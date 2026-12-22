@@ -3,9 +3,12 @@
  * reads; no consumer adds its own fields.
  */
 import type { FrameFamily, PairKind } from "../parse/scope.js";
-import type { AnaphorBind, AnswerRecord, Clause, LexWord, NumberStem, SharedRecord } from "../parse/types.js";
+import type { AnaphorBind, AnswerRecord, Clause, LexWord, NumberStem, SharedRecord, Pos } from "../parse/types.js";
 
 export type { FrameFamily, PairKind };
+
+/** A role a claim holds a term in: the noun roles' jobs in `form.roleLetter` (`src/parse/role-jobs.ts`). */
+export type ClaimRole = Extract<Pos, "subject" | "object" | "extraNoun">;
 
 /** `<text>:<utterance>.<body>` plus a clause path: `/m<i>` a clause-join member, `/d` a dependent, `/i<at>` an island, `/q<at>.<i>` a quote's reading. */
 export type ReadingId = string;
@@ -75,7 +78,7 @@ export type FrameOrder = { over: Frame; under: Frame; kind: PairKind; anchors: s
 
 export type Claim = {
   verb?: Term | undefined;
-  roles: Partial<Record<"z" | "d" | "b", Term>>;
+  roles: Partial<Record<ClaimRole, Term>>;
   /** Clause-level `/ɡ/`: what the subject is. */
   predicate: Term[];
   details: Detail[];

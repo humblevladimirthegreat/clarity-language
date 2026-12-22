@@ -25,7 +25,7 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
-import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
+import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos } from "./types.js";
 import { memberJob, memberOfCode } from "./set-jobs.js";
 import { hookMembersOfSpelling, hookParts, sameHookMembers } from "./hook-members.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
@@ -40,6 +40,7 @@ import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, seriesOfCode, seriesSpelling, type Series } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
   const roots = new Set<string>();
@@ -170,7 +171,7 @@ function joinOverlayShape(
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
 export function hasClosedOverlay(word: MorphWord, tables: ClassifyTables): boolean {
   const senseForm = overlaySenseForm(word);
-  return Boolean(senseForm && word.pos && tables.overlays.has(overlayKey(word.pos, senseForm)));
+  return Boolean(senseForm && word.pos && tables.overlays.has(overlayKey(roleCode(word.pos), senseForm)));
 }
 
 function overlayReading(overlay: OverlayRow): LexReading {
@@ -190,7 +191,7 @@ export function isAsOfOverlay(word: { overlay?: { kind: string; gloss: string } 
 function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInventory()): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
-  if (pos !== "h" && pos !== "w") return false;
+  if (pos !== ROLE.adverb && pos !== ROLE.nextDescriber) return false;
   if (!isSeries(family.series)) return false;
   const close = endingJob(ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(family.series));
@@ -230,21 +231,21 @@ export const STAND_IN_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.
  */
 export function standInKind(word: MorphWord, inventory: FormInventory = defaultFormInventory()): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
-  if (word.pos === "x" || word.pos === "y" || !word.pos) return undefined;
+  if (word.pos === ROLE.joiner || word.pos === ROLE.act || !word.pos) return undefined;
   const { series } = word.family;
-  if (word.pos !== "v" && STAND_IN_SERIES.has(series)) {
+  if (word.pos !== ROLE.verb && STAND_IN_SERIES.has(series)) {
     if (word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen) return "forward";
     if (word.ending === ENDING.standInBack) return "back";
   }
   if (!NAMED_STAND_IN_SERIES.has(series)) return undefined;
   // Two vowels take `-rn` on `/v/` (`vaorn` confirm) and on a noun letter (`daorn` a confirmation); with `-n` they are
   // the list verb (`vaon`, list-verbs.md#list-verbs) or the name of a list (`daon`).
-  const named = word.ending === ENDING.standInNamed && (STAND_IN_SERIES.has(series) || word.pos === "v" || isNounLetter(word.pos));
+  const named = word.ending === ENDING.standInNamed && (STAND_IN_SERIES.has(series) || word.pos === ROLE.verb || isNounLetter(word.pos));
   return named ? "named" : undefined;
 }
 
-function isNounLetter(pos: string | undefined): boolean {
-  return pos === "z" || pos === "d" || pos === "b";
+function isNounLetter(pos: Pos | undefined): boolean {
+  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun;
 }
 
 const IMPLIED_SUBJECT_SERIES: ReadonlySet<Series> = new Set([SERIES.rankMore, SERIES.not, SERIES.andOr, SERIES.anythingBut, SERIES.everythingBut]);
@@ -278,7 +279,7 @@ export const isSoftWe = (word: LexWord): boolean => isNounLetter(word.pos) && wo
 
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;
-  if (!word.pos || word.pos === "y") return false;
+  if (!word.pos || word.pos === ROLE.act) return false;
   if (standInKind(word)) return false;
   return !isRestrictor(word);
 }
@@ -536,7 +537,7 @@ export function createClassifyTablesFromRows(
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
 function hostOverlay(word: MorphWord, tables: ClassifyTables): { hostOverlay?: LexOverlay } {
   const host = word.family.kind === "x" ? word.family.leftRoots[0] : undefined;
-  const row = host && word.pos ? tables.overlays.get(overlayKey(word.pos, `${host}${endingCode(ENDING.abstract)}`)) : undefined;
+  const row = host && word.pos ? tables.overlays.get(overlayKey(roleCode(word.pos), `${host}${endingCode(ENDING.abstract)}`)) : undefined;
   return row && (row.kind === "sake" || row.kind === "ability") ? { hostOverlay: overlayFromRow(row) } : {};
 }
 
@@ -545,11 +546,11 @@ export const GROUNDS_CHANNELS: ReadonlySet<string> = new Set(["CLUES", "PATTERN"
 
 /** A CLUES, PATTERN or DEDUCED `/th/` channel, with or without a holder seam (`thevem`, `thabelazawan`). */
 export function isGroundsChannel(word: LexWord, tables: ClassifyTables): boolean {
-  if (word.pos !== "th") return false;
+  if (word.pos !== ROLE.stance) return false;
   const family = word.family;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))
       : word.overlay
         ? { kind: word.overlay.kind, gloss: word.overlay.gloss }
         : undefined;
@@ -564,7 +565,7 @@ const CLAUSE_ADVERB_KINDS = new Set(["attempt", "ability", "residue", "former_cl
  * it covers the whole clause wherever it sits, and the grammar treats it like a `/th/` word (can-and-cant.md#intention-adverbs).
  */
 export function isClauseAdverb(word: LexWord): boolean {
-  if (word.pos !== "h") return false;
+  if (word.pos !== ROLE.adverb) return false;
   if (word.family.kind === "say") return true;
   if (word.reading === "ability") return word.hostOverlay?.kind === "ability";
   return !!word.overlay && CLAUSE_ADVERB_KINDS.has(word.overlay.kind);
@@ -579,7 +580,7 @@ const BAR_OVERLAY_KINDS = new Set(["evidential", "former_climate", "notional", "
  * content root on `/th/`). Hinges, MAY, MIRATIVE, DECISION, ATTEMPT, and a say word's no or *their call* set no value.
  */
 export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
-  if (word.pos !== "th" && !isClauseAdverb(word)) return false;
+  if (word.pos !== ROLE.stance && !isClauseAdverb(word)) return false;
   const family = word.family;
   // A say word sets a value when it allows or requires (permission-consent.md#say-words); a no or *their call* sets none.
   if (family.kind === "say") return family.answer === "a" || family.answer === "o";
@@ -587,9 +588,9 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.reading === "ability") return true;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))
       : word.overlay
-        ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
+        ? tables.overlays.get(overlayKey(roleCode(word.pos!), word.overlay.senseForm))
         : undefined;
   if (row) return BAR_OVERLAY_KINDS.has(row.kind);
   return word.reading === "ordinary" && family.kind === "content";
@@ -605,15 +606,15 @@ const ZONE_OVERLAY_KINDS = new Set(["evidential", "plan", "decision", "want"]);
  * nothing an event can contradict; every other speaker attitude is open (unassigned-reserved.md).
  */
 export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
-  if (word.pos !== "th" && !isClauseAdverb(word)) return false;
+  if (word.pos !== ROLE.stance && !isClauseAdverb(word)) return false;
   const family = word.family;
   // A ban or a requirement can be gone against; a yes lifts a restriction, and *their call* sets none (D-49).
   if (family.kind === "say") return family.answer === "u" || family.answer === "o";
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))
+      ? tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))
       : word.overlay
-        ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
+        ? tables.overlays.get(overlayKey(roleCode(word.pos!), word.overlay.senseForm))
         : undefined;
   if (row) return ZONE_OVERLAY_KINDS.has(row.kind);
   return isZoneHope(word);
@@ -685,7 +686,7 @@ export const HOLDER_HOST_KINDS = new Set(["evidential", "may"]);
 /** Each `/th/` overlay a one-root content word's root opens with, its grade letter after it and a holder's vowel next. */
 function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: "l" | "m" | "r"; holder: string; kind: string }[] {
   const family = word.family;
-  if (word.pos !== "th" || family.kind !== "content" || family.roots.length !== 1) return [];
+  if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return [];
   const root = family.roots[0]!;
   if (tables.published.has(root)) return [];
   const hosts = [];
@@ -695,7 +696,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
     const holder = root.slice(cut + 1);
     if (grade !== endingCode(ENDING.concrete) && grade !== endingCode(ENDING.abstract) && grade !== endingCode(ENDING.resume)) continue;
     if (!/^[aeou]/.test(holder)) continue;
-    const row = tables.overlays.get(overlayKey("th", `${host}${grade}`));
+    const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${host}${grade}`));
     if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });
   }
   return hosts;
@@ -727,11 +728,11 @@ export function isNonHostSeam(word: MorphWord, tables: ClassifyTables): boolean 
  */
 export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean {
   const family = word.family;
-  if (word.pos !== "th" || family.kind !== "content" || family.roots.length !== 1) return false;
+  if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return false;
   const root = family.roots[0]!;
   const match = /^(.+?)([lmr])w[aeou]/.exec(root);
   if (!match) return false;
-  const row = tables.overlays.get(overlayKey("th", `${match[1]}${match[2]}`));
+  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${match[1]}${match[2]}`));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }
 
@@ -888,7 +889,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
     match(word, tables) {
       const senseForm = overlaySenseForm(word);
       if (!senseForm || !word.pos) return undefined;
-      const row = tables.overlays.get(overlayKey(word.pos, senseForm));
+      const row = tables.overlays.get(overlayKey(roleCode(word.pos), senseForm));
       // Sake overlays register hosts for `x`+vowel sake words, and the mention marker reads only before a span
       // (`markMentions`); the bare spelling is ordinary.
       if (!row || row.kind === "sake" || row.kind === "mention") return undefined;
@@ -911,7 +912,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
     source: "ability",
     match(word, tables) {
       if (word.family.kind !== "x" || word.family.xFamily !== "ability") return undefined;
-      if (word.ending === ENDING.named && (!word.pos || word.pos === "y")) return { ...word, reading: "greeting" };
+      if (word.ending === ENDING.named && (!word.pos || word.pos === ROLE.act)) return { ...word, reading: "greeting" };
       return { ...word, ...hostOverlay(word, tables), reading: "ability" };
     },
   },
@@ -1032,7 +1033,7 @@ export function missingAbstractSense(word: MorphWord, tables: ClassifyTables): s
     }
     const row = tables.published.get(root);
     if (!row) continue;
-    const packed = word.pos ? row.posEnglish.abstract[word.pos as keyof typeof row.posEnglish.abstract] : undefined;
+    const packed = word.pos ? row.posEnglish.abstract[word.pos] : undefined;
     if (!row.abstract && !packed) return root;
   }
   return undefined;
@@ -1046,7 +1047,7 @@ export function markMentions(words: LexWord[], tables: ClassifyTables): LexWord[
   return words.map((word, i) => {
     if (!word.gl || words[i + 1]?.family.kind !== "writingSpan") return word;
     const senseForm = overlaySenseForm(word);
-    const row = senseForm ? tables.overlays.get(overlayKey("g", senseForm)) : undefined;
+    const row = senseForm ? tables.overlays.get(overlayKey(roleCode(ROLE.adjective), senseForm)) : undefined;
     return row?.kind === "mention" ? { ...word, overlay: overlayFromRow(row), reading: "mention" } : word;
   });
 }
@@ -1073,7 +1074,7 @@ export function overlaySpelling(row: { pos: string; senseForm: string }): string
 }
 
 /** Role letters that make a sentence a clause: a listed citation there is a same-role word, not a one-phrase fragment. */
-const CLAUSE_ROLE_POS = new Set(["z", "d", "b", "v", "h", "th"]);
+const CLAUSE_ROLE_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adverb, ROLE.stance]);
 
 /** The same-role row a bare word spells with `ending` (its own by default): `abam` on 🎒, whatever ending it was written with. */
 export function sameRoleRow(word: MorphWord, tables: ClassifyTables, ending: Ending | undefined = word.ending): OverlayRow | undefined {

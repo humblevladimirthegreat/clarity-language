@@ -80,7 +80,7 @@ export function dropAsides(readings: readonly Reading[]): Dropped {
       strip(list, "details");
     }
     const c = r.claim;
-    [c.verb, c.roles.z, c.roles.d, c.roles.b, ...c.predicate, c.clauses].forEach(term);
+    [c.verb, c.roles.subject, c.roles.object, c.roles.extraNoun, ...c.predicate, c.clauses].forEach(term);
     strip(c, "details");
   }
 

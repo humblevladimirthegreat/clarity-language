@@ -50,7 +50,7 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
   if (reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel")) return bad;
   const claim = reading.claim;
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
-  if ([claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
+  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "phase", name };
 }

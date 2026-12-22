@@ -7,6 +7,7 @@
  * number stands, never what it is called.
  */
 import { ENDING } from "../parse/ending-jobs.js";
+import { roleOfCodeIn } from "../parse/role-jobs.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
@@ -17,7 +18,6 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 /** A digit group, a marker and a role letter, as the stem and the glosser's labels type them. */
 type NumberGroup = NumberStem["groups"][number];
 type NumberMarker = NumberStem["marker"];
-type Pos = Parameters<typeof numberLabel>[1];
 
 /**
  * A number leaf with its plural `-x`, a digit string's plural label (digit-strings.md#plural-labels: `bl_90x`, *the
@@ -95,7 +95,7 @@ function leafOf(stem: NumberStem, pos: string, ending: string | undefined, asked
     const blank = numberBlankLabel(stem.marker, asked);
     if (blank) return `${pos}-${blank}`;
   }
-  return `${pos}-${numberLabel(stem, pos as Pos)}${numberEndingSuffix(ending)}`;
+  return `${pos}-${numberLabel(stem, roleOfCodeIn(pos))}${numberEndingSuffix(ending)}`;
 }
 
 /**

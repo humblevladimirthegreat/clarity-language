@@ -7,6 +7,7 @@ import { ask } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
 import { framePath, readingTree } from "./match.js";
 import { readText } from "./read.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { accessShapes } from "./view-told.js";
 import { askView, nameKey, partyEvidence, view, type Access, type PartyEvidence, type View } from "./view.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -113,8 +114,8 @@ describe("view: the access the text states (interpreter-hosts.md#knowledge-views
     assert.deepEqual(
       accessShapes(actions).map((s) => [s.kind, s.doer, s.receiver ?? "", s.content.join()]),
       [
-        ["see", "z", "", "d"],
-        ["tell", "z", "b", "d"],
+        ["see", ROLE.subject, "", ROLE.object],
+        ["tell", ROLE.subject, ROLE.extraNoun, ROLE.object],
       ],
     );
   });

@@ -10,6 +10,7 @@ import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -34,13 +35,13 @@ export const linkerEnglishOf = perInventory((inventory): Readonly<Record<string,
 /** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
   const family = word.family;
-  if (word.pos !== "x" || family.kind !== "x" || word.overlay) return false;
+  if (word.pos !== ROLE.joiner || family.kind !== "x" || word.overlay) return false;
   return family.xFamily === "role" || family.xFamily === "compound" || family.xFamily === "numeric";
 }
 
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord, inventory: FormInventory): string | undefined {
-  if (word.pos !== "x" || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
+  if (word.pos !== ROLE.joiner || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
   return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingCode(word.ending))];
 }
 
@@ -49,7 +50,7 @@ export const clearingLinkers = formSet("parser.CLEARING_LINKERS");
 
 /** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
 export function isSequenceLinker(word: LexWord): boolean {
-  return word.pos === "x" && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === SERIES.and || word.family.series === SERIES.not);
+  return word.pos === ROLE.joiner && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === SERIES.and || word.family.series === SERIES.not);
 }
 
 /** What a `/x/` content word does to the topic (topic.md#topic); `none` for the other published linkers. */
@@ -57,7 +58,7 @@ export type TopicEffect = "introduce" | "return" | "clear" | "none";
 
 /** An `/x/` cite or opaque span as a topic word (`x@<Sam>`, `x<odoga>`, quote-contents.md#topic-quotes). */
 export function isTopicSpan(word: LexWord): boolean {
-  if (word.pos !== "x") return false;
+  if (word.pos !== ROLE.joiner) return false;
   const { family } = word;
   return family.kind === "writingSpan" && (family.bracket === "<" || family.bracket === "[");
 }
@@ -67,7 +68,7 @@ export function isTopicSpan(word: LexWord): boolean {
  * downgrades it to `none` when it resumes a published linker (`xodur` after `xodum`: *likewise*).
  */
 export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffect {
-  if (word.pos !== "x") return "none";
+  if (word.pos !== ROLE.joiner) return "none";
   if (isTopicSpan(word)) return "introduce";
   // A role compound or any other `x` compound is an ordinary noun, so it sets a topic like one (`xaxedehol`, topic.md#topic).
   if (isTopicCompound(word)) return word.ending === ENDING.resume ? "return" : "introduce";

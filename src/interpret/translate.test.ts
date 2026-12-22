@@ -76,7 +76,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
       ["zazozon wohevem zexam blohahal vowurol.", { series: "and", hook: "el", unpicked: "abstract" }],
     ] as const) {
       const reading = logOf([text]).readings[0]!;
-      const list = reading.claim.roles.z;
+      const list = reading.claim.roles.subject;
       assert.equal(list?.kind, "list", text);
       if (list?.kind !== "list") continue;
       assert.deepEqual(list.values, values, `${text}: no \`ending\`, the -m member is not claimed`);

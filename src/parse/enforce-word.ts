@@ -14,6 +14,7 @@ import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, 
 import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS = new Set(["z", "d", "b"]);
@@ -28,7 +29,7 @@ function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook:
   if (!hook) return;
   if (!(word.bl && afterHook)) enforceWordRow("hookedJoinSlot", word, tables);
   if (hook.endsWith(endingCode(ENDING.resume))) enforceWordRow("hookedJoinPointBack", word, tables);
-  if (word.pos !== "h") return;
+  if (word.pos !== ROLE.adverb) return;
   enforceWordRow("hookedJoinRestrictor", word, tables);
   enforceWordRow("hookedJoinTime", word, tables);
 }
@@ -128,7 +129,7 @@ function startsBody(tokens: IToken[], at: number): boolean {
     const token = tokens[i]!;
     if (token.tokenType === Period || token.tokenType === QMark || token.tokenType === Bang) return true;
     const payload = token.payload as TokenPayload | undefined;
-    if (!payload || !isLexWordPayload(payload) || payload.pos !== "y") return false;
+    if (!payload || !isLexWordPayload(payload) || payload.pos !== ROLE.act) return false;
   }
   return true;
 }
@@ -218,7 +219,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
       landmarkList = false;
       continue;
     }
-    if (list && word.pos === "b" && word.family.kind !== "hook") {
+    if (list && word.pos === ROLE.extraNoun && word.family.kind !== "hook") {
       if (word.family.kind === "joinMarker" && !word.bl) {
         closedLandmarkList = landmarkList;
         list = false;
@@ -249,7 +250,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
 function enforceUnitAmountHost(tokens: IToken[], at: number): void {
   const amount = (i: number): boolean => {
     const word = tokenWord(tokens[i]);
-    return word?.pos === "g" && word.family.kind === "number" && isCountMarker(word.family.stem.marker);
+    return word?.pos === ROLE.adjective && word.family.kind === "number" && isCountMarker(word.family.stem.marker);
   };
   let i = at - 1;
   while (amount(i)) i -= 1;
@@ -259,7 +260,7 @@ function enforceUnitAmountHost(tokens: IToken[], at: number): void {
 
 /** A hook, or the likeness `/w/` word (`wewem`), takes its landmark as a `bl-` word (hooks.md#extra-noun). */
 function hostsLandmark(word: LexWord): boolean {
-  return word.family.kind === "hook" || (word.pos === "w" && word.overlay?.kind === "likeness");
+  return word.family.kind === "hook" || (word.pos === ROLE.nextDescriber && word.overlay?.kind === "likeness");
 }
 
 /** `/b/` words and written spans from `from` ({@link isBItemToken}), then a `/b/` join. */
@@ -312,8 +313,8 @@ function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
  */
 export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
   if (word.overlay?.kind !== "unpicked") return;
-  if (word.pos === "g") return enforceUnpickedStandIn(word, tokenWord(tokens[word.gl ? i + 1 : i - 1]));
-  if (word.pos !== "w") return;
+  if (word.pos === ROLE.adjective) return enforceUnpickedStandIn(word, tokenWord(tokens[word.gl ? i + 1 : i - 1]));
+  if (word.pos !== ROLE.nextDescriber) return;
   const next = tokenWord(tokens[i + 1]);
   if (!next?.pos) return;
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
@@ -331,7 +332,7 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
  * (stacked-markers.md#stacked-markers). Run on every `/w/` number: each row picks out the bound itself.
  */
 export function enforceErrorBound(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
-  if (word.pos !== "w" || word.family.kind !== "number") return;
+  if (word.pos !== ROLE.nextDescriber || word.family.kind !== "number") return;
   const placed = { word, after: tokenWord(tokens[i + 1]) };
   enforceAfterRow("number.errorBoundHost", placed, tables);
   enforceAfterRow("number.errorBoundPoints", placed, tables);
@@ -366,7 +367,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // A holder names people, so it takes -x like any noun (`thodumazawanx`, holder.md#naming-a-holder).
   const holder = word.family.kind === "x" && word.family.xFamily === "holder";
   // A topic word is a noun, so it takes -x like one (`xazawanx`, topic.md#topic-groups); a published linker does not.
-  const topic = word.pos === "x" && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word, tables.inventory);
+  const topic = word.pos === ROLE.joiner && (word.family.kind === "content" || isTopicCompound(word)) && !linkerEnglish(word, tables.inventory);
   // The two exceptions no slot field holds stay here; the row `pluralOnPos` gives the letters that take -x, and
   // `reserved.pluralOnPos` the words that take none (`/h/`, `/w/`, a published linker), with the same rejection.
   if (word.plural && word.pos && !holder && !topic) {
@@ -389,8 +390,8 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // `wewel` has no closed reading (relations.md#like-nothing-else); raised here, before `enforceLocks` calls its `bl-` model hostless.
   enforceWordRow("likenessDegreeClosed", word, tables);
   // `/th/` + number (number-roles.md#number-as-stance-by-marker): `+` likelihood, `_` source, `#N` Nth-hand from 2.
-  if (word.pos === "th" && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
-  if (word.pos === "w" && word.family.kind === "number") {
+  if (word.pos === ROLE.stance && word.family.kind === "number") for (const id of STANCE_NUMBER_ROWS) enforceWordRow(id, word, tables);
+  if (word.pos === ROLE.nextDescriber && word.family.kind === "number") {
     enforceWordRow("number.reserved.degreeRank", word, tables);
     // The rest of `/w/` + number (number-roles.md#number-as-degree): a rank, the *how much?* blank, or *barely* / *almost*;
     // and the plus-or-minus bound (stacked-markers.md#stacked-markers), whose place `enforceErrorBound` checks.
@@ -475,7 +476,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // its slots; on `/h/` only a slot part `z d b` acts as one, which no slot field holds, so that test stays code.
   if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
     if (word.pos) enforceWordRow("roleCompoundSlot", word, tables);
-    if (word.pos === "h" && !(family.part && SLOT_PARTS.has(family.part))) throw new ConstructionError("roleCompoundSlot", word.raw);
+    if (word.pos === ROLE.adverb && !(family.part && SLOT_PARTS.has(family.part))) throw new ConstructionError("roleCompoundSlot", word.raw);
     enforceWordRow("roleCompoundStem", word, tables);
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix" && word.pos) enforceWordRow("hookPrefixSlot", word, tables);

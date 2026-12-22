@@ -12,6 +12,8 @@ import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import type { Detail, Reading, Term } from "./types.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -118,7 +120,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   function shape(reading: Reading): string {
     const word = (term: Term | undefined): string => (!term ? "-" : term.kind === "thing" ? term.head.raw : "word" in term ? term.word.raw : term.kind);
     const { claim } = reading;
-    const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r]).map((r) => `${r}:${word(claim.roles[r])}`);
+    const roles = CLAIM_ROLES.filter((r) => claim.roles[r]).map((r) => `${roleCode(r)}:${word(claim.roles[r])}`);
     const pred = claim.predicate.map((t) => `g:${word(t)}`);
     const details = claim.details.map((d) => `h:${d.words[0]?.raw}`);
     const frames = reading.frames.map((f) => `[${f.words[0]?.raw}]`);
@@ -185,7 +187,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     );
     // The noun's binder frame hosts the term the role holds, so a later reply that replaces the noun drops both.
     const reading = last("zodozel om blalazun veruvol. om blazozon.");
-    assert.equal(reading.frames[0]!.hosted, reading.claim.roles.z);
+    assert.equal(reading.frames[0]!.hosted, reading.claim.roles.subject);
     // The sentence before stays as it was said.
     const [first] = readParse(parse("zodozel om blalazun veruvol. om blazozon.", tables), { tables });
     assert.deepEqual(users(first!), ["[zodozel]", "zodozel hookJob:genitive om blalazun"]);
@@ -210,7 +212,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
 
   it("fill-ask-jobs.md#short-replies: a person pointer keeps the people of the sentence that said it", () => {
     const readings = readParse(parse("zuwen vowurol. hal.", tables), { tables });
-    const z = readings[1]!.claim.roles.z;
+    const z = readings[1]!.claim.roles.subject;
     assert.deepEqual([z?.kind, z && readings[1]!.people?.get(z)], ["speaker", readings[0]!.id]);
   });
 
@@ -226,7 +228,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     for (const text of ["yel zar vowurol xal zogozel vehohel. zazozon.", "zodozel om blalazun vowurol xal zogozel vehohel. om blazozon."]) {
       assert.deepEqual([members(text).length, members(text).flatMap((m) => m.frames.filter((f) => f.key === "edge:force")).length], [2, 0], text);
     }
-    const z = members("yel zar vowurol xal zogozel vehohel. zazozon.")[0]!.claim.roles.z;
+    const z = members("yel zar vowurol xal zogozel vehohel. zazozon.")[0]!.claim.roles.subject;
     assert.equal(z?.kind === "thing" ? z.head.raw : z?.kind, "zazozon");
   });
 
@@ -264,7 +266,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       const verb = reading.claim.verb;
       const word = (term: Term | undefined): string => (term?.kind === "thing" ? term.head.raw : (term?.kind ?? "-"));
       const shown = verb?.kind === "list" ? `${verb.join?.raw}(${verb.members.map(word).join(",")})` : word(verb);
-      return [shown, `z:${word(reading.claim.roles.z)}`, ...reading.frames.map((f) => `[${f.words[0]?.raw}]`)].join(" ");
+      return [shown, `z:${word(reading.claim.roles.subject)}`, ...reading.frames.map((f) => `[${f.words[0]?.raw}]`)].join(" ");
     };
     assert.equal(denied("zazozon vowurol. vul."), "vul(vowurol) z:zazozon");
     // After a question it answers it, a statement: the act word does not carry.
@@ -292,7 +294,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
         for (const part of term.parts) tree = `${part.join?.raw}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
         return tree;
       };
-      return [reading.claim.predicate.map(shown).join(" "), `z:${word(reading.claim.roles.z)}`, `verb:${word(reading.claim.verb)}`].join(" ");
+      return [reading.claim.predicate.map(shown).join(" "), `z:${word(reading.claim.roles.subject)}`, `verb:${word(reading.claim.verb)}`].join(" ");
     };
     assert.equal(denied("zazozon gelazem. vul."), "vul(gelazem) z:zazozon verb:-");
     // A carried `gul` is the one the reply's `vul` replaces (agreement).
@@ -315,7 +317,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     /** A reading's predicates and place landmarks, and the `/ɡ/` words its subject list's members share. */
     const said = (reading: Reading): string => {
       const { claim } = reading;
-      const z = claim.roles.z;
+      const z = claim.roles.subject;
       const shared = z?.kind === "list" ? (z.sharedDetails ?? []).map((d) => `shared:${d.words[0]?.raw}`) : [];
       const places = claim.details.flatMap((d) => (d.kind === "place" && d.hosted ? [`${d.words[0]?.raw}:${shown(d.hosted)}`] : []));
       return [...claim.predicate.map((t) => `g:${shown(t)}`), ...places, ...shared].join(" ");
@@ -353,7 +355,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     // Inside a quote, a short reply at its start has no sentence before it: the quote's words stay unread, and the reply
     // takes nothing from the sentence before the quote.
     const inside = readParse(parse("zazozon vowurol. zalazun d[hal.] varuyol.", tables), { tables });
-    const quote = inside[1]!.claim.roles.d;
+    const quote = inside[1]!.claim.roles.object;
     assert.deepEqual([quote?.kind, quote?.kind === "quote" && quote.readings, inside[1]!.unread.map((u) => u.reason)], ["quote", [], ["quoteParse"]]);
     // After a sentence that holds a quote, a reply adds to that sentence, not to the quoted words.
     assert.equal(shape(last("zalazun d[zazozon vozuyel] varuyol. hal.")), "[hal] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]");

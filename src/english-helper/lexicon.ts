@@ -8,9 +8,9 @@
  * `overlay` (lexicon-overlays.csv gloss).
  */
 import type { CompoundRow } from "../lexicon-compounds.js";
-import type { OverlayRow, PublishedRow, RoleLetter } from "../lexicon-search.js";
+import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
 import { ENDING } from "../parse/ending-jobs.js";
-import type { Ending } from "../parse/types.js";
+import type { Ending, Pos } from "../parse/types.js";
 
 export const LEXICON_TIERS = ["root", "alias", "compound", "overlay"] as const;
 export type LexiconTier = (typeof LEXICON_TIERS)[number];
@@ -26,8 +26,8 @@ export type LexiconSuggestion = {
   sense: string;
   /** `concrete` takes **-l**, `abstract` **-m**; absent for aliases and overlays. */
   side?: "concrete" | "abstract";
-  /** Role letters english_by_pos lists for this English word, when the row lists it. */
-  roles?: RoleLetter[];
+  /** The roles english_by_pos lists this English word under, when the row lists it. */
+  roles?: Pos[];
   /** Overlays: the role letter the overlay lives on, and the section that teaches it. */
   pos?: string;
   anchor?: string;
@@ -61,9 +61,9 @@ function add(index: LexiconIndex, cell: string, suggestion: Omit<LexiconSuggesti
   }
 }
 
-/** english_by_pos role letters for one English word on one side of a row. */
-function rolesFor(map: Partial<Record<RoleLetter, string>>, english: string): RoleLetter[] {
-  return (Object.entries(map) as [RoleLetter, string][]).filter(([, lemma]) => lemma === english).map(([role]) => role);
+/** The roles english_by_pos lists one English word under, on one side of a row. */
+function rolesFor(map: Partial<Record<Pos, string>>, english: string): Pos[] {
+  return (Object.entries(map) as [Pos, string][]).filter(([, lemma]) => lemma === english).map(([role]) => role);
 }
 
 /** Every English sense in the lexicon CSVs → its suggestions, in tier order. */

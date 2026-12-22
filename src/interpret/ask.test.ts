@@ -71,7 +71,7 @@ describe("ask: who paid Ana?", () => {
   });
 
   it("*her* in the hearsay sentence resolves to Ana through the pronoun before it", () => {
-    const paid = matches[3]!.reading.claim.roles.b!;
+    const paid = matches[3]!.reading.claim.roles.extraNoun!;
     assert.equal(paid.kind, "pronoun");
     const ana = throughAntecedent(paid);
     assert.ok(ana.kind === "thing" && ana.named && ana.root === "azozo");

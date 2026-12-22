@@ -19,6 +19,7 @@ import {
 import { emptyLog, readQuestion } from "./log.js";
 import { corpusParse } from "../parse/corpus-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -101,7 +102,7 @@ describe("shared shapes", () => {
   it("a refused step names its verb and its referred roles, and spells (bounded-evaluator: step results)", () => {
     // A named thing stays bare; a common noun takes *the*.
     const refused = (gloss: string, role: "b" | "d") => {
-      const draft = stepRefusedDraft(readQuestion(emptyLog(), ageben(gloss), tables)[0]!, [role], tables)!;
+      const draft = stepRefusedDraft(readQuestion(emptyLog(), ageben(gloss), tables)[0]!, [claimRoleOfCode(role)], tables)!;
       return [draft, spell(draft, tables)];
     };
     assert.deepEqual(

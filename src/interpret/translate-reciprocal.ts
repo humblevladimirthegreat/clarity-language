@@ -20,15 +20,15 @@ import { ENDING } from "../parse/ending-jobs.js";
 
 /** The claims row 78 derives from a claim with a `reciprocal` detail, or undefined when it derives none. */
 export function reciprocalOf(claim: Claim): Claim[] | undefined {
-  const z = claim.roles.z;
-  if (!claim.verb || claim.roles.d || !z || !memberList(z) || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
+  const z = claim.roles.subject;
+  if (!claim.verb || claim.roles.object || !z || !memberList(z) || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
   const found = claim.details.filter((d) => d.values["role"] === "reciprocal");
   const d = found[0];
   if (found.length !== 1 || !d) return undefined;
   const ending = d.words[0]?.ending;
   if (ending === ENDING.abstract && z.members.length !== 2) return undefined;
   const details = claim.details.filter((x) => x !== d);
-  const pair = (a: Term, b: Term): Claim => ({ ...claim, roles: { ...claim.roles, z: a, d: b }, details });
+  const pair = (a: Term, b: Term): Claim => ({ ...claim, roles: { ...claim.roles, subject: a, object: b }, details });
   return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [pair(a, b)])));
 }
 

@@ -7,6 +7,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
@@ -190,7 +191,7 @@ export function stemLabel(roots: string[], built: string, pos: string, ending: W
   // A role word's stem is an event, so its last root takes the root's verb sense when it has one
   // (glosses.md#round-trip: `gwudayebexal`, `g-episode-patient-see-able`, not `-eye`), as the glosser writes it.
   const head = roots.at(-1)!;
-  const verb = built === "role" && tables.published.get(head)?.posEnglish[ending === ENDING.abstract ? "abstract" : "concrete"].v;
+  const verb = built === "role" && tables.published.get(head)?.posEnglish[ending === ENDING.abstract ? "abstract" : "concrete"][ROLE.verb];
   const headLabel = (): string => (verb ? leafOf("v", head, ending, tables).slice(2) : strip(leafOf(pos, head, ending, tables)));
   if (roots.length === 1) return headLabel();
   const labels = roots.map((root, i) => (i === roots.length - 1 && verb ? leafOf("v", root, ENDING.concrete, tables).slice(2) : strip(leafOf(pos, root, ENDING.concrete, tables))));

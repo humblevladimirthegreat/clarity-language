@@ -174,6 +174,8 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/parse/series-jobs.ts": { names: ["SERIES", "seriesCode", "isSeries"], typeNames: ["Series"] },
   // A closed word, overlay sense, pronoun or hook named by its set's job, and its code letters (grammar-tables.md#code-table).
   "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberCode", "memberOfCode"], typeNames: ["MemberJob"] },
+  // A word's role named by its job, and its code letters for a gloss leaf built in codes (grammar-tables.md#code-table).
+  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "roleOfCodeIn"], typeNames: ["RoleJob"] },
 };
 
 /** Files under `src/realize/` the allowlist does not cover: the door itself. Test files are exempt too. */

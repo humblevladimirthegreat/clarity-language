@@ -28,6 +28,7 @@ import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
+import { ROLE } from "./role-jobs.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -201,7 +202,7 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
   if (unit?.kind !== "hook") return "clause";
   if (unit.zone) return "zone";
   const { word } = unit;
-  const prevWord = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1);
+  const prevWord = unitWords(units[index - 1]).filter((w) => w.pos !== ROLE.nextDescriber).at(-1);
   const nextWord = unitWords(units[index + 1])[0];
   const landmark = isLandmark(units[index + 1]);
 
@@ -245,8 +246,8 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
       else delete unit.opening;
       unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic, tables.inventory);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
-      const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== "w").at(-1)?.pos;
-      if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === "b")) unit.onLeft = true;
+      const prevPos = unitWords(units[index - 1]).filter((w) => w.pos !== ROLE.nextDescriber).at(-1)?.pos;
+      if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === ROLE.extraNoun)) unit.onLeft = true;
     });
   };
   visitResult(result, {

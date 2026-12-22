@@ -11,6 +11,7 @@ import { endingSpelling } from "../parse/ending-jobs.js";
 import { isSeries, seriesSpelling } from "../parse/series-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -259,7 +260,7 @@ export function hitWord(item: FoundWord): HitWord {
   const stem = numberStem(word);
   return {
     raw: word.raw,
-    role: word.pos ?? null,
+    role: word.pos === undefined ? null : roleCode(word.pos),
     family: family.kind,
     series: seriesValue(word) ?? null,
     form: first(formValues(word)),
@@ -285,7 +286,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
   const { family } = word;
   switch (key) {
     case "role":
-      return [word.pos ?? ""];
+      return [word.pos === undefined ? "" : roleCode(word.pos)];
     case "ending":
       return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];
     case "root":

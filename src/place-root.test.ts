@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { parseWord } from "./parse/word.ts";
 import { finishPlaceLetters, isPlaceRootShape, placeRoot } from "./place-root.ts";
+import { ROLE } from "./parse/role-jobs.js";
 
 describe("placeRoot", () => {
   it("keeps a cluster, gives a name with none the place tail, glides between vowels, splits l / m + r, and runs words together", () => {
@@ -52,7 +53,7 @@ describe("isPlaceRootShape", () => {
 describe("place-name words", () => {
   it("parse as one content root before the ending", () => {
     const word = parseWord("dabrazelen");
-    assert.equal(word.pos, "d");
+    assert.equal(word.pos, ROLE.object);
     assert.equal(word.ending, "named");
     assert.deepEqual(word.family, { kind: "content", roots: ["abrazele"] });
     assert.deepEqual(parseWord("abrazelen").family, { kind: "content", roots: ["abrazele"] });

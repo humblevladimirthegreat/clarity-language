@@ -12,7 +12,7 @@ import { asList, families, frame, one, orders, stanceList, tables } from "./read
 describe("reader audit (R4): doc examples, one per test, checked against the doc's meaning", () => {
   // Not a doc example: the R2 say/binder fixture, audited because the CLI shows its list as `zual()`.
   it("audit suspect: *every dog* keeps its kind on the list's shared record", () => {
-    const z = asList(one("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not").claim.roles.z);
+    const z = asList(one("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not").claim.roles.subject);
     assert.deepEqual([z.members, z.shared.map((r) => r.role)], [[], ["kind"]]);
   });
 
@@ -20,9 +20,9 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const reading = one("y-command | v-walk | [th-if | bl-that-clause] | z-Alazun | v-sit");
     assert.deepEqual(families(reading), ["force", "hinge"]);
     assert.deepEqual(orders(reading), ["force>hinge rule"]);
-    assert.equal(reading.claim.roles.z, undefined);
+    assert.equal(reading.claim.roles.subject, undefined);
     const hosted = frame(reading, "hinge").hosted;
-    assert.ok(hosted?.kind === "clause" && hosted.reading.claim.roles.z?.kind === "thing");
+    assert.ok(hosted?.kind === "clause" && hosted.reading.claim.roles.subject?.kind === "thing");
   });
 
   it("holder.md:141: the holder covers the no-judgment join (a rule) and its own channel (word shape)", () => {
@@ -52,7 +52,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   it("stance-bars.md:36: REPORTED as a bar on a member of the rank fence, not a clause stance", () => {
     const reading = one("[z-book | th-REPORTED | z-rank/less | g-clarity]");
     assert.ok(!families(reading).includes("stance"));
-    const z = asList(reading.claim.roles.z);
+    const z = asList(reading.claim.roles.subject);
     assert.ok(z.members.some((m) => m.kind === "thing" && m.frames?.some((f) => f.family === "bar")));
     assert.equal(z.shared[0]?.role, "scale");
   });
@@ -60,7 +60,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   it("usually-vs-must.md:26: a channel before *every* covers it by text order", () => {
     const reading = one("th-DEDUCED.strong | [z-everything | g-role-agent-teach] | v-teach");
     assert.deepEqual(orders(reading), ["stance>binder rule"]);
-    assert.equal(asList(reading.claim.roles.z).shared[0]?.role, "kind");
+    assert.equal(asList(reading.claim.roles.subject).shared[0]?.role, "kind");
   });
 
   it("special-values.md:77: a channel's time offset is hosted on the channel", () => {
@@ -88,7 +88,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const party = (text: string): Term | undefined => frame(readText(text, tables).at(-1)!, "holder").party;
     const named = party("zalazun theyomazozon vudurul.");
     assert.ok(named?.kind === "thing" && named.named && named.root === "azozo");
-    const role = readText("zazozon vowurol.", tables)[0]!.claim.roles.z;
+    const role = readText("zazozon vowurol.", tables)[0]!.claim.roles.subject;
     assert.ok(role?.kind === "thing" && role.named && role.root === "azozo");
     // R4a-4: `-r` is a pronoun whose antecedent is the name it resumes.
     const resumed = party("zazozon vowurol. zalazun theyomazozor vudurul.");
@@ -100,34 +100,34 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("pronouns.md#share: a share is the participant's part in the event, with no antecedent; a later `-r` pointer reaches the share", () => {
     const readings = readText("zazozon dalazun vabuvul. zahelan dwuzem vayebel. zalazun dwuder vayebel.", tables);
-    const share = readings[1]!.claim.roles.d;
+    const share = readings[1]!.claim.roles.object;
     assert.ok(share?.kind === "pronoun" && share.share && !share.antecedent);
-    assert.ok(share.share.of === readings[0]!.claim.roles.z && share.share.event === readings[0]);
+    assert.ok(share.share.of === readings[0]!.claim.roles.subject && share.share.event === readings[0]);
     assert.deepEqual([share.values?.["part"], share.values?.["ending"]], ["z", "abstract"]);
     // The person, on `-r`, stays an antecedent.
-    const person = readText("zazozon dalazun vabuvul. zahelan dwuzer vayebel.", tables)[1]!.claim.roles.d;
+    const person = readText("zazozon dalazun vabuvul. zahelan dwuzer vayebel.", tables)[1]!.claim.roles.object;
     assert.ok(person?.kind === "pronoun" && !person.share && person.antecedent?.kind === "thing" && person.antecedent.root === "azozo");
-    const later = readings[2]!.claim.roles.d;
+    const later = readings[2]!.claim.roles.object;
     assert.ok(later?.kind === "pronoun" && later.antecedent === share);
     // An unsaid part's share is of the event's verb (pronouns.md#whoever-it-was).
     const unsaid = readText("dalazun vabuvul. zwuzum genemum.", tables);
-    const whoever = unsaid[1]!.claim.roles.z;
+    const whoever = unsaid[1]!.claim.roles.subject;
     assert.ok(whoever?.kind === "pronoun" && whoever.share?.event === unsaid[0] && !whoever.antecedent);
   });
 
   it("role-parts.md#content-of-the-event: a `y` pointer is the remark its turn made, a clause term holding that turn's reading", () => {
     const readings = readText("zazozon vowurol. zahelan dwuyer vayebel.", tables);
-    const remark = readings[1]!.claim.roles.d;
+    const remark = readings[1]!.claim.roles.object;
     assert.ok(remark?.kind === "pronoun" && remark.antecedent?.kind === "clause" && remark.antecedent.reading === readings[0]);
     // An asked turn is that question, its act word the turn's head.
     const asked = readText("yel zazozon vowurol. zahelan dwuyer vayebel.", tables);
-    const question = asked[1]!.claim.roles.d;
+    const question = asked[1]!.claim.roles.object;
     assert.ok(question?.kind === "pronoun" && question.antecedent?.kind === "clause" && question.antecedent.reading === asked[0]);
   });
 
   it("pronouns.md#whoever-it-was: a pointer whose part no word fills names that part of its event (`names` `part`)", () => {
     const names = (text: string): string | undefined => {
-      const term = readText(text, tables)[1]!.claim.roles.z;
+      const term = readText(text, tables)[1]!.claim.roles.subject;
       return term?.kind === "pronoun" ? term.values?.["names"] : undefined;
     };
     assert.equal(names("dugedel vayebel. zwuzur veruvol."), "part");
@@ -255,7 +255,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     // chain of hooks (in-clause-hooks.md#parallel-chains). No detail sits on the B before it.
     const chain = readText("zazozon abam zahelan abam zalazun vowurol.", tables)[0]!;
     assert.deepEqual(details("zazozon abam zahelan abam zalazun vowurol."), ["time lexReading:sameRole member z ahela", "time lexReading:sameRole member z alazu"]);
-    assert.equal(chain.claim.roles.z?.kind === "thing" && chain.claim.roles.z.root, "azozo");
+    assert.equal(chain.claim.roles.subject?.kind === "thing" && chain.claim.roles.subject.root, "azozo");
     assert.deepEqual(chain.claim.details.map((d) => (d.hosted?.kind === "thing" ? d.hosted.details.length : -1)), [0, 0]);
     assert.deepEqual(details("zuvayal am zazozon ul zalazun vowurol."), ["hook hookJob:clause undefined z azozo", "hook hookJob:clause undefined z alazu"]);
     // A hook in the same place changes who fills the role, and keeps the hook's row (in-clause-hooks.md#in-clause).
@@ -264,12 +264,12 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("list-structure.md#a-word-for-the-whole-list: a hook right after the join word is SHARED, each item's", () => {
     const reading = readText("zodozel zogozel zal om blahelan vowurol.", tables)[0]!;
-    const z = reading.claim.roles.z;
+    const z = reading.claim.roles.subject;
     assert.ok(z?.kind === "list");
     const [hook] = z.sharedDetails ?? [];
     assert.deepEqual([hook?.key, hook?.values["role"], hook?.hosted?.kind === "thing" && hook.hosted.root, reading.claim.details], ["hookJob:genitive", "distribute", "ahela", []]);
     // On the item before the join word, the hook is that item's alone.
-    const item = readText("zazozon zodozel om blazozor zal vowurol.", tables)[0]!.claim.roles.z;
+    const item = readText("zazozon zodozel om blazozor zal vowurol.", tables)[0]!.claim.roles.subject;
     assert.ok(item?.kind === "list" && !item.sharedDetails);
     // Anywhere else it is an extra noun of the clause.
     const clause = readText("zodozel zogozel zal gamahum om blahelan vowurol.", tables)[0]!;
@@ -309,7 +309,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
   it("nested-dependents.md:11: a reason for a reason nests, and *Azozon is sleepy* is the predicate", () => {
     const reading = one("z-Azozon | g-sleepy | [th-because | bl-that-clause] | z-Alazun | v-walk | [th-because | bl-that-clause] | z-Ahelan | v-sleep");
     assert.equal(reading.claim.predicate.length, 1);
-    const subject = reading.claim.roles.z;
+    const subject = reading.claim.roles.subject;
     assert.ok(subject?.kind === "thing" && subject.details.length === 0);
     const middle = frame(reading, "hinge").hosted;
     assert.ok(middle?.kind === "clause");
@@ -333,21 +333,21 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       const { claim } = readText(text, tables)[0]!;
       const [pred, more] = claim.predicate;
       assert.ok(pred?.kind === "thing" && pred.root === "elaze" && !more, text);
-      assert.ok(claim.roles.z?.kind === "thing" && claim.roles.z.details.map((d) => d.words[0]?.raw).join() === "gonumul", text);
+      assert.ok(claim.roles.subject?.kind === "thing" && claim.roles.subject.details.map((d) => d.words[0]?.raw).join() === "gonumul", text);
     }
   });
 
   it("list-structure.md:113: *respectively* names its partner list", () => {
     const reading = one("[z-Azozon | z-Alazun | z-and] | [v-walk | v-run | w-respectively | v-and]");
     const pairing = reading.links.find((l) => l.kind === "pairing");
-    assert.deepEqual(pairing?.partners?.map((p) => p === reading.claim.roles.z), [true]);
+    assert.deepEqual(pairing?.partners?.map((p) => p === reading.claim.roles.subject), [true]);
     assert.equal(asList(reading.claim.verb).join, pairing!.words[1]);
   });
 
   it("list-structure.md:93: a noun list pairs with a noun list of another role", () => {
     const reading = one("[z-Azozon | z-Alazun | z-Ahelan | z-and] | [d-cat | d-dog | d-bird | w-respectively | d-and] | v-see");
     const pairing = reading.links.find((l) => l.kind === "pairing");
-    assert.deepEqual(pairing?.partners, [reading.claim.roles.z]);
+    assert.deepEqual(pairing?.partners, [reading.claim.roles.subject]);
   });
 
   it("joins.md:315: a different clause join closes the group before it", () => {
@@ -406,7 +406,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const each = one("[[z-everything | g-dog] | z-tag.A] | [d-cat | d-tag.O] | v-see");
     assert.deepEqual(each.frames.map((f) => f.key), ["joinSeries:everythingBut", "slot:newMember"]);
     assert.deepEqual(each.order.map((o) => `${o.over.key}>${o.under.key}`), ["joinSeries:everythingBut>slot:newMember"]);
-    assert.deepEqual([each.claim.roles.d?.kind, each.frames[1]!.hosted === each.claim.roles.d], ["thing", true]);
+    assert.deepEqual([each.claim.roles.object?.kind, each.frames[1]!.hosted === each.claim.roles.object], ["thing", true]);
     const single = one("[d-cat | d-tag.O] | [[z-everything | g-dog] | z-tag.A] | v-see");
     assert.deepEqual(single.order.map((o) => `${o.over.key}>${o.under.key}`), ["slot:newMember>joinSeries:everythingBut"]);
   });
@@ -426,7 +426,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     () => {
       const verb = asList(one("z-Azozon | [v-walk | [d-Ahelan | v-see] | v-and]").claim.verb);
       const see = verb.members[1]!;
-      assert.ok(see.kind === "clause" && see.reading.claim.roles.d?.kind === "thing" && see.reading.claim.verb);
+      assert.ok(see.kind === "clause" && see.reading.claim.roles.object?.kind === "thing" && see.reading.claim.verb);
     },
   );
 
@@ -435,7 +435,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     () => {
       const reading = one("y-question | [d-for-x-wh | bl-speaker]");
       assert.equal(frame(reading, "force").values["ask"], "fillAsk");
-      const d = reading.claim.roles.d;
+      const d = reading.claim.roles.object;
       assert.ok(d?.kind === "blank" && d.details?.[0]?.hosted?.kind === "speaker");
     },
   );

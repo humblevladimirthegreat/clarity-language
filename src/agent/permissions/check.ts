@@ -130,12 +130,12 @@ function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): stri
 function actOf(call: ToolCall, tables: ClassifyTables): { ageben: string; reading: Reading } | undefined {
   // The agent and the verb must spell with a plain payload; a call that names neither right is the caller's bug.
   const plain = spell({ gloss: actGloss(call, "x", tables), english: "" }, tables);
-  const named = plain && readText(plain, tables)[0]?.claim.roles.z;
+  const named = plain && readText(plain, tables)[0]?.claim.roles.subject;
   if (!named || named.kind !== "thing" || !named.named) throw new Error(`the agent's name ${call.agent} does not read as a name`);
   const ageben = spell({ gloss: actGloss(call, call.payload, tables), english: "" }, tables);
   if (!ageben) return undefined;
   const reading = readText(ageben, tables)[0];
-  const object = reading?.claim.roles.d;
+  const object = reading?.claim.roles.object;
   return reading && object?.kind === "literal" && object.payload === call.payload ? { ageben, reading } : undefined;
 }
 
@@ -168,8 +168,8 @@ function withFacts(log: Log, call: ToolCall, after: number, tables: ClassifyTabl
     const next = text === undefined ? undefined : appendTurn(log, { speaker: FACTS, at: after + 1 + i, text }, tables);
     const entry = next && next.rejected.length === log.rejected.length ? next.entries[next.entries.length - 1] : undefined;
     const claim = entry?.readings[0]?.claim;
-    if (fact.folder !== undefined && !literal(claim?.roles.z, fact.folder)) return { folder: fact.folder };
-    if (!entry || !next || entry.text !== text || entry.readings.length !== 1 || !literal(claim?.roles.z, fact.z) || (fact.d !== undefined && !literal(claim?.roles.d, fact.d))) {
+    if (fact.folder !== undefined && !literal(claim?.roles.subject, fact.folder)) return { folder: fact.folder };
+    if (!entry || !next || entry.text !== text || entry.readings.length !== 1 || !literal(claim?.roles.subject, fact.z) || (fact.d !== undefined && !literal(claim?.roles.object, fact.d))) {
       throw new Error(`the fact ${fact.gloss} does not spell and read back${text ? ` (${text})` : ""}`);
     }
     const unread = unreadOf(entry);

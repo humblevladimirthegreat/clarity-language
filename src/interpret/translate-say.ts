@@ -15,6 +15,7 @@ import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
 import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { claimRoleOfCode, claimRoleOfCodeIn } from "./claim-roles.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -218,8 +219,8 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   let to: string | undefined;
   // On `v` the reader gives who says it: the party (a hosted `bl-` word, or the speaker), else `source`.
   if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
-  else if (v.part === "z" || v.part === "d" || v.part === "b") {
-    const filler = reading.claim.roles[v.part];
+  else if (claimRoleOfCodeIn(v.part)) {
+    const filler = reading.claim.roles[claimRoleOfCode(v.part)];
     const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
     who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;

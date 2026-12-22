@@ -10,6 +10,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { searchEnglish } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
 import { BANDS } from "../lint/learning-order.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
 import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type GrammarJob } from "./cues.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
@@ -496,7 +497,7 @@ function ngramMatch(data: HelperData, terms: readonly TaggedTerm[], i: number): 
 /** The event roots an English verb maps to: root-tier senses, `english_by_pos` verbs first. */
 function eventRoots(data: HelperData, verb: string): LexiconSuggestion[] {
   const roots = lookupLexicon(data.lexicon, [verb]).filter((s) => s.tier === "root");
-  return [...roots.filter((s) => s.roles?.includes("v")), ...roots.filter((s) => !s.roles?.includes("v"))].slice(0, 2);
+  return [...roots.filter((s) => s.roles?.includes(ROLE.verb)), ...roots.filter((s) => !s.roles?.includes(ROLE.verb))].slice(0, 2);
 }
 
 /**

@@ -14,6 +14,8 @@
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
+import { ROLE } from "./role-jobs.js";
+import type { Pos } from "./types.js";
 
 /** A set the code table may hold: a set of the grammar sets, or a form table read by code (the role letters). */
 export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
@@ -39,8 +41,8 @@ export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "
 export type CodeSetRow = {
   readonly set: CodeSetName;
   readonly part: CodePart;
-  /** The role letters the set's members sit after, where a grammar row places them (`placedAfter`, src/forms/drill-sets.ts). */
-  readonly after?: readonly string[];
+  /** The roles the set's members sit after, where a grammar row places them (`placedAfter`, src/forms/drill-sets.ts). */
+  readonly after?: readonly Pos[];
   /** The set whose members' codes these members are, when they name its members: such a row is read and spelled through its part's other rows. */
   readonly same?: SetName;
   /** A `rootEnding` member may end in the plural `-x`, which is part of its code. */
@@ -89,9 +91,9 @@ const OVERLAY_SETS = [
  * no part here is a marker.
  */
 export const CODE_TABLE: readonly CodeSetRow[] = [
-  { set: "closed.turn", part: "word", after: ["y"] },
-  { set: "closed.stance", part: "word", after: ["y"] },
-  { set: "closed.polar", part: "word", after: ["y"] },
+  { set: "closed.turn", part: "word", after: [ROLE.act] },
+  { set: "closed.stance", part: "word", after: [ROLE.act] },
+  { set: "closed.polar", part: "word", after: [ROLE.act] },
   ...OVERLAY_SETS.map((set): CodeSetRow => ({ set, part: "sense" })),
   // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
   { set: "parser.LIVE_CHANNELS", part: "sense", same: "overlay.evidential" },
@@ -107,7 +109,7 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "parser.TIME_HOOKS", part: "hook", same: "parser.HOOK_EXTRA_NOUN" },
   { set: "parser.EXTRA_NOUN_HOOKS", part: "hook", same: "parser.HOOK_EXTRA_NOUN" },
   // A bare restrictor on `/h/` (restrictors.md#restrictors), held by its own spelling: `al` is also a hook word.
-  { set: "parser.TIME_JOINS", part: "seriesEnding", after: ["h"] },
+  { set: "parser.TIME_JOINS", part: "seriesEnding", after: [ROLE.adverb] },
   { set: "parser.JOIN_SERIES", part: "series" },
   // A kind join's series (`ua` in `zual`), a rank join's (`oe` in `zoel`) and a stand-in's vowel (`a` in `darl`).
   { set: "parser.KIND_SERIES", part: "series", same: "parser.JOIN_SERIES" },

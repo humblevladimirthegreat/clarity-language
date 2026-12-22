@@ -7,10 +7,11 @@
  * An earlier stance join right before a later one is that fence, closed whole by the later join, as nested fences are.
  */
 import type { HUnit, LexWord, Unit } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 /** A `/th/` join word: closes a stance list, or stands alone. */
 export function isStanceJoin(word: LexWord): boolean {
-  return word.pos === "th" && word.family.kind === "joinMarker" && word.reading === "join";
+  return word.pos === ROLE.stance && word.family.kind === "joinMarker" && word.reading === "join";
 }
 
 /** Set {@link HUnit.closes} on every `/th/` join word of one unit list. */
@@ -20,7 +21,7 @@ export function markStanceJoins(units: Unit[]): void {
     const items: number[] = [];
     for (let i = at - 1; i >= 0; i--) {
       const before = units[i]!;
-      if (before.kind !== "h" || before.unit.word.pos !== "th" || before.unit.word.at === undefined) break;
+      if (before.kind !== "h" || before.unit.word.pos !== ROLE.stance || before.unit.word.at === undefined) break;
       items.unshift(before.unit.word.at);
       if (before.unit.closes) break;
     }

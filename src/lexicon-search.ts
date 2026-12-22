@@ -6,19 +6,19 @@
 
 import { parseCsv } from "./csv.js";
 import { ENDING, endingCode } from "./parse/ending-jobs.js";
+import { ROLE, roleOfCodeIn } from "./parse/role-jobs.js";
+import type { Pos } from "./parse/types.js";
 
-export const ROLE_LETTERS = ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] as const;
-
-export type RoleLetter = (typeof ROLE_LETTERS)[number];
-
-const ROLE_LETTER_SET = new Set<string>(ROLE_LETTERS);
+/** The roles in the order `posEnglishLemmaList` lists their English. */
+const POS_ENGLISH_ORDER: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.nextDescriber, ROLE.adverb, ROLE.stance, ROLE.act, ROLE.joiner];
 
 const POS_ENGLISH_LEMMA_RE = /^[a-z]+(?:-[a-z]+)*$/;
-const POS_ENGLISH_PIECE_RE = /^(m\.)?(th|[zdbvgwhyx]):([a-z]+(?:-[a-z]+)*)$/;
+const POS_ENGLISH_PIECE_RE = /^(m\.)?([a-z]+):([a-z]+(?:-[a-z]+)*)$/;
 
+/** Each role's English, by role: the CSV's role letters are read as roles (`roleOfCodeIn`) when the cell is parsed. */
 export type PosEnglishMap = {
-  concrete: Partial<Record<RoleLetter, string>>;
-  abstract: Partial<Record<RoleLetter, string>>;
+  concrete: Partial<Record<Pos, string>>;
+  abstract: Partial<Record<Pos, string>>;
 };
 
 /** One row of data/lexicon-published.csv, with its `english_by_pos` and `english_aliases` cells parsed. */
@@ -140,19 +140,16 @@ const OVERLAY_HEADERS = [
 /** Last overlay column: the sense's job in its overlay set. */
 const OVERLAY_JOB_HEADER = "job";
 
-/** PoS prefixes (single letters plus `th`) used when a query is a full spelled word. */
-const POS_PREFIXES = new Set(["z", "d", "b", "g", "v", "w", "h", "th", "y", "x"]);
-
 export function emptyPosEnglish(): PosEnglishMap {
   return { concrete: {}, abstract: {} };
 }
 
 export function posEnglishLemmaList(map: PosEnglishMap): string[] {
   const lemmas: string[] = [];
-  for (const letter of ROLE_LETTERS) {
-    const lit = map.concrete[letter];
+  for (const pos of POS_ENGLISH_ORDER) {
+    const lit = map.concrete[pos];
     if (lit) lemmas.push(lit);
-    const met = map.abstract[letter];
+    const met = map.abstract[pos];
     if (met) lemmas.push(met);
   }
   return lemmas;
@@ -174,8 +171,8 @@ export function parseEnglishByPos(
   const label = opts?.label ? `${opts.label}: ` : "";
   const concreteSense = (opts?.concrete ?? "").trim().toLowerCase();
   const abstractSense = (opts?.abstract ?? "").trim().toLowerCase();
-  const seenLit = new Set<RoleLetter>();
-  const seenMet = new Set<RoleLetter>();
+  const seenLit = new Set<Pos>();
+  const seenMet = new Set<Pos>();
 
   for (const chunk of packed.split(";")) {
     const piece = chunk.trim();
@@ -189,33 +186,34 @@ export function parseEnglishByPos(
       );
     }
     const metaphor = Boolean(match[1]);
-    const pos = match[2] as RoleLetter;
+    const letter = match[2]!;
+    const pos = roleOfCodeIn(letter);
     const lemma = match[3]!;
-    if (!ROLE_LETTER_SET.has(pos) || !POS_ENGLISH_LEMMA_RE.test(lemma)) {
+    if (pos === undefined || !POS_ENGLISH_LEMMA_RE.test(lemma)) {
       throw new Error(`${label}bad english_by_pos piece "${piece}"`);
     }
     if (metaphor) {
       if (!abstractSense) {
-        throw new Error(`${label}m.${pos} packing needs an abstract sense`);
+        throw new Error(`${label}m.${letter} packing needs an abstract sense`);
       }
       if (lemma === abstractSense) {
         throw new Error(
-          `${label}m.${pos}:${lemma} matches the abstract field; omit transparent conversions`,
+          `${label}m.${letter}:${lemma} matches the abstract field; omit transparent conversions`,
         );
       }
       if (seenMet.has(pos)) {
-        throw new Error(`${label}duplicate m.${pos} in english_by_pos`);
+        throw new Error(`${label}duplicate m.${letter} in english_by_pos`);
       }
       seenMet.add(pos);
       map.abstract[pos] = lemma;
     } else {
       if (concreteSense && lemma === concreteSense) {
         throw new Error(
-          `${label}${pos}:${lemma} matches the literal field; omit transparent conversions`,
+          `${label}${letter}:${lemma} matches the literal field; omit transparent conversions`,
         );
       }
       if (seenLit.has(pos)) {
-        throw new Error(`${label}duplicate ${pos} in english_by_pos`);
+        throw new Error(`${label}duplicate ${letter} in english_by_pos`);
       }
       seenLit.add(pos);
       map.concrete[pos] = lemma;
@@ -463,7 +461,7 @@ export function splitPosPrefixedQuery(query: string): { pos: string | null; stem
   if (q.length < 2) return { pos: null, stem: q };
   const pos = q.startsWith("th") ? "th" : q[0]!;
   const stem = q.slice(pos.length);
-  if (POS_PREFIXES.has(pos) && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
+  if (roleOfCodeIn(pos) !== undefined && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
     return { pos, stem };
   }
   return { pos: null, stem: q };

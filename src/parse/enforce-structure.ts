@@ -22,6 +22,7 @@ import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
 import { memberSpelling } from "./set-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -89,7 +90,7 @@ export function enforceRespectively(units: Unit[], inventory: FormInventory): vo
 
 /** A `/w/` ordinal (`wrodol`) is a place on a scale: it needs the superlative shape, a single name before `zol` / `zuol` (comparatives.md § superlatives). */
 function isRankPlace(word: LexWord): boolean {
-  return word.pos === "w" && word.family.kind === "number" && isRankMarker(word.family.stem.marker);
+  return word.pos === ROLE.nextDescriber && word.family.kind === "number" && isRankMarker(word.family.stem.marker);
 }
 
 /**
@@ -137,7 +138,7 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   const s = series(bound);
   if (isGroundsChannel(host, tables)) {
     // Evidence clause (evidentiality.md#evidence-clause): `barl`, alone or after the offset; never a hinge stack.
-    if (bound.pos !== "b" || s !== SERIES.and) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
+    if (bound.pos !== ROLE.extraNoun || s !== SERIES.and) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
     const prev = units[index - 1];
     if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
       throw new ConstructionError("hingeStack", `${prev.unit.word.raw} ${host.raw}`);
@@ -146,9 +147,9 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
   }
   // A likeness's model may be an event: `humum blarl` + the next sentence (relations.md#likeness). So may the time an
   // `/h/` hooked join bounds (`huxal blarl`, hooked-joins.md#hooked-joins-clause).
-  if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === "b" && s === SERIES.and) return;
+  if (!hosted.grounds && (host.overlay?.kind === "likeness" || joinHook(host)) && bound.pos === ROLE.extraNoun && s === SERIES.and) return;
   // A channel that takes no grounds has its own row, on the page that says which three do (`groundsChannel`).
-  const channel = host.pos === "th" && host.overlay?.kind === "evidential";
+  const channel = host.pos === ROLE.stance && host.overlay?.kind === "evidential";
   if (hosted.grounds || !isHinge(host)) throw new ConstructionError(channel ? "groundsChannel" : "standInHost", `${host.raw} ${bound.raw}`);
   // `blurl` only after the so-that or the if hinge (row `standInHostUndo`); a hinge's stand-in is otherwise `blarl`,
   // and one on another letter or with another vowel (`thovam durl`, `thahum burl`) is no hinge's stand-in at all.
@@ -165,7 +166,7 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
  * CAUSE goes right before a hinge (cause.md#mechanism), so a hinge right before `thewom` is a stack too.
  */
 export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | undefined, hinge: { word: LexWord; hosted?: Hosted | undefined }): void {
-  if (lead && !lead.hosted && isHinge(lead.word) && !isAsOfOverlay(lead.word) && hinge.word.pos === "th" && hinge.word.overlay?.kind === "cause") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.word.raw}`);
+  if (lead && !lead.hosted && isHinge(lead.word) && !isAsOfOverlay(lead.word) && hinge.word.pos === ROLE.stance && hinge.word.overlay?.kind === "cause") throw new ConstructionError("hingeStack", `${lead.word.raw} ${hinge.word.raw}`);
   if (!lead || lead.hosted || !isHinge(lead.word) || !isHinge(hinge.word)) return;
   const dependent = hinge.hosted !== undefined && isStandIn(hinge.hosted.grounds ?? hinge.hosted.bound);
   if (!dependent && (isAsOfOverlay(lead.word) || isAsOfOverlay(hinge.word))) return;
@@ -186,16 +187,16 @@ export function offsetSign(bound: LexWord | undefined, amount?: LexWord): "+" | 
 export const ENFORCE_TIME_HINGES: ReadonlySet<string> = new Set(["until", "by", "before", "after", "while"]);
 
 function isTimeHinge(word: LexWord): boolean {
-  return word.pos === "h" && word.overlay?.kind === "clause_hinge" && ENFORCE_TIME_HINGES.has(hingeSense(word.overlay.gloss));
+  return word.pos === ROLE.adverb && word.overlay?.kind === "clause_hinge" && ENFORCE_TIME_HINGES.has(hingeSense(word.overlay.gloss));
 }
 
 /** A `/th/` channel or PLAN: what licenses an offset from now (design-decisions D-10). */
 function isWarrant(word: LexWord): boolean {
-  return (word.pos === "th" && word.overlay?.kind === "evidential") || isPlan(word);
+  return (word.pos === ROLE.stance && word.overlay?.kind === "evidential") || isPlan(word);
 }
 
 function isPlan(word: LexWord): boolean {
-  return word.pos === "th" && word.overlay?.kind === "plan";
+  return word.pos === ROLE.stance && word.overlay?.kind === "plan";
 }
 
 /** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
@@ -355,7 +356,7 @@ function unitWords(unit: Unit | undefined): LexWord[] {
 function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | undefined {
   const words: LexWord[] = [];
   if (unit) visitUnit(unit, { word: (w) => words.push(w) });
-  const content = words.filter((w) => w.pos !== "w");
+  const content = words.filter((w) => w.pos !== ROLE.nextDescriber);
   return edge === "first" ? content[0] : content.at(-1);
 }
 
@@ -364,7 +365,8 @@ function unitRole(unit: Unit | undefined): string | undefined {
   if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
   if (unit.kind === "np") return unit.coord.level;
   if (unit.kind === "vp") return "v";
-  return edgeWord(unit, "first")?.pos;
+  const pos = edgeWord(unit, "first")?.pos;
+  return pos === undefined ? undefined : roleCode(pos);
 }
 
 /** A fill-ask blank as a whole phrase: one join word on **-r** with no items (`zar`, `dar`, `var`). */
@@ -430,7 +432,7 @@ export function enforceDependentContent(clause: Clause): void {
  */
 export function enforceVerbContent(clause: Clause): void {
   const dependent = clause.dependent;
-  if (dependent?.orodo.pos !== "v") return;
+  if (dependent?.orodo.pos !== ROLE.verb) return;
   const first = dependent.clause.units[0];
   if (first?.kind === "np" && first.coord.level === "b") throw new ConstructionError("standInVerbRecipient", `${dependent.orodo.raw} ${firstWord(first)}`);
 }
@@ -463,13 +465,13 @@ export function enforceRestrictorOccasion(word: LexWord, listed: boolean): void 
 
 /** An `/h/` word that can be an occasion where the reader keeps no list: any but a restrictor. */
 function isOccasionWord(word: LexWord | undefined): boolean {
-  return word?.pos === "h" && word.reading !== "restrictor";
+  return word?.pos === ROLE.adverb && word.reading !== "restrictor";
 }
 
 /** The `/h/` words a list shares after its join (`… val herulal`) are a run too: a restrictor there takes the shared `/h/` word before it. */
 function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
   shared.forEach((item, i) => {
-    if (isScaleShared(item) || item.word.pos !== "h") return;
+    if (isScaleShared(item) || item.word.pos !== ROLE.adverb) return;
     const before = shared[i - 1];
     enforceRestrictorOccasion(item.word, before !== undefined && !isScaleShared(before) && isOccasionWord(before.word));
   });
@@ -483,7 +485,7 @@ function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
 function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
   const occasions = restrictorOccasions(units);
   units.forEach((unit, i) => {
-    if (unit.kind !== "h" || unit.unit.word.pos !== "h") return;
+    if (unit.kind !== "h" || unit.unit.word.pos !== ROLE.adverb) return;
     const prev = units[i - 1];
     const before = i === 0 ? lead : prev!.kind === "h" ? undefined : unitWords(prev).at(-1);
     enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
@@ -558,7 +560,7 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     }
     if (unit.kind === "h") enforceSayHost(unit.unit);
     if (unit.kind === "h" && isAsOfOverlay(unit.unit.word)) {
-      if (unit.unit.word.pos === "th") thAsOf += 1;
+      if (unit.unit.word.pos === ROLE.stance) thAsOf += 1;
       else hAsOf += 1;
     }
     if (unit.kind === "hook" && unit.word.reading === "sameRole") {
@@ -677,7 +679,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           // no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
           for (const adj of node.pkg.adjs) {
             if (adj.word.family.kind !== "hook" || !adj.hosted) continue;
-            enforceUnitListHook({ word: adj.word, job: itemHookJob(adj.word), next: { letter: adj.hosted.bound.pos, bl: Boolean(adj.hosted.bound.bl) } }, tables);
+            enforceUnitListHook({ word: adj.word, job: itemHookJob(adj.word), next: { letter: adj.hosted.bound.pos === undefined ? undefined : roleCode(adj.hosted.bound.pos), bl: Boolean(adj.hosted.bound.bl) } }, tables);
           }
           return;
         case "hUnit":
@@ -938,7 +940,7 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
         throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
-      const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === "th" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+      const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
@@ -955,8 +957,8 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
 
 /** A word a `/w/` word can grade: a content `/ɡ/` or `/h/` word, or a `/th/` stance. */
 function isGradable(word: LexWord): boolean {
-  if (word.pos === "th") return word.family.kind === "content" || (word.family.kind === "x" && word.family.xFamily === "sake");
-  return (word.pos === "g" || word.pos === "h") && word.family.kind === "content";
+  if (word.pos === ROLE.stance) return word.family.kind === "content" || (word.family.kind === "x" && word.family.xFamily === "sake");
+  return (word.pos === ROLE.adjective || word.pos === ROLE.adverb) && word.family.kind === "content";
 }
 
 /** What a reply of `/w/` words alone grades (D6): the blank it answers, the predicate of a verbless claim, or one word. */
@@ -1112,7 +1114,7 @@ export function wReplyHost(result: ParseResult, context: VerblessContext, uttera
   if (!before || before.bodyIndex === undefined) throw new ConstructionError("wReplyHostless", `${reply} (no sentence before)`);
   if (result.resolve?.answers?.some((answer) => answer.utteranceIndex === utteranceIndex && bodyIndex === 0)) return { kind: "blank" };
   const { gradable, claim } = rebuiltGradable(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
-  if (claim && gradable.some((word) => word.pos === "g")) return { kind: "predicate" };
+  if (claim && gradable.some((word) => word.pos === ROLE.adjective)) return { kind: "predicate" };
   if (gradable.length === 1) return { kind: "word", word: gradable[0]! };
   const found = gradable.length === 0 ? "no word it can grade" : `${gradable.map((word) => word.raw).join(", ")}`;
   throw new ConstructionError("wReplyHostless", `${reply} (${found} before)`);

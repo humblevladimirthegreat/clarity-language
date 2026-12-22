@@ -168,7 +168,7 @@ describe("plan: the dry run calls only refer", () => {
     const t = toy();
     const read = readQuestion(emptyLog(), "yol zalazun vehohel.", tables);
     const node = plan(read[0]!, createSession(t.host, tables));
-    assert.deepEqual(node.kind === "step" ? node.roles.z : node.kind, { kind: "one", entity: CLOSED.lion });
+    assert.deepEqual(node.kind === "step" ? node.roles.subject : node.kind, { kind: "one", entity: CLOSED.lion });
   });
 });
 
@@ -215,7 +215,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"]);
     const r = await go(w.host, EVERY_BOX);
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box1", "box2", "box3"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["box1", "box2", "box3"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e0", "e1", "e2"]);
   });
 
@@ -230,7 +230,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"]);
     const r = await go(w.host, "yol vohel dubogal dual gubogal.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box1", "box3"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["box1", "box3"]);
   });
 
   it("every with a member refused mid-way: the rest do not run", async () => {
@@ -245,7 +245,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world([], { fresh: true });
     const r = await go(w.host, "yol vohel dubogal xan varal dubogar.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box-new-1", "box-new-1"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["box-new-1", "box-new-1"]);
     assert.equal(w.refers(), 1);
   });
 
@@ -254,7 +254,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world([], { fresh: true });
     const r = await go(w.host, "yol vohel dubogal xan vowurol el blubogar.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => [c.roles["d"], c.place]), [["box-new-1", undefined], [undefined, "box-new-1"]]);
+    assert.deepEqual(w.calls.map((c) => [c.roles["object"], c.place]), [["box-new-1", undefined], [undefined, "box-new-1"]]);
     assert.deepEqual(r.steps.map((s) => s.place), [undefined, "box-new-1"]);
     assert.equal(w.refers(), 1);
   });
@@ -263,15 +263,15 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2"]);
     const r = await go(w.host, "yol vohel dual gubogal dwal bwar.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => [c.roles["d"], c.roles["b"]]), [["box1", "box1"], ["box2", "box2"]]);
+    assert.deepEqual(w.calls.map((c) => [c.roles["object"], c.roles["extraNoun"]]), [["box1", "box1"], ["box2", "box2"]]);
   });
 
   it("a bound tag in a condition the binder covers: the condition is asked per member", async () => {
-    const holds: Host["holds"] = (_claim, bound) => [{ holds: bound.d?.kind === "one" && bound.d.entity === "box2", source: "seat" }];
+    const holds: Host["holds"] = (_claim, bound) => [{ holds: bound.object?.kind === "one" && bound.object.entity === "box2", source: "seat" }];
     const w = world(["box1", "box2", "box3"], { overrides: { holds } });
     const r = await go(w.host, "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["box2"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
   });
 
@@ -283,7 +283,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"], { overrides: { referent } });
     const r = await go(w.host, "vehohel dubogal.", "yol varal dual gubogal dwal thohem blarl dwar vehohel.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["box2"]);
     assert.deepEqual(r.steps.map((s) => s.path), ["e1/if"]);
   });
 
@@ -306,7 +306,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world([]);
     const r = await go(w.host, "yol vohel dohel dubogal dal.");
     assert.equal(r.outcome, "ok", why(r));
-    assert.deepEqual(w.calls.map((c) => c.roles["d"]), ["door", "box2"]);
+    assert.deepEqual(w.calls.map((c) => c.roles["object"]), ["door", "box2"]);
   });
 
   it("an and-list with the verb's -x (acting together) is beyond, the verb named", async () => {
@@ -355,7 +355,7 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     const w = world(["box1", "box2", "box3"]);
     const read = readQuestion(emptyLog(), EVERY_BOX, tables);
     const node = plan(read[0]!, createSession(w.host, tables));
-    assert.deepEqual(node.kind === "each" ? node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.d] : m.kind)) : node.kind, [
+    assert.deepEqual(node.kind === "each" ? node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.object] : m.kind)) : node.kind, [
       ["e0", { kind: "one", entity: "box1" }],
       ["e1", { kind: "one", entity: "box2" }],
       ["e2", { kind: "one", entity: "box3" }],

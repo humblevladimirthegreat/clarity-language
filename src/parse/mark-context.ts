@@ -95,6 +95,7 @@ import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-sha
 import { partnerHolds } from "./enforce-rows.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** A label-reach verb that names a pair or a situation hosts the `/b/` right after it (label-seams.md#reach-relative). */
 function isScopeThoVerb(token: IToken): boolean {
@@ -128,7 +129,7 @@ function isHolderWord(token: IToken): boolean {
 function isIntentionStance(token: IToken): boolean {
   const word = token.payload as LexWord | undefined;
   const kind = word?.overlay?.kind;
-  return tokenIs(token, HTh) && word?.pos === "th" && (kind === "want" || kind === "plan" || kind === "decision");
+  return tokenIs(token, HTh) && word?.pos === ROLE.stance && (kind === "want" || kind === "plan" || kind === "decision");
 }
 
 /** `uom` *contrary to*: a `/th/` stance right after it is its opposing zone (contrary-to.md#contrary-to-stance). */
@@ -487,7 +488,7 @@ export const degreeWords = formSet("parser.DEGREE_WORDS");
  * root the word is spelled on (`wohalal` is *extremely*, though its root is *ocean*).
  */
 export function degreeJob(word: LexWord, inventory: FormInventory): string | undefined {
-  return word.pos === "w" && word.family.kind === "content" ? jobOfFormIn(inventory, "parser.DEGREE_WORDS", word.raw) : undefined;
+  return word.pos === ROLE.nextDescriber && word.family.kind === "content" ? jobOfFormIn(inventory, "parser.DEGREE_WORDS", word.raw) : undefined;
 }
 
 /**
@@ -496,7 +497,7 @@ export function degreeJob(word: LexWord, inventory: FormInventory): string | und
  * there is an occasion word of a `/w/` restrictor.
  */
 export function gradesRestrictor(word: LexWord, inventory: FormInventory): boolean {
-  return word.pos === "w" && (word.family.kind === "number" || degreeWords(inventory).has(word.raw));
+  return word.pos === ROLE.nextDescriber && (word.family.kind === "number" || degreeWords(inventory).has(word.raw));
 }
 
 /**
@@ -507,7 +508,7 @@ export function gradesRestrictor(word: LexWord, inventory: FormInventory): boole
 function isOccasionBeforeH(token: IToken, head: IToken, inventory: FormInventory): boolean {
   const word = token.payload as LexWord | undefined;
   const restrictor = head.payload as LexWord | undefined;
-  if (restrictor?.pos !== "h" || restrictor.reading !== "restrictor") return false;
+  if (restrictor?.pos !== ROLE.adverb || restrictor.reading !== "restrictor") return false;
   return tokenIs(token, W) && word?.family.kind === "content" && !degreeWords(inventory).has(word.raw);
 }
 
@@ -583,7 +584,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   // A `/z/` or `/d/` stand-in there is still read as hosted, so `standInHost` names the slip (`thahum blarl`). So is
   // a plain `/b/` one right after a clause hinge (`thezem barl`): a hinge's stand-in is `blarl` (dependents.md#hinges).
   const afterHinge = (host.payload as LexWord | undefined)?.overlay?.kind === "clause_hinge";
-  const lockable = locked || afterHinge || (token.payload as LexWord | undefined)?.pos !== "b";
+  const lockable = locked || afterHinge || (token.payload as LexWord | undefined)?.pos !== ROLE.extraNoun;
   if (lockable && tokenIs(token, Odo) && tokenIs(host, H, Factor, HScale, HZone)) return HostedOdo;
   if (locked && token.tokenType === OdoB && isLateOdoAt(before)) return LateOdo;
   if (isAmountAt(token, before, inventory)) return Amount;

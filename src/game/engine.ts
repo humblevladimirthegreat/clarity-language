@@ -33,6 +33,7 @@ import { chase, handlerFor, lookAround } from "./verbs.js";
 import { createVoice, lineRoots, unknownWordsIn, type Voice } from "./voice.js";
 import { entity, roomOf, sees, setState } from "./world.js";
 import type { EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
+import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 
 /** What the engine reads from the build: gate data, the doc-derived error table, and fixed lines already spelled. */
 export type EngineData = {
@@ -255,7 +256,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     for (const reading of readings) {
       if (reading.unread.length || reading.unordered.length || host.accepts!(reading).length) return undefined;
       if (!refer) continue;
-      for (const role of ["z", "d", "b"] as const) {
+      for (const role of CLAIM_ROLES) {
         const term = reading.claim.roles[role];
         if (term && term.kind !== "blank" && host.refer!(term, { reading, role }).kind !== "one") return undefined;
       }
@@ -307,7 +308,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     if (turn.outcome === "refused") refuseUnsaid(ctx, before, turn.readings.find((r) => r.outcome === "refused")?.refused ?? "");
     // Each firing: a line naming the order, what its steps wrote, then its replies, as the turn's own are spoken.
     for (const { firing, lines } of fired) {
-      const actor = firing.steps[0]?.roles.z ?? answerer;
+      const actor = firing.steps[0]?.roles.subject ?? answerer;
       const who = actor ? capitalize(nameOf(ctx, actor)) : "Someone";
       const verb = firing.order.claim.verb;
       const act = verb?.kind === "thing" ? handlerFor(ctx, verb.root)?.english[0] : undefined;

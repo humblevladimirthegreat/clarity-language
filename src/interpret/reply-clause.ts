@@ -34,10 +34,11 @@ import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/
 import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedLetter, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
+import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
 export type Carried = { from: ReadingId; parts: ReadonlySet<object> };
@@ -107,7 +108,7 @@ type Graded = { word: LexWord; modifiers: LexWord[] };
 
 /** Whether a unit of the earlier clause carries into a reply (D3): not a `/th/` word. The turn's edge is no unit of the clause. */
 function carries(unit: Unit): boolean {
-  return !(unit.kind === "h" && unit.unit.word.pos === "th");
+  return !(unit.kind === "h" && unit.unit.word.pos === ROLE.stance);
 }
 
 const byAt = (a: LexWord, b: LexWord): number => (a.at ?? 0) - (b.at ?? 0);
@@ -215,7 +216,9 @@ function groupsOf(units: readonly Unit[]): { units: Unit[]; letter?: string }[] 
       i++;
       continue;
     }
-    const letter = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : unit.kind === "predicate" || unit.kind === "gCoord" ? "g" : unit.kind === "h" ? unit.unit.word.pos : undefined;
+    // A group's letter is a noun phrase's level, still its letter until forms-job-role-letters-structure, so a role joins it as its code.
+    const role = unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === "h" ? unit.unit.word.pos : undefined;
+    const letter = unit.kind === "np" ? unit.coord.level : role === undefined ? undefined : roleCode(role);
     out.push({ units: [unit], ...(letter ? { letter } : {}) });
   }
   return out;
@@ -291,13 +294,13 @@ function fill(build: Build, root: Clause, blank: LexWord, group: readonly Unit[]
     const level = unit.coord.level;
     return put(unit, fillers.map((filler) => (filler.kind === "np" && filler.coord.level !== level ? { ...filler, coord: { ...filler.coord, level } } : filler)));
   }
-  if (unit.kind === "vp" && blank.pos === "v") return put(unit, [...group]);
-  if (unit.kind === "gCoord" && blank.pos === "g") return put(unit, [...group]);
+  if (unit.kind === "vp" && blank.pos === ROLE.verb) return put(unit, [...group]);
+  if (unit.kind === "gCoord" && blank.pos === ROLE.adjective) return put(unit, [...group]);
   if (unit.kind === "predicate" && unit.adj.word === blank) return put(unit, [...group]);
   if (unit.kind === "h" && unit.unit.word === blank) return put(unit, [...group]);
   const [only, ...more] = group;
   if (!only || more.length) return false;
-  if (blank.pos === "g" && only.kind === "predicate") {
+  if (blank.pos === ROLE.adjective && only.kind === "predicate") {
     const [asked] = nodesWhere(unit, (node): node is GPackage => isGraded(node) && node.word === blank);
     return asked ? put(asked, only.adj) : false;
   }
@@ -363,7 +366,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
     const base = before && byId.get(`${ctx.text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
     const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
-    const cited = citation && base && citedLetter(base, citation.blanks) ? citation : undefined;
+    const cited = citation && base && citedRole(base, citation.blanks) ? citation : undefined;
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
     if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return undefined;
     isReply = true;
@@ -404,7 +407,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
         let last: LexWord | undefined;
         let between: Unit[] = [];
         for (const group of groupsOf(units)) {
-          const blank = cited ? blanks[0] : blanks.find((b) => group.letter !== undefined && b.pos === group.letter && letters.has(b.pos));
+          const blank = cited ? blanks[0] : blanks.find((b) => group.letter !== undefined && b.pos !== undefined && roleCode(b.pos) === group.letter && letters.has(b.pos));
           // A word with no letter between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
           if (!blank && last && group.letter === undefined) {
             between.push(...group.units);
@@ -424,7 +427,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       }
       if (body.wReply && host) {
         const main = chain.at(-1)!;
-        const asked = [...wordsUnder(src)].find((word) => word.pos === "w" && ctx.blanks.has(word));
+        const asked = [...wordsUnder(src)].find((word) => word.pos === ROLE.nextDescriber && ctx.blanks.has(word));
         const target: Graded | undefined =
           host.kind === "word"
             ? nodesWhere(src, (node): node is Graded => isGraded(node) && node.word === host.word)[0]
@@ -432,7 +435,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
               ? (main.units.flatMap((unit) => (unit.kind === "predicate" ? [unit.adj] : []))[0] ?? main.predicateAdj)
               : asked && nodesWhere(src, (node): node is Graded => isGraded(node) && node.modifiers.includes(asked))[0];
         // A `/w/` word before a `/th/` word has no place in a clause, so that reply keeps the splice.
-        const graded = hostWord?.pos === "th" ? undefined : target;
+        const graded = hostWord?.pos === ROLE.stance ? undefined : target;
         if (!graded) return undefined;
         // A degree word replaces the one its host has (very-and-slightly.md), and a restrictor the restrictor, as in a clause.
         const kinds = new Set<string>(body.wReply.map(gradeKind).filter((k) => k === "degree" || k === "restrictor"));

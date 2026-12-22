@@ -19,6 +19,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, Unit } from "./types.js";
+import { ROLE, roleOfCode } from "./role-jobs.js";
 import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
@@ -81,7 +82,7 @@ describe("enforce-rows: the rows' witnesses", () => {
 });
 
 describe("enforce-rows: which way a word row's slots read", () => {
-  const word = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos, ending: endingOfCode(ending), family }) as never;
+  const word = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(ending), family }) as never;
   const rejection = (run: () => void) => {
     try {
       run();
@@ -143,7 +144,7 @@ describe("enforce-rows: the dispatcher", () => {
 
   it("runs a row at the positions its at names, where the slot's job picks the hook and a partner reads the word before", () => {
     const sameRole = { raw: "abam", pos: undefined, ending: "abstract", reading: "sameRole", family: { kind: "content", roots: ["aba"] } } as never;
-    const noun = { raw: "zazozon", pos: "z", ending: "named", family: { kind: "content", roots: ["azo"] } } as never;
+    const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azo"] } } as never;
     const cases: [Parameters<typeof enforceAt>[0], Parameters<typeof enforceAt>[1], string | undefined][] = [
       ...(["leftEdge", "afterJoin", "afterLinker"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
         [position, { word: hook("an"), job: "discourse" }, "discourseHookCall"],
@@ -186,8 +187,8 @@ describe("enforce-rows: the dispatcher", () => {
   });
 
   it("runs a row over the scope its partner reads", () => {
-    const holder = (raw: string) => ({ raw, pos: "th", family: { kind: "x", xFamily: "holder" } }) as never;
-    const stance = { raw: "thomam", pos: "th", family: { kind: "content", roots: ["oma"] } } as never;
+    const holder = (raw: string) => ({ raw, pos: ROLE.stance, family: { kind: "x", xFamily: "holder" } }) as never;
+    const stance = { raw: "thomam", pos: ROLE.stance, family: { kind: "content", roots: ["oma"] } } as never;
     assert.equal(raised(() => enforceScope("clause", [holder("theyomazozon"), holder("thebamalazun")], tables)), "holderTwice");
     assert.equal(raised(() => enforceScope("clause", [holder("theyomazozon"), stance], tables)), undefined);
     assert.equal(raised(() => enforceScope("mainClause", [holder("theyomazozon"), holder("thebamalazun")], tables)), undefined);
@@ -200,7 +201,7 @@ describe("enforce-rows: the dispatcher", () => {
   });
 
   it("runs a row at a sited position only where its atOnly when holds on the word before", () => {
-    const noun = { raw: "zazozon", pos: "z", ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
+    const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
     // A fixture row: an `-l` hook at a clause's end is rejected, unless a hook stands right before it.
     const row = {
       id: "hookBeforeJoin",
@@ -233,7 +234,7 @@ describe("enforce-rows: the dispatcher", () => {
 });
 
 describe("enforce-rows: the unit positions", () => {
-  const word = (raw: string, pos: string | undefined, kind = "content") => ({ raw, pos, ending: endingOfCode(raw.at(-1)!), family: kind === "hook" ? { kind, form: raw } : { kind, roots: [raw.slice(1, -1)] } }) as never;
+  const word = (raw: string, pos: string | undefined, kind = "content") => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(raw.at(-1)!), family: kind === "hook" ? { kind, form: raw } : { kind, roots: [raw.slice(1, -1)] } }) as never;
   const gadamul = word("gadamul", "g");
   const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as Unit;
   const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as unknown as Unit;
@@ -364,17 +365,17 @@ describe("enforce-rows: the unit positions", () => {
 
 describe("enforce-rows: a word rule's letters", () => {
   it("reads the letters the word rule lists, and no other", () => {
-    const letters = ["z", "d", "b", "x", "y", "g", "v", "h", "w", "th"];
+    const roles = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner, ROLE.act, ROLE.adjective, ROLE.verb, ROLE.adverb, ROLE.nextDescriber, ROLE.stance];
     assert.deepEqual(
-      ["nameInstanceSlot", "unpickedHost"].map((id) => letters.filter((pos) => wordRuleAllows(id, pos))),
+      ["nameInstanceSlot", "unpickedHost"].map((id) => roles.filter((pos) => wordRuleAllows(id, pos))),
       [
-        ["z", "d", "b", "x", "y"],
-        ["g", "h", "w", "th"],
+        [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner, ROLE.act],
+        [ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance],
       ],
     );
   });
   it("names the rule when no grammar file holds it", () => {
-    assert.throws(() => wordRuleAllows("noSuchWordRule", "z"), /word rule noSuchWordRule/);
+    assert.throws(() => wordRuleAllows("noSuchWordRule", ROLE.subject), /word rule noSuchWordRule/);
   });
 });
 
@@ -390,7 +391,7 @@ describe("enforce-rows: the opening of a later clause", () => {
 });
 
 describe("enforce-rows: the both-sides rows", () => {
-  const word = (raw: string, pos: string | undefined) => ({ raw, pos, ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
+  const word = (raw: string, pos: string | undefined) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
   const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("oer") } } as never;
 
   // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
@@ -469,8 +470,8 @@ describe("enforce-rows: the unit-list hook rows", () => {
 });
 
 describe("enforce-rows: the rows on the word after", () => {
-  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos, ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
-  const word = (raw: string, pos: string, ending: string) => ({ raw, pos, ending: endingOfCode(ending), family: { kind: "content", roots: [raw] } }) as never;
+  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+  const word = (raw: string, pos: string, ending: string) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(ending), family: { kind: "content", roots: [raw] } }) as never;
 
   it("rejects a forbidden partner right after the word its slots pick out, and reads no other word", () => {
     const wohevem = overlay("wohevem", "w", "ohevem");
@@ -482,7 +483,7 @@ describe("enforce-rows: the rows on the word after", () => {
 
   it("holds no rule for a host and partner pair its except names", () => {
     const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
-    const standIn = (raw: string, series: string) => ({ raw, pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series } }) as never;
+    const standIn = (raw: string, series: string) => ({ raw, pos: ROLE.extraNoun, ending: "standInLocked", bl: true, family: { kind: "joinMarker", series } }) as never;
     const row = {
       id: "hookStandIn",
       shape: "partner",
@@ -503,7 +504,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("reads a partner slot that names a bl- word", () => {
-    const noun = (raw: string, pos: string, bl: boolean) => ({ raw, pos, ending: "named", bl, family: { kind: "content", roots: [raw.slice(bl ? 2 : 1, -1)] } }) as never;
+    const noun = (raw: string, pos: string, bl: boolean) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: "named", bl, family: { kind: "content", roots: [raw.slice(bl ? 2 : 1, -1)] } }) as never;
     const row = {
       id: "blAfterTest",
       shape: "partner",
@@ -527,7 +528,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const slotRow = (slot: Slot, partner: Partial<Partner> = {}): ConstructionRow =>
     ({ id: "test.slot", shape: "partner", rejection: "asOfIntroduceBound", slots: [slot], partner: { side: "after", need: "required", adjacent: true, slot: {}, ...partner }, status: "open", note: "a test row", accept: [], reject: [] }) satisfies ConstructionRow;
   const picks = (slot: Slot, picked: unknown): boolean => raised(() => readAfterRow(slotRow(slot), { word: picked as never }, tables)) === "asOfIntroduceBound";
-  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos, ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
+  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
     const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
@@ -549,7 +550,7 @@ describe("enforce-rows: the rows on the word after", () => {
   it("raises an as-of row as restated on the host's ending, and still refuses an ending condition on the partner", () => {
     const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume"], endings }] satisfies Slot[] as Slot[];
     const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["resume"]) } satisfies ConstructionRow as ConstructionRow;
-    const bound = { raw: "blohel", pos: "b", ending: "concrete", family: { kind: "content", roots: ["ohe"] } } as never;
+    const bound = { raw: "blohel", pos: ROLE.extraNoun, ending: "concrete", family: { kind: "content", roots: ["ohe"] } } as never;
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar"), after: bound }, tables)), "asOfResumeBound");
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henam", "h", "ena", "enam"), after: bound }, tables)), undefined);
@@ -787,8 +788,8 @@ describe("enforce-rows: a slot's closed roots and a writing span's bracket, on r
       return error.rejection === "asOfIntroduceBound";
     }
   };
-  const content = (raw: string, root: string) => ({ raw, pos: "z", ending: "named", family: { kind: "content", roots: [root] } });
-  const span = (raw: string, bracket: string) => ({ raw, pos: "d", family: { kind: "writingSpan", bracket, payload: raw.slice(2), marks: [] } });
+  const content = (raw: string, root: string) => ({ raw, pos: ROLE.subject, ending: "named", family: { kind: "content", roots: [root] } });
+  const span = (raw: string, bracket: string) => ({ raw, pos: ROLE.object, family: { kind: "writingSpan", bracket, payload: raw.slice(2), marks: [] } });
 
   it("roots: the word's root is one of the closed roots the slot lists; bracket: the word is a writing span opened by one of the brackets the slot lists", () => {
     const cases: [Slot, unknown, boolean][] = [

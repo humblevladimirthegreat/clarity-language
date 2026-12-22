@@ -105,7 +105,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
           if (m.kind !== "thing" || m.named || m.details.length) return undefined;
           const text = thingKind(tr, m);
           const slot = `i(${ctx.id},${i + 1})`;
-          const mClaim: Claim = { roles: { z: m }, predicate: [], details: [] };
+          const mClaim: Claim = { roles: { subject: m }, predicate: [], details: [] };
           tr.kinds.set(name(m.root), m);
           tr.slots.set(slot, { reading: reading.id, claim: mClaim });
           pool(tr, reading, text, mClaim, 1);
@@ -372,7 +372,7 @@ export function nounCondition(tr: Translator, frame: Frame): { text: string; cla
   const t = frame.hosted;
   if (t?.kind !== "thing" || t.named || t.details.length) return undefined;
   tr.kinds.set(name(t.root), t);
-  return { text: thingKind(tr, t), claim: { roles: { z: t }, predicate: [], details: [] } };
+  return { text: thingKind(tr, t), claim: { roles: { subject: t }, predicate: [], details: [] } };
 }
 
 /**
@@ -394,8 +394,8 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
   tr.kinds.set(name(g.cond.root), g.cond);
   const o = `isa(nm(${id},z),${k})`;
   const c = `isa(nm(${id},bl),${k2})`;
-  const oClaim: Claim = { roles: { z: g.outcome }, predicate: [], details: [] };
-  const cClaim: Claim = { roles: { z: g.cond }, predicate: [], details: [] };
+  const oClaim: Claim = { roles: { subject: g.outcome }, predicate: [], details: [] };
+  const cClaim: Claim = { roles: { subject: g.cond }, predicate: [], details: [] };
   pool(tr, reading, o, oClaim, 1);
   pool(tr, reading, c, cClaim, 1);
   // R4b-3: the stacked `gebem` adds row 6 on the same condition (row 13), as *only if* does here.

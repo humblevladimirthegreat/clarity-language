@@ -22,6 +22,7 @@ import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 export { throughAntecedent };
 
@@ -506,10 +507,10 @@ function inferred(query: Term, target: Term, state: State, at: string): boolean 
  * on the noun to its left, which with another role there may be that role's.
  */
 function genitiveOnZ(claim: Claim): Claim {
-  const z = claim.roles.z;
+  const z = claim.roles.subject;
   const genitives = claim.details.filter((d) => d.key === "hookJob:genitive");
-  if (!genitives.length || z?.kind !== "thing" || claim.roles.d || claim.roles.b) return claim;
-  return { ...claim, roles: { ...claim.roles, z: { ...z, details: [...z.details, ...genitives] } }, details: claim.details.filter((d) => !genitives.includes(d)) };
+  if (!genitives.length || z?.kind !== "thing" || claim.roles.object || claim.roles.extraNoun) return claim;
+  return { ...claim, roles: { ...claim.roles, subject: { ...z, details: [...z.details, ...genitives] } }, details: claim.details.filter((d) => !genitives.includes(d)) };
 }
 
 /**
@@ -519,7 +520,7 @@ function genitiveOnZ(claim: Claim): Claim {
  */
 export function verbContent(claim: Claim): Detail | undefined {
   const verb = claim.verb;
-  if (verb?.kind !== "thing" || claim.roles.d) return undefined;
+  if (verb?.kind !== "thing" || claim.roles.object) return undefined;
   return verb.details.find((d) => d.key === "slot:dependent" && d.words[0] === verb.head && d.content?.length === 1);
 }
 
@@ -531,7 +532,7 @@ function contentOnD(claim: Claim): Claim {
   const content = verbContent(claim);
   const verb = claim.verb;
   if (!content || verb?.kind !== "thing") return claim;
-  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, d: { kind: "clause", reading: content.content![0]! } } };
+  return { ...claim, verb: { ...verb, details: verb.details.filter((d) => d !== content) }, roles: { ...claim.roles, object: { kind: "clause", reading: content.content![0]! } } };
 }
 
 /**
@@ -560,7 +561,7 @@ function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: str
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
-      if (other ? !termMatch(term, other, state, `${prefix}${letter}`) : !islandRole(letter, term, target, state, prefix)) return false;
+      if (other ? !termMatch(term, other, state, `${prefix}${roleCode(letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
     }
     const predicateOk = query.predicate.every((term, i) =>
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
@@ -585,7 +586,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
       const other = island.claim.roles[letter];
       if (!other) continue;
       const ok = tryIn(state, () => {
-        if (!termMatch(query, other, state, `${prefix}${letter}`)) return false;
+        if (!termMatch(query, other, state, `${prefix}${roleCode(letter)}`)) return false;
         state.islands.push(island);
         state.undo.push(() => state.islands.pop());
         return true;

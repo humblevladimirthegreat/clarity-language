@@ -13,8 +13,10 @@ import { firstResumed } from "./read-resumed-frame.js";
 import type { Reading, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
-const NOUN_LETTERS: ReadonlySet<string> = new Set(["z", "d", "b"]);
+const NOUN_LETTERS: ReadonlySet<Pos | undefined> = new Set<Pos | undefined>([ROLE.subject, ROLE.object, ROLE.extraNoun]);
 
 /** Mark a verb or predicate term that is a noun recast on `/v/` or a verb recast on `/ɡ/` with what it resumes. */
 export function recastOf(term: Term | undefined, here: Here): void {
@@ -23,7 +25,7 @@ export function recastOf(term: Term | undefined, here: Here): void {
   if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
   const first = firstResumed(word, here);
   if (!first?.pos) return;
-  const kind = word.pos === "v" && NOUN_LETTERS.has(first.pos) ? "action" : word.pos === "g" && first.pos === "v" ? "underway" : undefined;
+  const kind = word.pos === ROLE.verb && NOUN_LETTERS.has(first.pos) ? "action" : word.pos === ROLE.adjective && first.pos === ROLE.verb ? "underway" : undefined;
   if (kind) term.recast = { kind, of: here.ctx.terms.get(first) ?? thing(first) };
 }
 

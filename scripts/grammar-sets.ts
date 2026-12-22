@@ -65,7 +65,7 @@ export async function renderWordGrammar(root: string = ROOT): Promise<string> {
  * table resolves its members as it loads.
  */
 export async function parserInventories(): Promise<Record<string, unknown>> {
-  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, markContext, formInventory] =
+  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, markContext, formInventory, roleJobs] =
     await Promise.all([
       import("../src/closed-roots.js"),
       import("../src/parse/boundaries.js"),
@@ -86,6 +86,7 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
       import("../src/parse/series.js"),
       import("../src/parse/mark-context.js"),
       import("../src/forms/inventory.js"),
+      import("../src/parse/role-jobs.js"),
     ]);
   // An export read through an inventory (`perInventory`) gives the default spellings here, as the tables do.
   const inv = formInventory.defaultFormInventory();
@@ -106,7 +107,8 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
     HOOK_FORM_CONSTRUCTIONS: constructions.HOOK_FORM_CONSTRUCTIONS,
     HOOK_IN_CLAUSE: morphGloss.hookInClause(inv),
     HOOK_JOBS: hookJobs.HOOK_JOBS,
-    JOIN_BY_POS: tokens.joinByPos(inv),
+    // Keyed by role; the set lists each role as the inventory spells it.
+    JOIN_BY_POS: Object.fromEntries(Object.entries(tokens.joinByPos(inv)).map(([pos, token]) => [roleJobs.roleSpelling(pos as keyof typeof roleJobs.ROLE, inv), token])),
     JOIN_JOB_STANDALONE: morphGloss.joinJobStandalone(inv),
     JOIN_PLURAL_CONSTRUCTIONS: constructions.JOIN_PLURAL_CONSTRUCTIONS,
     JOIN_SERIES: series.joinSeriesOf(inv),

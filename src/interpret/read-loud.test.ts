@@ -45,7 +45,7 @@ describe("reader: a quote's sub-parse", () => {
 
   it("a cite whose words are no sentence keeps them in order, an aside among them read (span-nesting.md#nesting)", () => {
     const [reading] = readText("zazozon d[ th(hugowul) azozon ] vezuyol.", tables);
-    const cite = reading!.claim.roles["d"];
+    const cite = reading!.claim.roles.object;
     assert.ok(cite?.kind === "quote" && reading!.unread.length === 0);
     assert.deepEqual(
       cite.fragment?.map((part) => ("spelling" in part ? part.spelling : `${part.aside}(${part.readings.length})`)),

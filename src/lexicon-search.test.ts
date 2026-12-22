@@ -18,6 +18,7 @@ import {
   createOverlayIndex,
   searchLexicon,
 } from "./lexicon-index.js";
+import { ROLE } from "./parse/role-jobs.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -49,8 +50,8 @@ describe("splitPosPrefixedQuery", () => {
 describe("parseEnglishByPos", () => {
   it("treats bare keys as literal and m. as metaphor-only", () => {
     assert.deepEqual(parseEnglishByPos("v:smell; m.v:intuit", { concrete: "nose", abstract: "intuition" }), {
-      concrete: { v: "smell" },
-      abstract: { v: "intuit" },
+      concrete: { [ROLE.verb]: "smell" },
+      abstract: { [ROLE.verb]: "intuit" },
     });
   });
 
@@ -211,13 +212,13 @@ describe("searchLexicon", () => {
     const results = searchLexicon(index, rows, "see", { limit: 20, overlays, overlayIndex });
     const hit = results.find((r) => r.concrete === "eye")!;
     assert.ok(hit.matchFields.includes("english_by_pos"));
-    assert.equal(hit.posEnglish.concrete.v, "see");
+    assert.equal(hit.posEnglish.concrete[ROLE.verb], "see");
   });
 
   it("finds raccoon metaphor packing steal without treating it as a concrete verb", () => {
     const results = searchLexicon(index, rows, "steal", { limit: 20, overlays, overlayIndex });
     const hit = results.find((r) => r.concrete === "raccoon")!;
-    assert.equal(hit.posEnglish.abstract.v, "steal");
-    assert.equal(hit.posEnglish.concrete.v, undefined);
+    assert.equal(hit.posEnglish.abstract[ROLE.verb], "steal");
+    assert.equal(hit.posEnglish.concrete[ROLE.verb], undefined);
   });
 });

@@ -32,7 +32,7 @@ describe("log", () => {
 
   it("reads each turn with the transcript before it, so a pronoun binds across turns", () => {
     const log = buildLog(TURNS, tables);
-    const who = log.entries[1]!.readings[0]!.claim.roles.z!;
+    const who = log.entries[1]!.readings[0]!.claim.roles.subject!;
     assert.ok(who.kind === "pronoun" && who.antecedent?.kind === "thing" && who.antecedent.root === "azozo");
   });
 

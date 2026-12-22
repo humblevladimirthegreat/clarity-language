@@ -15,8 +15,22 @@ import { isKeyedByJob } from "../grammar/expand.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
-import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
+import type { AnaphorBind, LexWord, PointerVowel, Pos, RolePart, Unit } from "./types.js";
 import { HOOK_MEMBER_SETS, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
+import { ROLE, roleCode, roleOfCode } from "./role-jobs.js";
+
+const SLOT_ROLES = new WeakMap<readonly string[], readonly Pos[]>();
+
+/**
+ * The roles a row slot's letters spell: the one place a word is matched to a row's slot by its role (`formMatches`, and
+ * the word rules of enforce-rows.ts). The rows' slots keep their letters until forms-job-role-letters-rows, which
+ * removes this conversion.
+ */
+export function slotRoles(letters: readonly string[]): readonly Pos[] {
+  let roles = SLOT_ROLES.get(letters);
+  if (roles === undefined) SLOT_ROLES.set(letters, (roles = letters.map(roleOfCode)));
+  return roles;
+}
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -79,7 +93,7 @@ function hookPart(set: string, word: LexWord, tables?: SlotTables): string | und
 }
 
 /** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
-const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: string): string | undefined =>
+const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: Pos): string | undefined =>
   code === undefined || !tables?.inventory ? code : spellCode(codeSets(part), code, tables.inventory, pos === undefined ? undefined : { pos });
 
 /** The part of a word a code table row's members spell, its code as the tables' inventory spells it, by the row's part. */
@@ -87,7 +101,7 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
   switch (row.part) {
     // An act word is a whole word (`yem`), after its role letter.
     case "word":
-      return (word) => (word.family.kind === "joinMarker" && (row.after === undefined || row.after.includes(word.pos ?? "")) ? word.raw : undefined);
+      return (word) => (word.family.kind === "joinMarker" && (row.after === undefined || (word.pos !== undefined && row.after.includes(word.pos))) ? word.raw : undefined);
     case "sense":
       return overlayForm;
     // A pronoun's member (`pronounShape`, classify.ts: `listener` in `zawan`) as the tables' inventory spells it; a
@@ -113,7 +127,7 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
         const inventory = tables?.inventory ?? codeInventory();
         const found = word.ending === undefined ? undefined : jobOfParts(codeSets("seriesEnding").filter(isPartsSet), word.family.series, word.ending);
         const after = found && codeRow(found.set).after;
-        if (found && (after === undefined || after.includes(word.pos ?? ""))) return formOfJob(inventory, found.set, found.job);
+        if (found && (after === undefined || (word.pos !== undefined && after.includes(word.pos)))) return formOfJob(inventory, found.set, found.job);
         return seriesSpelling(word.family.series, inventory) + (word.ending ? endingSpelling(word.ending, inventory) : "");
       };
     // A hook's member in the row's set (hook-members.ts `hookMemberKey`) as the tables' inventory spells its job, so a
@@ -121,7 +135,7 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
     case "hook":
       return (word, tables) => hookPart(row.set, word, tables);
     case "roleLetter":
-      return (word, tables) => spelled("roleLetter", word.pos, tables);
+      return (word, tables) => spelled("roleLetter", word.pos === undefined ? undefined : roleCode(word.pos), tables);
     default:
       return assertNever(row.part);
   }
@@ -138,7 +152,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   // A holder's host kind (`evidential` for `thabel` in `thabelazawan`), as `holderKind` reads it.
   "parser.HOLDER_HOST_KINDS": (word, tables) => holderKind(word, tablesFor("parser.HOLDER_HOST_KINDS", tables)),
   // The directive act words are whole words (`yol`, `yum`): an act word's spelling, as `whenAct` reads it (enforce-act.ts).
-  "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === "y" ? word.raw : undefined),
+  "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === ROLE.act ? word.raw : undefined),
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
     word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ? endingCode(word.ending) : "") : undefined,
@@ -252,7 +266,7 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
 function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): string | undefined {
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "holder") return undefined;
-  return tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade}`))?.kind;
+  return tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))?.kind;
 }
 
 /** Whether the word has the slot's `root`: its set's member (`rootIsMember`), else its root as `slotRoot` reads it. */
@@ -261,7 +275,7 @@ const rootMatches = (slot: Slot, word: LexWord, tables?: SlotTables): boolean =>
 
 /** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
-  if (slot.letters && !(slot.letters as readonly string[]).includes(word.pos ?? "")) return false;
+  if (slot.letters && (word.pos === undefined || !slotRoles(slot.letters).includes(word.pos))) return false;
   if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
   if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
   // A stand-in's root is its series job (`blarl` is the `and` stand-in).

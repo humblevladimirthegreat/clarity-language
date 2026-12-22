@@ -23,6 +23,8 @@ import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 import { extraNounMembers, hookMemberName, type HookMembers } from "./hook-members.js";
 import { invariant } from "../assert.js";
+import { ROLE, roleCode } from "./role-jobs.js";
+import type { Pos } from "./types.js";
 
 /** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
 export function overlayConstructionId(overlay: { job: string; pos: string }): string {
@@ -52,7 +54,7 @@ export function wordConstructions(word: LexWord): string[] {
   ];
   if (spelledX) ids.push(`word.xFamily.${seam}`);
   if (word.ending) ids.push(`word.ending.${word.ending}`);
-  if (word.plural && word.pos) ids.push(`word.plural.${word.pos}`);
+  if (word.plural && word.pos) ids.push(`word.plural.${roleCode(word.pos)}`);
   if (word.gl) ids.push("word.gl");
   if (word.bl) ids.push("word.bl");
   if (word.family.kind === "joinMarker" && word.family.hook) ids.push("word.hookedJoin");
@@ -92,7 +94,7 @@ function numberFeatures(stem: NumberStem): string[] {
   return ids;
 }
 
-const NUMBER_POS = new Set(["v", "h", "th", "y", "x"]);
+const NUMBER_POS = new Set<Pos>([ROLE.verb, ROLE.adverb, ROLE.stance, ROLE.act, ROLE.joiner]);
 
 type Family = LexWord["family"];
 type XFamily = Extract<Family, { kind: "x" }>;
@@ -112,7 +114,7 @@ function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.part) ids.push(`role.part.${family.part}`);
   if (family.stanceVowel) ids.push("role.ability");
   if (word.ending === ENDING.resume) ids.push("role.instance");
-  if (word.pos === "h") ids.push("role.actingAs");
+  if (word.pos === ROLE.adverb) ids.push("role.actingAs");
 }
 
 /** A role pointer's reach, part, vowel and ending. */
@@ -153,7 +155,7 @@ function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "join
     const blank = word.ending === ENDING.resume ? RESTRICTOR_BLANK_GROUP[series] : undefined;
     return [`restrictor.${blank ?? RESTRICTOR_GROUP[series]}`];
   }
-  if (word.pos === "y") {
+  if (word.pos === ROLE.act) {
     // A polar word's series is one of the six `POLAR_GROUP` names; any other `/y/` join word is a force vowel.
     if (Object.hasOwn(POLAR_GROUP, series)) return [`polar.${POLAR_GROUP[series as keyof typeof POLAR_GROUP]}`];
     return word.ending === ENDING.abstract ? [`force.${series}`, "force.soft"] : [`force.${series}`];
@@ -169,7 +171,7 @@ function featureConstructions(word: LexWord): string[] {
   if (family.kind === "number") {
     const ids = numberFeatures(family.stem);
     if (family.writingEndingMark) ids.push(`number.writingMark.${family.writingEndingMark}`);
-    if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${word.pos}`);
+    if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${roleCode(word.pos)}`);
     return ids;
   }
   if (family.kind === "x") return xFeatures(word, family);
@@ -371,7 +373,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
           const join = tokenWord(element.children["JoinG"]?.[0]);
           const start = firstOffset(element);
           const before = tokenWord(tokens[tokens.findIndex((token) => token.startOffset === start) - 1]);
-          if (join && join.ending !== ENDING.resume && before?.pos === "g" && before.reading !== "join") closes.add(element);
+          if (join && join.ending !== ENDING.resume && before?.pos === ROLE.adjective && before.reading !== "join") closes.add(element);
         }
         visit(element);
       }
@@ -487,12 +489,12 @@ export function sentenceGrammarKeys(grammar: Record<string, { definition: unknow
 
 /** Existence: a clause whose verb is `vuzuvem` (predication.md#existence). */
 function isExistenceVerb(word: LexWord): boolean {
-  return word.pos === "v" && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
+  return word.pos === ROLE.verb && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "uzuve";
 }
 
 /** `gorem`, the open identity word: the root `ore` on `/ɡ/` and `-m` (label-reach.md#identity-endings). */
 function isLooseIdentity(word: LexWord): boolean {
-  return word.pos === "g" && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "ore";
+  return word.pos === ROLE.adjective && word.ending === ENDING.abstract && word.family.kind === "content" && word.family.roots.join("") === "ore";
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED. After one of these a `bl-` word is whose stake (how-you-feel.md#urge-landmark). */
@@ -526,7 +528,7 @@ function ownScaleWords(clause: Clause): LexWord[] {
       return undefined;
     },
     word(word) {
-      if (word.family.kind === "number" && isScaleStem(word.family.stem) && (word.pos === "g" || word.pos === "h" || word.pos === "b")) out.push(word);
+      if (word.family.kind === "number" && isScaleStem(word.family.stem) && (word.pos === ROLE.adjective || word.pos === ROLE.adverb || word.pos === ROLE.extraNoun)) out.push(word);
     },
   });
   return out;
@@ -621,8 +623,8 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
       if (node.kind === "gPackage" && graded(node.pkg.modifiers)) out.add("restrictor.degree");
       if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;
-      if (node.item.word.pos === "g") out.add("reading.amountScale");
-      if (node.item.word.pos === "h") out.add("reading.frequencyScale");
+      if (node.item.word.pos === ROLE.adjective) out.add("reading.amountScale");
+      if (node.item.word.pos === ROLE.adverb) out.add("reading.frequencyScale");
     },
   });
   // A range hook on -r between same-role words is a range member (ranges.md#ranges), not the point-back the

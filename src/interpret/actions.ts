@@ -18,6 +18,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
+import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 export type ActionPart = "call" | "needs" | "gives" | "yields";
 
@@ -43,7 +45,7 @@ export type ActionEntry = {
 };
 
 /** Where a role sits in the call: a role letter of the claim, or a detail's hosted word (`oel bwel`). */
-export type RolePlace = { role: "z" | "d" | "b" } | { detail: string; values: Record<string, string> };
+export type RolePlace = { role: ClaimRole } | { detail: string; values: Record<string, string> };
 
 /** A role of the call: where it sits, the tag that stands for it, and the kind it takes (a kind noun's root). */
 export type ActionRole = { place: RolePlace; tag?: ActionTag; kind?: string; term: Term };
@@ -133,7 +135,7 @@ const verbRoot = (reading: Reading): string | undefined =>
 /** The claim's places in text order of kind: the role letters, then each detail with a hosted word. */
 function places(reading: Reading): { place: RolePlace; term: Term }[] {
   const out: { place: RolePlace; term: Term }[] = [];
-  for (const role of ["z", "d", "b"] as const) {
+  for (const role of CLAIM_ROLES) {
     const term = reading.claim.roles[role];
     if (term) out.push({ place: { role }, term });
   }
@@ -145,7 +147,7 @@ function places(reading: Reading): { place: RolePlace; term: Term }[] {
 const isTag = (value: string | undefined): value is ActionTag => value === "a" || value === "o" || value === "e";
 
 const placeKey = (place: RolePlace): string =>
-  "role" in place ? place.role : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
+  "role" in place ? roleCode(place.role) : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
 
 /** The terms anywhere on the claim a blank can stand in: roles, predicate, and details' hosted words. */
 function blanksOf(reading: Reading): Term[] {

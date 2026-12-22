@@ -10,6 +10,8 @@ import type { ReadOptions } from "./read-context.js";
 import { movedFormInventory } from "../forms/inventory.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { read, families, frame, orders, asList, tables, index, one, stanceList } from "./read-test-helpers.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 
 describe("reader: one fixture per frame family", () => {
   it("force and attitude: the act word's frame, the attitude outside the question", () => {
@@ -36,7 +38,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("plain details: an adjective's or adverb's root is a value, a degree word's job in place of its root", () => {
     const [reading] = read("[z-dog | [w-very | g-angry]] | h-haste | v-walk");
-    const thing = reading!.claim.roles.z;
+    const thing = reading!.claim.roles.subject;
     assert.ok(thing?.kind === "thing");
     const adj = thing.details[0]!;
     assert.deepEqual([adj, reading!.claim.details[0]].map((detail) => detail?.values["root"]), ["onumu", "aduro"]);
@@ -93,13 +95,13 @@ describe("reader: one fixture per frame family", () => {
   it("bar: nests in its rank fence and never pairs", () => {
     const [reading] = read("[z-Azozon | th-PATTERN | z-rank/more | g-sleepy]");
     assert.deepEqual(reading!.order, []);
-    assert.deepEqual(asList(reading!.claim.roles.z).members.map((m) => (m.kind === "thing" ? m.frames?.map((f) => f.family) : m.kind)), [undefined, ["bar"]]);
+    assert.deepEqual(asList(reading!.claim.roles.subject).members.map((m) => (m.kind === "thing" ? m.frames?.map((f) => f.family) : m.kind)), [undefined, ["bar"]]);
   });
 
   it("quote: a cite is a nested reading with its own claim", () => {
     const [reading] = read("z-Azozon | v-tell | d-CITE[z-Alazun | v-walk]");
     const quote = frame(reading!, "quote");
-    assert.deepEqual([quote.content?.length, quote.content![0]!.claim.roles.z?.kind, reading!.claim.roles.d?.kind], [1, "thing", "quote"]);
+    assert.deepEqual([quote.content?.length, quote.content![0]!.claim.roles.subject?.kind, reading!.claim.roles.object?.kind], [1, "thing", "quote"]);
   });
 
   it("unknown: a word with no lexicon row is an unknown frame and an unread entry", () => {
@@ -129,13 +131,13 @@ describe("reader: claim, links and nesting", () => {
     const result = parse(glossToAgeben("z-Azozon | v-walk", tables, index), tables);
     const [reading] = readParse(result, { tables });
     assert.equal(reading!.source.clause, result.utterances[0]!.bodies[0]!.clause);
-    const z = reading!.claim.roles.z;
+    const z = reading!.claim.roles.subject;
     assert.deepEqual([z?.kind === "thing" && z.named, reading!.claim.verb?.kind], [true, "thing"]);
   });
 
   it("a joined role is a list term", () => {
     const [reading] = read("[z-Azozon | z-Alazun | z-and] | v-walk");
-    const z = reading!.claim.roles.z;
+    const z = reading!.claim.roles.subject;
     assert.deepEqual([z?.kind, z?.kind === "list" && z.members.length], ["list", 2]);
   });
 
@@ -161,13 +163,13 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
 
   it("as-of.md:62: a shared adjective is a detail on the list, with its as-of pair and bound", () => {
     const reading = placed("[z-Azozon | z-Alazun | z-rank/more | [[w-as-of.ledger | b-_22,7] | g-challenge]]");
-    const [shared] = list(reading.claim.roles.z).sharedDetails ?? [];
+    const [shared] = list(reading.claim.roles.subject).sharedDetails ?? [];
     assert.deepEqual([shared?.values["role"], shared?.details?.map((d) => d.hosted?.kind)], ["scale", ["number"]]);
   });
 
   it("comparative-arity.md#amount-scale: a digitless /ɡ/ number after a rank join names the scale of its own kind", () => {
     const scales = ["g-amount", "g-some-rank", "g-negative-unspecified", "g-some-label.spelled", "g-some-rank-from-end"].map((word) => {
-      const [shared] = list(placed(`[z-Azozon | z-Alazun | z-rank/more | ${word}]`).claim.roles.z).sharedDetails ?? [];
+      const [shared] = list(placed(`[z-Azozon | z-Alazun | z-rank/more | ${word}]`).claim.roles.subject).sharedDetails ?? [];
       return shared?.values["scale"];
     });
     assert.deepEqual(scales, ["amount", "rank", "negative-amount", "code", "rank-from-end"]);
@@ -175,14 +177,14 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
 
   it("stance-bars.md:62: a bar's hosted `bl-` word is the bar frame's hosted", () => {
     const reading = placed("[z-book | [th-REPORTED | bl-Alazun] | z-rank/less | g-clarity]");
-    const bar = list(reading.claim.roles.z).members[1];
+    const bar = list(reading.claim.roles.subject).members[1];
     assert.ok(bar?.kind === "thing" && bar.frames?.[0]?.hosted?.kind === "thing");
   });
 
   it("hooked-joins.md:11: *everyone at the house* keeps its bound on the list, and the binder frame hosts the list", () => {
     const reading = placed("[z-at-x-everything | bl-house] | v-sleep");
     assert.deepEqual(families(reading), ["binder"]);
-    const z = list(reading.claim.roles.z);
+    const z = list(reading.claim.roles.subject);
     assert.equal(frame(reading, "binder").hosted, z);
     assert.ok(z.values["hook"] && z.bound?.values["hook"] === z.values["hook"] && z.bound.hosted?.kind === "thing");
   });
@@ -190,7 +192,7 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
   it("span-nesting.md:13: a faulty quote is a nested reading in the object role, the term the quote frame hosts", () => {
     const reading = placed("z-Azozon | d-CITE[flaw]# | v-tell");
     const quote = frame(reading, "quote");
-    assert.deepEqual([quote.content?.length, reading.claim.roles.d?.kind, quote.hosted === reading.claim.roles.d], [1, "quote", true]);
+    assert.deepEqual([quote.content?.length, reading.claim.roles.object?.kind, quote.hosted === reading.claim.roles.object], [1, "quote", true]);
   });
 
   it("joins.md:297: every join of a clause list is kept", () => {
@@ -212,7 +214,7 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
 
   it("scope-islands.md:62: a joined adjective list is read with its joins", () => {
     const reading = placed("[z-dog | [g-red | SCOPE[g-small | g-not] | g-and]] | v-walk");
-    const subject = reading.claim.roles.z;
+    const subject = reading.claim.roles.subject;
     assert.ok(subject?.kind === "thing");
     const adjectives = list(subject.details.find((d) => d.key === "unit:gCoord")?.hosted);
     assert.equal(adjectives.members.length, 2);
@@ -266,7 +268,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const [concern, dog, doubt] = reading!.frames.map((f) => f.words[0]!.raw);
     assert.deepEqual(reading!.frames.map((f) => f.key), ["slot:th", "slot:newMember", "slot:th"]);
     assert.deepEqual(byWord(reading!), [`${concern}>${dog}`, `${concern}>${doubt}`, `${dog}>${doubt}`]);
-    assert.equal(reading!.frames[1]!.hosted, reading!.claim.roles.z);
+    assert.equal(reading!.frames[1]!.hosted, reading!.claim.roles.subject);
   });
 
   it("a new member and a standalone join follow text order", () => {
@@ -290,13 +292,13 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     ];
     for (const gloss of glosses) {
       const [reading] = placedAll(gloss);
-      assert.deepEqual(reading!.frames.map((f) => [f.key, f.hosted === reading!.claim.roles.z]), [["slot:newMember", true]], gloss);
+      assert.deepEqual(reading!.frames.map((f) => [f.key, f.hosted === reading!.claim.roles.subject]), [["slot:newMember", true]], gloss);
     }
   });
 
   it("a join word on -r hosted by a hinge or a relation is the unspecified member `zar` reads as, and resumes nothing (joins.md#unspecified-member-r-phrase)", () => {
     const shape = (term: Term | undefined): unknown => (term?.kind === "list" ? [term.members.length, term.parts.length, term.values] : term?.kind);
-    const role = shape(readText("zar vowurol.", tables)[0]!.claim.roles.z);
+    const role = shape(readText("zar vowurol.", tables)[0]!.claim.roles.subject);
     assert.deepEqual(role, [0, 1, { series: "and", ending: "resume" }]);
     for (const text of ["thahum blar", "zazozon vowurol thahum blar."]) assert.deepEqual(shape(readText(text, tables)[0]!.frames[0]?.hosted), role, text);
     assert.deepEqual(shape(readText("zazozon vowurol hehugom blar.", tables)[0]!.claim.details[0]?.hosted), role);
@@ -323,7 +325,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
 
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
-    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), ["slot:newMember z"]);
+    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);
     const [counted] = placedAll("z-Azozon | v-tell | [b-dog | g-two]");
     assert.deepEqual(counted!.frames.map((f) => f.key), ["slot:newMember"]);
   });
@@ -348,9 +350,9 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     const verb = reading!.claim.verb;
     const item = verb?.kind === "list" ? verb.members.find((m) => m.kind === "clause") : undefined;
     const inner = item?.kind === "clause" ? item.reading : undefined;
-    assert.deepEqual(inner?.frames.map((f) => [f.key, f.hosted === inner.claim.roles.d]), [["slot:newMember", true]]);
+    assert.deepEqual(inner?.frames.map((f) => [f.key, f.hosted === inner.claim.roles.object]), [["slot:newMember", true]]);
     const [shared] = placedAll("z-Azozon | [v-see | v-eat | v-and | d-bird]");
-    assert.deepEqual(shared!.frames.map((f) => [f.key, f.hosted === shared!.claim.roles.d]), [["slot:newMember", true]]);
+    assert.deepEqual(shared!.frames.map((f) => [f.key, f.hosted === shared!.claim.roles.object]), [["slot:newMember", true]]);
   });
 
   it("a call commutes with every frame in its clause and is no force frame (speech-moves.md#vocative)", () => {
@@ -360,7 +362,7 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
 
   it("a greeting gets a greeting frame; a one-name answer after the act word does not (word-endings.md#greeting, questions.md#fill-ask)", () => {
     const [greeting] = placedAll("Azozon", ".");
-    assert.deepEqual(greeting!.frames.map((f) => [f.key, f.hosted === greeting!.claim.roles.z]), [["reading:greeting", true]]);
+    assert.deepEqual(greeting!.frames.map((f) => [f.key, f.hosted === greeting!.claim.roles.subject]), [["reading:greeting", true]]);
     const [, answer] = placedAll("y-question | z-wh | v-walk . y-statement | Azozon");
     assert.deepEqual(answer!.frames.map((f) => f.key), ["edge:force"]);
   });
@@ -392,7 +394,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
   it("tone-marks.md:46: a mark on a word sits on that word's term (unsure about just the dog)", () => {
     const { readings } = toned("z-Azozon | ?d-dog | v-see");
-    const dog = readings[0]!.claim.roles.d as Extract<Term, { kind: "thing" }>;
+    const dog = readings[0]!.claim.roles.object as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "?", names: "unsure", scope: "word" });
     assert.ok(!readings[0]!.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
   });
@@ -413,7 +415,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
   it("tone-marks.md:122: a mark on a span sits on the span's term", () => {
     const { readings } = toned("z-Azozon | ?d-CITE[Azozon] | v-tell");
-    const quote = readings[0]!.claim.roles.d!;
+    const quote = readings[0]!.claim.roles.object!;
     assert.deepEqual([quote.kind, tone("frames" in quote ? quote.frames : undefined).values["scope"]], ["quote", "span"]);
   });
 
@@ -438,7 +440,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
 
   it("tone-marks.md#showing-your-tone: a mark after only the act word colors the whole body, so it is a whole-clause frame too", () => {
     const reading = toned("y-statement | ? | z-Azozon | v-walk").readings[0]!;
-    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    const azozon = reading.claim.roles.subject as Extract<Term, { kind: "thing" }>;
     assert.deepEqual([families(reading), tone(reading.frames).values, orders(reading), azozon.frames ?? []], [["force", "attitude"], { mark: "?", names: "unsure", scope: "rest" }, ["attitude>force rule"], []]);
   });
 
@@ -455,10 +457,10 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     const reading = readings[0]!;
     assert.deepEqual(reading.unordered, []);
     assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
-    const dog = reading.claim.roles.d as Extract<Term, { kind: "thing" }>;
+    const dog = reading.claim.roles.object as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "%", names: "joking", scope: "rest" });
     assert.equal(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values["mark"], "%");
-    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    const azozon = reading.claim.roles.subject as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
   });
 
@@ -467,7 +469,7 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     const reading = readings[0]!;
     assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
     assert.deepEqual(tone(reading.claim.verb && "frames" in reading.claim.verb ? reading.claim.verb.frames : undefined).values, { mark: "?", names: "unsure", scope: "word" });
-    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    const azozon = reading.claim.roles.subject as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(azozon.frames).values, { mark: "!", names: "strong", scope: "rest" });
   });
 
@@ -476,9 +478,9 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     const reading = readings[0]!;
     assert.ok(!reading.frames.some((f) => f.key === "edge:tone"), "not a whole-clause frame");
     assert.deepEqual(orders(reading), []);
-    const dog = reading.claim.roles.d as Extract<Term, { kind: "thing" }>;
+    const dog = reading.claim.roles.object as Extract<Term, { kind: "thing" }>;
     assert.deepEqual(tone(dog.frames).values, { mark: "!", names: "strong", scope: "rest" });
-    const azozon = reading.claim.roles.z as Extract<Term, { kind: "thing" }>;
+    const azozon = reading.claim.roles.subject as Extract<Term, { kind: "thing" }>;
     assert.ok(!azozon.frames?.some((f) => f.key === "edge:tone"), "the word before the mark is not colored");
   });
 });
@@ -535,7 +537,7 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
   it("universals-domains.md:46: `zul` + kind is a binder over the list, its denial inside, its kind shared", () => {
     const reading = one("[z-no | g-cat] | v-sit");
     const binder = frame(reading, "binder");
-    const z = asList(reading.claim.roles.z);
+    const z = asList(reading.claim.roles.subject);
     // The denial rides in the binder, not on the list.
     assert.deepEqual(
       [families(reading), binder.key, binder.inner?.map((f) => `${f.family} ${f.key}`), binder.hosted === z, z.members, z.frames, z.shared.map((r) => r.role), z.sharedDetails?.map((d) => d.values["role"]), reading.links.map((l) => l.key), reading.unread],
@@ -546,12 +548,12 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
   it("universals-domains.md:54: with no verb, `zul godozel` is the same binder; `zodozel zul` stays a list denial", () => {
     assert.equal(frame(one("[z-no | g-dog]"), "binder").key, "joinSeries:not:kind");
     const not = one("[z-dog | z-not] | v-walk");
-    assert.deepEqual([families(not), asList(not.claim.roles.z).frames?.map((f) => f.family)], [[], ["polarity"]]);
+    assert.deepEqual([families(not), asList(not.claim.roles.subject).frames?.map((f) => f.family)], [[], ["polarity"]]);
   });
 
   it("ranges.md:136: a range on a counted noun sits on its number detail, both ends there, no predicate", () => {
     const reading = one("[z-dog | g-three] | through | g-five | v-walk");
-    const z = reading.claim.roles.z;
+    const z = reading.claim.roles.subject;
     assert.ok(z?.kind === "thing");
     const number = z.details.find((d) => d.key === "lexReading:number")!;
     const range = number.details?.find((d) => d.kind === "range");
@@ -563,7 +565,7 @@ describe("reader (B0): *no K* and a range on a counted noun", () => {
 
   it("open-ranges.md:9: a ray on a counted noun reads the same way", () => {
     const reading = one("z-Alazun | [d-dog | g-plus-infinity] | through-excluding | g-three | v-see");
-    const d = reading.claim.roles.d;
+    const d = reading.claim.roles.object;
     assert.ok(d?.kind === "thing");
     const range = d.details.find((x) => x.key === "lexReading:number")?.details?.[0];
     assert.deepEqual([reading.claim.predicate, range?.words[0]!.raw, range?.hosted?.kind === "number" && range.hosted.word.raw], [[], "uel", "gragel"]);
@@ -681,7 +683,7 @@ describe("reader: links that point back past a period", () => {
     // A bookmark's resume takes the latest pair of its letter, a ledger's too, and a sentence without one is skipped.
     assert.deepEqual(snapshot("zalazun henam bl_#22,7 vudurul. zazozon vowurol. zahelan hunor vehohel.", onClaim), ["hunor", "asOf", "bl_#22,7"]);
     // On a noun, and on the adjective right after the pair.
-    const noun = (r: Reading) => (r.claim.roles["d"]?.kind === "thing" ? r.claim.roles["d"].details[0] : undefined);
+    const noun = (r: Reading) => (r.claim.roles.object?.kind === "thing" ? r.claim.roles.object.details[0] : undefined);
     assert.deepEqual(snapshot("zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", noun), ["genar", "asOf", "bl_#22,7"]);
     const adjective = (r: Reading) => (r.claim.predicate[0]?.kind === "thing" ? r.claim.predicate[0].details[0]?.details?.[0] : undefined);
     assert.deepEqual(snapshot("zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", adjective), ["wenar", "asOf", "b_#22,7"]);
@@ -705,7 +707,7 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(label("zanaxageran gorel bl<loans>."), ["literal", "loans", undefined]);
     assert.deepEqual(literal(readText("zodozel vezuvel hewem bl<koala>.", tables)[0]!.claim.details[0]), ["literal", "koala", undefined]);
     // The same term a plain /b/ span is.
-    const plain = readText("zazozon vowurol b@<Sam>.", tables)[0]!.claim.roles["b"];
+    const plain = readText("zazozon vowurol b@<Sam>.", tables)[0]!.claim.roles.extraNoun;
     assert.deepEqual(plain?.kind === "literal" && [plain.payload, plain.values?.["marks"]], ["Sam", "@"]);
   });
 
@@ -823,7 +825,7 @@ describe("reader (B4): holder and say-word parties", () => {
   const say = (text: string): Frame => readText(text, tables).at(-1)!.frames.find((f) => f.key === "wordFamily:say")!;
 
   it("topic.md#topic-pronoun: the topic pronoun in a role is a pronoun of sort `topic`", () => {
-    const role = readText("xazozon zalen vudurul.", tables)[0]!.claim.roles.z;
+    const role = readText("xazozon zalen vudurul.", tables)[0]!.claim.roles.subject;
     assert.ok(role?.kind === "pronoun" && role.sort === "topic");
   });
 
@@ -833,7 +835,7 @@ describe("reader (B4): holder and say-word parties", () => {
   });
 
   it("pronouns.md#generic-pronoun: the generic pronoun in a role is a pronoun of sort `generic`, and a `-r` holder resuming it keeps it", () => {
-    const role = readText("zeyen vudurul.", tables)[0]!.claim.roles.z;
+    const role = readText("zeyen vudurul.", tables)[0]!.claim.roles.subject;
     assert.ok(role?.kind === "pronoun" && role.sort === "generic" && !role.antecedent);
     const party = holder("zeyen vudurul. zalazun theyomeyer vudurul.").party;
     assert.ok(party?.kind === "pronoun" && party.antecedent?.kind === "pronoun" && party.antecedent.sort === "generic");
@@ -924,7 +926,7 @@ describe("reader (C13): values the realizer reads", () => {
 describe("reader: what `-x` names (plurality.md#associative, collectives.md#verbs-v)", () => {
   it("plurality.md#associative: `-x` on a first mention of a kind is an indefinite group, and on a name the anchor and associates", () => {
     const group = (text: string, role: "z" | "d" = "z") => {
-      const term = readText(text, tables)[0]!.claim.roles[role];
+      const term = readText(text, tables)[0]!.claim.roles[claimRoleOfCode(role)];
       return term?.kind === "thing" ? [term.values?.["plural"], term.values?.["group"]] : undefined;
     };
     assert.deepEqual(group("zogozelx vehohel."), ["x", "indefinite"]);
@@ -938,7 +940,7 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
 
   it("plurality.md#associative: a pointer `-x` over a part that held a joined list names the whole list as one group", () => {
     const pointer = (text: string) => {
-      const term = readText(text, tables)[1]!.claim.roles["z"];
+      const term = readText(text, tables)[1]!.claim.roles.subject;
       return term?.kind === "pronoun" ? [term.antecedent?.kind, term.values?.["plural"], term.values?.["group"]] : undefined;
     };
     assert.deepEqual(pointer("zazozon zalazun zal vowurol. zwuzerx vehohel."), ["list", "x", "list"]);
@@ -948,7 +950,7 @@ describe("reader: what `-x` names (plurality.md#associative, collectives.md#verb
 
   it("collectives.md#associate-set-resolution: a name's `-x` takes as its group a joined list already named that holds the name", () => {
     const named = (text: string) => {
-      const term = readText(text, tables).at(-1)!.claim.roles["z"];
+      const term = readText(text, tables).at(-1)!.claim.roles.subject;
       return term?.kind === "pronoun" ? [term.bind?.kind, term.antecedent?.kind, term.values?.["group"], term.values?.["root"]] : term?.kind;
     };
     assert.deepEqual(named("zazozon zalazun zal vowurol. zazozonx veruvol."), ["group", "list", "list", "azozo"]);

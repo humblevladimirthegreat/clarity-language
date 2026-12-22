@@ -26,7 +26,7 @@ export const grammar = {
       id: "writingSpan.1",
       shape: {
         parts: [{ name: "pos", set: "form.roleLetter", jobs: ["adjective"] }, { set: "form.wordMark", jobs: ["hosted"] }, { optional: { name: "marks", shape: "WritingMarks" } }, { name: "bracketed", shape: "BracketedPayload" }, { notFollowedBy: { rest: true } }, { check: "spanNotBlank", of: ["bracketed"] }],
-        fields: { pos: { code: "pos" }, gl: { constant: true }, ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
+        fields: { pos: { job: "pos" }, gl: { constant: true }, ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
       },
     },
     {
@@ -67,21 +67,21 @@ export const grammar = {
       id: "prefixedWord.1",
       shape: {
         parts: [{ name: "pos", set: "form.roleLetter", jobs: ["adjective"] }, { set: "form.wordMark", jobs: ["hosted"] }, { name: "body", shape: "PrefixedBody" }],
-        fields: { pos: { code: "pos" }, gl: { constant: true }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
+        fields: { pos: { job: "pos" }, gl: { constant: true }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
       },
     },
     {
       id: "prefixedWord.2",
       shape: {
         parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }, { name: "body", shape: "PrefixedBody" }, { check: "blBodyOk", of: ["body"] }],
-        fields: { pos: { code: "pos" }, bl: { constant: true }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
+        fields: { pos: { job: "pos" }, bl: { constant: true }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
       },
     },
     {
       id: "prefixedWord.3",
       shape: {
         parts: [{ name: "pos", set: "form.roleLetter", jobs: ["adverb"] }, { name: "body", shape: "sayWord" }],
-        fields: { pos: { code: "pos" }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
+        fields: { pos: { job: "pos" }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
         priority: 2,
       },
     },
@@ -89,7 +89,7 @@ export const grammar = {
       id: "prefixedWord.4",
       shape: {
         parts: [{ name: "pos", set: "form.roleLetter" }, { name: "body", shape: "PrefixedBody" }, { check: "bodyPosOk", of: ["pos", "body"] }],
-        fields: { pos: { code: "pos" }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
+        fields: { pos: { job: "pos" }, ending: { given: "body", field: "ending" }, plural: { given: "body", field: "plural" }, family: { given: "body", field: "family" } },
         priority: 1,
       },
     },
@@ -604,8 +604,8 @@ export const grammar = {
     },
 
     // Role letter, or hosted `/b/` `bl-` (clause.md#extra-nouns), before a number or a writing span.
-    { id: "RolePrefix.1", shape: { parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }], fields: { pos: { code: "pos" }, bl: { constant: true } }, priority: 2 } },
-    { id: "RolePrefix.2", shape: { parts: [{ name: "pos", set: "form.roleLetter" }], fields: { pos: { code: "pos" } }, priority: 1 } },
+    { id: "RolePrefix.1", shape: { parts: [{ name: "pos", set: "form.roleLetter", jobs: ["extraNoun"] }, { set: "form.wordMark", jobs: ["hosted"] }], fields: { pos: { job: "pos" }, bl: { constant: true } }, priority: 2 } },
+    { id: "RolePrefix.2", shape: { parts: [{ name: "pos", set: "form.roleLetter" }], fields: { pos: { job: "pos" } }, priority: 1 } },
     // A noun-shaped content word may also end in **-ln**: one thing the name applies to (word-endings.md#name-instance--ln).
     { id: "NounEnding.1", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }], value: { job: "ending" }, priority: 2 } },
     { id: "NounEnding.2", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }], value: { job: "ending" }, priority: 1 } },

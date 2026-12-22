@@ -9,6 +9,7 @@ import { classOf } from "../interpret/classes.js";
 import { readingTree } from "../interpret/match.js";
 import type { Link, LinkKind, Reading, Term } from "../interpret/types.js";
 import type { Source } from "./types.js";
+import { claimRoleOfCodeIn } from "../interpret/claim-roles.js";
 
 /** What a link names: a reading id, a term or a word (`LexWord`). */
 export type { Source } from "./types.js";
@@ -114,11 +115,12 @@ function verbShared(link: Link, reading: Reading): LinkLayer["shared"][number] |
   if (!verb) return undefined;
   const join = (verb.kind === "list" ? verb.join : undefined) ?? verb;
   const part = link.values?.["part"];
+  const role = claimRoleOfCodeIn(part);
   const items: Source[] =
     part === "h"
       ? (link.details ?? []).map((d) => d.words[0] ?? d)
-      : part === "z" || part === "d" || part === "b"
-        ? [reading.claim.roles[part]].filter((t): t is Term => t !== undefined)
+      : role
+        ? [reading.claim.roles[role]].filter((t): t is Term => t !== undefined)
         : [];
   return items.length > 0 ? { join, items, badge: "" } : undefined;
 }

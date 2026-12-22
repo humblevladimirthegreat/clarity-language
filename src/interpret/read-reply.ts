@@ -51,6 +51,9 @@ import { thing } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -79,7 +82,7 @@ function edgeWords(left: LeftEdge): Set<LexWord> {
 function carries(frame: Frame, edge: Set<LexWord>): boolean {
   const word = frame.words[0];
   if (frame.key.startsWith("edge:")) return false;
-  return !word || (!edge.has(word) && word.pos !== "th");
+  return !word || (!edge.has(word) && word.pos !== ROLE.stance);
 }
 
 /**
@@ -180,10 +183,10 @@ function swap<T>(value: T, puts: ReadonlyMap<object, unknown>, done = new Map<ob
 }
 
 /** The reply's words of one letter group: those that fill a blank (`fills`), or the rest. */
-function partsOf(reply: Reading, keep: (letter: string | undefined) => boolean): Parts {
+function partsOf(reply: Reading, keep: (role: Pos | undefined) => boolean): Parts {
   const { claim } = reply;
   const roles: Claim["roles"] = {};
-  for (const [letter, term] of Object.entries(claim.roles) as [keyof Claim["roles"], Term][]) if (keep(letter)) roles[letter] = term;
+  for (const [role, term] of Object.entries(claim.roles) as [ClaimRole, Term][]) if (keep(role)) roles[role] = term;
   const frames = reply.frames.filter((f) => keep(f.words[0]?.pos));
   const kept = new Set(frames);
   return {
@@ -191,9 +194,9 @@ function partsOf(reply: Reading, keep: (letter: string | undefined) => boolean):
     order: reply.order.filter((o) => kept.has(o.over) && kept.has(o.under)),
     unordered: reply.unordered.filter(([a, b]) => kept.has(a) && kept.has(b)),
     claim: {
-      ...(claim.verb && keep("v") ? { verb: claim.verb } : {}),
+      ...(claim.verb && keep(ROLE.verb) ? { verb: claim.verb } : {}),
       roles,
-      predicate: keep("g") ? claim.predicate : [],
+      predicate: keep(ROLE.adjective) ? claim.predicate : [],
       details: claim.details.filter((d) => keep(d.words[0]?.pos)),
     },
   };
@@ -293,8 +296,8 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   const holder = blanks.length ? holderOf(base, blanks[0]!) : undefined;
   if (holder && holder !== base) {
     // D8: the blank sits in a nested reading. Its filler goes there; the rest of the reply covers the whole clause.
-    const letters = new Set<string>(blanks.flatMap((word) => (word.pos ? [word.pos] : [])));
-    const fills = (letter: string | undefined): boolean => letter !== undefined && letters.has(letter);
+    const letters = new Set<Pos>(blanks.flatMap((word) => (word.pos ? [word.pos] : [])));
+    const fills = (role: Pos | undefined): boolean => role !== undefined && letters.has(role);
     const filled = merge(own(holder), partsOf(reply, fills), blanks);
     const inner: Reading = { ...holder, ...filled };
     const top = own(base, carry);
@@ -379,7 +382,7 @@ const isPlace = (detail: Detail): detail is Detail & { hosted: Term } => detail.
  * The parser gives a claim with no verb exactly one (`verblessClaim`); `rebuildReplies` throws on more.
  */
 export function replyPredicates(claim: Claim): ReplyPredicate[] {
-  const z = claim.roles.z?.kind === "list" ? claim.roles.z : undefined;
+  const z = claim.roles.subject?.kind === "list" ? claim.roles.subject : undefined;
   const shared = z?.sharedDetails ?? [];
   // A denial with no word in it is the one said of the claim, whatever else it holds: the reply's replaces it.
   if (claim.predicate.length && claim.predicate.every((term) => isDenial(term) && !term.members.length)) return claim.predicate.map((term) => ({ kind: "predicate", term }));
@@ -492,14 +495,14 @@ function findDetail(value: unknown, test: (detail: Detail) => boolean, seen = ne
  * rebuilt clause, they cover it, as any added frame does.
  */
 function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[]): void {
-  const th = host.kind === "word" && host.word.pos === "th" ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
+  const th = host.kind === "word" && host.word.pos === ROLE.stance ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
   if (th) return gradeFrame(reply, th, w);
   const holds = (list: readonly { words: LexWord[] }[] | undefined): boolean => !!list?.some((x) => x.words.some((word) => blanks.includes(word)));
   const target =
     host.kind === "blank"
       ? blanks.length > 0 ? findDetail([reply.frames, reply.claim], (d) => holds(d.frames) || holds(d.details)) : undefined
       : host.kind === "predicate"
-        ? findDetail(reply.claim.predicate, (d) => d.words[0]?.pos === "g")
+        ? findDetail(reply.claim.predicate, (d) => d.words[0]?.pos === ROLE.adjective)
         : findDetail([reply.frames, reply.claim], (d) => d.words[0] === host.word);
   if (!target) {
     const covers: FrameOrder[] = w.frames.flatMap((over) => reply.frames.map((under) => ({ over, under, kind: "rule" as const, anchors: [ANCHOR] })));
@@ -547,7 +550,7 @@ function gradeFrame(reply: Reading, frame: Frame, w: WParts): void {
 
 /** D6: the frame of the `/th/` word a lone `/w/` reply grades, in the reading that said it. */
 function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Frame | undefined {
-  if (host?.kind !== "word" || host.word.pos !== "th") return undefined;
+  if (host?.kind !== "word" || host.word.pos !== ROLE.stance) return undefined;
   for (const reading of readings) {
     const frame = holderOf(reading, host.word)?.frames.find((f) => f.words[0] === host.word);
     if (frame) return frame;
@@ -570,31 +573,31 @@ export function userReply(reply: Reading, tables: ClassifyTables | undefined): D
 }
 
 /**
- * The letter a citation answer's one blank fills: a noun blank's own, `/z/`, `/d/` or `/b/` (questions.md#fill-ask), or
+ * The role a citation answer's one blank fills: a noun blank's own, `/z/`, `/d/` or `/b/` (questions.md#fill-ask), or
  * a range blank's ends' role (ranges.md#ranges), which its span detail keeps in `values.part`.
  */
-export function citedLetter(base: Reading, blanks: readonly LexWord[]): "z" | "d" | "b" | undefined {
+export function citedRole(base: Reading, blanks: readonly LexWord[]): ClaimRole | undefined {
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
-  const letter = span ? span.values["part"] : blank.pos;
-  return letter === "z" || letter === "d" || letter === "b" ? letter : undefined;
+  const role = span ? claimRoleOfCodeIn(span.values["part"]) : blank.pos;
+  return isClaimRole(role) ? role : undefined;
 }
 
 /**
  * A citation that answers a `zar`, `dar` or `bar` blank (questions.md#fill-ask) fills it: its noun moves to the blank's
- * letter, and a bare name answering a blank is no greeting.
+ * role, and a bare name answering a blank is no greeting.
  */
-function cite(reply: Reading, letter: "z" | "d" | "b"): void {
-  const term = reply.claim.roles.z;
+function cite(reply: Reading, role: ClaimRole): void {
+  const term = reply.claim.roles.subject;
   if (!term) return;
   reply.frames = reply.frames.filter((f) => !(f.key === "reading:greeting" && f.hosted === term));
   const kept = new Set(reply.frames);
   reply.order = reply.order.filter((o) => kept.has(o.over) && kept.has(o.under));
   reply.unordered = reply.unordered.filter(([a, b]) => kept.has(a) && kept.has(b));
   const roles: Claim["roles"] = { ...reply.claim.roles };
-  delete roles.z;
-  roles[letter] = term;
+  delete roles.subject;
+  roles[role] = term;
   reply.claim = { ...reply.claim, roles };
 }
 
@@ -626,7 +629,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
       const base = before && byId.get(`${text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
       const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
-      const letter = citation && base ? citedLetter(base, citation.blanks) : undefined;
+      const letter = citation && base ? citedRole(base, citation.blanks) : undefined;
       const cited = letter ? citation : undefined;
       // A lone `vul` after a sentence denies its verb, or after a claim with no verb its one predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;

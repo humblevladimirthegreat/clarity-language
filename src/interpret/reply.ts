@@ -24,6 +24,8 @@ import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
 import type { BlankSite } from "./host.js";
 import type { Reading, Term } from "./types.js";
+import { type ClaimRole } from "./claim-roles.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };
@@ -131,14 +133,14 @@ export function cannotSayDraft(tables: ClassifyTables): Draft {
  * referred roles whose terms give a leaf (`answerLeaf`), the speaker pronoun with the verb denied, as *I can't say*
  * is. `roles` lists the roles the step referred. Undefined when the verb is not a root.
  */
-export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b")[], tables: ClassifyTables): Draft | undefined {
+export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tables: ClassifyTables): Draft | undefined {
   const verb = step.claim.verb;
   if (verb?.kind !== "thing") return undefined;
   const verbLeaf = morphGlossFor(verb.head, tables).replace(/^[a-z]+-/, "v-");
   const leaves = roles.flatMap((role) => {
-    if (role === "z") return [];
+    if (role === ROLE.subject) return [];
     const term = step.claim.roles[role];
-    const leaf = term ? answerLeaf(term, role, tables) : undefined;
+    const leaf = term ? answerLeaf(term, roleCode(role), tables) : undefined;
     if (!leaf) return [];
     // A common noun takes *the* (*I didn't open the box*); a pronoun or a named thing stays bare.
     const end = throughAntecedent(term!);
@@ -172,8 +174,8 @@ export function cascadeStopReply(shape: "standingLoop" | "firingCap", orders: re
 }
 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
-export function whichOneDraft(role: "z" | "d" | "b"): Draft {
-  return { gloss: `y-question | ${role}-wh`, english: "Which one?" };
+export function whichOneDraft(role: ClaimRole): Draft {
+  return { gloss: `y-question | ${roleCode(role)}-wh`, english: "Which one?" };
 }
 
 /**

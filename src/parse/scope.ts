@@ -25,6 +25,7 @@ import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUni
 import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -224,7 +225,7 @@ const DEFAULT_ROW: PairRow = { pair: ["unknown", "unknown"], kind: "rule", cases
 
 /** MAY right before the `/th/` word it covers (already-still-yet.md#stage-of-change). */
 function mayRightBefore(earlier: ScopeFrame, later: ScopeFrame): boolean {
-  return earlier.member === "may" && later.word.pos === "th" && later.word.at === (earlier.word.at ?? -2) + 1;
+  return earlier.member === "may" && later.word.pos === ROLE.stance && later.word.at === (earlier.word.at ?? -2) + 1;
 }
 
 const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.5 : (frame.word.at ?? -1));
@@ -297,8 +298,8 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   if (!holder) return [];
   const family = word.family;
   if (family.kind !== "x" || !tables) return [holder];
-  const row = tables.overlays.get(overlayKey("th", `${family.leftRoots[0]}${family.grade ?? ""}`));
-  const host = row ? overlayFrame(word, row.kind, "th") : undefined;
+  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const host = row ? overlayFrame(word, row.kind, roleCode(ROLE.stance)) : undefined;
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }
 
@@ -310,7 +311,7 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
 export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
   const [part, ...rest] = coord.parts;
   const word = part && rest.length === 0 && !part.join && part.items.length === 1 ? part.items[0] : undefined;
-  return word?.pos === "v" && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
+  return word?.pos === ROLE.verb && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
 }
 
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
@@ -330,7 +331,7 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
     // stance words is that list's join (the stance join node, verb-and-stance-joins.md#stance-join-reach). Under a
     // question a standalone `-r` join is a fill-ask for the grounds, a blank and no frame
     // (verb-and-stance-joins.md#standalone-stance-joins).
-    if (pos !== "th" || unit.closes?.length !== 0) return [];
+    if (pos !== ROLE.stance || unit.closes?.length !== 0) return [];
     if (family.series === SERIES.not) return [frame("joinSeries:not:standalone", word)].filter((f) => f !== undefined);
     if (blanks.has(word)) return [];
     return [frame(`joinSeries:${family.series}:standalone`, word)].filter((f) => f !== undefined);
@@ -339,26 +340,26 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
   let found: ScopeFrame | undefined;
   switch (word.reading) {
     case "overlay":
-      found = word.overlay ? overlayFrame(word, word.overlay.kind, pos) : undefined;
+      found = word.overlay ? overlayFrame(word, word.overlay.kind, word.pos === undefined ? "" : roleCode(word.pos)) : undefined;
       break;
     case "sake":
-      found = pos === "th" ? frame("lexReading:sake", word) : undefined;
+      found = pos === ROLE.stance ? frame("lexReading:sake", word) : undefined;
       break;
     case "ability":
       // The `overlay.ability` set's word on `/h/` (`hodaxol`) is keyed by its overlay; any other ability word keeps the lexicon key.
-      if (pos === "h") found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:h" : "lexReading:ability", word);
+      if (pos === ROLE.adverb) found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:h" : "lexReading:ability", word);
       break;
     case "restrictor":
       // Under a question a bare `har` asks *when?*: the blank, no frame (fill-ask-jobs.md#when, more-occasions.md).
-      found = pos === "h" && !blanks.has(word) ? frame("lexReading:restrictor", word) : undefined;
+      found = pos === ROLE.adverb && !blanks.has(word) ? frame("lexReading:restrictor", word) : undefined;
       break;
     case "number":
       // A numeric prefix on `/th/` is a stance word built on its root (tone-marks.md#speech-manner), not a number.
       // A rank marker on it counts the hands a claim passed through (evidentiality.md#hand-depth).
-      if (pos === "th") found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, isHandCount(word, tables) ? "handCount" : "number");
+      if (pos === ROLE.stance) found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, isHandCount(word, tables) ? "handCount" : "number");
       break;
     case "ordinary":
-      found = pos === "th" && family.kind === "content" ? frame("slot:th", word) : undefined;
+      found = pos === ROLE.stance && family.kind === "content" ? frame("slot:th", word) : undefined;
       break;
   }
   return found ? [found] : [];
@@ -385,7 +386,7 @@ function memberNoun(head: LexWord, landmark: boolean): boolean {
  * are not measures.
  */
 function isMeasure(pkg: NpPackage): boolean {
-  return pkg.head.ending === ENDING.abstract && pkg.adjs.some((adj) => adj.word.pos === "g" && adj.word.family.kind === "number");
+  return pkg.head.ending === ENDING.abstract && pkg.adjs.some((adj) => adj.word.pos === ROLE.adjective && adj.word.family.kind === "number");
 }
 
 /**
@@ -443,8 +444,8 @@ export function titledPhrases(units: readonly Unit[]): Set<NpCoord> {
 /** The frame row of a `/w/` word on a hook (a restrictor or a mood on one word), if it has one. */
 function hookModifierFrame(word: LexWord): FrameKeyRow | undefined {
   const pos = word.pos ?? "";
-  if (word.reading === "restrictor") return FRAME_KEYS[pos === "w" ? "lexReading:restrictor:w" : "lexReading:restrictor"];
-  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${pos}`];
+  if (word.reading === "restrictor") return FRAME_KEYS[pos === ROLE.nextDescriber ? "lexReading:restrictor:w" : "lexReading:restrictor"];
+  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${word.pos === undefined ? "" : roleCode(word.pos)}`];
   return undefined;
 }
 
@@ -509,7 +510,7 @@ const NO_BLANKS: ReadonlySet<LexWord> = new Set();
  * whose-now (as-of.md#as-of-ledger): never an occasion.
  */
 function isHFrameWord(unit: Unit | undefined): boolean {
-  if (unit?.kind !== "h" || unit.unit.word.pos !== "h") return false;
+  if (unit?.kind !== "h" || unit.unit.word.pos !== ROLE.adverb) return false;
   return isAsOfOverlay(unit.unit.word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
 }
 
@@ -526,7 +527,7 @@ export function unlistedAfterFrameWord(units: readonly Unit[]): LexWord[] {
 
 /** An `/h/` word that is a restrictor (restrictors.md). */
 function isHRestrictor(unit: Unit | undefined): boolean {
-  return unit?.kind === "h" && unit.unit.word.pos === "h" && unit.unit.word.reading === "restrictor";
+  return unit?.kind === "h" && unit.unit.word.pos === ROLE.adverb && unit.unit.word.reading === "restrictor";
 }
 
 /**
@@ -545,7 +546,7 @@ export function restrictorOccasions(units: readonly Unit[], lead?: HUnit): Map<L
     const list: LexWord[] = [];
     for (let j = k - 1; j >= 0; j--) {
       const before = run[j];
-      if (before?.kind !== "h" || before.unit.word.pos !== "h" || isHRestrictor(before)) break;
+      if (before?.kind !== "h" || before.unit.word.pos !== ROLE.adverb || isHRestrictor(before)) break;
       if (isHFrameWord(before)) break;
       list.unshift(before.unit.word);
     }
@@ -584,7 +585,7 @@ function sharedRestrictorFrames(coord: VpCoord, tables: ClassifyTables | undefin
   return coord.parts.flatMap((part) => {
     if (!part.sharedUnits) return [];
     const last = part.shared.at(-1);
-    const lead = last && !isScaleShared(last) && isSharedHUnit(last) && last.word.pos === "h" ? last : undefined;
+    const lead = last && !isScaleShared(last) && isSharedHUnit(last) && last.word.pos === ROLE.adverb ? last : undefined;
     return hFrames(part.sharedUnits, tables, blanks, lead, true);
   });
 }

@@ -26,13 +26,13 @@ describe("normalize", () => {
     assert.deepEqual(normalize(out), out);
     assert.equal(normalize(written)[1], out[1]);
     // A pronoun's antecedent in another reading is that reading's copy.
-    const pronoun = out[1]!.claim.roles.z;
-    assert.equal(pronoun?.kind === "pronoun" ? pronoun.antecedent : undefined, out[0]!.claim.roles.z);
+    const pronoun = out[1]!.claim.roles.subject;
+    assert.equal(pronoun?.kind === "pronoun" ? pronoun.antecedent : undefined, out[0]!.claim.roles.subject);
   });
 
   it("writes *can* on an adjective as the vowel built into it, `oda` on /w/ alike (can-and-cant.md#ability-fallback)", () => {
-    const built = thing(normal("zazozon dogozel guzemexal vayebel.")[0]!.claim.roles.d).details[0]!;
-    const oda = thing(normal("zazozon dogozel wodaxal guzemel vayebel.")[0]!.claim.roles.d).details[0]!;
+    const built = thing(normal("zazozon dogozel guzemexal vayebel.")[0]!.claim.roles.object).details[0]!;
+    const oda = thing(normal("zazozon dogozel wodaxal guzemel vayebel.")[0]!.claim.roles.object).details[0]!;
     assert.deepEqual(shape(built), { key: "slot:adj", values: { ending: "concrete", root: "uzeme" }, frames: [{ family: "ability", key: "xFamily:ability", values: { stanceVowel: "a" } }] });
     assert.deepEqual(shape(oda), shape(built));
     const role = thing(normal("zalazun gwuzaruyoxam.")[0]!.claim.predicate[0]);
@@ -60,7 +60,7 @@ describe("normalize", () => {
   });
 
   it("writes a closed `gal` after a row of adjectives as the row's own (joins.md#unspecified-member-r-phrase)", () => {
-    const row = thing(normal("zodozel gonumul gelazem gal vowurol.")[0]!.claim.roles.z).details.map(shape);
-    assert.deepEqual(row, thing(normal("zodozel gonumul gelazem vowurol.")[0]!.claim.roles.z).details.map(shape));
+    const row = thing(normal("zodozel gonumul gelazem gal vowurol.")[0]!.claim.roles.subject).details.map(shape);
+    assert.deepEqual(row, thing(normal("zodozel gonumul gelazem vowurol.")[0]!.claim.roles.subject).details.map(shape));
   });
 });

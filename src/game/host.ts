@@ -6,7 +6,7 @@
  */
 import { assertNever } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
-import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type RoleLetter, type Verdict } from "../interpret/host.js";
+import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
 import { defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
@@ -17,6 +17,8 @@ import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo 
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { CLAIM_ROLES } from "../interpret/claim-roles.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */
 export const UNMADE = "";
@@ -27,7 +29,6 @@ const THING_STATES: Record<string, EntityState> = { door: "open", fire: "burning
 /** Adjectives that read as a state while it lasts (predication.md#in-progress). */
 const STATE_ADJECTIVES: Record<string, EntityState> = { sleep: "asleep", fire: "burning" };
 
-const ROLES: readonly RoleLetter[] = ["z", "d", "b"];
 
 function contentRoot(word: LexWord): string | undefined {
   return word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
@@ -225,7 +226,7 @@ const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "p
 export type GameHost = Host<EntityId>;
 
 /** The roles of a command step the evaluator already referred, and its first place detail's landmark when it gave one. */
-type Given = Partial<Record<RoleLetter, EntityId>> & { place?: EntityId };
+type Given = Partial<Record<ClaimRole, EntityId>> & { place?: EntityId };
 
 /** The wizard's host over the current turn's context (`ctx()` gives the world and the lines being written). */
 export function createGameHost(ctx: () => Ctx): GameHost {
@@ -284,7 +285,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
   /** Whether a claim holds, as `answerer` knows the world. */
   function truth(c: Ctx, claim: Claim, bound: Bound<EntityId>, answerer: EntityId): "yes" | "no" | "unknown" {
     const { world, lex } = c;
-    const subject = bound.z;
+    const subject = bound.subject;
     if (subject && subject.kind !== "one") return subject.kind === "none" && !claim.verb ? "no" : "unknown";
     const id = subject?.kind === "one" ? subject.entity : undefined;
     if (id) {
@@ -302,8 +303,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const verb = claim.verb;
     if (!verb || verb.kind !== "thing") return id ? "yes" : "unknown";
     const concrete = lex.concrete(verb.root);
-    const object = bound.d;
-    const recipient = bound.b;
+    const object = bound.object;
+    const recipient = bound.extraNoun;
     if ((object && object.kind !== "one") || (recipient && recipient.kind !== "one")) return "no";
     const thing = object?.kind === "one" ? object.entity : undefined;
     const to = recipient?.kind === "one" ? recipient.entity : undefined;
@@ -318,7 +319,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
 
   function boundFrom(claim: Claim, viewer: EntityId): Bound<EntityId> {
     const out: Bound<EntityId> = {};
-    for (const role of ROLES) {
+    for (const role of CLAIM_ROLES) {
       const term = claim.roles[role];
       if (term && term.kind !== "blank") out[role] = asReferent(resolve(term, viewer, "known"));
     }
@@ -347,9 +348,9 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       return res.ok ? { ok: true as const, id: res.id } : { ok: false as const, outcome: unresolved(c, res, asker) };
     };
     const { roles } = reading.claim;
-    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.d, handler.patientScope ?? "visible", given.d);
+    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.object, handler.patientScope ?? "visible", given.object);
     if (!patient.ok) return patient.outcome;
-    const recipient = find(roles.b, "visible", given.b);
+    const recipient = find(roles.extraNoun, "visible", given.extraNoun);
     if (!recipient.ok) return recipient.outcome;
     const first = placeDetails(reading.claim)[0];
     const landmark = find(first?.hosted, "visible", given.place);
@@ -408,7 +409,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       if (!handler.creature) return refuse(c, `${name} cannot do that.`);
       return doVerb(c, reading, actor, undefined, given);
     }
-    if (handler.selfPatient && !reading.claim.roles.d) return doVerb(c, reading, undefined, actor, given);
+    if (handler.selfPatient && !reading.claim.roles.object) return doVerb(c, reading, undefined, actor, given);
     return refuse(c, `${name} cannot do that.`);
   }
 
@@ -428,8 +429,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       return "ok";
     }
     if (claim.verb?.kind === "blank") return refuse(c, "A blank belongs in a question.");
-    if (claim.verb && claim.roles.z?.kind === "speaker") return doVerb(c, reading, world.player);
-    if (claim.verb && !claim.roles.z) return refuse(c, "Nothing happens: the sentence names no one who does it. Say who acts, or call someone and command them.");
+    if (claim.verb && claim.roles.subject?.kind === "speaker") return doVerb(c, reading, world.player);
+    if (claim.verb && !claim.roles.subject) return refuse(c, "Nothing happens: the sentence names no one who does it. Say who acts, or call someone and command them.");
     const who = world.addressee && sees(world, world.player, world.addressee) && entity(world, world.addressee).talks && !has(world, world.addressee, "asleep") ? world.addressee : undefined;
     if (!who) {
       narrate(c, "You say it aloud. Nothing changes.");
@@ -448,7 +449,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const answerer = world.addressee;
     if (!answerer) return [];
     const view = { speaker: answerer, listener: world.player };
-    const id = bound.z?.kind === "one" ? bound.z.entity : undefined;
+    const id = bound.subject?.kind === "one" ? bound.subject.entity : undefined;
     if (id) remember(c, [id]);
     const sites = blankSites(claim);
     if (!sites.length) {
@@ -497,7 +498,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const out: string[] = [];
     const { claim } = reading;
     const isCommand = forceOf(reading) === "command";
-    for (const role of ROLES) {
+    for (const role of CLAIM_ROLES) {
       const term = claim.roles[role];
       const why = term && unreadableInRole(term, isCommand);
       if (why) out.push(why);
@@ -513,7 +514,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (claim.clauses && forceOf(reading) !== "command") out.push("a clause join");
     const force = reading.frames.find((f) => f.family === "force")?.values["series"];
     const verb = claim.verb;
-    if ((!force || force === SERIES.and) && verb?.kind === "thing" && claim.roles.z?.kind === "speaker" && !handlerFor(c, verb.root)) {
+    if ((!force || force === SERIES.and) && verb?.kind === "thing" && claim.roles.subject?.kind === "speaker" && !handlerFor(c, verb.root)) {
       out.push(`the verb ${verb.head.raw}`);
     }
     return out;
@@ -531,7 +532,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       const called = site.sentence ?? reading;
       const viewer = (called && callee(called)) ?? world.player;
       let scope: Scope = "visible";
-      if (site.role === "d" && reading?.claim.verb?.kind === "thing") {
+      if (site.role === ROLE.object && reading?.claim.verb?.kind === "thing") {
         const patientScope = handlerFor(c, reading.claim.verb.root)?.patientScope;
         if (patientScope === "create") return { kind: "one", entity: UNMADE };
         if (patientScope) scope = patientScope;
@@ -547,7 +548,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       if (!handlerFor(ctx(), root)) return undefined;
       return (action) => {
         const given: Given = { ...action.roles, ...(action.place !== undefined ? { place: action.place } : {}) };
-        const out = command(ctx(), action.reading, action.sentence, action.prohibition, action.roles.z, given);
+        const out = command(ctx(), action.reading, action.sentence, action.prohibition, action.roles.subject, given);
         return out === "ok" ? { ok: true } : { ok: false, reason: out };
       };
     },

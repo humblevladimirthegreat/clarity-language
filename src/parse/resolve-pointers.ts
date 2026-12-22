@@ -9,6 +9,7 @@ import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
@@ -31,7 +32,7 @@ const STANCE_SKIP = new Set(["evidential", "may", "notional", "mirative"]);
 const SLOT_PARTS = new Set<RolePart>(["z", "d", "b"]);
 
 function isMannerWord(word: LexWord): boolean {
-  if (word.pos !== "h") return false;
+  if (word.pos !== ROLE.adverb) return false;
   if (word.family.kind === "say") return false;
   if (word.family.kind === "x" && word.family.xFamily === "pointer") return false;
   if (word.reading === "restrictor" || word.reading === "joinRelation") return false;
@@ -42,7 +43,7 @@ function isMannerWord(word: LexWord): boolean {
 }
 
 function isStanceWord(word: LexWord): boolean {
-  if (word.pos !== "th") return false;
+  if (word.pos !== ROLE.stance) return false;
   if (word.family.kind === "x" && word.family.xFamily === "holder") return false;
   if (word.overlay && STANCE_SKIP.has(word.overlay.kind)) return false;
   if (word.reading === "sake") return true;

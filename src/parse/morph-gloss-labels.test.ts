@@ -6,6 +6,7 @@ import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } f
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
 import { hookMembersOfCode } from "./hook-members.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;
@@ -25,7 +26,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => hookLabel("qqq", { hookJob: "span" }, tables.inventory), UnknownWordError);
     assert.throws(() => hookLabel("al", { hookJob: "span" }, tables.inventory), /no range hook gloss label for "al"/);
     assert.throws(() => hookLabel("oel", { hookJob: "bogus" as never }, tables.inventory), /hook job/);
-    assert.throws(() => hookedJoinHookLabel("qqq", "z", tables.inventory), /hooked-join hook/);
+    assert.throws(() => hookedJoinHookLabel("qqq", ROLE.subject, tables.inventory), /hooked-join hook/);
   });
 
   it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {

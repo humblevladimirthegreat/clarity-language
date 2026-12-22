@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 
 const tables = loadDefaultTables();
 
@@ -35,11 +36,11 @@ describe("reader (C15): values the realizer reads", () => {
   });
 
   it("spans.md: a span word keeps its bracket, marks, editorial close and letter; an opaque span its payload", () => {
-    const literal = read("zahelan d@[onuren alazun] vozuyel.")[0]!.claim.roles.d;
+    const literal = read("zahelan d@[onuren alazun] vozuyel.")[0]!.claim.roles.object;
     assert.ok(literal?.kind === "literal");
     assert.deepEqual([literal.values?.["bracket"], literal.values?.["marks"]], ["[", "@"]);
     // spans.md#exact-approximate-proper: the marks go in either order, and the reading holds them `~` first
-    const both = ["zahelan d@~[onuren alazun] vozuyel.", "zahelan d~@[onuren alazun] vozuyel."].map((text) => read(text)[0]!.claim.roles.d);
+    const both = ["zahelan d@~[onuren alazun] vozuyel.", "zahelan d~@[onuren alazun] vozuyel."].map((text) => read(text)[0]!.claim.roles.object);
     assert.deepEqual(both.map((term) => term?.kind === "literal" && term.values?.["marks"]), ["~@", "~@"]);
     const aside = read("zazozon vowurol th(zemem gelazem).")[0]!.claim.details.find((d) => d.values["bracket"] === "(");
     assert.equal(aside?.values["pos"], "th");
@@ -51,13 +52,13 @@ describe("reader (C15): values the realizer reads", () => {
 
   it("extra-noun-hooks.md: a hook on the left of its landmark is a detail of the term it follows", () => {
     const [reading] = read("zazozon danal om blalazun vayebel.");
-    const term = reading!.claim.roles.d;
+    const term = reading!.claim.roles.object;
     assert.ok(term && "details" in term && term.details?.some((d) => d.values["onLeft"]));
   });
 
   it("social-ties.md#genitive: a hook after a noun's adjective is a detail of that noun, after the adjective", () => {
     const [reading] = read("zodozel gelazem om bluwen vezuvel.");
-    const term = reading!.claim.roles.z;
+    const term = reading!.claim.roles.subject;
     const details = term && "details" in term ? term.details : undefined;
     assert.deepEqual([details?.map((d) => [d.key, d.values["onLeft"]]), reading!.claim.details], [[["slot:adj", undefined], ["hookJob:genitive", "true"]], []]);
   });
@@ -71,7 +72,7 @@ describe("reader (C15): values the realizer reads", () => {
 
   it("set-joins.md#named-phrase-n: a list on a join's -n is one name over its items, titled by its role letter", () => {
     const title = (text: string, role: "z" | "d") => {
-      const term = read(text)[0]!.claim.roles[role];
+      const term = read(text)[0]!.claim.roles[claimRoleOfCode(role)];
       return term?.kind === "list" ? term.values["title"] : term?.kind;
     };
     assert.deepEqual(
@@ -107,7 +108,7 @@ describe("reader (C15): values the realizer reads", () => {
     assert.deepEqual([adverb?.values["built"], adverb?.values["number"], adverb?.values["root"]], ["numeric", "-0", "uzuba"]);
     const [stance] = keyed(read("thragexezuyol vuzuvem."), "slot:th");
     assert.deepEqual([stance?.values["built"], stance?.values["number"], stance?.values["root"]], ["numeric", "+3", "ezuyo"]);
-    const body = (text: string) => (read(text)[0]!.claim.roles.z as { values?: Record<string, string> } | undefined)?.values?.["number"];
+    const body = (text: string) => (read(text)[0]!.claim.roles.subject as { values?: Record<string, string> } | undefined)?.values?.["number"];
     assert.deepEqual([body("zragewaxazulam vayebel."), body("zrawagexolamal vayebel.")], ["+3e", "+e3"]);
   });
 
@@ -150,9 +151,9 @@ describe("reader (U19): values the realizer reads", () => {
     const [mixed] = read("zazozon dodelx gral vozedal xuol zalazun bral vavurol.");
     assert.deepEqual(mixed!.links.find((l) => l.kind === "covarying")?.values, { direction: "opposite", scales: "amount,time" });
     const [first, second] = mixed!.claim.clauses?.kind === "list" ? mixed!.claim.clauses.members.map((m) => (m.kind === "clause" ? m.reading.claim : undefined)) : [];
-    const eaten = first?.roles.d;
+    const eaten = first?.roles.object;
     assert.deepEqual(eaten?.kind === "thing" ? eaten.details.map((d) => d.values["scale"]) : undefined, ["amount"]);
-    assert.equal(second?.roles.b?.kind === "number" ? second.roles.b.values?.["scale"] : undefined, "time");
+    assert.equal(second?.roles.extraNoun?.kind === "number" ? second.roles.extraNoun.values?.["scale"] : undefined, "time");
     // A number with digits is an ordinary amount; two digitless numbers in one clause, another series, or a clause with none: no covarying reading.
     for (const text of [
       "zazozon hragel vowurol xoel zalazun hral vezuvel.",
@@ -225,13 +226,13 @@ describe("reader (C19): values the realizer reads", () => {
     }
   });
   it("spans-as-words.md#mention: a mention's cite is a literal whose content is its words' reading; an opaque one has none", () => {
-    const cite = read("glegol z[zazozon vozuyel] gamezem.")[0]!.claim.roles.z;
+    const cite = read("glegol z[zazozon vozuyel] gamezem.")[0]!.claim.roles.subject;
     assert.ok(cite?.kind === "literal");
     const verb = cite.content?.[0]?.claim.verb;
     assert.deepEqual([cite.payload, verb?.kind === "thing" && verb.head.raw], ["zazozon vozuyel", "vozuyel"]);
     for (const text of ["glegol z<kimchi> gamezem.", "glegol z[odoze] gamezem."]) {
       const reading = read(text)[0]!;
-      const bare = reading.claim.roles.z;
+      const bare = reading.claim.roles.subject;
       assert.deepEqual([bare?.kind, bare?.kind === "literal" && bare.content, reading.unread], ["literal", undefined, []], text);
     }
   });

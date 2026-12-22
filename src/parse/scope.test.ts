@@ -10,6 +10,7 @@ import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
 import { hookMembersOfCode } from "./hook-members.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 /** Every root and closed form, plus the grammar docs' own words (numbers, sake words, holders). */
@@ -221,7 +222,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("a measure phrase gives an amount and brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     // Only the subject *the cost* brings in a member; the unit with its amount does not.
     const [measure] = scopeOf("z-cost | [b-percentage-point | g-two] | v-rise");
-    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.word.pos}`), ["slot:newMember z"]);
+    assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.word.pos}`), [`slot:newMember ${ROLE.subject}`]);
     const [counted] = scopeOf("z-Azozon | v-tell | [b-dog | g-two]");
     assert.deepEqual(counted!.frames.map((f) => f.key), ["slot:newMember"]);
   });
@@ -258,7 +259,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   it("a numeric-prefixed noun is a content word and brings in a new member (numeric-derivation.md#numeric-derivation)", () => {
     for (const gloss of ["z-Azozon | d-three-x-speech | v-see", "z-Azozon | d-quasi-x-speech | v-see"]) {
       const [scope] = scopeOf(gloss);
-      assert.deepEqual(scope?.frames.map((f) => `${f.key} ${f.word.pos}`), ["slot:newMember d"], gloss);
+      assert.deepEqual(scope?.frames.map((f) => `${f.key} ${f.word.pos}`), [`slot:newMember ${ROLE.object}`], gloss);
     }
   });
 

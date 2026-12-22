@@ -8,11 +8,12 @@ import { createToken, type IToken, Lexer, type TokenType } from "chevrotain";
 import { invariant } from "../assert.js";
 import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 
-import type { LexWord, PunctKind } from "./types.js";
+import type { LexWord, Pos, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn, STAND_IN_SERIES } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
 import { codeSets, readCode } from "./word-codes.js";
 import { ENDING } from "./ending-jobs.js";
+import { ROLE, roleOfCode } from "./role-jobs.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =
@@ -461,42 +462,42 @@ const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
  * The join token of each role letter that has one in the given inventory (`token.join`), keyed by the letter's code
  * (`readCode` on the `roleLetter` part), since the word parser gives `word.pos` as its code under any inventory.
  */
-export const joinByPos = perInventory((inventory): Readonly<Record<string, TokenType>> =>
+export const joinByPos = perInventory((inventory): Readonly<Partial<Record<Pos, TokenType>>> =>
   Object.fromEntries(
     Object.entries(membersByJob(inventory, "parser.JOIN_BY_POS")).map(([job, form]) => {
       const token = JOIN_TOKEN_BY_JOB[job];
       invariant(token, `JOIN_BY_POS: no join token for job ${job}`);
       const code = readCode(codeSets("roleLetter"), form, inventory);
       invariant(code, `JOIN_BY_POS: ${form} is no role letter of inventory ${inventory.name}`);
-      return [code, token];
+      return [roleOfCode(code), token];
     }),
   ),
 );
 
 const CONTENT_BY_POS = {
-  z: Z,
-  d: D,
-  b: B,
-  v: VPlain,
-  g: GPlain,
-  w: WPlain,
-  h: HPlain,
-  th: HTh,
+  [ROLE.subject]: Z,
+  [ROLE.object]: D,
+  [ROLE.extraNoun]: B,
+  [ROLE.verb]: VPlain,
+  [ROLE.adjective]: GPlain,
+  [ROLE.nextDescriber]: WPlain,
+  [ROLE.adverb]: HPlain,
+  [ROLE.stance]: HTh,
 } as const;
 
-const TAG_BY_POS: Partial<Record<string, AgebenTokenType>> = { z: TagZ, d: TagD, b: TagB };
-const ODO_BY_POS: Partial<Record<string, AgebenTokenType>> = { z: OdoZ, d: OdoD, b: OdoB };
-const WRITING_SPAN_BY_POS: Partial<Record<string, AgebenTokenType>> = { z: WritingSpanZ, d: WritingSpanD, b: WritingSpanB };
+const TAG_BY_POS: Partial<Record<Pos, AgebenTokenType>> = { [ROLE.subject]: TagZ, [ROLE.object]: TagD, [ROLE.extraNoun]: TagB };
+const ODO_BY_POS: Partial<Record<Pos, AgebenTokenType>> = { [ROLE.subject]: OdoZ, [ROLE.object]: OdoD, [ROLE.extraNoun]: OdoB };
+const WRITING_SPAN_BY_POS: Partial<Record<Pos, AgebenTokenType>> = { [ROLE.subject]: WritingSpanZ, [ROLE.object]: WritingSpanD, [ROLE.extraNoun]: WritingSpanB };
 
 function isForceWord(word: LexWord): boolean {
-  if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
+  if (word.pos !== ROLE.act || word.family.kind !== "joinMarker") return false;
   // **-n** on `/y/` calls someone; `yan` / `yaen` / … read as a call, which enforce refuses (`turnSeriesCall`).
   // A force word's series is one of the four of one vowel; a polar word's, one of the six of two.
   return STAND_IN_SERIES.has(word.family.series) && word.ending !== ENDING.named;
 }
 
 function isPolarWord(word: LexWord): boolean {
-  if (word.pos !== "y" || word.family.kind !== "joinMarker") return false;
+  if (word.pos !== ROLE.act || word.family.kind !== "joinMarker") return false;
   return !STAND_IN_SERIES.has(word.family.series) && word.ending !== ENDING.named;
 }
 
@@ -506,7 +507,7 @@ function isPolarWord(word: LexWord): boolean {
  * number-roles.md#number-as-discourse-marker-by-marker).
  */
 export function isLinkerWord(word: LexWord): boolean {
-  return word.pos === "x" && (word.family.kind === "content" || word.family.kind === "number" || isTopicCompound(word));
+  return word.pos === ROLE.joiner && (word.family.kind === "content" || word.family.kind === "number" || isTopicCompound(word));
 }
 
 /** Which `classifyTokenBranch` rule assigned a word its token class (construction registry key). */
@@ -544,13 +545,13 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
   // A written span fills its PoS slot: `d[…]` / `z[…]` / `b[…]` are NP heads; `v[…]`, `th(…)`, … take the V / H / … slot.
   if (family.kind === "writingSpan") {
     // Under `/y/`: a named span (`y@<Sam>`, or one bearer of the name, `y^@<Sam>`) calls someone; any other span is the reaction itself.
-    if (pos === "y") {
+    if (pos === ROLE.act) {
       const named = family.marks.includes("@") || family.marks.includes("^@");
       return named ? { type: Vocative, branch: "yVocative" } : { type: Interjection, branch: "yInterjection" };
     }
-    if (pos === "x") return { type: Linker, branch: "linker" };
-    if (pos === "g" && word.gl) return { type: GGl, branch: "writingSpanSlot" };
-    if (pos && pos !== "z" && pos !== "d" && pos !== "b" && pos in CONTENT_BY_POS) {
+    if (pos === ROLE.joiner) return { type: Linker, branch: "linker" };
+    if (pos === ROLE.adjective && word.gl) return { type: GGl, branch: "writingSpanSlot" };
+    if (pos && pos !== ROLE.subject && pos !== ROLE.object && pos !== ROLE.extraNoun && pos in CONTENT_BY_POS) {
       return { type: CONTENT_BY_POS[pos as keyof typeof CONTENT_BY_POS], branch: "writingSpanSlot" };
     }
     return { type: (pos && WRITING_SPAN_BY_POS[pos]) || WritingSpan, branch: "writingSpan" };
@@ -565,13 +566,13 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
 
   if (reading === "listVerb") return { type: VPlain, branch: "listVerb" };
   if (reading === "joinRelation") {
-    if (pos === "g") return { type: word.gl ? GGl : GPlain, branch: "joinRelationG" };
-    if (pos === "h") return { type: HPlain, branch: "joinRelationH" };
+    if (pos === ROLE.adjective) return { type: word.gl ? GGl : GPlain, branch: "joinRelationG" };
+    if (pos === ROLE.adverb) return { type: HPlain, branch: "joinRelationH" };
   }
 
   if (reading === "greeting") return { type: Vocative, branch: "greeting" };
 
-  if (pos === "y") {
+  if (pos === ROLE.act) {
     if (isPolarWord(word)) return { type: Polar, branch: "polar" };
     if (isForceWord(word)) return { type: Force, branch: "force" };
     // -n (a name) and -r (a resume, read through its antecedent) call someone; -l / -m give the reaction itself.
@@ -579,17 +580,17 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
     return { type: Vocative, branch: "yVocative" };
   }
 
-  if (pos === "x" && isLinkerWord(word)) return { type: Linker, branch: "linker" };
+  if (pos === ROLE.joiner && isLinkerWord(word)) return { type: Linker, branch: "linker" };
 
-  if (pos === "w" && isAsOfOverlay(word)) return { type: WAsOf, branch: "content" };
-  if (pos === "w" && word.overlay?.kind === "likeness") return { type: WLikeness, branch: "content" };
-  if (pos === "w" && word.overlay?.kind === "pairing") return { type: WPairing, branch: "content" };
+  if (pos === ROLE.nextDescriber && isAsOfOverlay(word)) return { type: WAsOf, branch: "content" };
+  if (pos === ROLE.nextDescriber && word.overlay?.kind === "likeness") return { type: WLikeness, branch: "content" };
+  if (pos === ROLE.nextDescriber && word.overlay?.kind === "pairing") return { type: WPairing, branch: "content" };
   // Tag **-l**, or a single tag **-n** (a pseudonym), can name the phrase before it (tag-pronouns.md#naming-with-a-tag);
   // a **-lx** too, so that after a phrase enforce rejects it as `tagPlural` (`zodozelx zwalx`), and alone it is `zwalx`.
   const assigns = word.ending === ENDING.concrete || (word.ending === ENDING.named && family.kind === "tag" && family.vowels.length === 1 && !word.plural);
   const tag = family.kind === "tag" && assigns && pos ? TAG_BY_POS[pos] : undefined;
   if (tag) return { type: tag, branch: "tagAssign" };
-  if (pos === "g" && word.gl) return { type: GGl, branch: "content" };
+  if (pos === ROLE.adjective && word.gl) return { type: GGl, branch: "content" };
   // An intention adverb covers the whole clause like a `/th/` word: it can be a bar or a `uom` zone (can-and-cant.md#intention-adverbs).
   if (isClauseAdverb(word)) return { type: HTh, branch: "clauseAdverb" };
   if (pos && pos in CONTENT_BY_POS) {

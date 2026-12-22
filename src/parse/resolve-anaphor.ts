@@ -3,6 +3,7 @@
 import { type Antecedent, type Ctx, holderRoots, wholeStem } from "./resolve.js";
 import type { LexWord, Pos } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** The word of the latest antecedent that passes `pred`, or undefined when none does. */
 export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) => boolean): LexWord | undefined {
@@ -15,7 +16,7 @@ export function bindLatest(antecedents: Antecedent[], pred: (item: Antecedent) =
 
 /** A word's kind for a resume: the noun roles `/z/`, `/d/`, `/b/` are one kind; every other role letter is its own. */
 function resumeKind(pos: Pos | undefined): string | undefined {
-  return pos === "z" || pos === "d" || pos === "b" ? "noun" : pos;
+  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos;
 }
 
 /**

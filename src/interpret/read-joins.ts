@@ -38,7 +38,7 @@ export function termDenials(reading: Reading): Frame[] {
     if (term.kind === "list") term.members.forEach(walk);
   };
   const claim = reading.claim;
-  [claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate, claim.clauses].forEach(walk);
+  [claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, claim.clauses].forEach(walk);
   return denials;
 }
 

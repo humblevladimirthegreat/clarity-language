@@ -9,26 +9,27 @@ import {
   senseFormRoot,
   type OverlayRow,
   type PublishedRow,
-  type RoleLetter,
 } from "../../src/lexicon-search.js";
+import { ROLE, isRole, roleCode } from "../../src/parse/role-jobs.js";
+import type { Pos } from "../../src/parse/types.js";
 import { invariant } from "../../src/assert.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import type { Subject } from "./lexicon-review-types.js";
 
 export const REVIEW_DIR = join(REPO_ROOT, "data", "lexicon-review");
 
-/** English job of each role letter, for the `role-english` check. */
-export const ROLE_ENGLISH: Record<RoleLetter, string> = {
-  z: "noun (subject)",
-  d: "noun (object)",
-  b: "noun (extra)",
-  v: "verb",
-  g: "adjective",
-  w: "adverb modifying an adjective or adverb (degree word)",
-  h: "adverb",
-  th: "stance adverb",
-  y: "word",
-  x: "word",
+/** English job of each role, for the `role-english` check. */
+export const ROLE_ENGLISH: Record<Pos, string> = {
+  [ROLE.subject]: "noun (subject)",
+  [ROLE.object]: "noun (object)",
+  [ROLE.extraNoun]: "noun (extra)",
+  [ROLE.verb]: "verb",
+  [ROLE.adjective]: "adjective",
+  [ROLE.nextDescriber]: "adverb modifying an adjective or adverb (degree word)",
+  [ROLE.adverb]: "adverb",
+  [ROLE.stance]: "stance adverb",
+  [ROLE.act]: "word",
+  [ROLE.joiner]: "word",
 };
 
 /** A `data` field the subject's kind always carries; throws, naming the subject, when it is absent. */
@@ -116,12 +117,12 @@ export function roleSubjects(data: LexiconData): Subject[] {
   const out: Subject[] = [];
   for (const row of data.published) {
     for (const sense of ["concrete", "abstract"] as const) {
-      for (const [pos, lemma] of Object.entries(row.posEnglish[sense])) {
+      for (const [pos, lemma] of Object.entries(row.posEnglish[sense]) as [Pos, string | undefined][]) {
         if (!lemma) continue;
         out.push({
           kind: "role",
-          key: `${row.emoji}#${sense}.${pos}`,
-          label: `${row.root}#${sense}.${pos}`,
+          key: `${row.emoji}#${sense}.${roleCode(pos)}`,
+          label: `${row.root}#${sense}.${roleCode(pos)}`,
           protected: isProtectedRow(row, hosts),
           data: {
             sense: sense === "concrete" ? row.concrete : row.abstract,
@@ -135,9 +136,9 @@ export function roleSubjects(data: LexiconData): Subject[] {
   return out;
 }
 
-function roleEnglish(pos: string): string {
-  invariant(pos in ROLE_ENGLISH, () => `english_by_pos has role letter ${pos}, which ROLE_ENGLISH does not name`);
-  return ROLE_ENGLISH[pos as RoleLetter];
+function roleEnglish(pos: Pos): string {
+  invariant(isRole(pos), () => `english_by_pos has the role ${pos}, which ROLE_ENGLISH does not name`);
+  return ROLE_ENGLISH[pos];
 }
 
 /**

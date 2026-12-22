@@ -13,6 +13,7 @@ import { expandWritingSpan } from "./spans.js";
 import { assertNever } from "../assert.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { POLAR_GROUP } from "../parse/construction-sets.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 
@@ -62,14 +63,14 @@ function classifyFramingRole(word: MorphWord): FramingRole {
 
   if (family.kind === "hook") return "hook";
 
-  if (pos === "y") {
+  if (pos === ROLE.act) {
     if (family.kind === "joinMarker") {
       return Object.hasOwn(POLAR_GROUP, family.series) ? "polar" : "force";
     }
     return "vocative";
   }
 
-  if (pos === "x") {
+  if (pos === ROLE.joiner) {
     if (family.kind === "content") return "linker";
     if (family.kind === "joinMarker") return "clauseJoin";
   }

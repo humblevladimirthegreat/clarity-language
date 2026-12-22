@@ -9,6 +9,7 @@ import { actWord } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {
@@ -134,9 +135,9 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   if (subjectAt > 0 && onlyH(clause.units.slice(0, subjectAt)) && onlyH(rest) && onePart && last?.kind === "package") {
     const { package: noun } = last;
     const name = rest.length === 0 && !noun.head.pos && noun.head.ending === ENDING.named;
-    if (!noun.adjCoord && noun.adjs.length === 1 && noun.adjs[0]!.word.pos === "g" && !name) return true;
+    if (!noun.adjCoord && noun.adjs.length === 1 && noun.adjs[0]!.word.pos === ROLE.adjective && !name) return true;
   }
-  if (next?.kind === "hook" && next.job === "genitive" && last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === "g") return true;
+  if (next?.kind === "hook" && next.job === "genitive" && last?.kind === "package" && last.package.adjs.at(-1)?.word.pos === ROLE.adjective) return true;
   // A lone content noun whose package keeps several `/ɡ/` words, with nothing but `/h/` words after: the last is its
   // predicate (`zodozel gonumul gelazem.`), as one `/ɡ/` is (`markPredicateAdj`).
   if (
@@ -144,7 +145,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
     last?.kind === "package" &&
     last.package.head.family.kind === "content" &&
     last.package.adjs.length > 1 &&
-    last.package.adjs.every((adj) => adj.word.pos === "g") &&
+    last.package.adjs.every((adj) => adj.word.pos === ROLE.adjective) &&
     rest.every((unit) => unit.kind === "h")
   )
     return true;
@@ -156,7 +157,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   return subject.coord.parts.some(
     (part) =>
       part.join &&
-      part.shared.some((item) => item.word.pos === "g") &&
+      part.shared.some((item) => item.word.pos === ROLE.adjective) &&
       !isNoKindFence(part) &&
       shared.find((r) => r.join === part.join)?.role !== "kind",
   );
@@ -167,7 +168,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
  * partners stay part of it (`thomam thobathumum.`, `thudathumum thahum blerulal.`).
  */
 function isLoneSake(clause: Clause): boolean {
-  const stances = clause.units.every((unit) => unit.kind === "h" && unit.unit.word.pos === "th");
+  const stances = clause.units.every((unit) => unit.kind === "h" && unit.unit.word.pos === ROLE.stance);
   return stances && clause.units.some((unit) => unit.kind === "h" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
 }
 
@@ -177,7 +178,7 @@ function isLoneSake(clause: Clause): boolean {
  */
 export function isLoneTopic(body: BodyClause): boolean {
   const word = body.linker;
-  if (body.clause.units.length > 0 || word?.pos !== "x") return false;
+  if (body.clause.units.length > 0 || word?.pos !== ROLE.joiner) return false;
   return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);
 }
 

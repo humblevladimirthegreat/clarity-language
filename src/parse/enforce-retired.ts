@@ -6,6 +6,7 @@ import { standInKind } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import type { HUnit } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 // `retiredSomeone` (**-n** on the neutral root, D-69) and `retiredChannelRoot` (the record and scroll roots on `/th/`, D-42)
 // are their grammar rows', through the predicates they name; `retiredNotYet` (`/h/` on the seedling root, D-76),
@@ -31,7 +32,7 @@ export const RETIRED: Record<RetiredId, Retired> = {
     decision: "D-76",
     hUnit: (unit) => {
       const bound = unit.hosted?.bound;
-      if (unit.word.pos !== "h" || unit.word.overlay?.gloss !== "whereas" || !bound) return false;
+      if (unit.word.pos !== ROLE.adverb || unit.word.overlay?.gloss !== "whereas" || !bound) return false;
       return !(standInKind(bound) || bound.family.kind === "number");
     },
   },

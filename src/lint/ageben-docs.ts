@@ -23,6 +23,8 @@ import { fixPromptRanges } from "./practice-items.js";
 import { forEachMarkdownCodeSpan, type MarkdownCodeSpan } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeEntities, HTML_CODE_RE } from "./ageben-words.js";
+import { ROLE } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
 /**
  * Whole-span checks ([grammar-docs.md § Marking Ageben](../../docs/meta/grammar-docs.md#marking-ageben)).
@@ -142,7 +144,7 @@ function parseSpan(text: string, index: number, tables: ClassifyTables, used?: C
   }
 }
 
-const HOST_POS = new Set(["g", "h", "th"]);
+const HOST_POS = new Set<Pos>([ROLE.adjective, ROLE.adverb, ROLE.stance]);
 
 /**
  * A plain `/b/` join with no items right after a `/ɡ/`, `/h/`, or `/th/` word (`hewom bar`). It parses as the verb's
@@ -158,7 +160,7 @@ export function unhostedJoins(result: ParseResult): { host: LexWord; join: LexWo
   visitResult(result, {
     join(join, site) {
       if (site.kind !== "np" || site.index !== 0 || site.coord.parts[0]!.items.length > 0) return;
-      if (join.pos !== "b" || join.bl || join.at === undefined) return;
+      if (join.pos !== ROLE.extraNoun || join.bl || join.at === undefined) return;
       const host = byAt.get(join.at - 1);
       if (host?.pos && HOST_POS.has(host.pos) && !host.bl) out.push({ host, join });
     },

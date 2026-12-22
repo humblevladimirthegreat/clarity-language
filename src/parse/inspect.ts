@@ -31,6 +31,7 @@ import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs
 import { defaultFormInventory } from "../forms/inventory.js";
 import { seriesSpelling, type Series } from "./series-jobs.js";
 import { extraNounCode, hookCode } from "./hook-members.js";
+import { roleSpelling } from "./role-jobs.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
 const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory());
@@ -326,7 +327,7 @@ function familyChips(family: MorphWordFamily): string[] {
  */
 export function chipsFor(word: LexWord): string[] {
   const chips: string[] = [];
-  if (word.pos) chips.push(`/${word.pos}/`);
+  if (word.pos) chips.push(`/${roleSpelling(word.pos, defaultFormInventory())}/`);
   if (word.ending) chips.push(`-${endingSpelling(word.ending, defaultFormInventory())} ${endingSense(word.ending, word)}`);
   if (word.gl) chips.push("gl-");
   if (word.bl) chips.push("bl-");
@@ -350,7 +351,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     { label: "surface", value: word.raw },
     { label: "reading", value: word.reading },
   ];
-  if (word.pos) rows.push({ label: "PoS", value: word.pos });
+  if (word.pos) rows.push({ label: "PoS", value: roleSpelling(word.pos, defaultFormInventory()) });
   if (word.ending) {
     rows.push({ label: "ending", value: `-${endingSpelling(word.ending, defaultFormInventory())} (${endingSense(word.ending, word)})` });
   }

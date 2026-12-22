@@ -159,7 +159,7 @@ const both = (a: Claim, b: Claim, sa: TermSite, sb: TermSite, options: InForceOp
 
 /** A frame's party and hosted term as a claim, so the matcher compares who has the say (and to whom) as it compares roles. */
 const whoClaim = (frame: Frame): Claim => ({
-  roles: { ...(frame.party ? { z: frame.party } : {}), ...(frame.hosted ? { b: frame.hosted } : {}) },
+  roles: { ...(frame.party ? { subject: frame.party } : {}), ...(frame.hosted ? { extraNoun: frame.hosted } : {}) },
   predicate: [],
   details: [],
 });
