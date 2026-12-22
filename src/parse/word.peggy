@@ -1,6 +1,6 @@
 {{
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
-  // say word's (`hwazam`), never a pointer.
+  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), not the word's job.
   function bodyPosOk(pos, body) {
     const f = body.family;
     if (f && f.kind === "x" && f.xFamily === "pointer" && pos === "h") return false;
@@ -283,7 +283,7 @@ Word
 
 writingSpan
   = pos:("g" { return "g"; }) ("l" { return "l"; }) marks:WritingMarks? bracketed:BracketedPayload WordEnd &{ return spanNotBlank(bracketed); }
-    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]])); }
   / role:RolePrefix marks:WritingMarks? bracketed:BracketedPayload WordEnd &{ return spanNotBlank(bracketed); }
     { return makeWord(text(), { ...role, ...shapeFields([["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]) }); }
 
@@ -307,13 +307,13 @@ HookForm
 
 prefixedWord
   = pos:("g" { return "g"; }) ("l" { return "l"; }) body:PrefixedBody
-    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("b" { return "b"; }) ("l" { return "l"; }) body:PrefixedBody &{ return blBodyOk(body); }
-    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("h" { return "h"; }) body:sayWord
-    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"h":"adverb"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:PrefixedBody &{ return bodyPosOk(pos, body); }
-    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
 
 PrefixedBody
   = body:tagWord
@@ -605,9 +605,9 @@ PoslessNumberStem
 
 RolePrefix
   = pos:("b" { return "b"; }) ("l" { return "l"; })
-    { return shapeFields([["pos", pos], ["bl", true]]); }
+    { return shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true]]); }
   / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; })
-    { return shapeFields([["pos", pos]]); }
+    { return shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]]]); }
 
 NounEnding
   = ending:("ln" { return "ln"; })
@@ -653,25 +653,25 @@ probe_citation
 
 probe_prefixedX
   = pos:("g" { return "g"; }) ("l" { return "l"; }) body:xWord EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("b" { return "b"; }) ("l" { return "l"; }) body:xWord EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:xWord &{ return bodyPosOk(pos, body); } EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
 
 probe_prefixedPlain
   = pos:("g" { return "g"; }) ("l" { return "l"; }) body:plainContent EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("b" { return "b"; }) ("l" { return "l"; }) body:plainContent EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:plainContent EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
 
 probe_prefixedJoin
   = pos:("g" { return "g"; }) ("l" { return "l"; }) body:joinMarker EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
   / pos:("th" { return "th"; } / "z" { return "z"; } / "d" { return "d"; } / "b" { return "b"; } / "v" { return "v"; } / "g" { return "g"; } / "w" { return "w"; } / "h" { return "h"; } / "x" { return "x"; } / "y" { return "y"; }) body:joinMarker EOF
-    { return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
+    { return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]])); }
 // /generated
 
 // ── Named functions (src/parse/word-shape-fns.ts) ───────────────────────────────

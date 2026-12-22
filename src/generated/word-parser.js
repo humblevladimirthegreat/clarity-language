@@ -5,7 +5,7 @@
 
 
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
-  // say word's (`hwazam`), never a pointer.
+  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), not the word's job.
   function bodyPosOk(pos, body) {
     const f = body.family;
     if (f && f.kind === "x" && f.xFamily === "pointer" && pos === "h") return false;
@@ -643,7 +643,7 @@ function peg$parse(input, options) {
   function peg$f23() {    return "g";  }
   function peg$f24(pos) {    return "l";  }
   function peg$f25(pos, marks, bracketed) {    return spanNotBlank(bracketed);  }
-  function peg$f26(pos, marks, bracketed) {    return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]));  }
+  function peg$f26(pos, marks, bracketed) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]));  }
   function peg$f27(role, marks, bracketed) {    return spanNotBlank(bracketed);  }
   function peg$f28(role, marks, bracketed) {    return makeWord(text(), { ...role, ...shapeFields([["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]) });  }
   function peg$f29(marks) {    return marks;  }
@@ -682,13 +682,13 @@ function peg$parse(input, options) {
   function peg$f62(form) {    return shapeCode(form);  }
   function peg$f63() {    return "g";  }
   function peg$f64(pos) {    return "l";  }
-  function peg$f65(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f65(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f66() {    return "b";  }
   function peg$f67(pos) {    return "l";  }
   function peg$f68(pos, body) {    return blBodyOk(body);  }
-  function peg$f69(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f69(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f70() {    return "h";  }
-  function peg$f71(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f71(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"h":"adverb"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f72() {    return "th";  }
   function peg$f73() {    return "z";  }
   function peg$f74() {    return "d";  }
@@ -700,7 +700,7 @@ function peg$parse(input, options) {
   function peg$f80() {    return "x";  }
   function peg$f81() {    return "y";  }
   function peg$f82(pos, body) {    return bodyPosOk(pos, body);  }
-  function peg$f83(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f83(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f84(body) {    return body;  }
   function peg$f85(body) {    return body;  }
   function peg$f86(body) {    return body;  }
@@ -1202,7 +1202,7 @@ function peg$parse(input, options) {
   function peg$f582(marker, body, digitless) {    return foldBareExponent(foldDigitlessTail(shapeFields([["marker", ({"ruo":"#-","roe":"_","rue":"_-","rua":"+-","ra":"+","ru":"-","ro":"#","re":"_"})[marker]], ["groups", body], ["digitlessExp", digitless]])));  }
   function peg$f583() {    return "b";  }
   function peg$f584(pos) {    return "l";  }
-  function peg$f585(pos) {    return shapeFields([["pos", pos], ["bl", true]]);  }
+  function peg$f585(pos) {    return shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true]]);  }
   function peg$f586() {    return "th";  }
   function peg$f587() {    return "z";  }
   function peg$f588() {    return "d";  }
@@ -1213,7 +1213,7 @@ function peg$parse(input, options) {
   function peg$f593() {    return "h";  }
   function peg$f594() {    return "x";  }
   function peg$f595() {    return "y";  }
-  function peg$f596(pos) {    return shapeFields([["pos", pos]]);  }
+  function peg$f596(pos) {    return shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]]]);  }
   function peg$f597() {    return "ln";  }
   function peg$f598(ending) {    return ({"ln":"nameInstance"})[ending];  }
   function peg$f599() {    return "rl";  }
@@ -1277,10 +1277,10 @@ function peg$parse(input, options) {
   function peg$f657(word) {    return word;  }
   function peg$f658() {    return "g";  }
   function peg$f659(pos) {    return "l";  }
-  function peg$f660(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f660(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f661() {    return "b";  }
   function peg$f662(pos) {    return "l";  }
-  function peg$f663(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f663(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f664() {    return "th";  }
   function peg$f665() {    return "z";  }
   function peg$f666() {    return "d";  }
@@ -1292,13 +1292,13 @@ function peg$parse(input, options) {
   function peg$f672() {    return "x";  }
   function peg$f673() {    return "y";  }
   function peg$f674(pos, body) {    return bodyPosOk(pos, body);  }
-  function peg$f675(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f675(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f676() {    return "g";  }
   function peg$f677(pos) {    return "l";  }
-  function peg$f678(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f678(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f679() {    return "b";  }
   function peg$f680(pos) {    return "l";  }
-  function peg$f681(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f681(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"b":"extraNoun"})[pos]], ["bl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f682() {    return "th";  }
   function peg$f683() {    return "z";  }
   function peg$f684() {    return "d";  }
@@ -1309,10 +1309,10 @@ function peg$parse(input, options) {
   function peg$f689() {    return "h";  }
   function peg$f690() {    return "x";  }
   function peg$f691() {    return "y";  }
-  function peg$f692(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f692(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f693() {    return "g";  }
   function peg$f694(pos) {    return "l";  }
-  function peg$f695(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f695(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f696() {    return "th";  }
   function peg$f697() {    return "z";  }
   function peg$f698() {    return "d";  }
@@ -1323,7 +1323,7 @@ function peg$parse(input, options) {
   function peg$f703() {    return "h";  }
   function peg$f704() {    return "x";  }
   function peg$f705() {    return "y";  }
-  function peg$f706(pos, body) {    return makeWord(text(), shapeFields([["pos", pos], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
+  function peg$f706(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"th":"stance","z":"subject","d":"object","b":"extraNoun","v":"verb","g":"adjective","w":"nextDescriber","h":"adverb","x":"joiner","y":"act"})[pos]], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
   function peg$f707(chars) {    return chars;  }
   function peg$f708(body, plural) {
     const parts = splitHookCompound(body);
