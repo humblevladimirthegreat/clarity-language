@@ -5,9 +5,9 @@ checkpoint:
   status: exists
   setting: a yoga studio
   introduces: >-
-    Prescription **`the`{data-form=form.numberWord.groupSeparator}** + invited / unasked / tryout endings; `/b/` whose stake on advice
+    Prescription **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** + invited / unasked / tryout endings; `/b/` whose stake on advice
   notes: >-
-    Recycle = all earlier Beginner. Not motive **`tho`{data-form=form.letterName.dentalFricative}**, attachment sites, contrary, or sake bars
+    Recycle = all earlier Beginner. Not motive **`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}**, attachment sites, contrary, or sake bars
 ---
 
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
@@ -22,9 +22,9 @@ Inbound links: npm run page-refs -- ought-for-a-sake.md
 
 # Ought for a sake {#ought-for-a-sake}
 
-### Should do it for a sake (`the`{data-form=form.numberWord.groupSeparator}) {#prescription-the-ought-this-act-for-this-sake}
+### Should do it for a sake (`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}) {#prescription-the-ought-this-act-for-this-sake}
 <a id="sake-force"></a>
-<!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.roleLetter.stance} + `e`{data-form=form.forceVowel.orExactlyOne} + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now. None of the three applies → drop `the`{data-form=form.numberWord.groupSeparator}. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
+<!-- Agent summary: Advice for a named sake = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} + ending (a prescription: you have the advice, not the act yet). The verb names the act that ought to count toward the sake; the sentence says it ought to happen, not that it is happening: `zahelan vozuyel thobathel blwuzor.` vs the report `zahelan vozuyel.` Whose sake: no `/b/` → your own, `zazozon vezuyol thawethem.` (would help me); the other person's own good → a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the sake word, in the same sentence the themself pointer `blwuzor`: `zazozon vezuyol thawethem blwuzor.` (would help them). `/b/` = whose sake the act serves, not why they would do it. Ending = why you think the move is welcome: `…thel` invited (explicitly or by a clear standing invitation), `…them` unsolicited offer meant to serve the sake, `…ther` tryout, worth trying to see whether it serves the sake; about why you make the move and what it aims at, not whether it succeeds; a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a standing invitation, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a soft open offer, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a tryout held for now. None of the three applies → drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason. How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #prescription-the-ought-this-act-for-this-sake | rows 6a2242b58e2b | prose c842adde3575 | confirmed by agent 2026-12-22, prose unchanged
 rows: 5 (src/grammar/sakes/stances.ts)
@@ -58,7 +58,7 @@ row reserved.prescriptionSlot | word | open | rejects prescriptionSlot
   reject: zewal gawethel.
 -->
 
-When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`{data-form=form.roleLetter.stance}, **`e`{data-form=form.forceVowel.orExactlyOne}**, then an ending. It is built like the [sake words](sakes.md#word-shape) for an event that serves a sake (`a`{data-form=form.forceVowel.and}) or detracts from one (`u`{data-form=form.forceVowel.not}), with a third stance vowel. With `e`{data-form=form.forceVowel.orExactlyOne} you have only the advice (a **prescription**) and not the act yet. The clause's verb names the act that ought to count toward the sake:
+When English puts *should* / *ought to* on doing something for a named sake (*Ahelan ought to sing; it's good for their health*), put a `/th/` word on the clause: sake root, mid-word `th`{data-form=form.wordMark.reachSeam}, **`e`{data-form=form.vowelSeries.front}**, then an ending. It is built like the [sake words](sakes.md#word-shape) for an event that serves a sake (`a`{data-form=form.vowelSeries.open}) or detracts from one (`u`{data-form=form.vowelSeries.close}), with a third stance vowel. With `e`{data-form=form.vowelSeries.front} you have only the advice (a **prescription**) and not the act yet. The clause's verb names the act that ought to count toward the sake:
 
 > `zahelan vozuyel thobathel blwuzor.`
 >
@@ -90,7 +90,7 @@ The last word of the advice, `blwuzor`, says whose sake it is. A sake word with 
 
 The `/b/` word says whose sake the act serves, not why they would do it.
 
-The ending says why you think the move is welcome. Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when the person invited this move, explicitly or through a clear standing invitation. Use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for an unsolicited offer meant to serve the sake, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation. These endings describe why you make the move and what it aims at, and they say nothing about whether it succeeds. If none of the three reasons applies, drop `the`{data-form=form.numberWord.groupSeparator}.
+The ending says why you think the move is welcome. Use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when the person invited this move, explicitly or through a clear standing invitation. Use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} for an unsolicited offer meant to serve the sake, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation. These endings describe why you make the move and what it aims at, and they say nothing about whether it succeeds. If none of the three reasons applies, drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}.
 
 Each ending keeps its [trait](knowing.md#ending-traits) here: the pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} rests on an invitation that stands, the open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is a soft offer left open, and the displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a tryout, held for now.
 
@@ -117,7 +117,7 @@ With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the English is clo
 >
 > "Alazun could try bowing, to see whether it helps them feel connected."
 
-**Compare with:** a [command](speech-moves.md#speech-act-beginner) with `yol`, such as `yol vozuyel.` (*Sing!*), tells someone to act outright, without naming the sake or why the move is wanted. `the`{data-form=form.numberWord.groupSeparator} is an *ought* tied to a sake (*ought to, to advance this sake*), with the reason on the ending. How firmly you put the act on the listener stays a separate choice, made by the speech-act word on `/y/` (`yol` / `yom`, `yal` / `yam`).
+**Compare with:** a [command](speech-moves.md#speech-act-beginner) with `yol`, such as `yol vozuyel.` (*Sing!*), tells someone to act outright, without naming the sake or why the move is wanted. `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} is an *ought* tied to a sake (*ought to, to advance this sake*), with the reason on the ending. How firmly you put the act on the listener stays a separate choice, made by the speech-act word on `/y/` (`yol` / `yom`, `yal` / `yam`).
 
 ### Practice {#beginner-practice}
 
