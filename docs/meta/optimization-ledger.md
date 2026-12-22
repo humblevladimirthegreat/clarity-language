@@ -208,6 +208,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### owner-reads-code-whole-while-mapping
+
+- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
+- **Estimate:** about 115k weighted tokens per run, 1 retro, about 115k weighted tokens in total
+- **Fix size:** medium, a fix other than a sentence or a nudge, such as a read hook that answers a long read of a code file before the preflight commit, by Read or by `sed -n` slice, with its outline (low confidence); a new deny hook is for the user
+- **Source:** `tips-from_rulings-solver-terms.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
