@@ -10,7 +10,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
-import { parseFormsMap } from "../../src/forms/map.js";
+import { parseFormsMap, type FormsMap } from "../../src/forms/map.js";
+import { respellNameLabels } from "../../src/forms/name-labels.js";
+import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
+import { ENDING, ENDING_SET, endingJob } from "../../src/parse/ending-jobs.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
 import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
@@ -52,6 +55,32 @@ export function headingIdMoves(pages: readonly { file: string; before: string; a
     for (const [from, to] of headingIdRenames(before, after)) linkMap.set(`${page}#${from}`, `${page}#${to}`);
   }
   return linkMap;
+}
+
+/**
+ * A page's morph lines with each name label respelled as the map moves the `named` ending (`z-Azozon | v-walk` →
+ * `z-Azozol | v-walk`): the morph-gloss lint holds each line to the parser's gloss, which labels a name as it is
+ * spelled (name-labels.ts). `missed` counts the lines with a label to move that the page does not hold as extracted.
+ */
+export function respellMorphNameLabels(markdown: string, map: FormsMap): { text: string; changes: number; missed: number } {
+  const named = map.sets.find((change) => change.set === ENDING_SET)?.moved.find((member) => member.job === endingJob(ENDING.named));
+  if (!named) return { text: markdown, changes: 0, missed: 0 };
+  let text = markdown;
+  let changes = 0;
+  let missed = 0;
+  const pairs = extractMorphPairs(markdown).sort((a, b) => b.index - a.index);
+  for (const { morph, index } of pairs) {
+    const respelled = respellNameLabels(morph, named.from, named.to);
+    if (respelled === morph) continue;
+    const at = text.indexOf(morph, index);
+    if (at < 0) {
+      missed += 1;
+      continue;
+    }
+    text = `${text.slice(0, at)}${respelled}${text.slice(at + morph.length)}`;
+    changes += 1;
+  }
+  return { text, changes, missed };
 }
 
 /** Runs the closed-form retie; throws (exit 1) on `--write` with a blocking line and no `--force`, or a map already applied. */
@@ -113,8 +142,14 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
     const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
     const result = respellMarkdownForms(page, ctx, wordsSeen);
     report(file, page, result);
-    if (result.changes.length > 0) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : result.text });
-    if (result.changes.length > 0 && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: result.text });
+    // A page's morph lines: their name labels follow the named ending (a fixture holds none).
+    const labels = fixtures.has(file) ? { text: result.text, changes: 0, missed: 0 } : respellMorphNameLabels(result.text, map);
+    if (labels.changes > 0) console.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
+    if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
+    total += labels.changes;
+    const changed = result.changes.length > 0 || labels.changes > 0;
+    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : labels.text });
+    if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: labels.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
   const idMoves = headingIdMoves(respelledPages);
