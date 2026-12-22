@@ -180,6 +180,17 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run -s grammar-rows -- --summaries <pages>`/);
   });
 
+  it("warns an edit of a grammar source file, not its tests, to refresh the golden and the row blocks before the scoped verify", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-row-edit");
+    assert.ok(warning.applies("src/grammar/types.ts"));
+    assert.ok(warning.applies("src/grammar/hooks/rows.ts"));
+    assert.ok(!warning.applies("src/grammar/expand-rows.test.ts"));
+    assert.ok(!warning.applies("src/parse/index.ts"));
+    assert.match(warning.text, /`UPDATE_GOLDEN=1 npm test -- src\/grammar\/expand-rows\.test\.ts`/);
+    assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
+    assert.match(warning.text, /`confirm \(N\):` line/);
+  });
+
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
     assert.match(warning.text, /`--write-baseline --unchecked`/);

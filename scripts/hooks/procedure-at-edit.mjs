@@ -93,6 +93,14 @@ export const WARNINGS = [
       "(each page's line must say `0 with no verdict`). When verify fails on `grammar rows`, grep `tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
   },
   {
+    id: "grammar-row-edit",
+    applies: (path) => /^src\/grammar\/.*(?<!\.test)\.ts$/.test(path),
+    text:
+      "grammar-row-edit: before the scoped verify, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
+      "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
+      "`confirm (N):` line, read those sections, then run that line, and start `npm run verify -- --changed` only in a later call.",
+  },
+  {
     id: "forward-links",
     applies: (path) => /^docs\/grammar\/(?:beginner|intermediate|advanced)\//.test(path),
     text:
