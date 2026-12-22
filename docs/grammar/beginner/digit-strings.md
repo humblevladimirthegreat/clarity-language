@@ -25,7 +25,7 @@ Inbound links: npm run page-refs -- digit-strings.md
 English writes some numbers as codes rather than amounts, such as a phone or room number, and writes clock times and dates in digits too. A code takes the digit-string marker `re`{data-form=form.numberMarker.label} (written `_`), so it stays a code rather than an amount and can stand in any role. A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.
 
 ### Digit-strings {#digit-strings}
-<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`{data-form=form.numberMarker.label}, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re`{data-form=form.numberMarker.label} for `ra`{data-form=form.numberMarker.plus}: role letter + `re`{data-form=form.numberMarker.label} + digit syllables + ending; a comma is spoken `the`{data-form=form.numberWord.groupSeparator}. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a relation word. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x`{data-form=form.roleLetter.joiner} = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`{data-form=form.roleLetter.joiner}. -->
+<!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`{data-form=form.numberMarker.label}, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re`{data-form=form.numberMarker.label} for `ra`{data-form=form.numberMarker.plus}: role letter + `re`{data-form=form.numberMarker.label} + digit syllables + ending; a comma is spoken `the`{data-form=form.numberWord.groupSeparator}. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a relation word. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x`{data-form=form.pluralMark.plural} = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #digit-strings | rows bb2895bd9589 | prose 744e7b195023 | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
@@ -108,7 +108,7 @@ row numberPlural | word | allowed | rejects numberPlural
   reject: zazozon danalx gragelx vayebel.
 -->
 
-English makes a label plural to name the whole run of labels that start with it: *the ’90s* are the years 90 through 99, and *the 1800s* are 1800 through 1899. Put plural `-x`{data-form=form.roleLetter.joiner} on the label: `z_90x`. The final zeros stand for any digit, so `_90x` covers 90 to 99, and `z_1800x` covers 1800 to 1899.
+English makes a label plural to name the whole run of labels that start with it: *the ’90s* are the years 90 through 99, and *the 1800s* are 1800 through 1899. Put plural `-x`{data-form=form.pluralMark.plural} on the label: `z_90x`. The final zeros stand for any digit, so `_90x` covers 90 to 99, and `z_1800x` covers 1800 to 1899.
 
 > `zazozon vowurol herom bl_90x.`
 >
@@ -118,7 +118,7 @@ English makes a label plural to name the whole run of labels that start with it:
 >
 > "Azozon walked in the ’90s."
 
-Only a label with digits takes `-x`{data-form=form.roleLetter.joiner}; a count does not. For *three books* the `-x`{data-form=form.roleLetter.joiner} goes on the noun and the number word stays as it is: `danalx gragel`.
+Only a label with digits takes `-x`{data-form=form.pluralMark.plural}; a count does not. For *three books* the `-x`{data-form=form.pluralMark.plural} goes on the noun and the number word stays as it is: `danalx gragel`.
 
 ### Time {#time}
 <!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`{data-form=form.numberMarker.label}, spoken `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`{data-form=form.vowelSeries.backFront}, spoken `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fuzzy, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
@@ -161,7 +161,7 @@ To say when something happens by the clock or the calendar (*at 15:30*, *on 22 J
 >
 > "At 15:30 Azozon walks."
 
-A date takes the calendar-ordinal **`oe`{data-form=form.vowelSeries.backFront}**, which marks the digits as a calendar date (spoken **`hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}**, written `h_#…`). `oe`{data-form=form.vowelSeries.backFront} takes the place of the `e`{data-form=form.forceVowel.orExactlyOne} in `re`{data-form=form.numberMarker.label}, so a date starts `hroe…` where a clock time starts `hre…`. Its fields are the day and then the month:
+A date takes the calendar-ordinal **`oe`{data-form=form.vowelSeries.backFront}**, which marks the digits as a calendar date (spoken **`hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}**, written `h_#…`). `oe`{data-form=form.vowelSeries.backFront} takes the place of the `e`{data-form=form.vowelSeries.front} in `re`{data-form=form.numberMarker.label}, so a date starts `hroe…` where a clock time starts `hre…`. Its fields are the day and then the month:
 
 > `h_#22,7 zazozon vowurol.`
 >
@@ -243,7 +243,7 @@ With one verb, the two halves may also sit on either side of it, as two extra no
 >
 > "Azozon walks from 9:00 to 17:00."
 
-For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x`{data-form=form.roleLetter.joiner} on it (`bl_90x`).
+For a decade (*the ’90s*), use a [plural label](#plural-labels), a label with `-x`{data-form=form.pluralMark.plural} on it (`bl_90x`).
 
 **Compare with:** a phone or room code uses the same `_` marker under `/d/` `/b/` `/ɡ/`, not bare `/h/`. The restrictor `har` is *sometimes*, not a clock time: a clock time starts `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}.
 
