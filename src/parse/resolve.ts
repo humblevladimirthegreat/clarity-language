@@ -1069,7 +1069,7 @@ function buildResolve(
   };
   visitResult(result, resolveVisitor(ctx));
   const goodbyes = goodbyeSentences(result.utterances, ctx.goodbyes);
-  const answers = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes }, ctx.inventory);
+  const { answers, heldRejection } = fillAnswers(result.utterances, ctx.asks, ctx.rangeBlanks, { shared: ctx.shared, goodbyes }, ctx.inventory);
   const blanks = new Set(ctx.asks.flatMap((ask) => [...ask.gaps, ...(ask.inner ?? [])]));
   const scope = clauseScopes(result.utterances, tables, blanks, tones, cite, speakers);
   const pairings = respectivelyPairings(result);
@@ -1088,6 +1088,7 @@ function buildResolve(
     ...(speakers ? { speakers } : {}),
     ...(goodbyes.length > 0 ? { goodbyes } : {}),
     ...(ctx.asides.size > 0 ? { asides: ctx.asides } : {}),
+    ...(heldRejection ? { heldRejection } : {}),
   };
 }
 
@@ -1139,7 +1140,8 @@ function goodbyeSentences(utterances: readonly Utterance[], goodbyes: ReadonlySe
  * `sentenceBefore` window: a call, a polar word or an interjection is skipped) and fills the blanks when it holds a word
  * of each blank's letter, wherever the blank sits; after a `var` blank, a lone verb fills it. A range between two nouns
  * is a blank of their role (`yel zazozon aor zahelan varuyol. yal alazun.`). A reply with no word of a blank's letter
- * fills nothing. A short reply to a hooked `bl-` blank keeps the blank's hook (`replyHookMismatch`, fill-ask-jobs.md#whose).
+ * fills nothing. A short reply to a hooked `bl-` blank keeps the blank's hook (`replyHookMismatch`, fill-ask-jobs.md#whose):
+ * the first that does not is returned as `heldRejection`, and no later reply is read.
  */
 export function fillAnswers(
   utterances: Utterance[],
@@ -1147,10 +1149,13 @@ export function fillAnswers(
   rangeBlanks: ReadonlyMap<LexWord, BlankRole | undefined>,
   context: VerblessContext,
   inventory: FormInventory,
-): AnswerRecord[] {
+): { answers: AnswerRecord[]; heldRejection?: NonNullable<ResolveInfo["heldRejection"]> } {
   const answers: AnswerRecord[] = [];
   const goodbyeUtterances = new Set(context.goodbyes.map((g) => g.utteranceIndex));
+  let held: string | undefined;
   utterances.forEach((utterance, i) => {
+    // The text is refused at the held mismatch, so nothing after it is read, as nothing was when it threw here.
+    if (held !== undefined) return;
     // A goodbye ends the conversation: a reply after it fills no blank asked before it or in it (the `answer` row's
     // goodbye cell, interpreter.md#discourse-slots).
     if (goodbyeUtterances.has(i - 1) && endsAt("answer", "goodbye")) return;
@@ -1196,7 +1201,8 @@ export function fillAnswers(
     if (letters.every((letter) => said.has(letter))) {
       // A `bl-` blank after a hook keeps its hook too (fill-ask-jobs.md#whose): `el blohahal` does not answer `om blar`.
       const mismatch = hookMismatch({ question: utterances[ask.utteranceIndex]!, index: ask.utteranceIndex, blanks, units }, inventory);
-      if (mismatch && kind === "shortReply") throw new ConstructionError("replyHookMismatch", mismatch);
+      // Held, not thrown: the reply's own hook word may fail a structure row, which names the fault first (`enforceResult`).
+      if (mismatch && kind === "shortReply") held = mismatch;
       if (!mismatch) answers.push({ utteranceIndex: i, askIndex: asks.indexOf(ask), form: "sameRole", blanks });
     }
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
@@ -1210,7 +1216,7 @@ export function fillAnswers(
       throw new ConstructionError("replyLetterMismatch", `${reply} (${blanks.map((blank) => blank.raw).join(" ")} takes ${want})`);
     }
   });
-  return answers;
+  return { answers, ...(held !== undefined ? { heldRejection: { rejection: "replyHookMismatch", detail: held } } : {}) };
 }
 
 /** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */

@@ -800,6 +800,12 @@ export type ResolveInfo = {
    * with it as `ParseOptions.aside`. Present when the text has an aside.
    */
   asides?: ReadonlyMap<LexWord, AsideContext>;
+  /**
+   * A rejection the resolve stage found and holds until the structure checks have run (`enforceResult`): a short reply
+   * whose hook is not its blank's (fill-ask-jobs.md#whose), so a fault of the reply's own hook word, such as a resume
+   * hook before a noun, is named first. Never on a parse that passed.
+   */
+  heldRejection?: { rejection: "replyHookMismatch"; detail: string };
 };
 
 // ── Carried frames ──────────────────────────────────────────────────────────
