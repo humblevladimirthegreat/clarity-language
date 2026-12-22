@@ -8,8 +8,9 @@ import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { formSet } from "./series.js";
-import { ENDING, endingCode, endingOfCode } from "./ending-jobs.js";
-import type { ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
+import { ENDING, endingSpelling } from "./ending-jobs.js";
+import { hookPartsIn } from "./hook-members.js";
+import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
 import { isMemberJob, memberSpelling } from "./set-jobs.js";
 import { invariant } from "../assert.js";
 
@@ -64,31 +65,46 @@ export function derivedHookGloss(hook: ExtraNounMember): string {
 }
 
 /**
- * Split a prefix-less citation (`awalalul`) into a five-letter left + extra-noun hook, by shape alone.
- * Only a five-letter root fuses (hook-compounds.md#hook-compounds), so a five-letter root + **-l** / **-m**
- * never reads as a three-letter root + ending + hook.
+ * The word ending a hook compound takes: its hook's own **-l** / **-m** (hook-compounds.md#hook-compounds: *the hook
+ * keeps its own ending*), by the hook's job, never the ending the inventory reads off the hook's last letter, so a
+ * trade of the word endings, which leaves the hooks as written, changes no reading (`owurolul` *leave* is concrete).
+ */
+export function hookCompoundEnding(hook: ExtraNounMember): Ending {
+  const parts = hookPartsIn({ extraNoun: hook }, "extraNoun");
+  invariant(parts, () => `a hook compound's hook is an extra-noun hook: ${hook}`);
+  return parts.ending;
+}
+
+/**
+ * Split a prefix-less citation as written in `inventory` (`awalalul`) into a five-letter left + extra-noun hook, by
+ * shape alone: its cited ending is the inventory's spelling of **-l** / **-m**, and its hook the inventory's spelling of
+ * an extra-noun hook. Only a five-letter root fuses (hook-compounds.md#hook-compounds), so a five-letter root + **-l** /
+ * **-m** never reads as a three-letter root + ending + hook.
  */
 export function parseHookCompoundCite(cite: string, inventory: FormInventory): HookCompoundParts | null {
   if (cite.endsWith("x")) {
     cite = cite.slice(0, -1);
   }
+  const lefts: readonly LeftEnding[] = [ENDING.concrete, ENDING.abstract];
   for (const hook of extraNounHooks(inventory)) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
-    const leftCode = leftCite.slice(-1);
-    if (leftCode !== endingCode(ENDING.concrete) && leftCode !== endingCode(ENDING.abstract)) continue;
-    const leftEnding = endingOfCode(leftCode) as LeftEnding;
-    const leftRoot = leftCite.slice(0, -1);
+    const leftEnding = lefts.find((ending) => leftCite.endsWith(endingSpelling(ending, inventory)));
+    if (leftEnding === undefined) continue;
+    const left = endingSpelling(leftEnding, inventory);
+    const leftRoot = leftCite.slice(0, -left.length);
     if (!isAgebenRootShape(leftRoot) || leftRoot.length !== 5) continue;
-    return { leftRoot, leftEnding, hook: jobOfForm(inventory, "parser.EXTRA_NOUN_HOOKS", hook) as ParserExtraNounHooksJob, stem: `${leftRoot}${endingCode(leftEnding)}${hook}` };
+    return { leftRoot, leftEnding, hook: jobOfForm(inventory, "parser.EXTRA_NOUN_HOOKS", hook) as ParserExtraNounHooksJob, stem: `${leftRoot}${left}${hook}` };
   }
   return null;
 }
 
 /**
  * Split a word into hook-compound parts by shape alone: a word the word grammar already read as a hook compound, or a
- * single-root content word on **-l** / **-m** whose root and ending split as `parseHookCompoundCite` does. Null when
- * neither holds; `readHookCompound` adds the lexicon check.
+ * single-root content word whose root and ending, as `inventory` writes them, split as `parseHookCompoundCite` does.
+ * The word grammar reads such a word as its root-shaped stem on the hook's last letter, which under a trade of the
+ * endings can spell another ending than the hook's own (`vowuronul` on **-l** when **-l** is the named ending), so any
+ * ending is tried. Null when neither holds; `readHookCompound` adds the lexicon check.
  */
 export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory): HookCompoundParts | null {
   if (word.family.kind === "hookCompound") {
@@ -98,14 +114,11 @@ export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory)
       leftRoot: word.family.leftRoot,
       leftEnding: word.family.leftEnding,
       hook,
-      stem: `${word.family.leftRoot}${endingCode(word.family.leftEnding)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
+      stem: `${word.family.leftRoot}${endingSpelling(word.family.leftEnding, inventory)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
     };
   }
-  if (word.family.kind !== "content" || word.family.roots.length !== 1) return null;
-  const ending = word.ending;
-  if (ending === undefined || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return null;
-  const root = word.family.roots[0]!;
-  return parseHookCompoundCite(root + endingCode(ending), inventory);
+  if (word.family.kind !== "content" || word.family.roots.length !== 1 || word.ending === undefined) return null;
+  return parseHookCompoundCite(word.family.roots[0]! + endingSpelling(word.ending, inventory), inventory);
 }
 
 /**

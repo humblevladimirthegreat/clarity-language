@@ -20,6 +20,7 @@ import {
 
 import {
   derivedHookGloss,
+  hookCompoundEnding,
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
@@ -431,6 +432,7 @@ function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord 
   const gloss = hookCompoundGloss(parts, word.pos, tables);
   return {
     ...word,
+    ending: hookCompoundEnding(parts.hook),
     family: { kind: "content", roots: [parts.leftRoot] },
     rootGloss: gloss,
     reading: "ordinary",
@@ -742,7 +744,7 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
   const stem: MorphWord = { ...word, family: { kind: "content", roots: family.rightRoots } };
   const parts = readHookCompound(stem, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
-  return { ...word, family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
+  return { ...word, ending: hookCompoundEnding(parts.hook), family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
 }
 
 function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
