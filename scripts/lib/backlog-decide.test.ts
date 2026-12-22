@@ -114,7 +114,7 @@ describe("decide", () => {
 
   it("with no park, answers <n> with text and --accept-all into the file alone, skips a decision answered already, and sends nothing to the store", () => {
     const r = replay(SCENES, "noPark").result;
-    assert.deepEqual(r.text, { ok: true, commit: r.text.ok && r.text.commit, answered: [2], already: [], lifted: false, ready: false });
+    assert.deepEqual(r.text, { ok: true, commit: r.text.ok && r.text.commit, answered: [2], already: [], lifted: false, ready: false, next: [] });
     assert.deepEqual(commitsOf(r.textCalls), [commitOf(`${OPEN}: user decision 2`, OPEN_REL)]);
     const second = withLine(OPEN_TEXT, "**Recommendation (medium):** (b). Wider.", `**User decision (${DAY}):** two, and wider`);
     assert.equal(r.afterText, second);
@@ -122,7 +122,7 @@ describe("decide", () => {
     assert.deepEqual([r.all.answered, r.all.already], [[3], [1, 2]]);
     assert.deepEqual(commitsOf(r.allCalls), [commitOf(`${OPEN}: user decisions`, OPEN_REL)]);
     assert.equal(r.final, withLine(second, "**Recommendation (medium):** (a). Smaller.", `**User decision (${DAY}):** (a). Smaller.`));
-    assert.deepEqual([r.again, r.againCalls], [{ ok: true, commit: null, answered: [], already: [1, 2, 3], lifted: false, ready: false }, []]);
+    assert.deepEqual([r.again, r.againCalls], [{ ok: true, commit: null, answered: [], already: [1, 2, 3], lifted: false, ready: false, next: [] }, []]);
     assert.deepEqual([r.answers, r.record], [0, null]);
   });
 
@@ -157,25 +157,48 @@ describe("decide", () => {
     assert.equal(text, withLine(REPRO_TEXT, "**Recommendation (medium):** (a). It keeps decision 1's choice.", `**User decision (${DAY}):** (a). It keeps decision 1's choice.`));
   });
 
-  it("refuses a story whose questions sit under a **Decisions:** lead, the reason naming Open decisions", () => {
-    const id = storyId("2026-12-04-lead");
-    const root = mkdtempSync(join(tmpdir(), "decide-lead-"));
+  /** `run` on a checkout whose store holds story `name` with `text` as its file, no park; the checkout removed after. */
+  const withStory = <T>(name: string, text: string, run: (at: ReturnType<typeof mainCheckout>, id: string) => T): T => {
+    const id = storyId(name);
+    const root = mkdtempSync(join(tmpdir(), `decide-${name}-`));
     try {
       mkdirSync(join(root, ".git"));
       mkdirSync(join(root, STORIES_DIR), { recursive: true });
-      const text = "---\nepic: e.md\n---\n\nThe part.\n\n**Decisions:**\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** (a).\n";
       writeFileSync(join(root, STORIES_DIR, `${id}.md`), text);
       const at = mainCheckout(root);
       const story: Story = { status: "todo", epic: "e.md", priority: 1, after: [], related: [], size: 1, defer_until: null, id, body: "The part.\n" };
       seedRoot(at, [story], {}, { "e.md": 1 });
       try {
-        const r = decide(at, { target: id, n: 1, answer: { accept: true } }, "user", { git: () => ({ ok: true, out: "" }) as never, now: () => new Date(), pause: () => {} });
-        assert.deepEqual(r, { ok: false, reason: `story \`${id}\` is not parked and has no Open decisions section` });
+        return run(at, id);
       } finally {
         forgetStore(at);
       }
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  };
+
+  /** A git that runs nothing and answers every call. */
+  const deps = { git: () => ({ ok: true, out: "" }) as never, now: () => NOW, pause: () => {} };
+
+  it("refuses a story whose questions sit under a **Decisions:** lead, the reason naming Open decisions", () => {
+    const text = "---\nepic: e.md\n---\n\nThe part.\n\n**Decisions:**\n\n1. Pick A or B.\n   - (a) A.\n   - (b) B.\n\n   **Recommendation (high):** (a).\n";
+    withStory("2026-12-04-lead", text, (at, id) => {
+      const r = decide(at, { target: id, n: 1, answer: { accept: true } }, "user", deps);
+      assert.deepEqual(r, { ok: false, reason: `story \`${id}\` is not parked and has no Open decisions section` });
+    });
+  });
+
+  it("an answer of a Scope decision that names `npm run backlog -- cut <id>` leaves that cut to run, its reason the title; another option, another class or a rerun leaves none", () => {
+    const item = (n: number, title: string, klass: string): string =>
+      `${n}. **${title}.** Why.\n   - (a) Keep it whole.\n   - (b) Cut the story with \`npm run backlog -- cut s1\`.\n\n   **Class:** blocking, ${klass}.\n   **Recommendation (high):** (b).\n`;
+    const text = `---\nepic: e.md\n---\n\nThe part.\n\n## Open decisions\n\n${item(1, "Cut it here", "Scope")}\n${item(2, "Cut it later", "Scope")}\n${item(3, "Loosen the check", "Weaker checks")}`;
+    withStory("2026-12-05-scope", text, (at, id) => {
+      const next = (n: number, pick: string): unknown => {
+        const r = decide(at, { target: id, n, answer: { pick } }, "user", deps);
+        return r.ok ? r.next : r.reason;
+      };
+      assert.deepEqual([next(1, "b"), next(2, "a"), next(3, "b"), next(1, "b")], [['npm run backlog -- cut s1 "Cut it here"'], [], [], []]);
+    });
   });
 });

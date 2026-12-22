@@ -32,11 +32,12 @@ export type DecideDeps = { git: GitRun; now: () => Date; pause?: (ms: number) =>
 /**
  * What `decide` did: the commit it made (null when the file held every answer already), the decisions it recorded (in
  * the store for a park, in the file with none) and those answered already, whether the park is lifted (a story's) or
- * gone (an epic's) afterwards, and whether the commit turned a park-less epic `READY`. A refusal writes nothing; a
- * refused commit stops before the store.
+ * gone (an epic's) afterwards, whether the commit turned a park-less epic `READY`, and the commands left to run: a
+ * `cut` for each *Scope* decision this call answered with a `npm run backlog -- cut <id>` (`decide` writes no cut mark;
+ * `cut` does, with its own checks). A refusal writes nothing; a refused commit stops before the store.
  */
 export type DecideResult =
-  | { ok: true; commit: string | null; answered: number[]; already: number[]; lifted: boolean; ready: boolean }
+  | { ok: true; commit: string | null; answered: number[]; already: number[]; lifted: boolean; ready: boolean; next: string[] }
   | { ok: false; reason: string };
 
 /** A target's kind, its park in the store (null when it has none), and its file, absolute. */
@@ -70,6 +71,32 @@ function textOf(d: Pick<DecisionInput, "n" | "text" | "recommendation">, answer:
   if (/^\W*none\b/i.test(d.recommendation)) return `decision ${d.n} recommends none of its options, so there is nothing to accept`;
   return { text: d.recommendation, accepted: true };
 }
+
+/** A **Class:** line that names the *Scope* test, and the `cut` command an answer holds (its story id in group 1). */
+const SCOPE_CLASS = /^\s*\*\*Class:\*\*.*\bScope\b/im;
+const CUT_COMMAND = /npm run backlog -- cut ([\w-]+)/;
+
+/** `text` as one shell word: in double quotes, or in single quotes when it holds a character double quotes expand. */
+const shellWord = (text: string): string => (/["$`\\!]/.test(text) ? `'${text.replace(/'/g, "'\\''")}'` : `"${text}"`);
+
+/**
+ * The `cut` command a *Scope* decision's answer leaves to run, its reason the decision's title (its first line when it
+ * has none); null for another class or an answer that names no `npm run backlog -- cut <id>`. An accepted
+ * recommendation is read with the text of the option its letter names.
+ */
+function cutNext(d: Pick<DecisionInput, "text">, a: { text: string; accepted: boolean }): string | null {
+  if (!SCOPE_CLASS.test(d.text)) return null;
+  const letter = a.accepted ? /^\(([a-z])\)/.exec(a.text)?.[1] : undefined;
+  const id = CUT_COMMAND.exec(`${a.text}\n${letter ? (optionAnswer(d, letter) ?? "") : ""}`)?.[1];
+  if (id === undefined) return null;
+  const first = d.text.split("\n")[0]!.trim();
+  const lead = /^\*\*(.+?)\*\*/.exec(first);
+  const title = (lead && lead[1]!.trim().replace(/[.:]$/, "").trim()) || first;
+  return `npm run backlog -- cut ${id} ${shellWord(title)}`;
+}
+
+/** The commands the answers leave to run, in their order (`cutNext`). */
+const nextOf = (answers: (Given & { d: Pick<DecisionInput, "text"> })[]): string[] => answers.flatMap((a) => cutNext(a.d, a) ?? []);
 
 /** The refusal of a decision number outside `1..k`, `where` naming what holds the decisions. */
 function outOfRange(where: string, k: number, n: number | "all"): string | null {
@@ -154,7 +181,7 @@ function decideParked(root: Checkout, found: Found & { park: Park }, req: Decide
   }
   const after = find(root, req.target);
   const lifted = typeof after !== "string" && (after.park === null || after.park.lifted !== undefined);
-  return { ok: true, commit, answered, already, lifted, ready: false };
+  return { ok: true, commit, answered, already, lifted, ready: false, next: nextOf(answers.filter((a) => !a.d.answer)) };
 }
 
 /** `decide` for a target with no park: the file's own **Open decisions**, written and committed; the store untouched. */
@@ -184,5 +211,5 @@ function decideInFile(root: Checkout, found: Found, req: DecideRequest, deps: De
   const text = kind === "epic" && answeredText !== before ? withReady(answeredText, date) : answeredText;
   const committed = commitAnswers(root, file, before, text, req, deps);
   if (typeof committed === "string") return { ok: false, reason: committed };
-  return { ok: true, commit: committed.commit, answered: answers.map((a) => a.d.n), already, lifted: false, ready: text !== answeredText };
+  return { ok: true, commit: committed.commit, answered: answers.map((a) => a.d.n), already, lifted: false, ready: text !== answeredText, next: nextOf(answers) };
 }

@@ -680,7 +680,8 @@ function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "prio
 /**
  * Answers decisions of a story or an epic, parked or not (`decide` of backlog-decide.ts), as `--by` names or as `writerOf`
  * says, with `--by user` and `--by ui` refused in a Claude Code session as `priority` refuses them. A refusal or a
- * refused commit throws its reason, having changed nothing in the store.
+ * refused commit throws its reason, having changed nothing in the store. Each command the answers leave to run (a
+ * *Scope* decision's `cut`) is printed after the commit line as `next: <command>`.
  */
 function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "decide" }>, env: NodeJS.ProcessEnv, git: GitRun, now: () => Date): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent answers as \`agent\``);
@@ -692,6 +693,7 @@ function answerDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
   const lines = [r.answered.length ? `answered ${list(r.answered)} of ${kind} ${args.target}, by ${by}` : `${kind} ${args.target}: nothing to record`];
   if (r.already.length) lines.push(`  ${list(r.already)} answered already`);
   lines.push(r.commit ? `  committed ${r.commit.slice(0, 12)}` : "  no commit: the file holds the answers");
+  for (const command of r.next) lines.push(`  next: ${command}`);
   if (r.lifted) lines.push(kind === "epic" ? "  the epic's park is gone" : "  the park is lifted");
   if (r.ready) lines.push("  the epic is READY: no decision is left open");
   return lines;
