@@ -5046,3 +5046,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /engine-diff -- --diff/`
 - **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and either held up its phase 5 critical-path minutes or more, or was followed by a cache rewrite of 150k weighted or more
 - **Runs:**
+
+### OPT-132 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `bd51347c1`, `tips-from_rulings-cites-and-counts.md` #1
+- **Cause:** a phase owner respelled a foreign-word fence on a grammar page until the checks took it: it wrote a raw `<count>` in backticks, `lint:ageben` passed it, and the scoped verify failed on `lint md balance` after 275 s and ran again (139 s), since the warning named neither the escape nor the check
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-markdown` warning: write the fence as `<code>d&lt;kimchi&gt;</code>`, pick no HTML tag name as the example word, and run `node scripts/lint-md-balance.mjs` before the scoped verify), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 65k weighted tokens and 5 critical-path minutes per run that writes a foreign-word fence on a grammar page
+- **Watch:** sessions the `grammar-markdown` warning reached that write a foreign-word fence: whether they escape it on the first draft and run `lint-md-balance.mjs` before the scoped verify, and whether a scoped verify still fails on `lint md balance`
+- **Harm:** `lint-md-balance.mjs` runs that found nothing on edits with no fence or HTML, costing more than the verifies they save
+- **Probe:** `bash /&lt;|lint-md-balance/`
+- **Status:** trial
+- **Runs:**
