@@ -346,7 +346,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "cd8fe14b876b",
+    "hash": "50a9ac46b700",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -2019,7 +2019,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "c1b1cd64f396",
+    "hash": "91e1bac2fb32",
     "reads": [
       "package.json",
       "scripts/",
@@ -6342,7 +6342,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "0fd2a975e837",
+    "hash": "5dc501ec2998",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7607,7 +7607,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss-labels.test.ts": {
-    "hash": "f5c8b27e83b8",
+    "hash": "8add349c8b63",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7943,14 +7943,14 @@
     "tracked": true
   },
   "src/realize/details-adverb.test.ts": {
-    "hash": "8098fd152660",
+    "hash": "51f5a8727f95",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-aside.test.ts": {
-    "hash": "cb2dda631a6e",
+    "hash": "c3e27c11c9ff",
     "reads": [
       "tsconfig.json"
     ],
@@ -7968,35 +7968,35 @@
     "tracked": true
   },
   "src/realize/details-island.test.ts": {
-    "hash": "74f4acf54607",
+    "hash": "8a190c6180eb",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-likeness.test.ts": {
-    "hash": "73cd67003c38",
+    "hash": "fada2c1f42a0",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-place.test.ts": {
-    "hash": "87e79b6fe80c",
+    "hash": "f3e8edb4b984",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-range.test.ts": {
-    "hash": "bea9e8bb0001",
+    "hash": "4a8a3346fab4",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-relation.test.ts": {
-    "hash": "0515f05a90df",
+    "hash": "6d9a0285e3dc",
     "reads": [
       "tsconfig.json"
     ],
@@ -8181,7 +8181,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "215422f23e78",
+    "hash": "aef37d05ca24",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
