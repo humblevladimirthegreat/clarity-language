@@ -93,6 +93,7 @@
     "machine-load": "tsx scripts/machine-load.ts",
     "backlog": "tsx scripts/backlog.ts",
     "run-queue": "tsx scripts/run-queue.ts",
+    "run-queue-grants": "node --import tsx scripts/run-queue-grants.ts",
     "launch-driver": "tsx scripts/launch-driver.ts",
     "run-story": "tsx scripts/run-story.ts",
     "runner-ui": "node --import tsx scripts/runner-ui.ts",

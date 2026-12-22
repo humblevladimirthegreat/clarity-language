@@ -15,7 +15,7 @@ import { SCENES } from "../lib/git-scenes/deny-run-queue.ts";
 import { storyId } from "../lib/plan-paths.ts";
 import { tempCheckout } from "../lib/temp-checkout.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, startsUi, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
+import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, GRANT_REASON, LONE_CLAIM_REASON, SESSION_ENV, REASON, runsQueue, runsStory, startsUi, storedClaim, STORY_REASON, UI_REASON } from "./deny-run-queue.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -422,6 +422,19 @@ describe("deny-run-queue", () => {
       assert.equal(denial({ tool_input: { command } }), COMMAND_REASON, command);
     }
     for (const command of [`cat ${file}`, `jq . ${file}`, "npm test -- scripts/lib/reload-command.test.ts"]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+  });
+
+  it("denies a write to the grants folder, by a tool or the shell, and lets a read and the launcher's own script through", () => {
+    const dir = "tmp/state/queues/run-queue-grants";
+    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${dir}/g1.json` } }), GRANT_REASON);
+    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${dir}/g1.result.json` } }), GRANT_REASON);
+    assert.equal(denial({ tool_input: { file_path: "/workspaces/x/scripts/run-queue-grants.ts" } }), null);
+    for (const command of [`echo '{}' > ${dir}/g1.json`, `cp /tmp/g.json ${dir}/`, `cd tmp/state/queues && mv x run-queue-grants/g.json`, `rm ${dir}/g1.result.json`]) {
+      assert.equal(denial({ tool_input: { command } }), GRANT_REASON, command);
+    }
+    for (const command of [`cat ${dir}/g1.result.json`, `ls ${dir}/`, "npm test -- scripts/lib/run-queue-grant.test.ts", "npm run run-queue-grants -- --help"]) {
       assert.equal(denial({ tool_input: { command } }), null, command);
     }
   });

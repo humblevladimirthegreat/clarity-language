@@ -35,6 +35,11 @@
           },
           {
             "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/inject-run-story-session.mjs\"",
             "timeout": 10
           },
@@ -109,6 +114,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "ScheduleWakeup|CronCreate|RemoteTrigger|SendMessage|SendToProject|SendToProjectContext",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -117,6 +132,11 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/check-new-skills.mjs\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/grant-run-queue.mjs\"",
             "timeout": 10
           }
         ]
