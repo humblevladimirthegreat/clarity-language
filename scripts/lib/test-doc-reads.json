@@ -7326,6 +7326,13 @@
     ],
     "tracked": true
   },
+  "src/parse/role-jobs.test.ts": {
+    "hash": "f85632f55fc9",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/role-letter-readers.test.ts": {
     "hash": "afe225a9242b",
     "reads": [
