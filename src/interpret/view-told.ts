@@ -78,7 +78,7 @@ export function accessShapes(actions: readonly ActionRecord[]): Shape[] {
 }
 
 /** A reading's plain-ness by the default verdict's test, as a match with no switch. */
-function plainReading(reading: Reading, tree: ReturnType<typeof readingTree>): boolean {
+export function plainReading(reading: Reading, tree: ReturnType<typeof readingTree>): boolean {
   const path = framePath(reading, tree);
   const match: Match = { reading, binding: { blanks: [], switches: [] }, path, unsettled: path.unsettled, switches: [] };
   return plain(match);

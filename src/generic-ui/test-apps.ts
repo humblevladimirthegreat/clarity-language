@@ -1,7 +1,7 @@
 /** Two stub applications for the generic UI tests, in process: a file store with handles of its own, and a post. */
 import { readFileSync } from "node:fs";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { inProcessAdapter, type Args, type Found, type Look } from "./adapter.js";
+import { inProcessAdapter, type Args, type Found, type Look, type RawValue } from "./adapter.js";
 import type { Application } from "./host.js";
 import { loadManifest, type BindingFile, type Manifest } from "./manifest.js";
 
@@ -11,10 +11,16 @@ export const fixture = (file: string): string => readFileSync(new URL(`./fixture
 export const bindingOf = (app: string): BindingFile => JSON.parse(fixture(`${app}.json`)) as BindingFile;
 export const manifestOf = (app: string): Manifest => loadManifest(fixture(`${app}.txt`), bindingOf(app), tables);
 
-const manifests = { files: manifestOf("files"), post: manifestOf("post") };
+/** The file store with its query giving texts, not handles. */
+function textFiles(): Manifest {
+  const binding = bindingOf("files");
+  return loadManifest(fixture("files.txt"), { ...binding, functions: { ...binding.functions, give: { ...binding.functions["give"]!, returns: "string" } } }, tables);
+}
+
+const manifests = { files: manifestOf("files"), text: textFiles(), post: manifestOf("post") };
 
 /** The files' ids, by who gave them to Azozon. */
-const GIFTS = new Map([
+const GIFTS: ReadonlyMap<string, readonly RawValue[]> = new Map([
   ["alazun", [{ value: "f1", label: "notes" }]],
   ["ahelan", [{ value: "f2", label: "plan" }]],
 ]);
@@ -25,16 +31,26 @@ const THINGS = new Map<string, Found[]>([
 ]);
 const PEOPLE = new Set(["alazun", "azozon", "ahelan"]);
 
-/** The applications, and every tool call made, in order. `refuse` names a recipient the post turns away. */
-export function stubApplications(options: { refuse?: string } = {}): { files: Application; post: Application; calls: [string, Args][] } {
+export type StubOptions = {
+  /** A recipient the post turns away. */
+  refuse?: string;
+  /** The files each person gave, in place of {@link GIFTS}. */
+  gifts?: Readonly<Record<string, readonly RawValue[]>>;
+  /** What the files' query gives: its own handles, or with `string` a text that any application takes. */
+  giftsAs?: "handle" | "string";
+};
+
+/** The applications, and every tool call made, in order. */
+export function stubApplications(options: StubOptions = {}): { files: Application; post: Application; calls: [string, Args][] } {
   const calls: [string, Args][] = [];
+  const gifts = options.gifts ? new Map(Object.entries(options.gifts)) : GIFTS;
   const files = inProcessAdapter(
     {
       delete_file: (args) => (calls.push(["delete_file", args]), { ok: true }),
       list_gifts: async (args) => {
         calls.push(["list_gifts", args]);
         // fallback: a person who gave nothing lists nothing
-        return { ok: true, values: GIFTS.get(String(args["from"])) ?? [] };
+        return { ok: true, values: gifts.get(String(args["from"])) ?? [] };
       },
     },
     (look: Look) => ("noun" in look && look.noun === "avona" && !look.traits.length ? [{ value: "f1", label: "notes", own: true }] : []),
@@ -52,5 +68,5 @@ export function stubApplications(options: { refuse?: string } = {}): { files: Ap
       return look.traits.length ? [] : (THINGS.get(look.noun) ?? []);
     },
   );
-  return { files: { manifest: manifests.files, adapters: { stub: files } }, post: { manifest: manifests.post, adapters: { stub: post } }, calls };
+  return { files: { manifest: options.giftsAs === "string" ? manifests.text : manifests.files, adapters: { stub: files } }, post: { manifest: manifests.post, adapters: { stub: post } }, calls };
 }
