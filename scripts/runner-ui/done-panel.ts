@@ -1,15 +1,16 @@
 /**
  * The runner UI page's **Done** panel, under the Story pane: the stories most recently done, read from `/api/done` with
- * each backlog poll, one card each, drawn as the backlog draws its items: a head with its chevron, its id, its badges
- * (where it ran, its epic, its stops, a context warning), its done time and its **Open** button, then a short summary
- * line (`doneFacts`: cost, elapsed, phases, waits, peak context, lines per dollar). Clicking a card's head expands it
- * into its breakdown (its other facts, `detailFacts`, its lines by kind and its steps), and clicking again collapses it; several may be open,
+ * each backlog poll, one card each, drawn as the backlog draws its items: a head with its chevron, its id
+ * and its copy button (`storyCopy`), its badges (where it ran, its epic, its stops, a context warning), its done time and its **Open** button, then a short summary
+ * line (`doneFacts`: cost, elapsed, phases, waits, lock held, lines per dollar). Clicking a card's head expands it
+ * into its breakdown (its other facts, `detailFacts`: changes, model and effort, peak context; its lines by kind and its steps), and clicking again collapses it; several may be open,
  * and an open card stays open across polls, by story id. A card's **Open** button loads the story into the Story pane,
  * as a backlog click does, and brings the pane into view.
  */
 import type { DoneBody, DoneRow } from "../lib/runner-api.ts";
 import { badge, byId, el, fields } from "./dom.ts";
 import { type Cell, detailFacts, doneCells, doneFacts, kindRows, stepLines } from "./done-view.ts";
+import { storyCopy } from "./cards.ts";
 import { getJson } from "./server.ts";
 import { openStory } from "./story-viewer.ts";
 
@@ -81,7 +82,7 @@ function cardOf(row: DoneRow): HTMLElement {
   const [story, , done] = doneCells(row);
   const id = cellNode("span", story!);
   id.className = "item-name done-story";
-  const title = el("div", "item-title", el("span", "chevron", open ? "▾" : "▸"), id, doneBadges(row));
+  const title = el("div", "item-title", el("span", "chevron", open ? "▾" : "▸"), id, storyCopy(row.id), doneBadges(row));
   const button = el("button", "small", "Open");
   button.type = "button";
   button.title = "Open the story in the Story pane";

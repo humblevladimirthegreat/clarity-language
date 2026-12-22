@@ -139,18 +139,10 @@ export function idleWhyRow(running: boolean, parallel: number, inSlots: number, 
 /** A `next` case as the backlog's `next` holds it: the story in a slot whose end it is (null for now), what starts, and why nothing does for want of room. */
 export type NextWhy = { ends: string | null; id: string | null; why?: string | undefined };
 
-/** A slot card's `next when this ends` row for its `next` case: the story it starts, or `none`, muted, with the reason when there is no room. */
+/** A slot card's `next when this ends` row for its `next` case: the story it starts, in yellow, or `none`, muted, with the reason when there is no room. */
 export function nextEndsRow(next: NextWhy): CardRow {
-  if (next.id !== null) return ["next when this ends", { text: next.id }];
+  if (next.id !== null) return ["next when this ends", { text: next.id, tone: "next-up" }];
   return ["next when this ends", { text: next.why ? `none: ${next.why}` : "none", tone: "muted" }];
-}
-
-/**
- * Why the runner starts no story now for want of room, from the backlog's `next` cases (the now case's `why`:
- * `parallel 0 starts no story`), which the page shows as a `next` card with no story; null when it starts one or nothing holds it so.
- */
-export function nextNoneWhy(cases: readonly NextWhy[]): string | null {
-  return cases.find((c) => c.ends === null && c.id === null && c.why !== undefined)?.why ?? null;
 }
 
 /**

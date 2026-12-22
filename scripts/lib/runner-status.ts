@@ -26,7 +26,7 @@ import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView
 import { cloudLogPath } from "./run-story-record.ts";
 import { nextEndStep, slotStage, type RunStep } from "./story-stage.ts";
 import { guardLogBeside, heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.mjs";
-import { readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
+import { guardWindow, readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
 import { parallelAdvice, type ParallelAdvice, type StoriesRow } from "./parallel-advice.ts";
 import { readAdviceMark } from "./advice-mark.ts";
@@ -163,7 +163,7 @@ export type StaleCode = { by: string; files: string[]; line: string };
  * `units`, the unit worktrees with a process running in them and those processes' memory in kB, null on a sample
  * taken before the sampler scanned the checkouts (scripts/lib/machine-load-checkouts.ts); `advice`, whether to raise,
  * hold or lower `parallel`, from the last day of both logs or from the mark (`AdviceView`, scripts/lib/parallel-advice.ts);
- * `guard`, the memory guard's stops in the last 24 hours (scripts/lib/mem-guard-log.ts), null with none.
+ * `guard`, the memory guard's stops in the last 24 hours, or from the mark when one is set (scripts/lib/mem-guard-log.ts), null with none.
  */
 export type RunnerLoad = {
   at: string;
@@ -196,9 +196,10 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const units = typeof sample.units === "number" ? { running: sample.units, kb: unitKb } : null;
   const runsFile = heavyRunLogPath(main, env, run);
   const records = runsFile === null ? [] : cachedRead(guardLogBeside(runsFile, env), readGuardRecords);
-  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, readAdviceMark(main), records);
+  const mark = readAdviceMark(main);
+  const advice = parallelAdvice(cachedRead(file, readSamples), runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, mark, records);
   const { since, verdict, line, idleLine, heavyLine, failures } = advice;
-  const guard = runsFile === null ? null : recentGuardStops(records, now);
+  const guard = runsFile === null ? null : recentGuardStops(records, now, mark);
   const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }));
   return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures }, guard };
 }
@@ -530,7 +531,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * the backup's line when `origin` lacks events of the backlog's store past the limits (`backlog backup: origin lacks 52 events, the oldest from <time>`), then
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), the advice on `parallel`
  * (`parallel: raise: …`) and the samples with no story under way (`no story under way: …`), then the memory guard's
- * stops of the last 24 hours when it made any (`memory guard: 2 stops (floor 2) in the last 24 h, the last at HH:MM`),
+ * stops of the last 24 hours (from the mark, `since HH:MM`, when one is set) when it made any (`memory guard: 2 stops (floor 2) in the last 24 h, the last at HH:MM`),
  * then, while `cloudCap` is above 0 or the cloud holds a story the runner launched or its cloud launches stopped,
  * the cloud's head as the runner UI shows it (`cloudHead`): its count against `cloudCap` (`cloud: 2 stories of cloudCap 3`) and the stop's reason
  * while it stands, then, when stories are in the cloud,
@@ -545,7 +546,7 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const lockError = status.lockError ? `\nrunner lock: unusable: ${status.lockError}` : "";
   const stale = status.staleCode ? `\n${status.staleCode.line}` : "";
   const backup = backupBehindText(status.backupBehind);
-  const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} in the last 24 h, the last at ${clock(status.load.guard.last)}` : "";
+  const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} ${guardWindow(status.load.advice.since, clock)}, the last at ${clock(status.load.guard.last)}` : "";
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
   const head = cloudHead(status);
   const headLines = head ? [head.count, ...(head.stop ? [head.stop] : [])] : [];

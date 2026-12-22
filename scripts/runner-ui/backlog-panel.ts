@@ -4,7 +4,7 @@
  * (`lastBacklog`) the other parts read.
  */
 import type { BacklogItemView, BacklogView } from "../lib/runner-api.ts";
-import { focusEpicButton, postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, areaBadge } from "./cards.ts";
+import { focusEpicButton, postButton, runnerCarded, whereBadge, nextBadge, storyMarks, storyOpen, storyCopy, areaBadge } from "./cards.ts";
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, toneText, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
@@ -281,7 +281,7 @@ export function renderBacklog(view: BacklogView): void {
       const claimed = (lastStatus?.sessionBuilds ?? []).some((v) => v.id === story.id);
       const editable = agentEditable(story, live !== null, claimed);
       const toggle = actions.length > 0 && menuToggle(story.id);
-      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), areaBadge(story)));
+      const name = el("td", "story-name", el("span", "story-name-line", status, storyOpen(story.id), storyCopy(story.id), areaBadge(story)));
       name.colSpan = heads.length;
       const nameRow = line("story-name-row", name);
       // The anchor a standing epic's **open** link points at.

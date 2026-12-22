@@ -36,6 +36,11 @@ describe("the memory guard's log", () => {
     assert.deepEqual(guardStops(RECORDS, null), { stops: 3, reasons: "floor 2, memory 1", last: "2026-12-19T14:00:00.000Z" });
     assert.deepEqual(recentGuardStops(RECORDS, new Date("2026-12-19T15:00:00.000Z")), { stops: 2, reasons: "floor 2", last: "2026-12-19T14:00:00.000Z" });
     assert.equal(recentGuardStops(RECORDS, new Date("2026-12-21T00:00:00.000Z")), null);
+    // A mark (**Measure from now**) counts from itself, later or earlier than a day back.
+    const now = new Date("2026-12-19T15:00:00.000Z");
+    assert.deepEqual(recentGuardStops(RECORDS, now, new Date("2026-12-19T13:30:00.000Z")), { stops: 1, reasons: "floor 1", last: "2026-12-19T14:00:00.000Z" });
+    assert.equal(recentGuardStops(RECORDS, now, new Date("2026-12-19T14:30:00.000Z")), null);
+    assert.equal(recentGuardStops(RECORDS, now, new Date("2026-12-18T09:00:00.000Z"))?.stops, 3);
     assert.equal(stopsText({ stops: 1, reasons: "floor 1" }), "1 stop (floor 1)");
   });
 

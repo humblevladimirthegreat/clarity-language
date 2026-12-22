@@ -449,6 +449,27 @@ button.story-open:hover {
   text-decoration: underline;
 }
 
+/* The copy button beside a story id: a faint glyph that brightens on hover. */
+button.story-copy {
+  flex: none;
+  padding: 0 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+button.story-copy:hover {
+  color: var(--accent);
+}
+
+/* A card row's value in the next pick's yellow: the story a slot's end starts. */
+dd span.next-up {
+  color: var(--next);
+  font-weight: 600;
+}
+
 input[type="number"] {
   width: 6rem;
 }

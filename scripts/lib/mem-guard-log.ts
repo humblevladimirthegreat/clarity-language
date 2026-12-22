@@ -30,9 +30,17 @@ export function guardStops(records: readonly GuardRecord[], since: number | null
   return { stops: stops.length, reasons, last: stops.at(-1)!.at };
 }
 
-/** The runner's status of the guard: its stops in the 24 hours before `now`, or null with none. */
-export function recentGuardStops(records: readonly GuardRecord[], now: Date): { stops: number; reasons: string; last: string } | null {
-  return guardStops(records, now.getTime() - RECENT_MS);
+/**
+ * The runner's status of the guard: its stops in the 24 hours before `now`, or from `mark` on when the advice's mark
+ * is set (**Measure from now**, `readAdviceMark`), as the advice on `parallel` reads; null with none.
+ */
+export function recentGuardStops(records: readonly GuardRecord[], now: Date, mark: Date | null = null): { stops: number; reasons: string; last: string } | null {
+  return guardStops(records, mark === null ? now.getTime() - RECENT_MS : mark.getTime());
+}
+
+/** The window the runner's status counts the guard's stops in: `in the last 24 h`, or `since HH:MM` from the advice's mark (`since`, ISO), `clock` giving the time. */
+export function guardWindow(since: string | null, clock: (iso: string) => string): string {
+  return since === null ? "in the last 24 h" : `since ${clock(since)}`;
 }
 
 /**

@@ -69,6 +69,9 @@ describe("runner-status", () => {
       assert.deepEqual(lines(null).map((l) => l.split(" ")[0]), ["load", "parallel:", "no"]);
       const [, , , guardLine] = lines({ stops: 2, reasons: "floor 2", last: "2026-12-06T09:30:00.000Z" });
       assert.match(guardLine ?? "", /^memory guard: 2 stops \(floor 2\) in the last 24 h, the last at \d\d:\d\d$/);
+      // With the advice's mark set, the stops are counted from it, and the line says so.
+      const marked = runnerLine({ ...s, cloud: [], load: { ...load, advice: { ...advice, since: "2026-12-06T09:00:00.000Z" }, guard: { stops: 1, reasons: "floor 1", last: "2026-12-06T09:30:00.000Z" } } });
+      assert.match(marked, /^memory guard: 1 stop \(floor 1\) since \d\d:\d\d, the last at \d\d:\d\d$/m);
     });
 
     it("lists a claimed story in the Session block after the cloud lines, and not as idle", () => {

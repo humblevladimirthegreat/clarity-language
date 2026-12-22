@@ -117,8 +117,8 @@ describe("the Done panel's rows", () => {
     const cells = doneCells(row);
     assert.deepEqual(cells.map((c) => c.text), ["bare", "", new Date("2026-12-11T09:00:00.000Z").toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, DASH, ""]);
     assert.deepEqual(stepLines(row), [{ name: "no steps were recorded", parts: [] }]);
-    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases", "Waits", "Lock held", "Peak context", "L/$"], "the summary line");
-    assert.deepEqual(detailFacts(row).map((f) => [f.head, f.cell.text]), [["Changes", DASH], ["Model · effort", DASH]], "the rest wait in the breakdown");
+    assert.deepEqual(doneFacts(row).map((f) => f.head), ["Cost", "Elapsed", "Phases", "Waits", "Lock held", "L/$"], "the summary line");
+    assert.deepEqual(detailFacts(row).map((f) => [f.head, f.cell.text]), [["Changes", DASH], ["Model · effort", DASH], ["Peak context", DASH]], "the rest wait in the breakdown");
   });
 
   it("reads L/$ as — with no priced spend or no lines by kind", () => {
@@ -330,25 +330,26 @@ describe("the Done panel", () => {
     Object.assign(console, quiet);
   });
 
-  it("draws a card per story: its id, badges and done time, a short summary line, and an Open button", async () => {
+  it("draws a card per story: its id and copy button, badges and done time, a short summary line, and an Open button", async () => {
     await pollDone();
     const full = cardOf("full")!;
     assert.ok(!full.classList.contains("merged"), "a merged story's card has no edge of its own");
     assert.equal(full.querySelector(".done-story")!.textContent, "full");
     assert.deepEqual([...full.querySelectorAll(".done-head .badge")].map((b) => [b.textContent, b.className]), [["workflow", "badge kind-epic"], ["1 stop", "badge bad"], ["context", "badge warn"]]);
-    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2", "waits 1m08s", "held 5m00s", "peak 182k !", "L/$ 113"]);
+    assert.deepEqual([...full.querySelectorAll(".done-fact")].map((f) => f.textContent), [`${formatPoints(calculatedPoints(16))} (+1 unpriced)`, "took 1h 00m", "phases 1 / 2", "waits 1m08s", "held 5m00s", "L/$ 113"]);
+    assert.equal(full.querySelector(".done-head .story-copy")!.getAttribute("title"), "Copy full", "a copy button beside its id");
     assert.equal(full.querySelector(".done-when button")!.textContent, "Open");
     assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-head .badge")], [], "no epic, no stops, no warning: no badges");
-    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`, `waits ${DASH}`, `held ${DASH}`, `peak ${DASH}`, `L/$ ${DASH}`]);
+    assert.deepEqual([...cardOf("bare")!.querySelectorAll(".done-fact")].map((f) => f.textContent), [DASH, `took ${DASH}`, `phases ${DASH}`, `waits ${DASH}`, `held ${DASH}`, `L/$ ${DASH}`]);
   });
 
-  it("expands a card on a click into its other facts, its lines by kind and its steps, keeps it open across a poll, and collapses it on a second click", async () => {
+  it("expands a card on a click into its other facts (peak context among them), its lines by kind and its steps, keeps it open across a poll, and collapses it on a second click", async () => {
     await pollDone();
     assert.equal(detailAfter("full"), false);
     click(headOf("full"));
     assert.equal(detailAfter("full"), true);
     const detail = detailOf("full")!;
-    assert.deepEqual([...detail.querySelectorAll(".done-details dt")].map((dt) => dt.textContent), ["Changes", "Model · effort"]);
+    assert.deepEqual([...detail.querySelectorAll(".done-details dt")].map((dt) => dt.textContent), ["Changes", "Model · effort", "Peak context"]);
     assert.deepEqual([...detail.querySelectorAll(".done-kinds tbody tr")].map((tr) => tr.textContent), ["code1,50030012", "generated328120"]);
     assert.deepEqual([...detail.querySelectorAll(".done-step")].map((s) => s.textContent), ["phase 1", "phase 1", "retro", "rebase", "rebase (verify)", "merge"]);
     click(headOf("bare"));
@@ -369,7 +370,7 @@ describe("the Done panel", () => {
     const pane = doc.getElementById("story-part")!;
     assert.equal(pane.hasAttribute("hidden"), true, "no story open: no Story pane");
     const open = detailAfter("full");
-    click(cardOf("full")!.querySelector("button"));
+    click(cardOf("full")!.querySelector(".done-when button"));
     assert.equal(detailAfter("full"), open);
     // The story viewer's read is under way; it lands on the next turn.
     await new Promise((resolve) => setTimeout(resolve, 10));

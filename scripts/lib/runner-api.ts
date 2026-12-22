@@ -185,7 +185,7 @@ export type SlotLiveView = z.infer<typeof slotLiveSchema>;
  * `/api/status`: the runner's status (scripts/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample; `advice` whether
- * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`; `guard` the memory guard's stops of the last 24 hours, null with none); `usage` the
+ * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`; `guard` the memory guard's stops of the last 24 hours, or from the mark, null with none); `usage` the
  * newest usage reading on disk (`today` the 7-day points used since 06:00 local time), null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;

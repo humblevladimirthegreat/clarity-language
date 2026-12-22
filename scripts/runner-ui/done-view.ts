@@ -27,10 +27,10 @@ type FactHead = Exclude<(typeof DONE_HEADS)[number], "Story" | "Epic" | "Done" |
  * The facts a row's summary line shows, each with the word before its value (null for a fact whose value says what
  * it is, `0.24 pts`); the rest wait in its breakdown (`DETAIL_HEADS`), so a closed row stays short.
  */
-const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"], ["Waits", "waits"], ["Lock held", "held"], ["Peak context", "peak"], ["L/$", "L/$"]];
+const SUMMARY_WORDS: [FactHead, string | null][] = [["Cost", null], ["Elapsed", "took"], ["Phases", "phases"], ["Waits", "waits"], ["Lock held", "held"], ["L/$", "L/$"]];
 
 /** The facts a row's breakdown lists, each under its name, before its lines by kind and its steps. */
-export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Model · effort"];
+export const DETAIL_HEADS: readonly FactHead[] = ["Changes", "Model · effort", "Peak context"];
 
 /** One fact of a row: the word before its value (null for none), its head, and its cell. */
 export type DoneFact = { word: string | null; head: string; cell: Cell };
@@ -41,12 +41,12 @@ function factsOf(row: DoneRow, heads: readonly (readonly [FactHead, string | nul
   return heads.map(([head, word]) => ({ word, head, cell: cells[DONE_HEADS.indexOf(head)]! }));
 }
 
-/** A row's summary line: its cost, its time from taken up to done, its phases against its first estimate, its lock waits, its time holding the heavy lock, its peak context and its lines per dollar. */
+/** A row's summary line: its cost, its time from taken up to done, its phases against its first estimate, its lock waits, its time holding the heavy lock and its lines per dollar. */
 export function doneFacts(row: DoneRow): DoneFact[] {
   return factsOf(row, SUMMARY_WORDS);
 }
 
-/** A row's breakdown facts (`DETAIL_HEADS`): its merge's change stats, its model and effort. */
+/** A row's breakdown facts (`DETAIL_HEADS`): its merge's change stats, its model and effort, its peak context. */
 export function detailFacts(row: DoneRow): DoneFact[] {
   return factsOf(row, DETAIL_HEADS.map((head) => [head, null] as const));
 }

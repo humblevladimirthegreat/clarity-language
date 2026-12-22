@@ -18,7 +18,7 @@ import type { LiveWhere } from "./live-stories.ts";
 import type { PostAction } from "./post-action.ts";
 import { markWrites } from "./read-only.ts";
 import { type CloudCard, type SessionBuildCard, type RunnerSlot, post, showRefusal, errorText, type RunnerStatus } from "./server.ts";
-import { storyFactRows, storyCardView, stageAge, idleWhyRow, nextEndsRow, nextNoneWhy } from "./stage-view.ts";
+import { storyFactRows, storyCardView, stageAge, idleWhyRow, nextEndsRow } from "./stage-view.ts";
 import { lastStatus, clock, pollStatus } from "./status-panel.ts";
 import { type StopControl, stopControls, withReason } from "./stop-controls.ts";
 import { type StoryMark, reloadMark, globalMark, capSplitMark, areasMark, stopAfterPressed, stopAfterBody, forceNextPressed, focusPressed } from "./story-marks.ts";
@@ -66,7 +66,7 @@ function storyCardOf(parts: CardParts): HTMLElement {
   const [epic, ...facts] = story ? drawn(storyFactRows(story)) : [];
   const card = el("div", `slot${toneClass(stage.tone)}`);
   card.append(
-    el("div", "slot-head", parts.head, storyOpen(parts.id)),
+    el("div", "slot-head", parts.head, storyOpen(parts.id), storyCopy(parts.id)),
     ...cardActions(...parts.buttons, ...(story ? [...storyMarks(story), areaBadge(story)] : [])),
     fields([...(epic ? [epic] : []), ["status", [stageBadge(stage), stageAgeText(story?.since ?? null)]], ...facts, ...drawn(parts.rows)]),
   );
@@ -150,19 +150,13 @@ export function runnerCarded(status: RunnerStatus | null): RunnerSlot[] {
   return [...(status?.running ? status.stories : []), ...(status?.idle ?? [])];
 }
 
-/** The id of every story with a card: the runner's (`runnerCarded`), then each in the cloud and each claimed by a session build. */
-function cardedIds(status: RunnerStatus | null): Set<string> {
-  return new Set([...runnerCarded(status), ...(status?.cloud ?? []), ...(status?.sessionBuilds ?? [])].map((card) => card.id));
-}
-
 /**
  * One card per slot while the runner runs: the slot's story, its stage, its epic, phase, stop, hold and what it waits
  * for, its live readouts (`liveRows`), and last its
  * **Live log** fold (`liveLogFor`); a slot that `parallel` allows and no story fills shows as free, with why the
  * runner starts nothing in it (`slotHold`, as the runner logged it: a reload, a raised store version, a stop; or with
- * every slot empty, why it idles, `idleReason`) when it gives one. Then, whether or not the runner runs, the card of
- * each story it starts next (`nextCards`), and
- * last one card per idle story (violet, `awaiting slot`) with why it has none (`idleWhyRow`, the session builds'
+ * every slot empty, why it idles, `idleReason`) when it gives one; a slot's card names in yellow the story the runner
+ * starts when it ends (`nextEndsRow`). Then, whether or not the runner runs, one card per idle story (violet, `awaiting slot`) with why it has none (`idleWhyRow`, the session builds'
  * claims counted against `parallel`), labelled `no slot`, or `next` (yellow) for one whose park is lifted.
  */
 export function slotCards(status: RunnerStatus): HTMLElement {
@@ -177,9 +171,8 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     // The runner's next pick stays yellow, whatever its stage's own tone.
     return storyCard(s, label, true, status.running, [why], next ? "next" : null);
   });
-  const next = nextCards(status);
   if (!status.running) {
-    box.append(...next, ...idle);
+    box.append(...idle);
     return box;
   }
   const count = Math.max(status.parallel, status.stories.length);
@@ -198,47 +191,8 @@ export function slotCards(status: RunnerStatus): HTMLElement {
     card.append(liveLogFor(slot.id));
     box.append(card);
   }
-  box.append(...next, ...idle);
+  box.append(...idle);
   return box;
-}
-
-/**
- * One card per story the runner starts next in one of `next`'s cases (`BacklogView.next`), from the last backlog poll,
- * in the order of its first case (`nextCard`). None before the backlog loads, for a case that starts nothing, or for a
- * story that already has a card (`cardedIds`); but when the pick now starts nothing for want of room (`nextNoneWhy`:
- * `parallel 0 starts no story`), one `next` card with no story says why.
- */
-function nextCards(status: RunnerStatus): HTMLElement[] {
-  const carded = cardedIds(status);
-  const cases = lastBacklog?.next ?? [];
-  const ids = [...new Set(cases.flatMap((c) => (c.id === null || carded.has(c.id) ? [] : [c.id])))];
-  const none = nextNoneWhy(cases);
-  const blocked = none === null ? [] : [el("div", "slot next-up", el("div", "slot-head", el("span", "slot-label", "next"), el("span", "muted", "none")), el("div", "free-why", none))];
-  return [...blocked, ...ids.flatMap((id) => nextCard(id, cases.filter((c) => c.id === id)) ?? [])];
-}
-
-/**
- * The card of story `id`, which the runner starts in each of `cases`: `next` and its id, which opens it, titled with
- * those cases (`nextTitle`); its **Skip retro** and **Stop after** buttons and its marks; then its epic and its size,
- * its priority, effort and model left to its backlog row. None when the last backlog poll does not list the story.
- */
-function nextCard(id: string, cases: readonly NextCase[]): HTMLElement | null {
-  const backlog = lastBacklog;
-  const item = backlog?.items.find((entry) => entry.stories.some((story) => story.id === id));
-  const story = item?.stories.find((entry) => entry.id === id);
-  if (!backlog || !item || !story) return null;
-  const epic = item.kind === "epic" ? item.name : el("span", "muted", "lone story");
-  const card = el("div", "slot next-up");
-  card.title = nextTitle(cases);
-  card.append(
-    el("div", "slot-head", el("span", "slot-label", "next"), storyOpen(id)),
-    ...cardActions(skipRetroButton(id, story.skipRetro, story.status), stopAfterButton(id, story.status), ...storyMarks(story), areaBadge(story)),
-    fields([
-      ["epic", epic],
-      ["size", story.size === null ? el("span", "muted", "none") : `~${story.size}`],
-    ]),
-  );
-  return card;
 }
 
 /**
@@ -407,6 +361,34 @@ export function storyOpen(id: string): HTMLButtonElement {
   open.title = `Open ${id} in the story viewer`;
   open.addEventListener("click", () => openStory(id));
   return open;
+}
+
+/**
+ * A small **⧉** button that copies story `id` to the clipboard, showing `✓` for a moment once it has (`✗`, with the
+ * reason in its title, when the browser refuses). Its click goes no further, so a row or head it sits in does not
+ * also open or fold.
+ */
+export function storyCopy(id: string): HTMLButtonElement {
+  const button = el("button", "story-copy", "⧉");
+  button.type = "button";
+  button.title = `Copy ${id}`;
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const shown = (mark: string, title: string) => {
+      button.textContent = mark;
+      button.title = title;
+      setTimeout(() => {
+        button.textContent = "⧉";
+        button.title = `Copy ${id}`;
+      }, 1200);
+    };
+    navigator.clipboard.writeText(id).then(
+      () => shown("✓", `Copied ${id}`),
+      // fallback: user input that is reported: the browser refused the clipboard, which the button's title says
+      (e: unknown) => shown("✗", `Cannot copy: ${e instanceof Error ? e.message : String(e)}`),
+    );
+  });
+  return button;
 }
 
 /** A card's line of buttons and marks under its head, to spread into the card; none when it has neither. */
