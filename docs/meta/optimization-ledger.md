@@ -208,6 +208,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### owner-reads-code-whole-while-mapping
+
+- **Cause:** a phase owner reads code files whole while mapping, though it needs only a few declarations or makes a one-line edit; in `generic-ui-host` P1 (calls 13 to 15) `src/interpret/evaluate.ts`, `src/game/host.ts` and `src/interpret/standing-orders.ts` cost about 87k of carry where an outline and the named ranges would have cost about 30k (medium confidence). `phase-owner.md` already holds the rule, and the nudge for a near cause (OPT-109) was reverted for no effect
+- **Estimate:** about 57k weighted tokens per run, 1 retro, about 57k weighted tokens in total
+- **Fix size:** medium, a fix other than a sentence or a nudge, such as a read hook that answers a whole read of a long code file with its outline (low confidence); a new deny hook is for the user
+- **Source:** `tips-from_generic-ui-host.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
