@@ -15,10 +15,10 @@ import { isClauseAdverb, type ClassifyTables } from "./classify.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
-import type { Clause, IslandUnit, LexWord, Unit, VpCoord } from "./types.js";
+import type { Clause, IslandUnit, LexWord, NpLevel, Unit, VpCoord } from "./types.js";
 import { ROLE } from "./role-jobs.js";
 
-function isNp(unit: Unit | undefined, level: "z" | "d" | "b"): boolean {
+function isNp(unit: Unit | undefined, level: NpLevel): boolean {
   return unit?.kind === "np" && unit.coord.level === level;
 }
 
@@ -38,30 +38,30 @@ export function isVerbJoin(unit: Unit | undefined): unit is Extract<Unit, { kind
 /** Can this unit be one of the first item's words? */
 function itemWord(units: Unit[], index: number): boolean {
   const unit = units[index]!;
-  if (isNp(unit, "d") || isNp(unit, "b") || unit.kind === "h") return true;
+  if (isNp(unit, ROLE.object) || isNp(unit, ROLE.extraNoun) || unit.kind === ROLE.adverb) return true;
   // A lone hook opening the clause is glue to prior talk, not an item word (hooks.md#discourse-hooks).
-  if (unit.kind === "hook") return index > 0 || isNp(units[index + 1], "b");
+  if (unit.kind === "hook") return index > 0 || isNp(units[index + 1], ROLE.extraNoun);
   return false;
 }
 
 /** A `/th/` stance word or an intention adverb: on the whole claim wherever it sits (can-and-cant.md#intention-adverbs). */
 function onClaim(unit: Unit): boolean {
-  return unit.kind === "h" && (unit.unit.word.pos === ROLE.stance || isClauseAdverb(unit.unit.word));
+  return unit.kind === ROLE.adverb && (unit.unit.word.pos === ROLE.stance || isClauseAdverb(unit.unit.word));
 }
 
 /** A plain `/h/` adverb: not a claim word. */
 function plainAdverb(unit: Unit): boolean {
-  return unit.kind === "h" && !onClaim(unit);
+  return unit.kind === ROLE.adverb && !onClaim(unit);
 }
 
 function firstItem(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
-  if (units.slice(at + 1).some((unit) => isNp(unit, "z"))) return units;
+  if (units.slice(at + 1).some((unit) => isNp(unit, ROLE.subject))) return units;
   let start = at;
   while (start > 0 && itemWord(units, start - 1)) start -= 1;
   // The genitive hook + `/b/` right after a noun is that noun's (social-ties.md#genitive): it stays with the subject. A
   // claim word at the edge of the run is no item word either, so it stays outside the bracket.
   for (;;) {
-    if (start < at && isGenitiveHook(units[start], tables)) start += isNp(units[start + 1], "b") ? 2 : 1;
+    if (start < at && isGenitiveHook(units[start], tables)) start += isNp(units[start + 1], ROLE.extraNoun) ? 2 : 1;
     else if (start < at && onClaim(units[start]!)) start += 1;
     else break;
   }
@@ -107,9 +107,9 @@ function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] 
   let end = at + 1;
   while (end < units.length) {
     const unit = units[end]!;
-    if (isNp(unit, "d") || isNp(unit, "b") || plainAdverb(unit)) end += 1;
+    if (isNp(unit, ROLE.object) || isNp(unit, ROLE.extraNoun) || plainAdverb(unit)) end += 1;
     // The genitive hook + `/b/` after a shared noun describes that noun.
-    else if (end > at + 1 && isGenitiveHook(unit, tables) && isNp(units[end + 1], "b")) end += 2;
+    else if (end > at + 1 && isGenitiveHook(unit, tables) && isNp(units[end + 1], ROLE.extraNoun)) end += 2;
     else break;
   }
   if (end === at + 1) return units;
@@ -126,7 +126,7 @@ function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] 
 function joinAdverb(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   const vp = units[at];
   const next = units[at + 1];
-  if (vp?.kind !== "vp" || next?.kind !== "h" || classifyToTokenType(next.unit.word, tables.inventory) !== HPlain) return units;
+  if (vp?.kind !== "vp" || next?.kind !== ROLE.adverb || classifyToTokenType(next.unit.word, tables.inventory) !== HPlain) return units;
   const last = vp.coord.parts.at(-1)!;
   if (!last.join) return units;
   last.shared = [...last.shared, next.unit];
@@ -169,21 +169,21 @@ export function scopeIsland(island: IslandUnit, tables: ClassifyTables): IslandU
 
 /** Is this `/b/` phrase a recipient: not the landmark of a hook right before it? */
 function isRecipient(units: Unit[], index: number): boolean {
-  return isNp(units[index], "b") && units[index - 1]?.kind !== "hook";
+  return isNp(units[index], ROLE.extraNoun) && units[index - 1]?.kind !== "hook";
 }
 
 /**
  * A verb with its own object takes no shared one, and a verb with its own recipient no shared recipient
  * (verb-and-stance-joins.md#vp-clause-forms): the noun's slot or recipient that would take two. `undefined` when none.
  */
-export function doubledVerbSlot(units: Unit[]): { slot: "d" | "b"; vp: VpCoord } | undefined {
+export function doubledVerbSlot(units: Unit[]): { slot: Extract<NpLevel, "object" | "extraNoun">; vp: VpCoord } | undefined {
   for (const unit of units) {
     if (!isVerbJoin(unit)) continue;
     const items = unit.coord.parts.flatMap((part) => (part.itemUnits ?? []).map((e) => e.units));
     const shared = [units, ...unit.coord.parts.map((part) => part.sharedUnits ?? [])];
-    const has = (lists: Unit[][], slot: "d" | "b") =>
-      lists.some((list) => list.some((_, i) => (slot === "d" ? isNp(list[i], "d") : isRecipient(list, i))));
-    for (const slot of ["d", "b"] as const) if (has(items, slot) && has(shared, slot)) return { slot, vp: unit.coord };
+    const has = (lists: Unit[][], slot: Extract<NpLevel, "object" | "extraNoun">) =>
+      lists.some((list) => list.some((_, i) => (slot === ROLE.object ? isNp(list[i], ROLE.object) : isRecipient(list, i))));
+    for (const slot of [ROLE.object, ROLE.extraNoun] as const) if (has(items, slot) && has(shared, slot)) return { slot, vp: unit.coord };
   }
   return undefined;
 }

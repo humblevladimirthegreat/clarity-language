@@ -6,7 +6,8 @@
 import { CstParser, type IToken } from "chevrotain";
 import { LLStarLookaheadStrategy } from "./allstar/all-star-lookahead.js";
 import { allTokens, type WGroupName, type WTarget } from "./tokens.js";
-import { ambiguityReports, errorMessageProvider, type NpSlot, type ParserRule } from "./sentence-shapes.js";
+import { ambiguityReports, errorMessageProvider, type ParserRule } from "./sentence-shapes.js";
+import type { NpLevel } from "./types.js";
 import type { npRules } from "./grammar/np-rules.js";
 import { defineClauseRules } from "./grammar/clause-rules.js";
 import { defineUnitRules } from "./grammar/unit-rules.js";
@@ -104,7 +105,7 @@ export class AgebenSentenceParser extends CstParser {
   public hookChain!: ParserRule;
   public islandUnit!: ParserRule;
   public citation!: ParserRule;
-  public npSets!: Record<NpSlot, ReturnType<typeof npRules>>;
+  public npSets!: Record<NpLevel, ReturnType<typeof npRules>>;
   public vpCoord!: ParserRule;
   public vpTailAfterEndClosed!: ParserRule;
   public vpTailAfterMoreClosed!: ParserRule;

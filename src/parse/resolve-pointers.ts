@@ -58,7 +58,7 @@ function takeHUnit(unit: HUnit, pred: (word: LexWord) => boolean, words: LexWord
 
 function collectHWords(units: Unit[], pred: (word: LexWord) => boolean, words: LexWord[]): void {
   for (const unit of units) {
-    if (unit.kind === "h") takeHUnit(unit.unit, pred, words);
+    if (unit.kind === ROLE.adverb) takeHUnit(unit.unit, pred, words);
     else if (unit.kind === "vp") {
       for (const part of unit.coord.parts) {
         for (const item of part.shared) if (isSharedHUnit(item)) takeHUnit(item, pred, words);
@@ -113,13 +113,13 @@ export function anchorOf(clause: Clause): Anchor | undefined {
       case "np": {
         const filler = npFiller(unit.coord);
         if (!filler) return;
-        if (unit.coord.level === "z") {
+        if (unit.coord.level === ROLE.subject) {
           fillers.z ??= filler;
           // A join with a shared `/ɡ/` and no verb (`zazawan zalahen zel gamadam`): the `/ɡ/` is the predicate.
           const shared = unit.coord.parts.flatMap((part) => part.shared).find(isSharedGPackage);
           if (shared && !isScaleShared(shared)) sharedPredicate ??= { word: shared.word, hosted: shared.hosted };
         }
-        else if (unit.coord.level === "d") fillers.d ??= filler;
+        else if (unit.coord.level === ROLE.object) fillers.d ??= filler;
         else if (clause.units[index - 1]?.kind !== "hook") unhosted ??= filler;
         return;
       }

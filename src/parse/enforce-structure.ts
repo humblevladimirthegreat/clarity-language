@@ -55,7 +55,7 @@ function isHinge(word: LexWord): boolean {
  * dependent sentence inside it, which has a holder of its own (holder.md#what-the-holder-covers).
  */
 function clauseScopeWords(clause: Clause): LexWord[] {
-  return clause.units.flatMap((unit) => (unit.kind === "h" ? [unit.unit.word] : []));
+  return clause.units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : []));
 }
 
 function isRespectively(word: LexWord): boolean {
@@ -116,7 +116,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
  * and its adjectives (the predicate `/ɡ/` words) take no collective `-x` (universals-domains.md#kind-reference).
  */
 export function enforceKindSingular(clause: Clause): void {
-  const subject = clause.units.find((unit) => unit.kind === "np" && unit.coord.level === "z");
+  const subject = clause.units.find((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
   if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
   const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
   for (const unit of clause.units) {
@@ -140,7 +140,7 @@ export function enforceHostedStandIn(units: Unit[], index: number, unit: HUnit, 
     // Evidence clause (evidentiality.md#evidence-clause): `barl`, alone or after the offset; never a hinge stack.
     if (bound.pos !== ROLE.extraNoun || s !== SERIES.and) throw new ConstructionError("standInHost", `${host.raw} ${bound.raw}`);
     const prev = units[index - 1];
-    if (prev?.kind === "h" && !prev.unit.hosted && isHinge(prev.unit.word)) {
+    if (prev?.kind === ROLE.adverb && !prev.unit.hosted && isHinge(prev.unit.word)) {
       throw new ConstructionError("hingeStack", `${prev.unit.word.raw} ${host.raw}`);
     }
     return;
@@ -243,7 +243,7 @@ export function enforceOffsets(units: Unit[], directive: boolean, tables: Classi
   let warranted = directive;
   const hinges: HUnit[] = [];
   for (const unit of units) {
-    if (unit.kind !== "h") continue;
+    if (unit.kind !== ROLE.adverb) continue;
     const { word, hosted } = unit.unit;
     const sign = offsetSign(hosted?.bound, hosted?.amount);
     if (isWarrant(word)) warranted = true;
@@ -304,7 +304,7 @@ export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): 
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
-        if (unit.kind !== "h" || unit.unit.hosted) continue;
+        if (unit.kind !== ROLE.adverb || unit.unit.hosted) continue;
         const { word } = unit.unit;
         if (word.family.kind === "say" && word.family.part === "v" && word.ending === ENDING.abstract) throw new ConstructionError("saySpeaker", word.raw);
       }
@@ -363,7 +363,8 @@ function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | und
 /** The role a clause unit fills: a noun phrase's slot, a verb phrase, or its first word's letter; none for a hook or a clause. */
 function unitRole(unit: Unit | undefined): string | undefined {
   if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
-  if (unit.kind === "np") return unit.coord.level;
+  // A role here is its code, as a blank's is (forms-job-role-letters-rows removes this).
+  if (unit.kind === "np") return roleCode(unit.coord.level);
   if (unit.kind === "vp") return "v";
   const pos = edgeWord(unit, "first")?.pos;
   return pos === undefined ? undefined : roleCode(pos);
@@ -403,7 +404,7 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
 
 /** The head of the `/b/` phrase after a hook, the word `hookStandIn` reads (hooks.md#since). */
 function bPhraseHead(next: Unit | undefined): LexWord | undefined {
-  if (next?.kind !== "np" || next.coord.level !== "b") return undefined;
+  if (next?.kind !== "np" || next.coord.level !== ROLE.extraNoun) return undefined;
   const first = next.coord.parts[0]?.items[0];
   return first?.kind === "package" ? first.package.head : undefined;
 }
@@ -419,10 +420,10 @@ export function enforceDependentContent(clause: Clause): void {
   const host = clause.units.at(-1);
   if (host?.kind === "np" && host.coord.parts.some((part) => part.items.length > 1)) return;
   const units = dependent.clause.units;
-  if (!units.every((unit) => unit.kind === "h")) return;
-  const loneSake = units.length === 1 && units[0]!.kind === "h" && units[0]!.unit.word.reading === "sake";
+  if (!units.every((unit) => unit.kind === ROLE.adverb)) return;
+  const loneSake = units.length === 1 && units[0]!.kind === ROLE.adverb && units[0]!.unit.word.reading === "sake";
   if (loneSake) return;
-  const words = units.map((unit) => (unit.kind === "h" ? unit.unit.word.raw : "")).join(" ");
+  const words = units.map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word.raw : "")).join(" ");
   throw new ConstructionError("dependentStanceOnly", `${dependent.orodo.raw} ${words}`);
 }
 
@@ -434,7 +435,7 @@ export function enforceVerbContent(clause: Clause): void {
   const dependent = clause.dependent;
   if (dependent?.orodo.pos !== ROLE.verb) return;
   const first = dependent.clause.units[0];
-  if (first?.kind === "np" && first.coord.level === "b") throw new ConstructionError("standInVerbRecipient", `${dependent.orodo.raw} ${firstWord(first)}`);
+  if (first?.kind === "np" && first.coord.level === ROLE.extraNoun) throw new ConstructionError("standInVerbRecipient", `${dependent.orodo.raw} ${firstWord(first)}`);
 }
 
 function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {
@@ -485,9 +486,9 @@ function enforceSharedRestrictors(shared: readonly CoordShared[]): void {
 function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
   const occasions = restrictorOccasions(units);
   units.forEach((unit, i) => {
-    if (unit.kind !== "h" || unit.unit.word.pos !== ROLE.adverb) return;
+    if (unit.kind !== ROLE.adverb || unit.unit.word.pos !== ROLE.adverb) return;
     const prev = units[i - 1];
-    const before = i === 0 ? lead : prev!.kind === "h" ? undefined : unitWords(prev).at(-1);
+    const before = i === 0 ? lead : prev!.kind === ROLE.adverb ? undefined : unitWords(prev).at(-1);
     enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
   });
 }
@@ -534,7 +535,7 @@ export function citesOneWord(result: ParseResult): boolean {
   const { left } = turn;
   if (left.vocatives.length || left.interjections.length || left.polars.length || left.hook || left.leadForce || left.force) return false;
   const [unit, ...units] = body.clause.units;
-  return unit?.kind === "h" && !units.length && !unit.unit.modifiers.length && !unit.unit.hosted;
+  return unit?.kind === ROLE.adverb && !units.length && !unit.unit.modifiers.length && !unit.unit.hosted;
 }
 
 /**
@@ -543,23 +544,23 @@ export function citesOneWord(result: ParseResult): boolean {
  */
 export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
-  if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === "d" ? "two objects for one verb" : "two recipients for one verb");
+  if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === ROLE.object ? "two objects for one verb" : "two recipients for one verb");
   enforceRespectively(units, tables.inventory);
   let hAsOf = 0;
   let thAsOf = 0;
   units.forEach((unit, i) => {
     // An opening hook of a later clause: hook-jobs.ts finds it from the row that places it (`openingAt`).
     const position = unit.kind === "hook" ? unit.opening : undefined;
-    const hosted = unit.kind === "h" ? unit.unit.hosted : undefined;
-    if (unit.kind === "h" && hosted && (isStandIn(hosted.bound) || (hosted.grounds && isStandIn(hosted.grounds)))) {
+    const hosted = unit.kind === ROLE.adverb ? unit.unit.hosted : undefined;
+    if (unit.kind === ROLE.adverb && hosted && (isStandIn(hosted.bound) || (hosted.grounds && isStandIn(hosted.grounds)))) {
       enforceHostedStandIn(units, i, unit.unit, tables);
     }
-    if (unit.kind === "h") {
+    if (unit.kind === ROLE.adverb) {
       const prev = units[i - 1];
-      enforceHingeStack(prev?.kind === "h" ? prev.unit : undefined, unit.unit);
+      enforceHingeStack(prev?.kind === ROLE.adverb ? prev.unit : undefined, unit.unit);
     }
-    if (unit.kind === "h") enforceSayHost(unit.unit);
-    if (unit.kind === "h" && isAsOfOverlay(unit.unit.word)) {
+    if (unit.kind === ROLE.adverb) enforceSayHost(unit.unit);
+    if (unit.kind === ROLE.adverb && isAsOfOverlay(unit.unit.word)) {
       if (unit.unit.word.pos === ROLE.stance) thAsOf += 1;
       else hAsOf += 1;
     }
@@ -940,7 +941,7 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
         throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
-      const feeling = units.some((unit) => unit.kind === "h" && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+      const feeling = units.some((unit) => unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
@@ -993,7 +994,7 @@ function clauseParts(clause: Clause, tag: string, kind: PartWords): Map<string, 
       if (last) for (const [key, words] of clauseParts(last, `${tag}:${i}:last`, kind)) put(key, words);
       return;
     }
-    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
+    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${roleCode(unit.coord.level)}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
     const hooked = kind.onHost && host !== undefined && (unit.kind === "hook" || clause.units[i - 1]?.kind === "hook");
     if (!hooked) host = own;
     visitUnit(unit, { word: add(hooked ? host! : own) });
@@ -1079,7 +1080,7 @@ type BodyAt = { utteranceIndex: number; bodyIndex: number };
 
 /** The parts of the clause before that a reply's words replace (D5): a `/ɡ/` predicate the predicate, a noun its role, a verb the verb. */
 function replacedParts(clause: Clause): string[] {
-  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
+  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${roleCode(unit.coord.level)}`] : unit.kind === "vp" ? ["verb"] : []));
   if (clause.predicateAdj) replaced.push("predicate");
   return replaced;
 }

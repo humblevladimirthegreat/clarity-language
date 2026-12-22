@@ -5,10 +5,11 @@ import {
   LIST_ENDS,
   type ChainState,
   type ListEnd,
-  type NpSlot,
   type ParserRule,
   type UnitEnd,
 } from "../sentence-shapes.js";
+import type { NpLevel } from "../types.js";
+import { ROLE, roleCode } from "../role-jobs.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import { npPackageBody } from "./package-rules.js";
@@ -44,53 +45,53 @@ export function defineUnitRules(p: GrammarParser): void {
 
   p.unitOpen = unitChainRule(p, "unitOpen", "start", "open");
 
-  p.unitAfterZ = unitChainRule(p, "unitAfterZ", "z", "closed");
+  p.unitAfterZ = unitChainRule(p, "unitAfterZ", ROLE.subject, "closed");
 
-  p.unitAfterZOpen = unitChainRule(p, "unitAfterZOpen", "z", "open");
+  p.unitAfterZOpen = unitChainRule(p, "unitAfterZOpen", ROLE.subject, "open");
 
-  p.unitAfterZShared = unitChainRule(p, "unitAfterZShared", "z", "shared");
+  p.unitAfterZShared = unitChainRule(p, "unitAfterZShared", ROLE.subject, "shared");
 
-  p.unitAfterZBare = unitChainRule(p, "unitAfterZBare", "z", "bare");
+  p.unitAfterZBare = unitChainRule(p, "unitAfterZBare", ROLE.subject, "bare");
 
-  p.unitAfterD = unitChainRule(p, "unitAfterD", "d", "closed");
+  p.unitAfterD = unitChainRule(p, "unitAfterD", ROLE.object, "closed");
 
-  p.unitAfterDOpen = unitChainRule(p, "unitAfterDOpen", "d", "open");
+  p.unitAfterDOpen = unitChainRule(p, "unitAfterDOpen", ROLE.object, "open");
 
-  p.unitAfterDShared = unitChainRule(p, "unitAfterDShared", "d", "shared");
+  p.unitAfterDShared = unitChainRule(p, "unitAfterDShared", ROLE.object, "shared");
 
-  p.unitAfterDBare = unitChainRule(p, "unitAfterDBare", "d", "bare");
+  p.unitAfterDBare = unitChainRule(p, "unitAfterDBare", ROLE.object, "bare");
 
-  p.unitAfterB = unitChainRule(p, "unitAfterB", "b", "closed");
+  p.unitAfterB = unitChainRule(p, "unitAfterB", ROLE.extraNoun, "closed");
 
-  p.unitAfterBOpen = unitChainRule(p, "unitAfterBOpen", "b", "open");
+  p.unitAfterBOpen = unitChainRule(p, "unitAfterBOpen", ROLE.extraNoun, "open");
 
-  p.unitAfterBShared = unitChainRule(p, "unitAfterBShared", "b", "shared");
+  p.unitAfterBShared = unitChainRule(p, "unitAfterBShared", ROLE.extraNoun, "shared");
 
-  p.unitAfterBBare = unitChainRule(p, "unitAfterBBare", "b", "bare");
+  p.unitAfterBBare = unitChainRule(p, "unitAfterBBare", ROLE.extraNoun, "bare");
 
-  p.unitAfterZFree = unitChainRule(p, "unitAfterZFree", "zFree", "closed");
+  p.unitAfterZFree = unitChainRule(p, "unitAfterZFree", "subjectFree", "closed");
 
-  p.unitAfterZFreeOpen = unitChainRule(p, "unitAfterZFreeOpen", "zFree", "open");
+  p.unitAfterZFreeOpen = unitChainRule(p, "unitAfterZFreeOpen", "subjectFree", "open");
 
-  p.unitAfterZFreeShared = unitChainRule(p, "unitAfterZFreeShared", "zFree", "shared");
+  p.unitAfterZFreeShared = unitChainRule(p, "unitAfterZFreeShared", "subjectFree", "shared");
 
-  p.unitAfterZFreeBare = unitChainRule(p, "unitAfterZFreeBare", "zFree", "bare");
+  p.unitAfterZFreeBare = unitChainRule(p, "unitAfterZFreeBare", "subjectFree", "bare");
 
-  p.unitAfterDFree = unitChainRule(p, "unitAfterDFree", "dFree", "closed");
+  p.unitAfterDFree = unitChainRule(p, "unitAfterDFree", "objectFree", "closed");
 
-  p.unitAfterDFreeOpen = unitChainRule(p, "unitAfterDFreeOpen", "dFree", "open");
+  p.unitAfterDFreeOpen = unitChainRule(p, "unitAfterDFreeOpen", "objectFree", "open");
 
-  p.unitAfterDFreeShared = unitChainRule(p, "unitAfterDFreeShared", "dFree", "shared");
+  p.unitAfterDFreeShared = unitChainRule(p, "unitAfterDFreeShared", "objectFree", "shared");
 
-  p.unitAfterDFreeBare = unitChainRule(p, "unitAfterDFreeBare", "dFree", "bare");
+  p.unitAfterDFreeBare = unitChainRule(p, "unitAfterDFreeBare", "objectFree", "bare");
 
-  p.unitAfterBFree = unitChainRule(p, "unitAfterBFree", "bFree", "closed");
+  p.unitAfterBFree = unitChainRule(p, "unitAfterBFree", "extraNounFree", "closed");
 
-  p.unitAfterBFreeOpen = unitChainRule(p, "unitAfterBFreeOpen", "bFree", "open");
+  p.unitAfterBFreeOpen = unitChainRule(p, "unitAfterBFreeOpen", "extraNounFree", "open");
 
-  p.unitAfterBFreeShared = unitChainRule(p, "unitAfterBFreeShared", "bFree", "shared");
+  p.unitAfterBFreeShared = unitChainRule(p, "unitAfterBFreeShared", "extraNounFree", "shared");
 
-  p.unitAfterBFreeBare = unitChainRule(p, "unitAfterBFreeBare", "bFree", "bare");
+  p.unitAfterBFreeBare = unitChainRule(p, "unitAfterBFreeBare", "extraNounFree", "bare");
 
   p.unitAfterV = unitChainRule(p, "unitAfterV", "v", "closed");
 
@@ -147,43 +148,43 @@ function unitChainRulesOf(p: GrammarParser): UnitChainRules {
   return {
     closed: {
       start: p.unit,
-      z: p.unitAfterZ,
-      d: p.unitAfterD,
-      b: p.unitAfterB,
+      [ROLE.subject]: p.unitAfterZ,
+      [ROLE.object]: p.unitAfterD,
+      [ROLE.extraNoun]: p.unitAfterB,
       v: p.unitAfterV,
       g: p.unitAfterG,
       h: p.unitAfterH,
-      zFree: p.unitAfterZFree,
-      dFree: p.unitAfterDFree,
-      bFree: p.unitAfterBFree,
+      subjectFree: p.unitAfterZFree,
+      objectFree: p.unitAfterDFree,
+      extraNounFree: p.unitAfterBFree,
     },
     open: {
       start: p.unitOpen,
       v: p.unitAfterVOpen,
-      z: p.unitAfterZOpen,
-      d: p.unitAfterDOpen,
-      b: p.unitAfterBOpen,
+      [ROLE.subject]: p.unitAfterZOpen,
+      [ROLE.object]: p.unitAfterDOpen,
+      [ROLE.extraNoun]: p.unitAfterBOpen,
       g: p.unitAfterGOpen,
       h: p.unitAfterHOpen,
-      zFree: p.unitAfterZFreeOpen,
-      dFree: p.unitAfterDFreeOpen,
-      bFree: p.unitAfterBFreeOpen,
+      subjectFree: p.unitAfterZFreeOpen,
+      objectFree: p.unitAfterDFreeOpen,
+      extraNounFree: p.unitAfterBFreeOpen,
     },
     shared: {
-      z: p.unitAfterZShared,
-      d: p.unitAfterDShared,
-      b: p.unitAfterBShared,
-      zFree: p.unitAfterZFreeShared,
-      dFree: p.unitAfterDFreeShared,
-      bFree: p.unitAfterBFreeShared,
+      [ROLE.subject]: p.unitAfterZShared,
+      [ROLE.object]: p.unitAfterDShared,
+      [ROLE.extraNoun]: p.unitAfterBShared,
+      subjectFree: p.unitAfterZFreeShared,
+      objectFree: p.unitAfterDFreeShared,
+      extraNounFree: p.unitAfterBFreeShared,
     },
     bare: {
-      z: p.unitAfterZBare,
-      d: p.unitAfterDBare,
-      b: p.unitAfterBBare,
-      zFree: p.unitAfterZFreeBare,
-      dFree: p.unitAfterDFreeBare,
-      bFree: p.unitAfterBFreeBare,
+      [ROLE.subject]: p.unitAfterZBare,
+      [ROLE.object]: p.unitAfterDBare,
+      [ROLE.extraNoun]: p.unitAfterBBare,
+      subjectFree: p.unitAfterZFreeBare,
+      objectFree: p.unitAfterDFreeBare,
+      extraNounFree: p.unitAfterBFreeBare,
     },
   };
 }
@@ -203,9 +204,10 @@ function unitKinds(p: GrammarParser): {
   /** At the `…Free` state of its slot, a kind that may open with a bare tag (`never`), or its form that does not (`only`). */
   free?: "only" | "never";
 }[] {
-  const np = (level: NpSlot) => {
+  const np = (level: NpLevel) => {
     const r = npSet(p, level);
-    const unit = { label: `${level}Coord`, kind: level };
+    // The CST label keeps the slot's letters (forms-job-role-letters-rows removes this).
+    const unit = { label: `${roleCode(level)}Coord`, kind: level };
     const end = (listEnd: ListEnd) => listEnd.replace(/^Grounds/, "").toLowerCase() as UnitEnd;
     // A list whose last bar hosts `barl` ends the main clause, so the chain goes on as at the start (`…Free`).
     const lists = (start: "First" | "Free") =>
@@ -229,9 +231,9 @@ function unitKinds(p: GrammarParser): {
   const notOpen: UnitEnd[] = ["closed", "shared"];
   return [
     { rule: p.islandUnit, label: "islandUnit", state: "start", end: "closed", kind: "start" },
-    ...np("z"),
-    ...np("d"),
-    ...np("b"),
+    ...np(ROLE.subject),
+    ...np(ROLE.object),
+    ...np(ROLE.extraNoun),
     { rule: p.vpCoord, label: "vpCoord", state: "v", end: "closed", kind: "v" },
     { rule: p.vpVerb, label: "vpCoord", state: "v", end: "closed", kind: "v" },
     // A speech-act verb whose sentence follows ends the main clause, so the chain goes on as at the start.

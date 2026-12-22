@@ -108,7 +108,7 @@ type Graded = { word: LexWord; modifiers: LexWord[] };
 
 /** Whether a unit of the earlier clause carries into a reply (D3): not a `/th/` word. The turn's edge is no unit of the clause. */
 function carries(unit: Unit): boolean {
-  return !(unit.kind === "h" && unit.unit.word.pos === ROLE.stance);
+  return !(unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance);
 }
 
 const byAt = (a: LexWord, b: LexWord): number => (a.at ?? 0) - (b.at ?? 0);
@@ -212,13 +212,13 @@ function groupsOf(units: readonly Unit[]): { units: Unit[]; letter?: string }[] 
     const unit = units[i]!;
     const next = units[i + 1];
     if (unit.kind === "hook" && next?.kind === "np" && spoken(next)[0]?.bl) {
-      out.push({ units: [unit, next], letter: next.coord.level });
+      out.push({ units: [unit, next], letter: roleCode(next.coord.level) });
       i++;
       continue;
     }
-    // A group's letter is a noun phrase's level, still its letter until forms-job-role-letters-structure, so a role joins it as its code.
-    const role = unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === "h" ? unit.unit.word.pos : undefined;
-    const letter = unit.kind === "np" ? unit.coord.level : role === undefined ? undefined : roleCode(role);
+    // A group's letter is its role's code, which a blank's role is matched by (forms-job-role-letters-rows removes this).
+    const role = unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
+    const letter = unit.kind === "np" ? roleCode(unit.coord.level) : role === undefined ? undefined : roleCode(role);
     out.push({ units: [unit], ...(letter ? { letter } : {}) });
   }
   return out;
@@ -239,8 +239,8 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
     if (unit.kind === "np" && !spoken(unit)[0]?.bl) roles.add(unit.coord.level);
     else if (unit.kind === "vp") verb = true;
     else if (unit.kind === "predicate" || unit.kind === "gCoord") predicate = true;
-    else if (unit.kind === "h" && isRestrictor(unit.unit.word)) restricts = true;
-    else if (unit.kind === "h" && unit.unit.word.reading === "ability") ables.add(wordKey(unit.unit.word));
+    else if (unit.kind === ROLE.adverb && isRestrictor(unit.unit.word)) restricts = true;
+    else if (unit.kind === ROLE.adverb && unit.unit.word.reading === "ability") ables.add(wordKey(unit.unit.word));
   }
   const occasions = restrictorOccasions(clause.units);
   const listed = new Set<LexWord>();
@@ -248,7 +248,7 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
     if (unit.kind === "np") return !spoken(unit)[0]?.bl && roles.has(unit.coord.level);
     if (unit.kind === "vp") return verb;
     if (unit.kind === "predicate" || unit.kind === "gCoord") return predicate;
-    if (unit.kind !== "h") return false;
+    if (unit.kind !== ROLE.adverb) return false;
     const word = unit.unit.word;
     if (restricts && isRestrictor(word)) {
       for (const occasion of occasions.get(word) ?? []) listed.add(occasion);
@@ -256,7 +256,7 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
     }
     return word.reading === "ability" && ables.has(wordKey(word));
   });
-  return [...gone, ...clause.units.filter((unit) => unit.kind === "h" && listed.has(unit.unit.word))];
+  return [...gone, ...clause.units.filter((unit) => unit.kind === ROLE.adverb && listed.has(unit.unit.word))];
 }
 
 /** What a rebuild collects: the parts to swap, and the place in the rebuilt clause of each word put in. */
@@ -297,7 +297,7 @@ function fill(build: Build, root: Clause, blank: LexWord, group: readonly Unit[]
   if (unit.kind === "vp" && blank.pos === ROLE.verb) return put(unit, [...group]);
   if (unit.kind === "gCoord" && blank.pos === ROLE.adjective) return put(unit, [...group]);
   if (unit.kind === "predicate" && unit.adj.word === blank) return put(unit, [...group]);
-  if (unit.kind === "h" && unit.unit.word === blank) return put(unit, [...group]);
+  if (unit.kind === ROLE.adverb && unit.unit.word === blank) return put(unit, [...group]);
   const [only, ...more] = group;
   if (!only || more.length) return false;
   if (blank.pos === ROLE.adjective && only.kind === "predicate") {
@@ -448,11 +448,11 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
 
     const main = chain.at(-1)!;
     for (const clause of chain) {
-      for (const unit of clause.units) if (!carries(unit) && !(unit.kind === "h" && host?.kind === "word" && unit.unit.word === host.word) && !build.puts.has(unit)) build.puts.set(unit, []);
+      for (const unit of clause.units) if (!carries(unit) && !(unit.kind === ROLE.adverb && host?.kind === "word" && unit.unit.word === host.word) && !build.puts.has(unit)) build.puts.set(unit, []);
     }
     for (const unit of replacedBy(main, lead)) if (!build.puts.has(unit)) build.puts.set(unit, []);
     // The frames over the whole join carry too: the `/h/` words of the clauses that hold the main clause.
-    const above = chain.slice(0, -1).flatMap((clause) => clause.units.filter((unit) => unit.kind === "h"));
+    const above = chain.slice(0, -1).flatMap((clause) => clause.units.filter((unit) => unit.kind === ROLE.adverb));
     const first = spoken(main)[0]?.at ?? 0;
     place(build, lead.flatMap(spoken), first - 0.9, first - 0.1);
     const edited = edit(main, build.puts);

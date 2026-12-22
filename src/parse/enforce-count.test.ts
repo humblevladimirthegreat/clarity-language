@@ -11,6 +11,7 @@ import { enforceCount, readCountRow } from "./enforce-rows.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import type { IslandUnit, Unit } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -94,7 +95,7 @@ describe("enforce-rows: the count dispatcher", () => {
       [counted("islandOneSlot", one), "island", zIsland(), undefined],
       [counted("islandSlotRole", some), "island", zIsland(), undefined],
       [counted("islandOneSlot", one), "island", [...zIsland(), ...bIsland()], "islandOneSlot { … } (z + b)"],
-      [counted("islandSlotRole", some), "island", bIsland().filter((unit) => unit.kind === "h"), "islandSlotRole { … }"],
+      [counted("islandSlotRole", some), "island", bIsland().filter((unit) => unit.kind === ROLE.adverb), "islandSlotRole { … }"],
       [counted("islandOneSlot", one), "island", [...bIsland(), ...bIsland()], undefined],
       // A row runs only over the scope its count names.
       [onUnitList, "island", [], undefined],
@@ -106,7 +107,7 @@ describe("enforce-rows: the count dispatcher", () => {
       [perRole, "unitList", [...zIsland(), ...bIsland()], undefined],
       [perRole, "unitList", [...bIsland(), ...zIsland(), ...bIsland()], "joinlessRun balazun … balazun"],
       // perLetter: one count per letter of a unit's own word; a phrase has none and is not counted.
-      [perLetter, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== "h")], undefined],
+      [perLetter, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== ROLE.adverb)], undefined],
       [perLetter, "clause", [...zIsland(), ...bIsland()], "asOfPerHost hogugem … hogugem"],
       // when: no /h/ word, the count does not apply; one with a single phrase is below min, named by the /h/ word's unit.
       [warrant, "sentence", phrases, undefined],

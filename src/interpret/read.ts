@@ -28,6 +28,7 @@ import type {
   LeftEdge,
   LexWord,
   NpCoord,
+  NpLevel,
   ParseResult,
   TurnWordMods,
   Unit,
@@ -373,7 +374,7 @@ function titleLeft(unit: Unit, clause: Clause): string | undefined {
       return "v";
     case "predicate":
       return "g";
-    case "h":
+    case ROLE.adverb:
       return "h";
     case "np": {
       let pos: string | undefined;
@@ -516,8 +517,8 @@ function isReciprocal(detail: Detail): boolean {
   return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === ENDING.abstract || word.ending === ENDING.concrete);
 }
 
-function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
-  const role = claimRoleOfCode(level);
+function setRole(level: NpLevel, term: Term, here: Here, word?: LexWord): void {
+  const role = claimRoleOfCode(roleCode(level));
   if (here.reading.claim.roles[role]) {
     unread(here, "unplaced", "unit:np", word);
     return;
@@ -531,7 +532,7 @@ function firstWord(coord: NpCoord): LexWord | undefined {
 }
 
 /** A counted noun's number: the noun phrase is one noun whose last `/ɡ/` is a number (numbers.md#counts). */
-function countedNumber(unit: Unit | undefined): { level: "z" | "d" | "b"; number: GPackage } | undefined {
+function countedNumber(unit: Unit | undefined): { level: NpLevel; number: GPackage } | undefined {
   if (unit?.kind !== "np" || unit.coord.parts.length !== 1) return undefined;
   const part = unit.coord.parts[0]!;
   const item = part.items[0];
@@ -554,7 +555,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const end = units[i + 1];
   const counted = countedNumber(units[i - 1]);
   if (hook?.kind !== "hook" || hook.job !== "span" || end?.kind !== "predicate" || !isNumberAdj(end.adj) || !counted) return false;
-  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[claimRoleOfCode(counted.level)];
+  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[claimRoleOfCode(roleCode(counted.level))];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
   const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
@@ -590,7 +591,8 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     // The landmark's head words, as the resolve stage notes them: a point-back hook that resumes one resumes this detail.
     if (hook.key === "hookJob:extraNoun") for (const head of landmarkWords(unit.coord)) here.ctx.hookHosts.set(head, hook);
     // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
-    hook.values["part"] = unit.coord.level;
+    // A reading's part keeps the slot's letters (forms-job-role-letters-rows removes this).
+    hook.values["part"] = roleCode(unit.coord.level);
     sameRoleMember(hook);
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
@@ -640,7 +642,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     case "gCoord":
       here.reading.claim.predicate.push(gTerm(unit.coord, here, clause));
       return;
-    case "h":
+    case ROLE.adverb:
       readH(unit.unit, here, clause);
       return;
     case "linker":
@@ -705,7 +707,7 @@ function islandGroupTerm(reading: Reading): Term {
 /** The first word position in a unit list, for a nested reading's id. */
 function firstAt(units: Unit[]): number {
   for (const unit of units) {
-    const word = unit.kind === "h" ? unit.unit.word : unit.kind === "hook" || unit.kind === "linker" || unit.kind === "writingSpan" ? unit.word : undefined;
+    const word = unit.kind === ROLE.adverb ? unit.unit.word : unit.kind === "hook" || unit.kind === "linker" || unit.kind === "writingSpan" ? unit.word : undefined;
     if (word?.at !== undefined) return word.at;
   }
   return 0;

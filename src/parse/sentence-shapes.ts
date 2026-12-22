@@ -39,6 +39,8 @@ import {
   Z,
 } from "./tokens.js";
 import type { WordShapeHit } from "./word-shape-rows.js";
+import type { NpLevel } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 /** The error a sentence that does not parse throws, with the parser's own errors in `parserErrors`. */
 export class SentenceParseError extends Error {
@@ -58,17 +60,15 @@ export function tokenIs(token: IToken, ...types: TokenType[]): boolean {
   return types.some((type) => tokenMatcher(token, type));
 }
 
-/** A noun-phrase slot: subject `/z/`, object `/d/`, or extra noun `/b/`. */
-export type NpSlot = "z" | "d" | "b";
 /** The noun-phrase slots, as a run-time list. */
-export const NP_SLOTS = ["z", "d", "b"] as const;
+export const NP_SLOTS = [ROLE.subject, ROLE.object, ROLE.extraNoun] as const satisfies readonly NpLevel[];
 
 /**
  * What the last unit of a clause was, which limits the next one (see the `unit` rules). `zFree` (and `dFree`, `bFree`):
  * the main clause ended with a stand-in or `barl` of that slot and no tag, so the next sentence starts as at `start`,
  * except with a bare tag of that slot, which would name the phrase before it (tag-pronouns.md#naming-with-a-tag).
  */
-export type ChainState = "start" | NpSlot | "v" | "g" | "h" | "zFree" | "dFree" | "bFree";
+export type ChainState = "start" | NpLevel | "v" | "g" | "h" | `${NpLevel}Free`;
 /**
  * How a unit ends: `open` when a plain adjective right after it would describe it, `shared` when it is a list whose
  * join shares an adjective, `bare` when it is a list whose join shares nothing (a plain adjective right after it would
@@ -95,13 +95,13 @@ export type PartStart = "First" | "Rest" | "Free";
 
 /** The head tokens of a noun phrase at each slot: a noun, a stand-in, or a written span. */
 export const NP_HEAD = {
-  z: { noun: Z, standIn: OdoZ, standInList: OdoZList, span: WritingSpanZ, tag: TagZ },
-  d: { noun: D, standIn: OdoD, standInList: OdoDList, span: WritingSpanD, tag: TagD },
-  b: { noun: B, standIn: OdoB, standInList: OdoBList, span: WritingSpanB, tag: TagB },
+  [ROLE.subject]: { noun: Z, standIn: OdoZ, standInList: OdoZList, span: WritingSpanZ, tag: TagZ },
+  [ROLE.object]: { noun: D, standIn: OdoD, standInList: OdoDList, span: WritingSpanD, tag: TagD },
+  [ROLE.extraNoun]: { noun: B, standIn: OdoB, standInList: OdoBList, span: WritingSpanB, tag: TagB },
 } as const;
 
 /** The join token that closes a list at each noun-phrase level. */
-export const NP_JOIN = { z: JoinZ, d: JoinD, b: JoinB } as const;
+export const NP_JOIN = { [ROLE.subject]: JoinZ, [ROLE.object]: JoinD, [ROLE.extraNoun]: JoinB } as const;
 /** The `/w/` target (or group of targets) an adjective rule's head names. */
 export function wTargetOfHead(head: TokenType): WTarget | WGroupName {
   const gl = (Object.entries(GGlBefore) as [GlTarget, TokenType][]).find(([, type]) => type === head)?.[0];
@@ -116,7 +116,7 @@ export function wOf(kind: WKind, target: WTarget | WGroupName): TokenType {
 }
 
 /** The `/w/` words before each noun-phrase join word. */
-export const NP_W_TARGET = { z: "JoinZ", d: "JoinD", b: "JoinB" } as const;
+export const NP_W_TARGET = { [ROLE.subject]: "JoinZ", [ROLE.object]: "JoinD", [ROLE.extraNoun]: "JoinB" } as const;
 
 
 /**

@@ -424,10 +424,13 @@ export type NpItem =
    */
   | { kind: "bar"; bar: HUnit; holder?: HUnit };
 
+/** A noun list's slot, by its role's job: the subject, object or extra-noun fence. */
+export type NpLevel = Extract<RoleJob, "subject" | "object" | "extraNoun">;
+
 /** A noun list in one slot, in parts that each end at a join word; a lone phrase is one part with no join. */
 export type NpCoord = {
   /** The slot the list fills. */
-  level: "z" | "d" | "b";
+  level: NpLevel;
   /** `items`, `join`, `shared`: each part's items, the join word that closes them, and the words after it that the list shares. */
   /** `joinModifiers`: `/w/` words right before the join word (respectively `wazem`). */
   /** `factor`: digit `/h/` number after an equative's shared scale (*twice as … as*). */
@@ -488,7 +491,7 @@ export type Unit =
   | { kind: "np"; coord: NpCoord }
   | { kind: "vp"; coord: VpCoord }
   | { kind: "predicate"; adj: GPackage }
-  | { kind: "h"; unit: HUnit }
+  | { kind: Extract<RoleJob, "adverb">; unit: HUnit }
   | { kind: "linker"; word: LexWord }
   | {
       kind: "hook";

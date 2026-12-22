@@ -62,7 +62,7 @@ describe("parse — clause.md beginner", () => {
   });
 
   it("parses unhosted /b/ recipient plus verb", () => {
-    assert.deepEqual(firstUnits("zazozon balazun vezuyol.").map((u) => (u.kind === "np" ? `np:${u.coord.level}` : u.kind)), ["np:z", "np:b", "vp"]);
+    assert.deepEqual(firstUnits("zazozon balazun vezuyol.").map((u) => (u.kind === "np" ? `np:${u.coord.level}` : u.kind)), [`np:${ROLE.subject}`, `np:${ROLE.extraNoun}`, "vp"]);
   });
 
   it("omits yal when recoverable", () => {
@@ -96,13 +96,13 @@ describe("parse — same-role words (same-role-words.md)", () => {
     unitsOf(text).map((unit) => (unit.kind === "hook" ? `hook:${unit.word.reading}` : unit.kind === "np" ? `np:${unit.coord.level}` : unit.kind));
 
   it("reads a listed citation between two phrases of one role as a same-role hook", () => {
-    assert.deepEqual(shape("zazozon abam zahelan vowurol."), ["np:z", "hook:sameRole", "np:z", "vp"]);
-    assert.deepEqual(shape("zazozon vowurol erom vazuvol."), ["np:z", "vp", "hook:sameRole", "vp"]);
+    assert.deepEqual(shape("zazozon abam zahelan vowurol."), [`np:${ROLE.subject}`, "hook:sameRole", `np:${ROLE.subject}`, "vp"]);
+    assert.deepEqual(shape("zazozon vowurol erom vazuvol."), [`np:${ROLE.subject}`, "vp", "hook:sameRole", "vp"]);
   });
 
   it("reads a fronted pair as the word and its blank, with A after it", () => {
-    assert.deepEqual(shape("yel abam zar zazozon vowurol."), ["hook:sameRole", "np:z", "np:z", "vp"]);
-    assert.deepEqual(shape("yel zar abam zazozon vowurol."), ["np:z", "hook:sameRole", "np:z", "vp"]);
+    assert.deepEqual(shape("yel abam zar zazozon vowurol."), ["hook:sameRole", `np:${ROLE.subject}`, `np:${ROLE.subject}`, "vp"]);
+    assert.deepEqual(shape("yel zar abam zazozon vowurol."), [`np:${ROLE.subject}`, "hook:sameRole", `np:${ROLE.subject}`, "vp"]);
   });
 
   it("keeps a lone listed citation a fragment with its ordinary reading", () => {
@@ -169,7 +169,7 @@ describe("parse — multipart names (proper-names.md#multipart-names)", () => {
     assert.equal(label("zazozon gorel bl@<Sam Smith>."), "bl@<Sam Smith>");
     assert.equal(label("zazozon gorel bl[zalazun vezuvel]."), "bl[zalazun vezuvel]");
     const h = parseText("zazozon vowurol. zanaxageran hewem bl<loans>.").utterances[0]!.bodies[1]!.clause.units[1];
-    assert.equal(h?.kind === "h" ? h.unit.hosted?.bound.raw : h?.kind, "bl<loans>");
+    assert.equal(h?.kind === ROLE.adverb ? h.unit.hosted?.bound.raw : h?.kind, "bl<loans>");
     // With no host before it, a span on bl- is rejected as a bl- word is.
     assert.throws(() => parseText("zazozon vowurol bl@<Sam>."), /needs one there/);
   });
@@ -386,8 +386,8 @@ describe("parse — stand-in dependents", () => {
 
   it("parses barl after a channel's offset as its grounds, not a recipient", () => {
     const clause = parseText("zohel galewul thubol blral blarl zalazun vudurul.").utterances[0]!.bodies[0]!.clause;
-    const host = clause.units.find((unit) => unit.kind === "h");
-    assert.deepEqual(host?.kind === "h" ? [host.unit.hosted?.bound.raw, host.unit.hosted?.grounds?.raw] : host?.kind, ["blral", "blarl"]);
+    const host = clause.units.find((unit) => unit.kind === ROLE.adverb);
+    assert.deepEqual(host?.kind === ROLE.adverb ? [host.unit.hosted?.bound.raw, host.unit.hosted?.grounds?.raw] : host?.kind, ["blral", "blarl"]);
     assert.equal(clause.dependent?.orodo.raw, "blarl");
   });
 
@@ -415,7 +415,7 @@ describe("parse — comparatives manner scale", () => {
 describe("parse — spans", () => {
   it("fills a role slot with a written span as one noun head", () => {
     const units = parseText("zazozon vezuyol d[azozon].").utterances[0]!.bodies[0]!.clause.units;
-    const span = units.find((u) => u.kind === "np" && u.coord.level === "d");
+    const span = units.find((u) => u.kind === "np" && u.coord.level === ROLE.object);
     const item = span?.kind === "np" ? span.coord.parts[0]!.items[0] : undefined;
     assert.equal(item?.kind === "package" ? item.package.head.raw : item?.kind, "d[azozon]");
   });
@@ -425,7 +425,7 @@ describe("parse — SVO slots", () => {
   it("parses zar damegun vozulal as subject, object, verb (roles.md)", () => {
     const units = firstUnits("zar duwen vozulal.");
     const shape = units.map((u) => (u.kind === "np" ? [u.coord.level, u.coord.parts.map((p) => [p.join?.raw, p.items.map((i) => (i.kind === "package" ? i.package.head.raw : i.kind))])] : u.kind));
-    assert.deepEqual(shape, [["z", [["zar", []]]], ["d", [[undefined, ["duwen"]]]], "vp"]);
+    assert.deepEqual(shape, [[ROLE.subject, [["zar", []]]], [ROLE.object, [[undefined, ["duwen"]]]], "vp"]);
   });
 });
 
@@ -433,8 +433,8 @@ describe("parse — hosted /w/ before /b/", () => {
   it("parses likeness with /w/ left of host, then /b/", () => {
     const result = parseText("zazozon welazem hewem bladozal vowurol.");
     const units = result.utterances[0]!.bodies[0]!.clause.units;
-    const h = units.find((u) => u.kind === "h");
-    assert.deepEqual(h?.kind === "h" ? [h.unit.modifiers.map((m) => m.raw), h.unit.hosted?.bound.raw] : h?.kind, [["welazem"], "bladozal"]);
+    const h = units.find((u) => u.kind === ROLE.adverb);
+    assert.deepEqual(h?.kind === ROLE.adverb ? [h.unit.modifiers.map((m) => m.raw), h.unit.hosted?.bound.raw] : h?.kind, [["welazem"], "bladozal"]);
   });
 
   it("parses extra-noun hook with restrictor /w/ left of the hook", () => {
@@ -511,21 +511,21 @@ describe("parse — illegal fences", () => {
   it("attaches a number word after a hosted /b/ on /th/ as its amount (signed offset)", () => {
     const result = parseText("zazozon thevum blugorum g-3 vowurol.");
     const unit = result.utterances[0]!.bodies[0]!.clause.units[1]!;
-    assert.deepEqual(unit.kind === "h" ? [unit.unit.hosted?.bound.raw, unit.unit.hosted?.amount?.raw] : unit.kind, ["blugorum", "g-3"]);
+    assert.deepEqual(unit.kind === ROLE.adverb ? [unit.unit.hosted?.bound.raw, unit.unit.hosted?.amount?.raw] : unit.kind, ["blugorum", "g-3"]);
   });
 });
 
 describe("parse — as-of hinges", () => {
   it("parses hosted ledger plus date /b/", () => {
     const result = parseText("zalazun haram henam bl_#22,7 vudurum.");
-    const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "henam");
-    assert.deepEqual(h?.kind === "h" ? [h.unit.word.overlay?.gloss, h.unit.hosted?.bound.raw] : h?.kind, ["as-of.ledger", "bl_#22,7"]);
+    const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "henam");
+    assert.deepEqual(h?.kind === ROLE.adverb ? [h.unit.word.overlay?.gloss, h.unit.hosted?.bound.raw] : h?.kind, ["as-of.ledger", "bl_#22,7"]);
   });
 
   it("parses stance as-of on /th/ beside a clause as-of on /h/", () => {
     const units = parseText("zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.").utterances[0]!.bodies[0]!.clause.units;
-    const th = units.find((u) => u.kind === "h" && u.unit.word.raw === "thenam");
-    assert.deepEqual(th?.kind === "h" ? [th.unit.word.overlay?.gloss, th.unit.hosted?.bound.raw] : th?.kind, ["as-of.ledger", "bl_#22,7"]);
+    const th = units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "thenam");
+    assert.deepEqual(th?.kind === ROLE.adverb ? [th.unit.word.overlay?.gloss, th.unit.hosted?.bound.raw] : th?.kind, ["as-of.ledger", "bl_#22,7"]);
   });
 
   it("parses a fault hinge hosting a stand-in, stacked after only-if", () => {
@@ -535,8 +535,8 @@ describe("parse — as-of hinges", () => {
 
   it("parses as-of resume without /b/", () => {
     const result = parseText("zalazun henam bl_#22,7 vudurul. zazozon henar vowurol.");
-    const h = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === "h");
-    assert.deepEqual(h?.kind === "h" ? [h.unit.word.raw, h.unit.hosted] : h?.kind, ["henar", undefined]);
+    const h = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === ROLE.adverb);
+    assert.deepEqual(h?.kind === ROLE.adverb ? [h.unit.word.raw, h.unit.hosted] : h?.kind, ["henar", undefined]);
   });
 
   it("rejects as-of resume plus /b/", () => {
@@ -573,13 +573,13 @@ describe("parse — as-of hinges", () => {
   it("parses bookmark as-of plus barl dependent", () => {
     const result = parseText("zohel galewum haram theyom bl+ hunom blarl zalazun vudurum.");
     const clause = result.utterances[0]!.bodies[0]!.clause;
-    const h = clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "hunom");
-    assert.deepEqual([h?.kind === "h" ? h.unit.hosted?.bound.raw : h?.kind, clause.dependent?.orodo.raw], ["blarl", "blarl"]);
+    const h = clause.units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "hunom");
+    assert.deepEqual([h?.kind === ROLE.adverb ? h.unit.hosted?.bound.raw : h?.kind, clause.dependent?.orodo.raw], ["blarl", "blarl"]);
   });
 
   it("parses channel plus residue plus as-of", () => {
     const result = parseText("zalazun thevum haram henam bl_#22,7 vudurum.");
-    const hs = result.utterances[0]!.bodies[0]!.clause.units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));
+    const hs = result.utterances[0]!.bodies[0]!.clause.units.flatMap((u) => (u.kind === ROLE.adverb ? [u.unit.word.raw] : []));
     assert.deepEqual(hs, ["thevum", "haram", "henam"]);
   });
 
@@ -592,14 +592,14 @@ describe("parse — as-of hinges", () => {
 
   it("parses event-noun /b/ on as-of", () => {
     const result = parseText("zaral haram henam bludurum");
-    const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "henam");
-    assert.equal(h?.kind === "h" ? h.unit.hosted?.bound.raw : h?.kind, "bludurum");
+    const h = result.utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "henam");
+    assert.equal(h?.kind === ROLE.adverb ? h.unit.hosted?.bound.raw : h?.kind, "bludurum");
   });
 
   it("parses extra-noun resume in as-of /b/", () => {
     const result = parseText("zalazun vowurol el bl_#22,7. xalazun haram henam bl=_#22,7 vudurum.");
-    const second = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "henam");
-    assert.equal(second?.kind === "h" ? second.unit.hosted?.bound.raw : second?.kind, "bl=_#22,7");
+    const second = result.utterances[0]!.bodies[1]!.clause.units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "henam");
+    assert.equal(second?.kind === ROLE.adverb ? second.unit.hosted?.bound.raw : second?.kind, "bl=_#22,7");
   });
 
   it("parses /w/ as-of resume immediately before the adjective", () => {
@@ -668,7 +668,7 @@ describe("parse — comparatives.md bars", () => {
       assert.equal(barOf(text)?.word.raw, raw, text);
     }
     const units = parseText("zazozon dodelx thagom dol gral vozedal.").utterances[0]!.bodies[0]!.clause.units;
-    const object = units.find((u) => u.kind === "np" && u.coord.level === "d");
+    const object = units.find((u) => u.kind === "np" && u.coord.level === ROLE.object);
     assert.deepEqual(object?.kind === "np" ? object.coord.parts.map((p) => p.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind))) : object?.kind, [["package", "thagom"]]);
   });
 
@@ -708,7 +708,7 @@ describe("parse — comparatives.md bars", () => {
       const np = units[0]!;
       const [fence, ranked] = np.kind === "np" ? np.coord.parts : [];
       const series = fence?.join?.family.kind === "joinMarker" && fence.join.family.series;
-      assert.deepEqual([series, ranked?.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind)), units.some((u) => u.kind === "h")], ["everythingBut", ["thubom"], false], text);
+      assert.deepEqual([series, ranked?.items.map((i) => (i.kind === "bar" ? i.bar.word.raw : i.kind)), units.some((u) => u.kind === ROLE.adverb)], ["everythingBut", ["thubom"], false], text);
     }
     // Only the `ua` fences rank as one item; `zul` + kind keeps the bar out. `thubom` then floats, and the list runs
     // past it (join-limits.md#constraints), so the empty `zul` fence opens a list, as without `thubom` (joins.md#right-close).
@@ -721,7 +721,7 @@ describe("parse — comparatives.md bars", () => {
     assert.deepEqual([bar?.hosted?.bound.raw, bar?.hosted?.adjs?.map((a) => a.word.raw)], ["blwozeluyolx", ["guzemel"]]);
     // On the clause too, an adjective after a `/th/` host's `/b/` describes that noun (longer-chains.md#complex-chaining).
     const units = parseText("zazozon thebam blalazun guzemel vowurol.").utterances[0]!.bodies[0]!.clause.units;
-    assert.deepEqual(units.flatMap((u) => (u.kind === "h" ? [u.unit.hosted?.adjs?.map((a) => a.word.raw)] : [])), [["guzemel"]]);
+    assert.deepEqual(units.flatMap((u) => (u.kind === ROLE.adverb ? [u.unit.hosted?.adjs?.map((a) => a.word.raw)] : [])), [["guzemel"]]);
   });
 
   it("keeps the ranked item's hook + /b/ before its bar inside the fence", () => {
@@ -732,7 +732,7 @@ describe("parse — comparatives.md bars", () => {
 
   it("reads a stance word outside the fence on the claim", () => {
     const units = parseText("zazozon zol guzemel thubom.").utterances[0]!.bodies[0]!.clause.units;
-    assert.deepEqual(units.map((u) => u.kind), ["np", "h"]);
+    assert.deepEqual(units.map((u) => u.kind), ["np", ROLE.adverb]);
     assert.ok(units[0]!.kind === "np" && units[0]!.coord.parts[0]!.items.every((i) => i.kind === "package"));
   });
 
@@ -774,7 +774,7 @@ describe("parse — spans.md mention marker", () => {
   });
 
   it("reads -n as the name-string marker", () => {
-    const np = parseText("glegon d<Hamlet> vegugum.").utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "np" && u.coord.level === "d")!;
+    const np = parseText("glegon d<Hamlet> vegugum.").utterances[0]!.bodies[0]!.clause.units.find((u) => u.kind === "np" && u.coord.level === ROLE.object)!;
     const item = np.kind === "np" ? np.coord.parts[0]!.items[0] : undefined;
     assert.equal(item?.kind === "package" ? item.package.glAdjs[0]?.word.overlay?.gloss : item?.kind, "NAME.MENTION");
   });
@@ -814,18 +814,18 @@ describe("parse — contrary to a stance (uom + /th/)", () => {
       "zazozon vowurol uom thebamalazun.",
     ]) {
       const { hook, units } = zoneOf(text);
-      assert.deepEqual([hook.job, hook.zone?.word.pos, units.some((unit) => unit.kind === "h")], ["zone", ROLE.stance, false], text);
+      assert.deepEqual([hook.job, hook.zone?.word.pos, units.some((unit) => unit.kind === ROLE.adverb)], ["zone", ROLE.stance, false], text);
     }
     for (const text of ["zazozon vowurol uom hwuvul.", "zazozon vowurol uom hwuvol."]) {
       const { hook, units } = zoneOf(text);
-      assert.deepEqual([hook.job, hook.zone?.word.family.kind, units.some((unit) => unit.kind === "h")], ["zone", "say", false], text);
+      assert.deepEqual([hook.job, hook.zone?.word.family.kind, units.some((unit) => unit.kind === ROLE.adverb)], ["zone", "say", false], text);
     }
   });
 
   it("holds WANT, PLAN or DECISION after a holder as part of the zone", () => {
     for (const held of ["thalom", "thagom", "thogem"]) {
       const { hook, units } = zoneOf(`zazozon vowurol uom theyomazozon ${held}.`);
-      assert.deepEqual([hook.zone?.word.raw, hook.heldIntention?.raw, units.some((unit) => unit.kind === "h")], ["theyomazozon", held, false], held);
+      assert.deepEqual([hook.zone?.word.raw, hook.heldIntention?.raw, units.some((unit) => unit.kind === ROLE.adverb)], ["theyomazozon", held, false], held);
     }
   });
 
@@ -844,8 +844,8 @@ describe("parse — contrary to a stance (uom + /th/)", () => {
   it("leaves a stance elsewhere in the clause on the claim", () => {
     const { hook, units } = zoneOf("zazozon vowurol uom hwuvul hwuvam.");
     assert.equal(hook.zone?.word.raw, "hwuvul");
-    const claim = units.filter((unit) => unit.kind === "h");
-    assert.deepEqual(claim.map((unit) => unit.kind === "h" && unit.unit.word.raw), ["hwuvam"]);
+    const claim = units.filter((unit) => unit.kind === ROLE.adverb);
+    assert.deepEqual(claim.map((unit) => unit.kind === ROLE.adverb && unit.unit.word.raw), ["hwuvam"]);
   });
 
   it("keeps uom + /b/ as an extra noun", () => {
@@ -856,7 +856,7 @@ describe("parse — contrary to a stance (uom + /th/)", () => {
 
 describe("parse — whose plan or decision (holder)", () => {
   const hUnits = (text: string) =>
-    parseText(text).utterances[0]!.bodies[0]!.clause.units.flatMap((unit) => (unit.kind === "h" ? [unit.unit] : []));
+    parseText(text).utterances[0]!.bodies[0]!.clause.units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit] : []));
 
   it("gives someone else's PLAN or DECISION through a holder, not a /b/", () => {
     for (const mood of ["thagom", "thogem"]) {
@@ -883,7 +883,7 @@ describe("negation scope at a fence or a hinge", () => {
 
   it("keeps a stance join before barl in the main sentence and barl on the hinge", () => {
     const clause = parseText("zazozon veduyol thanam thohem thul blarl zazozon gwozeduyol.").utterances[0]!.bodies[0]!.clause;
-    const hs = clause.units.flatMap((u) => (u.kind === "h" ? [u.unit] : []));
+    const hs = clause.units.flatMap((u) => (u.kind === ROLE.adverb ? [u.unit] : []));
     assert.deepEqual(hs.map((h) => h.word.raw), ["thanam", "thohem", "thul"]);
     assert.deepEqual([hs[1]!.hosted?.bound.raw, hs[1]!.hosted?.afterJoin], ["blarl", true]);
     assert.equal(clause.dependent?.orodo.raw, "blarl");
@@ -891,8 +891,8 @@ describe("negation scope at a fence or a hinge", () => {
 
   it("leaves barl off a hinge that already has its /b/", () => {
     const clause = parseText("zazozon vowurol thahum blerulal thul barl zalazun veruvol.").utterances[0]!.bodies[0]!.clause;
-    const hinge = clause.units.find((u) => u.kind === "h" && u.unit.word.raw === "thahum");
-    assert.equal(hinge?.kind === "h" && hinge.unit.hosted?.bound.raw, "blerulal");
+    const hinge = clause.units.find((u) => u.kind === ROLE.adverb && u.unit.word.raw === "thahum");
+    assert.equal(hinge?.kind === ROLE.adverb && hinge.unit.hosted?.bound.raw, "blerulal");
   });
 });
 
@@ -915,7 +915,7 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
 
   it("fills a hosted /b/ slot with the list that starts right after the host", () => {
     const [, , h] = units("zalazun vehohel hedam bledavol blezahol bal.");
-    const boundJoin = h?.kind === "h" ? h.unit.hosted?.boundJoin : undefined;
+    const boundJoin = h?.kind === ROLE.adverb ? h.unit.hosted?.boundJoin : undefined;
     assert.deepEqual([boundJoin?.members.map((m) => m.raw), boundJoin?.join.raw], [["blezahol"], "bal"]);
   });
 
@@ -928,13 +928,13 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
   it("shares an /h/ after a verb join, but not a /th/ stance", () => {
     const shared = units("zazozon vowurol veruvol val hahunom.")[1]!;
     assert.deepEqual(shared.kind === "vp" ? shared.coord.parts[0]!.shared.map((s) => s.word.raw) : shared.kind, ["hahunom"]);
-    assert.deepEqual(units("zalazun vudurul vul thewom blazozon.").map((u) => u.kind), ["np", "vp", "h"]);
+    assert.deepEqual(units("zalazun vudurul vul thewom blazozon.").map((u) => u.kind), ["np", "vp", ROLE.adverb]);
   });
 
   it("gives barl after a stance join to the hinge", () => {
     const clause = parseText("zazozon vowurol thahum thul blarl zalazun veruvol.").utterances[0]!.bodies[0]!.clause;
     assert.equal(clause.dependent?.orodo.raw, "blarl");
-    assert.ok(!clause.units.some((u) => u.kind === "np" && u.coord.level === "b"));
+    assert.ok(!clause.units.some((u) => u.kind === "np" && u.coord.level === ROLE.extraNoun));
   });
 
   it("ranks a closed ua fence as one item only right after its join", () => {
@@ -954,12 +954,12 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5b)", () 
 
   it("ends the main clause at a stand-in, so a stance join after barl opens the grounds", () => {
     const clause = parseText("zazozon vowurol thahum blarl thul zalazun veruvol.").utterances[0]!.bodies[0]!.clause;
-    assert.deepEqual(clause.units.map((u) => u.kind), ["np", "vp", "h"]);
-    assert.deepEqual(clause.dependent?.clause.units.map((u) => u.kind), ["h", "np", "vp"]);
+    assert.deepEqual(clause.units.map((u) => u.kind), ["np", "vp", ROLE.adverb]);
+    assert.deepEqual(clause.dependent?.clause.units.map((u) => u.kind), [ROLE.adverb, "np", "vp"]);
   });
 
   it("leans a gl- adjective on the noun past the adjectives that describe its /b/", () => {
-    assert.deepEqual(units("glorel blazozon gorel zodozel balazun vowurol.").slice(0, 2).map((u) => (u.kind === "np" ? u.coord.level : u.kind)), ["z", "b"]);
+    assert.deepEqual(units("glorel blazozon gorel zodozel balazun vowurol.").slice(0, 2).map((u) => (u.kind === "np" ? u.coord.level : u.kind)), [ROLE.subject, ROLE.extraNoun]);
   });
 
   it("leans each of several gl- adjectives on the noun or call after them all", () => {

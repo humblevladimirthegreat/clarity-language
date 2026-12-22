@@ -266,7 +266,7 @@ export function visitUnit(unit: Unit, v: Visitor): void {
     case "gCoord":
       visitGCoord(unit.coord, v);
       return;
-    case "h":
+    case ROLE.adverb:
       visitHUnit(unit.unit, v);
       return;
     case "linker":

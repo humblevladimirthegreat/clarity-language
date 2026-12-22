@@ -90,7 +90,8 @@ import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
 import { markerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
-import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs, type NpSlot } from "./sentence-shapes.js";
+import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs } from "./sentence-shapes.js";
+import type { NpLevel } from "./types.js";
 // A cycle (enforce-rows.ts imports enforce.ts, which imports this file): `partnerHolds` is called only while marking, never at load.
 import { partnerHolds } from "./enforce-rows.js";
 import { ENDING } from "./ending-jobs.js";
@@ -339,13 +340,13 @@ function gListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
 }
 
 /** Past a noun's plain adjectives (each with its hosted `/b/`) and the tag that names it, from `next`. */
-function skipNpTail(tokens: IToken[], next: number, level: NpSlot): number {
+function skipNpTail(tokens: IToken[], next: number, level: NpLevel): number {
   for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);
   return tokens[next]?.tokenType === NP_HEAD[level].tag ? next + 1 : next;
 }
 
 /** Past one noun package of a slot from `next` (a `gl-` adjective, the head, what describes it), or `undefined`. */
-function skipNpPackage(tokens: IToken[], next: number, level: NpSlot): number | undefined {
+function skipNpPackage(tokens: IToken[], next: number, level: NpLevel): number | undefined {
   const gl = skipW(tokens, next);
   if (tokens[gl]?.tokenType === GL_OF_SLOT[level]) {
     next = skipHosted(tokens, gl + 1);
@@ -356,7 +357,7 @@ function skipNpPackage(tokens: IToken[], next: number, level: NpSlot): number | 
   return skipNpTail(tokens, next + 1, level);
 }
 
-const GL_OF_SLOT = { z: GGlBefore.Z, d: GGlBefore.D, b: GGlBefore.B } as const;
+const GL_OF_SLOT = { [ROLE.subject]: GGlBefore.Z, [ROLE.object]: GGlBefore.D, [ROLE.extraNoun]: GGlBefore.B } as const;
 
 /**
  * A noun-phrase stand-in is an item of a list when the items after it reach that list's item hook, bar, or join
@@ -385,7 +386,7 @@ function namedStandInTypeAt(tokens: IToken[], at: number): TokenType | undefined
   const level = NP_SLOTS.find((slot) => token.tokenType === NP_HEAD[slot].noun);
   if (!level || !word?.family || word.bl || !isNamedNounStandIn(word)) return undefined;
   const next = skipNpTail(tokens, at + 1, level);
-  const subject = skipNpPackage(tokens, next, "z") !== undefined;
+  const subject = skipNpPackage(tokens, next, ROLE.subject) !== undefined;
   if (!subject && !(tokens[next] && tokenIs(tokens[next]!, V) && allowsImpliedSubject(word))) return undefined;
   let end = next;
   for (let after = skipNpPackage(tokens, end, level); after !== undefined; after = skipNpPackage(tokens, end, level)) end = after;
@@ -420,7 +421,7 @@ function verbStandInTypeAt(token: IToken, before: IToken[], after: IToken[]): To
     const end = after.findIndex((other) => tokenIs(other, ...ends));
     return end < 0 ? after : after.slice(0, end);
   };
-  if (skipNpPackage(upTo(CLAUSE_END), 0, "z") !== undefined) return VStandIn;
+  if (skipNpPackage(upTo(CLAUSE_END), 0, ROLE.subject) !== undefined) return VStandIn;
   // A stand-in ends the verb's clause, so a verb past one belongs to that stand-in's sentence.
   return upTo([...CLAUSE_END, Odo, HostedOdo, LateOdo]).some((other) => tokenIs(other, V)) ? VStandIn : undefined;
 }

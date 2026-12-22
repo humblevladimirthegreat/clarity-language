@@ -148,9 +148,10 @@ export type WordKind = (typeof WORD_KINDS)[number];
 /**
  * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
  * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `h` an `/h/` or `/th/` word, `hook` a hook,
- * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
+ * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join. A row
+ * names the `adverb` unit by its letters `h` (the parser reads it with `roleOfCode`; forms-job-role-letters-rows removes this).
  */
-export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
+export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly (Exclude<Unit["kind"], "adverb"> | "h")[];
 export type UnitKind = (typeof UNIT_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */

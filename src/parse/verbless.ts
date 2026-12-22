@@ -108,18 +108,18 @@ function isEmptyClauseJoin(clause: Clause): boolean {
  */
 export function verblessClaim(clause: Clause, shared: readonly SharedRecord[]): "g" | "place" | undefined {
   if (saysG(clause, shared)) return "g";
-  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
+  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
   return subjectAt >= 0 && hasPlace(clause.units.slice(subjectAt + 1)) ? "place" : undefined;
 }
 
 /** A place hook with its `/b/` among the units after the subject (hooks.md#extra-noun). */
 function hasPlace(rest: readonly Unit[]): boolean {
-  return rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === "b");
+  return rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === ROLE.extraNoun);
 }
 
 /** A verbless claim's `/ɡ/` word: each way a subject has one said of it (`verblessClaim`). */
 function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
-  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === "z");
+  const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
   if (subjectAt < 0) return false;
   if (clause.predicateAdj) return true;
   // A `/ɡ/` predicate, graded or a blank, may come before its subject too (`gamahum zarl zazozon vowurol.`, `yel gar zodozel.`).
@@ -130,7 +130,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   const last = subject.coord.parts.at(-1)?.items.at(-1);
   // `/h/` words before a noun with one `/ɡ/` keep that `/ɡ/` its predicate, as `markPredicateAdj` reads it with none before
   // (`hual zerulal gohem blugalal.`); a name with nothing after keeps its `/ɡ/` words (proper-names.md#multipart-names).
-  const onlyH = (units: readonly Unit[]): boolean => units.every((unit) => unit.kind === "h");
+  const onlyH = (units: readonly Unit[]): boolean => units.every((unit) => unit.kind === ROLE.adverb);
   const onePart = subject.coord.parts.length === 1 && !subject.coord.parts[0]!.join && subject.coord.parts[0]!.items.length === 1;
   if (subjectAt > 0 && onlyH(clause.units.slice(0, subjectAt)) && onlyH(rest) && onePart && last?.kind === "package") {
     const { package: noun } = last;
@@ -146,7 +146,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
     last.package.head.family.kind === "content" &&
     last.package.adjs.length > 1 &&
     last.package.adjs.every((adj) => adj.word.pos === ROLE.adjective) &&
-    rest.every((unit) => unit.kind === "h")
+    rest.every((unit) => unit.kind === ROLE.adverb)
   )
     return true;
   // With no verb, a shared `/ɡ/` after a list's join says what the members are (`zoledel zagedal zal gerulol.`,
@@ -168,8 +168,8 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
  * partners stay part of it (`thomam thobathumum.`, `thudathumum thahum blerulal.`).
  */
 function isLoneSake(clause: Clause): boolean {
-  const stances = clause.units.every((unit) => unit.kind === "h" && unit.unit.word.pos === ROLE.stance);
-  return stances && clause.units.some((unit) => unit.kind === "h" && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
+  const stances = clause.units.every((unit) => unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance);
+  return stances && clause.units.some((unit) => unit.kind === ROLE.adverb && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
 }
 
 /**
@@ -186,7 +186,7 @@ export function isLoneTopic(body: BodyClause): boolean {
 function isReactionTarget(utterance: Utterance): boolean {
   const [hook, target, ...rest] = utterance.bodies[0]!.clause.units;
   if (utterance.left.interjections.length === 0 || rest.length > 0 || utterance.bodies.length !== 1) return false;
-  return hook?.kind === "hook" && hook.job === "extraNoun" && target?.kind === "np" && target.coord.level === "b";
+  return hook?.kind === "hook" && hook.job === "extraNoun" && target?.kind === "np" && target.coord.level === ROLE.extraNoun;
 }
 
 /** An intention adverb: ATTEMPT, a hostless ability word, a say word (can-and-cant.md#intention-adverbs). */
@@ -218,8 +218,8 @@ export function verblessKind(
   const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === SERIES.rankMore || word.family.series === SERIES.not);
   if (command(actWord(utterance.left)) && !(before && command(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
   // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs).
-  const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === "z");
-  const adverbs = clause.units.filter((unit) => unit.kind === "h" && isIntentionAdverb(unit.unit.word));
+  const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
+  const adverbs = clause.units.filter((unit) => unit.kind === ROLE.adverb && isIntentionAdverb(unit.unit.word));
   if (!before && subjects.length === 1 && adverbs.length > 0 && subjects.length + adverbs.length === clause.units.length) return "kept";
   return "shortReply";
 }

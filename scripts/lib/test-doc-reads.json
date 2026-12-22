@@ -7112,7 +7112,7 @@
     "tracked": true
   },
   "src/parse/enforce-count.test.ts": {
-    "hash": "74e41f601ce8",
+    "hash": "db40aa4a0ffc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7134,7 +7134,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "bd9d1407ea35",
+    "hash": "11de57a97325",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7305,7 +7305,7 @@
     "tracked": true
   },
   "src/parse/parse.test.ts": {
-    "hash": "06ee13476cc8",
+    "hash": "8ae156672136",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7368,7 +7368,7 @@
     "tracked": true
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "46743cb7b754",
+    "hash": "68565bdd1aaf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

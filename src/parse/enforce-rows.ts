@@ -17,7 +17,7 @@ import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./typ
 import { checkSlot, type SlotTables, slotMatches, slotRoles, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "./number-body.js";
 import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -563,12 +563,13 @@ function runScope(entry: PlacedRow, words: readonly LexWord[], tables: ClassifyT
  * (`body.clause.units`), so a clause-join member and a dependent sentence are not read. Called once per body.
  */
 export function enforceMainClause(units: readonly Unit[], tables: ClassifyTables): void {
-  enforceScope("mainClause", units.flatMap((unit) => (unit.kind === "h" ? [unit.unit.word] : [])), tables);
+  enforceScope("mainClause", units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : [])), tables);
 }
 
 /** The phrase role a unit fills: an `np` its level, `v` a verb phrase, `g` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */
 export function unitRole(unit: Unit): string | undefined {
-  if (unit.kind === "np") return unit.coord.level;
+  // A row's role is its letters (forms-job-role-letters-rows removes this).
+  if (unit.kind === "np") return roleCode(unit.coord.level);
   if (unit.kind === "vp") return "v";
   if (unit.kind === "predicate" || unit.kind === "gCoord") return "g";
   return undefined;
@@ -813,7 +814,7 @@ type UnitsPredicate = (units: readonly Unit[]) => boolean;
  */
 export function islandHasBinder(units: readonly Unit[]): boolean {
   return units.some((unit) => {
-    if (unit.kind === "h" || unit.kind === "clauseCoord") return true;
+    if (unit.kind === ROLE.adverb || unit.kind === "clauseCoord") return true;
     if (unit.kind === "island") return islandHasBinder(unit.island.units);
     if (unit.kind === "vp") return unit.coord.parts.some((p) => p.join);
     if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
