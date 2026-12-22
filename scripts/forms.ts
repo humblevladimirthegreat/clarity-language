@@ -23,10 +23,15 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { DATA_FORMS_OUTPUT, IDS_OUTPUT, OUTPUT as SETS_OUTPUT, WORD_GRAMMAR } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.js";
+import { type DrillInputs, drillInputs, movedSummary, saveLastRefusal } from "./lib/forms-drill-last.js";
 import { drillSets, throwLine } from "./lib/forms-drill-run.js";
 
-/** The saved per-set result of the last full drill, which `--compare` reads and `--save` writes. */
+/** The saved per-set result of the last full drill, which `--compare` reads and `--save` and `--save-last` write. */
 const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
+/** The last full drill's results and the inputs it ran on, which `--save-last` reads. */
+const LAST = tmpPath("state", "forms-drill-last.json");
+type LastDrill = DrillInputs & { sets: Record<string, SavedSet> };
+const inputsNow = (): DrillInputs => drillInputs(REPO_ROOT, ["src", "data", "docs/grammar"], relative(REPO_ROOT, BASELINE));
 const LOG = ["forms-drill.log"] as const;
 /** The map `--map` writes when no `--out` is given. */
 const MAP = ["forms-map.json"] as const;
@@ -56,6 +61,8 @@ const cli = defineCli({
     "                   exits 1 after its summary.\n" +
     "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only; nothing\n" +
     "                   when a set threw).\n" +
+    "  --drill --save-last  writes the last full drill's results there without running one, and prints how many sets\n" +
+    "                   moved. Refuses unless src/, data/ and docs/grammar/ are committed and as that drill read them.\n" +
     "  --drill --compare  also prints each set whose result differs from src/forms/drill-baseline.json; with sets\n" +
     "                   named, compares only those sets. A full drill takes about 8 minutes.\n" +
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
@@ -85,6 +92,7 @@ const cli = defineCli({
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
     save: { type: "boolean", help: "write the results to src/forms/drill-baseline.json (with a full --drill)" },
+    "save-last": { type: "boolean", help: "with --drill, write the last full drill's results to src/forms/drill-baseline.json, running none" },
     compare: { type: "boolean", help: "compare the results with src/forms/drill-baseline.json; exit 1 when one differs" },
     map: { type: "string", value: "REV", help: "write the map between the inventories of git revision REV and of the working tree" },
     out: { type: "string", value: "PATH", path: true, help: "where --map writes the map (default tmp/state/forms-map.json)" },
@@ -93,7 +101,7 @@ const cli = defineCli({
     worklist: { type: "boolean", help: "with --tag-fragments, list the rules' tags whose fragment has a second reading, on the pages not read yet" },
     apply: { type: "string", value: "FILE", path: true, help: "with --tag-fragments, write the hand tags FILE lists (nothing when a line fails)" },
   },
-  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
+  exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); --save-last refused; with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
 });
 
 /**
@@ -241,6 +249,30 @@ function listWorklist(): void {
   console.log(total ? `${total} tags to read on ${counts.length} pages. Each one's line: ${tmpRel("logs", ...WORKLIST_LOG)}` : "no tag left to read");
 }
 
+/** The saved sets of the baseline file. */
+function readBaseline(): Record<string, SavedSet> {
+  return (JSON.parse(readFileSync(BASELINE, "utf8")) as { sets: Record<string, SavedSet> }).sets;
+}
+
+function writeBaseline(sets: Record<string, SavedSet>): void {
+  writeFileSync(BASELINE, `${JSON.stringify({ sets }, null, 2)}\n`);
+  console.log("saved src/forms/drill-baseline.json");
+}
+
+/** `--drill --save-last`: the last full drill's results as the baseline, when its inputs are the tree's. */
+function saveLast(): void {
+  if (!existsSync(LAST)) return cli.refuse("--save-last found no full drill's results: run --drill --save");
+  const last = JSON.parse(readFileSync(LAST, "utf8")) as LastDrill;
+  const refusal = saveLastRefusal(last, inputsNow());
+  if (refusal !== undefined) {
+    console.log(`--save-last wrote nothing: ${refusal}. Commit src/, data/ and docs/grammar/, then run --drill --save`);
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`against the baseline: ${movedSummary(readBaseline(), last.sets)}`);
+  writeBaseline(last.sets);
+}
+
 async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const drill = flags.drill;
@@ -261,14 +293,19 @@ async function main(): Promise<void> {
   if (flags.all && drill === undefined) return cli.refuse("--all goes with --drill: give --drill SET…");
   if (flags.out !== undefined && flags.map === undefined) return cli.refuse("--out names where --map writes: give --map REV");
   if (flags.map !== undefined) {
-    if (flags.save || flags.compare) return cli.refuse("--save and --compare go with --drill, not --map");
+    if (flags.save || flags["save-last"] || flags.compare) return cli.refuse("--save, --save-last and --compare go with --drill, not --map");
     return writeMap(flags.map, flags.out);
+  }
+  if (flags["save-last"]) {
+    if (!drill || drill.length || flags.save || flags.compare || flags.all) return cli.refuse("--save-last goes with a bare --drill: name no set, --save, --compare or --all");
+    return saveLast();
   }
   if (drill === undefined) return cli.refuse("name a mode: --drill [SET…], --map REV or --tag-fragments (see --help)");
   const sets = drill.length ? drill : Object.keys(GRAMMAR_SETS);
   const unknown = sets.filter((set) => !Object.hasOwn(GRAMMAR_SETS, set));
   if (unknown.length) cli.refuse(`no grammar set ${unknown.join(", ")}`);
   if (flags.save && drill.length) cli.refuse("--save writes a full drill's results: name no set");
+  const inputs = drill.length ? undefined : inputsNow();
   const ctx = drillContext(formsCorpus());
   const saved: Record<string, SavedSet> = {};
   const log: string[] = [];
@@ -293,15 +330,15 @@ async function main(): Promise<void> {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, [...log, summary, ""].join("\n"));
   console.log(`${summary}. Full report: ${tmpRel("logs", ...LOG)}`);
-  if (flags.save && threw) console.log(`wrote no src/forms/drill-baseline.json: ${threw} sets threw, and a baseline without them would pass the next --compare`);
-  else if (flags.save) {
-    writeFileSync(BASELINE, `${JSON.stringify({ sets: saved }, null, 2)}\n`);
-    console.log("saved src/forms/drill-baseline.json");
+  if (inputs && !threw) {
+    mkdirSync(dirname(LAST), { recursive: true });
+    writeFileSync(LAST, `${JSON.stringify({ ...inputs, sets: saved } satisfies LastDrill)}\n`);
   }
+  if (flags.save && threw) console.log(`wrote no src/forms/drill-baseline.json: ${threw} sets threw, and a baseline without them would pass the next --compare`);
+  else if (flags.save) writeBaseline(saved);
   if (flags.compare) {
     if (!existsSync(BASELINE)) throw new Error("forms drill: no src/forms/drill-baseline.json to compare with; run --drill --save");
-    const was = (JSON.parse(readFileSync(BASELINE, "utf8")) as { sets: Record<string, SavedSet> }).sets;
-    const named = Object.fromEntries(Object.entries(was).filter(([set]) => sets.includes(set)));
+    const named = Object.fromEntries(Object.entries(readBaseline()).filter(([set]) => sets.includes(set)));
     const moved = compareLines(named, saved);
     console.log(moved.length ? `against the baseline:\n${moved.map((line) => `  ${line}`).join("\n")}` : "every set matches the baseline");
     if (moved.length) process.exitCode = 1;
