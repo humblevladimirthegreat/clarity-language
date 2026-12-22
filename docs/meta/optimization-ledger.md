@@ -4879,3 +4879,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /for p in [^;]*; do npm run -s grammar-rows -- --render/` or `report /stale stamps|section stamps/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-129 Run the cluster's scoped check before its commit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-21, `9da57bd5b`, `tips-from_forms-job-closed-sets.md` #2
+- **Cause:** in `forms-job-closed-sets` P3, P5 and P6 each ran `verify --changed` after the cluster's commit, where it checks nothing and fails, then paid one or two more calls (reading `--help`, a `--since` rerun) at 90k to 220k context; about 100k weighted; `phase-owner.md` named the check but not that it comes before the commit
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: the check runs before the cluster's commit; committed work takes `verify --since <the phase's first commit>^`)
+- **Expected:** about 100k weighted tokens per run
+- **Watch:** phase owners that check a cluster: whether any runs `verify -- --changed` on a committed tree, and whether committed work is checked with `--since <first commit>^`
+- **Harm:** an owner that runs `--since` where `--changed` would do, or that delays its commit and loses work to a failure
+- **Probe:** `report /--changed[^.]*(committed|checked nothing|did nothing)/i`
+- **Status:** trial
+- **Runs:**
