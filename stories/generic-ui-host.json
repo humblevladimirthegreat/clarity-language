@@ -8,6 +8,17 @@
     "by": "agent",
     "value": 3
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-22T13:42:16.130Z",
+      "by": "agent",
+      "from": 4,
+      "phase": null,
+      "reason": "split: resolution and two applications moved to generic-ui-resolution and generic-ui-two-applications, size 1 each",
+      "to": 2
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

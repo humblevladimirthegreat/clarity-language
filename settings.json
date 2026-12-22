@@ -1,5 +1,5 @@
 {
-  "ceiling": 100,
+  "ceiling": 50,
   "cloudCap": null,
   "contextThreshold": null,
   "focusEpic": "forms-from-rows.md",
