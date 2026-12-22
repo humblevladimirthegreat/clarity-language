@@ -1,7 +1,29 @@
 {
   "created": "2026-12-21T21:47:37.316Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 0
+        },
+        "id": "runner-1",
+        "step": "rebase before phase 1",
+        "usd": 0
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-22T03:14:06.152Z"
   },
   "priority": {
     "at": "2026-12-21T21:47:37.316Z",
