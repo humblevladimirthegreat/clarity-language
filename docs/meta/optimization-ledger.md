@@ -5360,3 +5360,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm run -s typecheck|tsc --noEmit/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-137 Name a wait that works on a background task's output
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `c5c939eda`, `tips-from_forms-spelling-code-types.md` #2
+- **Cause:** in `forms-spelling-code-types` P2 calls 64, 65, 67 and 68 each slept 60 to 110 s and then read two background drills' outputs at 260k to 275k of context, about 140k weighted tokens where one blocking wait costs about 40k; the owner had tried one wait by process name, which `guard-wait-loop` denied, and its reason named no loop that works on a background task's output
+- **Change:** `scripts/hooks/guard-wait-loop.mjs` (its reason names one foreground `until` loop on the last line of the task's output, `[exited with code N]` or `[killed]`; what it denies is unchanged), `scripts/hooks/guard-wait-loop.test.ts`
+- **Expected:** about 100k weighted tokens per run whose owner waits on a long background check
+- **Watch:** agents the `guard-wait-loop` hook fired for: whether their next wait is one foreground `until` loop on the task's output file, or `sleep N; tail` turns
+- **Harm:** a wait on a wrong or missing output file that runs to its 600 s timeout, or an agent that waits while other work was ready
+- **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
+- **Status:** trial
+- **Runs:**
