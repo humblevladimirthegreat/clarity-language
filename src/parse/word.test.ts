@@ -44,7 +44,7 @@ const WORDS: [string, object][] = [
   ["gonumuthael", { pos: ROLE.adjective, ending: "concrete", family: { kind: "x", xFamily: "sake", leftRoots: ["onumu"], stanceVowel: "ae" } }],
   // `ae` is one stack in a feeling word (phonotactics.md#phonotactics).
   ["wuwathuraer", { pos: ROLE.nextDescriber, ending: "resume", family: { kind: "x", xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "u", horizon: "resume", locus: "ae" } }],
-  ["gwuozuduyel", { pos: ROLE.adjective, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "uo", part: "z", rightRoots: ["uduye"] } }],
+  ["gwuozuduyel", { pos: ROLE.adjective, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "uo", part: ROLE.subject, rightRoots: ["uduye"] } }],
   ["zexual", { pos: ROLE.subject, ending: "concrete", family: { kind: "joinMarker", series: "everythingBut", hook: { discourseHook: "replace", extraNoun: "at" } } }],
   ["daoxarayel", { pos: ROLE.object, ending: "concrete", family: { kind: "x", xFamily: "hookPrefix", leftRoots: [], hook: "using", rightRoots: ["araye"] } }],
   ["gaemxohalal", { pos: ROLE.adjective, ending: "concrete", family: { kind: "x", xFamily: "hookPrefix", leftRoots: [], hook: "over", rightRoots: ["ohala"] } }],
@@ -67,10 +67,10 @@ const WORDS: [string, object][] = [
   ["darl", { pos: ROLE.object, ending: "standInLocked", plural: undefined, family: { kind: "joinMarker", series: "and" } }],
   ["darm", { pos: ROLE.object, ending: "standInOpen", plural: undefined, family: { kind: "joinMarker", series: "and" } }],
   ["zuzuzuxogovexadedan", { pos: ROLE.subject, ending: "named", family: { kind: "x", xFamily: "compound", leftRoots: ["uzuzu"], rightRoots: ["ogove", "adeda"] } }],
-  ["zwuzarayel", { pos: ROLE.subject, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "u", part: "z", rightRoots: ["araye"] } }],
-  ["hwuzam", { pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "u", part: "z", answer: "a" } }],
-  ["hwozuduyel", { pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "o", part: "z", rightRoots: ["uduye"] } }],
-  ["dwuther", { pos: ROLE.object, ending: "resume", family: { kind: "x", xFamily: "pointer", leftRoots: [], reachVowel: "u", part: "th", pointerVowel: "e" } }],
+  ["zwuzarayel", { pos: ROLE.subject, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "u", part: ROLE.subject, rightRoots: ["araye"] } }],
+  ["hwuzam", { pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "u", part: ROLE.subject, answer: "a" } }],
+  ["hwozuduyel", { pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], reachVowel: "o", part: ROLE.subject, rightRoots: ["uduye"] } }],
+  ["dwuther", { pos: ROLE.object, ending: "resume", family: { kind: "x", xFamily: "pointer", leftRoots: [], reachVowel: "u", part: ROLE.stance, pointerVowel: "e" } }],
 ];
 
 // Spellings no word has: a bad mark or span, a missing group separator, a code with an exponent, percent or x,

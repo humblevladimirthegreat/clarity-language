@@ -117,7 +117,7 @@ export const grammar = {
       id: "sayWord.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] }, { name: "answer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { code: "part" }, "family.answer": { code: "answer" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { job: "part" }, "family.answer": { code: "answer" } },
       },
     },
 
@@ -141,7 +141,7 @@ export const grammar = {
       id: "RolePointer.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner", "verb"] }, { name: "pointer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["resume", "concrete", "abstract"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { code: "part" }, "family.pointerVowel": { code: "pointer" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.pointerVowel": { code: "pointer" } },
       },
     },
     // Role compound: `w` + label reach + part consonant + stem + ending (`zwazuduyel`, roles.md#role-compounds). The stem
@@ -153,7 +153,7 @@ export const grammar = {
       id: "RoleCompound.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { code: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { code: "stance" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { code: "stance" } },
       },
     },
     // Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).

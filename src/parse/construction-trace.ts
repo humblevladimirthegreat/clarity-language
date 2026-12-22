@@ -111,7 +111,8 @@ function sakeFeatures(word: LexWord, family: XFamily, ids: string[]): void {
 /** A role compound's reach, part, ability, instance and acting-as. */
 function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel) ids.push(`role.scope.${family.reachVowel}`);
-  if (family.part) ids.push(`role.part.${family.part}`);
+  // A construction id keeps the part's letters (forms-job-role-letters-rows removes this).
+  if (family.part) ids.push(`role.part.${roleCode(family.part)}`);
   if (family.stanceVowel) ids.push("role.ability");
   if (word.ending === ENDING.resume) ids.push("role.instance");
   if (word.pos === ROLE.adverb) ids.push("role.actingAs");
@@ -120,7 +121,7 @@ function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
 /** A role pointer's reach, part, vowel and ending. */
 function pointerFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel === "u") ids.push("pointer.scope.u");
-  if (family.part) ids.push(`pointer.part.${family.part}`);
+  if (family.part) ids.push(`pointer.part.${roleCode(family.part)}`); // the id's letters (forms-job-role-letters-rows removes this)
   if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
   if (word.ending === ENDING.concrete) ids.push("pointer.new");
   if (word.ending === ENDING.abstract) ids.push("pointer.share");

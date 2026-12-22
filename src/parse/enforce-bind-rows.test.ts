@@ -23,7 +23,7 @@ const raised = (run: () => void): string | undefined => {
 const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: endingOfCode(ending), family: { kind: "tag", vowels } }) as never;
 const zwal = tag("zwal", "l", ["a"]);
 const zwar = tag("zwar", "r", ["a"]);
-const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
+const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "o" } } as never;
 const zalazun = { raw: "zalazun", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
 const bound = (pronoun: never, kind: AnaphorKind, more: Partial<AnaphorBind> = {}): AnaphorBind => ({ pronoun, kind, ...more });
 
@@ -51,8 +51,8 @@ describe("enforce-bind-rows", () => {
       [unbound, bound(zalazun, "number"), "numberResumeUnbound"],
       [unbound, bound(zalazun, "number", { antecedent: zalazun }), undefined],
       [unbound, bound(zalazun, "content"), undefined],
-      [own, bound(zwuzor, "pointer", { part: "z", pointerVowel: "o", ownSlot: true }), "pointerOwnSlot"],
-      [own, bound(zwuzor, "pointer", { part: "z", pointerVowel: "o", antecedent: zalazun }), undefined],
+      [own, bound(zwuzor, "pointer", { part: ROLE.subject, pointerVowel: "o", ownSlot: true }), "pointerOwnSlot"],
+      [own, bound(zwuzor, "pointer", { part: ROLE.subject, pointerVowel: "o", antecedent: zalazun }), undefined],
       // A pin that resolve marked as after a name raises; a pin with no such name is the one you both know.
       [pinned, bound(zalazun, "content", { pinnedName: true }), "resumeSenseName"],
       [pinned, bound(zalazun, "content"), undefined],
@@ -60,8 +60,8 @@ describe("enforce-bind-rows", () => {
       [anyTopic, bound(zalazun, "topic", { antecedent: zalazun }), "tagUnbound"],
       [tagUnbound, bound(zwar, "tag"), "tagUnbound"],
       [tagUnbound, bound(zwal, "tag"), undefined],
-      [unsaid, bound(zwuzor, "pointer", { part: "z", pointerVowel: "u" }), "pointerUnbound"],
-      [unsaid, bound(zwuzor, "pointer", { part: "z", pointerVowel: "o" }), undefined],
+      [unsaid, bound(zwuzor, "pointer", { part: ROLE.subject, pointerVowel: "u" }), "pointerUnbound"],
+      [unsaid, bound(zwuzor, "pointer", { part: ROLE.subject, pointerVowel: "o" }), undefined],
     ];
     assert.deepEqual(
       cases.map(([r, b]) => raised(() => readBindRow(r, b))),

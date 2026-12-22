@@ -388,9 +388,9 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
   it("shares A's part in the latest earlier event A took part in, in whatever role", () => {
     const { anaphors } = resolveOf("zazozon zwal dalazun vabuvul. zahelan dwam vayebel.");
     const share = anaphors.find((a) => a.pronoun.raw === "dwam");
-    assert.deepEqual([share?.antecedent?.raw, share?.part], ["zazozon", "z"]);
+    assert.deepEqual([share?.antecedent?.raw, share?.part], ["zazozon", ROLE.subject]);
     const object = resolveOf("zazozon zwal vowurol. zalazun dwar vabuvul. zahelan dwam vayebel.").anaphors.find((a) => a.pronoun.raw === "dwam");
-    assert.deepEqual([object?.antecedent?.raw, object?.part], ["dwar", "d"]);
+    assert.deepEqual([object?.antecedent?.raw, object?.part], ["dwar", ROLE.object]);
   });
 
   it("keeps a tag through a topic change, and drops it after a goodbye", () => {
@@ -517,8 +517,8 @@ describe("resolve — topic (topic.md#topic)", () => {
 describe("resolve — role anaphors (roles.md)", () => {
   it("binds a role compound to the prior verb it names, in its part: zwuzozowor the conflict's doer, zwubozuyer the tell's recipient", () => {
     const roles = (text: string) => resolveOf(text).anaphors.map((a) => `${a.kind} ${a.pronoun.raw} ${a.part}→${a.antecedent?.raw}`);
-    assert.deepEqual(roles("zar dugobon vozowol. zwuzozowor varunul."), ["role zwuzozowor z→vozowol"]);
-    assert.deepEqual(roles("zazozon vozuyel. zwubozuyer varunul."), ["role zwubozuyer b→vozuyel"]);
+    assert.deepEqual(roles("zar dugobon vozowol. zwuzozowor varunul."), ["role zwuzozowor subject→vozowol"]);
+    assert.deepEqual(roles("zazozon vozuyel. zwubozuyer varunul."), ["role zwubozuyer extraNoun→vozuyel"]);
   });
 });
 

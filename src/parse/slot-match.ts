@@ -312,7 +312,7 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
   // A role pointer's event vowel and a part consonant (pronouns.md#role-pointers, roles.md#role-compounds): a word with none never matches.
   if (slot.pointerVowel && !listed(slot.pointerVowel, pointerVowelOf(word, bind))) return false;
-  if (slot.part && !listed(slot.part, partOf(word, bind))) return false;
+  if (slot.part && !listed(slotRoles(slot.part), partOf(word, bind))) return false;
   // How many tags a tag pronoun names (`zwaol`, a pair, names two; tag-pronouns.md#tag-pairs).
   if (slot.tagVowels !== undefined && !(word.family.kind === "tag" && word.family.vowels.length === slot.tagVowels)) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).

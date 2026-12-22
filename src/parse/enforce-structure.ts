@@ -289,7 +289,7 @@ export function enforceSayHost(unit: HUnit): void {
   const family = unit.word.family;
   if (family.kind !== "say") return;
   const bound = unit.hosted?.bound;
-  if (bound && family.part !== "v" && !family.reach.includes("e")) {
+  if (bound && family.part !== ROLE.verb && !family.reach.includes("e")) {
     throw new ConstructionError("sayHost", `${unit.word.raw} ${bound.raw}`);
   }
 }
@@ -306,7 +306,7 @@ export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): 
       for (const unit of clause.units) {
         if (unit.kind !== ROLE.adverb || unit.unit.hosted) continue;
         const { word } = unit.unit;
-        if (word.family.kind === "say" && word.family.part === "v" && word.ending === ENDING.abstract) throw new ConstructionError("saySpeaker", word.raw);
+        if (word.family.kind === "say" && word.family.part === ROLE.verb && word.ending === ENDING.abstract) throw new ConstructionError("saySpeaker", word.raw);
       }
     }
   }

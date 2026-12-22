@@ -10,7 +10,7 @@ import type { HookColumn } from "../parse/hook-members.js";
 import type { Series } from "../parse/series-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePart, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePartLetter, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
@@ -223,7 +223,7 @@ export type Slot = {
    * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
    * (`h` in `hwuhowurol`), or a say word's (`d` in `hwudum`). A word with no part never matches.
    */
-  part?: RolePart[];
+  part?: RolePartLetter[];
   /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
   tagVowels?: number;
   /**

@@ -507,7 +507,7 @@ function antecedentResumePieces(word: LexWord, antecedentWord: LexWord, tables: 
       prior.kind === "x" && prior.xFamily === "role"
         ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
         : senseLabel(antecedent, tables, {});
-    return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
+    return [`←${roleFront(family.reachVowel, family.part && roleCode(family.part))}-${stem}`];
   }
   return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
 }
@@ -519,7 +519,7 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   if (family.kind === "x" && family.xFamily === "pointer") {
     // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
     const suffix = word.ending === ENDING.resume ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
-    return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
+    return [`←${pointerFront(family.reachVowel, family.part && roleCode(family.part))}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
   }
   // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
   // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
@@ -563,7 +563,7 @@ export function sensePieces(
   }
   // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Round trip, *Say words*).
   if (family.kind === "say") {
-    return [[labelOf(REACH_VOWEL, family.reach, "say reach"), labelOf(SAY_PART, family.part, "say part"), labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
+    return [[labelOf(REACH_VOWEL, family.reach, "say reach"), labelOf(SAY_PART, roleCode(family.part), "say part"), labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
   }
   if (isResumeWord(word)) {
     const pieces = resumePieces(word, tables, ctx);

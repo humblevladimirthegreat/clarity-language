@@ -878,9 +878,9 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
   it("reserved.pointerShareSelf as its row would state it: a self pointer's share raises, another's does not", () => {
     const row = rejected("reserved.pointerShareSelf", "pointerShareSelf", [{ endings: ["abstract"], pointerVowel: ["o"] }]);
     const dwuzom = word("dwuzom");
-    assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: "z", pointerVowel: "o" })), "pointerShareSelf");
+    assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: ROLE.subject, pointerVowel: "o" })), "pointerShareSelf");
     const dwuzem = word("dwuzem");
-    assert.equal(raised(() => readWordRow(row, dwuzem, tables, { pronoun: dwuzem, kind: "pointer", part: "z", pointerVowel: "e" })), undefined);
+    assert.equal(raised(() => readWordRow(row, dwuzem, tables, { pronoun: dwuzem, kind: "pointer", part: ROLE.subject, pointerVowel: "e" })), undefined);
   });
 
   it("tagPairAssign and reserved.tagPairPlural as their rows would state them: a pair's -l, and a pair's -mx, raise", () => {

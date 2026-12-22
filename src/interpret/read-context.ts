@@ -129,7 +129,8 @@ export function constructionFor(key: string, word?: LexWord): string {
 export const SAY_VALUES = (word: LexWord): Record<string, string> => {
   const family = word.family;
   if (family.kind !== "say") return {};
-  return { reach: family.reach, part: family.part, answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
+  // A reading's `values.part` keeps the part's letters (forms-job-role-letters-rows removes this).
+  return { reach: family.reach, part: roleCode(family.part), answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
 };
 
 /** The shorthand symbol of each speech marker (number-markers.md#writing-preferred-shorthand). */
@@ -486,7 +487,7 @@ export function builtValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
-  if (family.part) values["part"] = family.part;
+  if (family.part) values["part"] = roleCode(family.part); // the reading's letters (forms-job-role-letters-rows removes this)
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   if (family.hook) values["hook"] = extraNounCode(family.hook);

@@ -17,11 +17,18 @@ import type { RoleJob } from "./role-jobs.js";
 export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
 
 /**
- * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
- * undergoer, `b` the extra party), or a quality of the event (`h` manner, `g` state, `th` stance, `w` extent,
- * `y` speech move, `x` outcome, `v` the event itself; role-parts.md#content-of-the-event).
+ * Role word part (roles.md#role-compounds), by its role's job: the slot the participant had in the event (`subject`
+ * doer, `object` undergoer, `extraNoun` the extra party), or a quality of the event (`adverb` manner, `adjective`
+ * state, `stance`, `nextDescriber` extent, `act` speech move, `joiner` outcome, `verb` the event itself;
+ * role-parts.md#content-of-the-event). Compare with `ROLE.subject`, never with letters.
  */
-export type RolePart = "z" | "d" | "b" | "h" | "g" | "th" | "w" | "y" | "x" | "v";
+export type RolePart = RoleJob;
+
+/**
+ * A grammar row slot's part letters (`slot.part`), the default inventory's spelling of a {@link RolePart}; read with
+ * `roleOfCode`. The story forms-job-role-letters-rows names the rows' parts by job and removes it.
+ */
+export type RolePartLetter = "z" | "d" | "b" | "h" | "g" | "th" | "w" | "y" | "x" | "v";
 
 /** Role pointer vowel: `e` same, `a` other, `o` self, `u` unsaid (pronouns.md#role-pointers). */
 export type PointerVowel = "a" | "e" | "o" | "u";
@@ -163,12 +170,13 @@ export type MorphWordFamily =
   | { kind: "tag"; vowels: TagVowel[] }
   /**
    * Say word: `h` + `w` + label reach + whose say + answer + ending (`hwuvam` *you may*, `hwudum` *they refused*;
-   * permission-consent.md#say-words). The part is the doer `z`, the one it's done to `d`, the recipient `b`, or someone over the act `v`.
+   * permission-consent.md#say-words). The part is the doer (`subject`), the one it's done to (`object`), the recipient
+   * (`extraNoun`), or someone over the act (`verb`).
    */
   | { kind: "say"; reach: ReachVowel; part: SayPart; answer: SayAnswer };
 
-/** Whose say a say word gives (permission-consent.md#say-words). */
-export type SayPart = "z" | "d" | "b" | "v";
+/** Whose say a say word gives, by its role's job (permission-consent.md#say-words). */
+export type SayPart = Extract<RoleJob, "subject" | "object" | "extraNoun" | "verb">;
 /** What they said: `a` allow, `u` forbid, `o` require, `e` their call (permission-consent.md#say-words). */
 export type SayAnswer = "a" | "e" | "o" | "u";
 

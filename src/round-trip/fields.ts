@@ -84,7 +84,8 @@ export function wordFields(word: LexWord, inventory: FormInventory, onTerm = fal
     bl: word.bl ? "x" : undefined,
     root: family.kind === "content" ? family.roots.join("") : undefined,
     xFamily: x?.xFamily,
-    part: x?.part ?? (family.kind === "say" ? family.part : undefined),
+    // The record keeps the part's letters (forms-job-role-letters-rows removes this).
+    part: x?.part ? roleCode(x.part) : family.kind === "say" ? roleCode(family.part) : undefined,
     horizon: x?.horizon,
     landmark: x?.landmark ? "x" : undefined,
     approx: x?.approx ? "x" : undefined,

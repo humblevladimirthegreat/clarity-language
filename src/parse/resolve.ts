@@ -969,7 +969,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         const anchor = anchorOf(node.clause);
         if (anchor && ctx.pendingConsequence) {
           const prev = ctx.anchors.at(-1);
-          if (prev) prev.fillers.x = { words: [anchor.predicate] };
+          if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
           ctx.pendingConsequence = false;
         }
         ctx.clauses.push({ anchor, before: ctx.anchors.length });

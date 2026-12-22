@@ -591,7 +591,7 @@ function rolePieces(word: LexWord, family: XFamily, tables: ClassifyTables): str
     pos: word.pos,
   });
   const ability = family.stanceVowel ? `-${labelOf(ABILITY_STANCE, family.stanceVowel, "ability stance")}` : "";
-  return [`${roleFront(family.reachVowel, family.part)}-${host.join("-x-")}${ability}`];
+  return [`${roleFront(family.reachVowel, family.part && roleCode(family.part))}-${host.join("-x-")}${ability}`];
 }
 
 /** A hook prefix: the hook, the seam, then the stem, and any label reach. */

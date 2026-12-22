@@ -6,7 +6,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { unfillSelfChange } from "../learner-name.js";
 import { invariant } from "../assert.js";
 import { peelWordChunk } from "../parse/peel.js";
-import type { LexWord } from "../parse/types.js";
+import type { LexWord, RolePart } from "../parse/types.js";
 import { reglossMarkdown } from "../regloss.js";
 import { reparseSpan, type Example } from "./examples.js";
 import {
@@ -21,6 +21,7 @@ import {
 } from "./query.js";
 import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
 import { endingCode } from "../parse/ending-jobs.js";
+import { roleCode } from "../parse/role-jobs.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
@@ -87,8 +88,9 @@ function mapped(maps: FieldMaps, field: MapField, value: string | undefined): st
   return maps[field]?.get(value);
 }
 
-function partLength(part: string | undefined): number {
-  return part === "th" ? 2 : part ? 1 : 0;
+/** How many characters a role word's part takes: its spelling's. */
+function partLength(part: RolePart | undefined): number {
+  return part ? roleCode(part).length : 0;
 }
 
 function readSurfaceMarker(raw: string, at: number, calendar: boolean | undefined): string | undefined {
