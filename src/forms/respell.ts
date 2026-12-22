@@ -14,7 +14,9 @@ import { actWordJob } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
+import { builtText, locatedParts, type BuiltWord } from "./built.js";
 import { defaultFormInventory } from "./inventory.js";
+import { asSpelling } from "./spelling.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
 export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
@@ -84,7 +86,11 @@ function slotSpelledAs(slot: TradeSlot): TradeSlot {
  * split also takes the lexicon's check: its left root is a dictionary root and the whole stem is not.
  */
 export function respellerParts(word: MorphWord, isRoot?: (root: string) => boolean): WordPart[] {
-  const parts = wordParts(word);
+  return splitHookCite(wordParts(word), isRoot);
+}
+
+/** A word's parts with a root and ending that cite a hook compound laid out as its root, cited ending and hook ({@link respellerParts}). */
+function splitHookCite(parts: WordPart[], isRoot?: (root: string) => boolean): WordPart[] {
   const at = parts.findIndex((part, i) => part.slot === "root" && parts[i + 1]?.slot === "ending");
   if (at < 0) return parts;
   const cite = parts[at]!.letters + parts[at + 1]!.letters;
@@ -134,30 +140,83 @@ function prefixZone(letters: string, to: Inventory): string {
  * only the whole-word rule respells it. A bare restrictor that `parser.TIME_JOINS` spells (`hual`) is its series and
  * ending, so a trade of either respells it as any join word (the drill's traded tables spell that set so too).
  */
-export function spellParts(parts: readonly WordPart[], word: MorphWord, to: Inventory): string {
-  const whole = to.words.get(word.raw);
-  if (whole !== undefined) return whole;
+export function spellParts(parts: readonly WordPart[], to: Inventory): string {
+  return spelledPieces(parts, to).join("");
+}
+
+/** {@link spellParts} in two pieces: the word's front (its role letter and `l`) and the rest; a word spelled whole is all rest. */
+function spelledPieces(parts: readonly WordPart[], to: Inventory): [front: string, rest: string] {
+  const raw = lettersOf(parts);
+  const whole = to.words.get(raw);
+  if (whole !== undefined) return ["", whole];
   // default inventory: the word is the tree's, read before it is respelled
-  if (actWordJob(word.raw, defaultFormInventory())) return word.raw;
-  const prefixLength = parts.findIndex((part) => part.slot !== "pos" && part.slot !== "bound");
-  if (prefixLength > 0) {
-    const prefix = parts.slice(0, prefixLength).map((part) => part.letters).join("");
-    const pos = parts.filter((part) => part.slot === "pos").map((part) => part.letters).join("");
-    const sense = to.senses.get(pos + word.raw.slice(prefix.length));
-    if (sense !== undefined) return prefix + sense;
+  if (actWordJob(asSpelling(raw), defaultFormInventory())) return ["", raw];
+  const joinHook = parts.some((part, i) => part.slot === "hook" && parts[i + 1]?.slot === "seam") && parts.some((part) => part.slot === "series");
+  const found = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot));
+  const at = found < 0 ? parts.length : found;
+  const front = parts.slice(0, at).map((part) => spellPart(part, to, { seamHook: false, joinHook })).join("");
+  if (at > 0 && at < parts.length) {
+    const sense = to.senses.get(roleLetters(parts) + lettersOf(parts.slice(at)));
+    if (sense !== undefined) return [front, sense];
   }
-  const family = word.family;
-  const joinHook = family.kind === "joinMarker" && family.hook !== undefined;
-  const seamHook = joinHook || (family.kind === "x" && family.xFamily === "hookPrefix");
   // A hooked join's join after the seam is spelled as the join word on its role letter is (`hamxual` as `hual`).
   const join = joinHook ? hookedJoinJoin(parts, to) : undefined;
-  return parts
-    .map((part) => {
-      if (join && part.slot === "series") return join;
-      if (join && part.slot === "ending") return "";
-      return spellPart(part, to, { seamHook, joinHook });
-    })
-    .join("");
+  const rest = parts.slice(at).map((part, i) => {
+    if (join && part.slot === "series") return join;
+    if (join && part.slot === "ending") return "";
+    return spellPart(part, to, { seamHook: parts[at + i + 1]?.slot === "seam", joinHook });
+  });
+  return [front, rest.join("")];
+}
+
+/** The letters of `parts` as written, one after another. */
+function lettersOf(parts: readonly WordPart[]): string {
+  return parts.map((part) => part.letters).join("");
+}
+
+/** A word's role letter as written, or nothing. */
+function roleLetters(parts: readonly WordPart[]): string {
+  return lettersOf(parts.filter((part) => part.slot === "pos"));
+}
+
+/**
+ * A built word (built.ts) as `to` spells it: the one step that writes a sequence of codes as text. It takes the rules
+ * a parsed word takes ({@link respellWordAlone}) from the parts it is given: `spellParts`, but for a holder's or a
+ * lateral's anchor (`anchorAt`), which is spelled as its noun is, and a holder's host, which keeps its ending as its
+ * code unless `to` trades the host itself (`Inventory.hosts`). A `written` word is text, which it reads by parse.
+ */
+export function spellSequence(word: BuiltWord, to: Inventory): string {
+  if (word[0]?.slot === "written") return respellWordAlone(builtText(word), DEFAULT_INVENTORY, to);
+  const parts = locatedParts(word);
+  const at = anchorAt(parts);
+  if (at === undefined) return spellParts(splitHookCite(parts, to.isRoot), to);
+  const [host, anchor] = [parts.slice(0, at), parts.slice(at)];
+  const noun: WordPart = { slot: "pos", letters: roleCode(ROLE.subject), value: roleCode(ROLE.subject) };
+  const [, spelled] = spelledPieces(splitHookCite([noun, ...anchor], to.isRoot), to);
+  if (host.at(-1)!.slot === "seam") return spellParts(host, to) + spelled;
+  const sense = lettersOf(host.slice(1));
+  return spellPart(host[0]!, to, { seamHook: false, joinHook: false }) + ((to.hosts ?? to.senses).get(host[0]!.letters + sense) ?? sense) + spelled;
+}
+
+/**
+ * Where a holder's or a lateral's anchor starts in a word's parts: after a host's own ending when letters other than
+ * the plural follow it (holder.md#naming-a-holder), or after a `th` seam that no stance or reach follows
+ * (viewpoint.md#a-side-of-a-facing-person). Undefined for any other word.
+ */
+function anchorAt(parts: readonly WordPart[]): number | undefined {
+  const at = parts.findIndex((part, i) => {
+    const next = parts[i + 1]?.slot;
+    if (next === undefined) return false;
+    return part.slot === "ending" ? next !== "plural" : part.slot === "seam" && part.letters === "th" && next !== "stance" && next !== "reach";
+  });
+  return at < 0 ? undefined : at + 1;
+}
+
+/** A built word's parts, a `written` one's read by parse; undefined for a written word that is none. */
+export function sequenceOf(word: BuiltWord): BuiltWord | undefined {
+  if (word[0]?.slot !== "written") return word;
+  const parsed = tryParseWord(builtText(word));
+  return parsed && respellerParts(parsed).map((part) => ({ slot: part.slot, code: part.value }));
 }
 
 /** A hooked join's series and ending as the sense rule spells the join word on its role letter, or undefined. */
@@ -176,7 +235,7 @@ function hookedJoinJoin(parts: readonly WordPart[], to: Inventory): string | und
 export function respellWord(raw: string, from: Inventory, to: Inventory): string {
   requireDefault(from);
   const word = parseWord(raw);
-  return spellParts(respellerParts(word, to.isRoot), word, to);
+  return spellParts(respellerParts(word, to.isRoot), to);
 }
 
 /**
@@ -194,7 +253,7 @@ export function respellWordAlone(raw: string, from: Inventory, to: Inventory): s
 function spellAlone(parsed: MorphWord, to: Inventory): string {
   const parts = respellerParts(parsed, to.isRoot);
   const { prefix } = splitWord(parts);
-  let next = spellParts(parts, parsed, to);
+  let next = spellParts(parts, to);
   if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
   if (next === parsed.raw) next = spellAnchor(parsed, parts, prefix, to) ?? next;
   return next;
@@ -278,12 +337,12 @@ export function stemOf(raw: string): string | undefined {
  * A content resume in codes on another stem (`delazer` → `dohalar` when `moved` takes `elaze` to `ohala`): the word with
  * its stem as `moved` maps it, or undefined when the word is no content resume or `moved` leaves its stem.
  */
-export function resumeOnStem(word: string, moved: ReadonlyMap<string, string>): string | undefined {
-  const parsed = tryParseWord(word);
-  if (parsed?.family.kind !== "content") return undefined;
-  const { prefix, stem, tail, ending } = splitWord(wordParts(parsed));
-  const to = ending === endingCode(ENDING.resume) ? moved.get(stem) : undefined;
-  return to === undefined ? undefined : prefix + to + tail;
+export function resumeOnStem(word: BuiltWord, moved: ReadonlyMap<string, string>): BuiltWord | undefined {
+  const parts = sequenceOf(word) ?? [];
+  const at = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot as PartSlot));
+  if (parts[at]?.slot !== "root" || parts[at + 1]?.slot !== "ending" || parts[at + 1]!.code !== endingCode(ENDING.resume)) return undefined;
+  const to = moved.get(parts[at]!.code);
+  return to === undefined ? undefined : [...parts.slice(0, at), { slot: "root", code: to }, ...parts.slice(at + 1)];
 }
 
 /**
@@ -328,7 +387,7 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
   for (const anchor of anchors) {
     // An anchor is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`).
     const noun = tryParseWord(`z${anchor}`);
-    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot), noun, to) : undefined;
+    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot), to) : undefined;
     if (next && next !== `z${anchor}`) return raw.slice(0, raw.length - anchor.length) + next.slice(1);
   }
   return undefined;

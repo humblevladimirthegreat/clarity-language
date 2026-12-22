@@ -3,6 +3,7 @@
  * vezuvel thahum blarl. zogozer guzemel.`): a `-rl` pronoun the reader binds to no term in its own sentence, written as
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
+import { builtText } from "../forms/built.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
@@ -20,7 +21,7 @@ function standInGlosses(tables: ClassifyTables): Map<string, string> {
     map = new Map();
     const standIn = new RegExp(`^[a-z]+?[aeiou]{1,2}(?:${STAND_IN_ENDINGS.map(endingCode).join("|")})$`);
     for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (standIn.test(form) && !map.has(form)) map.set(form, gloss);
+      for (const form of [...surfaces].map(builtText)) if (standIn.test(form) && !map.has(form)) map.set(form, gloss);
     }
     byForm.set(tables, map);
   }

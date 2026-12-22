@@ -9,13 +9,14 @@
  * pass-through, labeled brackets, and sentence marks invert structurally. Each candidate line is
  * re-glossed; only a line whose gloss matches the input is returned.
  *
- * The index builds every form in codes, as the default inventory spells it, and glosses it under the code tables
- * (`codeTables`, code-respell.ts), which give it the gloss the tables give its spelling; its forms are held as codes,
- * and a leaf's candidates are written as the tables' inventory spells them in one step (`spellBuilt`, gloss-leaf.ts),
+ * The index builds every form as a sequence of codes, each with its part (`BuiltWord`, built.ts), and glosses it under
+ * the code tables (`codeTables`, code-respell.ts), which give it the gloss the tables give its spelling; it holds the
+ * sequences, and one step writes a leaf's candidates as the tables' inventory spells them (`spellBuilt`, gloss-leaf.ts),
  * so no builder here spells a part (grammar-tables.md#forms-drill).
  */
 
 import { CLOSED } from "../closed-roots.js";
+import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, part, PLURAL, W_SEAM, X_SEAM, type BuiltWord } from "../forms/built.js";
 import { codeTables, spellBuilt } from "../forms/code-respell.js";
 import { type FormInventory, formsOfJobs, membersByJob, perInventory, codesByJob, codesOf } from "../forms/inventory.js";
 import { codeNameLabels, spelledNameLabels } from "../forms/name-labels.js";
@@ -65,8 +66,8 @@ export type GlossIndex = {
   tables: ClassifyTables;
   /** The tables' inventory, which spells the parts of a number word no code table row trades (its marker, digits and number words). */
   inventory: FormInventory;
-  /** Leaf gloss → surface forms that produce it, in codes (the default inventory's spelling). */
-  forms: Map<string, Set<string>>;
+  /** Leaf gloss → the built words that produce it, no two spelled alike in codes. */
+  forms: Map<string, Set<BuiltWord>>;
   /** Sense label (no PoS) → content roots, for resumes. */
   roots: Map<string, Set<string>>;
   /** Sake label → sake root (sakes.md#word-shape), for sake words. */
@@ -78,19 +79,29 @@ export type GlossIndex = {
 /** One gloss that several forms produce, so the gloss alone cannot say which form was meant. */
 export type GlossCollision = { gloss: string; forms: string[] };
 
-function add(map: Map<string, Set<string>>, key: string, value: string): void {
-  let set = map.get(key);
-  if (!set) map.set(key, (set = new Set()));
+/** What an index maps a gloss or a sense to: a built word (`forms`) or a root (`roots`). */
+type Entry = string | BuiltWord;
+
+/** Adds `value` to `set` unless it holds the same root, or a built word spelled alike in codes. */
+function put<T extends Entry>(set: Set<T>, value: T): void {
+  if (typeof value !== "string") for (const had of set) if (typeof had !== "string" && builtText(had) === builtText(value)) return;
   set.add(value);
 }
 
-function glossOne(surface: string, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
+function add<T extends Entry>(map: Map<string, Set<T>>, key: string, value: T): void {
+  let set = map.get(key);
+  if (!set) map.set(key, (set = new Set()));
+  put(set, value);
+}
+
+function glossOne(word: Entry, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
+  const surface = typeof word === "string" ? word : builtText(word);
   try {
     const words = parseWords(surface, tables.wordParser, tables.inventory);
     if (words.length !== 1) return undefined;
-    const word = classify(words[0]!, tables);
-    if (word.raw !== surface) return undefined;
-    return morphGlossFor(word, tables, ctx);
+    const read = classify(words[0]!, tables);
+    if (read.raw !== surface) return undefined;
+    return morphGlossFor(read, tables, ctx);
   } catch (error) {
     // The index tries every spelling in every context: a rejected word, or one with no label in that context, adds nothing.
     if (isParseRejection(error) || error instanceof GlossLabelError) return undefined;
@@ -103,7 +114,7 @@ function glossOne(surface: string, tables: ClassifyTables, ctx: MorphGlossContex
  * (`z-something`) do not show; `undefined` when the surface is not one such word. The surface is built in codes and
  * glossed under the code tables of `tables`, as the index's forms are; so are the three lookups after it.
  */
-export function fillAskGloss(surface: string, tables: ClassifyTables): string | undefined {
+export function fillAskGloss(surface: Entry, tables: ClassifyTables): string | undefined {
   return glossOne(surface, codeTables(tables), { fillAsk: true });
 }
 
@@ -112,7 +123,7 @@ export function fillAskGloss(surface: string, tables: ClassifyTables): string | 
  * `h-only-when` listed, `h-never` bare), which one surface's index entries do not tell apart; `undefined` when the
  * surface is not one such word.
  */
-export function restrictorGloss(surface: string, tables: ClassifyTables, listed: boolean): string | undefined {
+export function restrictorGloss(surface: Entry, tables: ClassifyTables, listed: boolean): string | undefined {
   return glossOne(surface, codeTables(tables), listed ? { restrictorListed: true } : {});
 }
 
@@ -121,7 +132,7 @@ export function restrictorGloss(surface: string, tables: ClassifyTables, listed:
  * how-you-feel.md#feeling-word, with its urge and duration); `undefined` when the surface is not one such word. The
  * index keeps sakes as roots (`GlossIndex.sakes`), not forms, so the realizer asks for one word's gloss here.
  */
-export function sakeGloss(surface: string, tables: ClassifyTables): string | undefined {
+export function sakeGloss(surface: Entry, tables: ClassifyTables): string | undefined {
   return glossOne(surface, codeTables(tables), {});
 }
 
@@ -130,7 +141,7 @@ export function sakeGloss(surface: string, tables: ClassifyTables): string | und
  * `h-episode-event-REQUIRE-rule`, say-reasons.md) or an ability word (`hodaxal` → `h-ABIL-able`,
  * can-and-cant.md#ability); `undefined` when the surface is not one word.
  */
-export function seamGloss(surface: string, tables: ClassifyTables): string | undefined {
+export function seamGloss(surface: Entry, tables: ClassifyTables): string | undefined {
   return glossOne(surface, codeTables(tables), {});
 }
 
@@ -201,8 +212,8 @@ function lazyGlossIndex(tables: ClassifyTables): GlossIndex {
     ...emptyIndex(tables),
     sakes: sakeRoots(tables),
     ability: tables.hostlessAbilityRoot ?? undefined,
-    forms: new FilledOnLookup(fills, "forms", [before.forms, hooked, after.forms, pronouns.forms]),
-    roots: new FilledOnLookup(fills, "roots", [before.roots, after.roots, pronouns.roots]),
+    forms: new FilledOnLookup<BuiltWord>((root) => fills.entries(root).forms, fills, [before.forms, hooked, after.forms, pronouns.forms]),
+    roots: new FilledOnLookup<string>((root) => fills.entries(root).roots, fills, [before.roots, after.roots, pronouns.roots]),
   };
 }
 
@@ -355,26 +366,26 @@ function rowLabels(root: string, tables: ClassifyTables): Set<string> {
 }
 
 /** Closed entries by key, one part of the closed forms in buildGlossIndex's order: a map, or the hooked joins filled on lookup. */
-type ClosedEntries = Pick<ReadonlyMap<string, ReadonlySet<string>>, "get" | typeof Symbol.iterator>;
+type ClosedEntries<T extends Entry> = Pick<ReadonlyMap<string, ReadonlySet<T>>, "get" | typeof Symbol.iterator>;
 
 /**
  * The bare index's `forms` or `roots`: a key's root entries are merged in the first time it is looked up, in walk
  * order, then the closed entries, part by part, as buildGlossIndex lists them; a walk over the map fills every root
  * and every hooked join first. Read-only.
  */
-class FilledOnLookup extends Map<string, Set<string>> {
+class FilledOnLookup<T extends Entry> extends Map<string, Set<T>> {
   private readonly settled = new Set<string>();
   private whole = false;
 
   constructor(
+    private readonly entriesOf: (root: string) => ReadonlyMap<string, ReadonlySet<T>>,
     private readonly fills: RootFills,
-    private readonly part: keyof RootEntries,
-    private readonly closed: readonly ClosedEntries[],
+    private readonly closed: readonly ClosedEntries<T>[],
   ) {
     super();
   }
 
-  override get(key: string): Set<string> | undefined {
+  override get(key: string): Set<T> | undefined {
     return this.settle(key);
   }
 
@@ -387,22 +398,22 @@ class FilledOnLookup extends Map<string, Set<string>> {
     return super.keys();
   }
 
-  override values(): MapIterator<Set<string>> {
+  override values(): MapIterator<Set<T>> {
     this.settleAll();
     return super.values();
   }
 
-  override entries(): MapIterator<[string, Set<string>]> {
+  override entries(): MapIterator<[string, Set<T>]> {
     this.settleAll();
     return super.entries();
   }
 
-  override [Symbol.iterator](): MapIterator<[string, Set<string>]> {
+  override [Symbol.iterator](): MapIterator<[string, Set<T>]> {
     this.settleAll();
     return super[Symbol.iterator]();
   }
 
-  override forEach(callback: (value: Set<string>, key: string, map: Map<string, Set<string>>) => void, thisArg?: unknown): void {
+  override forEach(callback: (value: Set<T>, key: string, map: Map<string, Set<T>>) => void, thisArg?: unknown): void {
     this.settleAll();
     super.forEach(callback, thisArg);
   }
@@ -420,11 +431,11 @@ class FilledOnLookup extends Map<string, Set<string>> {
   }
 
   /** `key`'s forms: its roots' entries in walk order, then the closed ones; kept once the key is settled. */
-  private settle(key: string): Set<string> | undefined {
+  private settle(key: string): Set<T> | undefined {
     if (this.whole || this.settled.has(key)) return super.get(key);
-    const merged = new Set<string>();
-    for (const root of this.fills.rootsFor(key)) for (const value of this.fills.entries(root)[this.part].get(key) ?? []) merged.add(value);
-    for (const part of this.closed) for (const value of part.get(key) ?? []) merged.add(value);
+    const merged = new Set<T>();
+    for (const root of this.fills.rootsFor(key)) for (const value of this.entriesOf(root).get(key) ?? []) put(merged, value);
+    for (const part of this.closed) for (const value of part.get(key) ?? []) put(merged, value);
     const found = merged.size ? merged : undefined;
     if (shapeRowsOverridden()) return found;
     this.settled.add(key);
@@ -435,8 +446,8 @@ class FilledOnLookup extends Map<string, Set<string>> {
   /** Every key, as buildGlossIndex adds them: each root's entries in walk order, then the closed ones. */
   private settleAll(): void {
     if (this.whole) return;
-    const sets = new Map<string, Set<string>>();
-    for (const root of this.fills.all()) for (const [key, values] of this.fills.entries(root)[this.part]) for (const value of values) add(sets, key, value);
+    const sets = new Map<string, Set<T>>();
+    for (const root of this.fills.all()) for (const [key, values] of this.entriesOf(root)) for (const value of values) add(sets, key, value);
     for (const part of this.closed) for (const [key, values] of part) for (const value of values) add(sets, key, value);
     super.clear();
     for (const [key, set] of sets) super.set(key, set);
@@ -453,14 +464,14 @@ class FilledOnLookup extends Map<string, Set<string>> {
  * hook's joins when it starts with that front and label. A hook the grid gives no label is glossed at once and found
  * by its keys. `codes` are code tables. Read-only: a lookup returns the forms in indexHookedJoinForms's order.
  */
-class HookedJoinFills implements ClosedEntries {
+class HookedJoinFills implements ClosedEntries<BuiltWord> {
   private readonly groups: HookedJoinGroup[];
   /** A front and hook label (`z-by`) → the groups whose glosses start with it, in order. */
   private readonly byLabel = new Map<string, number[]>();
   /** A key → the groups the grid gives no label whose entries hold it, in order. */
   private readonly unlabeledByKey = new Map<string, number[]>();
-  private readonly filled = new Map<number, Map<string, Set<string>>>();
-  private whole: Map<string, Set<string>> | undefined;
+  private readonly filled = new Map<number, Map<string, Set<BuiltWord>>>();
+  private whole: Map<string, Set<BuiltWord>> | undefined;
 
   constructor(private readonly codes: ClassifyTables) {
     this.groups = hookedJoinGroups(codes);
@@ -479,20 +490,20 @@ class HookedJoinFills implements ClosedEntries {
   }
 
   /** `key`'s forms, in indexHookedJoinForms's order; `undefined` when no hooked join glosses as it. */
-  get(key: string): Set<string> | undefined {
+  get(key: string): Set<BuiltWord> | undefined {
     const groups = new Set(this.unlabeledByKey.get(key));
     // The key up to each `-` or `.`, and whole: `z-by-x-wh` may need the hooks labeled `by` under `/z/`.
     for (let end = 1; end <= key.length; end++) {
       if (end < key.length && key[end] !== "-" && key[end] !== ".") continue;
       for (const at of this.byLabel.get(key.slice(0, end)) ?? []) groups.add(at);
     }
-    const found = new Set<string>();
-    for (const at of [...groups].sort((a, b) => a - b)) for (const value of this.entries(at).get(key) ?? []) found.add(value);
+    const found = new Set<BuiltWord>();
+    for (const at of [...groups].sort((a, b) => a - b)) for (const value of this.entries(at).get(key) ?? []) put(found, value);
     return found.size ? found : undefined;
   }
 
   /** Every key, as indexHookedJoinForms adds them: every group glossed first. */
-  *[Symbol.iterator](): MapIterator<[string, Set<string>]> {
+  *[Symbol.iterator](): MapIterator<[string, Set<BuiltWord>]> {
     let whole = this.whole;
     if (!whole) {
       whole = new Map();
@@ -503,7 +514,7 @@ class HookedJoinFills implements ClosedEntries {
   }
 
   /** A group's forms by gloss, glossed the first time; kept only while the grammar's shape rows are in place. */
-  private entries(at: number): Map<string, Set<string>> {
+  private entries(at: number): Map<string, Set<BuiltWord>> {
     const kept = this.filled.get(at);
     if (kept) return kept;
     const index = emptyIndex(this.codes);
@@ -535,7 +546,7 @@ export function seriesGlossIndex(tables: ClassifyTables): GlossIndex {
 
 /** A copy a caller may add to: new maps and sets, each in the same insertion order. */
 function copyGlossIndex(index: GlossIndex): GlossIndex {
-  const copySets = (map: Map<string, Set<string>>) => new Map([...map].map(([key, set]) => [key, new Set(set)]));
+  const copySets = <T extends Entry>(map: Map<string, Set<T>>) => new Map([...map].map(([key, set]) => [key, new Set(set)]));
   return {
     tables: index.tables,
     inventory: index.inventory,
@@ -607,8 +618,8 @@ function sakeRoots(tables: ClassifyTables): Map<string, string> {
 function indexPronounForms(index: GlossIndex, codes: ClassifyTables, inventory: FormInventory): void {
   const spelled = membersByJob(inventory, "closed.pronoun");
   for (const [job, code] of Object.entries(codesByJob("closed.pronoun"))) {
-    for (const prefix of LEAF_FRONTS.map(frontCode)) {
-      const surface = `${prefix}${code}`;
+    for (const front of LEAF_FRONTS) {
+      const surface = built(frontParts(front), memberParts(code));
       const gloss = glossOne(surface, codes, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
@@ -619,7 +630,7 @@ function indexPronounForms(index: GlossIndex, codes: ClassifyTables, inventory: 
 
 /** The same-role words (same-role-words.md): a listed citation glosses as its relation only inside a clause. */
 function indexSameRoleForms(index: GlossIndex, codes: ClassifyTables): void {
-  for (const row of codes.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), row.senseForm);
+  for (const row of codes.overlays.values()) if (row.pos === SAME_ROLE_POS) add(index.forms, sameRoleLabel(row), memberParts(row.senseForm));
 }
 
 /**
@@ -635,7 +646,7 @@ function indexOverlayForms(index: GlossIndex, codes: ClassifyTables): void {
     // A same-role row is a citation with no role letter, indexed apart (`indexSameRoleForms`).
     if (row.pos === SAME_ROLE_POS) continue;
     for (const front of [row.pos, ...(row.role === ROLE.adjective ? [frontCode(LEFT_BOUND)] : [])]) {
-      const surface = `${front}${row.senseForm}`;
+      const surface = built(frontPartsOf(front), memberParts(row.senseForm));
       for (const ctx of CONTEXTS) {
         const gloss = glossOne(surface, codes, ctx);
         if (gloss) add(index.forms, gloss, surface);
@@ -646,11 +657,14 @@ function indexOverlayForms(index: GlossIndex, codes: ClassifyTables): void {
 }
 
 function indexSeriesForms(index: GlossIndex, codes: ClassifyTables): void {
+  const hooks = new Map(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)).map((hook) => [hook, [part("hook", hook)]] as [string, BuiltWord])));
   for (const series of indexSeries(codes.inventory)) {
     for (const ending of joinEndings(codes.inventory)) {
       // A hosted `bl-` join is a whole landmark (`hewom blar`, `zexual blual`).
-      for (const prefix of [...LEAF_FRONTS.filter((front) => front !== LEFT_BOUND).map(frontCode), ""]) {
-        const surface = `${prefix}${series}${ending}`;
+      for (const front of [...LEAF_FRONTS.filter((front) => front !== LEFT_BOUND), undefined]) {
+        const join = built(frontParts(front), part("series", series), part("ending", ending));
+        // With no role letter the letters are a hook word's (`al`), one code.
+        const surface = front === undefined ? (hooks.get(builtText(join)) ?? join) : join;
         for (const ctx of CONTEXTS) {
           const gloss = glossOne(surface, codes, ctx);
           if (gloss) add(index.forms, gloss, surface);
@@ -675,7 +689,7 @@ function indexHookedJoinForms(index: GlossIndex, codes: ClassifyTables): void {
 const HOOKED_JOIN_CONTEXTS: MorphGlossContext[] = [{}, { fillAsk: true }, { standaloneJoin: true }];
 
 /** Each of `surfaces`, hooked joins in codes, in its three contexts, glossed under the code tables `codes`. */
-function indexHookedJoins(index: GlossIndex, surfaces: readonly string[], codes: ClassifyTables): void {
+function indexHookedJoins(index: GlossIndex, surfaces: readonly BuiltWord[], codes: ClassifyTables): void {
   for (const surface of surfaces) {
     for (const ctx of HOOKED_JOIN_CONTEXTS) {
       const gloss = glossOne(surface, codes, ctx);
@@ -685,7 +699,7 @@ function indexHookedJoins(index: GlossIndex, surfaces: readonly string[], codes:
 }
 
 /** One hook under one front with every join it takes, as {@link indexHookedJoinForms} spells them, in its order. */
-type HookedJoinGroup = { front: LeafFront; pos: Pos; hook: Code; surfaces: string[] };
+type HookedJoinGroup = { front: LeafFront; pos: Pos; hook: Code; surfaces: BuiltWord[] };
 
 /**
  * The hooked joins {@link indexHookedJoinForms} glosses, by front and hook in its order: every hook on **-l**, **-m**,
@@ -700,23 +714,25 @@ function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
     ),
     ...codesOf(hookedJoinHookSpellings),
   ])];
-  const joins = indexSeries(codes.inventory).flatMap((series) => [`${series}${endingCode(ENDING.concrete)}`, `${series}${endingCode(ENDING.abstract)}`, `${series}${endingCode(ENDING.resume)}`, `${series}${endingCode(ENDING.resume)}x`]);
-  const spell = (front: LeafFront, hook: string, join: string) => `${frontCode(front)}${hook.slice(0, -1)}${hook.endsWith(endingCode(ENDING.concrete)) ? "" : hook.slice(-1)}x${join}`;
-  const group = (front: LeafFront, pos: Pos, hook: Code, joins: readonly string[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => spell(front, hook, join)) });
+  const joins = indexSeries(codes.inventory).flatMap((series) => {
+    const [vowels, resume] = [part("series", series), endingPart(ENDING.resume)];
+    return [[vowels, endingPart(ENDING.concrete)], [vowels, endingPart(ENDING.abstract)], [vowels, resume], [vowels, resume, PLURAL]];
+  });
+  const group = (front: LeafFront, pos: Pos, hook: Code, joins: readonly BuiltWord[]): HookedJoinGroup => ({ front, pos, hook, surfaces: joins.map((join) => built(frontParts(front), part("hook", hook), X_SEAM, join)) });
   return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
     ...([ROLE.subject, ROLE.object, ROLE.extraNoun, HOSTED] as const).flatMap((front) => hooks.map((hook) => group(front, front === HOSTED ? ROLE.extraNoun : front, hook, joins))),
-    ...[...codesOf(timeHooks)].map((hook) => group(ROLE.adverb, ROLE.adverb, hook, [...codesOf(timeJoins)])),
+    ...[...codesOf(timeHooks)].map((hook) => group(ROLE.adverb, ROLE.adverb, hook, [...codesOf(timeJoins)].map(memberParts))),
   ];
 }
 
 /** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`, in codes. */
 function indexSayForms(index: GlossIndex, codes: ClassifyTables): void {
   for (const reach of ["a", "e", "o", "u", "ao", "ae", "oe", "ua", "uo", "ue"]) {
-    for (const part of [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb].map(roleCode)) {
+    for (const whose of [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb]) {
       for (const answer of ["a", "e", "o", "u"]) {
-        for (const ending of [ENDING.concrete, ENDING.abstract, ENDING.resume].map(endingCode)) {
-          const surface = `${roleCode(ROLE.adverb)}w${reach}${part}${answer}${ending}`;
+        for (const ending of [ENDING.concrete, ENDING.abstract, ENDING.resume]) {
+          const surface = built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), part("part", roleCode(whose)), part("answer", answer), endingPart(ending));
           const gloss = glossOne(surface, codes, {});
           if (gloss) add(index.forms, gloss, surface);
         }
@@ -734,14 +750,15 @@ function indexSayForms(index: GlossIndex, codes: ClassifyTables): void {
 export function indexRootForms(index: GlossIndex, root: string, tables: ClassifyTables): void {
   const codes = codeTables(tables);
   const hooked = /[lmn]$/.test(root);
-  for (const ending of hooked ? [""] : glossEndings(codes.inventory)) {
-    for (const prefix of [...LEAF_FRONTS.map(frontCode), ""]) {
-      const surface = `${prefix}${root}${ending}`;
+  const stem = hooked ? root.slice(0, -1) : root;
+  for (const ending of hooked ? [root.slice(-1)] : glossEndings(codes.inventory)) {
+    for (const front of [...LEAF_FRONTS, undefined]) {
+      const surface = built(frontParts(front), part("root", stem), part("ending", ending));
       const gloss = glossOne(surface, codes, {});
       if (!gloss) continue;
       add(index.forms, gloss, surface);
       const body = leafLabel(gloss);
-      add(index.roots, body, hooked ? root.slice(0, -1) : root);
+      add(index.roots, body, stem);
     }
   }
 }
@@ -756,7 +773,7 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
   for (const line of lines) {
     try {
       for (const { raw, gloss } of morphGlossWords(line, codes, parses?.get(line))) {
-        if (!gloss.includes("[") && !raw.includes("[")) add(index.forms, gloss, raw);
+        if (!gloss.includes("[") && !raw.includes("[")) add(index.forms, gloss, [part("written", raw)]);
       }
     } catch (error) {
       // Rejected doc lines contribute nothing.
@@ -772,25 +789,25 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
  */
 export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
   const codes = codeTables(tables);
-  const forms = new Map<string, Set<string>>();
+  const forms = new Map<string, Set<BuiltWord>>();
   // Each root + ending surface's gloss, read once here and again by builtFrontClashes.
   const glosses = new Map<string, string>();
   const roots = new Set<string>([...codes.published.keys(), ...codes.compounds.keys()]);
   for (const root of roots) {
     for (const ending of glossEndings(codes.inventory)) {
-      for (const prefix of NAME_FRONTS.map(frontCode)) {
-        const surface = `${prefix}${root}${ending}`;
+      for (const front of NAME_FRONTS) {
+        const surface = built(frontParts(front), part("root", root), part("ending", ending));
         const gloss = glossOne(surface, codes, {});
         if (!gloss) continue;
-        glosses.set(surface, gloss);
+        glosses.set(builtText(surface), gloss);
         add(forms, gloss, surface);
       }
     }
   }
-  const spelled = (set: Iterable<string>) => [...new Set([...set].map((form) => spellBuilt(form, tables)))].sort();
+  const spelled = (set: Iterable<BuiltWord>) => [...new Set([...set].map((form) => spellBuilt(form, tables)))].sort();
   return [
     ...[...forms].filter(([, set]) => set.size > 1).map(([gloss, set]) => ({ gloss, forms: spelled(set) })),
-    ...builtFrontClashes(codes, roots, glosses).map(({ gloss, forms }) => ({ gloss, forms: spelled(forms) })),
+    ...builtFrontClashes(codes, roots, glosses).map(([gloss, set]) => ({ gloss, forms: spelled(set) })),
   ].sort((a, b) => a.gloss.localeCompare(b.gloss));
 }
 
@@ -818,36 +835,38 @@ function builtFrontClashes(
   tables: ClassifyTables,
   roots: ReadonlySet<string>,
   glosses: ReadonlyMap<string, string>,
-): GlossCollision[] {
+): [gloss: string, forms: Set<BuiltWord>][] {
   const stem = [...tables.published.keys()][0];
   if (!stem) return [];
-  const fronts = new Map<string, string>();
+  const fronts = new Map<string, BuiltWord>();
   const bodies = [
-    ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => `${marker}${exp}`)),
-    ...LABELED_BODIES,
-    ...HOOK_VOWELS.map((vowels) => `${vowels}${endingCode(ENDING.abstract)}`),
+    ...DIGITLESS_MARKERS.flatMap((marker) => DIGITLESS_EXPONENTS.map((exp) => built(part("marker", marker), part("digits", exp)))),
+    ...LABELED_BODIES.map((body) => part("digits", body)),
+    ...HOOK_VOWELS.map((vowels) => part("hook", joinCodes(asCode(vowels), endingCode(ENDING.abstract)))),
   ];
-  const noun = roleCode(ROLE.subject);
+  const noun = frontParts(ROLE.subject);
+  const tail = [X_SEAM, part("root", stem), endingPart(ENDING.concrete)];
   /** The label before the last `-x-` of a built noun's gloss, or undefined for a surface that glosses as none. */
-  const frontLabel = (surface: string): string | undefined => {
+  const frontLabel = (surface: BuiltWord): string | undefined => {
     const gloss = glossOne(surface, tables, {});
     return gloss && leafPattern("(.+)-x-.*", [ROLE.subject]).exec(gloss)?.[2];
   };
   for (const body of bodies) {
-    const surface = `${noun}${body}x${stem}${endingCode(ENDING.concrete)}`;
+    const surface = built(noun, body, tail);
     const label = frontLabel(surface);
     if (label) fronts.set(label, surface);
   }
-  const clashes = new Map<string, Set<string>>();
+  const clashes = new Map<string, Set<BuiltWord>>();
   for (const root of roots) {
-    const senses = new Map<string, string>();
-    const front = frontLabel(`${noun}${root}x${stem}${endingCode(ENDING.concrete)}`);
-    if (front) senses.set(front, `${noun}${root}x${stem}${endingCode(ENDING.concrete)}`);
+    const senses = new Map<string, BuiltWord>();
+    const compound = built(noun, part("root", root), tail);
+    const front = frontLabel(compound);
+    if (front) senses.set(front, compound);
     for (const ending of codesOf(glossEndings)) {
       for (const front of NAME_FRONTS) {
         if (tables.overlays.has(overlayKey(front === LEFT_BOUND ? ROLE.adjective : front, heldSpelling(root, ending)))) continue;
-        const surface = `${frontCode(front)}${root}${ending}`;
-        const gloss = glosses.get(surface);
+        const surface = built(frontParts(front), part("root", root), part("ending", ending));
+        const gloss = glosses.get(builtText(surface));
         const body = gloss && leafLabel(gloss);
         if (body) senses.set(body, surface);
       }
@@ -857,7 +876,7 @@ function builtFrontClashes(
       if (built) for (const form of [built, surface]) add(clashes, sense, form);
     }
   }
-  return [...clashes].map(([gloss, set]) => ({ gloss, forms: [...set].sort() }));
+  return [...clashes];
 }
 
 /**

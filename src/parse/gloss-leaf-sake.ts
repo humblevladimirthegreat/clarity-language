@@ -1,8 +1,9 @@
 /** Leaf family: sake words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { built, frontParts, part, TH_SEAM, type BuiltWord } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontCode, splitLeaf } from "./leaf-front.js";
+import { splitLeaf } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
 import { endingCode } from "./ending-jobs.js";
 import type { Ending } from "./types.js";
@@ -25,13 +26,13 @@ const DURATION = byLabelOfEnding(EMOTION_DURATION);
  * A sake word (sakes.md#word-shape): role letter (`th`, `w` or `g`, sakes.md#sake-inventory), sake root, `th`, the
  * stance vowel, and the ending its grain names (`g-competence-met-for-a-while` → `guwatham`, `th-relatedness-ought-unasked` → `thawethem`). A feeling tail
  * (how-you-feel.md#feeling-word) turns the grain ending mid-word and adds the urge vowels and the duration ending
- * (`w-relatedness-unmet-modifiable-AIMED-LINGERING` → `wawethumem`). In codes.
+ * (`w-relatedness-unmet-modifiable-AIMED-LINGERING` → `wawethumem`).
  */
-export function sakeCandidates(core: string, index: GlossIndex): string[] {
+export function sakeCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const { front, label } = splitLeaf(core);
   if (front !== ROLE.stance && front !== ROLE.nextDescriber && front !== ROLE.adjective) return [];
   const parts = label.split("-");
-  const out: string[] = [];
+  const out: BuiltWord[] = [];
   for (let k = 1; k < parts.length; k++) {
     const vowel = STANCE.get(parts[k]!);
     const root = index.sakes?.get(parts.slice(0, k).join("-"));
@@ -41,13 +42,14 @@ export function sakeCandidates(core: string, index: GlossIndex): string[] {
     for (const [ending, grain] of grains) {
       const width = grain!.split("-").length;
       if (rest.slice(0, width).join("-") !== grain) continue;
-      const stem = `${frontCode(front)}${root}th${vowel}${endingCode(ending as Ending)}`;
+      const stem = built(frontParts(front), part("root", root), TH_SEAM, part("stance", vowel));
+      const code = endingCode(ending as Ending);
       const tail = rest.slice(width);
-      if (tail.length === 0) out.push(stem);
+      if (tail.length === 0) out.push([...stem, part("ending", code)]);
       if (tail.length !== 2) continue;
       const urge = URGE.get(tail[0]!);
       const duration = DURATION.get(tail[1]!);
-      if (urge && duration) out.push(`${stem}${urge}${duration}`);
+      if (urge && duration) out.push([...stem, part("horizon", code), part("locus", urge), part("ending", duration)]);
     }
   }
   return out;

@@ -1,17 +1,18 @@
 /** Leaf family: names ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { built, endingPart, frontPartsOf, part } from "../forms/built.js";
+import { ENDING } from "./ending-jobs.js";
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
 import { leafPattern, NAME_FRONTS } from "./leaf-front.js";
 
-/** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). In codes. */
+/** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). */
 export function nameLeaf({ core, suffix }: Leaf): LeafForms {
   const named = leafPattern(String.raw`([A-Z].*?)(\.instance)?`, NAME_FRONTS).exec(core);
   if (!named) return { forms: [] };
-  const ending = endingCode(named[3] ? ENDING.nameInstance : ENDING.named);
+  const ending = endingPart(named[3] ? ENDING.nameInstance : ENDING.named);
   return {
-    forms: nameRoots(named[2]!).map((root) => `${named[1] ?? ""}${root}${ending}${suffix}`),
+    forms: nameRoots(named[2]!).map((root) => built(frontPartsOf(named[1]), part("root", root), ending, suffix)),
   };
 }
 

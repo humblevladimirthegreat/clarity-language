@@ -3,23 +3,24 @@
  * as one leaf of a morph gloss, from an ordered list of leaf families. A new spelling family is one file that exports
  * its `leafEntry` (gloss-leaf-entry.ts) at a free order number between its neighbors.
  */
+import { builtText, PLURAL, type BuiltWord } from "../forms/built.js";
 import { movedResumes, spellBuilt } from "../forms/code-respell.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { tableOf } from "./gloss-leaf-entry.js";
 import { LEAF_ENTRIES } from "./gloss-leaf-tables.generated.js";
 
-/** One leaf gloss: its text, its core (the text without a plural `-x`), the `x` to put back, and the index to build from, in codes. */
+/** One leaf gloss: its text, its core (the text without a plural `-x`), the plural part to put back, and the index to build from. */
 export type Leaf = {
   text: string;
   core: string;
   plural: boolean;
-  suffix: string;
+  suffix: BuiltWord;
   index: GlossIndex;
   named: boolean;
 };
 
-/** A family's forms for a leaf, whole (plural `x` on); `last` stops the families after it. */
-export type LeafForms = { forms: string[]; last?: boolean };
+/** A family's built words for a leaf, whole (plural `x` on); `last` stops the families after it. */
+export type LeafForms = { forms: readonly BuiltWord[]; last?: boolean };
 
 /** One leaf family: the forms it spells a leaf as, none when the leaf is not of its kind. */
 export type LeafFamily = (leaf: Leaf) => LeafForms;
@@ -37,33 +38,32 @@ export function leafFamilies(): readonly LeafFamily[] {
 
 /**
  * Every form a leaf gloss may spell as, each family's in list order, without repeats, as the index's tables spell it:
- * each family builds its forms in codes ({@link codeCandidates}), and the word step writes each once (`spellBuilt`,
- * code-respell.ts).
+ * each family builds its words as sequences of codes ({@link codeCandidates}), and the word step writes each once
+ * (`spellBuilt`, code-respell.ts).
  */
 export function leafCandidates(text: string, index: GlossIndex, named: boolean): string[] {
   return [...new Set(codeCandidates(text, index, named).flatMap((form) => [spellBuilt(form, index.tables), ...movedResumes(form, index.tables)]))];
 }
 
 /**
- * Every form a leaf gloss may spell as, in codes (the default inventory's spelling), each family's in list order,
- * without repeats: what a family that builds a word round another leaf's forms reads (a holder, a lateral's anchor).
+ * Every built word a leaf gloss may name (built.ts), each family's in list order, no two spelled alike in codes: what a family that builds a word round another leaf's forms reads (a holder, a lateral's anchor).
  */
-export function codeCandidates(text: string, index: GlossIndex, named: boolean): string[] {
+export function codeCandidates(text: string, index: GlossIndex, named: boolean): BuiltWord[] {
   const plural = /[^-]-x$/.test(text);
   const core = plural ? text.slice(0, -2) : text;
   const leaf: Leaf = {
     text,
     core,
     plural,
-    suffix: plural ? "x" : "",
+    suffix: plural ? [PLURAL] : [],
     index,
     named,
   };
-  const out = new Set<string>();
+  const out = new Map<string, BuiltWord>();
   for (const family of leafFamilies()) {
     const { forms, last } = family(leaf);
-    for (const form of forms) out.add(form);
+    for (const form of forms) if (!out.has(builtText(form))) out.set(builtText(form), form);
     if (last) break;
   }
-  return [...out];
+  return [...out.values()];
 }

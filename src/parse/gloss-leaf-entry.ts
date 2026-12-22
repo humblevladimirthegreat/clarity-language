@@ -5,6 +5,7 @@
  *
  * This file imports nothing but types, so a family file that imports it closes no cycle with `gloss-leaf.ts`.
  */
+import type { BuiltWord } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import type { LeafFamily } from "./gloss-leaf.js";
 
@@ -19,10 +20,10 @@ export function leafEntry(order: number, family: LeafFamily): LeafEntry {
   return { entry: "leaf", order, family };
 }
 
-/** A family from a candidate function of the core: its forms with the plural `x` put back. */
-export function ofCore(candidates: (core: string, index: GlossIndex) => string[]): LeafFamily {
+/** A family from a candidate function of the core: its built words with the plural `x` put back. */
+export function ofCore(candidates: (core: string, index: GlossIndex) => BuiltWord[]): LeafFamily {
   return ({ core, suffix, index }) => ({
-    forms: candidates(core, index).map((form) => form + suffix),
+    forms: candidates(core, index).map((form) => [...form, ...suffix]),
   });
 }
 

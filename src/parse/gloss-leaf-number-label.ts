@@ -2,6 +2,7 @@
  * Leaf family: number words by the structure of their label ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)),
  * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
  */
+import { built, endingPart, frontPartsOf, part, type BuiltWord } from "../forms/built.js";
 import { digitSyllables, NUMBER_ENDING } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { codeOfJob, formOfJob, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
@@ -9,6 +10,7 @@ import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { frontOfCode, leafPattern, type LeafFront } from "./leaf-front.js";
+import { ENDING } from "./ending-jobs.js";
 import { ROLE } from "./role-jobs.js";
 
 /**
@@ -173,21 +175,21 @@ export function spokenNumberStems(label: string, inventory: FormInventory, front
  * A number word whose label is not a plain count or rank: a digitless exponent (`g-plus-infinity` → `grawal`, `g+e`), a
  * marker and body (`g-#e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
- * The word is built in codes, but for its marker, digits and number words, which no code table row trades
- * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
+ * Its marker, digits and number words are no code table row's (code-table.ts), so they are parts the word step
+ * (`spellBuilt`) keeps as written: they are spelled here by the index's inventory.
  */
-export function numberLabelCandidates(core: string, index: GlossIndex): string[] {
+export function numberLabelCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const blank = blankCandidates(core, index.inventory);
   if (blank.length > 0) return blank;
   const leaf = leafPattern(String.raw`(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?`).exec(core);
   if (!leaf || (leaf[2] && leaf[4])) return [];
-  const front = leaf[1] ?? "";
+  const front = frontPartsOf(leaf[1]);
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
-  return writtenNumbers(leaf[3]!, frontOfCode(front)).filter(digits).flatMap((written) => {
+  return writtenNumbers(leaf[3]!, leaf[1] === undefined ? undefined : frontOfCode(leaf[1])).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
-    return [...(spoken ? [`${front}${spoken}${ending}`] : []), `${front}${mark}${written.marker}${written.body}`];
+    return [...(spoken ? [built(front, part("digits", spoken), endingPart(ending))] : []), built(front, part("endingMark", mark), part("marker", written.marker), part("digits", written.body))];
   });
 }
 
@@ -203,11 +205,11 @@ const BLANK_MARKER = new Map(
  * A digitless number on **-r**, its marker alone (digitless-exponents.md#a-number-with-no-digits): a fill-ask blank under a question,
  * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
  */
-function blankCandidates(core: string, inventory: FormInventory): string[] {
+function blankCandidates(core: string, inventory: FormInventory): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z-]+)`).exec(core);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [`${leaf[1] ?? ""}${spokenOfWritten(marker, inventory)}r`];
+  return [built(frontPartsOf(leaf[1]), part("marker", spokenOfWritten(marker, inventory)), endingPart(ENDING.resume))];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

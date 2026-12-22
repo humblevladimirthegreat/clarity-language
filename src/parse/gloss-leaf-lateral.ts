@@ -1,8 +1,10 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { built, frontPartsOf, part, TH_SEAM, type BuiltWord } from "../forms/built.js";
 import { glossEndings, type GlossIndex } from "./gloss-inverse.js";
 import { codeCandidates } from "./gloss-leaf.js";
+import { onRole } from "./gloss-leaf-holder.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontCode, frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
+import { frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
 import { codesOf } from "../forms/inventory.js";
 
@@ -13,18 +15,17 @@ const LATERAL_FRONTS: readonly LeafFront[] = [ROLE.subject, ROLE.object, ROLE.ex
  * A viewpoint lateral (viewpoint.md#a-side-of-a-facing-person): the direction root, `th`, then the anchor as its noun would be
  * written without the role letter (`h-west-th-Ahelan` → `hewuho` + `th` + `ahelan`, `h-west-th-←Alazun` →
  * `hewuhothalazur`, `h-west-th-listener` → `hewuhothawan`); a landmark anchor is `e` and the word's ending
- * (`g-south-th-landmark` → `gazuhothel`). In codes, the anchor from the anchor leaf's code candidates.
+ * (`g-south-th-landmark` → `gazuhothel`). The anchor is one of the anchor leaf's candidates less its role letter.
  */
-export function lateralCandidates(core: string, index: GlossIndex): string[] {
+export function lateralCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z]+)-th-(.+)`, LATERAL_FRONTS).exec(core);
   if (!leaf) return [];
-  const front = leaf[1] ?? "";
-  const noun = frontCode(ROLE.subject);
+  const front = frontPartsOf(leaf[1]);
   const anchors =
     leaf[3] === "landmark"
-      ? codesOf(glossEndings).map((ending) => `e${ending}`)
-      : codeCandidates(frontLeaf(ROLE.subject, leaf[3]!), index, false).flatMap((form) => (form.startsWith(noun) ? [form.slice(noun.length)] : []));
-  return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${front}${root}th${anchor}`));
+      ? codesOf(glossEndings).map((ending): BuiltWord => [part("root", "e"), part("ending", ending)])
+      : onRole(codeCandidates(frontLeaf(ROLE.subject, leaf[3]!), index, false), ROLE.subject).map((form) => form.slice(1));
+  return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => built(front, part("root", root), TH_SEAM, anchor)));
 }
 
 /** The family's leaf entry: tried at order 140 among the leaf families (gloss-leaf.ts). */

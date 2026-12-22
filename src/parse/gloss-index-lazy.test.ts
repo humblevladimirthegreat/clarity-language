@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { builtText, type BuiltWord } from "../forms/built.js";
 import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory } from "../forms/inventory.js";
 import { parseCompoundCsv } from "../lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
@@ -51,18 +52,21 @@ function sampleTables(inventory: FormInventory): ClassifyTables {
   return createClassifyTablesFromRows(published.filter((row) => stems.has(row.root)), overlays, kept, inventory, wordParserFor(inventory));
 }
 
+/** Roots or built words, as text. */
+const names = (entries: readonly (string | BuiltWord)[]): string => entries.map((one) => (typeof one === "string" ? one : builtText(one))).join(" ");
+
 /** Each key of the eager index that the lazy one, asked first, answers otherwise: `part key: lazy | eager`. */
 function differences(lazy: GlossIndex, eager: GlossIndex): string[] {
   return (["forms", "roots"] as const).flatMap((part) =>
     [...eager[part]].flatMap(([key, set]) => {
       const got = [...(lazy[part].get(key) ?? [])];
-      return got.join(" ") === [...set].join(" ") ? [] : [`${part} ${key}: ${got.join(" ")} | ${[...set].join(" ")}`];
+      return names(got) === names([...set]) ? [] : [`${part} ${key}: ${names(got)} | ${names([...set])}`];
     }),
   );
 }
 
 /** A whole map as a walk lists it. */
-const walk = (map: Map<string, Set<string>>) => [...map].map(([key, set]) => [key, [...set]]);
+const walk = (map: Map<string, Set<string>> | Map<string, Set<BuiltWord>>) => [...map].map(([key, set]) => [key, [...set]]);
 
 describe("bareGlossIndex: root forms filled on lookup", () => {
   it("samples every kind of root", () => {

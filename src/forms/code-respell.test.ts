@@ -7,8 +7,12 @@ import { describe, it } from "node:test";
 
 import { CODE_TABLE, type CodePart } from "../parse/code-table.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { built, endingPart, frontParts, part } from "./built.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
-import { defaultFormInventory, movedFormInventory } from "./inventory.js";
+import { ENDING } from "../parse/ending-jobs.js";
+import { HOSTED } from "../parse/leaf-front.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { defaultFormInventory, movedFormInventory, type FormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
 import { spellingMoves, asSpelling } from "./spelling.js";
 
@@ -49,10 +53,25 @@ describe("code respell", () => {
   });
   it("spells a built word under the tables' inventory, glossing it under the code tables", () => {
     const moved = { ...tables, inventory: traded("form.roleLetter", "z", "d") };
-    assert.equal(spellBuilt("zazozon", moved), "dazozon");
-    assert.equal(spellBuilt("zazozon", tables), "zazozon");
+    const name = built(frontParts(ROLE.subject), part("root", "azozo"), endingPart(ENDING.named));
+    assert.equal(spellBuilt(name, moved), "dazozon");
+    assert.equal(spellBuilt(name, tables), "zazozon");
     assert.equal(codeTables(moved).inventory, defaultFormInventory());
     assert.equal(codeTables(tables), tables);
+  });
+  it("spells a built word from its sequence under an inventory that trades a series, an ending and a role letter", () => {
+    const swap = (inventory: FormInventory, set: string, a: string, b: string) => movedFormInventory(inventory, set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+    const inventory = swap(swap(swap(defaultFormInventory(), "parser.JOIN_SERIES", "ua", "oe"), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "form.roleLetter", "z", "b");
+    const moved = { ...tables, inventory };
+    const join = [part("series", "ua"), endingPart(ENDING.concrete)];
+    const words = [
+      built(frontParts(ROLE.subject), join),
+      built(frontParts(HOSTED), join),
+      built(frontParts(ROLE.subject), part("root", "azozo"), endingPart(ENDING.concrete)),
+      // Its letters read as the root `ua` on another part, so only the sequence says which part they are.
+      built(frontParts(ROLE.subject), part("root", "ua"), endingPart(ENDING.concrete)),
+    ];
+    assert.deepEqual(words.map((word) => spellBuilt(word, moved)), ["boem", "zloem", "bazozom", "buam"]);
   });
   it("reads an overlay row's traded sense form back to its code in the code tables", () => {
     const inventory = traded("overlay.evidential", "eyom", "eyol");

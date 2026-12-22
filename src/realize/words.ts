@@ -8,6 +8,7 @@
  * under the code tables (`codeTables`, code-respell.ts): the gloss is the one the tables give the word as their
  * inventory spells it, and the line is spelled from the glosses (grammar-tables.md#forms-drill).
  */
+import { builtText } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
@@ -121,7 +122,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
     const index: GlossIndex = { tables, inventory: tables.inventory, forms: new Map(), roots: new Map() };
     indexRootForms(index, root, tables);
     forms = new Map();
-    for (const [gloss, surfaces] of index.forms) for (const surface of surfaces) forms.set(surface, gloss);
+    for (const [gloss, surfaces] of index.forms) for (const surface of surfaces) forms.set(builtText(surface), gloss);
     lex.forms.set(root, forms);
   }
   return forms;

@@ -3,6 +3,7 @@
  * hinge hosts is its stand-in word on `/b/`, which ends the body, and the clause after the body (the `standInClause` position,
  * body-order.ts); reading them ties the two again.
  */
+import { builtText } from "../forms/built.js";
 import { Unrealized, skip } from "./gaps.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
@@ -26,7 +27,7 @@ export function speechActGloss(surface: string, tables: ClassifyTables): string 
     map = new Map();
     const speechAct = new RegExp(`^${frontCode(ROLE.verb)}[aeiou]{1,2}${endingCode(ENDING.standInNamed)}$`);
     for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (speechAct.test(form) && !map.has(form)) map.set(form, gloss);
+      for (const form of [...surfaces].map(builtText)) if (speechAct.test(form) && !map.has(form)) map.set(form, gloss);
     }
     speechActGlosses.set(tables, map);
   }

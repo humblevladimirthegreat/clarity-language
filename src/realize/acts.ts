@@ -3,6 +3,7 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
+import { builtText } from "../forms/built.js";
 import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
@@ -35,7 +36,7 @@ function actGlossOf(surface: string, tables: ClassifyTables): string | undefined
     map = new Map();
     const act = new RegExp(`^${frontCode(ROLE.act)}[aeou]{1,2}r?[lmr]$`);
     for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (act.test(form) && !map.has(form)) map.set(form, gloss);
+      for (const form of [...surfaces].map(builtText)) if (act.test(form) && !map.has(form)) map.set(form, gloss);
     }
     actGlosses.set(tables, map);
   }
