@@ -1,13 +1,13 @@
 # A plan executor: walking a plan's state machine, and reaching existing code
 
-**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `ageben-plan.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it with XState, version 5 or 6 by which is stable when the work starts; a saved position is short-lived, so carrying one across library versions is no concern; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen.  
-**Related:** what a plan says, and the machine read off a fully ordered one (`ageben-plan.md`); what makes a plan from a goal and methods (`plan-planner.md`); what decides at each stop (`ageben-agent.md`); what holds a tool to its description (`tool-sandbox.md`); other users of a thing that runs calls (`generic-ui.md`, `wizard-adventure.md`); the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); where tools and their status are kept (`knowledge-store.md`); the interpreter's matcher, [equal readings](../../meta/interpreter.md#equal-readings) and [host](../../meta/interpreter-hosts.md#the-host); action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [solver](../../meta/solver.md), which it does not import.
+**Status:** IDEA, 2026-12-14. Decided 2026-12-14 (user): the executor is its own idea, apart from `ageben-plan.md` and `ageben-agent.md`; an instantiated plan is a finite state machine, and the executor walks it with XState, version 5 or 6 by which is stable when the work starts; a saved position is short-lived, so carrying one across library versions is no concern; tools may run in a capability sandbox, Wassette or WebAssembly components among the candidates (`tool-sandbox.md`), not yet chosen. Decided 2026-12-21 (user): the tool catalogue, its bindings, the protocol adapters and drafted descriptions are `generic-ui.md`'s, and the executor calls tools through them.  
+**Related:** what a plan says, and the machine read off a fully ordered one (`ageben-plan.md`); what makes a plan from a goal and methods (`plan-planner.md`); what decides at each stop (`ageben-agent.md`); what holds a tool to its description (`tool-sandbox.md`); the tool catalogue and adapters it calls through (`generic-ui.md`); another user of a thing that runs calls (`wizard-adventure.md`); the gate (`agent-tool-permissions.md`, `sayStands` in [solve-say.ts](../../../src/interpret/solve-say.ts)); where tools and their status are kept (`knowledge-store.md`); the interpreter's matcher, [equal readings](../../meta/interpreter.md#equal-readings) and [host](../../meta/interpreter-hosts.md#the-host); action descriptions, `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts); the [solver](../../meta/solver.md), which it does not import.
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
 ## Problem
 
-A plan in Ageben does nothing until something runs it. The agent's sketch folds running into its own loop, so nothing else could run a plan: not a person who wrote one out by hand, not `generic-ui.md`, not a test. And nothing says how a step reaches a function in a library that already exists, which is all a plan is for.
+A plan in Ageben does nothing until something runs it. The agent's sketch folds running into its own loop, so nothing else could run a plan: not a person who wrote one out by hand, not `generic-ui.md`, not a test. And a plan is for calling functions that already exist: `generic-ui.md` reaches them, and nothing calls it from a plan's steps.
 
 ## Sketch
 
@@ -43,14 +43,12 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 - **Undo along the path taken.** For tools marked as ones that can be undone, the path walked gives the order to undo them in. The agent asks for it at a stop; the executor never starts it.
 - **Rehearsal and every path.** Walked with each step's prediction in place of a call, the machine gives the predicted log, the order capabilities are held in and the count of calls. Being finite, every path through a method can be run against stub tools.
 
-**Reaching existing code:**
+**Calling a tool:**
 
-- **A tool is a pair:** an action description and an implementation. The binding from verb root to function is a sidecar; code identifiers stay in opaque spans. A tool with no effect on the world is marked pure, runs in process, and the planner may call it.
-- **Out of process by default,** over MCP: one adapter reaches every server, and libraries in other languages come the same way. Where a tool runs and what it may touch is `tool-sandbox.md`; the executor sees only *hand this over* and *take it back*, which do nothing in the wizard world.
-- **Drafted descriptions.** The call shape and role kinds are generated from a TypeScript signature, a Schema, an OpenAPI file, an MCP schema or a component's interface. A person writes needs and gives, and the entry stays proposed until confirmed.
+- **Through the catalogue.** A tool's description, its binding and the protocol adapter that reaches it are `generic-ui.md`'s, and so is the mark that a tool is pure: such a tool runs in process, and the planner may call it. Where a tool runs and what it may touch is `tool-sandbox.md`; the executor sees only *hand this over* and *take it back*, which do nothing in the wizard world.
 - **Descriptions as contracts.** Act 4 is a contract check on every call; generated property tests find where a library disagrees with its description, and the results feed the calibration ledger.
 - **Embedding the other way.** `runPlan(text)` lets ordinary code call a plan as a typed function.
-- **A timeout on every call.** The language's rules end a plan; only a cap ends a tool that hangs, and the run log says which ended the run.
+- **A timeout on every call.** The language's rules end a plan; only a cap ends a tool that hangs. The adapter's timeout is that cap, and the run log says which ended the run.
 
 **It comes after the plan shape and before the planner.** It needs `ageben-plan.md` first: how a plan is written, and how a value passes from one step to the next, decide what a state holds. With that, fully ordered plans written by hand and the wizard world's handlers as tools test it before any planner or agent exists. Earlier than that, only the driver can be tried, on machines built by hand with made-up sentence ids: the four acts, each stop, side-by-side regions, a waiting hole, events mid-run, saving and resuming. That spike is worth doing early for the XState questions (7 and 8).
 
@@ -64,12 +62,12 @@ A plan in Ageben does nothing until something runs it. The agent's sketch folds 
 6. **A step that half-happened.** A tool fails after part of its effect. (a) Log what was observed and stop; (b) undo. **Recommendation:** (a) always, with undo along the path as the agent's choice at the stop. Confidence **medium**.
 7. **What a saved position is.** (a) XState's persisted snapshot, which also holds the machine's context and its child actors; (b) a record written here: the active state ids, the tries left, the regions finished. **Recommendation:** (a), as a cache and never the record: thrown away on any change to the machine, with a call that was in flight settled from the log (was its observation recorded?) and not from a child's saved state. (b) only if (a) proves awkward for local repair. Confidence **medium**.
 8. **A spike before building:** does a position carry over to a machine with one nested state replaced, and does version 6 have pure transitions? No options.
-9. **Two XState version 6 packages to look into when the work starts** (named by the user, 2026-12-14; nothing here is checked against either). `@xstate/effect` is said to fit XState 6 to Effect 4: if so, it bears on question 2, where Effect would call the tools under the machine, and it is a reason to prefer version 6 once stable. `@xstate/webmcp` may bear on reaching tools over MCP (*Reaching existing code*) or on offering a plan's machine as an MCP tool. No options yet.
+9. **Two XState version 6 packages to look into when the work starts** (named by the user, 2026-12-14; nothing here is checked against either). `@xstate/effect` is said to fit XState 6 to Effect 4: if so, it bears on question 2, where Effect would call the tools under the machine, and it is a reason to prefer version 6 once stable. `@xstate/webmcp` may bear on reaching tools over MCP (`generic-ui.md`'s adapters) or on offering a plan's machine as an MCP tool. No options yet.
 
 ## Non-goals## Non-goals
 
 - No planning, no choice between methods, no belief revision.
 - The machine is never an authority: it is rebuilt from the text, and each state names its sentence. Nor is a saved position: the log is.
 - No durable-execution engine: the run log and the saved position already let a run resume, and an engine would be a second record of it.
-- No other host language: the executor calls the matcher at every step, so it stays in TypeScript, and other languages' libraries are reached out of process.
+- No other host language: the executor calls the matcher at every step, so it stays in TypeScript, and other languages' libraries are reached out of process, through `generic-ui.md`'s adapters.
 - No language model runs a step.
