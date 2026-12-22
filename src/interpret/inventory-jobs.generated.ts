@@ -74,16 +74,16 @@ export const JOIN_RELATION_JOBS = {
   "uon": "deprioritize",
 } as const;
 
-/** A join-relation job's gloss on each letter, as its overlay row has it: what the realizer writes for the job. */
+/** A join-relation job's gloss on each role, by the role's job, as its overlay row has it: what the realizer writes for the job. */
 export const JOIN_RELATION_GLOSSES = {
-  "against": { g: "against", h: "refusing" },
-  "anythingBut": { g: "anything-but", h: "anything-but" },
-  "deprioritize": { g: "deprioritizing", h: "deprioritizing" },
-  "include": { g: "including", h: "including" },
-  "onAPar": { g: "on-a-par", h: "on-a-par" },
-  "openTo": { g: "open-to", h: "open-to" },
-  "prioritize": { g: "prioritizing", h: "prioritizing" },
-  "soleFor": { g: "exclusive-for", h: "exclusive-for" },
-  "startWith": { g: "starting-with", h: "starting-with" },
-  "without": { g: "without", h: "without" },
+  "against": { adjective: "against", adverb: "refusing" },
+  "anythingBut": { adjective: "anything-but", adverb: "anything-but" },
+  "deprioritize": { adjective: "deprioritizing", adverb: "deprioritizing" },
+  "include": { adjective: "including", adverb: "including" },
+  "onAPar": { adjective: "on-a-par", adverb: "on-a-par" },
+  "openTo": { adjective: "open-to", adverb: "open-to" },
+  "prioritize": { adjective: "prioritizing", adverb: "prioritizing" },
+  "soleFor": { adjective: "exclusive-for", adverb: "exclusive-for" },
+  "startWith": { adjective: "starting-with", adverb: "starting-with" },
+  "without": { adjective: "without", adverb: "without" },
 } as const;

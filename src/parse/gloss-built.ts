@@ -1,6 +1,6 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
 import { type GlossIndex, glossEndings } from "./gloss-inverse.js";
-import { REACH_BY_LABEL, ROLE_FRONT, PART_BY_LABEL } from "./gloss-labels.js";
+import { REACH_BY_LABEL, ROLE_FRONT, partCode } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
@@ -8,6 +8,7 @@ import { hookExtraNoun } from "./morph-gloss-tables.js";
 import { formOfJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { codeInventory } from "./word-codes.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { leafPattern } from "./leaf-front.js";
 
 /**
  * Hook prefix label → the hook as it stands before the `x` seam, in codes (`against` → `uo`, `contrary-to` → `uom`):
@@ -116,7 +117,7 @@ export function builtStems(body: string, index: GlossIndex): string[] {
     const ability = abilityTail(role[3]!.slice(1));
     const tail = ability ? `x${ability.vowel}` : "";
     return chainStems(ability?.host ?? role[3]!.slice(1), index).map(
-      (stem) => `w${REACH_BY_LABEL[role[1]!]}${PART_BY_LABEL[role[2]!]}${stem}${tail}`,
+      (stem) => `w${REACH_BY_LABEL[role[1]!]}${partCode(role[2]!)}${stem}${tail}`,
     );
   }
   const at = body.indexOf("-x-");
@@ -132,8 +133,8 @@ export function builtStems(body: string, index: GlossIndex): string[] {
 
 /** A built word on **-l**, **-m** or **-n** (`z-episode-agent-teach` → `zwuzeduyol`), in codes. */
 export function builtCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])$/);
+  const leaf = leafPattern(String.raw`([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])`).exec(core);
   if (!leaf) return [];
-  const front = (leaf[1] ?? "").replace(/-$/, "");
+  const front = leaf[1] ?? "";
   return builtStems(leaf[2]!, index).flatMap((stem) => glossEndings(codeInventory()).map((ending) => `${front}${stem}${ending}`));
 }

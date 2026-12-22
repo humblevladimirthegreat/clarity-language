@@ -5,11 +5,13 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { likenessDetail, relationWord } from "./details-likeness.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
 const context = (): DetailContext => ({
-  phrase: (_term, part) => `${part}-x`,
+  phrase: (_term, part) => frontLeaf(part, "x"),
   degree: () => "w-very",
   endingOf: () => undefined,
   landmark: () => "bl-x",
@@ -42,9 +44,9 @@ describe("likenessDetail", () => {
 
 describe("relationWord", () => {
   it("writes a /ɡ/ relation and its landmark", () => {
-    assert.equal(relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of" }, HOSTED), "g", context()), "[g-part-of | bl-x]");
+    assert.equal(relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of" }, HOSTED), ROLE.adjective, context()), "[g-part-of | bl-x]");
   });
   it("throws on a word with a root of its own", () => {
-    assert.throws(() => relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of", root: "obo" }), "g", context()));
+    assert.throws(() => relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of", root: "obo" }), ROLE.adjective, context()));
   });
 });

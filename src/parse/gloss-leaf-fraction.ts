@@ -3,6 +3,8 @@ import { digitSyllables } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
+import { leafPattern } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };
 
@@ -13,11 +15,12 @@ const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter
  * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
  */
 export function fractionCandidates(core: string, index: GlossIndex): string[] {
-  const fraction = core.match(/^g-(?:(half|third|quarter)|one-(\d+)(?:st|nd|rd|th))-of$/);
-  if (!fraction) return [];
-  const digits = fraction[1] ? FRACTION_DIGITS[fraction[1]]! : fraction[2]!;
-  const spelled = `g${spokenOfWritten("-", index.inventory)}${[...digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("")}l`;
-  return digits.length > 1 ? [`g-${digits}`, spelled] : [spelled, `g-${digits}`];
+  const fraction = leafPattern(String.raw`(?:(half|third|quarter)|one-(\d+)(?:st|nd|rd|th))-of`, [ROLE.adjective]).exec(core);
+  if (!fraction?.[1]) return [];
+  const front = fraction[1];
+  const digits = fraction[2] ? FRACTION_DIGITS[fraction[2]]! : fraction[3]!;
+  const spelled = `${front}${spokenOfWritten("-", index.inventory)}${[...digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("")}l`;
+  return digits.length > 1 ? [`${front}-${digits}`, spelled] : [spelled, `${front}-${digits}`];
 }
 
 /** The family's leaf entry: tried at order 80 among the leaf families (gloss-leaf.ts). */

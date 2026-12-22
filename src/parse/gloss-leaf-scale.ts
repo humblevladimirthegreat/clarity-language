@@ -2,9 +2,9 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
-
-/** The digitless scale word on each role letter that has one, by its scale label (morph-gloss.ts `SCALE_GLOSS`). */
-const SCALE_POS: Record<string, string> = { amount: "g", "how-often": "h", later: "b" };
+import { splitLeaf } from "./leaf-front.js";
+import { SCALE_GLOSS } from "./morph-gloss-tables.js";
+import { isRole, roleCode } from "./role-jobs.js";
 
 /**
  * A digitless `+` shared after a rank or tie join names its scale (comparative-arity.md#amount-scale): `g-amount` →
@@ -14,9 +14,10 @@ const SCALE_POS: Record<string, string> = { amount: "g", "how-often": "h", later
  * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
  */
 export function scaleCandidates(core: string, index: GlossIndex): string[] {
-  const scale = core.match(/^([ghb])-(amount|how-often|later)(\.about)?$/);
-  if (!scale || SCALE_POS[scale[2]!] !== scale[1]) return [];
-  return [`${scale[1]}${spokenOfWritten("+", index.inventory)}${scale[3] ? "m" : "l"}`];
+  const { front, label } = splitLeaf(core);
+  const [, scale, about] = /^(.*?)(\.about)?$/.exec(label)!;
+  if (!isRole(front) || SCALE_GLOSS[front] !== scale) return [];
+  return [`${roleCode(front)}${spokenOfWritten("+", index.inventory)}${about ? "m" : "l"}`];
 }
 
 /** The family's leaf entry: tried at order 60 among the leaf families (gloss-leaf.ts). */

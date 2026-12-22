@@ -11,7 +11,8 @@ import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, Rea
 import { carriedOf } from "../interpret/reply-clause.js";
 import { extraNounCode } from "../parse/hook-members.js";
 import { hookCompoundCode } from "../parse/hook-compounds.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 /** The field types the view names, so a realizer file needs no import from the parser's types. */
 export type { FrameFamily, NumberStem };
@@ -60,7 +61,7 @@ function termFrames(reading: Reading): Map<Frame, { term: string; frame: number 
   };
   const claim = reading.claim;
   walk(claim.verb, "verb");
-  for (const role of [ROLE.subject, ROLE.object, ROLE.extraNoun] as const) walk(claim.roles[role], roleCode(role));
+  for (const role of CLAIM_ROLES) walk(claim.roles[role], role);
   claim.predicate.forEach((term, at) => walk(term, `predicate.${at}`));
   walk(claim.clauses, "clauses");
   for (const frame of reading.frames) out.delete(frame);
@@ -70,7 +71,7 @@ function termFrames(reading: Reading): Map<Frame, { term: string; frame: number 
 /** The bare clause: its verb, its `z`, `d` and `b` roles by letter, its predicate words, its details and its clause-join members. */
 export type MeaningClaim = {
   verb?: MeaningTerm;
-  roles: Partial<Record<"z" | "d" | "b", MeaningTerm>>;
+  roles: Partial<Record<ClaimRole, MeaningTerm>>;
   predicate: MeaningTerm[];
   details: MeaningDetail[];
   clauses?: MeaningTerm;
@@ -284,7 +285,7 @@ export class Projector {
         claim: defined({
           verb: opt(reading.claim.verb, (term) => this.term(term)),
           // The meaning view keys a role by its code until forms-job-role-letters-close.
-          roles: Object.fromEntries(Object.entries(reading.claim.roles).map(([role, term]) => [roleCode(role as RoleJob), this.term(term)])),
+          roles: Object.fromEntries(Object.entries(reading.claim.roles).map(([role, term]) => [role, this.term(term)])),
           predicate: reading.claim.predicate.map((term) => this.term(term)),
           details: this.details(reading.claim.details),
           clauses: opt(reading.claim.clauses, (term) => this.term(term)),

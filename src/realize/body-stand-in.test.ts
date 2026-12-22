@@ -7,6 +7,8 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { HOSTED } from "../parse/leaf-front.js";
 
 const inner = { id: "r2" } as unknown as MeaningReading;
 const view = { links: [{ kind: "standIn", key: "standIn:1", to: "r2", values: { gloss: "that" } }] } as unknown as MeaningReading;
@@ -17,7 +19,7 @@ const tables = { inventory: defaultFormInventory() } as ClassifyTables;
 describe("standInWords", () => {
   it("writes the stand-in word on /b/ and keeps its clause for after the body", () => {
     const words = standInWords(view, () => "clause", tables);
-    assert.equal(words.phrase(clause, "b"), "b-that");
+    assert.equal(words.phrase(clause, ROLE.extraNoun), "b-that");
     assert.deepEqual(words.trailing, ["clause"]);
     words.check(["z-dog", "b-that"]);
     assert.throws(() => words.check(["b-that", "z-dog"]), Unrealized);
@@ -25,15 +27,15 @@ describe("standInWords", () => {
 
   it("writes a role's clause as its stand-in word right before the clause, after the body", () => {
     const words = standInWords(view, () => "clause", tables);
-    assert.equal(words.role(clause, "d"), true);
+    assert.equal(words.role(clause, ROLE.object), true);
     assert.deepEqual(words.trailing, ["d-that", "clause"]);
     words.check(["z-dog", "v-tell"]);
-    assert.equal(words.role({ kind: "thing" } as unknown as MeaningTerm, "d"), false);
+    assert.equal(words.role({ kind: "thing" } as unknown as MeaningTerm, ROLE.object), false);
   });
 
   it("accepts a landmark's stand-in word on bl-", () => {
     const words = standInWords(view, () => "clause", tables);
-    words.phrase(clause, "b");
+    words.phrase(clause, ROLE.extraNoun);
     words.check(["v-walk", "[h-while.only | bl-that]"]);
   });
 
@@ -41,15 +43,15 @@ describe("standInWords", () => {
     const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "standInBack", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
     const words = standInWords(back, () => "clause", tables);
     const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "standInBack" } }) as unknown as MeaningTerm;
-    assert.equal(words.phrase(pronoun("a"), "d"), "d-that-same-claim");
-    assert.equal(words.phrase(pronoun("a"), "bl"), "bl-that-same-claim");
-    assert.equal(words.phrase(pronoun("o"), "d"), undefined);
+    assert.equal(words.phrase(pronoun("a"), ROLE.object), "d-that-same-claim");
+    assert.equal(words.phrase(pronoun("a"), HOSTED), "bl-that-same-claim");
+    assert.equal(words.phrase(pronoun("o"), ROLE.object), undefined);
   });
 
   it("leaves other phrases to the caller", () => {
     const words = standInWords(view, () => "clause", tables);
-    assert.equal(words.phrase(clause, "z"), undefined);
-    assert.equal(words.phrase({ kind: "thing" } as unknown as MeaningTerm, "b"), undefined);
+    assert.equal(words.phrase(clause, ROLE.subject), undefined);
+    assert.equal(words.phrase({ kind: "thing" } as unknown as MeaningTerm, ROLE.extraNoun), undefined);
     assert.throws(() => words.skipUnwritten(), Unrealized);
   });
 });

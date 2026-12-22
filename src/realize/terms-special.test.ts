@@ -15,6 +15,7 @@ import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
 import { wordLeaf } from "./words.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -55,11 +56,11 @@ describe("realizer: the discourse special term entry", () => {
   });
 
   it("glosses a pronoun as its job's word, built in codes, whatever the tables' inventory spells it as", () => {
-    assert.equal(pronounWordLeaf("z", "speaker", tables), "z-speaker");
-    assert.equal(pronounWordLeaf("y", "listener", tables), "y-listener");
+    assert.equal(pronounWordLeaf(ROLE.subject, "speaker", tables), "z-speaker");
+    assert.equal(pronounWordLeaf(ROLE.act, "listener", tables), "y-listener");
     const [speaker, listener] = [formOfJob(tables.inventory, "closed.pronoun", "speaker"), formOfJob(tables.inventory, "closed.pronoun", "listener")];
     const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", new Map([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
-    assert.equal(pronounWordLeaf("z", "speaker", traded), "z-speaker");
+    assert.equal(pronounWordLeaf(ROLE.subject, "speaker", traded), "z-speaker");
     assert.equal(wordLeaf(`z${speaker}`, traded), "z-speaker");
   });
 });

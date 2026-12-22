@@ -3,14 +3,15 @@ import { ENDING, endingCode } from "./ending-jobs.js";
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
+import { leafPattern, NAME_FRONTS } from "./leaf-front.js";
 
 /** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). In codes. */
 export function nameLeaf({ core, suffix }: Leaf): LeafForms {
-  const named = core.match(/^((?:th|gl|[zdbvgwhxy])-)?([A-Z].*?)(\.instance)?$/);
+  const named = leafPattern(String.raw`([A-Z].*?)(\.instance)?`, NAME_FRONTS).exec(core);
   if (!named) return { forms: [] };
   const ending = endingCode(named[3] ? ENDING.nameInstance : ENDING.named);
   return {
-    forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${ending}${suffix}`),
+    forms: nameRoots(named[2]!).map((root) => `${named[1] ?? ""}${root}${ending}${suffix}`),
   };
 }
 

@@ -11,7 +11,7 @@ import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { extraNoun, hookWord, type DetailWriters } from "./details.js";
 import { Unrealized } from "./gaps.js";
 import { sharedNumberLeaf, hNumberLeaf } from "./numbers.js";
-import { plainWord, landmarkOf, type RolePos, roleTerm, unit } from "./terms.js";
+import { plainWord, landmarkOf, roleTerm, unit } from "./terms.js";
 import { besideHost } from "./rows.js";
 import { relationWord } from "./details-likeness.js";
 import { sayGloss } from "./frames-say.js";
@@ -19,6 +19,9 @@ import type { Ending } from "./words.js";
 import { isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import type { HostedWriters } from "./frames.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /**
  * A list's writers (lists.ts): its members by `member`; a SHARED word on its own letter, an `/h/` adverb or a `/ɡ/`
@@ -45,7 +48,7 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       // A likeness word as the quality a rank join places its members on (`zazozon zalazun zol hewem bladozal`), written
       // as the likeness relation word before a verb is (details-likeness.ts), its model the `bl-` word right after it.
       if (detail.key === "overlay:likeness:adverb") {
-        return relationWord(detail, "h", { degree: (d) => plainWord(d, "w", d.values["root"], tables), landmark: (term) => landmarkOf(term, tables, style) });
+        return relationWord(detail, ROLE.adverb, { degree: (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables), landmark: (term) => landmarkOf(term, tables, style) });
       }
       // A say word in that place (`bahelan balazun baol hwubar`) is written from the say frame the reader keeps on it,
       // as the say word that covers a clause is (frames-say.ts).
@@ -53,11 +56,11 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       // A hinge on the clause after a verb join (dependents.md#time-hinges: `vowurol vul halam blarl`, *not walk after
       // that*; dependents.md#hinges: `vul hahom blarl`) is written as the claim's own hinge is, its condition the `bl-`
       // word right after it: a hosted clause the turn's stand-in word (`style.clause`), its clause after the body.
-      if (isTimeHinge(detail)) return timeHingeGloss(detail, ["h"], (term) => landmarkOf(term, tables, style), (d) => plainWord(d, "w", d.values["root"], tables));
+      if (isTimeHinge(detail)) return timeHingeGloss(detail, [ROLE.adverb], (term) => landmarkOf(term, tables, style), (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables));
       if (detail.frames?.some((frame) => frame.family === "hinge")) return sharedHinge(detail, tables, style);
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
-      return [plainWord(word, detail.key === "unit:adverb" ? "h" : "g", detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
+      return [plainWord(word, detail.key === "unit:adverb" ? ROLE.adverb : ROLE.adjective, detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
     },
     landmark: (term) => landmarkOf(term, tables, style),
   };
@@ -74,10 +77,10 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
   if (onLeft || fromTo || ending === ENDING.named) throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
   const writers: DetailWriters = {
     phrase: (term, part, own) => {
-      if (part !== "b") throw noRule(`a shared hook hosting a /${part}/ phrase`);
+      if (part !== ROLE.extraNoun) throw noRule(`a shared hook hosting a /${frontCode(part)}/ phrase`);
       return roleTerm(term, part, own, tables, style);
     },
-    degree: (degree) => plainWord(degree, "w", degree.values["root"], tables),
+    degree: (degree) => plainWord(degree, ROLE.nextDescriber, degree.values["root"], tables),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
   return unit([hookWord(detail, hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
@@ -105,8 +108,8 @@ function sharedHinge(detail: MeaningDetail, tables: ClassifyTables, style: ListS
   if (frames.length !== 1 || frames[0]!.key !== detail.key || !isHinge(frames[0]!) || detail.hosted || detail.details?.length || detail.content) {
     throw noRule(`a shared ${detail.key} that is not a lone hinge`);
   }
-  const landmark = (term: MeaningTerm, letter: string): string => {
-    if (letter !== "bl") throw noRule(`a shared hinge's condition on /${letter}/`);
+  const landmark = (term: MeaningTerm, letter: LeafFront): string => {
+    if (letter !== HOSTED) throw noRule(`a shared hinge's condition on /${frontCode(letter)}/`);
     return landmarkOf(term, tables, style);
   };
   const writers: HostedWriters = { clause: landmark, cite: landmark, opaque: landmark };
@@ -116,7 +119,7 @@ function sharedHinge(detail: MeaningDetail, tables: ClassifyTables, style: ListS
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** A list term: each member under the list's letter, then its join (lists.ts). */
-function listRoleWord(term: Extract<MeaningTerm, { kind: "list" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+function listRoleWord(term: Extract<MeaningTerm, { kind: "list" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
   return listGloss(term, pos, ending, listWriters((m, own) => roleTerm(m, pos, own, tables, style), tables, style), style);
 }
 

@@ -1,17 +1,18 @@
 /** Leaf family: resumes, `←…` ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { builtStems } from "./gloss-built.js";
-import { nameRoot, PART_BY_LABEL, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
+import { nameRoot, partCode, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
+import { leafPattern } from "./leaf-front.js";
 
 /** A resume's forms, in codes: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
-  const resume = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?←(.*)$/);
+  const resume = leafPattern(String.raw`←(.*)`).exec(core);
   if (!resume) return { forms: [] };
   const forms: string[] = [];
-  const pos = (resume[1] ?? "").replace(/-$/, "");
+  const pos = resume[1] ?? "";
   let body = resume[2]!;
   const front = body.match(ROLE_FRONT);
   // Role pointer: `←episode-agent.same` → `w` + `u` + `z` + `e` + **-r**; `.new` is **-l**, `.part` is **-m**.
@@ -19,14 +20,14 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (front && pointer && POINTER_BY_LABEL[pointer[1]!] !== undefined) {
     const ending = endingCode(pointer[2] === "new" ? ENDING.concrete : pointer[2] === "part" ? ENDING.abstract : ENDING.resume);
     forms.push(
-      `${pos}w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}${POINTER_BY_LABEL[pointer[1]!]}${ending}${suffix}`,
+      `${pos}w${REACH_BY_LABEL[front[1]!]}${partCode(front[2]!)}${POINTER_BY_LABEL[pointer[1]!]}${ending}${suffix}`,
     );
     return { forms, last: true };
   }
   // Role-compound resume: `←episode-agent-write` → `w` + `a` + `z` + resumed stem + **-r**.
   let roleFront = "";
   if (front?.[3]!.startsWith("-")) {
-    roleFront = `w${REACH_BY_LABEL[front[1]!]}${PART_BY_LABEL[front[2]!]}`;
+    roleFront = `w${REACH_BY_LABEL[front[1]!]}${partCode(front[2]!)}`;
     body = front[3]!.slice(1);
   }
   // A resume pinned to one sense (resume-sense.md#resume-sense) marks its pin (`d-←dog.pinned`): **-rl** or **-rm**

@@ -14,6 +14,8 @@ import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -39,7 +41,7 @@ function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
   if (detail.key !== "unit:adverb" || !gloss || detail.values["root"] || detail.content || detail.frames?.length || detail.details?.length) {
     throw noRule(`a hooked occasion ${detail.key} that is not one plain word`);
   }
-  return unit([`h-${gloss}`, landmarkOf(detail.hosted, slots.tables)]);
+  return unit([frontLeaf(ROLE.adverb, gloss), landmarkOf(detail.hosted, slots.tables)]);
 }
 
 /**
@@ -52,7 +54,7 @@ function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
  * landmark's slot, and the sentence after it is the time that bounds the restrictor") is its stand-in word, the clause
  * after the body.
  */
-function restrictorPieces(frame: MeaningFrame, pos: "h" | "w", slots: FrameSlots): string[] {
+function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof ROLE.nextDescriber, slots: FrameSlots): string[] {
   const { series, ending, hook, ask, ...rest } = frame.values;
   void series;
   void ending;
@@ -100,7 +102,7 @@ function listSharedDetails(slots: FrameSlots): Set<MeaningDetail> {
  */
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:nextDescriber") return false;
-  const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? "h" : "w", slots);
+  const pieces = restrictorPieces(frame, frame.key === "lexReading:restrictor" ? ROLE.adverb : ROLE.nextDescriber, slots);
   // Written inside the verb list, it can't stand first to cover another frame.
   if (!pieces.length) {
     if (coversLater(slots.view, index)) throw noRule("a restrictor on a verb list's shared words that covers another frame");

@@ -6,13 +6,15 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import type { FrameFamily, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { Ending } from "./words.js";
-import type { Role } from "./frames-binder.js";
 import { Unrealized } from "./gaps.js";
 import type { EarlyFrame } from "./frames-order.js";
 import { tableOf } from "./entries.js";
 import { landmarkOf, roleTerm } from "./terms.js";
 import type { StandInWords } from "./body-stand-in.js";
 import { FRAME_ENTRIES } from "./tables.generated.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
 export type FrameSlots = {
@@ -30,9 +32,9 @@ export type FrameSlots = {
   /** A free-standing tone mark at the start, which colors the whole sentence. */
   sentenceMark?: string;
   /** Each framed role by its frame's index. */
-  framed: Map<number, Role>;
+  framed: Map<number, ClaimRole>;
   /** A role's ending, from its new-member frame. */
-  endings: Map<Role, Ending>;
+  endings: Map<ClaimRole, Ending>;
   /** A hosted phrase's ending, from its new-member frame. */
   hostedEndings: Map<MeaningTerm, Ending>;
   /** MAY and channel words, by frame index, placed once the framed nouns are known. */
@@ -71,18 +73,18 @@ export type FrameSlots = {
 /**
  * The writers of hosted content (docs/meta/realizer.md#code), one set that the frame slots and the claim writer carry,
  * so any rule writes any hosted content and a rule that can't is a gap under its own key: a clause, a cite span
- * (spans.md#writing) and an opaque span, each as its word on `letter` (`z`, `d`, `b`, or `bl` for a landmark).
+ * (spans.md#writing) and an opaque span, each as its word on `letter` (a claim's role, or `HOSTED` for a landmark).
  */
 export type HostedWriters = {
   /**
    * A hosted clause as its stand-in word (`bl-that-clause`), the clause kept for after the body (body-stand-in.ts), or
    * a point-back to an earlier clause (`bl-that-same-claim`, stand-in-vowels.md#pointing-back); undefined for any other term.
    */
-  clause: (term: MeaningTerm, letter: string) => string | undefined;
+  clause: (term: MeaningTerm, letter: LeafFront) => string | undefined;
   /** A cite span (`bl-CITE[z-Alazun | v-sleep]`), its sentence written as a reading of its own. */
-  cite: (term: Extract<MeaningTerm, { kind: "quote" }>, letter: string) => string;
+  cite: (term: Extract<MeaningTerm, { kind: "quote" }>, letter: LeafFront) => string;
   /** An opaque span (`bl-OPAQUE["koala"]`). */
-  opaque: (term: Extract<MeaningTerm, { kind: "literal" }>, letter: string) => string;
+  opaque: (term: Extract<MeaningTerm, { kind: "literal" }>, letter: LeafFront) => string;
 };
 
 /**
@@ -91,9 +93,9 @@ export type HostedWriters = {
  * the body; a cite or opaque span as its term (terms-quote.ts, terms-literal.ts), a landmark on `bl`.
  */
 export function hostedWriters(standIns: () => StandInWords | undefined, tables: ClassifyTables): HostedWriters {
-  const span = (term: MeaningTerm, letter: string): string => {
-    if (letter === "bl") return landmarkOf(term, tables);
-    if (letter !== "z" && letter !== "d" && letter !== "b") throw new Unrealized("noRule", `a span on /${letter}/`);
+  const span = (term: MeaningTerm, letter: LeafFront): string => {
+    if (letter === HOSTED) return landmarkOf(term, tables);
+    if (letter !== ROLE.subject && letter !== ROLE.object && letter !== ROLE.extraNoun) throw new Unrealized("noRule", `a span on /${frontCode(letter)}/`);
     return roleTerm(term, letter, undefined, tables);
   };
   return {
@@ -112,9 +114,9 @@ export function hostedWriters(standIns: () => StandInWords | undefined, tables: 
  * span by its writer, any other phrase as terms.ts writes a landmark.
  */
 export function hostedLandmark(term: MeaningTerm, writers: HostedWriters, tables: ClassifyTables): string {
-  if (term.kind === "quote") return writers.cite(term, "bl");
-  if (term.kind === "literal") return writers.opaque(term, "bl");
-  return writers.clause(term, "bl") ?? landmarkOf(term, tables);
+  if (term.kind === "quote") return writers.cite(term, HOSTED);
+  if (term.kind === "literal") return writers.opaque(term, HOSTED);
+  return writers.clause(term, HOSTED) ?? landmarkOf(term, tables);
 }
 
 /**

@@ -1,16 +1,17 @@
 /**
  * The sets whose members a word spells (grammar-tables.md#code-table): one row each, saying which part of a word its
- * members spell. The closed-word, overlay-sense, pronoun and hook sets are read by job, like the endings and the
- * series: a word holds its member's job, never letters, and rows, ids and keys name jobs, so a trade committed to a
- * set's form table moves only spellings. Their lookups are set-jobs.ts (one for every such set, typed by its `…Job`
- * union), pronoun-parts.ts (a pronoun's root, ending and plural by job), hook-members.ts (a hook word's member in each
- * hook set, `HookMembers`, and its extra-noun column and ending, `hookParts`), ending-jobs.ts, series-jobs.ts and
- * series-parts.ts (the parts of a word spelled whole, by job). A member's code, its job's default spelling, is what
- * `readCode` reads from a word part, what the solver's and realizer's values hold for a hook (`hookCode`), and what
- * the find tool and the form parts compare with a written form; it is the tree's spelling, so after a committed trade
- * it is the traded one. The classify shapes, the slot readers of `SET_PARTS` (slot-match.ts) and the spelling the
- * realizer and the glosser write (`spellCode`, word-codes.ts) all read their set's row here, so a set comes into the
- * table by gaining a row. src/forms/ending-trade.test.ts, series-trade.test.ts and closed-trade.test.ts trade them.
+ * members spell. Every set is read by job, the role letters included: a word holds its member's job, never letters, and
+ * rows, ids and keys name jobs, so a trade committed to a set's form table moves only spellings. Their lookups are
+ * set-jobs.ts (one for every such set, typed by its `…Job` union), pronoun-parts.ts (a pronoun's root, ending and
+ * plural by job), hook-members.ts (a hook word's member in each hook set, `HookMembers`, and its extra-noun column and
+ * ending, `hookParts`), ending-jobs.ts, series-jobs.ts, series-parts.ts (the parts of a word spelled whole, by job),
+ * role-jobs.ts (a word's role) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
+ * hosted `bl`). A member's code, its job's default spelling, is what `readCode` reads from a word part, what the
+ * solver's and realizer's values hold for a hook (`hookCode`), and what the find tool and the form parts compare with a
+ * written form; it is the tree's spelling, so after a committed trade it is the traded one. The classify shapes, the
+ * slot readers of `SET_PARTS` (slot-match.ts) and the spelling the realizer and the glosser write (`spellCode`,
+ * word-codes.ts) all read their set's row here, so a set comes into the table by gaining a row.
+ * src/forms/ending-trade.test.ts, series-trade.test.ts, closed-trade.test.ts and role-trade.test.ts trade them.
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
@@ -32,8 +33,8 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, so a code is read after its series and
  *   ending are spelled, and one the set does not hold is spelled by those parts;
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
- * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, so a word the realizer or the glosser builds from
- *   a role letter's code (`spellRole`, word-codes.ts) starts with the letter the inventory writes for its job.
+ * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job (role-jobs.ts), so a
+ *   word built from its front's job (`frontCode`, leaf-front.ts) starts with the letter the inventory writes for it.
  */
 export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter";
 

@@ -1,4 +1,5 @@
 /** Reads a morph gloss line into a syntax tree, the first step of turning a gloss back into Ageben (`gloss-inverse.ts`). */
+import { frontPattern } from "./leaf-front.js";
 
 /** The morph gloss syntax tree ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): leaves, labeled brackets, sentence marks and tones, read by `GlossReader`. */
 export type Node =
@@ -7,8 +8,9 @@ export type Node =
   | { t: "mark"; mark: string }
   | { t: "tone"; tone: string };
 
-const LABEL_RE =
-  /^((?:th|gl|bl|[zdbvgwhxy])-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[/;
+/** A labeled bracket's opening: its front with the hyphen, then its label; built on first use, from the fronts' codes. */
+let labelPattern: RegExp | undefined;
+const labelRe = (): RegExp => (labelPattern ??= new RegExp(String.raw`^(${frontPattern()}-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[`));
 
 /** A one-pass reader over a morph gloss line: `seq(false)` returns the line's top-level nodes, and a malformed bracket throws. */
 export class GlossReader {
@@ -42,7 +44,7 @@ export class GlossReader {
       return { t: "tone", tone: tone[2] ? `${tone[1]} ` : tone[1]! };
     }
     const rest = this.src.slice(this.pos);
-    const labeled = rest.match(LABEL_RE);
+    const labeled = rest.match(labelRe());
     if (labeled || rest.startsWith("[")) {
       this.pos += labeled ? labeled[0].length : 1;
       const kids = this.seq(true);

@@ -13,6 +13,7 @@ import type { ListStyle } from "./lists.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningLink, MeaningTerm } from "./meaning.js";
 import type { assignedTags } from "./tags.js";
+import type { LeafFront } from "../parse/leaf-front.js";
 
 /** Each body position, with the page that places it. */
 export const BODY_POSITIONS = {
@@ -165,7 +166,7 @@ export type BodyContext = {
   /** The copied tone mark each written piece carries (tone-marks.md#showing-your-tone). */
   restMarks: Map<string, string>;
   /** A part's piece with the hooks attached after it, or one name with a named hook. */
-  withAttached: (part: string, piece: string) => string[];
+  withAttached: (part: LeafFront, piece: string) => string[];
   /** The body order: the act word's, or the statement order for a fill-ask. */
   order: ActOrder;
 };

@@ -7,11 +7,13 @@
  * number stands, never what it is called.
  */
 import { ENDING } from "../parse/ending-jobs.js";
-import { roleOfCodeIn } from "../parse/role-jobs.js";
+import { ROLE, isRole, type RoleJob } from "../parse/role-jobs.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
 import { Unrealized } from "./gaps.js";
+import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -89,31 +91,31 @@ const isDigitless = (stem: NumberStem): boolean => stem.groups.length === 0 && !
  * and its ending's suffix (`numberLabel`, `numberEndingSuffix`). The preferred writing takes no surface suffix
  * (number-markers.md#writing-style-numeric-vs-spelled), so the gloss names the preferred one and `spell` writes it.
  */
-function leafOf(stem: NumberStem, pos: string, ending: string | undefined, asked = false): string {
+function leafOf(stem: NumberStem, pos: LeafFront, ending: string | undefined, asked = false): string {
   if (ending === undefined) throw new Unrealized("missingValue", "a number with no ending in the view");
   if (ending === ENDING.resume && isDigitless(stem)) {
     const blank = numberBlankLabel(stem.marker, asked);
-    if (blank) return `${pos}-${blank}`;
+    if (blank) return frontLeaf(pos, blank);
   }
-  return `${pos}-${numberLabel(stem, roleOfCodeIn(pos))}${numberEndingSuffix(ending)}`;
+  return frontLeaf(pos, `${numberLabel(stem, isRole(pos) ? pos : undefined)}${numberEndingSuffix(ending)}`);
 }
 
 /**
  * A number in a detail or frame under `pos`: its stem from `values.number` and `values.marker`, on `values.ending`, a
  * digitless one on **-r** the blank when `asked`.
  */
-export const numberValuesLeaf = (values: Record<string, string>, pos: string, asked = false): string =>
+export const numberValuesLeaf = (values: Record<string, string>, pos: LeafFront, asked = false): string =>
   leafOf(numberStem(values["number"], values["marker"]), pos, values["ending"], asked);
 
 /** A number term's stem under `pos` on `ending`, a digitless one on **-r** the blank when `asked`. */
-export const numberStemLeaf = (stem: NumberStem, pos: string, ending: string | undefined, asked = false): string =>
+export const numberStemLeaf = (stem: NumberStem, pos: LeafFront, ending: string | undefined, asked = false): string =>
   leafOf(stem, pos, ending, asked);
 
 /**
  * A number blank in a role (digitless-exponents.md#how-many: `drar`, *how many?*; `bror`, *which place?*): the
  * blank of its marker under `pos`, from the number the meaning view keeps.
  */
-export function numberBlankLeaf(number: string | undefined, pos: string): string {
+export function numberBlankLeaf(number: string | undefined, pos: LeafFront): string {
   return leafOf(numberStem(number), pos, ENDING.resume, true);
 }
 
@@ -122,17 +124,17 @@ export function numberBlankLeaf(number: string | undefined, pos: string): string
  * **-r** the blank when `asked` (evidentiality.md#hand-depth).
  */
 export function stanceNumberLeaf(values: Record<string, string>, asked: boolean): string {
-  return numberValuesLeaf(values, "th", asked);
+  return numberValuesLeaf(values, ROLE.stance, asked);
 }
 
 /** A number as the action (special-values.md: `vrawal`, *goes to infinity*): its label under `v` on its ending. */
 export function numberVerbLeaf(number: string | undefined, ending: string | undefined): string {
-  return leafOf(numberStem(number), "v", ending);
+  return leafOf(numberStem(number), ROLE.verb, ending);
 }
 
 /** A number as a reaction (number-roles.md, special-values.md: `yrobal`, *First!*): its label under `y` on its ending. */
 export function reactionNumberLeaf(number: string | undefined, ending: string | undefined): string {
-  return leafOf(numberStem(number), "y", ending);
+  return leafOf(numberStem(number), ROLE.act, ending);
 }
 
 /**
@@ -140,7 +142,7 @@ export function reactionNumberLeaf(number: string | undefined, ending: string | 
  * *starting with*, else the number's own label under `x` on its ending (`x#3e2`).
  */
 export function linkerNumberLeaf(number: string | undefined, ending: string | undefined): string {
-  return leafOf(numberStem(number), "x", ending);
+  return leafOf(numberStem(number), ROLE.joiner, ending);
 }
 
 /**
@@ -153,7 +155,7 @@ export function numericLabel(body: string | undefined): string {
 }
 
 /** A number term in a role (number-markers.md#parts-of-speech-on-numbers): its leaf under the role letter. */
-export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, pos: "z" | "d" | "b"): string {
+export function numberTermLeaf(term: Extract<MeaningTerm, { kind: "number" }>, pos: ClaimRole): string {
   if (term.values?.["gloss"]) throw noRule("a number with a reading of its own");
   // A digitless number on -r in a role is *some amount*; in a question the reader makes it a `blank` term instead.
   return plural(numberStemLeaf(term.stem, pos, term.values?.["ending"]), term.values);
@@ -171,7 +173,7 @@ function numberDegrees(detail: MeaningDetail): MeaningDetail[] {
 
 /** A number's leaf with the `/w/` numbers that grade it before it, the unit bracketed (`[w-plus-minus-1 | g-five]`). */
 function withDegrees(detail: MeaningDetail, degrees: MeaningDetail[], leaf: (bare: MeaningDetail) => string): string {
-  return `[${[...degrees.map((d) => plural(numberValuesLeaf(d.values, "w"), d.values)), leaf({ ...detail, details: [] })].join(" | ")}]`;
+  return `[${[...degrees.map((d) => plural(numberValuesLeaf(d.values, ROLE.nextDescriber), d.values)), leaf({ ...detail, details: [] })].join(" | ")}]`;
 }
 
 /**
@@ -188,11 +190,11 @@ export function numberDetailLeaf(detail: MeaningDetail, landmark?: (term: Meanin
   if (detail.values["ending"] === ENDING.resume) {
     if (detail.hosted && detail.hosted.kind !== "blank") throw noRule("a number on -r with a hosted word");
     if (detail.values["gloss"]) throw noRule("a number with a reading of its own");
-    return plural(numberValuesLeaf(detail.values, "g", detail.hosted?.kind === "blank"), detail.values);
+    return plural(numberValuesLeaf(detail.values, ROLE.adjective, detail.hosted?.kind === "blank"), detail.values);
   }
   if (detail.hosted && !landmark) throw noRule("a number with a hosted word");
   if (detail.values["gloss"]) throw noRule("a number with a reading of its own");
-  const leaf = plural(numberValuesLeaf(detail.values, "g"), detail.values);
+  const leaf = plural(numberValuesLeaf(detail.values, ROLE.adjective), detail.values);
   return detail.hosted && landmark ? `[${leaf} | ${landmark(detail.hosted)}]` : leaf;
 }
 
@@ -205,7 +207,7 @@ export function measureLeaf(detail: MeaningDetail): string {
   if (degrees.length) return withDegrees(detail, degrees, measureLeaf);
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a measure with a detail, frame or hosted word");
   if (detail.values["gloss"]) throw noRule("a measure with a reading of its own");
-  return plural(numberValuesLeaf(detail.values, "g"), detail.values);
+  return plural(numberValuesLeaf(detail.values, ROLE.adjective), detail.values);
 }
 
 /** One plain mantissa group and nothing else: a whole number with no exponent, point or percent. */
@@ -260,8 +262,8 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
   return fractionLabel(n);
 }
 
-/** The role letter of each scale a digitless shared number ranks on (comparative-arity.md#amount-scale, #frequency-scale, #time-scale). */
-const SCALE_LETTER: Record<string, string> = { amount: "g", frequency: "h", time: "b" };
+/** The role of each scale a digitless shared number ranks on (comparative-arity.md#amount-scale, #frequency-scale, #time-scale). */
+const SCALE_ROLE: Partial<Record<string, RoleJob>> = { amount: ROLE.adjective, frequency: ROLE.adverb, time: ROLE.extraNoun };
 
 /**
  * The other scales a digitless `/ɡ/` number names by its own kind (comparative-arity.md#amount-scale: `grol` by placing,
@@ -282,9 +284,9 @@ export function sharedNumberLeaf(detail: MeaningDetail): string {
     if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("a scale word with a detail, frame or hosted word");
     return numberDetailLeaf(detail);
   }
-  const letter = SCALE_LETTER[scale];
+  const role = SCALE_ROLE[scale];
   const ending = detail.values["ending"];
-  const label = letter === undefined || ending === undefined ? undefined : scaleLabel(letter, ending === ENDING.abstract);
+  const label = role === undefined || ending === undefined ? undefined : scaleLabel(role, ending === ENDING.abstract);
   if (label === undefined) throw noRule(`a ${scale} scale on -${ending ?? "?"}`);
   // The scale pages give the scale reading to the count marker only (`gral`, `hral`, `bral`); the label drops any other.
   if (detail.values["marker"] !== "+") throw noRule(`a scale word with marker ${detail.values["marker"] ?? "?"}`);
@@ -315,7 +317,7 @@ function hNumber(detail: MeaningDetail, asked: boolean): string {
   if (detail.content || detail.hosted || detail.details?.length || detail.frames?.length) throw noRule("an /h/ number with a detail, frame or hosted word");
   if (detail.values["gloss"]) throw noRule("an /h/ number with a reading of its own");
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `numberLabel` writes it so on `/h/`.
-  return plural(numberValuesLeaf(detail.values, "h", asked), detail.values);
+  return plural(numberValuesLeaf(detail.values, ROLE.adverb, asked), detail.values);
 }
 
 /** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */

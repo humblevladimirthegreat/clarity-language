@@ -13,7 +13,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { corpus } from "../round-trip/corpus.js";
 import type { MeaningDetail } from "./meaning.js";
 import { fractionLeaf, numberValuesLeaf, numberStemLeaf, sharedNumberLeaf } from "./numbers.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { LEFT_BOUND } from "../parse/leaf-front.js";
 
 // test-shard-group: doc-example-index
 
@@ -58,8 +58,8 @@ it("writes every doc number word as the glosser labels it", () => {
       const at = word.at!;
       const ctx = contexts[at] ?? {};
       const theirs = glosses[at]!.gloss.replace(/\.(spelled|short)$/, "");
-      // The realizer's leaves take the role's code letters.
-      const pos = word.pos === undefined ? (undefined as never) : roleCode(word.pos);
+      // A word with no role letter takes a front that names no role: only the label is compared.
+      const pos = word.pos ?? LEFT_BOUND;
       const detail = { kind: "adjective", key: key ?? "lexReading:number", values } as MeaningDetail;
       let ours: string;
       try {

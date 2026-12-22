@@ -5,6 +5,13 @@ import { WordParseError } from "./word.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { type CompareMorphGlossResult, type ExampleBlockPair, type TeachBlock } from "./morph-gloss-tables.js";
 import { isParseRejection } from "./try-parse.js";
+import { frontPattern, leafLabel } from "./leaf-front.js";
+
+/** A value built on first use: a pattern that names the fronts' codes reads the inventory, never at import. */
+function once<T>(build: () => T): () => T {
+  let value: T | undefined;
+  return () => (value ??= build());
+}
 
 /** A morph line in compare form: NFC, trimmed, one space each side of every ` | ` separator, runs of spaces collapsed. */
 export function normalizeMorphLine(line: string): string {
@@ -57,11 +64,8 @@ export function normalizeLooseEnglish(loose: string): string {
   return t;
 }
 
-const MORPH_POS_PREFIX_RE = /^(?:th|[zdbvgwhxy])l?-(.+)$/;
-
 function morphSegmentBodyForLooseCompare(segment: string): string {
-  const m = MORPH_POS_PREFIX_RE.exec(segment.trim());
-  return (m ? m[1]! : segment).trim().toLowerCase();
+  return leafLabel(segment.trim()).trim().toLowerCase();
 }
 
 /**
@@ -88,8 +92,7 @@ export function morphRedundantWithLoose(
 }
 
 // The prefix before `←` is a holder host (`th-CLUES-←Uzozen`) or a lateral's direction (`h-west-th-←Uzozen`).
-const MORPH_TOKEN_RE =
-  /^(?:(?:th|[zdbvgwhxy])l?-)?(?:[A-Z][A-Za-z.]*-(?=←)|[a-z][A-Za-z.-]*-th-(?=←))?←*[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]*(?:-x-[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]+)*(?:-x)?$|^[<>^]$|^\^-start$|^\^-end$/;
+const morphTokenRe = once(() => new RegExp(String.raw`^(?:${frontPattern()}-)?(?:[A-Z][A-Za-z.]*-(?=←)|[a-z][A-Za-z.-]*-th-(?=←))?←*[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]*(?:-x-[A-Za-z0-9…/'’._#+∞≤≥≠@{}^|,-]+)*(?:-x)?$|^[<>^]$|^\^-start$|^\^-end$`));
 
 /** True when every piece of a blockquote line looks like a morph gloss token, so the line is read as the block's morph line. */
 export function looksLikeMorphLine(line: string): boolean {
@@ -98,7 +101,7 @@ export function looksLikeMorphLine(line: string): boolean {
   if (/^(strict|loose):/i.test(trimmed)) return false;
   const flat = trimmed
     .replace(QUOTED_PAYLOAD_RE, "Q")
-    .replace(PACKAGE_OPEN_RE, "")
+    .replace(packageOpenRe(), "")
     .replace(/\[/g, "")
     .replace(/\][#|]?/g, "");
   const parts = flat
@@ -106,15 +109,14 @@ export function looksLikeMorphLine(line: string): boolean {
     // Free-standing tone mark slot (`; | `), not a ` ; ` separator.
     .replace(/(^|\s)[!?%&;]+\s+\|\s+/g, "$1")
     .split(/\s+\|\s+|\s+·\s+|\s+;\s+|\s+[.?!]\s+/);
-  return parts.length > 0 && parts.every((part) => MORPH_TOKEN_RE.test(part.replace(/^[!?%&;]+\s*/, "")));
+  return parts.length > 0 && parts.every((part) => morphTokenRe().test(part.replace(/^[!?%&;]+\s*/, "")));
 }
 
 /** Quoted pass-through payload in a morph line (`"…"`, `""` escape). */
 const QUOTED_PAYLOAD_RE = /"(?:[^"]|"")*"/g;
 
 /** Labeled package open (`d-CITE.multi[`, `NAME[`, `SCOPE[`). */
-const PACKAGE_OPEN_RE =
-  /(?:(?:th|[zdbvgwhxy])l?-)?(?:NAME\.)?(?:CITE|MENTION|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*\[/g;
+const packageOpenRe = once(() => new RegExp(String.raw`(?:${frontPattern()}-)?(?:NAME\.)?(?:CITE|MENTION|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*\[`, "g"));
 
 function collectBlockquoteGroup(
   lines: string[],

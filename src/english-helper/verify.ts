@@ -16,6 +16,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
 import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 type Side = "concrete" | "abstract";
 
@@ -68,7 +69,7 @@ const OWN_STANCE_KINDS = new Set(["want", "plan", "decision"]);
 function ownStanceRoots(data: HelperData): Set<string> {
   const out = new Set<string>();
   for (const list of data.lexicon.values()) {
-    for (const s of list) if (s.tier === "overlay" && s.pos === "th" && s.overlayKind && OWN_STANCE_KINDS.has(s.overlayKind)) out.add(s.form.slice(0, -1));
+    for (const s of list) if (s.tier === "overlay" && s.pos === roleCode(ROLE.stance) && s.overlayKind && OWN_STANCE_KINDS.has(s.overlayKind)) out.add(s.form.slice(0, -1));
   }
   return out;
 }
@@ -96,7 +97,7 @@ function missingHolders(tree: unknown, data: HelperData, analysis: Analysis): st
   return bodies.flatMap((body) => {
     const words = wordNodes(body);
     if (words.some((w) => w.family.kind === "x" && w.family.xFamily === "holder")) return [];
-    const bare = words.find((w) => (w.family.kind === "content" && w.raw.startsWith("th") && w.family.roots?.length === 1 && stances.has(w.family.roots[0]!)) || (w.family.kind === "x" && w.family.xFamily === "sake"));
+    const bare = words.find((w) => (w.family.kind === "content" && w.raw.startsWith(roleCode(ROLE.stance)) && w.family.roots?.length === 1 && stances.has(w.family.roots[0]!)) || (w.family.kind === "x" && w.family.xFamily === "sake"));
     return bare ? [bare.raw] : [];
   });
 }

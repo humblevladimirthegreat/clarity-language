@@ -16,6 +16,8 @@ import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
 import { payloadGloss } from "./terms-literal.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, leafLabel } from "../parse/leaf-front.js";
 
 /**
  * A topic word's leaf (topic.md#topic): an introduce on `-l`, `-m` or `-n` as the noun on its ending (`x-dog`,
@@ -26,22 +28,22 @@ import { payloadGloss } from "./terms-literal.js";
 export function topicLeaf(values: Record<string, string>, tables: ClassifyTables): string {
   const { root, ending, built } = values;
   if (!root || !ending) throw noRule("a topic word with no root or ending");
-  const name = (): string => leaf("x", root, ENDING.named, tables) ?? `x-${root.charAt(0).toUpperCase()}${root.slice(1)}${endingCode(ENDING.named)}`;
+  const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingCode(ENDING.named)}`);
   let head: string;
   if (ending === ENDING.resume) {
     if (built) throw noRule("a built topic word on -r");
-    const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf("x", root, ENDING.concrete, tables);
+    const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf(ROLE.joiner, root, ENDING.concrete, tables);
     // The label of the most recent word with the stem, as the reader records it (pronouns.md#resume-r).
-    head = values["label"] ? `x-←${values["label"]}` : `x-←${known.slice(2)}`;
+    head = values["label"] ? frontLeaf(ROLE.joiner, `←${values["label"]}`) : frontLeaf(ROLE.joiner, `←${leafLabel(known)}`);
   } else if (ending === ENDING.nameInstance) {
     if (built) throw noRule("a built topic word on -ln");
     head = `${name()}.instance`;
   } else if (!isPlainEnding(ending)) {
     throw noRule(`a topic word on -${ending}`);
   } else if (built) {
-    head = builtLeaf(values, "x", stemLabel(root.split("x"), built, "x", ending, tables), tables.inventory);
+    head = builtLeaf(values, ROLE.joiner, stemLabel(root.split("x"), built, ROLE.joiner, ending, tables), tables.inventory);
   } else {
-    head = leafOf("x", root, ending, tables);
+    head = leafOf(ROLE.joiner, root, ending, tables);
   }
   return withPlural(head, values);
 }
@@ -67,12 +69,12 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
   // carries the gloss of the one it resumes: `x-←however`.
   if (values?.["gloss"]) {
-    words[linkWordsAt("sentence.bodyClause.Linker")].push(values["ending"] === ENDING.resume ? `x-←${values["gloss"]}` : `x-${values["gloss"]}`);
+    words[linkWordsAt("sentence.bodyClause.Linker")].push(values["ending"] === ENDING.resume ? frontLeaf(ROLE.joiner, `←${values["gloss"]}`) : frontLeaf(ROLE.joiner, values["gloss"]));
     return true;
   }
   // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the place its row names.
   if (values?.["payload"] !== undefined && values["bracket"]) {
-    words[linkWordsAt("token.linker")].push(payloadGloss("x", values, tables));
+    words[linkWordsAt("token.linker")].push(payloadGloss(ROLE.joiner, values, tables));
     return true;
   }
   // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number. In

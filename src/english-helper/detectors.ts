@@ -8,6 +8,7 @@ import type { ClauseFeatures, TaggedTerm } from "./tag.js";
 import type { RouteClass } from "./wordnet-index.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { memberCode, type MemberJob } from "../parse/set-jobs.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 export type DetectorHit = {
   /** Detector id (`past`, `modal-can`, …). */
@@ -58,15 +59,18 @@ const WH_LINKS: Record<string, string[]> = {
   why: ["fill-ask-jobs.md#why"],
 };
 
-/** The section that teaches each role letter a content word lands on. */
-export const ROLE_LINKS: Readonly<Record<string, string>> = {
-  z: "clause.md#who-acts-and-the-action",
-  v: "clause.md#who-acts-and-the-action",
-  d: "clause.md#direct-object-d",
-  b: "clause.md#extra-nouns",
-  ɡ: "clause.md#adjectives-ɡ",
-  h: "clause.md#adverbs-h",
+/** The section that teaches each role a content word lands on. */
+export const ROLE_LINKS: Readonly<Partial<Record<RoleJob, string>>> = {
+  subject: "clause.md#who-acts-and-the-action",
+  verb: "clause.md#who-acts-and-the-action",
+  object: "clause.md#direct-object-d",
+  extraNoun: "clause.md#extra-nouns",
+  adjective: "clause.md#adjectives-ɡ",
+  adverb: "clause.md#adverbs-h",
 };
+
+/** A role letter as the pages name its sound (`/ɡ/` for the written `g`). */
+export const shownRole = (role: RoleJob): string => roleCode(role).replace("g", "ɡ");
 
 /** Classes the lexicon leaves out on purpose (wordnet-index.ts routes) → the sections that say them. */
 export const ROUTE_LINKS: Readonly<Record<RouteClass, string[]>> = {
@@ -250,10 +254,10 @@ function withOpen(form: string): string {
 }
 
 /** A hooked join spelled from its English: role letter, the hook before the seam, `x`, the join (`zexual`). */
-export function hookedJoinSpelling(join: string, preposition: string, role: string): string | undefined {
-  const hook = role === "h" ? TIME_SEAM_HOOK[preposition] : SEAM_HOOK[preposition];
-  const series = role === "h" ? BOUNDED_RESTRICTOR[join] : BOUNDED_JOIN[join];
-  return hook && series ? `${role}${hook}x${series}` : undefined;
+export function hookedJoinSpelling(join: string, preposition: string, role: RoleJob): string | undefined {
+  const hook = role === ROLE.adverb ? TIME_SEAM_HOOK[preposition] : SEAM_HOOK[preposition];
+  const series = role === ROLE.adverb ? BOUNDED_RESTRICTOR[join] : BOUNDED_JOIN[join];
+  return hook && series ? `${roleCode(role)}${hook}x${series}` : undefined;
 }
 /** Restrictors whose times a hook can bound (*never since …*, *always until …*). */
 export const BOUNDABLE_RESTRICTORS = new Set(["never", "always", "sometimes"]);
@@ -272,17 +276,17 @@ export type HookContext = {
   /** The word right after it. */
   next?: TaggedTerm | undefined;
   /** A noun right before it, with the role the analyzer gave it. */
-  before?: { text: string; role?: string | undefined };
+  before?: { text: string; role?: RoleJob | undefined };
   /** For a same-role hook: the phrase whose role the next word keeps. */
-  left?: { text: string; role?: string | undefined };
+  left?: { text: string; role?: RoleJob | undefined };
   /** A *from* earlier in the clause. */
   afterFrom: boolean;
   /** Last word of a question (*what does Azawan write with?*). */
   stranded: boolean;
   /** The slot already names a hook form, so the landmark notes apply. */
   hook: boolean;
-  /** A join word right before (*everyone*, *something*), which the hook can bound, and its role letter. */
-  bounds?: { word: string; role: string };
+  /** A join word right before (*everyone*, *something*), which the hook can bound, and its role. */
+  bounds?: { word: string; role: RoleJob };
   /** A restrictor earlier in the clause (*never*, *always*), whose times the hook can bound. */
   restrictor?: string;
 };
@@ -290,7 +294,7 @@ export type HookContext = {
 export function detectHook(c: HookContext): DetectorHit[] {
   const same = SAME_ROLE_HOOKS[c.word];
   if (same) {
-    const keeps = c.left ? `the role of *${c.left.text}*${c.left.role ? ` (/${c.left.role}/)` : ""}` : "the first phrase's role";
+    const keeps = c.left ? `the role of *${c.left.text}*${c.left.role ? ` (/${shownRole(c.left.role)}/)` : ""}` : "the first phrase's role";
     return [{ id: "same-role-hook", label: `*${c.word}* between two phrases in one role: what follows keeps ${keeps}`, links: [same, ...HOOK_LINKS.sameRole] }];
   }
   const out: DetectorHit[] = [];
@@ -301,13 +305,13 @@ export function detectHook(c: HookContext): DetectorHit[] {
     const spelled = form ? `${withOpen(form)} + the landmark as a \`bl-\` word` : "the hook's vowels, `x`, the join, then the landmark as a `bl-` word";
     out.push({ id: "hooked-join", label: `*${c.bounds.word} ${c.word} …*: a hooked join bounds who counts: ${spelled}`, links: [...HOOK_LINKS.hookedJoin] });
   } else if (c.restrictor && TIME_HOOK_WORDS.has(c.word)) {
-    const form = hookedJoinSpelling(c.restrictor, c.word, "h");
+    const form = hookedJoinSpelling(c.restrictor, c.word, ROLE.adverb);
     const spelled = form ? withOpen(form) : "the hook's vowels, `x`, the restrictor";
     out.push({ id: "hooked-join-time", label: `*${c.restrictor} … ${c.word} …*: an \`/h/\` hooked join bounds the times: ${spelled}, then the time as a \`bl-\` word (a sentence after \`blarl\`)`, links: [...HOOK_LINKS.hookedJoinTime] });
   }
   if (c.afterFrom && GOAL_WORDS.has(c.word)) out.push({ id: "from-to", label: `*from … to*: one unit, \`${extraNounHookCode("from")}\` + the source first, then \`${extraNounHookCode("at")}\` (reached) or \`${extraNounHookCode("toward")}\` (toward) + the goal`, links: [...HOOK_LINKS.fromTo] });
-  else if (c.hook && c.before?.role === "b") out.push({ id: "hook-on-landmark", label: `right after the landmark *${c.before.text}*: the hook describes *${c.before.text}*, not the clause`, links: [...HOOK_LINKS.landmark] });
-  else if (c.hook && c.before && (c.before.role === "z" || c.before.role === "d")) {
+  else if (c.hook && c.before?.role === ROLE.extraNoun) out.push({ id: "hook-on-landmark", label: `right after the landmark *${c.before.text}*: the hook describes *${c.before.text}*, not the clause`, links: [...HOOK_LINKS.landmark] });
+  else if (c.hook && c.before && (c.before.role === ROLE.subject || c.before.role === ROLE.object)) {
     out.push({ id: "hook-on-noun", label: `after *${c.before.text}*: right after that noun the hook describes it (*the guard in a bank*); elsewhere it describes the event`, links: [...HOOK_LINKS.onNoun] });
   }
   return out;
@@ -378,7 +382,10 @@ export const HOLDER_FEELING: DetectorHit = {
  * else undefined. The person is at least four letters and ends as a noun does (holder.md#naming-a-holder).
  */
 export function holderHost(word: string): string | undefined {
-  return /^(th[aeiou](?:th|[bdghlmnrvwyz])[aeiou][lmr])[aeiou][a-z]{2,}[nlrx]$/.exec(word)?.[1];
+  const stance = roleCode(ROLE.stance);
+  if (!word.startsWith(stance)) return undefined;
+  const host = /^([aeiou](?:th|[bdghlmnrvwyz])[aeiou][lmr])[aeiou][a-z]{2,}[nlrx]$/.exec(word.slice(stance.length))?.[1];
+  return host && `${stance}${host}`;
 }
 
 /**

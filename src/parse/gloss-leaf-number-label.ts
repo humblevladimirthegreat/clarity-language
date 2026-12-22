@@ -8,6 +8,8 @@ import { defaultFormInventory, formOfJob, membersByJob, perInventory, type FormI
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
+import { frontOfCode, leafPattern, type LeafFront } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 
 /**
  * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
@@ -79,8 +81,8 @@ const markerOf = (text: string): Written => {
 };
 
 /** The written numbers a label can name, marker and body apart. */
-function writtenNumbers(label: string, pos: string): Written[] {
-  if (pos === "th") {
+function writtenNumbers(label: string, front: LeafFront | undefined): Written[] {
+  if (front === ROLE.stance) {
     const stance = STANCE_NUMBER[label];
     if (stance) return [markerOf(stance)];
     const source = label.match(/^per-source-(.+)$/);
@@ -163,8 +165,8 @@ export function spokenNumber({ marker, body }: Written, inventory: FormInventory
 }
 
 /** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */
-export function spokenNumberStems(label: string, inventory: FormInventory, pos = ""): string[] {
-  return writtenNumbers(label, pos).flatMap((written) => spokenNumber(written, inventory) ?? []);
+export function spokenNumberStems(label: string, inventory: FormInventory, front?: LeafFront): string[] {
+  return writtenNumbers(label, front).flatMap((written) => spokenNumber(written, inventory) ?? []);
 }
 
 /**
@@ -177,14 +179,13 @@ export function spokenNumberStems(label: string, inventory: FormInventory, pos =
 export function numberLabelCandidates(core: string, index: GlossIndex): string[] {
   const blank = blankCandidates(core, index.inventory);
   if (blank.length > 0) return blank;
-  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
+  const leaf = leafPattern(String.raw`(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?`).exec(core);
   if (!leaf || (leaf[2] && leaf[4])) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
-  const front = pos;
+  const front = leaf[1] ?? "";
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
-  return writtenNumbers(leaf[3]!, pos).filter(digits).flatMap((written) => {
+  return writtenNumbers(leaf[3]!, frontOfCode(front)).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
     return [...(spoken ? [`${front}${spoken}${ending}`] : []), `${front}${mark}${written.marker}${written.body}`];
   });
@@ -203,10 +204,10 @@ const BLANK_MARKER = new Map(
  * else *some number* (`g-how-many` → `grar`, `d-some-amount` → `drar`, `b-which-place` → `bror`).
  */
 function blankCandidates(core: string, inventory: FormInventory): string[] {
-  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?([a-z-]+)$/);
+  const leaf = leafPattern(String.raw`([a-z-]+)`).exec(core);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [`${(leaf[1] ?? "").replace(/-$/, "")}${spokenOfWritten(marker, inventory)}r`];
+  return [`${leaf[1] ?? ""}${spokenOfWritten(marker, inventory)}r`];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

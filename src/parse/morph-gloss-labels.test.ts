@@ -34,8 +34,8 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   });
 
   it("a role front with an unknown reach or part throws", () => {
-    assert.throws(() => roleFront("q", "z"), /label reach/);
-    assert.throws(() => pointerFront("a", "q"), /role part/);
+    assert.throws(() => roleFront("q", ROLE.subject), /label reach/);
+    assert.throws(() => pointerFront("a", undefined), /role part/);
   });
 
   it("a join word with a series no table holds throws", () => {

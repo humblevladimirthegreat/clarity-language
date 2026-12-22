@@ -32,6 +32,7 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { seriesSpelling, type Series } from "./series-jobs.js";
 import { extraNounCode, hookCode } from "./hook-members.js";
 import { roleSpelling } from "./role-jobs.js";
+import { frontOf, frontSpelling } from "./leaf-front.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
 const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory());
@@ -322,6 +323,11 @@ function familyChips(family: MorphWordFamily): string[] {
   }
 }
 
+/** A bound word's front as the tree spells it (`gl-`, `bl-`), or undefined for any other word. */
+function boundFront(word: LexWord): string | undefined {
+  return word.gl || word.bl ? `${frontSpelling(frontOf(word)!, defaultFormInventory())}-` : undefined;
+}
+
 /**
  * Returns the morphology tags for a word card: PoS, ending and its sense, bound prefixes, plural, family parts, reading.
  */
@@ -329,8 +335,8 @@ export function chipsFor(word: LexWord): string[] {
   const chips: string[] = [];
   if (word.pos) chips.push(`/${roleSpelling(word.pos, defaultFormInventory())}/`);
   if (word.ending) chips.push(`-${endingSpelling(word.ending, defaultFormInventory())} ${endingSense(word.ending, word)}`);
-  if (word.gl) chips.push("gl-");
-  if (word.bl) chips.push("bl-");
+  const bound = boundFront(word);
+  if (bound) chips.push(bound);
   if (word.plural) chips.push("-x");
   if ((word.reading === "standIn" || word.reading === "standInNamed" || word.reading === "standInBack") && word.family.kind === "joinMarker") {
     chips.push(`stand-in ${spellSeries(word.family.series)}`);
@@ -355,8 +361,8 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
   if (word.ending) {
     rows.push({ label: "ending", value: `-${endingSpelling(word.ending, defaultFormInventory())} (${endingSense(word.ending, word)})` });
   }
-  if (word.gl) rows.push({ label: "bound", value: "gl-" });
-  if (word.bl) rows.push({ label: "bound", value: "bl-" });
+  const bound = boundFront(word);
+  if (bound) rows.push({ label: "bound", value: bound });
   if (word.plural) rows.push({ label: "plural", value: "-x associative" });
   rows.push({ label: "family", value: word.family.kind });
 

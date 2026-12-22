@@ -63,7 +63,7 @@ export function realizeViews(views: readonly MeaningReading[], tables: ClassifyT
 
 /**
  * The first place two canonical forms differ, as a path: the sentence index, then object keys and array indices
- * (`1.claim.roles.z.stem.0`); `sentences` when the counts differ.
+ * (`1.claim.roles.subject.stem.0`); `sentences` when the counts differ.
  */
 export function firstDifference(a: readonly string[], b: readonly string[]): string {
   for (let i = 0; i < Math.min(a.length, b.length); i++) {

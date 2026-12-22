@@ -1,10 +1,10 @@
 {{
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
-  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), not the word's job.
+  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), read as its job.
   function bodyPosOk(pos, body) {
     const f = body.family;
-    if (f && f.kind === "x" && f.xFamily === "pointer" && pos === "h") return false;
-    return !(f && f.kind === "x" && f.xFamily === "role" && f.stanceVowel) || pos === "g";
+    if (f && f.kind === "x" && f.xFamily === "pointer" && ROLE_JOBS[pos] === "adverb") return false;
+    return !(f && f.kind === "x" && f.xFamily === "role" && f.stanceVowel) || ROLE_JOBS[pos] === "adjective";
   }
 
   // A top-level word: its text, then the fields its shape rule gives, each dropped already by the shape rule's own.
@@ -173,6 +173,10 @@ function foldBareExponent(stem) {
   // generated: forms ENDING_JOBS
   const ENDING_JOBS = { "rth": "standInBack", "ln": "nameInstance", "rl": "standInLocked", "rm": "standInOpen", "rn": "standInNamed", "l": "concrete", "m": "abstract", "n": "named", "r": "resume" };
   const ENDING_JOBS_SPELLED = { "rth": "standInBack", "ln": "nameInstance", "rl": "standInLocked", "rm": "standInOpen", "rn": "standInNamed", "l": "concrete", "m": "abstract", "n": "named", "r": "resume" };
+  // /generated
+
+  // generated: forms ROLE_JOBS
+  const ROLE_JOBS = { "th": "stance", "z": "subject", "d": "object", "b": "extraNoun", "v": "verb", "g": "adjective", "w": "nextDescriber", "h": "adverb", "x": "joiner", "y": "act" };
   // /generated
 
   // generated: forms EXTRA_NOUN_HOOKS

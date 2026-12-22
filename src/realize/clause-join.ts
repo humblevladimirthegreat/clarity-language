@@ -15,6 +15,7 @@ import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -38,15 +39,15 @@ const SEQUENCE: Record<string, string> = {
  * happened*, `xur` *something else happened*, `xer` `x-anything`, `xor` `x-whatever-ranks`; lists.ts).
  */
 export function clauseOfItsOwn(values: Record<string, string>, tables: ClassifyTables): string {
-  return joinLeaf(values, "x", true, tables);
+  return joinLeaf(values, ROLE.joiner, true, tables);
 }
 
 /** A clause join's word under `x`: a sequence join on **-n** by its job, any other by its series' job (`x-and.open`). */
 export function clauseJoinLeaf(values: Record<string, string>, tables: ClassifyTables): string {
-  if (values["ending"] !== ENDING.named) return joinLeaf(values, "x", false, tables);
+  if (values["ending"] !== ENDING.named) return joinLeaf(values, ROLE.joiner, false, tables);
   const job = values["series"] ? SEQUENCE[values["series"]] : undefined;
   if (!job) throw noRule(`a sequence join of series ${values["series"] ?? "?"}`);
-  return `x-${job}`;
+  return frontLeaf(ROLE.joiner, job);
 }
 
 /**
@@ -79,7 +80,6 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
   const { clauses: _, ...claim } = view.claim;
   const job = hook.values["part"];
   if (job !== ROLE.subject && job !== ROLE.object && job !== ROLE.extraNoun) throw noRule(`a hook after a clause of its own, on the part ${job === undefined ? "?" : roleCode(job as RoleJob)}`);
-  const part = roleCode(job);
   if (Object.keys(claim.roles).length) throw noRule("a hook after a clause of its own, with a role before its hosted phrase");
   const writers: DetailWriters = {
     phrase: () => {
@@ -92,7 +92,7 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
   };
   const word = hookWord(hook, hookCodeKeyed(inClauseLabels(tables.inventory), tables.inventory), writers);
   const details = claim.details.filter((detail) => detail !== hook);
-  return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [part]: hostedOf(hook) }, details } })];
+  return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [job]: hostedOf(hook) }, details } })];
 }
 
 /**

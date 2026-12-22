@@ -4,6 +4,7 @@ import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import type { GlossIndex } from "./gloss-inverse.js";
+import { leafPattern, NAME_FRONTS } from "./leaf-front.js";
 
 /** Greeting stance label → its vowel (`minutes` → `o`), the glosser's table read backward. */
 const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -13,11 +14,11 @@ const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, lab
  * role letter in front (`y-Azozon-minutes` → `yazozoxon`, `Alazun-ask` → `alazuxen`); in codes.
  */
 export function greetingCandidates(core: string, index: GlossIndex): string[] {
-  const greeting = core.match(/^((?:th|gl|[zdbvgwhxy])-)?([A-Z].*)-([a-z]+)$/);
+  const greeting = leafPattern(String.raw`([A-Z].*)-([a-z]+)`, NAME_FRONTS).exec(core);
   const root = greeting ? nameRoot(greeting[2]!) : undefined;
   const vowel = greeting ? VOWEL_BY_STANCE.get(greeting[3]!) : undefined;
   if (!greeting || !root || !vowel) return [];
-  return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}${endingCode(ENDING.named)}`];
+  return [`${greeting[1] ?? ""}${root}x${vowel}${endingCode(ENDING.named)}`];
 }
 
 /** The family's leaf entry: tried at order 160 among the leaf families (gloss-leaf.ts). */

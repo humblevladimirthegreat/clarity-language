@@ -8,8 +8,10 @@ import { codeInventory } from "../parse/word-codes.js";
 import { termEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
-import { type RolePos, unit, withPlural, adjectives, cited } from "./terms.js";
+import { unit, withPlural, adjectives, cited } from "./terms.js";
 import { wordLeaf, type Ending } from "./words.js";
+import { frontCode, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** The discourse specials by term kind, as their `closed.pronoun` jobs (pronouns.md#special-pronouns). */
 export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youAndMe" } as const;
@@ -18,9 +20,9 @@ export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youA
  * A closed pronoun's leaf under `pos` (`z`, `speaker` → `z-speaker`): its job's word in codes under the letter, as the
  * gloss index glosses it.
  */
-export function pronounWordLeaf(pos: string, job: string, tables: ClassifyTables): string {
-  const out = wordLeaf(`${pos}${formOfJob(codeInventory(), "closed.pronoun", job)}`, tables);
-  if (!out) throw new Unrealized("noSpell", `no ${pos} form of the ${job} pronoun`);
+export function pronounWordLeaf(pos: LeafFront, job: string, tables: ClassifyTables): string {
+  const out = wordLeaf(`${frontCode(pos)}${formOfJob(codeInventory(), "closed.pronoun", job)}`, tables);
+  if (!out) throw new Unrealized("noSpell", `no ${frontCode(pos)} form of the ${job} pronoun`);
   return out;
 }
 
@@ -28,7 +30,7 @@ export function pronounWordLeaf(pos: string, job: string, tables: ClassifyTables
  * A discourse special (`speaker`, `listener`, `we`): its pronoun word, then its adjectives; a citation is bare (`uwen.`,
  * `speaker`). Soft *we*, hedging the shared act, is the `softWe` pronoun (`zayam`, collectives.md#addressing-several-people).
  */
-function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: ClaimRole, _ending: Ending | undefined, tables: ClassifyTables): string {
   const job = term.kind === "we" && term.values?.["hedge"] === "share" ? "softWe" : SPECIAL_JOB[term.kind];
   return unit([cited(withPlural(pronounWordLeaf(pos, job, tables), term.values), term.values), ...adjectives(term.details, tables)]);
 }

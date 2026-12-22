@@ -16,9 +16,9 @@ const frame = (ending: string, hosted?: MeaningTerm): MeaningFrame => ({ family:
 describe("quoteFrame", () => {
   it("leaves an exact or approximate cite in a role or a detail's landmark to its term, and has no rule for one outside the claim", () => {
     const cases: [boolean, ...Parameters<typeof quoteFrame>][] = [
-      [true, frame("l", QUOTE), 0, slots({ d: QUOTE })],
+      [true, frame("l", QUOTE), 0, slots({ object: QUOTE })],
       // The term writes the approximate cite's mark.
-      [true, frame("m", QUOTE), 0, slots({ d: QUOTE })],
+      [true, frame("m", QUOTE), 0, slots({ object: QUOTE })],
       // A cite as a relation's `bl-` word is written by its detail.
       [true, frame("l", QUOTE), 0, slots({}, [LIKE])],
       [false, frame("l", QUOTE), 0, slots({})],

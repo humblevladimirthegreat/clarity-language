@@ -7,38 +7,38 @@
 import { assertNever } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
 import type { ClaimRole, Term, Frame, Detail, Reading, StanceList } from "./types.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
 /**
- * A part something holds: a nested reading, a term with the role it takes there (`v` the verb, a role letter, `g` a
- * predicate, `b` a hosted term), a detail (`shared` for a word after a join that every member shares), a frame whose
+ * A part something holds: a nested reading, a term with the role it takes there (the verb, a claim role, the
+ * adjective for a predicate, the extra noun for a hosted term), a detail (`shared` for a word after a join that every member shares), a frame whose
  * own parts the walk goes on into, or a stance list.
  */
 export type Part =
   | { kind: "reading"; reading: Reading }
-  | { kind: "term"; term: Term; role: string | undefined }
+  | { kind: "term"; term: Term; role: RoleJob | undefined }
   | { kind: "detail"; detail: Detail; shared?: true }
   | { kind: "frame"; frame: Frame }
   | { kind: "stance"; list: StanceList };
 
 export const readingPart = (reading: Reading): Part => ({ kind: "reading", reading });
-export const termPart = (term: Term, role: string | undefined): Part => ({ kind: "term", term, role });
+export const termPart = (term: Term, role: RoleJob | undefined): Part => ({ kind: "term", term, role });
 const detailPart = (detail: Detail): Part => ({ kind: "detail", detail });
 const framePart = (frame: Frame): Part => ({ kind: "frame", frame });
 
 /**
- * What a reading's claim holds, then its frames and stance lists: the verb (`v`), the roles by letter, the predicate
- * (`g`), the clause join, the details, the frames, each stance list.
+ * What a reading's claim holds, then its frames and stance lists: the verb, the roles, the predicate
+ * (an adjective), the clause join, the details, the frames, each stance list.
  */
 export function claimHolds(reading: Reading): Part[] {
   const claim = reading.claim;
-  const roles = (Object.entries(claim.roles) as [ClaimRole, Term | undefined][]).flatMap(([role, term]) => (term ? [termPart(term, roleCode(role))] : []));
+  const roles = (Object.entries(claim.roles) as [ClaimRole, Term | undefined][]).flatMap(([role, term]) => (term ? [termPart(term, role)] : []));
   return [
-    ...(claim.verb ? [termPart(claim.verb, "v")] : []),
+    ...(claim.verb ? [termPart(claim.verb, ROLE.verb)] : []),
     ...roles,
-    ...claim.predicate.map((term) => termPart(term, "g")),
+    ...claim.predicate.map((term) => termPart(term, ROLE.adjective)),
     ...(claim.clauses ? [termPart(claim.clauses, undefined)] : []),
     ...claim.details.map(detailPart),
     ...reading.frames.map(framePart),
@@ -50,7 +50,7 @@ export function claimHolds(reading: Reading): Part[] {
 export function frameHolds(frame: Frame): Part[] {
   return [
     ...(frame.content ?? []).map(readingPart),
-    ...(frame.hosted ? [termPart(frame.hosted, "b")] : []),
+    ...(frame.hosted ? [termPart(frame.hosted, ROLE.extraNoun)] : []),
     ...(frame.party ? [termPart(frame.party, undefined)] : []),
     ...(frame.details ?? []).map(detailPart),
     ...(frame.inner ?? []).map(framePart),
@@ -74,7 +74,7 @@ export function listHolds(list: ListTerm): Part[] {
 export function detailHolds(detail: Detail): Part[] {
   return [
     ...(detail.details ?? []).map(detailPart),
-    ...(detail.hosted ? [termPart(detail.hosted, "b")] : []),
+    ...(detail.hosted ? [termPart(detail.hosted, ROLE.extraNoun)] : []),
     ...(detail.content ?? []).map(readingPart),
     ...(detail.frames ?? []).map(framePart),
   ];
@@ -91,7 +91,7 @@ export function termReadings(term: Term): Reading[] {
  * What a term holds: a list its members (with `role`) and `listHolds`; a clause the details on its stand-in word and its
  * reading; else frames, details, readings.
  */
-export function termHolds(term: Term, role: string | undefined): Part[] {
+export function termHolds(term: Term, role: RoleJob | undefined): Part[] {
   if (term.kind === "list") return [...term.members.map((m) => termPart(m, role)), ...listHolds(term)];
   if (term.kind === "clause") return [...(term.details ?? []).map(detailPart), readingPart(term.reading)];
   const details = "details" in term ? (term.details ?? []) : [];

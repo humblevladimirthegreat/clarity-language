@@ -9,10 +9,9 @@ import { Unrealized } from "./gaps.js";
 import { isPlainAdverb } from "./details-adverb.js";
 import { newMemberOf } from "./frames-binder.js";
 import type { Ending } from "./words.js";
+import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
-
-const ROLES = ["z", "d", "b"] as const;
 
 /**
  * An island's gloss (scope-islands.md#scope-islands: `SCOPE[h-possibility | [z-dog | g-red]]`): its `/h/` binders
@@ -22,9 +21,9 @@ const ROLES = ["z", "d", "b"] as const;
 export function islandGloss(reading: MeaningReading, context: DetailContext): string {
   const { claim } = reading;
   if (reading.links.length || reading.stanceLists?.length || claim.verb || claim.predicate.length || claim.clauses) throw noRule("an island with a verb, a /ɡ/ stack or a link");
-  const roles = ROLES.filter((r) => claim.roles[r]);
+  const roles = CLAIM_ROLES.filter((r) => claim.roles[r]);
   if (roles.length > 1) throw noRule("an island with more than one phrase");
-  const endings = new Map<string, Ending>();
+  const endings = new Map<ClaimRole, Ending>();
   for (const frame of reading.frames) {
     const role = newMemberOf(frame, claim.roles);
     if (!role) throw noRule(`an island with a frame ${frame.key}`);

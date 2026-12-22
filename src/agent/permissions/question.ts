@@ -30,7 +30,7 @@ export function questionFor(act: MeaningReading, tables: ClassifyTables): Questi
     frames: [structuredClone(ASK), structuredClone(LEAVE), ...act.frames],
     order: [{ over: 0, under: 1, kind: "rule" }, ...act.order.map((o) => ({ ...o, over: o.over + 2, under: o.under + 2 }))],
     unordered: act.unordered.map(([a, b]) => [a + 2, b + 2]),
-    claim: { ...act.claim, roles: { ...act.claim.roles, z: { kind: "speaker", values: { ending: ENDING.named } } } },
+    claim: { ...act.claim, roles: { ...act.claim.roles, [ROLE.subject]: { kind: "speaker", values: { ending: ENDING.named } } } },
     links: [...act.links, { kind: "speaker", key: "slot:speaker" }],
   };
   if (act.termOrder) view.termOrder = act.termOrder.map((t) => ({ ...t, over: t.over + 2 }));

@@ -27,6 +27,8 @@ import { project } from "../realize/meaning.js";
 import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
 import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
+import { frontCode, HOSTED } from "../parse/leaf-front.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
 export const VARIANT_CAP = 6;
@@ -156,8 +158,8 @@ export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[
 const STATE = "varn";
 
 /** A `bl-` item of a hosted list (`hewem blodozel blalazun bal`), and the `/b/` join word that closes the list. */
-const BL_ITEM = /^bl[^.!?,]*$/;
-const B_CLOSER = /^b[aeiou]+[lmr][.!?,]*$/;
+const hostedItem = (): RegExp => new RegExp(`^${frontCode(HOSTED)}[^.!?,]*$`);
+const listCloser = (): RegExp => new RegExp(`^${frontCode(ROLE.extraNoun)}[aeiou]+[lmr][.!?,]*$`);
 
 /**
  * The text with the first item of its first `bl-` list of two or more items moved to just before the join word that
@@ -165,10 +167,11 @@ const B_CLOSER = /^b[aeiou]+[lmr][.!?,]*$/;
  */
 export function listMoveOf(text: string): Candidate | undefined {
   const words = text.trim().split(/\s+/);
+  const [item, closer] = [hostedItem(), listCloser()];
   for (let end = 0; end < words.length; end++) {
-    if (!B_CLOSER.test(words[end]!)) continue;
+    if (!closer.test(words[end]!)) continue;
     let start = end;
-    while (start > 0 && BL_ITEM.test(words[start - 1]!)) start--;
+    while (start > 0 && item.test(words[start - 1]!)) start--;
     if (end - start < 2) continue;
     const moved = [...words.slice(0, start), ...words.slice(start + 1, end), words[start]!, ...words.slice(end)];
     return { text: moved.join(" "), change: `${words[start]} later` };

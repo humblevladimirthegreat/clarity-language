@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { detectorLinks, hookedJoinSpelling } from "./detectors.js";
 import { loadSections } from "./load.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 describe("detector table", () => {
   it("links only sections that exist", () => {
@@ -20,7 +21,7 @@ describe("hookedJoinSpelling", () => {
       ["always", "around"],
     ] as const;
     assert.deepEqual(
-      rows.map(([join, preposition]) => hookedJoinSpelling(join, preposition, "h")),
+      rows.map(([join, preposition]) => hookedJoinSpelling(join, preposition, ROLE.adverb)),
       ["huxal", "huexual", "hemxual"],
     );
   });

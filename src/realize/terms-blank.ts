@@ -8,12 +8,14 @@ import { fillAskGloss } from "../parse/gloss-inverse.js";
 import { type ListStyle, hookFront } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
-import { type RolePos, STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
+import { STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
 import { viewEndingCode, viewSeriesCode, type Ending } from "./words.js";
 import { numberBlankLeaf } from "./numbers.js";
+import { frontCode, leafLabel, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A fill-ask blank in a role (blankTerm). */
-function blankRoleWord(term: Extract<MeaningTerm, { kind: "blank" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+function blankRoleWord(term: Extract<MeaningTerm, { kind: "blank" }>, pos: ClaimRole, _ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
   return blankTerm(term, pos, tables, style);
 }
 
@@ -24,7 +26,7 @@ export const BLANK_TERMS = termEntry(["blank"], blankRoleWord);
  * blank it asks for; a hooked one (`[d-for-x-wh | bl-speaker]`, hooked-joins.md#hooked-joins) has its landmark right
  * after it, then any adjectives.
  */
-export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: string, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
+export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: LeafFront, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
   const { series, ending, hook, plural, number, marker, ...rest } = term.values ?? {};
   void plural;
   void marker;
@@ -37,9 +39,9 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: st
   // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
   if (!series || ending !== ENDING.resume) throw noRule("a number blank");
   // The word in codes: the series and ending as the reader read them (an asked time, `har`, `restrictorShape`).
-  const plain = fillAskGloss(`${pos}${viewSeriesCode(series)}${viewEndingCode(ending)}`, tables);
-  if (!plain?.startsWith(`${pos}-`)) throw noRule(`a blank of series ${series} under /${pos}/`);
-  const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${plain.slice(pos.length + 1)}`, term.values));
+  const plain = fillAskGloss(`${frontCode(pos)}${viewSeriesCode(series)}${viewEndingCode(ending)}`, tables);
+  if (!plain || splitLeaf(plain).front !== pos) throw noRule(`a blank of series ${series} under /${frontCode(pos)}/`);
+  const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${leafLabel(plain)}`, term.values));
   const details = [...(term.details ?? [])];
   const landmark: string[] = [];
   if (hook !== undefined) {

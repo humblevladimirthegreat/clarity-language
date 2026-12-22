@@ -4,6 +4,7 @@ import { spokenOfWritten } from "./number-marker.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { leafPattern, ROLE_FRONTS } from "./leaf-front.js";
 
 /** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
 export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
@@ -36,11 +37,11 @@ export function numberOfLabel(label: string): { marker: string; digits: string }
  * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
  */
 export function numberCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|bl|gl|[zdbvgwhxy])-)?(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?$/);
+  const leaf = leafPattern(String.raw`(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?`).exec(core);
   if (!leaf) return [];
   const number = numberOfLabel(leaf[3]!);
   if (!number || (leaf[2] && leaf[4])) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const pos = leaf[1] ?? "";
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const syllables = [...number.digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("");
   return [`${pos}${spokenOfWritten(number.marker, index.inventory)}${syllables}${ending}`, `${pos}${mark}${number.marker}${number.digits}`];
@@ -48,9 +49,9 @@ export function numberCandidates(core: string, index: GlossIndex): string[] {
 
 /** The forms a `-x-` sense chain leaf can be (`d-dog-x-walk`): each stem the chain names, on **-l** and **-m**, behind the leaf's role letter, in codes. */
 export function compoundCandidates(core: string, index: GlossIndex): string[] {
-  const leaf = core.match(/^((?:th|[zdbvgwhxy])-)?([a-z][a-z.-]*-x-[a-z.-]*[a-z])$/);
+  const leaf = leafPattern(String.raw`([a-z][a-z.-]*-x-[a-z.-]*[a-z])`, ROLE_FRONTS).exec(core);
   if (!leaf) return [];
-  const pos = (leaf[1] ?? "").replace(/-$/, "");
+  const pos = leaf[1] ?? "";
   return chainStems(leaf[2]!, index).flatMap((stem) => [ENDING.concrete, ENDING.abstract].map(endingCode).map((ending) => `${pos}${stem}${ending}`));
 }
 

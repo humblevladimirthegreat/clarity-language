@@ -12,6 +12,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { numericLabel } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -61,24 +62,24 @@ function labelOf(table: Record<string, string>, vowel: string | undefined, what:
  * `commitment`), and `values` the reader's record of how the word was built. A mid-word compound and a listed hook
  * compound are their stem alone, which the caller already names.
  */
-export function builtLeaf(values: Record<string, string>, pos: string, stem: string, inventory: FormInventory): string {
+export function builtLeaf(values: Record<string, string>, pos: LeafFront, stem: string, inventory: FormInventory): string {
   switch (values["built"]) {
     case "compound":
     case "hookCompound":
-      return `${pos}-${stem}`;
+      return frontLeaf(pos, stem);
     case "role": {
       // A role word with an ability vowel (can-and-cant.md#ability: `gwuzaruyoxam`) ends in what it can do.
       const ability = values["stanceVowel"] ? `-${labelOf(ABILITY, values["stanceVowel"], "ability vowel")}` : "";
-      return `${pos}-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}-${labelOf(ROLE_PART, values["part"], "part")}-${stem}${ability}`;
+      return frontLeaf(pos, `${labelOf(ROLE_REACH, values["reach"], "reach vowel")}-${labelOf(ROLE_PART, values["part"], "part")}-${stem}${ability}`);
     }
     case "hookPrefix": {
       const reach = values["reach"] ? `-th-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}` : "";
-      return `${pos}-${labelOf(extraNoun(inventory), values["hook"], "hook")}-x-${stem}${reach}`;
+      return frontLeaf(pos, `${labelOf(extraNoun(inventory), values["hook"], "hook")}-x-${stem}${reach}`);
     }
     case "numeric":
-      return `${pos}-${numericLabel(values["number"])}${values["approx"] ? ".about" : ""}-x-${stem}`;
+      return frontLeaf(pos, `${numericLabel(values["number"])}${values["approx"] ? ".about" : ""}-x-${stem}`);
     case "scope":
-      return `${pos}-${stem}-th-${labelOf(ROLE_REACH, values["stanceVowel"], "reach vowel")}`;
+      return frontLeaf(pos, `${stem}-th-${labelOf(ROLE_REACH, values["stanceVowel"], "reach vowel")}`);
     default:
       throw noRule(`a word built as ${values["built"] ?? "?"}`);
   }

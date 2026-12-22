@@ -33,6 +33,7 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
 import { roleCode } from "../parse/role-jobs.js";
+import { frontCode, HOSTED } from "../parse/leaf-front.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -422,7 +423,7 @@ function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Cla
     const binding = match(asked, outcome.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite: p.translation.site(outcome.reading) });
     if (!binding) continue;
     const term = [claimText(condition.claim)];
-    const entry = found.get(term[0]!) ?? { filler: { at: ["bl"], term, because: [] }, start: [], terms: [] };
+    const entry = found.get(term[0]!) ?? { filler: { at: [frontCode(HOSTED)], term, because: [] }, start: [], terms: [] };
     entry.start.push(held);
     found.set(term[0]!, entry);
     binding.switches.forEach((s) => s === "widen" && switches.add("widen"));

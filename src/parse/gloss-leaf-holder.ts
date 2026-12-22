@@ -2,6 +2,8 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
+import { frontCode, frontLeaf, splitLeaf } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 
 /** The endings a holder's host word takes, as codes (holder.md#naming-whose-view-a-sentence-gives). */
 const HOST_ENDINGS = ["l", "m", "r"];
@@ -14,14 +16,15 @@ const HOST_ENDINGS = ["l", "m", "r"];
  * their letters as the default inventory writes them.
  */
 export function holderCandidates(core: string, index: GlossIndex): string[] {
-  if (!core.startsWith("th-")) return [];
+  if (splitLeaf(core).front !== ROLE.stance) return [];
+  const [stance, noun] = [frontCode(ROLE.stance), frontCode(ROLE.subject)];
   const parts = core.split("-");
   const out: string[] = [];
   for (let k = 2; k < parts.length; k++) {
-    const words = [...(index.forms.get(parts.slice(0, k).join("-")) ?? [])].filter((form) => form.startsWith("th") && HOST_ENDINGS.some((one) => form.endsWith(one)));
+    const words = [...(index.forms.get(parts.slice(0, k).join("-")) ?? [])].filter((form) => form.startsWith(stance) && HOST_ENDINGS.some((one) => form.endsWith(one)));
     if (words.length === 0) continue;
-    const holders = codeCandidates(`z-${parts.slice(k).join("-")}`, index, false).filter((form) => form.startsWith("z"));
-    for (const word of words) for (const holder of holders) out.push(word + holder.slice(1));
+    const holders = codeCandidates(frontLeaf(ROLE.subject, parts.slice(k).join("-")), index, false).filter((form) => form.startsWith(noun));
+    for (const word of words) for (const holder of holders) out.push(word + holder.slice(noun.length));
   }
   return out;
 }

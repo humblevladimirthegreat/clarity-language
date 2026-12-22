@@ -6,6 +6,8 @@
  */
 import { linkEntry } from "./entries.js";
 import { linkWordsAt } from "./link-linker.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, LEFT_BOUND, splitLeaf } from "../parse/leaf-front.js";
 
 /**
  * A `topic` link: its `gl-` marker joined to the topic span written before it, in the position its row places the
@@ -16,7 +18,7 @@ export const TOPIC_MARKER_LINKS = linkEntry(["topic"], (link, words) => {
   const list = words[linkWordsAt("sentence.bodyClause.topicMarker")];
   const span = list.at(-1);
   // The marker stands directly before a span (spans-as-words.md#mention), so a topic word that is not one has none.
-  if (!gloss || !span || !span.startsWith("x-") || !span.includes("[")) return false;
-  list[list.length - 1] = `[gl-${gloss} | ${span}]`;
+  if (!gloss || !span || splitLeaf(span).front !== ROLE.joiner || !span.includes("[")) return false;
+  list[list.length - 1] = `[${frontLeaf(LEFT_BOUND, gloss)} | ${span}]`;
   return true;
 });

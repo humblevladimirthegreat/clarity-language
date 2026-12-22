@@ -69,6 +69,6 @@ describe("joinedBody", () => {
     const view = { id: "t", frames: [], order: [], unordered: [], claim, links: [] } as MeaningReading;
     const slots = { says: [], zones: [], hinges: [], stanceList: [], restrictors: [], early: [], tables } as unknown as FrameSlots;
     const roles = (reading: MeaningReading): string => `${Object.keys(reading.claim.roles).join()} | ${reading.claim.details.length} details`;
-    assert.deepEqual(joinedBody(view, slots, [], [], roles), ["x-everything", "except", "z | 0 details"]);
+    assert.deepEqual(joinedBody(view, slots, [], [], roles), ["x-everything", "except", "subject | 0 details"]);
   });
 });

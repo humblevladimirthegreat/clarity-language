@@ -12,6 +12,7 @@ import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { frontCode, HOSTED } from "../parse/leaf-front.js";
 
 /**
  * A hinge's condition: its hosted clause, the sentence a backward stand-in (`blarth`, stand-in-vowels.md#stand-in-back)
@@ -87,7 +88,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     }
     tr.use(...condFrames);
   } else {
-    condText = noun?.text ?? (named ? tr.term(named, "bl", ctx) : orCond ? "" : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
+    condText = noun?.text ?? (named ? tr.term(named, frontCode(HOSTED), ctx) : orCond ? "" : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
   }
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;

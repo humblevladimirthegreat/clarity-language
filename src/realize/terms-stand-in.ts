@@ -8,6 +8,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
 import { viewEndingCode, viewSeriesCode, type WordEnding } from "./words.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const byForm = new WeakMap<ClassifyTables, Map<string, string>>();
 
@@ -29,11 +31,11 @@ function standInGlosses(tables: ClassifyTables): Map<string, string> {
 const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed];
 
 /** A stand-in pronoun with no term it stands for in its sentence, under `pos`, by its series and ending; else undefined. */
-export function standInLeaf(values: Readonly<Record<string, string>>, pos: string, tables: ClassifyTables): string | undefined {
+export function standInLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending || !(isEnding(ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${pos}${viewSeriesCode(series)}${viewEndingCode(ending)}`);
-  return gloss?.startsWith(`${pos}-`) ? gloss : undefined;
+  const gloss = standInGlosses(tables).get(`${frontCode(pos)}${viewSeriesCode(series)}${viewEndingCode(ending)}`);
+  return gloss && splitLeaf(gloss).front === pos ? gloss : undefined;
 }
 
 /**
@@ -41,8 +43,8 @@ export function standInLeaf(values: Readonly<Record<string, string>>, pos: strin
  * stand-in word. Its sentence comes back only with it after the verb (`zazozon vayebel dorn.`); before the verb the
  * body reads as a short reply.
  */
-export function isBareStandIn(term: MeaningTerm, pos: string, tables: ClassifyTables): boolean {
-  if (term.kind !== "pronoun" || term.antecedent || term.sort || (pos !== "z" && pos !== "d")) return false;
+export function isBareStandIn(term: MeaningTerm, pos: LeafFront, tables: ClassifyTables): boolean {
+  if (term.kind !== "pronoun" || term.antecedent || term.sort || (pos !== ROLE.subject && pos !== ROLE.object)) return false;
   const values = term.values ?? {};
   return (values["ending"] === ENDING.standInNamed || values["ending"] === ENDING.standInLocked) && standInLeaf(values, pos, tables) !== undefined;
 }

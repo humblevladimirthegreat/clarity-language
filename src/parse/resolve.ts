@@ -29,7 +29,8 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { codeInventory, spellCode, spellFront } from "./word-codes.js";
+import { codeInventory, spellCode } from "./word-codes.js";
+import { frontOf, frontSpelling, HOSTED } from "./leaf-front.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -48,7 +49,7 @@ import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, b
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
-import { ROLE, roleCode, roleSpelling } from "./role-jobs.js";
+import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -236,11 +237,12 @@ function withoutWrittenEnding(body: string, inventory: FormInventory): string {
  * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
  * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)). The word
  * parser gives the role letter and the ending as their codes, so the front and the ending cut off are those codes as
- * `inventory` writes them (`spellFront`, `spellCode`).
+ * `inventory` writes them (`frontSpelling`, `spellCode`).
  */
 export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   let body = word.raw;
-  const prefix = spellFront(word.gl ? "gl" : word.bl ? "bl" : word.pos === undefined ? "" : roleCode(word.pos), inventory);
+  const front = frontOf(word);
+  const prefix = front === undefined ? "" : frontSpelling(front, inventory);
   if (body.startsWith(prefix)) body = body.slice(prefix.length);
   if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
   const code = `${word.ending ? endingCode(word.ending) : ""}${word.resumeSense ? endingCode(word.resumeSense) : ""}`;
@@ -1208,7 +1210,7 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : `${letter === ROLE.adverb ? "an" : "a"} /${letter === ROLE.adjective ? "ɡ" : roleSpelling(letter, inventory)}/ word`)).join(" and ");
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : letterWord(roleSpelling(letter, inventory)))).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));
@@ -1217,6 +1219,11 @@ export function fillAnswers(
     }
   });
   return { answers, ...(held !== undefined ? { heldRejection: { rejection: "replyHookMismatch", detail: held } } : {}) };
+}
+
+/** A word named by its role letter's sound: *an /h/ word*, *a /ɡ/ word*. */
+function letterWord(letter: string): string {
+  return `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`;
 }
 
 /** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */
@@ -1247,7 +1254,7 @@ function hookMismatch(pair: { question: Utterance; index: number; blanks: readon
   const genitive = (hook: LexWord) => isGenitiveHookWord(hook, inventory);
   if (said.some(([, hook]) => genitive(hook)) && ![...asked.values()].some(genitive)) return undefined;
   const reply = said.map(([word, hook]) => `${hook.raw} ${word.raw}`).join(" ");
-  return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a bl- word)`;
+  return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a ${frontSpelling(HOSTED, inventory)}- word)`;
 }
 
 /** The roles a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */

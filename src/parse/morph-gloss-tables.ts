@@ -3,9 +3,11 @@
 import { type HookJob } from "./hook-jobs.js";
 import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
-import { type Ending, type LexWord, type NumberGroup } from "./types.js";
+import { type Ending, type LexWord, type NumberGroup, type Pos, type RolePart, type SayPart } from "./types.js";
 import { ENDING, isEnding } from "./ending-jobs.js";
 import { SERIES, type Series } from "./series-jobs.js";
+import { frontLeaf } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {
@@ -347,7 +349,7 @@ export const REACH_VOWEL: Record<string, string> = {
 };
 
 /** Say word parts, answers, and endings (permission-consent.md#say-words). */
-export const SAY_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient", v: "event" };
+export const SAY_PART: Readonly<Record<SayPart, string>> = { subject: "agent", object: "patient", extraNoun: "recipient", verb: "event" };
 /** Say word answer vowel → gloss (permission-consent.md#say-words). */
 export const SAY_ANSWER: Record<string, string> = { a: "ALLOW", u: "FORBID", o: "REQUIRE", e: "CHOICE" };
 /** Say word ending → gloss: a rule, something said, or tacit (permission-consent.md#say-words). */
@@ -393,27 +395,27 @@ export const GREETING_STANCE: Record<string, string> = {
   u: "passing",
 };
 
-/** Role word part consonants (roles.md#role-compounds, role-parts.md#content-of-the-event). */
-export const ROLE_PART: Record<string, string> = {
-  z: "agent",
-  d: "patient",
-  b: "recipient",
-  h: "manner",
-  g: "state",
-  th: "stance",
-  w: "extent",
-  y: "move",
-  x: "outcome",
-  v: "event",
+/** Role word part consonants (roles.md#role-compounds, role-parts.md#content-of-the-event), by the role whose letter each is. */
+export const ROLE_PART: Readonly<Record<RolePart, string>> = {
+  subject: "agent",
+  object: "patient",
+  extraNoun: "recipient",
+  adverb: "manner",
+  adjective: "state",
+  stance: "stance",
+  nextDescriber: "extent",
+  act: "move",
+  joiner: "outcome",
+  verb: "event",
 };
 
 /** A role word's front: its label reach, then its part (`episode-agent`; glosses.md § Round trip). */
-export function roleFront(reach: string | undefined, part: string | undefined): string {
+export function roleFront(reach: string | undefined, part: RolePart | undefined): string {
   return `${labelOf(REACH_VOWEL, reach, "label reach")}-${labelOf(ROLE_PART, part, "role part")}`;
 }
 
 /** A role pointer's front: its label reach, then its part, spelled as `roleFront` spells a role word's (pronouns.md#role-pointers). */
-export function pointerFront(reach: string | undefined, part: string | undefined): string {
+export function pointerFront(reach: string | undefined, part: RolePart | undefined): string {
   return roleFront(reach, part);
 }
 
@@ -523,7 +525,7 @@ export function ordinalEnglish(n: number): string {
 }
 
 /** What each PoS's scale number ranks: how many, how often, how late. */
-export const SCALE_GLOSS: Record<string, string> = { g: "amount", h: "how-often", b: "later" };
+export const SCALE_GLOSS: Readonly<Partial<Record<Pos, string>>> = { adjective: "amount", adverb: "how-often", extraNoun: "later" };
 
 /** The parts a fraction names one of, by their English (measures-and-percent.md#fractions); others are `one-Nth`. */
 export const FRACTION_NAMES: Record<number, string> = { 2: "half", 3: "third", 4: "quarter" };
@@ -533,9 +535,9 @@ export const FRACTION_NAMES: Record<number, string> = { 2: "half", 3: "third", 4
  * that letter ranks on, `.about` when it is approximate (`g-amount`, `h-how-often.about`); undefined for a letter that
  * ranks no scale. The glosser and the realizer both write it.
  */
-export function scaleLabel(pos: string, about: boolean): string | undefined {
-  const scale = Object.hasOwn(SCALE_GLOSS, pos) ? SCALE_GLOSS[pos] : undefined;
-  return scale === undefined ? undefined : `${pos}-${scale}${about ? ".about" : ""}`;
+export function scaleLabel(pos: Pos, about: boolean): string | undefined {
+  const scale = SCALE_GLOSS[pos];
+  return scale === undefined ? undefined : frontLeaf(pos, `${scale}${about ? ".about" : ""}`);
 }
 
 /**
@@ -543,5 +545,5 @@ export function scaleLabel(pos: string, about: boolean): string | undefined {
  * glosser and the realizer both write it.
  */
 export function fractionLabel(n: number): string {
-  return `g-${FRACTION_NAMES[n] ?? `one-${ordinalEnglish(n)}`}-of`;
+  return frontLeaf(ROLE.adjective, `${FRACTION_NAMES[n] ?? `one-${ordinalEnglish(n)}`}-of`);
 }

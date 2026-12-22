@@ -3,6 +3,8 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { formOfJob } from "../forms/inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
+import { HOSTED, leafPattern } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 
 /**
  * A mid-word `x` compound (compounds.md): its parts' senses joined at `-x-` (`z-peanut-x-butter` → `zuwedaxubudal`).
@@ -20,11 +22,11 @@ const EXPONENT_JOB: Record<string, string> = { e: "exponentUp", "e-": "exponentD
  * (code-table.ts), so the word step (`spellBuilt`) leaves them as written: they are spelled here by the index's inventory.
  */
 export function digitlessCandidates(core: string, index: GlossIndex): string[] {
-  const offset = core.match(/^(bl?)-(later|earlier)(\.about)?$/);
-  if (offset) return [`${offset[1]!}${spokenOfWritten(offset[2] === "later" ? "+" : "-", index.inventory)}${offset[3] ? "m" : "l"}`];
-  const exp = core.match(/^((?:th|gl|bl|[zdbvgwhxy])-)?([+\-#])-(e-?)(\.about)?$/);
+  const offset = leafPattern(String.raw`(later|earlier)(\.about)?`, [ROLE.extraNoun, HOSTED]).exec(core);
+  if (offset?.[1]) return [`${offset[1]!}${spokenOfWritten(offset[2] === "later" ? "+" : "-", index.inventory)}${offset[3] ? "m" : "l"}`];
+  const exp = leafPattern(String.raw`([+\-#])-(e-?)(\.about)?`).exec(core);
   if (!exp) return [];
-  const pos = (exp[1] ?? "").replace(/-$/, "");
+  const pos = exp[1] ?? "";
   return [`${pos}${spokenOfWritten(exp[2]!, index.inventory)}${formOfJob(index.inventory, "form.numberWord", EXPONENT_JOB[exp[3]!]!)}${exp[4] ? "m" : "l"}`];
 }
 

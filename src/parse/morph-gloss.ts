@@ -51,7 +51,8 @@ import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, spanHookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING } from "./ending-jobs.js";
 import { hookCode, hookParts } from "./hook-members.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
+import { frontLeaf, frontOf } from "./leaf-front.js";
 import type { Pos } from "./types.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
@@ -66,10 +67,8 @@ export function morphGlossFor(
   }
   const body = senseLabel(word, tables, ctx);
   if (word.family.kind === "hook") return body;
-  const prefix =
-    word.gl ? "gl" : word.bl ? "bl" : word.pos === undefined ? "" : roleCode(word.pos);
-  if (!prefix) return body;
-  return `${prefix}-${body}`;
+  const front = frontOf(word);
+  return front === undefined ? body : frontLeaf(front, body);
 }
 
 /** Options for `morphGlossLine`. */
@@ -259,7 +258,7 @@ function fractionGloss(word: LexWord): string {
 
 function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext): string {
   if (ctx.fraction) return fractionGloss(word);
-  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(roleCode(word.pos), word.family.writingEndingMark === "~" || word.ending === ENDING.abstract) : undefined;
+  const scale = ctx.scale && word.family.kind === "number" && word.pos ? scaleLabel(word.pos, word.family.writingEndingMark === "~" || word.ending === ENDING.abstract) : undefined;
   if (scale) return scale;
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
@@ -270,7 +269,7 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
   const named = instance || family.marks.includes("@") ? "NAME." : "";
   const about = family.marks.includes("~") ? ".about" : "";
   const label = `${named}${WRITTEN_SPAN[family.bracket]}${instance ? ".instance" : ""}${about}`;
-  const prefix = word.gl ? "gl-" : word.bl ? "bl-" : word.pos ? `${roleCode(word.pos)}-` : "";
+  const front = frontOf(word);
   let inner = "";
   if (payload) {
     if (family.bracket === "<") inner = quotePayload(payload);
@@ -284,7 +283,8 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
       }
     }
   }
-  return `${prefix}${label}[${inner}]${close}`;
+  const span = `${label}[${inner}]${close}`;
+  return front === undefined ? span : frontLeaf(front, span);
 }
 
 /** `text` parsed, or `full` (it with its final mark) when `text` lacks the period its last sentence needs. */
@@ -507,7 +507,7 @@ function antecedentResumePieces(word: LexWord, antecedentWord: LexWord, tables: 
       prior.kind === "x" && prior.xFamily === "role"
         ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
         : senseLabel(antecedent, tables, {});
-    return [`←${roleFront(family.reachVowel, family.part && roleCode(family.part))}-${stem}`];
+    return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
   }
   return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
 }
@@ -519,7 +519,7 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   if (family.kind === "x" && family.xFamily === "pointer") {
     // **-r** is the participant itself and adds no suffix (pronouns.md#role-pointers).
     const suffix = word.ending === ENDING.resume ? "" : labelOf(POINTER_ENDING, word.ending, "pointer ending");
-    return [`←${pointerFront(family.reachVowel, family.part && roleCode(family.part))}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
+    return [`←${pointerFront(family.reachVowel, family.part)}.${labelOf(POINTER_VOWEL, family.pointerVowel, "pointer vowel")}${suffix}`];
   }
   // A resumed as-of word (`henar`, as-of.md#as-of: `-r` resumes that ledger, with no `/b/`) glosses its own word, ledger
   // or bookmark, with the arrow (`h-←as-of.ledger`), never the snapshot it takes; a hosted `henam` is not a resume.
@@ -563,7 +563,7 @@ export function sensePieces(
   }
   // A say word: reach, whose say, the answer, and how it stands (`h-episode-patient-ALLOW-said`; glosses.md § Round trip, *Say words*).
   if (family.kind === "say") {
-    return [[labelOf(REACH_VOWEL, family.reach, "say reach"), labelOf(SAY_PART, roleCode(family.part), "say part"), labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
+    return [[labelOf(REACH_VOWEL, family.reach, "say reach"), SAY_PART[family.part], labelOf(SAY_ANSWER, family.answer, "say answer"), labelOf(SAY_ENDING, word.ending, "say ending")].join("-")];
   }
   if (isResumeWord(word)) {
     const pieces = resumePieces(word, tables, ctx);
