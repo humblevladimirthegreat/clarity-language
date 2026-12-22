@@ -16,7 +16,7 @@ import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
-import { HOOK_MEMBER_SETS, hookCode as hookMembersCode, hookMemberKey, type HookMembers } from "./hook-members.js";
+import { HOOK_MEMBER_SETS, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -54,16 +54,15 @@ const listed = <T>(list: readonly T[], value: T | undefined): boolean => value !
  */
 const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseForm ?? word.hostOverlay?.senseForm;
 
-/**
- * A hooked join's hook, in its free form (`el` for the `e` of `zexual`), or a hook word's code (hook-members.ts), which
- * a slot's `vowels` read.
- */
-const hookCode = (word: LexWord): string | undefined =>
-  word.family.kind === "joinMarker" ? word.family.hook && hookMembersCode(word.family.hook) : word.family.kind === "hook" ? hookMembersCode(word.family.members) : undefined;
-
 /** A hook word's members, or a hooked join's hook's. */
 const hookMembersOf = (word: LexWord): HookMembers | undefined =>
   word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.members : undefined;
+
+/** A hook word's column and ending by its member's job (hook-members.ts), or a hooked join's hook's: what `vowels` and the seams read. */
+const hookPartsOf = (word: LexWord): HookParts | undefined => {
+  const members = hookMembersOf(word);
+  return members && hookParts(members);
+};
 
 /**
  * A hook's member in a `hook` set of the code table, spelled as the tables' inventory spells its job in the set that
@@ -209,8 +208,8 @@ function joinSeam(word: LexWord): string | undefined {
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
-  const end = hookMembersCode(hook).slice(-1);
-  return end === endingCode(ENDING.resume) || end === endingCode(ENDING.abstract) || end === endingCode(ENDING.concrete) ? `${end}x` : undefined;
+  const { ending } = hookParts(hook);
+  return ending === ENDING.resume || ending === ENDING.abstract || ending === ENDING.concrete ? `${endingCode(ending)}x` : undefined;
 }
 
 /** The hooked-join seams `joinSeam` gives. */
@@ -230,10 +229,9 @@ export function checkSlot(id: string, slot: Slot): void {
   if (slot.notSet !== undefined && !SET_PARTS[slot.notSet]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.notSet} in a slot's notSet (no word part for it in SET_PARTS)`);
 }
 
-/** A word's root as a `Slot` reads it: a hook's vowels, a join's series job (`rankMore` in `xon`), a one-root content word's root. */
+/** A word's root as a `Slot` reads it: a join's series job (`rankMore` in `xon`), a one-root content word's root; a hook's vowels are `vowels`. */
 function slotRoot(word: LexWord): string | undefined {
   const family = word.family;
-  if (family.kind === "hook") return hookMembersCode(family.members).slice(0, -1);
   if (family.kind === "joinMarker") return family.series;
   if (family.kind === "content" && family.roots.length === 1) return family.roots[0];
   return undefined;
@@ -276,8 +274,11 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   // A writing span, by the bracket that opens it (`[` in `d[azozon`).
   if (slot.bracket && !(word.family.kind === "writingSpan" && slot.bracket.includes(word.family.bracket))) return false;
   if (slot.set !== undefined && !setMembers(slot.set, tables).includes(setPart(slot.set, word, tables) ?? "")) return false;
-  // A hook's vowel part, apart from its ending (a hooked join's hook part: `e` in `zerxual`).
-  if (slot.vowels && !slot.vowels.includes(hookCode(word)?.slice(0, -1) ?? "")) return false;
+  // A hook's vowel part, apart from its ending, by its member's column (a hooked join's hook part: `at` for `zerxual`).
+  if (slot.vowels) {
+    const column = hookPartsOf(word)?.column;
+    if (column === undefined || !slot.vowels.includes(column)) return false;
+  }
   // The `x` seam: the word carries a holder (holder.md#naming-a-holder).
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
   // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).

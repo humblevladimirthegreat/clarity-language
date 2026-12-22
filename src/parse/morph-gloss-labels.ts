@@ -16,6 +16,7 @@ import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobSt
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { memberSpelling } from "./set-jobs.js";
+import { spanJobOfColumn, type HookParts } from "./hook-members.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -71,6 +72,27 @@ export const spanHookGloss = perInventory((inventory): Readonly<Record<string, s
   }
   return out;
 });
+
+/**
+ * A range hook's gloss by its member's column and ending (hook-members.ts `hookParts`), as `spanHookGloss` spells it:
+ * a trade of a hook set moves no range's gloss.
+ */
+export function spanHookLabel({ column, ending }: HookParts): string {
+  // A column no range hook has is a gloss label error, as a spelling `spanHookGloss` lacks is.
+  const gloss = labelOf(SPAN_GLOSS, spanJobOfColumn(column) ?? column, "range hook job");
+  switch (ending) {
+    case ENDING.concrete:
+      return gloss;
+    case ENDING.abstract:
+      return `${gloss}.approx`;
+    case ENDING.named:
+      return `${gloss}.named`;
+    case ENDING.resume:
+      return `some.${gloss}`;
+    default:
+      throw new Error(`a range hook on the ending ${ending}`);
+  }
+}
 
 /** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
 export function hookLabel(form: string, ctx: MorphGlossContext, inventory: FormInventory): string {

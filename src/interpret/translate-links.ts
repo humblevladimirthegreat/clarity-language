@@ -20,9 +20,9 @@ import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody,
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { hookCode, hookMembersOfCode } from "../parse/hook-members.js";
+import { extraNounCode, hookMemberOfParts, hookMembersOfCode, hookParts } from "../parse/hook-members.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -110,7 +110,11 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
     tr.use(l);
     // A landmark no extra-noun hook named is resumed on the point-back hook's own detail: its hook reads on `-l`.
-    const form = hookCode(own.family.members).slice(0, -1) + (resumed === own ? endingCode(ENDING.concrete) : hookCode(resumed.family.members).slice(-1));
+    // The extra-noun member of the point-back's column on that ending (hook-members.ts `hookParts`), held as its code.
+    const ending = resumed === own ? ENDING.concrete : hookParts(resumed.family.members).ending;
+    const job = hookMemberOfParts("extraNoun", { column: hookParts(own.family.members).column, ending });
+    invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
+    const form = extraNounCode(job);
     return [{ ...l.resumed, words: [{ ...resumed, raw: form, family: { kind: "hook", members: hookMembersOfCode(form) } }], details: undefined, frames: undefined }];
   });
 }

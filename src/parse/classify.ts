@@ -25,7 +25,7 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
 import { memberJob, memberOfCode } from "./set-jobs.js";
-import { hookCode, hookMembersOfSpelling, sameHookMembers } from "./hook-members.js";
+import { hookMembersOfSpelling, hookParts, sameHookMembers } from "./hook-members.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
@@ -806,7 +806,7 @@ function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWor
 
 /**
  * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), found by
- * the word as written in the tables' inventory, and the ending of its first member's code. Every rule, gloss and reader
+ * the word as written in the tables' inventory, and its first member's ending (`hookParts`). Every rule, gloss and reader
  * of a hook reads the member of the set its position reads, so a trade of one set changes no reading of another. The
  * hook sets spell a hook word whole, so its members are read from the word as written (`raw`), not from the letters the
  * word parser gives (the row `HookForm.1`'s codes, whose ending the parser of an inventory that trades the endings
@@ -818,8 +818,11 @@ function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefin
   const family = word.family;
   if (family.kind !== "hook") return undefined;
   const members = hookMembersOfSpelling(word.raw, tables.inventory);
-  if (sameHookMembers(members, family.members) || Object.keys(members).length === 0) return undefined;
-  return { ...word, family: { kind: "hook", members }, ending: endingOfCode(hookCode(members).slice(-1)) };
+  if (Object.keys(members).length === 0) return undefined;
+  // The ending is the member's (hook-members.ts `hookParts`), not the letters': a trade within a set may move it.
+  const { ending } = hookParts(members);
+  if (sameHookMembers(members, family.members) && ending === word.ending) return undefined;
+  return { ...word, family: { kind: "hook", members }, ending };
 }
 
 /**

@@ -17,7 +17,6 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
-import { codeInventory } from "./word-codes.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
@@ -28,7 +27,7 @@ import type { MemberJob } from "./set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
-import { hookCode } from "./hook-members.js";
+import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -68,15 +67,14 @@ export function spanEndpointKind(word: LexWord | undefined, inventory: FormInven
   return spanEndpointKinds(inventory)[word.family.stem.marker];
 }
 
-/** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
+/** Range hook vowels (ranges.md#ranges), the `parser.SPAN_VOWELS` set the grammar sets list; a range hook is found by its column (`isSpanHook`). */
 export const spanVowels = formSet("parser.SPAN_VOWELS");
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  // A hook's code (hook-members.ts): a member that spells a range hook in the default inventory is one wherever a trade
-  // puts it.
-  return spanVowels(codeInventory()).has(hookCode(word.family.members).slice(0, -1));
+  // A hook's column (hook-members.ts `hookParts`): a member of a range hook's column is one wherever a trade puts it.
+  return SPAN_COLUMN_SET.has(hookParts(word.family.members).column);
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */

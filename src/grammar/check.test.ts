@@ -780,7 +780,7 @@ describe("grammar row fields", () => {
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
     const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
-    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }];
+    const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", vowels: ["from"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }];
     const after: ConstructionRow = {
       ...partner,
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: afterExcept },

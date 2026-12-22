@@ -246,7 +246,7 @@ export const grammar = {
       id: "stackedPointBackBeforeVerb",
       shape: "placement",
       rejection: "stackedPointBackBeforeVerb",
-      slots: [{ kind: "hook", vowels: ["ae"], endings: ["resume"], job: ["resume"] }],
+      slots: [{ kind: "hook", vowels: ["on"], endings: ["resume"], job: ["resume"] }],
       at: ["beforeVerb"],
       atOnly: { beforeVerb: { when: { side: "before", need: "required", adjacent: true, slot: { notKind: ["hook", "linker"] } } } },
       status: "open",
@@ -266,7 +266,7 @@ export const grammar = {
     {
       id: "hookJob.span",
       shape: "word",
-      slots: [{ kind: "hook", vowels: ["oe", "ue", "ua", "uo", "ao"], job: ["span"] }],
+      slots: [{ kind: "hook", vowels: ["toward", "through", "outOf", "against", "using"], job: ["span"] }],
       reads: {
         class: "detail:range",
         classKey: "hookJob:span",
@@ -379,7 +379,7 @@ export const grammar = {
       id: "stackedHookResume",
       shape: "partner",
       rejection: "stackedHookResume",
-      slots: [{ kind: "hook", vowels: ["oe", "ua", "uo"], endings: ["resume"] }],
+      slots: [{ kind: "hook", vowels: ["toward", "outOf", "against"], endings: ["resume"] }],
       partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "A range hook on `-r` stands for one member between two ends; with no word on a side it names no range, and `oe`, `ua` and `uo` on `-r` have no point-back reading.",

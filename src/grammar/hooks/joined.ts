@@ -495,7 +495,7 @@ export const grammar = {
       id: "hookedJoinPointBack",
       shape: "word",
       rejection: "hookedJoinPointBack",
-      slots: [{ seam: "rx", vowels: ["a", "ao", "e", "u", "ue", "o", "ae"] }],
+      slots: [{ seam: "rx", vowels: ["in", "using", "at", "from", "through", "for", "on"] }],
       slotsList: "allowed",
       status: "open",
       note: "Those hooks' **-r** is a range.",

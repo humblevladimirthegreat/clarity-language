@@ -47,7 +47,7 @@ import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbl
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
-import { hookCode } from "./hook-members.js";
+import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
 
 const ROLE_FRAME_POS = new Set(["z", "d", "b", "v", "g", "h", "th"]);
 
@@ -86,9 +86,9 @@ type Topic = { word: LexWord; key: string };
 
 /**
  * A landmark in play (in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted
- * `bl-` word, or a hooked join's. `vowels` are those of the extra-noun hook that named it (`aol` → `ao`).
+ * `bl-` word, or a hooked join's. `vowels` are the column of the extra-noun hook that named it (`using` for `aol`, hook-members.ts `HookColumn`).
  */
-type Landmark = { word: LexWord; time: boolean; vowels?: string };
+type Landmark = { word: LexWord; time: boolean; vowels?: HookColumn | undefined };
 
 /** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
 type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
@@ -118,7 +118,7 @@ export type Ctx = {
   /** The last head word, whose hosted `/b/` comes next. */
   host?: LexWord;
   /** The `/b/` heads that extra-noun hooks take as their landmarks, each with its hook's vowels and whether the hook reads it as a time. */
-  hookLandmarks: Map<LexWord, { time: boolean; vowels: string }>;
+  hookLandmarks: Map<LexWord, { time: boolean; vowels: HookColumn | undefined }>;
   /** The free point-back hooks (`er`, `aor`; in-clause-hooks.md#hook-resume), as their unit lists are entered. */
   resumeHooks: Set<LexWord>;
   /** Each free point-back hook that found a landmark in play, with that landmark. */
@@ -763,9 +763,9 @@ function hostsTime(host: LexWord | undefined): boolean {
   return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
-/** A hook's vowels, without its ending (`aol` → `ao`). */
-function hookVowels(word: LexWord): string {
-  return word.family.kind === "hook" ? hookCode(word.family.members).slice(0, -1) : "";
+/** A hook's vowels, without its ending, by its member's column (`using` for `aol`); undefined for a word that is no hook. */
+function hookVowels(word: LexWord): HookColumn | undefined {
+  return word.family.kind === "hook" ? hookParts(word.family.members).column : undefined;
 }
 
 /**
@@ -846,7 +846,7 @@ function noteHookLandmark(ctx: Ctx, word: LexWord): void {
 function bindPointBack(ctx: Ctx, hook: LexWord): void {
   const vowels = hookVowels(hook);
   const latest = [...ctx.landmarks].reverse();
-  const found = (vowels.length > 1 ? latest.find((landmark) => landmark.vowels === vowels) : undefined) ?? latest[0];
+  const found = (vowels !== undefined && STACKED_COLUMNS.has(vowels) ? latest.find((landmark) => landmark.vowels === vowels) : undefined) ?? latest[0];
   if (found) ctx.pointBacks.push({ hook, landmark: found.word });
 }
 

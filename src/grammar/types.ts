@@ -6,6 +6,7 @@
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
 import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
+import type { HookColumn } from "../parse/hook-members.js";
 import type { Series } from "../parse/series-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
@@ -162,7 +163,7 @@ export type Slot = {
   notEndings?: Ending[];
   /** The word is a member of this inventory set. */
   set?: SetName;
-  /** The word's root, or its join series / vowel, where the set is not enough. */
+  /** The word's root, or its join series, where the set is not enough; a hook's vowels are `vowels`. */
   root?: string;
   /** The word's root, as `root` reads it, is one of these closed roots (`root` takes one). */
   roots?: string[];
@@ -179,8 +180,11 @@ export type Slot = {
   kind?: WordKind;
   /** The word is of none of these kinds ({@link WORD_KINDS}): `{ notKind: ["hook", "linker"] }` is any word but a hook or a linker. */
   notKind?: WordKind[];
-  /** A hook's vowel part (`ae`, `oe`), apart from its ending: one of these. */
-  vowels?: string[];
+  /**
+   * A hook's vowel part, apart from its ending, named by its column of the extra-noun grid (`on` for `ael` … `aer`,
+   * hook-members.ts `HookColumn`): one of these. A hooked join's hook reads the same.
+   */
+  vowels?: HookColumn[];
   /** The hook's job (the hook-job pass gives it): one of these. A position names a site only, so a rule on a job says it here. */
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */

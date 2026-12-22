@@ -12,11 +12,11 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookMembersOfCode } from "./hook-members.js";
 
 describe("slot-match: slotMatches", () => {
-  it("reads a hook's vowels as its root and its last letter as its ending", () => {
+  it("reads a hook's vowels as its member's column and its ending as its member's", () => {
     const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("aor") } } as never;
-    assert.equal(slotMatches({ root: "ao", endings: ["resume"] }, word), true);
-    assert.equal(slotMatches({ root: "ao", endings: ["concrete"] }, word), false);
-    assert.equal(slotMatches({ root: "oe" }, word), false);
+    assert.equal(slotMatches({ vowels: ["using"], endings: ["resume"] }, word), true);
+    assert.equal(slotMatches({ vowels: ["using"], endings: ["concrete"] }, word), false);
+    assert.equal(slotMatches({ vowels: ["toward"] }, word), false);
   });
 
   it("reads the hook kind: any hook form, with its ending", () => {
