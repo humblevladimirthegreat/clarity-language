@@ -11,8 +11,12 @@
  * rewords whole lesson pages, and `phase-owner` reads the sections of the procedure pages it
  * follows.
  *
- * The refusal names the outline. For a page that opens with a task table it names the resolver
- * (`npm run -s procedure`) in its place.
+ * The refusal carries the page's outline with each heading's agent summary (`outline --summaries`), or for
+ * a page that opens with a task table the resolver's task table (`npm run -s procedure -- NAME`), run in
+ * the file's own checkout: told only to run the outline, 1 subagent in 27 did, and the rest guessed a
+ * range or read the page whole again. A summary outline over MAX_LISTING characters gives way to the plain
+ * outline; a listing that fails, times out, prints nothing or is still too long gives way to the command
+ * that prints it, so the refusal always goes out.
  *
  * It also refuses, for every subagent, a Read with no `limit` of a long saved tool output (a file
  * under a `tool-results/` folder of `~/.claude/projects/`): a leaf read a researcher's 196-line
@@ -27,8 +31,9 @@
  * Exit 2 with a message on stderr blocks the call and shows the message to the model; exit 0 lets
  * it run. A crash blocks the call (`failClosed`).
  */
-import { readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
@@ -39,6 +44,41 @@ import { firstFire } from "./nudge-read-before-edit.mjs";
 
 /** Subagent types that may read a long page whole without `limit`. */
 const EXEMPT = new Set(["style-editor", "phase-owner"]);
+
+/** The most characters of listing a refusal carries (about 6k tokens; the longest grammar page's summary outline is about 17k). */
+export const MAX_LISTING = 24000;
+
+/** How long one listing may take, well inside the hook's 10 s timeout. */
+const LISTING_MS = 6000;
+
+/**
+ * The output of `scripts/<script>.ts` run with `args` in checkout `own` (its tsx, else the project's), trimmed;
+ * null when it fails, times out or prints nothing.
+ */
+export function listing(own, root, script, args) {
+  const tsx = [own, root].map((dir) => join(dir, "node_modules", ".bin", "tsx")).find((bin) => existsSync(bin));
+  if (!tsx) return null;
+  try {
+    const out = execFileSync(tsx, [join(own, "scripts", `${script}.ts`), ...args], {
+      cwd: own,
+      encoding: "utf8",
+      timeout: LISTING_MS,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return out || null;
+  } catch { // fallback: a listing is best-effort; the refusal then names the command that prints it
+    return null;
+  }
+}
+
+/** The first of `tries` (each `[script, args]`) whose listing prints something no longer than MAX_LISTING, or null. */
+function firstListing(list, own, root, tries) {
+  for (const [script, args] of tries) {
+    const out = list(own, root, script, args);
+    if (out !== null && out.length <= MAX_LISTING) return out;
+  }
+  return null;
+}
 
 /** Whether `file` is a saved tool output: a file under a `tool-results/` folder of `.claude/projects/`. */
 export function savedOutput(file) {
@@ -56,8 +96,8 @@ function savedOutputRefusal(file) {
   );
 }
 
-/** The refusal for this Read, or null when it may run. */
-export function refusal(toolInput, agentType, cwd, root) {
+/** The refusal for this Read, or null when it may run. `list` runs a listing, as `listing` does. */
+export function refusal(toolInput, agentType, cwd, root, list = listing) {
   if (!agentType) return null;
   const path = toolInput?.file_path;
   if (typeof path !== "string" || toolInput.limit !== undefined) return null;
@@ -72,12 +112,30 @@ export function refusal(toolInput, agentType, cwd, root) {
   const head = `Blocked: ${rel} has ${lines} lines, and a Read with no limit carries all of it for the rest of your task. `;
   const whole = `If you really need the whole page, Read it again with limit: ${lines}.\n`;
   const arg = procedureArg(file, own);
-  if (arg !== null) return `${head}${procedureAdvice(arg)} ${whole}`;
+  if (arg !== null) {
+    const table = firstListing(list, own, root, [["procedure", [arg]]]);
+    if (table === null) return `${head}${procedureAdvice(arg)} ${whole}`;
+    return (
+      head +
+      `Its task table is below (npm run -s procedure -- ${arg}). ` +
+      `Print the sections of the task you are on: npm run -s procedure -- ${arg} TASK… ` +
+      `(one section by its id: npm run -s procedure -- ${arg}#ID), and follow what it prints. ` +
+      `${whole}\n${table}\n`
+    );
+  }
+  const outline = firstListing(list, own, root, [
+    ["outline", ["--summaries", rel]],
+    ["outline", [rel]],
+  ]);
+  const sections = `Read the sections you need with offset and limit, each when the step that needs it starts. `;
+  if (outline === null) {
+    return head + `List the headings with line ranges first: npm run -s outline -- ${rel}\nThen ${sections}` + whole;
+  }
   return (
     head +
-    `List the headings with line ranges first: npm run -s outline -- ${rel}\n` +
-    `Then Read the sections you need with offset and limit, each when the step that needs it starts. ` +
-    whole
+    `Its outline is below (npm run -s outline -- --summaries ${rel}): each heading's line range, with its agent summary where it has one. ` +
+    `Work from the summaries, and ${sections[0].toLowerCase()}${sections.slice(1)}` +
+    `${whole}\n${outline}\n`
   );
 }
 

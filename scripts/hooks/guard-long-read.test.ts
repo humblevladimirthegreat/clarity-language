@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { ownerAdvice, refusal, savedOutput } from "./guard-long-read.mjs";
+import { MAX_LISTING, ownerAdvice, refusal, savedOutput } from "./guard-long-read.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -15,7 +15,9 @@ process.env["HOOK_FIRE_LOG"] = devNull;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const hook = join(root, "scripts", "hooks", "guard-long-read.mjs");
 const long = join(root, "docs", "meta", "design-decisions.md");
-const blocked = (input: object, agentType?: string): boolean => refusal(input, agentType, root, root) !== null;
+/** A listing runner that runs nothing and prints nothing, so a refusal names the commands. */
+const noListing = (): null => null;
+const blocked = (input: object, agentType?: string): boolean => refusal(input, agentType, root, root, noListing) !== null;
 
 describe("guard-long-read", () => {
   it("blocks a subagent's Read of a long page with no limit", () => {
@@ -52,14 +54,37 @@ describe("guard-long-read", () => {
     }
   });
 
-  it("exits 2 with the outline advice and logs one fire line when run as the hook", () => {
+  it("carries the summary outline, falls back to the plain one, then to the command", () => {
+    const calls: string[] = [];
+    /** A listing runner that prints `out` for each script+args key it is given, else nothing. */
+    const runner = (out: Record<string, string>) => (_own: string, _root: string, script: string, args: string[]): string | null => {
+      const key = [script, ...args].join(" ");
+      calls.push(key);
+      return out[key] ?? null;
+    };
+    const rel = "docs/meta/design-decisions.md";
+    const text = refusal({ file_path: long }, "worker", root, root, runner({ [`outline --summaries ${rel}`]: "1-9  # Page\n    its summary" }));
+    assert.match(text, /Its outline is below \(npm run -s outline -- --summaries docs\/meta\/design-decisions\.md\)/);
+    assert.match(text, /Read it again with limit: \d+\.\n\n1-9  # Page\n    its summary\n$/);
+    assert.deepEqual(calls, [`outline --summaries ${rel}`]);
+    calls.length = 0;
+    const plain = refusal({ file_path: long }, "worker", root, root, runner({ [`outline --summaries ${rel}`]: "x".repeat(MAX_LISTING + 1), [`outline ${rel}`]: "1-9  # Page" }));
+    assert.match(plain, /\n\n1-9  # Page\n$/);
+    assert.deepEqual(calls, [`outline --summaries ${rel}`, `outline ${rel}`]);
+    const none = refusal({ file_path: long }, "worker", root, root, runner({}));
+    assert.match(none, /List the headings with line ranges first: npm run -s outline -- docs\/meta\/design-decisions\.md\n/);
+    assert.match(none, /Read it again with limit: \d+\.\n$/);
+  });
+
+  it("exits 2 with the page's summary outline and logs one fire line when run as the hook", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
     try {
       const input = JSON.stringify({ tool_input: { file_path: long }, cwd: root, agent_type: "worker", session_id: "s1" });
       const out = spawnSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(out.status, 2);
-      assert.match(out.stderr, /npm run -s outline -- docs\/meta\/design-decisions\.md/);
+      assert.match(out.stderr, /npm run -s outline -- --summaries docs\/meta\/design-decisions\.md/);
+      assert.match(out.stderr, /\n +\d+-\d+ +~\d+t +# /);
       const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
       assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["guard-long-read", "deny", "s1"]]);
     } finally {
@@ -127,9 +152,25 @@ describe("guard-long-read: a page with a task table", () => {
       rmSync(wt, { recursive: true, force: true });
     }
   };
-  const message = (wt: string, path: string): string => refusal({ file_path: join(wt, path) }, "worker", wt, root);
+  const message = (wt: string, path: string): string => refusal({ file_path: join(wt, path) }, "worker", wt, root, noListing);
 
-  it("names the resolver by the page's bare name, and no outline", () => {
+  it("carries the resolver's task table for the page's bare name, and no outline", () => {
+    withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
+      const asked: string[][] = [];
+      const run = (own: string, _root: string, script: string, args: string[]): string => {
+        asked.push([own, script, ...args]);
+        return "| Task | Load it when you |\n| `write` | write one |";
+      };
+      const text = refusal({ file_path: join(wt, "docs/meta/procedures/demo.md") }, "worker", wt, root, run);
+      assert.deepEqual(asked, [[wt, "procedure", "demo"]]);
+      assert.match(text, /Its task table is below \(npm run -s procedure -- demo\)/);
+      assert.match(text, /npm run -s procedure -- demo TASK…/);
+      assert.match(text, /\n\n\| Task \| Load it when you \|\n\| `write` \| write one \|\n$/);
+      assert.doesNotMatch(text, /outline/);
+    });
+  });
+
+  it("names the resolver by the page's bare name when no table prints", () => {
     withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
       const text = message(wt, "docs/meta/procedures/demo.md");
       assert.match(text, /^Blocked: docs\/meta\/procedures\/demo\.md has \d+ lines/);
