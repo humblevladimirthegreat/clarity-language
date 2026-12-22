@@ -158,7 +158,7 @@ A tone mark changes how the words sound. It never changes the speech act, becaus
 
 To learn the five, sort them by what each does to your voice. `!` and `;` change how loud you are: louder for `!`, softer for `;`. `&` adds length to loudness, so you stress the word and slow down on it. `%` changes the quality of your voice to a light, smiling one.
 
-`?` is the only mark that uses pitch: it raises the whole word it applies to. Each vowel can be said on its own [pitch](/phonology#vowel-pitch), from low `a`{data-form=form.forceVowel.and} up to high `u`{data-form=form.forceVowel.not}, and the vowels of a raised word keep that order inside it.
+`?` is the only mark that uses pitch: it raises the whole word it applies to. Each vowel can be said on its own [pitch](/phonology#vowel-pitch), from low `a`{data-form=none} up to high `u`{data-form=none}, and the vowels of a raised word keep that order inside it.
 
 Write the mark *before* what it applies to, so you see the tone before you say the words. How much it applies to depends on what it's attached to:
 
