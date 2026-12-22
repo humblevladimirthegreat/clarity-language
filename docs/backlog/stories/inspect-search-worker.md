@@ -42,12 +42,17 @@ The page check needs a browser, so the story is not cloud-safe (`cloud: false`).
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a): the page needs nothing else for an example match, and a plain result has no identity for the clone to break.
+
+   **User decision (2026-12-22):** (a): the page needs nothing else for an example match, and a plain result has no identity for the clone to break.
+
 2. **One story or two.** Step 1 (one passage per distinct text) is cloud-safe and proved by a Node test; step 2 needs a browser to show that the page stays responsive.
    - (a) One story, not cloud-safe, as written.
    - (b) Split step 1 into a cloud-safe story of its own, and leave step 2 here.
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). Step 1 alone saves about a quarter of the time and the page still freezes, so a learner sees the gain only with step 2; one story takes one review and one build.
+
+   **User decision (2026-12-22):** (a). Step 1 alone saves about a quarter of the time and the page still freezes, so a learner sees the gain only with step 2; one story takes one review and one build.
 
 ## The change
 
