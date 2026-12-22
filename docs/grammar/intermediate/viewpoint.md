@@ -36,12 +36,12 @@ Inbound links: npm run page-refs -- viewpoint.md
 
 # Left, right, and facing {#left-right-and-facing}
 
-Ageben's eight arrow roots name compass headings (*west*), and with `th`{data-form=form.roleLetter.stance} and a facing person they name a side of that person (*Azozon’s left*). Gravity *up* / *down* needs no facing person, since everyone shares it. Later sections add a landmark (*left of the tree*) and the landmark's own front (*behind the house*), and say which part of the compound takes the ending.
+Ageben's eight arrow roots name compass headings (*west*), and with `th`{data-form=form.wordMark.reachSeam} and a facing person they name a side of that person (*Azozon’s left*). Gravity *up* / *down* needs no facing person, since everyone shares it. Later sections add a landmark (*left of the tree*) and the landmark's own front (*behind the house*), and say which part of the compound takes the ending.
 
 ### A side of a facing person {#a-side-of-a-facing-person}
 <a id="spatial-laterals"></a>
 <a id="my-left-your-left"></a>
-<!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th`{data-form=form.roleLetter.stance} + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th`{data-form=form.roleLetter.stance} after one starts a sake word. -->
+<!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th`{data-form=form.wordMark.reachSeam} + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th`{data-form=form.wordMark.reachSeam} after one starts a sake word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #a-side-of-a-facing-person | rows b105b1f16dcb | prose 0c223ebf39d2 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
@@ -63,7 +63,7 @@ English *left*, *right*, *ahead* and *back* can mean a compass heading (*west*) 
 >
 > "Walk west."
 
-For a side of someone, write the same arrow root, then mid-word **`th`{data-form=form.roleLetter.stance}**, then the person or thing whose facing counts as north, then an ordinary [word ending](/word-endings). With Azozon after `th`{data-form=form.roleLetter.stance}, west is the side on Azozon's left hand:
+For a side of someone, write the same arrow root, then mid-word **`th`{data-form=form.wordMark.reachSeam}**, then the person or thing whose facing counts as north, then an ordinary [word ending](/word-endings). With Azozon after `th`{data-form=form.wordMark.reachSeam}, west is the side on Azozon's left hand:
 
 > `yol vowurol hewuhothazozon.`
 >
@@ -89,7 +89,7 @@ For *my left* and *your left*, the facing person is one of the [special pronoun]
 >
 > "You, walk left." (your left)
 
-Put the speaker after `th`{data-form=form.roleLetter.stance}, and the same command sends the listener toward the speaker's left:
+Put the speaker after `th`{data-form=form.wordMark.reachSeam}, and the same command sends the listener toward the speaker's left:
 
 > `yol vowurol hewuhothuwen.`
 >
@@ -99,7 +99,7 @@ Put the speaker after `th`{data-form=form.roleLetter.stance}, and the same comma
 
 When the two of you face each other, those two commands point opposite ways. `hewuhothayan` is *our left*, for a facing you both share.
 
-For *their left*, [resume](/pronouns#resume-r) the person after `th`{data-form=form.roleLetter.stance}. A resume points back to someone or something already named by writing its whole stem again with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, so `hewuhothazozor` is *on Azozon's left*, said of someone already named.
+For *their left*, [resume](/pronouns#resume-r) the person after `th`{data-form=form.wordMark.reachSeam}. A resume points back to someone or something already named by writing its whole stem again with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, so `hewuhothazozor` is *on Azozon's left*, said of someone already named.
 
 > `zazozon vowurol. zalazun vehohel hewuhothazozor.`
 >
@@ -109,7 +109,7 @@ For *their left*, [resume](/pronouns#resume-r) the person after `th`{data-form=f
 
 A resumed common noun works the same way. Once a dog has been mentioned, `hewuhothodozer` is *on the dog's left*, and *the car's left* is built the same way.
 
-The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th`{data-form=form.roleLetter.stance} starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose)).
+The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th`{data-form=form.wordMark.reachSeam} starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose)).
 
 The table lists the parts of a viewpoint lateral in the order you write them. PoS is the role letter, DIR is the arrow root, and ANCHOR is the person or thing whose facing counts.
 
@@ -117,16 +117,16 @@ The table lists the parts of a viewpoint lateral in the order you write them. Po
 |--------|-----|---------|
 | PoS | role as usual (`/ɡ/` property, `/h/` path / manner, `/z/` `/d/` `/b/` side-region) | same roles as other content |
 | DIR | an arrow-rose root | *north* / *ahead*, … |
-| **`th`{data-form=form.roleLetter.stance}** | joins DIR to the viewpoint | viewpoint after `th`{data-form=form.roleLetter.stance} (cue: `th`{data-form=form.roleLetter.stance} ≈ *think*, whose point of view) |
+| **`th`{data-form=form.wordMark.reachSeam}** | joins DIR to the viewpoint | viewpoint after `th`{data-form=form.wordMark.reachSeam} (cue: `th`{data-form=form.wordMark.reachSeam} ≈ *think*, whose point of view) |
 | ANCHOR | what sets the facing: [special](/pronouns#special-pronouns) `uwe` / `awa` / `aya`, a person’s name, or a content `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} of a person or oriented object | *Azozon’s left*, *your left*, *the car’s left*, *their left* |
 | Ending | ordinary ending is written at the end of the whole compound; its reference is the viewpoint anchor, not the direction | viewpoint kind / hedge / name / resume |
 
-**Compare with:** naming a doer from an event puts `w`{data-form=form.roleLetter.nextDescriber}, a reach vowel, and a part consonant before the stem ([role compounds](/roles#role-compounds): `zwuzuvuvul`). A viewpoint lateral has a direction root before `th`{data-form=form.roleLetter.stance} and a facing person after it.
+**Compare with:** naming a doer from an event puts `w`{data-form=form.wordMark.roleMarker}, a reach vowel, and a part consonant before the stem ([role compounds](/roles#role-compounds): `zwuzuvuvul`). A viewpoint lateral has a direction root before `th`{data-form=form.wordMark.reachSeam} and a facing person after it.
 
 ### The eight arrow roots {#the-eight-arrow-roots}
-<!-- Agent summary: eight arrow roots; bare = compass heading, with `th`{data-form=form.roleLetter.stance} + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.roleLetter.subject} with `azuho`. Indoor headings may follow a local map (building north); for directions from a body, name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
+<!-- Agent summary: eight arrow roots; bare = compass heading, with `th`{data-form=form.wordMark.reachSeam} + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=form.letter.alveolarNasal} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.letter.alveolarFricative} with `azuho`. Indoor headings may follow a local map (building north); for directions from a body, name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
 
-The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th`{data-form=form.roleLetter.stance} and a facing person, it is that direction from the person’s body. North is the way the person faces, so the root for *north* is also the root for *ahead*:
+The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th`{data-form=form.wordMark.reachSeam} and a facing person, it is that direction from the person’s body. North is the way the person faces, so the root for *north* is also the root for *ahead*:
 
 > `yol vowurol honuhol.`
 >
@@ -152,7 +152,7 @@ The examples above used *west* / *left*. The other seven arrow roots work the sa
 | **`ozuhol`** | compass heading, or back-right on a face | *southeast* / *back-right* | ↘️ *southeast-arrow*: between south and east |
 | **`uzuhol`** | compass heading, or back-left on a face | *southwest* / *back-left* | ↙️ *southwest-arrow*: between south and west |
 
-Learn the four main roots first: `onuho` *north*, `azuho` *south*, `aho` *east* and `ewuho` *west*. As a memory aid for the four diagonals, look at the consonant in the middle of the root. The two forward ones, `unuho` and `anuho`, have the `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} of `onuho` *north*, and the two back ones, `ozuho` and `uzuho`, have the `z`{data-form=form.roleLetter.subject} of `azuho` *south*.
+Learn the four main roots first: `onuho` *north*, `azuho` *south*, `aho` *east* and `ewuho` *west*. As a memory aid for the four diagonals, look at the consonant in the middle of the root. The two forward ones, `unuho` and `anuho`, have the `n`{data-form=form.letter.alveolarNasal} of `onuho` *north*, and the two back ones, `ozuho` and `uzuho`, have the `z`{data-form=form.letter.alveolarFricative} of `azuho` *south*.
 
 *Right* and *back* are *east* and *south* from the facing person:
 
@@ -168,7 +168,7 @@ Learn the four main roots first: `onuho` *north*, `azuho` *south*, `aho` *east* 
 >
 > "Walk back." (toward your back)
 
-A diagonal takes `th`{data-form=form.roleLetter.stance} and a facing person in the same way. Bare `hunuhol` is *northeast*, and with the listener it's halfway between ahead and right:
+A diagonal takes `th`{data-form=form.wordMark.reachSeam} and a facing person in the same way. Bare `hunuhol` is *northeast*, and with the listener it's halfway between ahead and right:
 
 > `yol vowurol hunuhothawan.`
 >
@@ -176,12 +176,12 @@ A diagonal takes `th`{data-form=form.roleLetter.stance} and a facing person in t
 >
 > "Walk forward-right." (your forward-right)
 
-Indoors, a compass heading may follow a local map (building north). When you mean a direction from a person’s body, name that person after `th`{data-form=form.roleLetter.stance} or use the listener (`hewuhothazozon`, `hewuhothawan`).
+Indoors, a compass heading may follow a local map (building north). When you mean a direction from a person’s body, name that person after `th`{data-form=form.wordMark.reachSeam} or use the listener (`hewuhothazozon`, `hewuhothawan`).
 
 ### Gravity (`abuho` / `oduho`) {#gravity}
-<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.roleLetter.stance} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.roleLetter.stance} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). `evuhol` = the up–down axis only. -->
+<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.wordMark.reachSeam} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). `evuhol` = the up–down axis only. -->
 
-English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th`{data-form=form.roleLetter.stance} after it.
+English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th`{data-form=form.wordMark.reachSeam} after it.
 
 > `yol vowurol habuhol.`
 >
@@ -203,7 +203,7 @@ Compare *ahead*, which changes with the person and so names one:
 >
 > "Walk ahead." (the way you face)
 
-A gravity word takes `th`{data-form=form.roleLetter.stance} and a person too, as an arrow word does. It's then up or down from that person's body: *up* is the way the top of their head points. That is the shared *up* only while the person is upright, so name the person when they are lying down and you mean their own *up*:
+A gravity word takes `th`{data-form=form.wordMark.reachSeam} and a person too, as an arrow word does. It's then up or down from that person's body: *up* is the way the top of their head points. That is the shared *up* only while the person is upright, so name the person when they are lying down and you mean their own *up*:
 
 > `yol vowurol habuhothazozon.`
 >
@@ -229,9 +229,9 @@ The third root in the table, `evuho`, is the up–down axis only: it names the v
 | **`evuhol`** | the vertical axis | *up–down axis* | | ↕️: the axis only |
 
 ### Viewpoint vs landmark
-<!-- Agent summary: facing person after `th`{data-form=form.roleLetter.stance}, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`{data-form=form.roleLetter.stance}; with no `/b/` word the place is measured from the facing person (`zanal gewuhothazozon.` = the book is on Azozon's left). Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
+<!-- Agent summary: facing person after `th`{data-form=form.wordMark.reachSeam}, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`{data-form=form.wordMark.reachSeam}; with no `/b/` word the place is measured from the facing person (`zanal gewuhothazozon.` = the book is on Azozon's left). Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
 
-English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`{data-form=form.roleLetter.stance}, and put the landmark (the tree, door, or wall) in a `/b/` word.
+English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`{data-form=form.wordMark.reachSeam}, and put the landmark (the tree, door, or wall) in a `/b/` word.
 
 > `zanal gewuhothazozon bledalol.`
 >
@@ -241,7 +241,7 @@ English *left of the tree, from Azozon’s view* needs both a facing person and 
 
 The tree is what the book's place is measured from. Azozon's facing only settles which side of the tree counts as left. With no `/b/` word, the place is measured from the facing person: `zanal gewuhothazozon.` is *The book is on Azozon's left*.
 
-Take `th`{data-form=form.roleLetter.stance} and the facing person away, and the `/b/` word still names the landmark. A bare compass word plus `/b/` is the region on that side of the landmark:
+Take `th`{data-form=form.wordMark.reachSeam} and the facing person away, and the `/b/` word still names the landmark. A bare compass word plus `/b/` is the region on that side of the landmark:
 
 > `zanal gewuhol bledalol.`
 >
@@ -289,18 +289,18 @@ For *down the hill*, put `hoduhol` in place of the *up* word:
 
 **Compare with:** *at* / *on* / *inside* say how a person or thing is placed relative to the landmark ([*Between, across, around*](locative-relations.md#locative-relations)). They give no compass heading.
 
-The table sets the patterns side by side. Its third row, with `e`{data-form=form.forceVowel.orExactlyOne} after `th`{data-form=form.roleLetter.stance}, is for the landmark's own front, which the next section teaches.
+The table sets the patterns side by side. Its third row, with `e`{data-form=form.vowelSeries.front} after `th`{data-form=form.wordMark.reachSeam}, is for the landmark's own front, which the next section teaches.
 
 <!-- cheat-sheet: roles -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | Bare DIR | compass / gravity | `gewuhol` *west*; `gabuhol` *up* |
 | **`DIR th ANCHOR`** | that point on ANCHOR’s facing rose | `gewuhothawan` *listener-left* |
-| DIR + **`th`{data-form=form.roleLetter.stance}** + **`e`{data-form=form.forceVowel.orExactlyOne}** + `/b/` | that point on the landmark’s own rose | `gazuhothel blohahal` *behind the house* |
+| DIR + **`th`{data-form=form.wordMark.reachSeam}** + **`e`{data-form=form.vowelSeries.front}** + `/b/` | that point on the landmark’s own rose | `gazuhothel blohahal` *behind the house* |
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
 ### The landmark's own front {#landmark-facing}
-<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.roleLetter.stance} + `e`{data-form=form.forceVowel.orExactlyOne} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e`{data-form=form.forceVowel.orExactlyOne} = label reach `the`{data-form=form.numberWord.groupSeparator} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.roleLetter.stance} + `e`{data-form=form.forceVowel.orExactlyOne} word always takes a `/b/` landmark. -->
+<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #landmark-facing | rows 49c7c2a8654a | prose 1402d3560088 | first stamp by agent 2026-12-12
 rows: 2 (src/grammar/roles/core.ts)
@@ -319,7 +319,7 @@ row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   reject: zodozel vehohel gewuhothel.
 -->
 
-English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`{data-form=form.roleLetter.stance}, then **`e`{data-form=form.forceVowel.orExactlyOne}** in place of a facing person, then the ending. Put the landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it.
+English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`{data-form=form.wordMark.reachSeam}, then **`e`{data-form=form.vowelSeries.front}** in place of a facing person, then the ending. Put the landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it.
 
 > `zodozel vehohel gazuhothel blohahal.`
 >
@@ -335,7 +335,7 @@ English *behind the house* means the house's own back, which is neither a compas
 
 The landmark's front is where its design or current use faces (a house's front door, a car's windshield). *South* is the landmark's back and *north* is its front, as with a facing person.
 
-What follows `th`{data-form=form.roleLetter.stance} says whose left you mean. Here is the same dog and the same house with `e`{data-form=form.forceVowel.orExactlyOne}, with a facing person, and with the bare compass word:
+What follows `th`{data-form=form.wordMark.reachSeam} says whose left you mean. Here is the same dog and the same house with `e`{data-form=form.vowelSeries.front}, with a facing person, and with the bare compass word:
 
 > `zodozel vehohel gewuhothel blohahal.`
 >
@@ -355,9 +355,9 @@ What follows `th`{data-form=form.roleLetter.stance} says whose left you mean. He
 >
 > "The dog sits west of the house."
 
-The `e`{data-form=form.forceVowel.orExactlyOne} is a [reach vowel](/label-seams#reach-vowels). On a label such as *angry*, the vowel after mid-word `th`{data-form=form.roleLetter.stance} says how much of a person's scenes the label covers, and `the`{data-form=form.numberWord.groupSeparator} is the reach of one pair: true in one relationship. On a direction it's the same `the`{data-form=form.numberWord.groupSeparator}: the direction is relative to that one landmark, and the one `/b/` landmark is the one whose facing counts. Arrow roots take no other reach vowel.
+The `e`{data-form=form.vowelSeries.front} is a [reach vowel](/label-seams#reach-vowels). On a label such as *angry*, the vowel after mid-word `th`{data-form=form.wordMark.reachSeam} says how much of a person's scenes the label covers, and `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} is the reach of one pair: true in one relationship. On a direction it's the same `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: the direction is relative to that one landmark, and the one `/b/` landmark is the one whose facing counts. Arrow roots take no other reach vowel.
 
-A word built this way (an arrow root, `th`{data-form=form.roleLetter.stance}, then `e`{data-form=form.forceVowel.orExactlyOne}) always takes a `/b/` landmark, because the landmark is where the facing comes from.
+A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from.
 
 <!-- cheat-sheet: roles -->
 | Ageben | English |
@@ -513,7 +513,7 @@ z-Alazun | v-swim | [h-down | bl-island]
 
 z-Azozon | v-sit | [h-west-th-landmark | bl-boat]
 
-**`the`{data-form=form.numberWord.groupSeparator}** turns the arrow to the boat's own facing; bare `hewuhol` is *west of the boat*.
+**`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** turns the arrow to the boat's own facing; bare `hewuhol` is *west of the boat*.
 :::
 
 #### Fix it {#intermediate-fix-it}
@@ -525,5 +525,5 @@ z-Azozon | v-sit | [h-west-th-landmark | bl-boat]
 
 z-Alazun | v-walk | h-west-th-←Alazun
 
-A bare arrow word is the compass; for someone's left, add **`th`{data-form=form.roleLetter.stance}** and whose facing counts.
+A bare arrow word is the compass; for someone's left, add **`th`{data-form=form.wordMark.reachSeam}** and whose facing counts.
 :::

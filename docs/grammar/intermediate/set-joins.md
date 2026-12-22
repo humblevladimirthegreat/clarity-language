@@ -246,7 +246,7 @@ A memory aid for this table: in the add and menu groups, the join with a leading
 
 Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} adds *as far as I know* in every group but `ue`{data-form=parser.JOIN_SERIES.anything-but}, where `zuem` is *anything offered*. That makes standalone `zuem` the second exception to the open ending, after plain `zem` ([endings on a join](/joins#join-endings)). `zael` alone is *all set*: nothing more is needed. `zul` alone is *no*.
 
-Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`{data-form=form.roleLetter.joiner}, because *any cat* offers the cats one pick at a time, so the kind stays singular.
+Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and `zuel gogozel` is *any cat (goes)*: a free choice over the kind, where every cat is an acceptable pick. The kind word takes no `-x`{data-form=form.pluralMark.plural}, because *any cat* offers the cats one pick at a time, so the kind stays singular.
 
 > `yol duel gogozel vohurol.`
 >
