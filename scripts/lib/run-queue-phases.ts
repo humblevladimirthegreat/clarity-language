@@ -47,6 +47,7 @@ import { retroPack } from "./retro-pack.ts";
 import { clearCut, type CutMark, type CutRest, readCut, writeCut } from "./story-cut.ts";
 import { carryOutAbort, cutNow, endStepEnded, endStepHold, holdsWork, phaseHolds, stopNowOf, watched } from "./run-queue-stop-now.ts";
 import { readAbort } from "./story-abort.ts";
+import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -61,9 +62,9 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   for (;;) {
     // An abort (`backlog abort`) lands nothing: carried out at the top of each pass, before anything else is read.
     const abort = marks(() => readAbort(tr.deps.root, id));
-    if (abort === undefined) return tr.stop(id, `story ${id}'s abort mark does not read`, "story");
+    if (abort === undefined) return stop(tr, id, `story ${id}'s abort mark does not read`, "story");
     if (abort !== null) return carryOutAbort(tr, id, abort);
-    if (!existsSync(cwd)) return tr.stop(id, `the run worktree ${relative(tr.deps.root, cwd)} is missing`, "story");
+    if (!existsSync(cwd)) return stop(tr, id, `the run worktree ${relative(tr.deps.root, cwd)} is missing`, "story");
     const story = running();
     const phase = story.life.phase;
     // A phase whose `DONE` is recorded (a stop may have come after it) leaves only the merge.
@@ -74,7 +75,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     }
     // The owner runs at the story's own `effort`, with no default: a story with none stops for its writer to set one.
     const effort = story.spec.effort;
-    if (effort === undefined) return tr.stop(id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
+    if (effort === undefined) return stop(tr, id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
     // A cut `--now` lands the landable cut the handoff names, with no owner unless none of its commits is named for
     // it; a pause, with `now` or not, and a slot a lowering of `parallel` with `now` owes hold the story here, before a
     // phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
@@ -89,13 +90,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     try {
       cut = readCut(tr.deps.root, id);
     } catch (e) { // fallback: user input that is reported: a hand-edited mark that does not read stops the story with why
-      return tr.stop(id, (e as Error).message, "story");
+      return stop(tr, id, (e as Error).message, "story");
     }
     if (cut?.phase !== undefined && phaseNumber(phase) > phaseNumber(cut.phase as PhaseName)) await cutStop(tr, id, cut);
     if (phaseNumber(phase) > phaseCap) await capPark(tr, id, phase, phaseCap);
     const rest = story.life.rest;
     // A graceful stop lets a phase started before finish its rest: only a fresh phase waits.
-    if (!rest) await tr.checkStop(id, `phase ${phase}`, true);
+    if (!rest) await checkStop(tr, id, `phase ${phase}`, true);
     // A lowered `parallel` takes effect here: a slot over it gives its story up, to go on once a slot frees.
     if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
     if (!rest) liftHold(tr, id);
@@ -118,7 +119,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // settings and the reading again. A cloud run stops the runner on the first two, as its one story ends the run.
     const before = tr.deps.usage(cwd, `before ${id}.md phase ${phase}`);
     if (!before) {
-      if (!tr.mode.idles) return tr.stop(id, `the usage reading failed before phase ${phase}`, "runner");
+      if (!tr.mode.idles) return stop(tr, id, `the usage reading failed before phase ${phase}`, "runner");
       await waitHere(tr, id, at, `for a usage reading: the reading failed before phase ${phase}`, `phase ${phase} starts once a reading succeeds`);
       continue;
     }
@@ -129,7 +130,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const { ceiling } = tr.limits;
     if (before.used >= ceiling) {
       const window = `the 7-day window is at ${before.used}%, ceiling ${ceiling}%`;
-      if (!tr.mode.idles) return tr.stop(id, `window: ${window}. Resume after the window frees up`, "runner");
+      if (!tr.mode.idles) return stop(tr, id, `window: ${window}. Resume after the window frees up`, "runner");
       await waitHere(tr, id, at, `for the ceiling: ${window}`, `phase ${phase} starts once the window is below the ceiling`);
       continue;
     }
@@ -158,7 +159,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
-    const { entry } = tr.spend(id, false);
+    const { entry } = spend(tr, id, false);
     // `begin` opened the step above, so `spend` has its entry to hand back.
     if (!entry) throw new Error(`${id} phase ${phase}: its usage entry is missing`);
     const spent = { ...entry, model: launch.model };
@@ -174,7 +175,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
         await endedWait(tr, id, phase, `phase ${phase} was given up on the driver session's side (${run.line})`);
         continue;
       }
-      return tr.stop(id, `phase ${phase} failed: ${run.line}`, "story");
+      return stop(tr, id, `phase ${phase} failed: ${run.line}`, "story");
     }
     const outcome = reportOutcome(run.report);
     const cost = entry.usd !== undefined ? { phase, units: 0, usd: entry.usd, model: launch.model } : null;
@@ -183,7 +184,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // the phase as its rest.
     const stopEnded = (reason: string): Promise<never> => {
       tr.apply({ ...ended, next: null });
-      return tr.stop(id, reason, "story");
+      return stop(tr, id, reason, "story");
     };
     await dirtyCheck(tr, id, cwd, phase, stopEnded);
     if (outcome === null) return stopEnded(`the report of phase ${phase} has no outcome on its first line`);
@@ -256,7 +257,7 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
   const record = (end: PhaseEndAt): void => recordEnd(tr, ctx, fixes, end);
   const stopEnded = (reason: string): Promise<never> => {
     record({ next: null });
-    return tr.stop(id, reason, "story");
+    return stop(tr, id, reason, "story");
   };
   const check = async (): Promise<{ what: string; issues: string[]; gate: boolean; ended: boolean }> => {
     const issues = handoffCheck(cwd, id);
@@ -285,7 +286,7 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
     const fixLaunch = { ...owner, rest: true, ...(first.gate ? { gate: first.issues } : { fix: first.issues }) };
     const { value: fix, ended: fixEnded } = await watched(tr, id, { transport: ending, what: "its handoff fix" }, () => tr.deps.phase(cwd, id, phase, fixLaunch));
     queueRunSession(tr, id, fix.session);
-    const fixed = tr.spend(id, false).entry;
+    const fixed = spend(tr, id, false).entry;
     // A fix that ended partway (its driver lost, a pause now, an owed slot) is marked so: its phase's rest goes out under `--ended`.
     if (fixed) fixes.push({ ...fixed, model: launch.model, ...(fix.driver || holdsWork(fixEnded) ? { interrupted: true as const } : {}) });
     // A fix a mark ended: the phase stays as it is, and the top of the loop carries the mark out or holds the story.
@@ -404,7 +405,7 @@ function stopNowNamed(tr: QueueRun, id: string): boolean {
  * again. A stop or a reload asked meanwhile acts on it first, a rest's included, since no step of it runs.
  */
 async function waitHere(tr: QueueRun, id: string, at: string, reason: string, line: string): Promise<void> {
-  await tr.checkStop(id, at, true);
+  await checkStop(tr, id, at, true);
   await tr.waitInSlot(id, reason, line);
 }
 
@@ -439,7 +440,7 @@ async function fixDriver(tr: QueueRun, id: string, phase: PhaseName, transport: 
       return false;
     }
     try {
-      await tr.checkStop(id, `phase ${phase} (rest)`, true);
+      await checkStop(tr, id, `phase ${phase} (rest)`, true);
     } catch (e) {
       leave();
       throw e;
@@ -541,7 +542,7 @@ async function capPark(tr: QueueRun, id: string, phase: PhaseName, cap: number):
   const cut = handoff === null ? null : landableCut(handoff);
   const why = cut === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${cut}`;
   const text = `**Phase cap reached.** Story \`${id}\` ran ${cap} phase(s), the runner's \`phaseCap\`, and its Definition of Done does not hold yet: its handoff \`${PLANS_ACTIVE_DIR}/${id}.md\` on \`${runBranch(id)}\` lists what is left. No landable cut was reached, so nothing merged (\`conducting.md#cap-cut\`): ${why}. Raise \`phaseCap\` in the runner's settings (the runner UI) and answer to let it run on, or split the rest into a story of its own.`;
-  return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
+  return park(tr, id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions: [{ n: 1, text, recommendation: "Read the handoff's clusters left: raise phaseCap when one or two phases finish it, else split the rest into a story.", confidence: null }] });
 }
 
 /**
@@ -552,7 +553,7 @@ async function cutStop(tr: QueueRun, id: string, cut: CutMark): Promise<never> {
   const handoff = planText(tr.deps.worktree(id), id);
   const line = handoff === null ? null : landableCut(handoff);
   const why = line === null ? "its handoff has no **Landable cut:** line" : `its handoff's **Landable cut:** line says: ${line}`;
-  return tr.stop(id, `story ${id} was cut (${cut.reason}) at phase ${cut.phase}, which handed off without reaching a landable cut, so nothing merged: ${why}. Clear the cut with \`npm run backlog -- cut ${id} --clear\` to let it run on, or cut it again for one more final phase, then resume it`, "story");
+  return stop(tr, id, `story ${id} was cut (${cut.reason}) at phase ${cut.phase}, which handed off without reaching a landable cut, so nothing merged: ${why}. Clear the cut with \`npm run backlog -- cut ${id} --clear\` to let it run on, or cut it again for one more final phase, then resume it`, "story");
 }
 
 /**
@@ -575,11 +576,11 @@ export async function landLeftoverPlan(tr: QueueRun, id: string, phase: PhaseNam
   const where = epic === null ? `${id} is a lone story` : target === null ? `the run worktree holds no epic ${epic}` : `epic ${epic} has no Status line`;
   const moved = target === null || text === null ? null : { target, text };
   const rm = tr.deps.git(cwd, "rm", "-r", "-q", "--", ...removed);
-  if (!rm.ok) return tr.stop(id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`, "story");
+  if (!rm.ok) return stop(tr, id, `git rm of the plan its last phase left behind refused: ${rm.out.trim()}`, "story");
   if (moved) writeFileSync(moved.target, moved.text);
   const paths = [...removed, ...(moved ? [relative(cwd, moved.target)] : [])];
   const commit = tr.deps.git(cwd, "commit", "-m", `${id}.md: removed by the runner; phase ${phase}, the plan's last, left it in the tree`, "--", ...paths);
-  if (!commit.ok) return tr.stop(id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`, "story");
+  if (!commit.ok) return stop(tr, id, `committing the removal of the plan its last phase left behind failed: ${commit.out.trim()}`, "story");
   tr.deps.log(`run-queue: ${id} phase ${phase} was the last, but the plan was left in the tree; the runner removed it`);
   if (!moved) tr.deps.log(`run-queue: ${id} no landed clause was written for the plan \`${plan}\` (${where})`);
 }
@@ -701,7 +702,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
           const at = relative(root, cwd);
           beginEnd(tr, id, "fold");
           // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-          if (!(await tr.deps.npm(root, "fold-run-state", at))) return tr.stop(id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
+          if (!(await tr.deps.npm(root, "fold-run-state", at))) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
         }
         if (!past(tr, id, "cleanup")) {
           beginEnd(tr, id, "cleanup");
@@ -709,7 +710,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
           const steps = [...(existsSync(cwd) ? [["worktree", "remove", cwd]] : []), ...(tr.deps.git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok ? [["branch", "-d", branch]] : [])];
           for (const args of steps) {
             const r = tr.deps.git(root, ...args);
-            if (!r.ok) return tr.stop(id, `git ${args.join(" ")} refused: ${r.out}`, "runner");
+            if (!r.ok) return stop(tr, id, `git ${args.join(" ")} refused: ${r.out}`, "runner");
           }
         }
         tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
@@ -771,7 +772,7 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promis
   const moved: BranchChange = { kind: "move", from: `${STORIES_DIR}/${id}.md`, to: `${DONE_STORIES_DIR}/${id}.md` };
   const message = `${id}: done, its story file moved to ${DONE_STORIES_DIR}/${ledger.changes.length ? `, opportunity ${story.opportunity} done` : ""}`;
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, [moved, ...ledger.changes, ...epic.changes], message);
-  if (failed !== null) return tr.stop(id, `committing ${id}'s last files on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
+  if (failed !== null) return stop(tr, id, `committing ${id}'s last files on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
 }
 
 /**
@@ -858,10 +859,10 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
     if (!moved && !owed) break;
     if (moved) {
       rebases++;
-      if (rebases > MERGE_REBASES) return tr.stop(id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`, "story");
+      if (rebases > MERGE_REBASES) return stop(tr, id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`, "story");
       if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
       beginEnd(tr, id, "rebase");
-      await tr.checkStop(id, "the rebase onto main");
+      await checkStop(tr, id, "the rebase onto main");
       const changed = await rebaseOntoMain(tr, id, cwd, "rebase");
       if (buildReads(changed)) owed = true;
     } else {
@@ -871,12 +872,12 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
     if (owed) {
       // Begun again after each rebase, so the entry holds the tip the verify checks.
       beginEnd(tr, id, "verify");
-      await tr.checkStop(id, "the verify after the rebase");
+      await checkStop(tr, id, "the verify after the rebase");
       await verifyAfterRebase(tr, id, cwd);
       owed = false;
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
-    tr.spend(id);
+    spend(tr, id);
   }
   // After the last rebase, so the worktree holds every story main has: a story split at the phase cap joins the
   // `after` of each dependent of this one that it does not already wait on. Backlog files reach no build, but the
@@ -890,10 +891,10 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   // A file the branch changes that is dirty or untracked in the main checkout makes git refuse the merge: wait for a
   // hand session to commit or drop it, then stop naming the files.
   const clean = awaitClean(tr.deps.gitRaw, tr.deps.root, branch, { tries: DIRTY_TRIES, pauseMs: DIRTY_PAUSE_MS, sleep: tr.deps.pause });
-  if (!clean.ok) return tr.stop(id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`, "story");
+  if (!clean.ok) return stop(tr, id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`, "story");
   if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
-  const merge = tr.gitMain("merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
-  if (!merge.ok) return tr.stop(id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
+  const merge = gitMain(tr, "merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
+  if (!merge.ok) return stop(tr, id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
   logAreaNotes(tr, id);
   logSplitNotes(tr, id);
   // Read in the process that made the merge commit: a runner resumed after it was launched on main's code with it.
@@ -935,11 +936,11 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise
   const s = tr.settings;
   const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
-  if (run.result === null) return tr.stop(id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
+  if (run.result === null) return stop(tr, id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
-  if (!parsed.success) return tr.stop(id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
-  if (parsed.data.outcome !== "fixed") return tr.stop(id, `${failed}, and the run merger's fix needs the user: ${parsed.data.note ?? `see ${run.log}`}`, "story");
-  if (!(await tr.deps.npm(cwd, "verify"))) return tr.stop(id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
+  if (!parsed.success) return stop(tr, id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
+  if (parsed.data.outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${parsed.data.note ?? `see ${run.log}`}`, "story");
+  if (!(await tr.deps.npm(cwd, "verify"))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
   tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix`);
 }
 
@@ -966,13 +967,13 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
   tr.begin(id, cwd, step);
   const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");
-  if (!base.ok) return tr.stop(id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`, "story");
+  if (!base.ok) return stop(tr, id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`, "story");
   let changed: string[];
   try {
     changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.gitRaw);
     // fallback: an unread diff stops the story with git's message
   } catch (e) {
-    return tr.stop(id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`, "story");
+    return stop(tr, id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`, "story");
   }
   const rebase = tr.deps.git(cwd, "rebase", "main");
   if (rebase.ok) {
@@ -982,18 +983,18 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const conflicts = rebase.reason === "conflict" ? conflictsOf(tr, id, cwd, base.out, changed) : null;
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
-  if (rebase.reason !== "conflict") return tr.stop(id, `git rebase main failed (${rebase.reason}): ${rebase.out}`, "story");
+  if (rebase.reason !== "conflict") return stop(tr, id, `git rebase main failed (${rebase.reason}): ${rebase.out}`, "story");
   tr.deps.log(`run-queue: ${id} rebase conflicted${conflicts ? ` on ${conflicts.paths.join(", ")}` : ""}; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
   const lineFields = conflicts ? { lineFields: { conflicts } } : {};
   const run = await tr.deps.agent({ role: "run-merger", id, ...checkerAgent(s), cwd, prompt: mergerPrompt(id, cwd, result), ...lineFields, ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
-  if (run.result === null) return tr.stop(id, `the rebase onto main needs the user: see ${run.log}`, "story");
+  if (run.result === null) return stop(tr, id, `the rebase onto main needs the user: see ${run.log}`, "story");
   const parsed = mergerResultSchema.safeParse(run.result);
-  if (!parsed.success) return tr.stop(id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
+  if (!parsed.success) return stop(tr, id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
   const merged: MergerResult = parsed.data;
-  if (merged.outcome !== "rebased") return tr.stop(id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`, "story");
+  if (merged.outcome !== "rebased") return stop(tr, id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`, "story");
   await syncWorktree(tr, id, cwd);
   return changed;
 }
@@ -1018,7 +1019,7 @@ function conflictsOf(tr: QueueRun, id: string, cwd: string, base: string, mainPa
  */
 export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const synced = await syncCheckout({ log: (line) => tr.deps.log(line), npmCi: (checkout, log) => tr.deps.npmCi(checkout, log) }, id, cwd, npmCiLog(tr.deps.root, id));
-  if (!synced.ok) return tr.stop(id, synced.reason, "story");
+  if (!synced.ok) return stop(tr, id, synced.reason, "story");
 }
 
 /**
@@ -1035,7 +1036,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
     entries = statusEntries(cwd, tr.deps.gitRaw);
     // fallback: an unread status stops the story with git's message
   } catch (e) {
-    return tr.stop(id, `the run worktree's status could not be read before phase ${phase}: ${(e as Error).message}`, "story");
+    return stop(tr, id, `the run worktree's status could not be read before phase ${phase}: ${(e as Error).message}`, "story");
   }
   // Only a tracked change holds the rebase off: an untracked file rides along.
   if (entries.some((e) => e.code !== "??")) {
@@ -1045,7 +1046,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   tr.deps.step(id, "rebase");
   await rebaseOntoMain(tr, id, cwd, rebaseStep(phase));
   tr.deps.step(id, null);
-  tr.spend(id);
+  spend(tr, id);
 }
 
 /** Story `id`'s usage line, as its record holds it. */
@@ -1068,7 +1069,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
   const outcome = refillOutcome(cwd, added, tr.deps.now());
   if (added.length) {
     const s = tr.settings;
-    await tr.checkStop(id, "the audit");
+    await checkStop(tr, id, "the audit");
     await endStepHold(tr, id, "the audit");
     tr.deps.step(id, "audit");
     tr.begin(id, cwd, "audit");
@@ -1078,7 +1079,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
     tr.deps.log(`run-queue: ${auditLogLine(id, run)}`);
     // An audit a mark ended before it finished records no outcome, so it runs again from its start.
     if (ended !== null && run.exit !== 0) return endStepEnded(tr, id, "its audit", ended);
-    tr.spend(id);
+    spend(tr, id);
   } else tr.deps.log(`run-queue: the refill ${id} added no story; no audit`);
   tr.apply({ kind: "refill-recorded", id, written: outcome.written, auto: outcome.auto });
   tr.deps.log(`run-queue: refill ${id}: ${outcome.written} story(ies) written, ${outcome.auto} auto`);
@@ -1150,7 +1151,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   const first = reports.find((r) => r.phase === "1");
   const resize = sizes.ranFar ? { candidates: sizes.candidates, resized: first ? reportResized(first.text) : "no phase 1 report" } : null;
   const s = tr.settings;
-  await tr.checkStop(id, "the retro");
+  await checkStop(tr, id, "the retro");
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd, tr.get(id).life.takenUp ?? null);
@@ -1162,7 +1163,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   // A retro a mark ended before it finished records no exit, so it runs again from its start (its journal names it).
   if (ended !== null && run.exit !== 0) return endStepEnded(tr, id, "its retro", ended);
   // One write, the retro's entry with its exit, which tells a later pass (a resume, the landing) whether to optimize.
-  const { entry } = tr.spend(id, false);
+  const { entry } = spend(tr, id, false);
   if (entry) tr.apply({ kind: "spend-recorded", id, spent: { ...entry, exit: run.exit } });
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
   return run.exit;
@@ -1236,6 +1237,6 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
   });
   // An optimize a mark ended before it finished runs again from its start (its journal names it).
   if (ended !== null && exit !== 0) return endStepEnded(tr, id, "its optimize", ended);
-  tr.spend(id);
+  spend(tr, id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }

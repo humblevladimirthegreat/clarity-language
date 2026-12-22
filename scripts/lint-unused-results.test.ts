@@ -182,15 +182,6 @@ export async function f(): Promise<number> {
 
   describe("the run-queue rules", () => {
     const QUEUE = `export class QueueRun {
-  async stop(id: string, reason: string): Promise<never> {
-    throw new Error(id + reason);
-  }
-  async halt(id: string, next: string): Promise<never> {
-    throw new Error(id + next);
-  }
-  async giveUpSlot(id: string, line: string): Promise<never> {
-    throw new Error(id + line);
-  }
   async save(id: string): Promise<void> {
     await Promise.resolve(id);
   }
@@ -204,42 +195,54 @@ export async function merge(tr: QueueRun, id: string): Promise<void> {
   await tr.save(id);
 }
 `;
-    const PARK = `import type { QueueRun } from "../run-queue.ts";
-export async function blocked(tr: QueueRun, id: string): Promise<never> {
-  return tr.stop(id, "blocked");
+    const TAKEN_UP = `import type { QueueRun } from "../run-queue.ts";
+export async function stop(tr: QueueRun, id: string, reason: string): Promise<never> {
+  throw new Error(id + reason);
+}
+export async function halt(tr: QueueRun, id: string, next: string): Promise<never> {
+  throw new Error(id + next);
+}
+export async function giveUpSlot(tr: QueueRun, id: string, line: string): Promise<never> {
+  throw new Error(id + line);
 }
 `;
-    const modules = { "scripts/run-queue.ts": QUEUE, "scripts/lib/run-queue-phases.ts": PHASES, "scripts/lib/run-queue-park.ts": PARK };
+    const PARK = `import type { QueueRun } from "../run-queue.ts";
+import { stop } from "./run-queue-taken-up.ts";
+export async function blocked(tr: QueueRun, id: string): Promise<never> {
+  return stop(tr, id, "blocked");
+}
+`;
+    const modules = { "scripts/run-queue.ts": QUEUE, "scripts/lib/run-queue-phases.ts": PHASES, "scripts/lib/run-queue-park.ts": PARK, "scripts/lib/run-queue-taken-up.ts": TAKEN_UP };
     /** The findings in `scripts/flow.ts` holding `body` after the run-queue imports, as `line: message` strings. */
     const flow = (body: string, extra: Record<string, string> = {}): string[] => {
-      const head = `import type { QueueRun } from "./run-queue.ts";\nimport { merge, runPhases } from "./lib/run-queue-phases.ts";\nimport { blocked } from "./lib/run-queue-park.ts";\n`;
+      const head = `import type { QueueRun } from "./run-queue.ts";\nimport { merge, runPhases } from "./lib/run-queue-phases.ts";\nimport { blocked } from "./lib/run-queue-park.ts";\nimport { giveUpSlot, halt, stop } from "./lib/run-queue-taken-up.ts";\n`;
       const root = project({ ...modules, "scripts/flow.ts": head + body, ...extra });
       return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message}`);
     };
 
-    it("finds a dropped `await tr.stop(...)`, and passes `return tr.stop(...)`, `return await`, a conditional and an arrow's body", () => {
+    it("finds a dropped `await stop(tr, ...)`, and passes `return stop(tr, ...)`, `return await`, a conditional and an arrow's body", () => {
       const body = `export async function f(tr: QueueRun, ok: boolean): Promise<void> {
-  if (!ok) await tr.stop("a", "failed");
-  if (!ok) return tr.stop("a", "failed");
-  if (ok) return await tr.halt("a", "P2");
-  return ok ? tr.giveUpSlot("a", "gave up") : tr.stop("a", "no");
+  if (!ok) await stop(tr, "a", "failed");
+  if (!ok) return stop(tr, "a", "failed");
+  if (ok) return await halt(tr, "a", "P2");
+  return ok ? giveUpSlot(tr, "a", "gave up") : stop(tr, "a", "no");
 }
-export const g = (tr: QueueRun) => tr.stop("a", "failed");
+export const g = (tr: QueueRun) => stop(tr, "a", "failed");
 `;
-      assert.deepEqual(flow(body), ["scripts/flow.ts:5: a call of QueueRun.stop ends the step and is not returned; write `return tr.stop(...)`"]);
+      assert.deepEqual(flow(body), ["scripts/flow.ts:6: a call of stop ends the step and is not returned; write `return stop(...)`"]);
     });
 
     it("finds a stop, halt or giveUpSlot neither awaited nor returned, and `await blocked(...)` not returned", () => {
       const body = `export async function f(tr: QueueRun): Promise<void> {
-  void tr.halt("a", "P2");
-  const held = tr.giveUpSlot("a", "gave up");
+  void halt(tr, "a", "P2");
+  const held = giveUpSlot(tr, "a", "gave up");
   await held;
   await blocked(tr, "a");
 }
 `;
       assert.deepEqual(
         flow(body).map((l) => l.replace(/ ends the step.*/, "")),
-        ["scripts/flow.ts:5: a call of QueueRun.halt", "scripts/flow.ts:6: a call of QueueRun.giveUpSlot", "scripts/flow.ts:8: a call of blocked"],
+        ["scripts/flow.ts:6: a call of halt", "scripts/flow.ts:7: a call of giveUpSlot", "scripts/flow.ts:9: a call of blocked"],
       );
     });
 
@@ -255,9 +258,9 @@ export const g = (tr: QueueRun) => tr.stop("a", "failed");
 }
 `;
       assert.deepEqual(flow(body), [
-        "scripts/flow.ts:5: the promise of runPhases is dropped; await it, return it or write `void ...`",
-        "scripts/flow.ts:6: the promise of merge is dropped; await it, return it or write `void ...`",
-        "scripts/flow.ts:7: the promise of QueueRun.save is dropped; await it, return it or write `void ...`",
+        "scripts/flow.ts:6: the promise of runPhases is dropped; await it, return it or write `void ...`",
+        "scripts/flow.ts:7: the promise of merge is dropped; await it, return it or write `void ...`",
+        "scripts/flow.ts:8: the promise of QueueRun.save is dropped; await it, return it or write `void ...`",
       ]);
     });
 
@@ -271,7 +274,7 @@ export async function f(t: Timer): Promise<void> {
   await merge2();
 }
 `;
-      const test = `import type { QueueRun } from "./run-queue.ts";\nasync function rejects(p: Promise<unknown>): Promise<void> {\n  await p.catch(() => undefined);\n}\nexport async function t(tr: QueueRun): Promise<void> {\n  await rejects(tr.stop("a", "b"));\n}\n`;
+      const test = `import type { QueueRun } from "./run-queue.ts";\nimport { stop } from "./lib/run-queue-taken-up.ts";\nasync function rejects(p: Promise<unknown>): Promise<void> {\n  await p.catch(() => undefined);\n}\nexport async function t(tr: QueueRun): Promise<void> {\n  await rejects(stop(tr, "a", "b"));\n}\n`;
       assert.deepEqual(flow(body, { "scripts/flow.test.ts": test }), []);
     });
   });

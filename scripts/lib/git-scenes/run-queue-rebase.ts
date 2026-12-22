@@ -10,6 +10,7 @@ import { QueueRun } from "../../run-queue.ts";
 import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { defineScenes, type SceneContext, type SceneSetup } from "../git-scene.ts";
+import { SlotEnd, type StopScope } from "../run-queue-modes.ts";
 import { rebaseOntoMain } from "../run-queue-phases.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { world, type World } from "../run-queue-world.ts";
@@ -17,8 +18,8 @@ import { world, type World } from "../run-queue-world.ts";
 /** Story alpha's run worktree, inside the repo and ignored by it. */
 const WT = "wt/alpha";
 
-/** What a rebase left: its world, the run, the worktree, main's changed paths or the error it stopped with, the git calls made, and the kind of each stop. */
-export type Rebased = { w: World; tr: QueueRun; wt: string; changed: string[] | null; error: Error | null; calls: string[]; stops: unknown[] };
+/** What a rebase left: its world, the run, the worktree, main's changed paths or the error it stopped with, the git calls made, and the scope of its stop (none, or the one its `SlotEnd` ended). */
+export type Rebased = { w: World; tr: QueueRun; wt: string; changed: string[] | null; error: Error | null; calls: string[]; stops: StopScope[] };
 
 /**
  * Rebases story alpha's run worktree `<root>/wt/alpha` onto main as the merge does, in a world whose story alpha is at
@@ -45,17 +46,12 @@ async function rebasing({ root, git, gitRaw }: SceneContext, merger: unknown = n
     return launch.role === "run-merger" ? { ...run, result: merger } : run;
   };
   const tr = new QueueRun(w.deps, { resume: false });
-  const stops: unknown[] = [];
-  const stop = tr.stop.bind(tr);
-  tr.stop = (...args: Parameters<typeof stop>) => {
-    stops.push(args[2]);
-    return stop(...args);
-  };
-  const ran = { w, tr, wt, calls, stops };
+  const ran = { w, tr, wt, calls };
   try {
-    return { ...ran, changed: await rebaseOntoMain(tr, "alpha", wt, "rebase"), error: null };
+    return { ...ran, changed: await rebaseOntoMain(tr, "alpha", wt, "rebase"), error: null, stops: [] };
   } catch (e) { // fallback: the stop is what the scene reports
-    return { ...ran, changed: null, error: e as Error };
+    const stops: StopScope[] = e instanceof SlotEnd && (e.kind === "story-stop" || e.kind === "stop") ? [e.kind === "story-stop" ? "story" : "runner"] : [];
+    return { ...ran, changed: null, error: e as Error, stops };
   }
 }
 

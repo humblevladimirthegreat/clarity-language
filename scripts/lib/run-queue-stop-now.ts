@@ -26,6 +26,7 @@ import { acceptSplit } from "./run-queue-split.ts";
 import { type RunnerSettings, standingOf, type Transport } from "./run-queue-settings.ts";
 import { type AbortMark, readAbort } from "./story-abort.ts";
 import { type CutMark, type CutRest, readCut, readPause, writeCut } from "./story-cut.ts";
+import { giveUpSlot, spend, stop } from "./run-queue-taken-up.ts";
 
 /** How often the runner reads a story's marks while a watched step runs (`watched`), for a mark that ends it at once (`StopNow`). */
 export const STOP_POLL_MS = 15_000;
@@ -136,7 +137,7 @@ export async function watched<T>(tr: QueueRun, id: string, step: WatchedStep, ru
 export async function pauseHold(tr: QueueRun, id: string, at: string): Promise<void> {
   const pause = readPause(tr.deps.root, id);
   if (pause === null) return;
-  return tr.giveUpSlot(id, `run-queue: ${id} is paused${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
+  return giveUpSlot(tr, id, `run-queue: ${id} is paused${pause.now ? " now" : ""}, by ${pause.by} at ${pause.at}: it holds at ${at}, its slot freed, with no stop recorded; \`npm run backlog -- unpause ${id}\` takes it up again`);
 }
 
 /**
@@ -146,7 +147,7 @@ export async function pauseHold(tr: QueueRun, id: string, at: string): Promise<v
  */
 export async function owedHold(tr: QueueRun, id: string, at: string): Promise<void> {
   if (!tr.owedNow.delete(id)) return;
-  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot at ${at}: parallel ${tr.settings.parallel} was lowered with now; it goes on before any new story once a slot frees`);
+  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot at ${at}: parallel ${tr.settings.parallel} was lowered with now; it goes on before any new story once a slot frees`);
 }
 
 /** Both holds at the step boundary `at` of story `id`'s phase: its pause (`pauseHold`), then an owed slot (`owedHold`). */
@@ -173,7 +174,7 @@ export async function endStepHold(tr: QueueRun, id: string, at: string): Promise
 export async function endStepEnded(tr: QueueRun, id: string, what: string, mark: StopNow): Promise<never> {
   if (mark.kind === "owed") tr.owedNow.delete(id);
   const why = mark.kind === "owed" ? `parallel ${tr.settings.parallel} was lowered with now` : "it is paused now";
-  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot with ${what} ended partway: ${why}; ${what} runs again from its start when it goes on, with no stop recorded`);
+  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot with ${what} ended partway: ${why}; ${what} runs again from its start when it goes on, with no stop recorded`);
 }
 
 /**
@@ -216,13 +217,13 @@ export async function carryOutAbort(tr: QueueRun, id: string, mark: AbortMark): 
   const cwd = tr.deps.worktree(id);
   tr.deps.log(`run-queue: ${id} is aborted (${mark.reason}), by ${mark.by}: nothing lands${mark.retro ? ", and its retro runs first" : ""}`);
   if (mark.retro && existsSync(cwd)) await abortRetro(tr, id, cwd);
-  if (tr.open.has(id)) tr.spend(id);
+  if (tr.open.has(id)) spend(tr, id);
   tr.flush(id);
   let lines: string[];
   try {
     lines = await tr.onMain(() => finishAbort(tr.deps.root, id, tr.deps.git, () => tr.deps.now(), mark));
   } catch (e) { // fallback: a git or store refusal that is reported: the story stops with what is done and what finishes it
-    return tr.stop(id, `the abort of ${id} failed: ${(e as Error).message}`, "story");
+    return stop(tr, id, `the abort of ${id} failed: ${(e as Error).message}`, "story");
   }
   for (const line of lines) tr.deps.log(`run-queue: ${id}: ${line.trim()}`);
   throw new SlotEnd("yielded");
@@ -328,15 +329,15 @@ export async function cutNow(tr: QueueRun, id: string, cwd: RunCheckout, phase: 
   const plain: CutMark = { reason: mark.reason, rest: mark.rest, by: mark.by, at: mark.at };
   const reset = git("reset", "--hard", "HEAD");
   const clean = reset.ok ? git("clean", "-fd") : reset;
-  if (!clean.ok) return tr.stop(id, `the cut now of ${id} could not throw away the run worktree's uncommitted work: ${clean.out}`, "story");
+  if (!clean.ok) return stop(tr, id, `the cut now of ${id} could not throw away the run worktree's uncommitted work: ${clean.out}`, "story");
   const handoffRel = `${PLANS_ACTIVE_DIR}/${id}.md`;
   const handoff = existsSync(join(cwd, handoffRel)) ? readFileSync(join(cwd, handoffRel), "utf8") : null;
   const line = handoff === null ? null : landableCut(handoff);
   const cluster = line === null ? null : (/^(C\d+)\b/.exec(line)?.[1] ?? null);
   const clear = `\`npm run backlog -- cut ${id} --clear\` and plain \`cut\` run its next phase as its final one, and \`abort\` lands nothing`;
-  if (handoff === null || cluster === null) return tr.stop(id, `story ${id} was cut now (${mark.reason}), but its handoff ${handoff === null ? `\`${handoffRel}\` is missing` : line === null ? "has no **Landable cut:** line" : `names no landable cluster (\`${line}\`)`}, so nothing lands: ${clear}`, "story");
+  if (handoff === null || cluster === null) return stop(tr, id, `story ${id} was cut now (${mark.reason}), but its handoff ${handoff === null ? `\`${handoffRel}\` is missing` : line === null ? "has no **Landable cut:** line" : `names no landable cluster (\`${line}\`)`}, so nothing lands: ${clear}`, "story");
   const log = git("log", "--format=%H%x09%s", "main..HEAD");
-  if (!log.ok) return tr.stop(id, `the cut now of ${id} could not read ${runBranch(id)}'s commits: ${log.out}`, "story");
+  if (!log.ok) return stop(tr, id, `the cut now of ${id} could not read ${runBranch(id)}'s commits: ${log.out}`, "story");
   const commit = clusterCommit(log.out, id, cluster);
   if (commit === null) {
     writeCut(tr.deps.root, id, plain);
@@ -344,16 +345,16 @@ export async function cutNow(tr: QueueRun, id: string, cwd: RunCheckout, phase: 
     return "owner";
   }
   const moved = git("reset", "--hard", commit);
-  if (!moved.ok) return tr.stop(id, `the cut now of ${id} could not reset ${runBranch(id)} to ${cluster}'s last commit ${commit.slice(0, 12)}: ${moved.out}`, "story");
+  if (!moved.ok) return stop(tr, id, `the cut now of ${id} could not reset ${runBranch(id)} to ${cluster}'s last commit ${commit.slice(0, 12)}: ${moved.out}`, "story");
   tr.deps.log(`run-queue: ${id} is cut now (${mark.reason}): ${runBranch(id)} reset to ${commit.slice(0, 12)}, ${cluster}'s last commit`);
   const written = writeRest(tr, id, cwd, { phase, mark, cluster, handoff });
-  if (typeof written === "string") return tr.stop(id, written, "story");
+  if (typeof written === "string") return stop(tr, id, written, "story");
   tr.deps.step(id, "gate");
   const issues = await phaseGate(tr, id, cwd);
   tr.deps.step(id, null);
   if (issues.length) {
     writeCut(tr.deps.root, id, { ...plain, phase });
-    return tr.stop(id, `story ${id} was cut now at ${cluster}, but the branch fails the gate: ${issues.join("; ")}. Resume it to run phase ${phase} as the cut's final phase, whose owner fixes it`, "story");
+    return stop(tr, id, `story ${id} was cut now at ${cluster}, but the branch fails the gate: ${issues.join("; ")}. Resume it to run phase ${phase} as the cut's final phase, whose owner fixes it`, "story");
   }
   tr.apply({ kind: "phase-skipped", id, finished: phase, next: null });
   tr.deps.log(`run-queue: ${id} phase ${phase} DONE, cut now by the user at ${cluster}: ${written.line}`);

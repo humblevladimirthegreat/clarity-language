@@ -6,9 +6,10 @@
 // A dropped promise, under scripts/ and src/, is a finding too: an expression statement whose value is a thenable that
 // is neither awaited, `void`-ed, handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, nor assigned
 // (node's test runner `it` / `describe` pass), as in the stock no-floating-promises, which needs a type-aware ESLint run.
-// A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of the `QueueRun` methods `stop`,
-// `halt` or `giveUpSlot`, or of `blocked` (scripts/lib/run-queue-park.ts), must be returned (`return tr.stop(...)`,
-// `return await ...`, or an arrow's body), since each ends the step and the code after it must not seem to run.
+// A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of `stop`,
+// `halt` or `giveUpSlot` (scripts/lib/run-queue-taken-up.ts), or of `blocked` (scripts/lib/run-queue-park.ts), must be
+// returned (`return stop(tr, ...)`, `return await ...`, or an arrow's body), since each ends the step and the code after
+// it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -86,12 +87,12 @@ function resultKind(e: ts.Expression, checker: ts.TypeChecker, gitTypes: Set<ts.
 export const QUEUE_RUN_MODULE = "scripts/run-queue.ts";
 export const PHASES_MODULE = "scripts/lib/run-queue-phases.ts";
 export const PARK_MODULE = "scripts/lib/run-queue-park.ts";
-/** The `QueueRun` methods and the functions whose call ends the step, so it must be returned. */
-const ENDING_METHODS = new Set(["stop", "halt", "giveUpSlot"]);
-const ENDING_FUNCTIONS = new Set(["blocked"]);
+export const TAKEN_UP_MODULE = "scripts/lib/run-queue-taken-up.ts";
+/** The functions whose call ends the step, so it must be returned, by the module that declares them. */
+const ENDING: Record<"taken-up" | "park", ReadonlySet<string>> = { "taken-up": new Set(["stop", "halt", "giveUpSlot"]), park: new Set(["blocked"]) };
 
-/** The run-queue callee `call` resolves to: a `QueueRun` method, or a top-level function of the phases or park module. */
-type Callee = { kind: "method" | "phases" | "park"; name: string };
+/** The run-queue callee `call` resolves to: a `QueueRun` method, or a top-level function of the phases, park or taken-up module. */
+type Callee = { kind: "method" | "phases" | "park" | "taken-up"; name: string };
 
 function runQueueCallee(call: ts.CallExpression, checker: ts.TypeChecker, root: string): Callee | undefined {
   const decl = checker.getResolvedSignature(call)?.getDeclaration();
@@ -101,12 +102,13 @@ function runQueueCallee(call: ts.CallExpression, checker: ts.TypeChecker, root: 
   if (ts.isMethodDeclaration(decl) && ts.isClassDeclaration(decl.parent) && decl.parent.name?.text === "QueueRun" && file === QUEUE_RUN_MODULE) return { kind: "method", name };
   if (ts.isFunctionDeclaration(decl) && file === PHASES_MODULE) return { kind: "phases", name };
   if (ts.isFunctionDeclaration(decl) && file === PARK_MODULE) return { kind: "park", name };
+  if (ts.isFunctionDeclaration(decl) && file === TAKEN_UP_MODULE) return { kind: "taken-up", name };
   return undefined;
 }
 
 /** True when `callee` ends the step, so its call must be returned. */
 function ends(callee: Callee): boolean {
-  return (callee.kind === "method" && ENDING_METHODS.has(callee.name)) || (callee.kind === "park" && ENDING_FUNCTIONS.has(callee.name));
+  return (callee.kind === "taken-up" || callee.kind === "park") && ENDING[callee.kind].has(callee.name);
 }
 
 /** True when the value of `call` is what its function returns: under `await`, parentheses, `!` or a conditional's branch, the operand of a `return` or an arrow's body. */
@@ -196,13 +198,12 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
         if (dropped) out.push({ file, line, message: dropped });
       }
     }
-    // A test drives a stop on its own (`await assert.rejects(tr.stop(...))`): the return rule is for the runner's code.
+    // A test drives a stop on its own (`await assert.rejects(stop(tr, ...))`): the return rule is for the runner's code.
     if (ts.isCallExpression(node) && scriptRules && !test && !returned(node)) {
       const callee = runQueueCallee(node, checker, root);
       if (callee && ends(callee)) {
         const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
-        const what = callee.kind === "method" ? `QueueRun.${callee.name}` : callee.name;
-        out.push({ file, line, message: `a call of ${what} ends the step and is not returned; write \`return ${what === "blocked" ? "blocked" : `tr.${callee.name}`}(...)\`` });
+        out.push({ file, line, message: `a call of ${callee.name} ends the step and is not returned; write \`return ${callee.name}(...)\`` });
       }
     }
     ts.forEachChild(node, visit);

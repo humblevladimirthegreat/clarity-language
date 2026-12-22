@@ -9,6 +9,7 @@ import { epicStatus } from "./lib/epic-status.ts";
 import { OLD_EPIC_DIRS } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
+import { park } from "./lib/run-queue-taken-up.ts";
 import { QueueRun } from "./run-queue.ts";
 import { world } from "./lib/run-queue-world.ts";
 import { replayAsync } from "./lib/git-replay.ts";
@@ -105,8 +106,8 @@ describe("run-queue parked stories", () => {
     const w = world(["alpha"]);
     const lines: string[] = [];
     w.deps.log = (line) => lines.push(line);
-    const park = { at: "2026-12-05T10:00:00.000Z", by: "planner" as const, decisions: [{ n: 1, text: "Split the epic?", recommendation: null, confidence: null }] };
-    await assert.rejects(new QueueRun(w.deps, { resume: false }).park("alpha", park, "alpha-epic.md"), (e: Error & { kind?: string }) => e.kind === "parked");
+    const asked = { at: "2026-12-05T10:00:00.000Z", by: "planner" as const, decisions: [{ n: 1, text: "Split the epic?", recommendation: null, confidence: null }] };
+    await assert.rejects(park(new QueueRun(w.deps, { resume: false }), "alpha", asked, "alpha-epic.md"), (e: Error & { kind?: string }) => e.kind === "parked");
     assert.equal(parkIn(w, "alpha"), undefined, "the story has no park of its own");
     assert.ok(w.store.events().some((e) => e.command.kind === "parked" && e.command.subject.kind === "epic" && e.command.subject.id === "alpha-epic.md"));
     assert.ok(lines.includes('run-queue: answer with npm run backlog -- decide alpha-epic.md <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)'), lines.join("\n"));
