@@ -32,6 +32,13 @@ export type Inventory = {
   readonly senses: ReadonlyMap<string, string>;
   readonly hosts?: ReadonlyMap<string, string>;
   readonly slots: Readonly<Partial<Record<TradeSlot, ReadonlyMap<string, string>>>>;
+  /**
+   * The tree's dictionary roots, which a hook compound's left root is and its whole stem is not
+   * (hook-compounds.md#hook-compounds, `readHookCompound`), so that a root-shaped stem that only has a hook
+   * compound's shape (`theyomalel`, *CLUES-star*) is not split as one. Without it the split is by shape alone, for a
+   * caller with no lexicon (the code inventories, whose words a trade does not respell).
+   */
+  readonly isRoot?: (root: string) => boolean;
 };
 
 /** The default inventory: every spelling is its own. */
@@ -70,15 +77,17 @@ function slotSpelledAs(slot: TradeSlot): TradeSlot {
  * a hook prefix on it), so laid out as written a trade would spell the hook's last letter by the ending map and the cited
  * ending not at all; laid out by its parts, the cited ending goes by the ending map and the hook by the hook map
  * (`owuro` + `l` + `ul`). The split is by shape, as the lexicon's reading is (`hookCompoundFromMorph`); under the
- * default inventory the word spells back as written either way.
+ * default inventory the word spells back as written either way. With `isRoot` (the inventory's, `Inventory.isRoot`) the
+ * split also takes the lexicon's check: its left root is a dictionary root and the whole stem is not.
  */
-export function respellerParts(word: MorphWord): WordPart[] {
+export function respellerParts(word: MorphWord, isRoot?: (root: string) => boolean): WordPart[] {
   const parts = wordParts(word);
   const at = parts.findIndex((part, i) => part.slot === "root" && parts[i + 1]?.slot === "ending");
   if (at < 0) return parts;
   const cite = parts[at]!.letters + parts[at + 1]!.letters;
   const hooked = parseHookCompoundCite(cite, codeInventory());
   if (!hooked) return parts;
+  if (isRoot && (!isRoot(hooked.leftRoot) || isRoot(parts[at]!.letters))) return parts;
   const left = endingCode(hooked.leftEnding);
   const hook = cite.slice(hooked.leftRoot.length + left.length);
   const split: WordPart[] = [
@@ -162,7 +171,7 @@ function hookedJoinJoin(parts: readonly WordPart[], to: Inventory): string | und
 export function respellWord(raw: string, from: Inventory, to: Inventory): string {
   requireDefault(from);
   const word = parseWord(raw);
-  return spellParts(respellerParts(word), word, to);
+  return spellParts(respellerParts(word, to.isRoot), word, to);
 }
 
 /**
@@ -178,7 +187,7 @@ export function respellWordAlone(raw: string, from: Inventory, to: Inventory): s
 
 /** A parsed word as `to` spells it by the rules that read it alone, as {@link respellWordAlone} gives them. */
 function spellAlone(parsed: MorphWord, to: Inventory): string {
-  const parts = respellerParts(parsed);
+  const parts = respellerParts(parsed, to.isRoot);
   const { prefix } = splitWord(parts);
   let next = spellParts(parts, parsed, to);
   if (next === parsed.raw) next = spellHolder(parsed.raw, prefix, to) ?? next;
@@ -302,7 +311,7 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
   for (const anchor of anchors) {
     // An anchor is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`).
     const noun = tryParseWord(`z${anchor}`);
-    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun), noun, to) : undefined;
+    const next = noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot), noun, to) : undefined;
     if (next && next !== `z${anchor}`) return raw.slice(0, raw.length - anchor.length) + next.slice(1);
   }
   return undefined;

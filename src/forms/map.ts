@@ -20,6 +20,7 @@ import { listDirRequired, readRequired } from "../fs-required.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 import { parseOverlayCsv, type OverlayRow } from "../lexicon-search.js";
 import { REPO_ROOT } from "../repo-paths.js";
+import { isTreeRoot } from "../parse/default-tables.js";
 import { measureSets, movedInventory, senseRoles, type MadeOf, type PartIndex } from "./drill-sets.js";
 import type { Inventory, TradeSlot } from "./respell.js";
 import { memberForm } from "./tables.js";
@@ -260,5 +261,5 @@ export function mapInventory(map: FormsMap): Inventory {
       mergeMoves((slots[slot] ??= new Map()), moved, ownerOf(`slot:${slot}`), change.set, `the ${slot} value`);
     }
   }
-  return { name: `forms map ${map.rev}`, words, senses, slots };
+  return { name: `forms map ${map.rev}`, words, senses, slots, isRoot: isTreeRoot };
 }

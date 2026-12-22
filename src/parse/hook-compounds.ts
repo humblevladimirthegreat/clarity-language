@@ -8,8 +8,8 @@ import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { formSet } from "./series.js";
-import { ENDING, endingSpelling } from "./ending-jobs.js";
-import { hookPartsIn } from "./hook-members.js";
+import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
+import { extraNounCode, hookPartsIn } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
 import { isMemberJob, memberSpelling } from "./set-jobs.js";
 import { invariant } from "../assert.js";
@@ -52,6 +52,15 @@ export type HookCompoundParts = {
   /** Citation stem as written: left root + left ending + hook (no role letter). */
   stem: string;
 };
+
+/**
+ * A hook compound's stem as the dictionary lists it (`data/lexicon-compounds.csv`, whose stems are in the code
+ * inventory's spelling): its left root, the code of its cited ending and its hook's code, whatever inventory the word
+ * was written in. The compound tables are keyed by it, so a word written under a trade of the endings finds its row.
+ */
+export function hookCompoundCode(parts: HookCompoundParts): string {
+  return `${parts.leftRoot}${endingCode(parts.leftEnding)}${extraNounCode(parts.hook)}`;
+}
 
 /** Whether a spelling is one of the extra-noun hooks of the given inventory. */
 export function isExtraNounHook(form: string, inventory: FormInventory): boolean {

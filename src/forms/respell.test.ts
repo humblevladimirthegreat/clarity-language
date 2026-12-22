@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { isTreeRoot } from "../parse/default-tables.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
@@ -106,6 +107,11 @@ describe("respell", () => {
     assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, endings), "zazozol dezahon vowuronul.");
     assert.equal(respellText("zazozon dabowum vowuroluel.", DEFAULT_INVENTORY, endings), "zazozol dabowum vowuronuel.");
     assert.equal(respellText("zalazun guoxowurolul.", DEFAULT_INVENTORY, endings), "zalazul guoxowuronul.");
+    // With the tree's roots, only a stem whose left root is one splits: `theyomalel` (*CLUES-star*) has the shape of
+    // `eyoma` + `l` + `el`, but `eyoma` is no root, so its ending is traded as any word's is.
+    const withRoots: Inventory = { ...endings, isRoot: isTreeRoot };
+    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, withRoots), "vowuronul");
+    assert.equal(respellWord("theyomalel", DEFAULT_INVENTORY, withRoots), "theyomalen");
     // A hook the hook map moves takes its new spelling, the cited ending its own.
     const hooks: Inventory = { name: "ul:um", words: new Map(), senses: new Map(), slots: { hook: new Map([["ul", "um"], ["um", "ul"]]) } };
     assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, hooks), "vowurolum");

@@ -10,6 +10,7 @@ import type { AnaphorKind, NumberStem, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
 import { carriedOf } from "../interpret/reply-clause.js";
 import { extraNounCode } from "../parse/hook-members.js";
+import { hookCompoundCode } from "../parse/hook-compounds.js";
 
 /** The field types the view names, so a realizer file needs no import from the parser's types. */
 export type { FrameFamily, NumberStem };
@@ -437,7 +438,7 @@ export class Projector {
   private stem(term: Extract<Term, { kind: "thing" }>): MeaningRoot[][] {
     // A listed hook compound (hook-compounds.md#hook-compounds: `owurolul`, *leave*) is one root, the compound's own row.
     const fused = term.head.hookCompound;
-    const listed = fused && term.head.dictionaryCompound ? this.tables.compounds.get(fused.stem)?.concrete : undefined;
+    const listed = fused && term.head.dictionaryCompound ? this.tables.compounds.get(hookCompoundCode(fused))?.concrete : undefined;
     if (listed) return [[{ sense: listed }]];
     const family = term.head.family;
     // A hook prefix on a listed hook compound (hook-compounds.md#hook-prefixes: `guoxowurolul`, *against-x-leave*) has

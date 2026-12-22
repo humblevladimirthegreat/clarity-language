@@ -15,3 +15,8 @@ export function loadDefaultTables(): ClassifyTables {
   );
   return defaultTables;
 }
+
+/** Whether `root` is a dictionary root of the tree (`data/lexicon-published.csv`), as the default tables read it. */
+export function isTreeRoot(root: string): boolean {
+  return loadDefaultTables().published.has(root);
+}

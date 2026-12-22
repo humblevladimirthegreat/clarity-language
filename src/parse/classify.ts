@@ -20,6 +20,7 @@ import {
 
 import {
   derivedHookGloss,
+  hookCompoundCode,
   hookCompoundEnding,
   readHookCompound,
   type HookCompoundParts,
@@ -406,7 +407,7 @@ export function hookCompoundGloss(
   pos: MorphWord["pos"],
   tables: ClassifyTables,
 ): { concrete: string; abstract?: string } {
-  const listed = tables.compounds.get(parts.stem);
+  const listed = tables.compounds.get(hookCompoundCode(parts));
   if (listed) {
     const gloss = compoundLemmaGloss(listed);
     if (!gloss.concrete) throw new Error(`compound row ${parts.stem} has no concrete English`);
@@ -428,7 +429,7 @@ export function hookCompoundGloss(
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
   const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
-  const listed = tables.compounds.get(parts.stem);
+  const listed = tables.compounds.get(hookCompoundCode(parts));
   const gloss = hookCompoundGloss(parts, word.pos, tables);
   return {
     ...word,
