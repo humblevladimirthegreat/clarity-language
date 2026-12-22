@@ -2,11 +2,11 @@ anaphor:content	0 → 3 (2026-12-18): coverage: context variants (gap-classes-co
 anaphor:pointer	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 hookJob:extraNoun	0 → 5 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 joinSeries:and	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
-joinSeries:rankMore	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
+joinSeries:everythingBut	3 → 4 (2026-12-19): gets further: say-amounts.md:353 (denied) now reads its hosted blual as a list (realizer-follow-ups-2026-12-17 C8) and stops at the binder list's spelling, not the while hinge
 joinSeries:not	new → 3 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 joinSeries:not:standalone	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
-joinSeries:everythingBut	3 → 4 (2026-12-19): gets further: say-amounts.md:353 (denied) now reads its hosted blual as a list (realizer-follow-ups-2026-12-17 C8) and stops at the binder list's spelling, not the while hinge
 joinSeries:rankLess	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
+joinSeries:rankMore	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 lexReading:number	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 lexReading:sake	0 → 7 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 lexReading:standInBack	0 → 1 (2026-12-18): coverage: context variants (gap-classes-context-variants)
@@ -27,6 +27,6 @@ shared:ordinary	50 → 51 (2026-12-20): coverage: very-and-slightly.md (the deni
 slot:listener	0 → 3 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 slot:newMember	0 → 22 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 slot:speaker	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
-slot:tag	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 slot:stance	0 → 4 (2026-12-18): coverage: context variants (gap-classes-context-variants)
+slot:tag	0 → 2 (2026-12-18): coverage: context variants (gap-classes-context-variants)
 xFamily:holder	0 → 3 (2026-12-18): coverage: context variants (gap-classes-context-variants)
