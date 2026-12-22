@@ -168,7 +168,10 @@ In priority order. Each cites its section above.
 | `forms-fragment-trial` | The two tool fixes the trial's steps needed: `forms --map` reads a written form table, and `retie-docs --forms --write` moves the heading ids a respelled heading spells; cut by the user (decision 4 of `forms-fragment-trial.md#open-decisions`), the trial moved to `forms-tree-trade-trial`; area `tooling` |
 | `forms-tree-trade-trial` | [Fragments](#fragments): the trial retie of two word endings, after `forms-fixed-codes` names the endings by their jobs, and `forms-job-closed-sets` and `forms-trade-retie-gaps` close what the second trial found; area `tooling` |
 | `forms-job-series` | The series and series-ending sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
-| `forms-job-role-letters` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
+| `forms-job-role-letters-words` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set: a word's role, typed as its job; areas `engine`, `tooling` |
+| `forms-job-role-letters-structure` | The role letters named by their jobs: the parse tree's unit kinds, fence levels and other fields that hold one; areas `engine`, `tooling` |
+| `forms-job-role-letters-rows` | The role letters named by their jobs: the rows' slots and the classification and id keys; areas `engine`, `tooling` |
+| `forms-job-role-letters-close` | The role letters named by their jobs: the gloss leaves, what a learner is shown, and the trade test; areas `engine`, `tooling` |
 | `forms-job-closed-sets` | The closed-word, overlay-sense, pronoun and hook sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-degree-words` | The degree words' meaning stated once: read by their form-table job, or held back from the drill's trade with the row that says why (its decision 1), so the drill's one set that differs is settled; areas `language`, `engine`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
