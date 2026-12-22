@@ -484,7 +484,7 @@ describe("grammar row class fields", () => {
 });
 
 describe("grammar row word-kind traits", () => {
-  const kind: ConstructionRow = { ...base, id: "kindSlot", rejection: "pointerSlot", seats: ["z", "d", "b"] };
+  const kind: ConstructionRow = { ...base, id: "kindSlot", rejection: "pointerSlot", seats: ["subject", "object", "extraNoun"] };
   const reserved: ConstructionRow = { id: "reserved.kindSlot", shape: "word", status: "open", note: "n", accept: [], reject: [] };
   const run = (...rows: ConstructionRow[]) => checkTraitRows([fileWith(...rows)]).map((f) => `${f.row}: ${f.message}`);
 
@@ -493,10 +493,10 @@ describe("grammar row word-kind traits", () => {
     assert.deepEqual(checkTraitRows(GRAMMAR_SOURCES), []);
   });
 
-  it("reports a word kind's letters or endings written as slots, a reserved twin with its own rejection, and an open retired root", () => {
-    assert.deepEqual(run({ ...base, id: "letters", rejection: "pointerSlot", slots: [{ letters: ["z"] }], slotsList: "allowed" }, { ...base, id: "ends", rejection: "tagEnding", slots: [{ endings: ["concrete"] }], slotsList: "allowed" }), [
-      "letters: the letters or endings a word kind takes are its seats: write `seats`, not slots",
-      "ends: the letters or endings a word kind takes are its endings: write `endings`, not slots",
+  it("reports a word kind's roles or endings written as slots, a reserved twin with its own rejection, and an open retired root", () => {
+    assert.deepEqual(run({ ...base, id: "letters", rejection: "pointerSlot", slots: [{ roles: ["subject"] }], slotsList: "allowed" }, { ...base, id: "ends", rejection: "tagEnding", slots: [{ endings: ["concrete"] }], slotsList: "allowed" }), [
+      "letters: the roles or endings a word kind takes are its seats: write `seats`, not slots",
+      "ends: the roles or endings a word kind takes are its endings: write `endings`, not slots",
     ]);
     assert.deepEqual(run(kind, { ...reserved, rejection: "pointerSlot" }), ['reserved.kindSlot: a reserved row of the word kind kindSlot: write `complementOf: "kindSlot"` in place of its rejection']);
     assert.deepEqual(run({ ...reserved, retired: true }), ["reserved.kindSlot: a retired root is closed"]);
@@ -512,7 +512,7 @@ describe("grammar row shared-table traits", () => {
   const overlay = (member: OverlayPhasalJob, extra: Partial<ConstructionRow> = {}): ConstructionRow => ({
     ...base,
     id: `overlay.${member}.h`,
-    slots: [{ letters: ["h"], set: "overlay.phasal", root: member }],
+    slots: [{ roles: ["adverb"], set: "overlay.phasal", root: member }],
     accept: [`h${memberCode("overlay.phasal", member)} zazozon.`],
     ...extra,
   });
@@ -540,14 +540,14 @@ describe("grammar row shared-table traits", () => {
         ...base,
         id: "offsetRow",
         shape: "partner",
-        partner: { side: "after", need: "required", adjacent: true, slot: number, amount: number, except: [{ host: { letters: ["b"] }, partner: number, amount: number }] },
+        partner: { side: "after", need: "required", adjacent: true, slot: number, amount: number, except: [{ host: { roles: ["extraNoun"] }, partner: number, amount: number }] },
       }),
       ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount", "offsetRow: except entry 1's amount is its partner, an offset: write `offset: true`, not its amount"],
     );
     assert.deepEqual(run(overlay("alreadyLasting"), overlay("alreadyForNow"), overlay("stillLasting", { summary: "s" })), [
       'overlay.alreadyLasting.h: overlay.alreadyLasting.h, overlay.alreadyForNow.h, overlay.stillLasting.h differ only in their member: fold them in one row with `memberId: "overlay.{member}.h"` and `members`',
     ]);
-    const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ letters: ["h"], set: "overlay.phasal" }] };
+    const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.h", memberId: "overlay.{member}.h", slots: [{ roles: ["adverb"], set: "overlay.phasal" }] };
     assert.deepEqual(run({ ...folded, members: { alreadyLasting: {}, zezel: {} } }, { ...folded, members: { alreadyLasting: {} } }), [
       "overlay.phasal.h: members key zezel is no member of overlay.phasal",
       "overlay.phasal.h: a folded group names two or more members: write a lone member's row as written, not `members`",
@@ -561,9 +561,9 @@ describe("grammar row shared-table traits", () => {
         { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound" },
         { ...base, id: "hookedJoinUnbound", shape: "predicate", rejection: "hookedJoinUnbound", bind: { kind: "landmark", state: "unbound" } },
         { ...base, id: "resolve.tag.bound", shape: "binding", anaphor: { kind: "tag", side: "bound" }, reads: { class: "link" } },
-        { ...base, id: "sharedSkip", shape: "partner", partner: { ...shared, skip: ["z"] }, at: ["afterListJoin"] },
+        { ...base, id: "sharedSkip", shape: "partner", partner: { ...shared, skip: ["subject"] }, at: ["afterListJoin"] },
         { ...base, id: "sharedAlso", shape: "partner", partner: shared, at: ["afterListJoin", "afterJoin"] },
-        { ...base, id: "standIn", shape: "partner", partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"] }, amount: number } },
+        { ...base, id: "standIn", shape: "partner", partner: { side: "after", need: "required", adjacent: true, slot: { roles: ["extraNoun"] }, amount: number } },
         overlay("alreadyLasting"),
         { ...base, id: "between" },
         overlay("alreadyForNow"),
@@ -627,7 +627,7 @@ describe("grammar row fields", () => {
     const row: ConstructionRow = {
       ...partner,
       at: ["afterJoin", "afterLinker"],
-      atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } } },
+      atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"] } } } },
       count: { slot: {}, max: 1, key: "perRole", scope: "unitList" },
     };
     assert.deepEqual(check(row), { rows: 1, findings: [] });
@@ -672,7 +672,7 @@ describe("grammar row fields", () => {
   it("reads whenAct: it names something, its slots read a word, and agree is in ACT_AGREES", () => {
     const acting = (whenAct: object) => fieldsOf({ ...partner, whenAct } as ConstructionRow);
     assert.deepEqual(acting({ act: { set: "parser.DIRECTIVE_ACTS" } }), []);
-    assert.deepEqual(acting({ act: { letters: ["y"] }, notAct: { roots: ["a", "e", "u"] } }), []);
+    assert.deepEqual(acting({ act: { roles: ["act"] }, notAct: { roots: ["a", "e", "u"] } }), []);
     assert.deepEqual(acting({ inner: {}, agree: "word" }), []);
     assert.deepEqual(acting({}), ["whenAct names no act, notAct, inner or agree"]);
     assert.deepEqual(acting({ inner: {}, agree: "ending" }), ["whenAct agree ending is not in ACT_AGREES"]);
@@ -681,8 +681,8 @@ describe("grammar row fields", () => {
   });
 
   it("reads a count's when as a slot that names something", () => {
-    const counted = (when: object) => fieldsOf({ ...partner, count: { slot: { unit: ["h"] }, min: 1, scope: "clause", when } } as ConstructionRow);
-    assert.deepEqual(counted({ unit: ["np"], letters: ["z"] }), []);
+    const counted = (when: object) => fieldsOf({ ...partner, count: { slot: { unit: ["adverb"] }, min: 1, scope: "clause", when } } as ConstructionRow);
+    assert.deepEqual(counted({ unit: ["np"], roles: ["subject"] }), []);
     assert.deepEqual(counted({}), ["count when is {}, which every unit picks out: omit it"]);
     assert.deepEqual(counted({ unit: ["clause"] }), ["count when unit clause is not in UNIT_KINDS"]);
   });
@@ -726,14 +726,14 @@ describe("grammar row fields", () => {
 
   it("reads a slot's pointer vowel, part and tag count: lists that name one at least, and a count of 1 or 2", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
-    assert.deepEqual(slotted({ pointerVowel: ["o"], part: ["g", "w"], tagVowels: 2 }), []);
+    assert.deepEqual(slotted({ pointerVowel: ["o"], part: ["adjective", "nextDescriber"], tagVowels: 2 }), []);
     assert.deepEqual(slotted({ pointerVowel: [], part: [] }), ["partner slot pointerVowel names no vowel; omit it", "partner slot part names no part; omit it"]);
     assert.deepEqual(slotted({ tagVowels: 3 }), ["partner slot tagVowels 3 is not 1 or 2"]);
-    assert.deepEqual(slotted({ unit: ["predicate", "h"], hosts: false }), []);
+    assert.deepEqual(slotted({ unit: ["predicate", "adverb"], hosts: false }), []);
     assert.deepEqual(slotted({ unit: [] }), ["partner slot unit names no kind; omit it"]);
     assert.deepEqual(slotted({ unit: ["clause" as never] }), ["partner slot unit clause is not in UNIT_KINDS"]);
-    assert.deepEqual(slotted({ unit: ["np"], hosts: true }), ["partner slot hosts is read on a predicate or h unit: name it in unit"]);
-    assert.deepEqual(slotted({ hosts: true }), ["partner slot hosts is read on a predicate or h unit: name it in unit"]);
+    assert.deepEqual(slotted({ unit: ["np"], hosts: true }), ["partner slot hosts is read on a predicate or adverb unit: name it in unit"]);
+    assert.deepEqual(slotted({ hosts: true }), ["partner slot hosts is read on a predicate or adverb unit: name it in unit"]);
   });
 
   it("reads a row's bind: a kind and state from the lists, the state on its kind, on a binding or predicate row with a rejection and no predicate", () => {
@@ -773,13 +773,13 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...partner, at: ["clauseEnd"], atOnly: { clauseEnd: { when: { ...when, need: "optional" } } } }), [loose]);
     // A condition on any later unit, and the units a position passes over.
     const later = { side: "after" as const, need: "required" as const, adjacent: false, slot: { unit: ["vp" as const] } };
-    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseStart"], atOnly: { clauseStart: { when: later, skip: [{ unit: ["h", "hook"] }] } } }), []);
+    assert.deepEqual(fieldsOf({ ...partner, at: ["clauseStart"], atOnly: { clauseStart: { when: later, skip: [{ unit: ["adverb", "hook"] }] } } }), []);
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterVerb"], atOnly: { afterVerb: { skip: [] } } }), ["atOnly afterVerb skip names no slot; omit it"]);
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterVerb"], atOnly: { afterVerb: { skip: [{ kind: "particle" as never }] } } }), ["atOnly afterVerb skip kind particle is not in WORD_KINDS"]);
   });
 
   it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
-    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} } };
+    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} } };
     const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", vowels: ["from"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }];
     const after: ConstructionRow = {
       ...partner,
@@ -804,7 +804,7 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
     // The `/b/` an amount follows: with an amount or an offset, on the word after the host only.
-    const unit = { letters: ["b" as const], endings: ["abstract" as const], roots: ["ugoru"] };
+    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...omit(after.partner!, "except"), slot: { family: ["number"] }, offset: true, amountOn: unit } }), []);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, amountOn: unit } }), ["partner amountOn goes on a partner with an amount or an offset"]);
@@ -813,7 +813,7 @@ describe("grammar row fields", () => {
       "partner amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: { ...unit, roots: [] } } }), ["partner amountOn roots names no root; omit it"]);
-    const when = { ...after.partner!, slot: { letters: ["b" as const] } };
+    const when = { ...after.partner!, slot: { roles: ["extraNoun" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
@@ -831,16 +831,16 @@ describe("grammar row fields", () => {
   });
 
   it("requires slotsList on a word row with a rejection, slots and no predicate, and refuses it on any other row", () => {
-    const listed: ConstructionRow = { ...open, rejection: "sentenceEndMark", slots: [{ letters: ["h"] }] };
+    const listed: ConstructionRow = { ...open, rejection: "sentenceEndMark", slots: [{ roles: ["adverb"] }] };
     const need = "a word row with a rejection, slots and no predicate says how its slots read: slotsList allowed or rejected";
     const refuse = "slotsList goes only on a word row with a rejection, slots and no predicate";
     assert.deepEqual(fieldsOf(listed), [need]);
-    assert.deepEqual(fieldsOf({ ...listed, slots: [{ letters: ["h"], endings: ["abstract"] }], slotsList: "allowed" }), []);
+    assert.deepEqual(fieldsOf({ ...listed, slots: [{ roles: ["adverb"], endings: ["abstract"] }], slotsList: "allowed" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected" }), []);
     assert.deepEqual(fieldsOf({ ...listed, slotsList: "rejected", predicate: "isNonHostSeam" }), [refuse]);
     assert.deepEqual(fieldsOf({ ...listed, slots: [], slotsList: "allowed" }), [refuse]);
-    assert.deepEqual(fieldsOf({ ...open, slots: [{ letters: ["h"] }], slotsList: "allowed" }), [refuse]);
-    assert.deepEqual(fieldsOf({ ...partner, slots: [{ letters: ["h"] }], rejection: "sentenceEndMark", slotsList: "rejected" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...open, slots: [{ roles: ["adverb"] }], slotsList: "allowed" }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...partner, slots: [{ roles: ["adverb"] }], rejection: "sentenceEndMark", slotsList: "rejected" }), [refuse]);
   });
 
   it("passes a preferSlot that is a body position, an opening position or a host slot, and reports any other", () => {
@@ -862,9 +862,9 @@ describe("grammar row fields", () => {
   it("passes reads named false only on a row with a slot that may end in -n or -ln", () => {
     const reads = { class: "detail:relation", named: false as const };
     const refuse = "reads named false goes on a row with a slot that may end in -n or -ln";
-    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["named"] }], reads }), []);
-    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"] }], reads }), []);
-    assert.deepEqual(fieldsOf({ ...base, slots: [{ letters: ["h"], endings: ["concrete", "abstract"] }], reads }), [refuse]);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["named"] }], reads }), []);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"] }], reads }), []);
+    assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["concrete", "abstract"] }], reads }), [refuse]);
     assert.deepEqual(fieldsOf({ ...base, reads }), [refuse]);
   });
 });

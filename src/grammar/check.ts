@@ -316,7 +316,7 @@ const SOURCES = new Map(GRAMMAR_SOURCES.map((file) => [file.file, file]));
 
 /**
  * The word-kind traits, on the rows as written (grammar-tables.md#rows): a new word kind states them, so its reserved
- * complement is decided with it. A `word` row whose rejection is raised when its one slot of letters only (or of
+ * complement is decided with it. A `word` row whose rejection is raised when its one slot of roles only (or of
  * endings only) names none of the word writes them as `seats` (or `endings`); a reserved row that shares its rejection
  * with a row of its file that states `seats` or `endings` names that row in `complementOf`; a `retired` row is `closed`.
  */
@@ -330,8 +330,8 @@ export function checkTraitRows(files: readonly GrammarFile[]): Finding[] {
     const kinds = new Map(named.filter((row) => named.filter((other) => other.rejection === row.rejection).length === 1).map((row) => [row.rejection, row.id]));
     for (const row of rows) {
       const only = row.slots?.length === 1 ? Object.keys(row.slots[0]!) : [];
-      if (row.shape === "word" && row.rejection && row.slotsList === "allowed" && only.length === 1 && (only[0] === "letters" || only[0] === "endings")) {
-        add(row.id, `the letters or endings a word kind takes are its ${only[0] === "letters" ? "seats" : "endings"}: write \`${only[0] === "letters" ? "seats" : "endings"}\`, not slots`);
+      if (row.shape === "word" && row.rejection && row.slotsList === "allowed" && only.length === 1 && (only[0] === "roles" || only[0] === "endings")) {
+        add(row.id, `the roles or endings a word kind takes are its ${only[0] === "roles" ? "seats" : "endings"}: write \`${only[0] === "roles" ? "seats" : "endings"}\`, not slots`);
       }
       const twin = row.rejection ? kinds.get(row.rejection) : undefined;
       if (twin && twin !== row.id && (row.status === "open" || row.status === "closed")) add(row.id, `a reserved row of the word kind ${twin}: write \`complementOf: "${twin}"\` in place of its rejection`);
@@ -697,7 +697,7 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.notKind?.length === 0) field(`${what} notKind names no kind; omit it`);
   for (const unit of slot.unit ?? []) inList(UNIT_KINDS, "UNIT_KINDS", `${what} unit`, unit);
   if (slot.unit?.length === 0) field(`${what} unit names no kind; omit it`);
-  if (slot.hosts !== undefined && !slot.unit?.every((unit) => unit === "predicate" || unit === "h")) field(`${what} hosts is read on a predicate or h unit: name it in unit`);
+  if (slot.hosts !== undefined && !slot.unit?.every((unit) => unit === "predicate" || unit === "adverb")) field(`${what} hosts is read on a predicate or adverb unit: name it in unit`);
   if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
   if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
   if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);

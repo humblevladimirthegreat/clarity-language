@@ -16,7 +16,7 @@ export const grammar = {
       shape: "binding",
       summary: "topic pronoun: the one the talk is about now",
       anaphor: { kind: "topic", side: "bound" },
-      slots: [{ letters: ["z", "d", "b"], root: "ale", endings: ["named"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], root: "ale", endings: ["named"] }],
       reads: {
         class: "link",
         classNote: "A person topic word (`xuwen`, `xawan`, `xayan`) binds the topic to the person its role names in the turn that sets it, whoever speaks the pronoun later",
@@ -156,8 +156,8 @@ export const grammar = {
       shape: "word",
       rejection: "topicOfTopic",
       slots: [
-        { letters: ["z", "d", "b", "x"], root: "ale", endings: ["resume"] },
-        { letters: ["x"], root: "ale", endings: ["named"] },
+        { roles: ["subject", "object", "extraNoun", "joiner"], root: "ale", endings: ["resume"] },
+        { roles: ["joiner"], root: "ale", endings: ["named"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -180,7 +180,7 @@ export const grammar = {
       // The one `/h/` of-relation this family anchors, with the `reads` of the five in relations/of-and-locative.ts.
       id: "overlay.about.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "about" }],
+      slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "about" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
       status: "allowed",
       cite: [

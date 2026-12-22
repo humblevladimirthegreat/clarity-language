@@ -22,8 +22,8 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["d", "b", "h"] }, min: 1 },
-          { name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 },
+          { name: "items", slot: { roles: ["object", "extraNoun", "adverb"] }, min: 1 },
+          { name: "verb", slot: { roles: ["verb"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
@@ -49,7 +49,7 @@ export const grammar = {
       id: "sentence.vpItemUnit.dCoord",
       shape: "placement",
       summary: "/d/ phrase inside a verb item",
-      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["d"] }, min: 1 }] },
+      placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["object"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       // The realizer writes a clause in a verb list as its `/d/` item word and verb (`clauseVerb`, src/realize/terms-clause-verb.ts).
       prefer: { realize: "clauseVerb" },
@@ -62,7 +62,7 @@ export const grammar = {
       id: "sentence.vpItemUnit.bCoord",
       shape: "placement",
       summary: "/b/ phrase inside a verb item",
-      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["b"] }, min: 1 }] },
+      placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["extraNoun"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Each verb takes its own recipient the same way, so one clause can name two:" },
@@ -73,7 +73,7 @@ export const grammar = {
       id: "sentence.vpItemUnit.hCoord",
       shape: "placement",
       summary: "/h/ unit inside a verb item",
-      placement: { scope: "list", positions: [{ name: "items", slot: { letters: ["h"] }, min: 1 }] },
+      placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["adverb"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "An adverb follows the same rule, and here English word order can mislead you." },
@@ -88,7 +88,7 @@ export const grammar = {
         scope: "list",
         positions: [
           { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
-          { name: "noun", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "noun", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
@@ -104,7 +104,7 @@ export const grammar = {
       shape: "placement",
       summary: "shared /h/ after a verb join (covers every verb)",
       at: ["afterListJoin"],
-      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b", "h"] }, min: 1 }] },
+      placement: { scope: "list", positions: [{ name: "shared", slot: { roles: ["object", "extraNoun", "adverb"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:vp", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: [
@@ -120,7 +120,7 @@ export const grammar = {
       shape: "placement",
       summary: "shared /h/ after a join",
       at: ["afterListJoin"],
-      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["h"] }, min: 1, max: 1 }] },
+      placement: { scope: "list", positions: [{ name: "shared", slot: { roles: ["adverb"] }, min: 1, max: 1 }] },
       reads: {
         class: "detail:adverb",
         classKey: "unit:h",
@@ -144,8 +144,8 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["d", "b", "h"] }, min: 1 },
-          { name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 },
+          { name: "items", slot: { roles: ["object", "extraNoun", "adverb"] }, min: 1 },
+          { name: "verb", slot: { roles: ["verb"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "reading:verbFirstItem" },
@@ -164,7 +164,7 @@ export const grammar = {
       shape: "placement",
       summary: "/d/, /b/ or /h/ right after a verb join: every verb's",
       at: ["afterListJoin"],
-      placement: { scope: "list", positions: [{ name: "shared", slot: { letters: ["d", "b"] }, min: 1 }] },
+      placement: { scope: "list", positions: [{ name: "shared", slot: { roles: ["object", "extraNoun"] }, min: 1 }] },
       reads: { class: "link", classKey: "reading:verbSharedNoun", classNote: "An argument or adverb shared by joined verbs" },
       prefer: { preferSlot: "afterHost" },
       status: "allowed",
@@ -179,7 +179,7 @@ export const grammar = {
       id: "verbSharedOwn",
       shape: "placement",
       rejection: "verbSharedOwn",
-      count: { slot: { letters: ["d", "b"] }, max: 1, key: "perLetter", scope: "unitList" },
+      count: { slot: { roles: ["object", "extraNoun"] }, max: 1, key: "perLetter", scope: "unitList" },
       predicate: "doubledVerbSlot",
       status: "closed",
       decision: "D-47",
@@ -207,12 +207,12 @@ export const grammar = {
       shape: "word",
       rejection: "stackedJoinResume",
       slots: [
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "rankLess", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "andOr", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["resume"] },
-        { letters: ["z", "d", "b", "v", "x", "g", "h", "w"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "rankLess", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "andOr", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["resume"] },
+        { roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["resume"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -260,8 +260,8 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["th"] }, min: 0 },
-          { name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "items", slot: { roles: ["stance"] }, min: 0 },
+          { name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
       reads: { class: "detail:adverb", classKey: "unit:h", classAnchor: "clause.md#adverbs-h" },
@@ -278,7 +278,7 @@ export const grammar = {
       summary: "/h/ join after its adverbs",
       taughtAt: "verb-and-stance-joins.md#stance-joins",
       at: ["listLast"],
-      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       // The realizer writes a stance list last in the body, its join right after its stance words (`slots.stanceList`, src/realize/claim.ts bodyPieces).
       prefer: { preferSlot: "stanceList" },
@@ -295,7 +295,7 @@ export const grammar = {
       id: "sentence.hJoinClose.JoinH",
       shape: "word",
       summary: "/h/ join fence",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES" }],
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "In Ageben, put a `/th/` join word after the [stance](/clause#stance-th) words" },
@@ -312,8 +312,8 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "hinge", slot: { letters: ["th"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "hinge", slot: { roles: ["stance"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
           { name: "standIn", slot: { kind: "standIn" }, min: 1, max: 1 },
         ],
       },
@@ -338,7 +338,7 @@ export const grammar = {
       id: "sentence.hCoordPart.standaloneJoin",
       shape: "placement",
       summary: "standalone stance /th/ join",
-      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["th"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
       cite: [
@@ -355,7 +355,7 @@ export const grammar = {
     {
       id: "joinSeries.not.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "not" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "not" }],
       reads: { class: "frame:polarity", family: "polarity", reach: "clause", classKey: "joinSeries:not:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -366,7 +366,7 @@ export const grammar = {
     {
       id: "joinSeries.and.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "and" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "and" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:and:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -377,7 +377,7 @@ export const grammar = {
     {
       id: "joinSeries.rankMore.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "rankMore" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "rankMore" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:rankMore:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -388,7 +388,7 @@ export const grammar = {
     {
       id: "joinSeries.inOrder.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "inOrder" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "inOrder" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:inOrder:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -399,7 +399,7 @@ export const grammar = {
     {
       id: "joinSeries.everythingBut.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "everythingBut" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "everythingBut" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:everythingBut:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -410,7 +410,7 @@ export const grammar = {
     {
       id: "joinSeries.rankLess.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "rankLess" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "rankLess" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:rankLess:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -421,7 +421,7 @@ export const grammar = {
     {
       id: "joinSeries.orExactlyOne.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "orExactlyOne" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "orExactlyOne" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:orExactlyOne:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -432,7 +432,7 @@ export const grammar = {
     {
       id: "joinSeries.andOr.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "andOr" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "andOr" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:andOr:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -443,7 +443,7 @@ export const grammar = {
     {
       id: "joinSeries.equalRank.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "equalRank" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "equalRank" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:equalRank:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",
@@ -454,7 +454,7 @@ export const grammar = {
     {
       id: "joinSeries.anythingBut.standalone",
       shape: "word",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", root: "anythingBut" }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", root: "anythingBut" }],
       reads: { class: "frame:stance", family: "stance", reach: "clause", classKey: "joinSeries:anythingBut:standalone" },
       prefer: { preferSlot: "stanceList", realize: "standaloneJoinFrame" },
       status: "allowed",

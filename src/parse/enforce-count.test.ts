@@ -81,7 +81,7 @@ describe("enforce-rows: the count dispatcher", () => {
     const npRun = counted("joinlessRun", { slot: { unit: ["np"] }, max: 1, scope: "unitList" });
     const perRole = counted("joinlessRun", { slot: { unit: ["np", "vp"] }, max: 1, key: "perRole", scope: "unitList" });
     const perLetter = counted("asOfPerHost", { slot: {}, max: 1, key: "perLetter", scope: "clause" });
-    const warrant = counted("hingeOffsetWarrant", { slot: { unit: ["np"] }, min: 2, scope: "sentence", when: { unit: ["h"], letters: ["h"] } });
+    const warrant = counted("hingeOffsetWarrant", { slot: { unit: ["np"] }, min: 2, scope: "sentence", when: { unit: ["adverb"], roles: ["adverb"] } });
     const phrases = zIsland().filter((unit) => unit.kind === "np");
     const cases: [ConstructionRow, Scope, Unit[], string | undefined][] = [
       // min: a {} slot counts every unit, and an island below it raises; an empty island names no units.

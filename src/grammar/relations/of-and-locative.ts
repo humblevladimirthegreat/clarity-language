@@ -11,7 +11,7 @@ export const grammar = {
     {
       id: "overlay.ofRelation.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.ofRelation" }],
+      slots: [{ roles: ["adjective"], set: "overlay.ofRelation" }],
       eachMember: true,
       memberId: "overlay.{member}.g",
       reads: { class: "detail:relation", classKey: "overlay:of_relation:g" },
@@ -46,7 +46,7 @@ export const grammar = {
     {
       id: "overlay.partOf.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "partOf" }],
+      slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "partOf" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
@@ -64,7 +64,7 @@ export const grammar = {
       id: "overlay.ofRelation.h",
       memberId: "overlay.{member}.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation" }],
+      slots: [{ roles: ["adverb"], set: "overlay.ofRelation" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
       status: "allowed",
       cite: { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
@@ -85,7 +85,7 @@ export const grammar = {
     {
       id: "overlay.locative.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.locative" }],
+      slots: [{ roles: ["adverb"], set: "overlay.locative" }],
       eachMember: true,
       memberId: "overlay.{member}.h",
       reads: { class: "detail:place", classKey: "overlay:locative:h" },
@@ -127,7 +127,7 @@ export const grammar = {
     {
       id: "overlay.locative.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.locative" }],
+      slots: [{ roles: ["adjective"], set: "overlay.locative" }],
       eachMember: true,
       memberId: "overlay.{member}.g",
       reads: { class: "detail:place", classKey: "overlay:locative:g" },

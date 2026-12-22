@@ -149,8 +149,8 @@ export const grammar = {
       rejection: "choiceJoinOpens",
       at: ["sentenceStart"],
       slots: [
-        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["orExactlyOne"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["andOr"], endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", roots: ["orExactlyOne"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", roots: ["andOr"], endings: ["named"] },
       ],
       status: "closed",
       decision: "D-90",

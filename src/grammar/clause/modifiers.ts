@@ -14,8 +14,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "noun", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "noun", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
       reads: { class: "detail:adjective", classKey: "slot:adj" },
@@ -46,7 +46,7 @@ export const grammar = {
       id: "sentence.gPackage.G",
       shape: "placement",
       summary: "/ɡ/ adjective",
-      placement: { scope: "clause", positions: [{ name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 }] },
+      placement: { scope: "clause", positions: [{ name: "adjective", slot: { roles: ["adjective"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adjective", classKey: "slot:adj" },
       status: "allowed",
       cite: [
@@ -67,8 +67,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "degree", slot: { letters: ["w"] }, min: 1 },
-          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "degree", slot: { roles: ["nextDescriber"] }, min: 1 },
+          { name: "adjective", slot: { roles: ["adjective"] }, min: 1, max: 1 },
         ],
       },
       reads: {
@@ -115,8 +115,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "degree", slot: { letters: ["w"] }, min: 1 },
-          { name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
+          { name: "degree", slot: { roles: ["nextDescriber"] }, min: 1 },
+          { name: "adverb", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "detail:degree", classKey: "slot:w" },
@@ -144,7 +144,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "wNoHost",
       onFailure: { at: ["WBeforeOther"] },
-      slots: [{ letters: ["w"] }],
+      slots: [{ roles: ["nextDescriber"] }],
       status: "open",
       note: "`/w/` before `/z/`, `/d/`, `/b/`, or `/v/` is not guessable: *very* on a verb could mean how intensely, how often, or how fully, and an `/h/` adverb says which (a degree word before a manner adverb); degree on a noun goes through an adjective.",
       advice: "Grade an `/h/` adverb (`zodozel welazem hadurom vowurol.`), or the noun's `/ɡ/` word (`zodozel welazem gonumul vowurol.`).",
@@ -187,7 +187,7 @@ export const grammar = {
       id: "sentence.unit.hCoord",
       shape: "placement",
       summary: "/h/ or stance /th/ unit",
-      placement: { scope: "clause", positions: [{ name: "adverbs", slot: { letters: ["h", "th"] }, min: 1 }] },
+      placement: { scope: "clause", positions: [{ name: "adverbs", slot: { roles: ["adverb", "stance"] }, min: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       // Right before the verb, but after a join word, where a word is the list's SHARED word (list-structure.md,
       // rank-joins.md#rank-joins: a SHARED scale), the realizer moves an `/h/` word after the verb and a `/th/` word last
@@ -263,7 +263,7 @@ export const grammar = {
       id: "sentence.hCoordPart.hUnitRule",
       shape: "placement",
       summary: "adverb or stance word",
-      placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
+      placement: { scope: "clause", positions: [{ name: "adverb", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       status: "allowed",
       cite: [{ anchor: "clause.md#adverbs-h", quote: "It describes the action whichever word it's next to, so you can put it anywhere in the sentence." }],
@@ -274,7 +274,7 @@ export const grammar = {
       id: "sentence.hUnitRule.H",
       shape: "placement",
       summary: "/h/ or /th/ word",
-      placement: { scope: "clause", positions: [{ name: "adverb", slot: { letters: ["h", "th"] }, min: 1, max: 1 }] },
+      placement: { scope: "clause", positions: [{ name: "adverb", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 }] },
       reads: { class: "detail:adverb", classKey: "unit:h" },
       // The realizer writes a plain `/h/` word by its read gloss, an `/h/` name as the name (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },
@@ -320,7 +320,7 @@ export const grammar = {
       id: "word.gl",
       shape: "word",
       summary: "gl- left-bound adjective",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       // It reads as the `/ɡ/` word after the noun (`same`), so its key's class is taught where that one is.
       reads: { class: "detail:adjective", classKey: "slot:adj", classAnchor: "clause.md#adjectives-ɡ" },
       status: "allowed",
@@ -361,8 +361,8 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
-          { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
+          { name: "call", slot: { roles: ["act"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "frame:call", classKey: "edge:vocative" },
@@ -388,7 +388,7 @@ export const grammar = {
       slots: [{ unit: ["predicate"], hosts: false }],
       atOnly: {
         clauseStart: {
-          skip: [{ unit: ["h", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+          skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
           when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
         },
       },
@@ -416,7 +416,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "glNoNoun",
       predicate: "diagnoseParseError",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       status: "open",
       note: "A `gl-` adjective with no noun after it: it describes the next noun, and there is none.",
       advice: "An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).",
@@ -441,13 +441,13 @@ export const grammar = {
       summary: "adjective on the landmark after a /ɡ/ host",
       taughtAt: "longer-chains.md#complex-chaining",
       at: ["hosted"],
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "host", slot: { letters: ["g"] }, min: 1, max: 1 },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "host", slot: { roles: ["adjective"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
       reads: { class: "detail:adjective", classKey: "slot:adj" },
@@ -472,13 +472,13 @@ export const grammar = {
       summary: "adjective on the landmark after an /h/ host",
       taughtAt: "longer-chains.md#complex-chaining",
       at: ["hosted"],
-      slots: [{ letters: ["h", "th"] }],
+      slots: [{ roles: ["adverb", "stance"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "host", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
       reads: { class: "detail:adjective", classKey: "slot:adj" },

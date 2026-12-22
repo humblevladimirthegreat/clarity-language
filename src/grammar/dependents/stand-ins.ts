@@ -167,8 +167,8 @@ export const grammar = {
       placement: {
         scope: "word",
         positions: [
-          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
-          { name: "standIn", slot: { letters: ["b"], endings: ["standInLocked", "standInOpen"] }, min: 1, max: 1 },
+          { name: "host", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 },
+          { name: "standIn", slot: { roles: ["extraNoun"], endings: ["standInLocked", "standInOpen"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "slot:dependent" },
@@ -208,7 +208,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "standInHost",
       predicate: "enforceHostedStandIn",
-      slots: [{ letters: ["h", "th"] }, { endings: ["standInLocked", "standInOpen"] }],
+      slots: [{ roles: ["adverb", "stance"] }, { endings: ["standInLocked", "standInOpen"] }],
       status: "allowed",
       message: "a hosted stand-in is `blarl` after a listed hinge, a reasoned channel (CLUES, PATTERN or DEDUCED), like (`hewem`), or an /h/ hooked join",
       cite: [
@@ -237,7 +237,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "dependentStanceOnly",
       predicate: "enforceDependentContent",
-      slots: [{ letters: ["b"], endings: ["standInLocked", "standInOpen"] }, { letters: ["th", "h"] }],
+      slots: [{ roles: ["extraNoun"], endings: ["standInLocked", "standInOpen"] }, { roles: ["stance", "adverb"] }],
       status: "open",
       note: "The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).",
       advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",

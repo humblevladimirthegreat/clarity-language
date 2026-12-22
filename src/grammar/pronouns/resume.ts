@@ -296,7 +296,7 @@ export const grammar = {
       id: "recastPlaceOnH",
       shape: "predicate",
       rejection: "recastPlaceOnH",
-      slots: [{ letters: ["h"], endings: ["resume"] }],
+      slots: [{ roles: ["adverb"], endings: ["resume"] }],
       predicate: "enforceRecastPlace",
       status: "closed",
       decision: "D-102",
@@ -320,7 +320,7 @@ export const grammar = {
       rejection: "genericPlural",
       slotsList: "rejected",
       slots: [
-        { letters: ["z", "d", "b"], root: "eye", endings: ["named"], plural: true },
+        { roles: ["subject", "object", "extraNoun"], root: "eye", endings: ["named"], plural: true },
         { seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true },
       ],
       status: "allowed",

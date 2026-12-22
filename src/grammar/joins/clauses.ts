@@ -185,7 +185,7 @@ export const grammar = {
       idKey: "wordFamily:joinMarker",
       shape: "word",
       summary: "-x after a join -r: some ones (zarx)",
-      slots: [{ set: "parser.JOIN_SERIES", letters: ["z", "d", "b"], endings: ["resume"] }],
+      slots: [{ set: "parser.JOIN_SERIES", roles: ["subject", "object", "extraNoun"], endings: ["resume"] }],
       prefer: { realize: "unspecifiedMemberOf" },
       status: "allowed",
       cite: [
@@ -202,7 +202,7 @@ export const grammar = {
     {
       id: "join.plural.v",
       shape: "word",
-      slots: [{ set: "parser.JOIN_SERIES", letters: ["v"] }],
+      slots: [{ set: "parser.JOIN_SERIES", roles: ["verb"] }],
       status: "allowed",
       cite: [
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
@@ -225,8 +225,8 @@ export const grammar = {
       rejection: "joinPlural",
       slotsList: "rejected",
       slots: [
-        { letters: ["z", "d", "b"], notEndings: ["resume"], set: "parser.JOIN_SERIES", plural: true },
-        { letters: ["g", "h", "w", "th", "x", "y"], set: "parser.JOIN_SERIES", plural: true },
+        { roles: ["subject", "object", "extraNoun"], notEndings: ["resume"], set: "parser.JOIN_SERIES", plural: true },
+        { roles: ["adjective", "adverb", "nextDescriber", "stance", "joiner", "act"], set: "parser.JOIN_SERIES", plural: true },
       ],
       status: "open",
       note: "On an empty set **-x** contradicts the **-l** (*several nobodies*), and on a universal it repeats it; a named package with associates has no job yet.",
@@ -263,7 +263,7 @@ export const grammar = {
       id: "sentence.clause.midJoin",
       shape: "placement",
       summary: "/x/ join between clauses",
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["joiner"], set: "parser.JOIN_SERIES" }],
       reads: {
         class: "structure",
         classKey: "unit:clauseCoord",
@@ -334,7 +334,7 @@ export const grammar = {
       idKey: "unit:clauseCoord",
       shape: "placement",
       summary: "standalone /x/ join as a stand-in clause",
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["joiner"], set: "parser.JOIN_SERIES" }],
       prefer: { realize: "clauseOfItsOwn" },
       status: "allowed",
       cite: [
@@ -352,7 +352,7 @@ export const grammar = {
       idKey: "unit:clauseCoord",
       shape: "placement",
       summary: "/x/ join linking the prior sentence to this one",
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["joiner"], set: "parser.JOIN_SERIES" }],
       at: ["sentenceStart"],
       status: "allowed",
       cite: [
@@ -369,7 +369,7 @@ export const grammar = {
       id: "clauseSingleItem",
       shape: "partner",
       rejection: "clauseSingleItem",
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["joiner"], set: "parser.JOIN_SERIES" }],
       at: ["afterListJoin"],
       partner: { side: "after", need: "required", adjacent: true, slot: {}, scope: "clause" },
       status: "closed",
@@ -397,8 +397,8 @@ export const grammar = {
       shape: "word",
       rejection: "clauseJoinSeries",
       slots: [
-        { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["everythingBut", "anythingBut"], endings: ["concrete", "abstract"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", endings: ["resume"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", roots: ["everythingBut", "anythingBut"], endings: ["concrete", "abstract"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", endings: ["resume"] },
       ],
       slotsList: "rejected",
       status: "open",
@@ -437,11 +437,11 @@ export const grammar = {
       shape: "word",
       rejection: "sequenceSeries",
       slots: [
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["named"] },
-        { letters: ["x"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "anythingBut", endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "inOrder", endings: ["named"] },
+        { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "equalRank", endings: ["named"] },
       ],
       slotsList: "rejected",
       status: "open",

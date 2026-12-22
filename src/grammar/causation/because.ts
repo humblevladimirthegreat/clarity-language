@@ -14,7 +14,7 @@ export const grammar = {
     {
       id: "overlay.clauseHinge.g.because",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge" }],
       memberId: "overlay.{member}.g",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
@@ -89,7 +89,7 @@ export const grammar = {
     {
       id: "overlay.iffEnough.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "iffEnough" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffEnough" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",
       cite: [
@@ -117,7 +117,7 @@ export const grammar = {
     {
       id: "overlay.iffEnough.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "iffEnough" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "iffEnough" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
@@ -128,7 +128,7 @@ export const grammar = {
     {
       id: "overlay.iffNeeded.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "iffNeeded" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffNeeded" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",
       cite: [
@@ -148,7 +148,7 @@ export const grammar = {
     {
       id: "overlay.iffNeeded.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "iffNeeded" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "iffNeeded" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
@@ -160,7 +160,7 @@ export const grammar = {
       // `thoval blurl` parses: `hingeSense("so-that.only")` is `so-that`, an undo host (enforce-structure.ts).
       id: "overlay.soThatOnly.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "soThatOnly" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThatOnly" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",
       cite: [
@@ -175,7 +175,7 @@ export const grammar = {
     {
       id: "overlay.soThatOnly.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "soThatOnly" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "soThatOnly" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
       cite: [{ anchor: "because-and-iff.md#closed-hinges", quote: "Each closed hinge also has its `/ɡ/` form, which attaches the same reading to a noun or stands as the predicate, as `gewum` does." }, { anchor: "because-and-iff.md#closed-hinges", quote: "`/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`)." }],
@@ -186,7 +186,7 @@ export const grammar = {
     {
       id: "overlay.whileOnly.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "whileOnly" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "whileOnly" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only", classNote: "closed time hinge (*only while*), `/h/` or `/ɡ/`" },
       status: "allowed",
       cite: [
@@ -201,7 +201,7 @@ export const grammar = {
     {
       id: "overlay.whileOnly.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "whileOnly" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "whileOnly" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only" },
       status: "allowed",
       cite: [
@@ -217,7 +217,7 @@ export const grammar = {
     {
       id: "overlay.clauseHinge.th.fault",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge" }],
       memberId: "overlay.{member}.th",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       status: "allowed",

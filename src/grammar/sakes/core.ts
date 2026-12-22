@@ -53,7 +53,7 @@ export const grammar = {
       id: "sakeSlot",
       shape: "word",
       rejection: "sakeSlot",
-      seats: ["g", "th", "w"],
+      seats: ["adjective", "stance", "nextDescriber"],
       status: "allowed",
       message: "a sake form goes on /ɡ/, /th/, or /w/ only",
       cite: [
@@ -133,7 +133,7 @@ export const grammar = {
       taughtAt: "sakes.md#met",
       // The same sake word on `/th/` (the event) and on `/ɡ/` (a noun you keep), by its lexicon reading: no overlay row
       // spells a sake word on `/ɡ/`.
-      slots: [{ letters: ["g", "th"], reading: ["sake"] }],
+      slots: [{ roles: ["adjective", "stance"], reading: ["sake"] }],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
@@ -176,7 +176,7 @@ export const grammar = {
     {
       id: "link.sakeAct",
       shape: "predicate",
-      slots: [{ letters: ["th"], reading: ["sake"] }],
+      slots: [{ roles: ["stance"], reading: ["sake"] }],
       predicate: "sakeActLink",
       reads: {
         class: "link",
@@ -320,7 +320,7 @@ export const grammar = {
     {
       id: "overlay.sake.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.sake" }],
+      slots: [{ roles: ["stance"], set: "overlay.sake" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:th", reach: "clause" },
@@ -341,7 +341,7 @@ export const grammar = {
     {
       id: "overlay.sake.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.sake" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.sake" }],
       eachMember: true,
       memberId: "overlay.{member}.w",
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:w", reach: "adjective" },
@@ -364,7 +364,7 @@ export const grammar = {
     {
       id: "overlay.stimulus.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.stimulus", root: "stimulus" }],
+      slots: [{ roles: ["adjective"], set: "overlay.stimulus", root: "stimulus" }],
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:g", reach: "noun" },
       status: "allowed",
       cite: [

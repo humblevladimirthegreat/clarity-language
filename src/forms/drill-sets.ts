@@ -11,6 +11,7 @@ import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { endingCode, isEnding } from "../parse/ending-jobs.js";
+import { roleCode } from "../parse/role-jobs.js";
 import { memberCode, memberJob } from "../parse/set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
@@ -79,8 +80,9 @@ const SLOT_ORDER: readonly PartSlot[] = [
 
 /**
  * The role letters the rows place a `parser.*` set's members after, when the set spells each member itself (no
- * `same`) and every row slot that names it gives letters and nothing else of the word (no endings, no root):
- * `parser.TIME_JOINS` after `h`, whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
+ * `same`) and every row slot that names it gives roles and nothing else of the word (no endings, no root): the
+ * default inventory's spelling of those roles, as the drill's words spell them; `parser.TIME_JOINS` after `h` (the
+ * `adverb` role), whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
  * names the hooks' members, and a hooked join's hook is no sense.
  */
 export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
@@ -88,8 +90,8 @@ export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR
   if (!set.startsWith("parser.") || !Object.hasOwn(inventory.sets, set)) return undefined;
   if (Object.keys(membersByJob(inventory, set)).some((job) => spellingRoot(inventory, set, job).set !== set)) return undefined;
   const slots = files.flatMap((file) => (file.constructions ?? []).flatMap((row) => row.slots ?? [])).filter((slot) => slot.set === set);
-  if (slots.length === 0 || !slots.every((slot) => slot.letters?.length && !slot.endings && !slot.root)) return undefined;
-  return [...new Set(slots.flatMap((slot) => slot.letters!))];
+  if (slots.length === 0 || !slots.every((slot) => slot.roles?.length && !slot.endings && !slot.root)) return undefined;
+  return [...new Set(slots.flatMap((slot) => slot.roles!.map(roleCode)))];
 }
 
 /**

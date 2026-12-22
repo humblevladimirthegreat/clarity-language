@@ -13,7 +13,7 @@ export const grammar = {
     {
       id: "overlay.if.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "if" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "if" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       // The realizer writes a hinge and its condition after the outcome (`placeHinges`, frames-hinge.ts); a hinge cited with
       // no condition (a table cell) is written bare (`hingeGloss`).
@@ -100,7 +100,7 @@ export const grammar = {
     {
       id: "overlay.if.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "if" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "if" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       solve: {
         fn: "nounHinge",
@@ -122,7 +122,7 @@ export const grammar = {
     {
       id: "overlay.onlyIf.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "onlyIf" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "onlyIf" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "hinge",
@@ -148,7 +148,7 @@ export const grammar = {
     {
       id: "overlay.onlyIf.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "onlyIf" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "onlyIf" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
       cite: [
@@ -163,7 +163,7 @@ export const grammar = {
     {
       id: "overlay.iff.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "iff" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iff" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "hinge",
@@ -192,7 +192,7 @@ export const grammar = {
     {
       id: "overlay.cause.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.cause", root: "cause" }],
+      slots: [{ roles: ["stance"], set: "overlay.cause", root: "cause" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:th", reach: "clause" },
       solve: [
         {
@@ -253,7 +253,7 @@ export const grammar = {
     {
       id: "overlay.cause.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.cause", root: "cause" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.cause", root: "cause" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:w", reach: "adjective" },
       status: "allowed",
       cite: [

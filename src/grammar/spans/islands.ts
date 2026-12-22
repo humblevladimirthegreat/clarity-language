@@ -125,7 +125,7 @@ export const grammar = {
       id: "sentence.islandUnit.midJoin",
       shape: "placement",
       summary: "/x/ join between clauses inside an island",
-      slots: [{ letters: ["x"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["joiner"], set: "parser.JOIN_SERIES" }],
       idKey: "unit:clauseCoord",
       status: "allowed",
       cite: [

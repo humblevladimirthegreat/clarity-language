@@ -208,11 +208,11 @@ export const grammar = {
       reader: "`NUM-x-STEM` is a numeric prefix, one word like English *quasi-*, *proto-*, *multi-*, *tri-*: the number says what kind of stem it is, and the word is a kind of the stem, never a count of things in the sentence. `z-infinity-x-love` = the essence of love; `z-grain-x-love` = a grain of love; `z-void-x-fear` = a void of fear; `z-quasi-x-friend` = a quasi-friend; `z-origin-x-love` = love in its beginning form; `z-telos-x-story` = the story's final form; `z-poly-x-faith` = multi-faith; `v-de-x-tale` = to de-tale; `z-three-x-discourse` = a three-part dialogue; `d-1st-x-pencil` = a first draft. `.about` on the number is approximate: `d-three.about-x-discourse` = a roughly three-part dialogue.",
       // Every role letter parses (bl- and gl- too, which `Letter` has no member for); on `th` the word is a stance word built
       // on its root (tone-marks.md#speech-manner), so the reader keys it slot:th.
-      slots: [{ letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun", "verb", "adjective", "nextDescriber", "adverb", "stance", "act", "joiner"] }],
       placement: {
         scope: "word",
         positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 1, max: 1 },
+          { name: "PoS", slot: { roles: ["subject", "object", "extraNoun", "verb", "adjective", "nextDescriber", "adverb", "stance", "act", "joiner"] }, min: 1, max: 1 },
           { name: "NUM", body: { markers: ["ra", "ru", "ro", "re", "rue", "ruo"], digits: { min: 0 }, tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] }, min: 1, max: 1 },
           { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
           { repeat: { group: [{ name: "ROOT", root: true, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },

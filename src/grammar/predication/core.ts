@@ -20,8 +20,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "subject", slot: { letters: ["z"] }, min: 1, max: 1 },
-          { name: "predicate", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "subject", slot: { roles: ["subject"] }, min: 1, max: 1 },
+          { name: "predicate", slot: { roles: ["adjective"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "unit:predicate", classNote: "Clause-level `/ɡ/`: fills `claim.predicate`" },
@@ -74,7 +74,7 @@ export const grammar = {
       shape: "word",
       summary: "a clause whose verb is vuzuvem: there is …",
       reader: "`v-exist` says that something exists: `z-bird | v-exist` = *There is a bird*; with a count on the subject, how many there are (`[z-bird-x | g-three] | v-exist` = *There are three birds*). A noun alone with no verb is never *there is*: it is a short reply to the sentence before.",
-      slots: [{ letters: ["v"], root: "uzuve", endings: ["abstract"] }],
+      slots: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"] }],
       reads: { class: "structure", classKey: "reading:existence", classNote: "A clause whose verb is `vuzuvem`" },
       prefer: { preferSpelling: "vuzuvem" },
       status: "allowed",
@@ -114,7 +114,7 @@ export const grammar = {
     {
       id: "overlay.identity.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.identity" }],
+      slots: [{ roles: ["adjective"], set: "overlay.identity" }],
       reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
       // The realizer writes the `/ɡ/` word right after the noun it describes (`relationWord`, src/realize/details-likeness.ts).
       prefer: { preferSlot: "afterHost", realize: "beforeNounRelations" },
@@ -164,8 +164,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "host", slot: { letters: ["g"] }, min: 1, max: 1 },
-          { name: "label", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "host", slot: { roles: ["adjective"] }, min: 1, max: 1 },
+          { name: "label", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "slot:hosted" },
@@ -201,7 +201,7 @@ export const grammar = {
       idKey: "slot:adj",
       shape: "word",
       summary: "hostless gorem: basically the same one already mentioned",
-      slots: [{ letters: ["g"], root: "ore", endings: ["abstract"] }],
+      slots: [{ roles: ["adjective"], root: "ore", endings: ["abstract"] }],
       status: "allowed",
       cite: [
         {

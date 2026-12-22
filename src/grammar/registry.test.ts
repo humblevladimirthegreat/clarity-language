@@ -21,7 +21,7 @@ const row = (fields: Partial<ConstructionRow> = {}): ConstructionRow => ({
   ...fields,
 });
 const rule = (fields: Partial<WordRule> = {}): WordRule => ({ id: "fixture.rule", feature: "fixture", rejection: "sentenceEndMark", cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: [], ...fields });
-const setRow = (fields: Partial<ConstructionRow> = {}): ConstructionRow => row({ id: "fixture.turn", slots: [{ letters: ["y"], set: "closed.turn" }], eachMember: true, ...fields });
+const setRow = (fields: Partial<ConstructionRow> = {}): ConstructionRow => row({ id: "fixture.turn", slots: [{ roles: ["act"], set: "closed.turn" }], eachMember: true, ...fields });
 
 const file = (constructions: ConstructionRow[], wordRules: WordRule[] = [], name = "src/grammar/fixture.ts"): GrammarFile => ({ file: name, constructions, wordRules });
 const findings = (...files: GrammarFile[]) => checkGrammarFiles(files, { tables, readPage }).findings.map((f) => `${f.row} [${f.kind}] ${f.message}`);

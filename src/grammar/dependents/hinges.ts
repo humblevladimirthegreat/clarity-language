@@ -16,7 +16,7 @@ export const grammar = {
     {
       id: "overlay.because.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "because" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "because" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "nounCondition",
@@ -64,7 +64,7 @@ export const grammar = {
     {
       id: "overlay.although.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "although" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "although" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "although",
@@ -95,7 +95,7 @@ export const grammar = {
       id: "overlay.soThat.th",
       shape: "word",
       reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "soThat" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThat" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -126,7 +126,7 @@ export const grammar = {
     {
       id: "overlay.although.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "although" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "although" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -146,7 +146,7 @@ export const grammar = {
     {
       id: "overlay.while.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "while" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "while" }],
       reads: {
         class: "detail:time",
         classKey: "overlay:clause_hinge:*:while",
@@ -176,7 +176,7 @@ export const grammar = {
     {
       id: "overlay.until.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "until" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -191,7 +191,7 @@ export const grammar = {
     {
       id: "overlay.by.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "by" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -206,7 +206,7 @@ export const grammar = {
     {
       id: "overlay.before.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "before" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -220,7 +220,7 @@ export const grammar = {
     {
       id: "overlay.after.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "after" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -242,7 +242,7 @@ export const grammar = {
     {
       id: "overlay.soResult.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "soResult" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "soResult" }],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:h", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -276,7 +276,7 @@ export const grammar = {
     {
       id: "overlay.while.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "while" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "while" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while" },
       status: "allowed",
       cite: [
@@ -294,7 +294,7 @@ export const grammar = {
     {
       id: "overlay.until.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "until" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "until" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until" },
       status: "allowed",
       cite: [
@@ -311,7 +311,7 @@ export const grammar = {
     {
       id: "overlay.by.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "by" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "by" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by" },
       status: "allowed",
       cite: [
@@ -327,7 +327,7 @@ export const grammar = {
     {
       id: "overlay.before.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "before" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "before" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before" },
       status: "allowed",
       cite: [
@@ -344,7 +344,7 @@ export const grammar = {
     {
       id: "overlay.after.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "after" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "after" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after" },
       // The realizer writes a time hinge on a noun with its adjectives, after the noun (`adjective`, `isTimeHinge`, src/realize/terms.ts).
       prefer: { preferSlot: "afterHost" },
@@ -364,7 +364,7 @@ export const grammar = {
     {
       id: "overlay.clauseHinge.g.obstacleGoal",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge" }],
       memberId: "overlay.{member}.g",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
       status: "allowed",
@@ -424,15 +424,15 @@ export const grammar = {
       id: "retiredDespiteHinge",
       shape: "partner",
       rejection: "retiredDespiteHinge",
-      slots: [{ letters: ["h"], root: "eze", endings: ["abstract"] }],
+      slots: [{ roles: ["adverb"], root: "eze", endings: ["abstract"] }],
       partner: {
         side: "after",
         need: "forbidden",
         adjacent: true,
         slot: {},
         except: [
-          { host: { letters: ["h"], root: "eze", endings: ["abstract"] }, partner: { kind: "standIn" } },
-          { host: { letters: ["h"], root: "eze", endings: ["abstract"] }, partner: { family: ["number"] } },
+          { host: { roles: ["adverb"], root: "eze", endings: ["abstract"] }, partner: { kind: "standIn" } },
+          { host: { roles: ["adverb"], root: "eze", endings: ["abstract"] }, partner: { family: ["number"] } },
         ],
       },
       status: "closed",

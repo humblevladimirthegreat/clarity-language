@@ -15,7 +15,7 @@ export const grammar = {
       id: "token.listVerb",
       shape: "word",
       summary: "list verb",
-      slots: [{ letters: ["v"], endings: ["named"], set: "overlay.listVerb" }],
+      slots: [{ roles: ["verb"], endings: ["named"], set: "overlay.listVerb" }],
       reads: {
         class: "structure",
         classKey: "lexReading:listVerb",
@@ -52,7 +52,7 @@ export const grammar = {
     {
       id: "overlay.listVerb.v",
       shape: "word",
-      slots: [{ letters: ["v"], set: "overlay.listVerb" }],
+      slots: [{ roles: ["verb"], set: "overlay.listVerb" }],
       eachMember: true,
       memberId: "overlay.{member}.v",
       reads: { class: "structure", classKey: "overlay:list_verb:v", classNote: "as `lexReading:listVerb`" },

@@ -34,7 +34,7 @@ export const grammar = {
       summary: "/v/ verb phrase",
       placement: {
         scope: "clause",
-        positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
+        positions: [{ name: "verb", slot: { roles: ["verb"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:vp" },
       prefer: { preferSlot: "verb" },
@@ -60,7 +60,7 @@ export const grammar = {
       summary: "verb",
       placement: {
         scope: "clause",
-        positions: [{ name: "verb", slot: { letters: ["v"] }, min: 1, max: 1 }],
+        positions: [{ name: "verb", slot: { roles: ["verb"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:vp" },
       status: "allowed",
@@ -74,7 +74,7 @@ export const grammar = {
       summary: "/z/ noun",
       placement: {
         scope: "clause",
-        positions: [{ name: "subject", slot: { letters: ["z"] }, min: 1, max: 1 }],
+        positions: [{ name: "subject", slot: { roles: ["subject"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
@@ -104,7 +104,7 @@ export const grammar = {
       summary: "/d/ object phrase",
       placement: {
         scope: "clause",
-        positions: [{ name: "object", slot: { letters: ["d"] }, min: 1 }],
+        positions: [{ name: "object", slot: { roles: ["object"] }, min: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       prefer: { preferSlot: "before" },
@@ -139,7 +139,7 @@ export const grammar = {
       summary: "/d/ noun",
       placement: {
         scope: "clause",
-        positions: [{ name: "object", slot: { letters: ["d"] }, min: 1, max: 1 }],
+        positions: [{ name: "object", slot: { roles: ["object"] }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
@@ -162,7 +162,7 @@ export const grammar = {
       summary: "unhosted /b/ phrase",
       placement: {
         scope: "clause",
-        positions: [{ name: "extra", slot: { letters: ["b"], notBl: true }, min: 1 }],
+        positions: [{ name: "extra", slot: { roles: ["extraNoun"], notBl: true }, min: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       prefer: { preferSlot: "after" },
@@ -177,7 +177,7 @@ export const grammar = {
       summary: "/b/ noun",
       placement: {
         scope: "clause",
-        positions: [{ name: "receiver", slot: { letters: ["b"], notBl: true }, min: 1, max: 1 }],
+        positions: [{ name: "receiver", slot: { roles: ["extraNoun"], notBl: true }, min: 1, max: 1 }],
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
@@ -207,8 +207,8 @@ export const grammar = {
       placement: {
         scope: "word",
         positions: [
-          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
-          { name: "hosted", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "host", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 },
+          { name: "hosted", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "structure", classKey: "slot:hosted", classNote: "The hosted `/b/`: its host's landmark or content" },
@@ -232,8 +232,8 @@ export const grammar = {
       id: "word.bl",
       shape: "partner",
       summary: "bl- hosted extra noun: completes the /ɡ/ /h/ or /th/ word right before it",
-      slots: [{ letters: ["b"] }],
-      partner: { side: "before", need: "required", adjacent: true, slot: { letters: ["g", "h", "th"] } },
+      slots: [{ roles: ["extraNoun"] }],
+      partner: { side: "before", need: "required", adjacent: true, slot: { roles: ["adjective", "adverb", "stance"] } },
       predicate: "enforceLocks",
       reads: { class: "structure", classKey: "slot:hosted" },
       status: "allowed",
@@ -281,7 +281,7 @@ export const grammar = {
     {
       id: "overlay.like.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.likeness", root: "like" }],
+      slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:h",
@@ -321,7 +321,7 @@ export const grammar = {
       id: "reserved.blAfterRole",
       shape: "word",
       rejection: "blNoHost",
-      slots: [{ letters: ["b"] }],
+      slots: [{ roles: ["extraNoun"] }],
       predicate: "enforceLocks",
       status: "closed",
       decision: "D-22",
@@ -344,7 +344,7 @@ export const grammar = {
       id: "reserved.blNoHost",
       shape: "word",
       rejection: "blNoHost",
-      slots: [{ letters: ["b"] }],
+      slots: [{ roles: ["extraNoun"] }],
       predicate: "enforceLocks",
       status: "open",
       note: "It completes the word before it, and that word names no relation.",
@@ -365,7 +365,7 @@ export const grammar = {
       id: "blListItem",
       shape: "word",
       rejection: "blListItem",
-      slots: [{ letters: ["b"], notBl: true }],
+      slots: [{ roles: ["extraNoun"], notBl: true }],
       predicate: "enforceLocks",
       status: "open",
       note: "Every item of the hosted slot takes `bl-`.",
@@ -391,7 +391,7 @@ export const grammar = {
       // Lean `l` on any role letter but `/ɡ/` and `/b/`: the word grammar has no word for it.
       id: "reserved.leanL",
       shape: "word",
-      slots: [{ letters: ["z", "d", "v", "h", "th", "w"] }],
+      slots: [{ roles: ["subject", "object", "verb", "adverb", "stance", "nextDescriber"] }],
       noWord: true,
       // The role letter, lean `l`, then the rest of the word.
       wordShape: {

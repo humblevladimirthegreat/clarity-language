@@ -10,7 +10,7 @@ export const grammar = {
     {
       id: "overlay.residue.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.residue", root: "residue" }],
+      slots: [{ roles: ["adverb"], set: "overlay.residue", root: "residue" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:h", reach: "clause" },
       // Row 67 writes `residue(T)` beside row 1's `holds(T)`: the event is claimed, and the word adds that its outcome is
       // still in effect (the agent's ruling of 2026-12-16, rulings-knowing-frames item 11).
@@ -50,7 +50,7 @@ export const grammar = {
     {
       id: "overlay.former.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.formerClimate", root: "former" }],
+      slots: [{ roles: ["adverb"], set: "overlay.formerClimate", root: "former" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:h", reach: "clause" },
       // Rows 68 and 69: `former(T)` with no `holds(T)`, and the bar `more(S, A, former(A))` (the agent's ruling of
       // 2026-12-16, rulings-knowing-frames item 13).
@@ -109,7 +109,7 @@ export const grammar = {
     {
       id: "overlay.notional.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      slots: [{ roles: ["stance"], set: "overlay.notional" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:th", reach: "clause" },
@@ -170,7 +170,7 @@ export const grammar = {
       shape: "binding",
       summary: "NOTIONAL carried to a later bare statement",
       dependsOn: "priorSentence",
-      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      slots: [{ roles: ["stance"], set: "overlay.notional" }],
       reads: { class: "link", classKey: "carry:notional", classNote: "A later bare statement keeps an earlier NOTIONAL: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." }, { anchor: "notional.md#notional-as-if-framing", quote: "so a made-up story or a supposition runs over several sentences" }, { anchor: "notional.md#follow-up-endings-notional", quote: "the supposition carries, so every later step stays supposed" }],
@@ -191,7 +191,7 @@ export const grammar = {
       shape: "binding",
       summary: "a NOTIONAL question asks inside an earlier supposition",
       dependsOn: "priorSentence",
-      slots: [{ letters: ["th"], set: "overlay.notional" }],
+      slots: [{ roles: ["stance"], set: "overlay.notional" }],
       reads: { class: "link", classKey: "link:supposition", classNote: "A NOTIONAL question: a link `to` the latest stated NOTIONAL reading still in force (see [links](#links))" },
       status: "allowed",
       cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the supposition ends." }, { anchor: "notional.md#notional-as-if-framing", quote: "Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends" }],

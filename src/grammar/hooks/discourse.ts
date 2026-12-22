@@ -23,8 +23,8 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
-                        { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
+                        { item: { name: "call", slot: { roles: ["act"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
+                        { group: [{ name: "detail", slot: { roles: ["nextDescriber"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
                     min: 0,
@@ -33,8 +33,8 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
-                        { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
+                        { item: { name: "call", slot: { roles: ["act"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
+                        { group: [{ name: "detail", slot: { roles: ["nextDescriber"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
                     min: 0,
@@ -46,8 +46,8 @@ export const grammar = {
                   {
                     repeat: {
                       choice: [
-                        { item: { name: "call", slot: { letters: ["y"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
-                        { group: [{ name: "detail", slot: { letters: ["w"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
+                        { item: { name: "call", slot: { roles: ["act"] }, min: 1, max: 1 }, except: [{ kind: "act" }, { set: "closed.polar" }] },
+                        { group: [{ name: "detail", slot: { roles: ["nextDescriber"] }, min: 0 }, { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] },
                       ],
                     },
                     min: 0,
@@ -59,7 +59,7 @@ export const grammar = {
                     min: 0,
                     max: 2,
                   },
-                  { repeat: { group: [{ name: "detailAfterAct", slot: { letters: ["w"] }, min: 0 }, { name: "hookAfterAct", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] }, min: 0 },
+                  { repeat: { group: [{ name: "detailAfterAct", slot: { roles: ["nextDescriber"] }, min: 0 }, { name: "hookAfterAct", slot: { set: "closed.discourseHook" }, min: 1, max: 1 }] }, min: 0 },
                 ],
               },
             ],
@@ -158,7 +158,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "join", slot: { letters: ["x"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["joiner"] }, min: 1, max: 1 },
           { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],
@@ -167,7 +167,7 @@ export const grammar = {
       at: ["afterJoin", "afterLinker"],
       atOnly: {
         afterJoin: { run: {} },
-        afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } } },
+        afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } },
       },
       reads: {
         class: "link",
@@ -219,7 +219,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "join", slot: { letters: ["x"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["joiner"] }, min: 1, max: 1 },
           { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 },
           { name: "secondHook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
@@ -254,7 +254,7 @@ export const grammar = {
         positions: [
           { name: "body", rest: true, min: 1 },
           { name: "hook", slot: { set: "closed.discourseHook" }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["x"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["joiner"] }, min: 1, max: 1 },
         ],
       },
       status: "allowed",

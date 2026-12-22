@@ -83,7 +83,7 @@ export const grammar = {
       shape: "word",
       summary: "role + ability: can be that role",
       taughtAt: "can-and-cant.md#can-be-role-ability",
-      slots: [{ letters: ["g"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      slots: [{ roles: ["adjective"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       reads: { class: "frame:ability", family: "ability", classKey: "xFamily:ability", reach: "word" },
       status: "allowed",
       cite: [
@@ -105,7 +105,7 @@ export const grammar = {
       id: "abilitySlot",
       shape: "word",
       rejection: "abilitySlot",
-      seats: ["v", "g"],
+      seats: ["verb", "adjective"],
       status: "allowed",
       message: "ability (x + vowel) goes on /v/ or /ɡ/ only; name + x + vowel + -n is a conversation-length bid only as a citation or a /y/ call",
       messageAt: "can-and-cant.md#ability",
@@ -135,7 +135,7 @@ export const grammar = {
     {
       id: "overlay.ability.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ability", root: "ability" }],
+      slots: [{ roles: ["adverb"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       // Row 61 serves all four forms: this word, the vowel in the verb or in a `/ɡ/` quality (`word.xFamily.ability`) and
       // `oda` on `/w/` (`overlay.ability.w`), which the normal reading (normalize.ts) gives the vowel built into its
@@ -187,7 +187,7 @@ export const grammar = {
     {
       id: "overlay.ability.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.ability", root: "ability" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:" }, { anchor: "can-and-cant.md#ability-fallback", quote: "or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat)" }],
@@ -201,7 +201,7 @@ export const grammar = {
     {
       id: "overlay.ability.v",
       shape: "word",
-      slots: [{ letters: ["v"], set: "overlay.ability", root: "ability" }],
+      slots: [{ roles: ["verb"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       status: "allowed",
       cite: [
@@ -224,7 +224,7 @@ export const grammar = {
       id: "odaSlot",
       shape: "word",
       rejection: "odaSlot",
-      seats: ["h", "w", "v"],
+      seats: ["adverb", "nextDescriber", "verb"],
       status: "allowed",
       message: "the special word oda (ABIL) goes on /h/, /w/ or /v/ only, never as a name",
       messageAt: "can-and-cant.md#ability-fallback",
@@ -264,7 +264,7 @@ export const grammar = {
       id: "token.clauseAdverb",
       shape: "word",
       summary: "intention adverb on /h/ (hostless ability, try, a say word, RESIDUE, FORMER): covers the whole clause like a /th/ word",
-      slots: [{ letters: ["h"] }],
+      slots: [{ roles: ["adverb"] }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:h", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).

@@ -19,7 +19,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, Unit } from "./types.js";
-import { ROLE, roleOfCode } from "./role-jobs.js";
+import { ROLE, roleCode, roleOfCode } from "./role-jobs.js";
 import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
@@ -264,7 +264,7 @@ describe("enforce-rows: the unit positions", () => {
     slots: [{ unit: ["predicate"], hosts: false }],
     atOnly: {
       clauseStart: {
-        skip: [{ unit: ["h", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+        skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
         when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
       },
     },
@@ -325,8 +325,8 @@ describe("enforce-rows: the unit positions", () => {
     rejection: "choiceJoinOpens",
     at: ["sentenceStart"],
     slots: [
-      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["orExactlyOne"] },
-      { letters: ["x"], set: "parser.JOIN_SERIES", roots: ["andOr"], endings: ["named"] },
+      { roles: ["joiner"], set: "parser.JOIN_SERIES", roots: ["orExactlyOne"] },
+      { roles: ["joiner"], set: "parser.JOIN_SERIES", roots: ["andOr"], endings: ["named"] },
     ],
   } as unknown as ConstructionRow;
 
@@ -353,7 +353,7 @@ describe("enforce-rows: the unit positions", () => {
         .filter((r) => r.at!.includes(position))
         .flatMap((row) =>
           (row.slots ?? []).flatMap((slot) => {
-            const picked = { word: word("zuzon", slot.letters?.[0] ?? "z"), before: word("zual", "z", "joinMarker"), later: [] };
+            const picked = { word: word("zuzon", roleCode(slot.roles?.[0] ?? ROLE.subject)), before: word("zual", "z", "joinMarker"), later: [] };
             const verdict = raised(() => enforceAt(position, picked, tables));
             return verdict === undefined ? [] : [`${row.id} at ${position}: ${verdict}`];
           }),
@@ -363,8 +363,8 @@ describe("enforce-rows: the unit positions", () => {
   });
 });
 
-describe("enforce-rows: a word rule's letters", () => {
-  it("reads the letters the word rule lists, and no other", () => {
+describe("enforce-rows: a word rule's roles", () => {
+  it("reads the roles the word rule lists, and no other", () => {
     const roles = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner, ROLE.act, ROLE.adjective, ROLE.verb, ROLE.adverb, ROLE.nextDescriber, ROLE.stance];
     assert.deepEqual(
       ["nameInstanceSlot", "unpickedHost"].map((id) => roles.filter((pos) => wordRuleAllows(id, pos))),
@@ -382,7 +382,7 @@ describe("enforce-rows: a word rule's letters", () => {
 describe("enforce-rows: the opening of a later clause", () => {
   it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no landmark right after", () => {
     assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
-    assert.deepEqual(openingAt("afterLinker"), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } } });
+    assert.deepEqual(openingAt("afterLinker"), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } });
   });
 
   it("gives the discourse job to each hook of a run after a clause join", () => {
@@ -424,7 +424,7 @@ describe("enforce-rows: the both-sides rows", () => {
       shape: "partner",
       rejection: "stackedHookResume",
       slots: [{ kind: "hook", vowels: ["toward"], endings: ["resume"] }],
-      partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
+      partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "a test row",
       accept: [],
@@ -500,7 +500,7 @@ describe("enforce-rows: the rows on the word after", () => {
     assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "orExactlyOne") }, tables)), "hookStandIn");
     const { except: _except, ...noExcept } = row.partner!;
     assert.equal(raised(() => readAfterRow({ ...row, partner: noExcept },{ word: hook("ul"), after: standIn("blarl", "and") }, tables)), "hookStandIn");
-    assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["w"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
+    assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["nextDescriber"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
   it("reads a partner slot that names a bl- word", () => {
@@ -509,8 +509,8 @@ describe("enforce-rows: the rows on the word after", () => {
       id: "blAfterTest",
       shape: "partner",
       rejection: "blNoHost",
-      slots: [{ letters: ["z"] }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"], bl: true } },
+      slots: [{ roles: ["subject"] }],
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } },
       status: "open",
       note: "a test row",
       accept: [],
@@ -531,11 +531,11 @@ describe("enforce-rows: the rows on the word after", () => {
   const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(pos), ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
-    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
+    const asOf = { roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
     assert.equal(picks(asOf, hinge("henam", "h", "ena", "enam")), true);
     assert.equal(picks(asOf, hinge("henar", "h", "ena", "enar")), false);
     assert.equal(picks(asOf, hinge("hohem", "h", "ohe", "ohem")), false);
-    const likeness = { letters: ["w"], set: "overlay.likeness" } satisfies Slot as Slot;
+    const likeness = { roles: ["nextDescriber"], set: "overlay.likeness" } satisfies Slot as Slot;
     assert.equal(picks(likeness, hinge("wewem", "w", "ewe", "ewem")), true);
     assert.equal(picks(likeness, hinge("wenam", "w", "ena", "enam")), false);
   });
@@ -548,7 +548,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("raises an as-of row as restated on the host's ending, and still refuses an ending condition on the partner", () => {
-    const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume"], endings }] satisfies Slot[] as Slot[];
+    const slots = (endings: Ending[]) => [{ roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume"], endings }] satisfies Slot[] as Slot[];
     const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["resume"]) } satisfies ConstructionRow as ConstructionRow;
     const bound = { raw: "blohel", pos: ROLE.extraNoun, ending: "concrete", family: { kind: "content", roots: ["ohe"] } } as never;
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar"), after: bound }, tables)), "asOfResumeBound");
@@ -591,8 +591,8 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("reads the rank and degree slots the rows restate", () => {
-    const depth = { letters: ["th"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } } satisfies Slot as Slot;
-    const blank = { letters: ["w"], endings: ["resume"], body: { digits: { min: 0, max: 0 }, special: false } } satisfies Slot as Slot;
+    const depth = { roles: ["stance"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } } satisfies Slot as Slot;
+    const blank = { roles: ["nextDescriber"], endings: ["resume"], body: { digits: { min: 0, max: 0 }, special: false } } satisfies Slot as Slot;
     const cases: [Slot, string, boolean][] = [
       ...["th#2,3", "th#2.5", "th#2e3", "th#50%", "th#3e"].map((raw): [Slot, string, boolean] => [depth, raw, true]),
       ...["th#2", "throl", "w#2,3"].map((raw): [Slot, string, boolean] => [depth, raw, false]),
@@ -660,7 +660,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
   it("tagPlural, reserved.pointerSharePlural and pluralInterjection: the plural -x on the endings each row names raises", () => {
     const tagPlural = wordRow("tagPlural", "tagPlural", [{ endings: ["abstract"], plural: true }]);
     const pointerPlural = wordRow("reserved.pointerSharePlural", "pointerSharePlural", [{ endings: ["abstract"], plural: true }]);
-    const interjection = wordRow("pluralInterjection", "pluralInterjection", [{ letters: ["y"], endings: ["concrete", "abstract"], plural: true }]);
+    const interjection = wordRow("pluralInterjection", "pluralInterjection", [{ roles: ["act"], endings: ["concrete", "abstract"], plural: true }]);
     const cases: [ConstructionRow, string, string | undefined][] = [
       // -mx on a tag raises, -lx, -rx, -nx and no -x do not.
       [tagPlural, "dwamx", "tagPlural"],
@@ -700,8 +700,8 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     );
     const series = (GRAMMAR_SETS as Record<string, { members: readonly string[] }>)["parser.JOIN_SERIES"]!.members;
     const row = wordRow("joinPlural", "joinPlural", [
-      { letters: ["z", "d", "b"], notEndings: ["resume"], set: "parser.JOIN_SERIES", plural: true },
-      { letters: ["g", "h", "w", "th", "x", "y"], set: "parser.JOIN_SERIES", plural: true },
+      { roles: ["subject", "object", "extraNoun"], notEndings: ["resume"], set: "parser.JOIN_SERIES", plural: true },
+      { roles: ["adjective", "adverb", "nextDescriber", "stance", "joiner", "act"], set: "parser.JOIN_SERIES", plural: true },
     ]);
 
     it("premise: every joinMarker series is a member of parser.JOIN_SERIES, and a z d b joinMarker with ending r always reads join", () => {
@@ -730,8 +730,8 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
         id,
         shape: "partner",
         rejection: "handDepthChannel",
-        slots: [{ letters: ["th"], set }],
-        partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], body: { markers: ["ro"] } } },
+        slots: [{ roles: ["stance"], set }],
+        partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], body: { markers: ["ro"] } } },
         status: "closed",
         note: "a test row",
         accept: [],
@@ -793,8 +793,8 @@ describe("enforce-rows: a slot's closed roots and a writing span's bracket, on r
 
   it("roots: the word's root is one of the closed roots the slot lists; bracket: the word is a writing span opened by one of the brackets the slot lists", () => {
     const cases: [Slot, unknown, boolean][] = [
-      [{ letters: ["z"], roots: ["azo", "ulo"] }, content("zazon", "azo"), true],
-      [{ letters: ["z"], roots: ["azo", "ulo"] }, content("zabon", "abo"), false],
+      [{ roles: ["subject"], roots: ["azo", "ulo"] }, content("zazon", "azo"), true],
+      [{ roles: ["subject"], roots: ["azo", "ulo"] }, content("zabon", "abo"), false],
       [{ bracket: ["["] }, span("d[azozon", "["), true],
       [{ bracket: ["["] }, span("d(azozon", "("), false],
       [{ bracket: ["["] }, content("zazon", "azo"), false],
@@ -901,7 +901,7 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
 
   it("channelOffsetSign as its row would state it: the offset is the /b/ when it is a number, else the amount after it", () => {
     const signed = { family: ["number" as const], body: { sign: ["+" as const] } };
-    const row = after("channelOffsetSign", "channelOffsetSign", [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }], { ...forbidden, slot: signed, amount: signed });
+    const row = after("channelOffsetSign", "channelOffsetSign", [{ roles: ["stance"], set: "parser.MEMORY_CHANNELS" }], { ...forbidden, slot: signed, amount: signed });
     const thevum = word("thevum");
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), "channelOffsetSign");
     assert.equal(raised(() => readAfterRow(row, { word: thevum, after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
@@ -915,8 +915,8 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
 
   it("offsetHost as its row would state it: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
     const signed = { family: ["number" as const], body: { markers: ["ra" as const, "ru" as const] } };
-    const unit = { letters: ["b" as const], endings: ["abstract" as const], roots: ["ugoru"] };
-    const row = after("offsetHost", "offsetHost", [{ letters: ["th", "h"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
+    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
+    const row = after("offsetHost", "offsetHost", [{ roles: ["stance", "adverb"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
     const thudathum = word("thudathum");
     assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "offsetHost");
     // A count after a noun that is no time unit is no offset (*for five dogs' sake*); a bare signed number still is.
@@ -928,10 +928,10 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
 
   it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {
     const offset = { partner: { family: ["number" as const] }, amount: { family: ["number" as const] } };
-    const row = after("intentionHost", "intentionHost", [{ letters: ["th"], set: "overlay.plan" }, { letters: ["th"], set: "overlay.decision" }], {
+    const row = after("intentionHost", "intentionHost", [{ roles: ["stance"], set: "overlay.plan" }, { roles: ["stance"], set: "overlay.decision" }], {
       ...forbidden,
       slot: {},
-      except: [{ host: { letters: ["th"], set: "overlay.plan" }, ...offset }],
+      except: [{ host: { roles: ["stance"], set: "overlay.plan" }, ...offset }],
     });
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "intentionHost");

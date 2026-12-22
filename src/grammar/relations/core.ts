@@ -10,7 +10,7 @@ export const grammar = {
     {
       id: "overlay.like.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.likeness", root: "like" }],
+      slots: [{ roles: ["adjective"], set: "overlay.likeness", root: "like" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
       // The realizer writes it as one of the term's adjectives, `g-GLOSS` with its landmark as a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
@@ -42,7 +42,7 @@ export const grammar = {
     {
       id: "overlay.like.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.likeness", root: "like" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:w",
@@ -64,9 +64,9 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
-          { name: "model", slot: { letters: ["b"], bl: true }, min: 1, max: 1 },
-          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "likeness", slot: { roles: ["nextDescriber"], set: "overlay.likeness" }, min: 1, max: 1 },
+          { name: "model", slot: { roles: ["extraNoun"], bl: true }, min: 1, max: 1 },
+          { name: "adjective", slot: { roles: ["adjective"] }, min: 1, max: 1 },
         ],
       },
       reads: {
@@ -95,7 +95,7 @@ export const grammar = {
       summary: "likeness /w/ (as … as)",
       placement: {
         scope: "clause",
-        positions: [{ name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 }],
+        positions: [{ name: "likeness", slot: { roles: ["nextDescriber"], set: "overlay.likeness" }, min: 1, max: 1 }],
       },
       reads: { class: "detail:likeness", classKey: "slot:likeness" },
       status: "allowed",
@@ -112,8 +112,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "likeness", slot: { letters: ["w"], set: "overlay.likeness" }, min: 1, max: 1 },
-          { name: "model", slot: { letters: ["b"], bl: true }, min: 1, max: 1 },
+          { name: "likeness", slot: { roles: ["nextDescriber"], set: "overlay.likeness" }, min: 1, max: 1 },
+          { name: "model", slot: { roles: ["extraNoun"], bl: true }, min: 1, max: 1 },
         ],
       },
       reads: { class: "detail:likeness", classKey: "slot:likeness" },
@@ -132,7 +132,7 @@ export const grammar = {
       id: "likenessIntroduceModel",
       shape: "partner",
       rejection: "likenessIntroduceModel",
-      slots: [{ letters: ["w"], set: "overlay.likeness" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.likeness" }],
       partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a bl- word (wewem blohahal gelazem)",
@@ -165,7 +165,7 @@ export const grammar = {
     {
       id: "overlay.inExchangeFor.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.exchange", root: "inExchangeFor" }],
+      slots: [{ roles: ["adverb"], set: "overlay.exchange", root: "inExchangeFor" }],
       reads: {
         class: "detail:relation",
         classKey: "overlay:exchange:h",
@@ -189,7 +189,7 @@ export const grammar = {
     {
       id: "overlay.inExchangeFor.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.exchange", root: "inExchangeFor" }],
+      slots: [{ roles: ["adjective"], set: "overlay.exchange", root: "inExchangeFor" }],
       reads: { class: "detail:relation", classKey: "overlay:exchange:g" },
       status: "allowed",
       cite: [
@@ -206,7 +206,7 @@ export const grammar = {
     {
       id: "overlay.onBehalfOf.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.proxy", root: "onBehalfOf" }],
+      slots: [{ roles: ["adverb"], set: "overlay.proxy", root: "onBehalfOf" }],
       reads: {
         class: "detail:relation",
         classKey: "overlay:proxy:h",
@@ -235,7 +235,7 @@ export const grammar = {
     {
       id: "overlay.onBehalfOf.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.proxy", root: "onBehalfOf" }],
+      slots: [{ roles: ["adjective"], set: "overlay.proxy", root: "onBehalfOf" }],
       reads: { class: "detail:relation", classKey: "overlay:proxy:g" },
       status: "allowed",
       cite: [
@@ -250,7 +250,7 @@ export const grammar = {
     {
       id: "overlay.likeClosed.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.likeness", root: "likeClosed" }],
+      slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "likeClosed" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
       // The realizer writes it as `h-GLOSS` with its degree words before it and its landmark as a `bl-` word, right
       // before the verb with the other hosted relations (as `overlay.like.h`, clause/core.ts).
@@ -282,7 +282,7 @@ export const grammar = {
     {
       id: "overlay.likeClosed.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.likeness", root: "likeClosed" }],
+      slots: [{ roles: ["adjective"], set: "overlay.likeness", root: "likeClosed" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
       // As `overlay.like.g`: one of the term's adjectives, its landmark a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
@@ -300,7 +300,7 @@ export const grammar = {
       id: "likenessDegreeClosed",
       shape: "word",
       rejection: "likenessDegreeClosed",
-      slots: [{ letters: ["w"], root: "ewe", endings: ["concrete"] }],
+      slots: [{ roles: ["nextDescriber"], root: "ewe", endings: ["concrete"] }],
       slotsList: "rejected",
       status: "open",
       note: "A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.",

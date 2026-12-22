@@ -17,7 +17,7 @@ export const grammar = {
       id: "word.plural.z",
       shape: "word",
       summary: "-x on /z/",
-      slots: [{ letters: ["z"] }],
+      slots: [{ roles: ["subject"] }],
       reads: {
         class: "label",
         classKey: "word:plural",
@@ -72,7 +72,7 @@ export const grammar = {
       shape: "word",
       summary: "name -x binds its associates to a joined list already named that holds the name",
       anaphor: { kind: "group", side: "bound" },
-      slots: [{ letters: ["z", "d", "b"], endings: ["named"], plural: true }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], endings: ["named"], plural: true }],
       reads: {
         class: "link",
         classNote: "A name's `-x` whose associates are a group already named in the conversation: the latest earlier `a`-joined list that holds the name, as one group with the name in it, `values.group` `list`. With no such list the associates stay open",
@@ -89,7 +89,7 @@ export const grammar = {
       id: "word.plural.d",
       shape: "word",
       summary: "-x on /d/",
-      slots: [{ letters: ["d"] }],
+      slots: [{ roles: ["object"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#person-role-x", quote: "Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`." }],
@@ -105,7 +105,7 @@ export const grammar = {
       id: "word.plural.b",
       shape: "word",
       summary: "-x on /b/",
-      slots: [{ letters: ["b"] }],
+      slots: [{ roles: ["extraNoun"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#associative", quote: "`-x` goes on the word whose group it is, in any role (`balazunx`)." }],
@@ -117,7 +117,7 @@ export const grammar = {
       shape: "word",
       summary: "collective -x on /v/",
       taughtAt: "collectives.md#verbs-v",
-      slots: [{ letters: ["v"] }],
+      slots: [{ roles: ["verb"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -162,7 +162,7 @@ export const grammar = {
       shape: "word",
       summary: "collective -x on /ɡ/",
       taughtAt: "collectives.md#adjectives-g",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -188,7 +188,7 @@ export const grammar = {
       shape: "word",
       summary: "-x on a vocative",
       taughtAt: "collectives.md#vocatives-y",
-      slots: [{ letters: ["y"] }],
+      slots: [{ roles: ["act"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -210,7 +210,7 @@ export const grammar = {
       shape: "word",
       summary: "-x on a topic word",
       taughtAt: "topic.md#topic-groups",
-      slots: [{ letters: ["x"] }],
+      slots: [{ roles: ["joiner"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -229,7 +229,7 @@ export const grammar = {
       shape: "word",
       summary: "-x on a holder",
       taughtAt: "holder.md#naming-a-holder",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -249,7 +249,7 @@ export const grammar = {
     {
       id: "shared.collective",
       shape: "partner",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       sharedAfter: { series: "parser.JOIN_SERIES", root: "and" },
       predicate: "classifySharedRole",
       reads: {
@@ -286,7 +286,7 @@ export const grammar = {
     {
       id: "reciprocal.each",
       shape: "word",
-      slots: [{ letters: ["h"], root: "ewu", endings: ["abstract", "concrete"], plural: false, notBl: true }],
+      slots: [{ roles: ["adverb"], root: "ewu", endings: ["abstract", "concrete"], plural: false, notBl: true }],
       reads: {
         class: "detail:adverb",
         classKey: "reading:reciprocal",
@@ -356,7 +356,7 @@ export const grammar = {
     {
       id: "word.softWe",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], set: "closed.pronoun", root: "softWe" }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], set: "closed.pronoun", root: "softWe" }],
       reads: {
         class: "label",
         classKey: "word:softWe",
@@ -382,7 +382,7 @@ export const grammar = {
       id: "pluralOnPos",
       shape: "word",
       rejection: "pluralOnPos",
-      seats: ["z", "d", "b", "v", "g", "y"],
+      seats: ["subject", "object", "extraNoun", "verb", "adjective", "act"],
       status: "allowed",
       message: "-x is unused on /w/, /h/, /th/, and the published /x/ linkers",
       messageAt: "plurality.md#associative",
@@ -402,7 +402,7 @@ export const grammar = {
       shape: "word",
       complementOf: "pluralOnPos",
       slotsList: "rejected",
-      slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
+      slots: [{ roles: ["adverb", "nextDescriber"] }, { roles: ["joiner"], set: "parser.LINKER_ENGLISH" }],
       status: "open",
       note: "An adverb, a degree word, or a linker names no group.",
       advice: "Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.",
@@ -416,7 +416,7 @@ export const grammar = {
       shape: "word",
       complementOf: "pluralOnPos",
       predicate: "enforceWord",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       status: "closed",
       decision: "D-37",
       advice: "Put the group on the holder (`theyomazozonx`), or on the subject.",
@@ -430,7 +430,7 @@ export const grammar = {
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",
-      slots: [{ letters: ["y"], endings: ["concrete", "abstract"], plural: true }],
+      slots: [{ roles: ["act"], endings: ["concrete", "abstract"], plural: true }],
       slotsList: "rejected",
       status: "open",
       note: "An interjection addresses no one.",

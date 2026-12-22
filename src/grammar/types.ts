@@ -10,8 +10,9 @@ import type { HookColumn } from "../parse/hook-members.js";
 import type { Series } from "../parse/series-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePartLetter, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
 import type { OverlayKind } from "../lexicon-search.js";
+import type { RoleJob } from "../parse/role-jobs.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import type { Traits } from "./traits.js";
@@ -24,8 +25,6 @@ import type { JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.ge
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 
-/** A part-of-speech letter. */
-export type Letter = "z" | "d" | "b" | "v" | "g" | "w" | "h" | "th" | "y" | "x";
 /** A word ending, by its job in `parser.WORD_ENDING_CONSTRUCTIONS` (`concrete`, `named`, `standInBack`, …). */
 export type Ending = ParserWordEndingConstructionsJob;
 
@@ -147,17 +146,16 @@ export type WordKind = (typeof WORD_KINDS)[number];
 
 /**
  * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
- * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `h` an `/h/` or `/th/` word, `hook` a hook,
- * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join. A row
- * names the `adverb` unit by its letters `h` (the parser reads it with `roleOfCode`; forms-job-role-letters-rows removes this).
+ * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `adverb` an `/h/` or `/th/` word, `hook` a
+ * hook, `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
  */
-export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly (Exclude<Unit["kind"], "adverb"> | "h")[];
+export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "adverb", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
 export type UnitKind = (typeof UNIT_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
-  /** The word's part-of-speech letter is one of these. */
-  letters?: Letter[];
+  /** The word's role, by its job, is one of these. */
+  roles?: RoleJob[];
   /** The word's ending is one of these. */
   endings?: Ending[];
   /** The word's ending is none of these (`endings`' twin). */
@@ -221,9 +219,9 @@ export type Slot = {
   pointerVowel?: PointerVowel[];
   /**
    * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
-   * (`h` in `hwuhowurol`), or a say word's (`d` in `hwudum`). A word with no part never matches.
+   * (`adverb` in `hwuhowurol`), or a say word's (`object` in `hwudum`), by its job. A word with no part never matches.
    */
-  part?: RolePartLetter[];
+  part?: RoleJob[];
   /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
   tagVowels?: number;
   /**
@@ -352,15 +350,15 @@ export type RuleException =
   | { id: string; status: "open"; slot: Slot; note: string; noSpelling?: true; noWord?: true }
   | { id: string; status: "closed"; slot: Slot; decision: string; noSpelling?: true; noWord?: true };
 
-/** One row per feature: the letters and endings it goes on (the parser reads a rule's letters through `wordRuleAllows`). */
+/** One row per feature: the roles and endings it goes on (the parser reads a rule's roles through `wordRuleAllows`). */
 export type WordRule = {
   id: string;
   /** The feature in words, as the row's block prints it (`plural -x after the ending`). */
   feature: string;
   /** The rejection id it raises; a rule that gives no word has `noWord` instead. */
   rejection?: RejectionId;
-  /** The part-of-speech letters the feature goes on. */
-  letters?: Letter[];
+  /** The roles, by job, the feature goes on. */
+  roles?: RoleJob[];
   /** The endings the feature goes on. */
   endings?: Ending[];
   /** Exceptions to the rule, each a slot with its own status ({@link RuleException}). */
@@ -393,9 +391,9 @@ export type Partner = {
   unlessEnding?: Ending[];
   /** What the rule reads to find the partner, when it is not adjacent ({@link SCOPES}). */
   scope?: Scope;
-  /** Words with these letters between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
-  skip?: Letter[];
-  /** With `side: "both"` and `skip`: the letters are passed over on this side only (on the other, the partner is the next word). */
+  /** Words of these roles between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
+  skip?: RoleJob[];
+  /** With `side: "both"` and `skip`: the roles are passed over on this side only (on the other, the partner is the next word). */
   skipSide?: "before" | "after";
   /**
    * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
@@ -838,17 +836,17 @@ export type ConstructionRow = {
    */
   slotsList?: "allowed" | "rejected";
   /**
-   * The role letters a closed word kind fills, on a `word` row that states no `slots` (grammar-tables.md#rows):
-   * `expandRows` writes `slots: [{ letters: seats }]` and `slotsList: "allowed"`. The letters left over are its reserved
+   * The roles a closed word kind fills, by job, on a `word` row that states no `slots` (grammar-tables.md#rows):
+   * `expandRows` writes `slots: [{ roles: seats }]` and `slotsList: "allowed"`. The roles left over are its reserved
    * twins' (`complementOf`).
    */
-  seats?: Letter[];
+  seats?: RoleJob[];
   /** The endings a closed word kind takes, on a `word` row that states no `slots`: `expandRows` writes `slots: [{ endings }]` and `slotsList: "allowed"`. */
   endings?: Ending[];
   /**
    * On a reserved row, the id of the row of the same file whose complement it is (grammar-tables.md#rows):
    * `expandRows` writes the twin's `rejection`, which this row does not state. A row with no `slots` gets, from a twin
-   * whose slots list what is allowed (its `seats`), `slots: [{ letters }]` with the letters neither the twin nor its
+   * whose slots list what is allowed (its `seats`), `slots: [{ roles }]` with the roles neither the twin nor its
    * other complements name, and `slotsList: "rejected"`; from any other twin, the twin's `slots` and `slotsList`.
    */
   complementOf?: string;

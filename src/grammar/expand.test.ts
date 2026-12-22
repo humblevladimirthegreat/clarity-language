@@ -14,7 +14,7 @@ const cite = { anchor: "fixture.md#ends", quote: "q" };
 const setRow: ConstructionRow = {
   id: "hook",
   shape: "word",
-  slots: [{ letters: ["z"] }, { set: "closed.discourseHook" }],
+  slots: [{ roles: ["subject"] }, { set: "closed.discourseHook" }],
   eachMember: true,
   reads: { class: "link", edge: "edge:hook", job: "fromMember", classKey: "edge:hook" },
   status: "allowed",
@@ -52,7 +52,7 @@ describe("set rows", () => {
     assert.deepEqual(rows.find((r) => r.id === "hook.add"), {
       id: "hook.add",
       shape: "word",
-      slots: [{ letters: ["z"] }, { set: "closed.discourseHook", root: "add" }],
+      slots: [{ roles: ["subject"] }, { set: "closed.discourseHook", root: "add" }],
       reads: { ...setRow.reads!, job: "add" },
       status: "allowed",
       cite,
@@ -146,13 +146,13 @@ describe("set row fields", () => {
 
 describe("word-kind traits", () => {
   const kind: ConstructionRow = { id: "kindSlot", shape: "word", rejection: "pointerSlot", status: "allowed", cite, accept: [], reject: [] };
-  const seat: ConstructionRow = { ...kind, seats: ["z", "d", "b"] };
-  const turn: ConstructionRow = { id: "reserved.kindSlot.turn", shape: "word", complementOf: "kindSlot", slots: [{ letters: ["y", "x"] }], slotsList: "rejected", status: "closed", decision: "D-24", accept: [], reject: [] };
+  const seat: ConstructionRow = { ...kind, seats: ["subject", "object", "extraNoun"] };
+  const turn: ConstructionRow = { id: "reserved.kindSlot.turn", shape: "word", complementOf: "kindSlot", slots: [{ roles: ["act", "joiner"] }], slotsList: "rejected", status: "closed", decision: "D-24", accept: [], reject: [] };
   const rest: ConstructionRow = { id: "reserved.kindSlot", shape: "word", complementOf: "kindSlot", status: "open", note: "n", accept: [], reject: [] };
 
   it("writes seats and endings as the slots an allowed list names", () => {
     const [seated, ending] = expandRows([seat, { ...kind, id: "kindEnding", endings: ["concrete", "abstract"] }]);
-    assert.deepEqual(seated!.slots, [{ letters: ["z", "d", "b"] }]);
+    assert.deepEqual(seated!.slots, [{ roles: ["subject", "object", "extraNoun"] }]);
     assert.equal(seated!.slotsList, "allowed");
     assert.equal("seats" in seated!, false);
     assert.deepEqual(ending!.slots, [{ endings: ["concrete", "abstract"] }]);
@@ -161,13 +161,13 @@ describe("word-kind traits", () => {
   it("gives a complement its twin's rejection, and the letters the twin and the other complements leave over, in place", () => {
     const rows = expandRows([seat, rest, turn]);
     assert.deepEqual(rows.map((row) => row.id), ["kindSlot", "reserved.kindSlot", "reserved.kindSlot.turn"]);
-    assert.deepEqual(rows[1], { id: "reserved.kindSlot", shape: "word", status: "open", note: "n", accept: [], reject: [], rejection: "pointerSlot", slots: [{ letters: ["v", "g", "h", "w", "th"] }], slotsList: "rejected" });
+    assert.deepEqual(rows[1], { id: "reserved.kindSlot", shape: "word", status: "open", note: "n", accept: [], reject: [], rejection: "pointerSlot", slots: [{ roles: ["verb", "adjective", "adverb", "nextDescriber", "stance"] }], slotsList: "rejected" });
     assert.equal(rows[2]!.rejection, "pointerSlot");
-    assert.deepEqual(rows[2]!.slots, [{ letters: ["y", "x"] }]);
+    assert.deepEqual(rows[2]!.slots, [{ roles: ["act", "joiner"] }]);
   });
 
   it("gives a complement of a twin whose slots are not an allowed list the twin's slots", () => {
-    const twin: ConstructionRow = { ...kind, slots: [{ letters: ["th"], endings: ["concrete"] }], slotsList: "rejected" };
+    const twin: ConstructionRow = { ...kind, slots: [{ roles: ["stance"], endings: ["concrete"] }], slotsList: "rejected" };
     const [, comp] = expandRows([twin, rest]);
     assert.deepEqual(comp!.slots, twin.slots);
     assert.equal(comp!.slotsList, "rejected");
@@ -177,7 +177,7 @@ describe("word-kind traits", () => {
     const retired: ConstructionRow = { id: "retiredNotYet", shape: "word", retired: true, status: "closed", decision: "D-76", accept: [], reject: [] };
     const [row] = expandRows([retired]);
     assert.equal(row!.rejection, "retiredNotYet");
-    assert.deepEqual(row!.slots, [{ letters: ["h"], root: "elo", notEndings: ["named"] }]);
+    assert.deepEqual(row!.slots, [{ roles: ["adverb"], root: "elo", notEndings: ["named"] }]);
     assert.match(row!.message!, /NOT YET/);
     assert.equal(row!.slotsList, "rejected");
     assert.equal(expandRows([{ ...retired, predicate: "retiredNotYet" }])[0]!.slotsList, undefined);
@@ -187,7 +187,7 @@ describe("word-kind traits", () => {
     assert.throws(() => expandRows([rest]), /no row of its file/);
     assert.throws(() => expandRows([seat, { ...rest, rejection: "pointerSlot" }]), /states its rejection/);
     assert.throws(() => expandRows([seat, rest, { ...rest, id: "reserved.kindSlot.two" }]), /leave out their slots/);
-    assert.throws(() => expandRows([{ ...seat, seats: ["z", "d", "b", "v", "g", "h", "w", "th", "x", "y"] }, rest]), /no letter is left over/);
+    assert.throws(() => expandRows([{ ...seat, seats: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "nextDescriber", "stance", "joiner", "act"] }, rest]), /no role is left over/);
     assert.throws(() => expandRows([{ ...kind, id: "retiredNone", retired: true }]), /no entry/);
   });
 
@@ -219,10 +219,10 @@ describe("shared tables", () => {
   });
 
   it("writes a shared item's partner and position from its series, and an offset's amount from its partner", () => {
-    const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ letters: ["g"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "and" }, status: "allowed", cite, accept: [], reject: [] }]);
+    const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ roles: ["adjective"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "and" }, status: "allowed", cite, accept: [], reject: [] }]);
     assert.deepEqual([shared!.partner, shared!.at], [{ side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and" } }, ["afterListJoin"]]);
     const number = { family: ["number" as const], body: { sign: ["+" as const] } };
-    const host = { letters: ["th" as const] };
+    const host = { roles: ["stance" as const] };
     const [offset] = expandRows([
       { id: "offsetSign", shape: "partner", partner: { side: "after", need: "forbidden", adjacent: true, slot: number, offset: true, except: [{ host, partner: number, offset: true }] }, status: "allowed", cite, accept: [], reject: [] },
     ]);
@@ -234,7 +234,7 @@ describe("shared tables", () => {
       id: "overlay.phasal.h",
       memberId: "overlay.{member}.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal" }],
+      slots: [{ roles: ["adverb"], set: "overlay.phasal" }],
       status: "allowed",
       cite: [cite],
       accept: ["h{member} zalazun."],
@@ -243,7 +243,7 @@ describe("shared tables", () => {
     };
     const rows = expandRows([group]);
     assert.deepEqual(rows.map((row) => row.id), ["overlay.alreadyForNow.h", "overlay.alreadyLasting.h"]);
-    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.h", shape: "word", slots: [{ letters: ["h"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
+    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.h", shape: "word", slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
     assert.deepEqual([rows[1]!.reader, rows[1]!.cite], ["note", [cite]]);
     const { memberId: _memberId, ...noId } = group;
     assert.throws(() => expandRows([noId]), /needs a memberId/);

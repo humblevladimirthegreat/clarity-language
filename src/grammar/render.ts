@@ -32,6 +32,7 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { ENDING_SET, endingSpelling, isEnding } from "../parse/ending-jobs.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
+import { ROLE, type RoleJob, roleSpelling } from "../parse/role-jobs.js";
 import { atomSpellings } from "../parse/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
@@ -61,6 +62,7 @@ import type {
   SolverField,
   SolverRule,
   TemplateItem,
+  UnitKind,
   WordRule,
   WordShape,
 } from "./types.js";
@@ -94,12 +96,18 @@ export const endingSpellings = (endings: readonly Ending[]): string[] =>
     return endingSpelling(e, defaultFormInventory());
   });
 
-/** A slot as one string: a unit's kind, letters, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
+/** A row's roles as the default inventory spells them, for a reader (`th|w`); throws on a value that is no role. */
+export const roleSpellings = (roles: readonly RoleJob[]): string[] => roles.map((role) => roleSpelling(role, defaultFormInventory()));
+
+/** A row's unit kinds, the `adverb` unit spelled as its role is (`unit h|hook`). */
+const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? roleSpelling(kind, defaultFormInventory()) : kind));
+
+/** A slot as one string: a unit's kind, roles, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
-  if (slot.unit?.length) parts.push(`unit ${slot.unit.join("|")}`);
+  if (slot.unit?.length) parts.push(`unit ${unitSpellings(slot.unit).join("|")}`);
   if (slot.hosts !== undefined) parts.push(slot.hosts ? "hosts" : "!hosts");
-  if (slot.letters?.length) parts.push(slot.letters.join("|"));
+  if (slot.roles?.length) parts.push(roleSpellings(slot.roles).join("|"));
   if (slot.kind) parts.push(slot.kind);
   if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
   if (slot.root) parts.push(`root ${slot.root}`);
@@ -124,7 +132,7 @@ export function slotString(slot: Slot): string {
   else if (slot.stanceVowel?.length) parts.push(`stance ${slot.stanceVowel.join("|")}`);
   if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
   if (slot.pointerVowel?.length) parts.push(`pointer ${slot.pointerVowel.join("|")}`);
-  if (slot.part?.length) parts.push(`part ${slot.part.join("|")}`);
+  if (slot.part?.length) parts.push(`part ${roleSpellings(slot.part).join("|")}`);
   if (slot.tagVowels !== undefined) parts.push(`${slot.tagVowels} tag${slot.tagVowels === 1 ? "" : "s"}`);
   if (slot.body) parts.push(bodyString(slot.body));
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
@@ -203,7 +211,7 @@ export function partnerString(p: Partner): string {
   if (p.count !== undefined) notes.push(`max ${p.count}`);
   if (p.whenEnding?.length) notes.push(`when -${endingSpellings(p.whenEnding).join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${endingSpellings(p.unlessEnding).join("|")}`);
-  if (p.skip?.length) notes.push(`skipping ${p.skip.join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
+  if (p.skip?.length) notes.push(`skipping ${roleSpellings(p.skip).join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
   if (p.amount) notes.push(`or amount ${slotString(p.amount)}${p.amountOn ? ` on ${slotString(p.amountOn)}` : ""}`);
   for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}` : ""}`);
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
@@ -326,7 +334,7 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
     const named = (member: string): boolean => !slot.root || memberKey(set, member) === slot.root;
     const rows = inventory[set];
     if (rows) {
-      const entries = rows.filter((e) => named(e.member) && (!slot.letters || slot.letters.some((l) => e.form.startsWith(l) || e.form === e.member)));
+      const entries = rows.filter((e) => named(e.member) && (!slot.roles || roleSpellings(slot.roles).some((l) => e.form.startsWith(l) || e.form === e.member)));
       return [{ set: slot.set, entries }];
     }
     const given = (m: string) => english.find((e) => e.set === set && e.member === memberKey(set, m));
@@ -451,7 +459,7 @@ export function wordRuleLines(rule: WordRule): string[] {
     if (value) out.push(`  ${name}: ${value}`);
   };
   fact("feature", rule.feature);
-  fact("letters", rule.letters?.join(", "));
+  fact("letters", rule.roles && roleSpellings(rule.roles).join(", "));
   fact("endings", rule.endings && endingSpellings(rule.endings).join(", "));
   for (const e of rule.exceptions ?? []) fact("except", `${e.id} | ${e.status} | ${slotString(e.slot)}`);
   fact("shape", shapeString(rule));

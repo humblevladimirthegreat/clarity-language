@@ -51,7 +51,7 @@ describe("holder rulings", () => {
   it("the x seam slot picks out a holder word only", () => {
     const holder = { raw: "theyomazozon", pos: ROLE.stance, family: { kind: "x", xFamily: "holder" } } as never;
     const stance = { raw: "theyom", pos: ROLE.stance, family: { kind: "content", roots: ["eyo"] } } as never;
-    assert.equal(slotMatches({ letters: ["th"], seam: "x" }, holder), true);
-    assert.equal(slotMatches({ letters: ["th"], seam: "x" }, stance), false);
+    assert.equal(slotMatches({ roles: ["stance"], seam: "x" }, holder), true);
+    assert.equal(slotMatches({ roles: ["stance"], seam: "x" }, stance), false);
   });
 });

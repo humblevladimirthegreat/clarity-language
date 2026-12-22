@@ -116,7 +116,7 @@ export const grammar = {
       id: "force.soft",
       shape: "word",
       summary: "soft speech act (-m)",
-      slots: [{ letters: ["y"], kind: "act", endings: ["abstract"] }],
+      slots: [{ roles: ["act"], kind: "act", endings: ["abstract"] }],
       reads: { class: "frame:force", classKey: "edge:force" },
       solve: {
         fn: "hits",

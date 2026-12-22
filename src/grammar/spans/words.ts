@@ -16,7 +16,7 @@ export const grammar = {
     {
       id: "overlay.mention.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.mention", root: "mention" }],
+      slots: [{ roles: ["adjective"], set: "overlay.mention", root: "mention" }],
       predicate: "markMentions",
       reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g", classNote: "fills a `literal` term" },
       status: "allowed",
@@ -48,7 +48,7 @@ export const grammar = {
     {
       id: "overlay.nameMention.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.mention", root: "nameMention" }],
+      slots: [{ roles: ["adjective"], set: "overlay.mention", root: "nameMention" }],
       predicate: "markMentions",
       reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g" },
       status: "allowed",
@@ -70,7 +70,7 @@ export const grammar = {
       // overlay key). The trace names an overlay word by its overlay id, so no construction id carries this key.
       id: "word.reading.mention",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.mention" }],
+      slots: [{ roles: ["adjective"], set: "overlay.mention" }],
       predicate: "markMentions",
       reads: {
         class: "structure",
@@ -95,7 +95,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "topicMarker", slot: { letters: ["g"], set: "overlay.mention" }, min: 0, max: 1 },
+          { name: "topicMarker", slot: { roles: ["adjective"], set: "overlay.mention" }, min: 0, max: 1 },
           { name: "linker", slot: { kind: "linker" }, min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],

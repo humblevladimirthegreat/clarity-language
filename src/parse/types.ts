@@ -24,12 +24,6 @@ export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
  */
 export type RolePart = RoleJob;
 
-/**
- * A grammar row slot's part letters (`slot.part`), the default inventory's spelling of a {@link RolePart}; read with
- * `roleOfCode`. The story forms-job-role-letters-rows names the rows' parts by job and removes it.
- */
-export type RolePartLetter = "z" | "d" | "b" | "h" | "g" | "th" | "w" | "y" | "x" | "v";
-
 /** Role pointer vowel: `e` same, `a` other, `o` self, `u` unsaid (pronouns.md#role-pointers). */
 export type PointerVowel = "a" | "e" | "o" | "u";
 

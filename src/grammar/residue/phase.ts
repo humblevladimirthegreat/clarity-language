@@ -54,7 +54,7 @@ export const grammar = {
     {
       id: "overlay.alreadyLasting.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal", root: "alreadyLasting" }],
+      slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyLasting" }],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       status: "allowed",
       cite: [
@@ -68,7 +68,7 @@ export const grammar = {
     {
       id: "overlay.already.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal", root: "already" }],
+      slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "already" }],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       // Row 72 serves every phase word: the nine `/h/` rows, the three `/th/` rows and the word on `/w/`
       // (`overlay.phasal.w`), whose adjective detail takes the stage's term.
@@ -109,7 +109,7 @@ export const grammar = {
       // by hand above it, so the rows keep their order.
       id: "overlay.phasal.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal" }],
+      slots: [{ roles: ["adverb"], set: "overlay.phasal" }],
       memberId: "overlay.{member}.h",
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       status: "allowed",
@@ -157,7 +157,7 @@ export const grammar = {
     {
       id: "overlay.phasal.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.phasal" }],
+      slots: [{ roles: ["stance"], set: "overlay.phasal" }],
       memberId: "overlay.{member}.th",
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:th", reach: "clause" },
       status: "allowed",
@@ -198,7 +198,7 @@ export const grammar = {
       // The placement is the general `/w/` rule of clause.md#adjective-detail-w, not a rule of this page.
       id: "overlay.phasal.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.phasal" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.phasal" }],
       eachMember: true,
       memberId: "overlay.{member}.w",
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:w", reach: "adjective" },

@@ -46,7 +46,7 @@ export const grammar = {
       id: "token.hookHosting",
       shape: "partner",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["b"], bl: true } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { roles: ["extraNoun"], bl: true } },
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "With a `bl-` word right after it, even the stand-in `blarl`, it is an extra-noun hook instead." },
@@ -68,7 +68,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "detail", slot: { letters: ["w"] }, min: 0 },
+          { name: "detail", slot: { roles: ["nextDescriber"] }, min: 0 },
           { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
         ],
       },
@@ -90,7 +90,7 @@ export const grammar = {
       rejection: "hookSameRole",
       slots: [{ kind: "hook", job: ["clause"] }],
       predicate: "enforceSameRole",
-      partner: { side: "both", need: "optional", adjacent: true, slot: {}, skip: ["w"], agree: "letter", scope: "unitList" },
+      partner: { side: "both", need: "optional", adjacent: true, slot: {}, skip: ["nextDescriber"], agree: "letter", scope: "unitList" },
       status: "open",
       note: "A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.",
       message: "an in-clause hook goes between two phrases in the same clause role (A HOOK B)",
@@ -202,7 +202,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { choice: [{ name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 }, { name: "hook", slot: { kind: "hook", job: ["extraNoun"], endings: ["named"] }, min: 1, max: 1 }] },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
         ],
       },
       predicate: "hookJob",
@@ -335,8 +335,8 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "hook", slot: { set: "parser.EXTRA_NOUN_HOOKS", job: ["extraNoun"] }, min: 1, max: 1 },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1 },
-          { name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES", root: "not" }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1 },
+          { name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES", root: "not" }, min: 1, max: 1 },
         ],
       },
       reads: { class: "frame:polarity", family: "polarity", reach: "list", classKey: "joinSeries:not" },

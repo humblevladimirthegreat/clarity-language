@@ -223,8 +223,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "degree", slot: { letters: ["w"] }, min: 1, max: 1 },
-          { name: "restrictor", slot: { letters: ["h", "w"] }, min: 1, max: 1 },
+          { name: "degree", slot: { roles: ["nextDescriber"] }, min: 1, max: 1 },
+          { name: "restrictor", slot: { roles: ["adverb", "nextDescriber"] }, min: 1, max: 1 },
         ],
       },
       status: "allowed",

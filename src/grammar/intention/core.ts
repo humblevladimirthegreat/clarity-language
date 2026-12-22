@@ -35,7 +35,7 @@ export const grammar = {
     {
       id: "overlay.plan.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.plan" }],
+      slots: [{ roles: ["stance"], set: "overlay.plan" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:th", reach: "clause" },
@@ -83,7 +83,7 @@ export const grammar = {
     {
       id: "overlay.attempt.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.attempt" }],
+      slots: [{ roles: ["adverb"], set: "overlay.attempt" }],
       eachMember: true,
       memberId: "overlay.{member}.h",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:h", reach: "clause" },
@@ -112,7 +112,7 @@ export const grammar = {
     {
       id: "overlay.want.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.want" }],
+      slots: [{ roles: ["stance"], set: "overlay.want" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:th", reach: "clause" },
@@ -156,7 +156,7 @@ export const grammar = {
     {
       id: "overlay.decision.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.decision" }],
+      slots: [{ roles: ["stance"], set: "overlay.decision" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:th", reach: "clause" },
@@ -203,9 +203,9 @@ export const grammar = {
       shape: "partner",
       rejection: "intentionHost",
       slots: [
-        { letters: ["th"], set: "overlay.want" },
-        { letters: ["th"], set: "overlay.plan" },
-        { letters: ["th"], set: "overlay.decision" },
+        { roles: ["stance"], set: "overlay.want" },
+        { roles: ["stance"], set: "overlay.plan" },
+        { roles: ["stance"], set: "overlay.decision" },
       ],
       partner: {
         side: "after",
@@ -213,8 +213,8 @@ export const grammar = {
         adjacent: true,
         slot: {},
         except: [
-          { host: { letters: ["th"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true },
-          { host: { letters: ["th"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true },
+          { host: { roles: ["stance"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true },
+          { host: { roles: ["stance"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true },
         ],
       },
       status: "closed",

@@ -12,7 +12,7 @@ export const grammar = {
       // `thomam` is written out below, for its cite on #may; `thomal` and `thomar` come from this row.
       id: "overlay.may.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.may" }],
+      slots: [{ roles: ["stance"], set: "overlay.may" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
@@ -42,7 +42,7 @@ export const grammar = {
     {
       id: "overlay.may.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.may", root: "may" }],
+      slots: [{ roles: ["stance"], set: "overlay.may", root: "may" }],
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
       status: "allowed",
       cite: [{ anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." }, { anchor: "knowing.md#may", quote: "MAY = `oma` + ending as a `/th/` stance word: \"could be so\"; claims neither that it happens nor why you think so." }, { anchor: "knowing.md#may", quote: "Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening)." }],
@@ -61,7 +61,7 @@ export const grammar = {
       id: "directiveMay",
       shape: "predicate",
       rejection: "directiveMay",
-      slots: [{ letters: ["th"], set: "overlay.may" }],
+      slots: [{ roles: ["stance"], set: "overlay.may" }],
       predicate: "enforceDirectiveRemarks",
       status: "closed",
       decision: "D-77",

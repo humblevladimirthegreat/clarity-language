@@ -197,7 +197,7 @@ export const grammar = {
       shape: "word",
       rejection: "numberPlural",
       slotsList: "allowed",
-      slots: [{ letters: ["z", "d", "b"], family: ["number"], body: { markers: ["re"], groupCount: { min: 1 } } }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], family: ["number"], body: { markers: ["re"], groupCount: { min: 1 } } }],
       status: "allowed",
       message: "a number takes -x only as a plural label (z_90x)",
       cite: [{ anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." }, { anchor: "digit-strings.md#digit-strings", quote: "Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`." }],

@@ -24,7 +24,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
-          { name: "stance", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+          { name: "stance", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
         ],
       },
       predicate: "isZoneStance",
@@ -147,13 +147,13 @@ export const grammar = {
       idKey: "hookJob:zone",
       shape: "placement",
       summary: "WANT, PLAN, or DECISION after a holder zone of uom: the holder's intention the event goes against",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       placement: {
         scope: "clause",
         positions: [
           { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
-          { name: "holder", slot: { letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
-          { name: "intention", slot: { letters: ["th"] }, min: 1, max: 1 },
+          { name: "holder", slot: { roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
+          { name: "intention", slot: { roles: ["stance"] }, min: 1, max: 1 },
         ],
       },
       status: "allowed",
@@ -178,7 +178,7 @@ export const grammar = {
     {
       id: "overlay.mirative.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.mirative" }],
+      slots: [{ roles: ["stance"], set: "overlay.mirative" }],
       eachMember: true,
       memberId: "overlay.{member}.th",
       reads: { class: "frame:mirative", family: "mirative", classKey: "overlay:mirative:th", reach: "clause" },

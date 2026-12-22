@@ -249,7 +249,7 @@ export const grammar = {
       shape: "partner",
       rejection: "sameRoleExtraNoun",
       slots: [{ kind: "hook", reading: ["sameRole"] }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"] } },
       status: "closed",
       decision: "D-66",
       site: "same-role-words.md#before-and-after",

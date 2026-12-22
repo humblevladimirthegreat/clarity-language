@@ -13,7 +13,7 @@ export const grammar = {
     {
       id: "overlay.evidential.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.evidential" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.evidential" }],
       eachMember: true,
       memberId: "overlay.{member}.w",
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:w", reach: "adjective" },
@@ -42,7 +42,7 @@ export const grammar = {
     {
       id: "overlay.residue.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.residue", root: "residue" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.residue", root: "residue" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`zazozon waram gadamul vowurol.` = walks, still tired." }],
@@ -56,7 +56,7 @@ export const grammar = {
     {
       id: "overlay.former.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "former" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.formerClimate", root: "former" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "FORMER `welam`" }],
@@ -72,7 +72,7 @@ export const grammar = {
     {
       id: "overlay.may.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.may" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.may" }],
       eachMember: true,
       memberId: "overlay.{member}.w",
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:w", reach: "adjective" },
@@ -96,7 +96,7 @@ export const grammar = {
     {
       id: "overlay.notional.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.notional" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.notional" }],
       eachMember: true,
       memberId: "overlay.{member}.w",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:w", reach: "adjective" },

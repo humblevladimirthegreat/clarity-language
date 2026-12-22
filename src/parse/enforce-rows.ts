@@ -14,10 +14,11 @@ import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
-import { checkSlot, type SlotTables, slotMatches, slotRoles, unitMatches, unitWord } from "./slot-match.js";
+import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "./number-body.js";
 import { ENDING } from "./ending-jobs.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { ROLE, roleOfCodeIn, roleSpelling } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -78,14 +79,14 @@ const ROWS = new Map<string, ConstructionRow>(expandFiles(GRAMMAR_FILES).flatMap
 // names one row; a hit still checks the asked shape, since a string key built per call cost a hot path.
 const CHECKED = new Map<string, RejectionRow>();
 
-// The word rules of the grammar files (`wordRules`): the letters a feature goes on.
+// The word rules of the grammar files (`wordRules`): the roles a feature goes on.
 const WORD_RULES = new Map<string, WordRule>(GRAMMAR_FILES.flatMap((file) => (file.wordRules ?? []).map((rule) => [rule.id, rule] as const)));
 
-/** Whether the word rule `id` lists the role `pos`: a rule no file holds, or one with no letters, is a build error, not a pass. */
+/** Whether the word rule `id` lists the role `pos`: a rule no file holds, or one with no roles, is a build error, not a pass. */
 export function wordRuleAllows(id: string, pos: Pos | undefined): boolean {
-  const letters = WORD_RULES.get(id)?.letters;
-  if (!letters) throw new Error(`word rule ${id}: no grammar file holds it with letters`);
-  return pos !== undefined && slotRoles(letters).includes(pos);
+  const roles = WORD_RULES.get(id)?.roles;
+  if (!roles) throw new Error(`word rule ${id}: no grammar file holds it with roles`);
+  return pos !== undefined && roles.includes(pos);
 }
 
 /** The row the grammar files hold under `id` (a set row's member rows by their own ids), or none. */
@@ -115,24 +116,30 @@ export type Opening = { max?: number | undefined; when?: Partner | undefined };
 let openings: Map<OpeningPosition, Opening> | undefined;
 
 /**
- * A partner read on the unit right after the word, by its letters only (a noun phrase's level): a required or forbidden
+ * A partner read on the unit right after the word, by its roles only (a noun phrase's level): a required or forbidden
  * adjacent partner after it. Any other field is a build error that names the row.
  */
 function checkUnitPartner(id: string, partner: Partner): void {
   const extra = Object.keys(partner).filter((key) => !["side", "need", "adjacent", "slot"].includes(key));
-  const slotExtra = Object.keys(partner.slot).filter((key) => key !== "letters" && key !== "bl");
+  const slotExtra = Object.keys(partner.slot).filter((key) => key !== "roles" && key !== "bl");
   if (extra.length || slotExtra.length || partner.side !== "after" || !partner.adjacent || partner.need === "optional") {
-    throw new Error(`grammar row ${id}: a partner on the next unit is read only as required or forbidden, adjacent, after the word, by its letters and bl`);
+    throw new Error(`grammar row ${id}: a partner on the next unit is read only as required or forbidden, adjacent, after the word, by its roles and bl`);
   }
 }
 
 /** The unit right after a word, as a partner checked by `checkUnitPartner` reads it: its letter (a noun phrase's level), and whether it is a `bl-` phrase. */
 export type NextUnit = { letter?: string | undefined; bl?: boolean | undefined };
 
+/** Whether the role a next unit's letters spell is one of `roles`: a unit with no letters, or letters that spell no role, is none. */
+const listedRole = (roles: readonly Pos[], letter: string | undefined): boolean => {
+  const role = letter === undefined ? undefined : roleOfCodeIn(letter);
+  return role !== undefined && roles.includes(role);
+};
+
 /** Whether a partner checked by `checkUnitPartner` stands right after the word: `next` is the next unit, or none. */
 export function unitPartnerFound(partner: Partner, next: NextUnit | undefined): boolean {
   if (!next) return false;
-  if (partner.slot.letters && !(partner.slot.letters as readonly string[]).includes(next.letter ?? "")) return false;
+  if (partner.slot.roles && !listedRole(partner.slot.roles, next.letter)) return false;
   return !partner.slot.bl || Boolean(next.bl);
 }
 
@@ -251,7 +258,7 @@ function checkAfterRow(row: RejectionRow): void {
     refuse("the parser reads the word after it only as an adjacent partner after it, required or forbidden, with no scope");
   }
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
-    refuse("the parser reads a partner after the word with no count, ending condition, skipped letters or agreement");
+    refuse("the parser reads a partner after the word with no count, ending condition, skipped roles or agreement");
   }
   for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : [])]) checkSlot(row.id, slot);
   if (partner.amount) checkSlot(row.id, partner.amount);
@@ -340,7 +347,7 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
       refuse("the parser tests the word after it only as an adjacent partner after it, required or forbidden, with no scope");
     }
     if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
-      refuse("the parser tests a partner after the word with no count, ending condition, skipped letters, agreement or except");
+      refuse("the parser tests a partner after the word with no count, ending condition, skipped roles, agreement or except");
     }
     for (const slot of [...found.slots, partner.slot, ...(partner.amount ? [partner.amount] : []), ...(partner.amountOn ? [partner.amountOn] : [])]) checkSlot(id, slot);
     row = found;
@@ -405,7 +412,7 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   const partner = row.partner;
   if (row.shape === "partner" && !partner) refuse("a partner row with no partner");
   if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree || partner.amount || partner.amountOn)) {
-    refuse("the parser reads a partner with no count, ending condition, skipped letters, exception, agreement or amount");
+    refuse("the parser reads a partner with no count, ending condition, skipped roles, exception, agreement or amount");
   }
   // At a position the sites give the word before, and at a unit position the units after; over a scope the partner is any other word of it.
   const unitSites = (row.at ?? []).filter((at) => SITED_POSITIONS.includes(at)).every((at) => UNIT_POSITIONS.includes(at));
@@ -566,21 +573,23 @@ export function enforceMainClause(units: readonly Unit[], tables: ClassifyTables
   enforceScope("mainClause", units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : [])), tables);
 }
 
-/** The phrase role a unit fills: an `np` its level, `v` a verb phrase, `g` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */
-export function unitRole(unit: Unit): string | undefined {
-  // A row's role is its letters (forms-job-role-letters-rows removes this).
-  if (unit.kind === "np") return roleCode(unit.coord.level);
-  if (unit.kind === "vp") return "v";
-  if (unit.kind === "predicate" || unit.kind === "gCoord") return "g";
+/** The phrase role a unit fills: an `np` its level, `verb` a verb phrase, `adjective` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */
+export function unitRole(unit: Unit): Pos | undefined {
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return ROLE.verb;
+  if (unit.kind === "predicate" || unit.kind === "gCoord") return ROLE.adjective;
   return undefined;
 }
+
+/** The roles a count's error names, as the page spells them (`z + d`). */
+const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => roleSpelling(role, defaultFormInventory())).join(" + ");
 
 /**
  * What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more
  * than one; in a clause, the edges of the island of clauses it holds (`islandClauseWhole`), else the row's own detail.
  */
-const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly string[]) => string | undefined>> = {
-  island: (units, roles) => (units.length === 0 ? "{ }" : roles.length > 1 ? `{ … } (${roles.join(" + ")})` : "{ … }"),
+const COUNT_DETAIL: Partial<Record<Scope, (units: readonly Unit[], roles: readonly Pos[]) => string | undefined>> = {
+  island: (units, roles) => (units.length === 0 ? "{ }" : roles.length > 1 ? `{ … } (${spellRoles(roles)})` : "{ … }"),
   clause: (units) => (units.some((unit) => unit.kind === "island" && islandClauseGroup(unit.island.units)) || !clauseHasOneIsland(units) ? "{ … }" : undefined),
 };
 
@@ -653,7 +662,7 @@ function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[], table
     throw new ConstructionError(row.rejection, COUNT_DETAIL[scope]?.(counted, key === "distinctRoles" ? roles : []) ?? (detail() || row.rejection));
   };
   if (key === "distinctRoles") {
-    if ((min !== undefined && roles.length < min) || (max !== undefined && roles.length > max)) raise(() => roles.join(" + "));
+    if ((min !== undefined && roles.length < min) || (max !== undefined && roles.length > max)) raise(() => spellRoles(roles));
     return;
   }
   const byKey = new Map<string, Unit[]>();
@@ -740,7 +749,7 @@ export const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
 const sidesRows = new Map<string, RejectionRow>();
 
 /**
- * A both-sides row as the parser reads it: an adjacent partner on each side that agree, passing over the `skip` letters
+ * A both-sides row as the parser reads it: an adjacent partner on each side that agree, passing over the `skip` roles
  * on both sides or on `skipSide` only; any other field is a build error.
  */
 function checkSidesRow(row: RejectionRow): void {
@@ -755,7 +764,7 @@ function checkSidesRow(row: RejectionRow): void {
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || partner.amount || partner.amountOn || (partner.scope !== undefined && partner.scope !== "unitList")) {
     refuse("the parser reads a both-sides partner with no count, ending condition, exception or amount, in its unit list");
   }
-  if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip letters are passed over on, and the partner has no skip");
+  if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip roles are passed over on, and the partner has no skip");
 }
 
 function sidesRow(id: string): RejectionRow {
@@ -769,7 +778,7 @@ function sidesRow(id: string): RejectionRow {
 
 /**
  * Runs a both-sides partner row (by id) on a word its slots pick out: the nearest word on each side, passing over the
- * partner's `skip` letters (on `skipSide` only, when it is given), must be there (`required`) and agree (`agree`); an
+ * partner's `skip` roles (on `skipSide` only, when it is given), must be there (`required`) and agree (`agree`); an
  * `optional` partner is checked only when both are there. The error names the span: the nearest word on each side
  * that is there, around the word (`zazozon oer wemem`; `zazozon oer` with nothing after).
  */
@@ -791,7 +800,7 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides, tables: Cl
   const partner = row.partner!;
   const agree = AGREE[partner.agree!];
   const nearest = (words: readonly LexWord[], side: "before" | "after") => {
-    const skip = partner.skipSide === undefined || partner.skipSide === side ? partner.skip && slotRoles(partner.skip) : undefined;
+    const skip = partner.skipSide === undefined || partner.skipSide === side ? partner.skip : undefined;
     return words.find((w) => !(w.pos !== undefined && skip?.includes(w.pos)));
   };
   const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word, undefined, undefined, tables) ? word : undefined);
