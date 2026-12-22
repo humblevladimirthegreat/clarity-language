@@ -30,6 +30,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { morphPairsMatching, reglossMarkdown, type ReglossEdit } from "../regloss.js";
 import { followPairs, followProse, mergeFollowPairs, type FollowPairs } from "./follow.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { retieCore } from "./rebuild.js";
 import { asRetieTables, type RetieTables } from "./tables.js";
 import { isSolverEncoding, rewriteEncodingAtoms, unreadableHits, unreadableReason } from "./unreadable.js";
@@ -121,8 +122,9 @@ export function rewriteMarkdown(
             const direct = base(core, at);
             const cut = /^([a-z]+)(…?)$/.exec(core);
             if (direct != null || !cut) return direct;
-            const filled = base(`${cut[1]}l`, at);
-            return filled?.endsWith("l") ? `${filled.slice(0, -1)}${cut[2]}` : null;
+            const filler = endingCode(ENDING.concrete);
+            const filled = base(`${cut[1]}${filler}`, at);
+            return filled?.endsWith(filler) ? `${filled.slice(0, -filler.length)}${cut[2]}` : null;
           }
         : base;
     const out = rewritePlainTokens(text, rewrite, index, changes);
