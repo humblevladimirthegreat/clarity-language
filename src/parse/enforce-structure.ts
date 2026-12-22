@@ -22,6 +22,7 @@ import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
 import { memberSpelling } from "./set-jobs.js";
+import { HOSTED, frontSpelling } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
 
 /**
@@ -947,9 +948,9 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
       if (isUserReply(body.clause, tables.inventory)) {
         const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
-        // The genitive hook as this inventory spells it (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
-        const hook = memberSpelling("closed.discourseHook", "rewordOpen", tables.inventory);
-        const found = users.length === 0 ? `no ${hook} + bl-` : `${users.length} ${hook} + bl- pairs`;
+        // The genitive hook and the hosted front as this inventory spells them (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
+        const pair = `${memberSpelling("closed.discourseHook", "rewordOpen", tables.inventory)} + ${frontSpelling(HOSTED, tables.inventory)}-`;
+        const found = users.length === 0 ? `no ${pair}` : `${users.length} ${pair} pairs`;
         if (users.length !== 1) throw new ConstructionError("genitiveHost", `${clauseText(body.clause)} (${found} in the sentence before)`);
       }
     });

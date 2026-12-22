@@ -30,7 +30,7 @@ import type {
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { codeInventory, spellCode } from "./word-codes.js";
-import { frontOf, frontSpelling } from "./leaf-front.js";
+import { frontOf, frontSpelling, HOSTED } from "./leaf-front.js";
 import { actWord, isDigitless, joinHook, kindSeries, scaleSeries, timeHooks } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -1210,7 +1210,7 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : `${letter === ROLE.adverb ? "an" : "a"} /${letter === ROLE.adjective ? "ɡ" : roleSpelling(letter, inventory)}/ word`)).join(" and ");
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : letterWord(roleSpelling(letter, inventory)))).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));
@@ -1219,6 +1219,11 @@ export function fillAnswers(
     }
   });
   return { answers, ...(held !== undefined ? { heldRejection: { rejection: "replyHookMismatch", detail: held } } : {}) };
+}
+
+/** A word named by its role letter's sound: *an /h/ word*, *a /ɡ/ word*. */
+function letterWord(letter: string): string {
+  return `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`;
 }
 
 /** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */
@@ -1249,7 +1254,7 @@ function hookMismatch(pair: { question: Utterance; index: number; blanks: readon
   const genitive = (hook: LexWord) => isGenitiveHookWord(hook, inventory);
   if (said.some(([, hook]) => genitive(hook)) && ![...asked.values()].some(genitive)) return undefined;
   const reply = said.map(([word, hook]) => `${hook.raw} ${word.raw}`).join(" ");
-  return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a bl- word)`;
+  return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a ${frontSpelling(HOSTED, inventory)}- word)`;
 }
 
 /** The roles a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */

@@ -4,6 +4,7 @@
  * doc examples picked by shared constructions, and the task. Pure: the example index and the
  * label glosses come in from llm-examples.ts.
  */
+import { frontCode, type LeafFront } from "./leaf-front.js";
 import { MORPH_FORM_SUFFIXES } from "./morph-gloss-labels.js";
 import { ROLE_PART } from "./morph-gloss-tables.js";
 
@@ -37,22 +38,22 @@ export const GLOSS_READER = {
     "Count the items before the join word. With exactly one, a closed join says that one item is the whole list: `[z-X | z-and]` = just X, no one else; `[d-cup | d-and]` = just a cup, nothing more. This is not associates: `z-X-x` (trailing `-x`) is X and their people. Only `.open` leaves a list open.",
     "`LABEL[ … ]` is a package: `CITE[…]` quoted wording, `ASIDE[…]` a side remark, `SCOPE[…]` a group that a word scopes over, `NAME[…]` a titled phrase. `OPAQUE[\"…\"]` is a foreign word or raw writing: keep it as written.",
   ],
-  /** One line per written prefix (clause.md#role-letters), plus prefix-less hooks under `""`. */
+  /** One line per front a leaf can have, by its job (clause.md#role-letters), plus prefix-less hooks under `hook`. */
   prefixes: {
-    y: "a turn word before the sentence: a call (`y-Azozon` = Azozon, …), a reaction, yes / no, or the speech act (`y-question` asks, `y-command` orders)",
-    z: "subject: who acts, or who or what the sentence is about",
-    d: "direct object: who or what is acted on",
-    b: "extra noun: the one the act is to or for",
-    bl: "extra noun locked to the relation word right before it, which it completes (`[in | bl-house]`)",
-    v: "verb",
-    g: "adjective. After a noun in a bracket it describes that noun; alone in a clause with no verb it is what the subject is (`z-dog | g-big` = the dog is big)",
-    gl: "adjective written before the noun it describes",
-    w: "detail (often degree) on the next `g-`, `h-`, or `th-` word",
-    h: "adverb: how, when, where; with a `bl-` noun in its bracket, a relation (`[h-while | bl-month]`). A plan, decision, try, ability, say word, RESIDUE or FORMER on `h-` covers the whole sentence; a plan or decision does not say the act happens",
-    th: "what is in a mind: by default the speaker's stance on the claim (how they know it, how sure they are, why, what for, as if, a want, a plan, a decision, a feeling), never the subject's: `z-X | th-WANT-these-days | v-sing` = I want X to sing, and `z-X | th-plan-itinerary | v-go` = I plan for X to go. In a question a bare want, plan, or decision is the listener's: `y-question | z-listener | v-walk | th-WANT-these-days` = do you want to walk? With a person joined to a channel (`th-CLUES-Azozon`), that person's view",
-    x: "links this sentence to the one before (`x-however`), or names the topic",
-    "": "no prefix: a hook. Between two words of the same role it relates them, and the right one is what holds: `d-tea | instead | d-coffee` = coffee instead of tea. With a `bl-` noun in its bracket it is a relation (`[from | bl-dog]`)",
-  } as Record<string, string>,
+    act: "a turn word before the sentence: a call (`y-Azozon` = Azozon, …), a reaction, yes / no, or the speech act (`y-question` asks, `y-command` orders)",
+    subject: "subject: who acts, or who or what the sentence is about",
+    object: "direct object: who or what is acted on",
+    extraNoun: "extra noun: the one the act is to or for",
+    hosted: "extra noun locked to the relation word right before it, which it completes (`[in | bl-house]`)",
+    verb: "verb",
+    adjective: "adjective. After a noun in a bracket it describes that noun; alone in a clause with no verb it is what the subject is (`z-dog | g-big` = the dog is big)",
+    leftBound: "adjective written before the noun it describes",
+    nextDescriber: "detail (often degree) on the next `g-`, `h-`, or `th-` word",
+    adverb: "adverb: how, when, where; with a `bl-` noun in its bracket, a relation (`[h-while | bl-month]`). A plan, decision, try, ability, say word, RESIDUE or FORMER on `h-` covers the whole sentence; a plan or decision does not say the act happens",
+    stance: "what is in a mind: by default the speaker's stance on the claim (how they know it, how sure they are, why, what for, as if, a want, a plan, a decision, a feeling), never the subject's: `z-X | th-WANT-these-days | v-sing` = I want X to sing, and `z-X | th-plan-itinerary | v-go` = I plan for X to go. In a question a bare want, plan, or decision is the listener's: `y-question | z-listener | v-walk | th-WANT-these-days` = do you want to walk? With a person joined to a channel (`th-CLUES-Azozon`), that person's view",
+    joiner: "links this sentence to the one before (`x-however`), or names the topic",
+    hook: "no prefix: a hook. Between two words of the same role it relates them, and the right one is what holds: `d-tea | instead | d-coffee` = coffee instead of tea. With a `bl-` noun in its bracket it is a relation (`[from | bl-dog]`)",
+  } satisfies Record<LeafFront | "hook", string>,
   /** Part names in `REACH-PART-verb` and pointers (roles.md#role-compounds, role-parts.md#content-of-the-event). */
   roles: {
     agent: "the doer",
@@ -143,8 +144,8 @@ export function renderCore(): string {
   const lines: string[] = ["## How to read the gloss", ""];
   for (const line of GLOSS_READER.layout) lines.push(`- ${line}`);
   lines.push("", "Each word is `prefix-english`. The prefix is the word's job:", "");
-  for (const [prefix, text] of Object.entries(GLOSS_READER.prefixes)) {
-    lines.push(prefix ? `- \`${prefix}-\` ${text}` : `- ${text}`);
+  for (const [front, text] of Object.entries(GLOSS_READER.prefixes) as [LeafFront | "hook", string][]) {
+    lines.push(front === "hook" ? `- ${text}` : `- \`${frontCode(front)}-\` ${text}`);
   }
   lines.push("", "Parts (in `REACH-PART-verb` and `←REACH-PART.same`):", "");
   lines.push(

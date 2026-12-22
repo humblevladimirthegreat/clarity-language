@@ -11,6 +11,7 @@
 import { defaultFormInventory, formOfJob, type FormInventory } from "../forms/inventory.js";
 import { ENDING_SET } from "./ending-jobs.js";
 import { codeSets } from "./word-codes.js";
+import { ROLE_SET } from "./role-jobs.js";
 import { longestFirst, returned } from "./word-members.js";
 import { renderShapeRules } from "./word-shape-rules.js";
 
@@ -88,6 +89,15 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
       const byCode = members.map(({ job }) => `${JSON.stringify(returned(ENDING_SET, job, "code"))}: ${JSON.stringify(job)}`);
       const bySpelling = members.map(({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(job)}`);
       return `  const ENDING_JOBS = { ${byCode.join(", ")} };\n  const ENDING_JOBS_SPELLED = { ${bySpelling.join(", ")} };\n`;
+    },
+  },
+  {
+    // Each role's job by its code, for the hand-written test of a body by the word's role (`bodyPosOk`): a word's role is
+    // its job (grammar-tables.md#code-table).
+    name: "ROLE_JOBS",
+    render: (inventory) => {
+      const byCode = longestFirst(inventory, ROLE_SET).map(({ job }) => `${JSON.stringify(returned(ROLE_SET, job, "code"))}: ${JSON.stringify(job)}`);
+      return `  const ROLE_JOBS = { ${byCode.join(", ")} };\n`;
     },
   },
   {
