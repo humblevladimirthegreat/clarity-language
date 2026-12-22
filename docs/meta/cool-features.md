@@ -26,7 +26,7 @@ Not yet posted. Read the owning grammar page before drafting.
 
 ### Enough/Too Are Measured Against a Need
 
-Ageben has no standalone word for "enough" or "too". In English, "the tea is too hot" sounds like a fact about the tea, but it's really your judgment about it relative to your need. So in Ageben you compare the amount against a need instead.
+Ageben has no standalone word for "enough" or "too". In English, "the tea is too hot" sounds like a fact about the tea, but it's really your judgment about it with respect to your need/purpose. So in Ageben you compare the amount against that need instead.
 
 The needs are the Sake words: nine psychological payoffs (autonomy, competence, understanding, purpose, relatedness, beneficence, pleasure, physical, or unspecified). You put a sake word where English would put "than…", then say whether the amount is equal to what that sake needs (enough), more than it (too much), or less (not enough).
 

@@ -32,19 +32,24 @@ begin a driver session
 -allow wl- for right-placed modifier. especially useful for plus-minus-bound-on-w. also reconsider banning w numbers
 -epic auditor
 -remove start/resume from runner UI
--investigate botched small-stories-skip-retro
 -clearer view on what optimize is doing
 -view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
--(after forms-word-grammar) do phase 1 of forms-word-shapes in session so that the rest of the story can be defined and sized
--runner-ui restart button
+-check why ui button presses take seconds to update
 -codebase glossary
--make the dev tooling model-agnostic
 -review suspicious use of regex (likely means we need better structure)
--runner ui: move usage to top of runner card, also show usage since 6am for the day (local time zone)
--runner ui read only mode that can be used by agents, server rejects all put/post/delete
 -surface cache misses due to locks/wait
 -do exhaustive (subagent led) review to reconsider closed/unassigned forms. New ideas should be written to ideas/agent-created
--migrate to ts 7.1 once stable and lints support it, revise effect v4 epic accordingly
+-We can upgrade to 7.1 once @typescript-eslint/parser publishes a stable release whose peer range includes typescript@7 and vue-tsc ships a stable version built on @vue/language-core 4. Update the effect v4 accordingly (includes migrating our own lints)
+-audit forms-from-rows, does everything generalize. Are there anything that looks unnecessarily specific cases where a general one would do?
+-audit design-search, does it appropriately use forms-from-rows?
+-full auto mode (auto resolves medium decisions, researches low decisions)
+-change style writer to opus
+
+RUNNER UI
+-runner ui: remove next cards from runner pane, instead highlight yellow "next when this ends"
+-add copy button for story ids
+-reset memory guard in Measure from now. 
+-move peak context from done stories top view to inside 
 
 epic order (used later by):
 0. shared-interpretation
