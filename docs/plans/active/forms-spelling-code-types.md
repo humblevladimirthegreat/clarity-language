@@ -1,20 +1,20 @@
 # A spelling and a code as two types
 
-**Status:** `IN PROGRESS`, 2026-12-22, phase 1 done (C1 and C2).
+**Status:** `IN PROGRESS`, 2026-12-22, phase 2: C3 done, C4 done but for D8's drill.
 
-**Landable cut:** C2: D1, D2 and D5 hold through it.
+**Landable cut:** C3: D1, D2, D3, D4 and D5 hold through it.
 
 ## Work map
 
 - D1 (two distinct types, a type test in both directions): C2, holds.
 - D2 (every exported function of `inventory.ts` and `word-codes.ts` typed; a code read by a function that takes a code): C2, holds.
-- D3 (no `codeInventory()` call outside the code-typed functions; each `defaultFormInventory()` call marked; a build check): the calls are gone (C2); the markers and the check are C3, open.
-- D4 (no cast to either type outside their module; a build check): no such cast is left by `grep`; the check is C3, open.
+- D3 (no `codeInventory()` call outside the code-typed functions; each `defaultFormInventory()` call marked; a build check): C3, holds.
+- D4 (no cast to either type outside their module; a build check): C3, holds.
 - D5 (the word parser gives a hook word its members; `hookShape` and the cast gone; a test under a trade of a hook set alone): C1, holds.
-- D6 (the reproduction fails to compile at `joinOverlayShape`): C4, open.
-- D7 (the code table section states the types, their inventories and the boundary functions): C4, open.
+- D6 (the reproduction fails to compile at `joinOverlayShape`): C4, holds.
+- D7 (the code table section states the types, their inventories and the boundary functions): C4, holds.
 - D8 (`npm run forms -- --drill --compare` passes, the baseline unchanged): C4, open.
-- D9 (`npm run engine-diff -- --diff` reports no reading changed): C4, open.
+- D9 (`npm run engine-diff -- --diff` reports no reading changed): C4, holds.
 
 Clusters:
 
@@ -27,6 +27,10 @@ Clusters:
 
 - D1: phase 1, `src/forms/spelling.test.ts`.
 - D2: phase 1, the type check.
+- D3 and D4: phase 2, `npm run lint:inventory-sides` (the build's `lint inventory sides`) and `scripts/lint-inventory-sides.test.ts`.
+- D6: phase 2, the errors under **Facts**.
+- D7: phase 2, `grammar-tables.md#code-table`.
+- D9: phase 2, `npm run engine-diff -- --diff`: 0 differences against the fork from `main` (9b72fa876).
 - D5: phase 1, `src/parse/word-grammar.test.ts` (*gives a hook word its members under a trade of a hook set alone, with no classify*).
 
 ## Closed files
@@ -46,11 +50,15 @@ Clusters:
 - `src/realize/words.ts`
 - `src/realize/lists.ts`
 - `src/realize/meaning.test.ts`
+- `scripts/lint-inventory-sides.ts`
+- `scripts/lint-inventory-sides.test.ts`
+- `scripts/lib/line-markers.ts`
+- `scripts/lint-typed.ts`
+- `docs/meta/grammar-tables.md`
 
 ## Clusters left
 
-- C3 (D3, D4): a new `scripts/lint-inventory-sides.ts` with its test, wired into the build as `lint fallbacks` is (`scripts/lint-typed.ts`, or a job in `scripts/lib/build-jobs.ts`), and a `lint:` script in `package.json`. It fails on a `defaultFormInventory()` call outside `src/forms/inventory.ts` with no `// default inventory: <reason>` on its line or the line above, on that name used without a call (an alias would hide one), on a bare marker, and on a type assertion whose type names `Spelling` or `Code` outside `src/forms/spelling.ts`. Test files are left out. Then a marker at each of the 81 calls left under `src/`, by script: list them with `grep -rnE "defaultFormInventory\(\)" src --include='*.ts' --exclude='*.test.ts'`. Most are in `src/parse/inspect.ts`, `src/forms/drill-sets.ts` and `src/forms/code-respell.ts`.
-- C4 (D6, D7, D8, D9): `docs/meta/grammar-tables.md` (the section `code-table`), then the reproduction, the full drill and the engine diff.
+- C4 (D8): the full drill's comparison, on this branch and on the fork from `main`.
 
 ## Open files
 
@@ -67,6 +75,8 @@ None.
 - The story says a trade of a hook set alone changes no word block. That holds only for the hooks on **-n** (`an`, `en`): `HookedJoinHook` and `EXTRA_NOUN_HOOKS` spell the others.
 - Drilled after C2, each with 0 differences: `overlay.joinRelation`, `overlay.listVerb`, `overlay.evidential`, `closed.pronoun`, `closed.turn`, `closed.discourseHook`, `parser.HOOK_EXTRA_NOUN`, `parser.JOIN_SERIES_CONSTRUCTIONS`, `parser.WORD_ENDING_CONSTRUCTIONS`, `parser.JOIN_BY_POS`. The full drill and the engine diff have not run.
 - D8: `--compare` exits 1 on those sets because three text counts grew (`parser.WORD_ENDING_CONSTRUCTIONS` 8234 to 8264), with 0 differing. The baseline (`e95b24487`) is 21 grammar commits older than this branch's fork, and this branch adds no example, so the drift looks like `main`'s; running the compare at the fork would settle it.
+
+- D6: `joinOverlayShape` in a scratch copy of `src/parse/classify.ts`, type-checked with the tree. With `const job = jobOfCodeIn(set, senseForm);`: *TS2345 Argument of type 'Spelling' is not assignable to parameter of type 'Code'. … Type '"spelling"' is not assignable to type '"code"'.* With the story's line, `jobOfFormIn(codeInventory(), set, senseForm)`: *TS2724 '"../forms/inventory.js"' has no exported member named 'codeInventory'.* As the function is, no error.
 
 ## Decisions settled
 
