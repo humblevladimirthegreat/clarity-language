@@ -82,7 +82,7 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   turnWord: { fn: turnWord, stays: "reader", why: "the walk of a call or reaction with its modifiers; it hands the `w` words before a reaction to the visitor" },
 
   // ---- rules of the resolve stage ----
-  fillAnswers: { fn: fillAnswers, stays: "resolve", why: "the reply after a fill-ask question fills its blank, its letters against the blank's across sentences" },
+  fillAnswers: { fn: fillAnswers, stays: "resolve", why: "the reply after a fill-ask question fills its blank, its letters against the blank's across sentences, and a hooked `bl-` blank's hook (`replyHookMismatch`)" },
   isQuestionForce: { fn: isQuestionForce, stays: "resolve", why: "at the utterance's exit, a question tone on a turn whose act word is no question word sets the ask kind" },
   resolveVisitor: { fn: resolveVisitor, stays: "resolve", why: "every utterance gets a question type, `none` with no question act word" },
   verblessKind: { fn: verblessKind, stays: "resolve", why: "the kind of a verbless body, which no slot or shape states" },
