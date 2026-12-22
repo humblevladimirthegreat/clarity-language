@@ -380,7 +380,7 @@ Source: [causation.md](/because-and-iff#choosing-a-hinge), [relations.md](/relat
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-85](design-decisions.md)):** Spellings: `zazozon wohevem yamul.`, `zalazun wohevem vudurum.`; parser: `unpickedHost`. Row `unpickedHost`.
 - **closed ([D-87](design-decisions.md)):** Spellings: `zahelan wohevem thomal vagamul.`, `zahelan wohevem thomar vagamul.`, `zazozon vezuyol darl gohevem zalazun vehohel.`; parser: `unpickedEnding`. Row `unpickedEnding`.
-- **closed ([D-86](design-decisions.md)):** Spellings: `zalazun wohevem welazem gonumul.`, `zalazun wohevem gonumum.`; parser: `unpickedContent`. Row `unpickedContent`.
+- **closed ([D-86](design-decisions.md)):** Spellings: `zalazun wohevem welazem gonumul.`, `zalazun wohevem wohalal gonumul.`, `zalazun wohevem gonumum.`; parser: `unpickedContent`. Row `unpickedContent`.
 <!-- /generated -->
 
 An **-r** grade on a closed root without its own **-r** would take away the live whole-stem resume ([design-decisions § Closed-root endings](design-decisions.md#closed-root-endings)). **-l** on a closed root follows its family. On words that take a B (hooks, same-role words, clause hinges) it is the closed ending, *B is the whole of it*, except *because* (`thahul`, *broke a norm*). It is the settled end of the [settled-to-passing scale](/knowing#settled-to-passing) on the phasals and channels (`havel`, `ubol`).
