@@ -8,6 +8,7 @@ import { spell } from "../../interpret/reply.js";
 import type { Claim, Reading, Term } from "../../interpret/types.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { ENDING } from "../../parse/ending-jobs.js";
+import { ROLE, roleCode, type RoleJob } from "../../parse/role-jobs.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, rootOf, wordLeaf } from "../../realize/words.js";
 
@@ -36,25 +37,25 @@ export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file
  */
 export type ToolCall = { action: ActionClass; payload: string; agent: string; kind?: ResourceKind; folders?: readonly string[] };
 
-/** The leaf gloss on `-l` under `pos` of the published root with `sense`, the sense of `what`. */
-export function senseLeaf(pos: string, sense: string | undefined, what: string, tables: ClassifyTables): string {
+/** The leaf gloss on `-l` under `role` of the published root with `sense`, the sense of `what`. */
+export function senseLeaf(role: RoleJob, sense: string | undefined, what: string, tables: ClassifyTables): string {
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
-  const word = leaf(pos, root, ENDING.concrete, tables);
-  invariant(word !== undefined, () => `the root ${root} has no ${pos}- form`);
+  const word = leaf(roleCode(role), root, ENDING.concrete, tables);
+  invariant(word !== undefined, () => `the root ${root} has no ${roleCode(role)}- form`);
   return word;
 }
 
-/** An opaque span under role letter `pos`, as its leaf gloss. */
-export const span = (pos: string, payload: string): string => payloadGloss(pos, { bracket: "<", payload });
+/** An opaque span under `role`, as its leaf gloss. */
+export const span = (role: RoleJob, payload: string): string => payloadGloss(roleCode(role), { bracket: "<", payload });
 
 /** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
 function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {
-  const verb = senseLeaf("v", ACTION_SENSES[call.action], `the action class ${call.action}`, tables);
-  const agent = wordLeaf(`z${call.agent}`, tables);
+  const verb = senseLeaf(ROLE.verb, ACTION_SENSES[call.action], `the action class ${call.action}`, tables);
+  const agent = wordLeaf(`${roleCode(ROLE.subject)}${call.agent}`, tables);
   if (agent === undefined) throw new Error(`the agent's name ${call.agent} is no name word`);
-  return `${agent} | ${span("d", payload)} | ${verb}`;
+  return `${agent} | ${span(ROLE.object, payload)} | ${verb}`;
 }
 
 /**
@@ -88,8 +89,8 @@ export const literal = (term: Term | undefined, payload: string): boolean => ter
 /** What a payload's kind and folders say of it: *«payload» is a K*, and *«F» holds «payload»* for each folder it sits in. */
 export function payloadFacts(payload: string, about: { kind?: ResourceKind | undefined; folders?: readonly string[] | undefined }, tables: ClassifyTables): Fact[] {
   const facts: Fact[] = [];
-  if (about.kind !== undefined) facts.push({ gloss: `${span("z", payload)} | ${senseLeaf("g", KIND_SENSES[about.kind], `the kind ${about.kind}`, tables)}`, reads: (c) => literal(c.roles.subject, payload) });
-  const holds = senseLeaf("v", KIND_SENSES.folder, "the kind folder", tables);
-  for (const folder of about.folders ?? []) facts.push({ gloss: `${span("z", folder)} | ${span("d", payload)} | ${holds}`, reads: (c) => literal(c.roles.subject, folder) && literal(c.roles.object, payload), folder });
+  if (about.kind !== undefined) facts.push({ gloss: `${span(ROLE.subject, payload)} | ${senseLeaf(ROLE.adjective, KIND_SENSES[about.kind], `the kind ${about.kind}`, tables)}`, reads: (c) => literal(c.roles.subject, payload) });
+  const holds = senseLeaf(ROLE.verb, KIND_SENSES.folder, "the kind folder", tables);
+  for (const folder of about.folders ?? []) facts.push({ gloss: `${span(ROLE.subject, folder)} | ${span(ROLE.object, payload)} | ${holds}`, reads: (c) => literal(c.roles.subject, folder) && literal(c.roles.object, payload), folder });
   return facts;
 }

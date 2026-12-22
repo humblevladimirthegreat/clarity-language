@@ -29,6 +29,7 @@ import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, LEFT_BOUND } from "../parse/leaf-front.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -177,7 +178,7 @@ function spanValues(word: LexWord): Record<string, string> {
   if (close) values["close"] = close;
   if (word.pos) values["pos"] = word.pos;
   // A `/ɡ/` span's side (spans-as-words.md#gl-spans): `gl` before its noun; an after-noun span carries no side.
-  if (word.gl) values["side"] = "gl";
+  if (word.gl) values["side"] = frontCode(LEFT_BOUND);
   return values;
 }
 

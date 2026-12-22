@@ -6,6 +6,8 @@
  */
 import { unlessRejected } from "../parse/try-parse.js";
 import { parseWords } from "../parse/word.js";
+import { frontCode, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /**
  * One row of the error table. `prefix` swaps a word's role letter, `ending` its ending, `word` one whole
@@ -25,6 +27,21 @@ export type RecastRule = {
 /** `tier` 0: the whole input read another way (a typed gloss, the orthography fix); 1: a row for this error kind; 2: any other single edit. */
 export type NearMiss = { ageben: string; rule: string; tier: number; why?: string | undefined; source?: string };
 
+/** A seed row that swaps one word front for another, each read when the row is used, as the inventory spells it then. */
+function roleSwap(from: LeafFront, to: LeafFront, source: string): RecastRule {
+  return {
+    kind: "prefix",
+    get from() {
+      return frontCode(from);
+    },
+    get to() {
+      return frontCode(to);
+    },
+    errorKind: "*",
+    source,
+  };
+}
+
 /** Seed rows from the orthography and the word shape: swapped endings, `/b/` for `/d/`. */
 export const SEED_RULES: RecastRule[] = [
   ...(["l", "m", "n", "r"] as const).flatMap((from) =>
@@ -32,14 +49,22 @@ export const SEED_RULES: RecastRule[] = [
       .filter((to) => to !== from)
       .map((to): RecastRule => ({ kind: "ending", from, to, errorKind: "*", source: "word-endings.md#citation-forms" })),
   ),
-  { kind: "prefix", from: "b", to: "d", errorKind: "*", source: "clause.md#role-letters" },
-  { kind: "prefix", from: "d", to: "b", errorKind: "*", source: "clause.md#role-letters" },
-  { kind: "prefix", from: "bl", to: "b", errorKind: "*", source: "clause.md#extra-nouns" },
-  { kind: "front", from: "y", to: "", errorKind: "turnMidSentence", source: "speech-moves.md#turn-y" },
+  roleSwap(ROLE.extraNoun, ROLE.object, "clause.md#role-letters"),
+  roleSwap(ROLE.object, ROLE.extraNoun, "clause.md#role-letters"),
+  roleSwap(HOSTED, ROLE.extraNoun, "clause.md#extra-nouns"),
+  {
+    kind: "front",
+    get from() {
+      return frontCode(ROLE.act);
+    },
+    to: "",
+    errorKind: "turnMidSentence",
+    source: "speech-moves.md#turn-y",
+  },
 ];
 
-/** Role letters a bare word may have lost. */
-const ROLE_LETTERS = ["z", "d", "v", "b", "g", "h"];
+/** Roles whose letter a bare word may have lost. */
+const LOST_ROLES = [ROLE.subject, ROLE.object, ROLE.verb, ROLE.extraNoun, ROLE.adjective, ROLE.adverb] as const;
 const VOWELS = /^[aeiou]/;
 
 /** Orthography slips (phonology.md): capitals, `t` for `th`, a hyphen after the role letter. */
@@ -47,15 +72,16 @@ export function orthographyFix(text: string): string {
   return text
     .replace(/<[^>]*>|[^<]+/g, (chunk) => (chunk.startsWith("<") ? chunk : chunk.toLowerCase()))
     .replace(/<[^>]*>|[^<]+/g, (chunk) => (chunk.startsWith("<") ? chunk : chunk.replace(/t(?!h)/g, "th")))
-    .replace(/(^|[\s{(\[])(th|gl|bl|[zdbvgwhxy])-(?=[aeiou])/g, "$1$2");
+    .replace(new RegExp(`(^|[\\s{(\\[])(${frontPattern()})-(?=[aeiou])`, "g"), "$1$2");
 }
 
 /** Gloss tokens typed as a sentence (`z-dog v-chase`, or with ` | `), joined the way a morph gloss line writes them. */
 export function typedGloss(text: string): string | undefined {
   const tokens = text.trim().replace(/[.!?]$/, "").replace(/\s*\|\s*/g, " ").split(/\s+/);
   if (tokens.length === 0) return undefined;
-  const leaf = /^(?:(?:th|gl|[zdbvgwhxy])-)?←?[A-Za-z][\w.-]*$/;
-  if (!tokens.every((t) => leaf.test(t)) || !tokens.some((t) => /^(?:th|gl|[zdbvgwhxy])-/.test(t))) return undefined;
+  const leaf = leafPattern("←?[A-Za-z][\\w.-]*", NAME_FRONTS);
+  const fronted = new RegExp(`^${frontPattern(NAME_FRONTS)}-`);
+  if (!tokens.every((t) => leaf.test(t)) || !tokens.some((t) => fronted.test(t))) return undefined;
   return tokens.join(" | ");
 }
 
@@ -152,8 +178,8 @@ export function nearMisses(input: string, errorKind: string, options: RecastOpti
   if (toks.length > 1) {
     toks.forEach((tok, i) => {
       if (!VOWELS.test(tok.word)) return;
-      for (const letter of ROLE_LETTERS) {
-        add(replace(i, letter + tok.word), "missing role letter", 2, { why: "In a sentence, every word starts with its role letter.", source: "clause.md#role-letters" });
+      for (const role of LOST_ROLES) {
+        add(replace(i, roleCode(role) + tok.word), "missing role letter", 2, { why: "In a sentence, every word starts with its role letter.", source: "clause.md#role-letters" });
       }
     });
   }

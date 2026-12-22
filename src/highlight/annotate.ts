@@ -14,6 +14,7 @@ import type { LexWord } from "../parse/types.js";
 import type { TextRange } from "./ranges.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { asSeries, seriesSpelling } from "../parse/series-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 
 /** A run of words, first to last by word index, and its character range. */
 export type Stretch = { words: [number, number]; range: TextRange };
@@ -139,7 +140,7 @@ function clauseLists(tops: Reading[]): Set<Term> {
  * no role or verb fence for a list whose first member is not among `own`, the words the reading holds past the earlier
  * readings' (a reply's join word stands for the earlier sentence's list, and no fence crosses a period).
  */
-function listFence(a: Annotator, list: ListTerm, role: string | undefined, clauses: Set<Term>, own: Set<number>): void {
+function listFence(a: Annotator, list: ListTerm, role: RoleJob | undefined, clauses: Set<Term>, own: Set<number>): void {
   const join = list.join?.at;
   if (join === undefined || !list.members.length) return;
   const series = a.series(list.values);
@@ -154,7 +155,7 @@ function listFence(a: Annotator, list: ListTerm, role: string | undefined, claus
   }
   const first = wordsUnder(list.members.map((m) => termPart(m, role)))[0];
   if (first === undefined || first > join || !own.has(first)) return;
-  a.out.push({ mark: "fence", list: role === "v" ? "verb" : "role", ...a.stretch(first, join), join, series, open, depth: 0 });
+  a.out.push({ mark: "fence", list: role === ROLE.verb ? "verb" : "role", ...a.stretch(first, join), join, series, open, depth: 0 });
   a.listByJoin.set(list.join!, [first, join]);
 }
 

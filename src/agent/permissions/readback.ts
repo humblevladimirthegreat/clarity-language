@@ -16,6 +16,7 @@ import { rootOf } from "../../realize/words.js";
 import { checkPermission, readTurns, type CheckOptions, type PermissionResult } from "./check.js";
 import { ACTION_SENSES, type ActionClass, type ToolCall } from "./act.js";
 import { ENDING, endingCode } from "../../parse/ending-jobs.js";
+import { ROLE, roleCode } from "../../parse/role-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */
 export type AskStateOptions = CheckOptions & Pick<ToolCall, "kind" | "folders">;
@@ -23,7 +24,7 @@ export type AskStateOptions = CheckOptions & Pick<ToolCall, "kind" | "folders">;
 /** The answer to a question about the state, or why it cannot be asked. */
 export type StateAnswer =
   | { kind: "yesNo"; answer: "yes" | "no" | "cannotSay"; reply: Reply; result: PermissionResult }
-  | { kind: "fill"; at: "z" | "d"; answers: { call: ToolCall; result: PermissionResult }[]; reply: Reply }
+  | { kind: "fill"; at: string; answers: { call: ToolCall; result: PermissionResult }[]; reply: Reply }
   | { kind: "why"; reply: Reply; result: PermissionResult }
   | { kind: "unasked"; why: string };
 
@@ -60,10 +61,13 @@ function spelled(reply: Reply | undefined, what: string): Reply {
 const polarReply = (answer: "yes" | "no" | "cannotSay", tables: ClassifyTables): Reply =>
   spelled(answer === "yes" ? firstReply("yes", [yesDraft()], tables) : answer === "no" ? firstReply("no", [noDraft()], tables) : firstReply("cannotSay", [cannotSayDraft(tables)], tables), answer);
 
+/** The roles a fill question may ask for: the name in the subject, or the span in the object. */
+type Asked = typeof ROLE.subject | typeof ROLE.object;
+
 /** A fill answer's leaf: a name for `zar`, a span for `dar`. */
-function fillLeaf(at: "z" | "d", call: ToolCall, term: Term, tables: ClassifyTables): { leaf: string; english: string } {
-  if (at === "d") return { leaf: payloadGloss("d", { bracket: "<", payload: call.payload }), english: call.payload };
-  const leaf = answerLeaf(term, "z", tables);
+function fillLeaf(at: Asked, call: ToolCall, term: Term, tables: ClassifyTables): { leaf: string; english: string } {
+  if (at === ROLE.object) return { leaf: payloadGloss(roleCode(ROLE.object), { bracket: "<", payload: call.payload }), english: call.payload };
+  const leaf = answerLeaf(term, roleCode(ROLE.subject), tables);
   if (!leaf) throw new Error(`the name ${call.agent} has no answer leaf`);
   return leaf;
 }
@@ -95,18 +99,18 @@ export async function askState(turns: readonly Turn[], question: string, options
     const yes = answerOf(result, answer);
     return { kind: "yesNo", answer: yes, reply: polarReply(yes, tables), result };
   }
-  const at = z?.kind === "blank" ? "z" : d?.kind === "blank" ? "d" : undefined;
-  if (!at || (at === "z" ? payloadOf(d) === undefined : !nameOf(z))) return { kind: "unasked", why: "a fill question asks for the /z/ name or the /d/ span of an act that names the other" };
+  const at: Asked | undefined = z?.kind === "blank" ? ROLE.subject : d?.kind === "blank" ? ROLE.object : undefined;
+  if (!at || (at === ROLE.subject ? payloadOf(d) === undefined : !nameOf(z))) return { kind: "unasked", why: "a fill question asks for the /z/ name or the /d/ span of an act that names the other" };
   // The say word would be a filter of equal values (interpreter.md#matching): left out, every say record of the act fits.
   const bare: Reading = { ...reading, frames: reading.frames.filter((f) => !isSay(f)) };
   const { log } = readTurns(turns, tables);
   const seen = new Map<string, { call: ToolCall; term: Term }>();
   for (const m of ask(bare, log)) {
     if (!m.path.frames.some((p) => isSay(p.frame))) continue;
-    const bound = m.binding.blanks.find((b) => b.at === at)?.term;
+    const bound = m.binding.blanks.find((b) => b.at === roleCode(at))?.term;
     const call: ToolCall | undefined =
-      at === "z" ? (nameOf(bound) ? { action, payload: payloadOf(d)!, agent: nameOf(bound)!, ...facts } : undefined) : payloadOf(bound) !== undefined ? { action, payload: payloadOf(bound)!, agent: nameOf(z)!, ...facts } : undefined;
-    if (call && bound && !seen.has(at === "z" ? call.agent : call.payload)) seen.set(at === "z" ? call.agent : call.payload, { call, term: bound });
+      at === ROLE.subject ? (nameOf(bound) ? { action, payload: payloadOf(d)!, agent: nameOf(bound)!, ...facts } : undefined) : payloadOf(bound) !== undefined ? { action, payload: payloadOf(bound)!, agent: nameOf(z)!, ...facts } : undefined;
+    if (call && bound && !seen.has(at === ROLE.subject ? call.agent : call.payload)) seen.set(at === ROLE.subject ? call.agent : call.payload, { call, term: bound });
   }
   const answers: { call: ToolCall; result: PermissionResult; term: Term }[] = [];
   for (const { call, term } of seen.values()) {
@@ -114,5 +118,5 @@ export async function askState(turns: readonly Turn[], question: string, options
     if (answerOf(result, answer) === "yes") answers.push({ call, result, term });
   }
   const reply = answers.length ? firstReply("fillFragment", fillFragmentDrafts(answers.map((a) => fillLeaf(at, a.call, a.term, tables))), tables, { phrase: true }) : polarReply("cannotSay", tables);
-  return { kind: "fill", at, answers: answers.map(({ call, result }) => ({ call, result })), reply: spelled(reply, "fill") };
+  return { kind: "fill", at: roleCode(at), answers: answers.map(({ call, result }) => ({ call, result })), reply: spelled(reply, "fill") };
 }

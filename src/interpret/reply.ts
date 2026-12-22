@@ -24,8 +24,9 @@ import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
 import type { BlankSite } from "./host.js";
 import type { Reading, Term } from "./types.js";
-import { type ClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
+import { ROLE, roleCode, roleSpelling } from "../parse/role-jobs.js";
+import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../parse/leaf-front.js";
 
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };
@@ -120,12 +121,12 @@ export function firstReply(shape: ReplyShape, drafts: readonly Draft[], tables: 
 
 // ── Shapes ──────────────────────────────────────────────────────────────────
 
-export const yesDraft = (): Draft => ({ gloss: "y-yes", english: "Yes." });
-export const noDraft = (): Draft => ({ gloss: "y-no", english: "No." });
+export const yesDraft = (): Draft => ({ gloss: frontLeaf(ROLE.act, "yes"), english: "Yes." });
+export const noDraft = (): Draft => ({ gloss: frontLeaf(ROLE.act, "no"), english: "No." });
 
 /** *I don't know* (evidentiality.md#source): the speaker pronoun, knowledge, denied. */
 export function cannotSayDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | [v-knowledge | v-not]`, english: "I can't say." };
+  return { gloss: `${speakerLeaf(tables)} | [${frontLeaf(ROLE.verb, "knowledge")} | ${deniedVerb()}]`, english: "I can't say." };
 }
 
 /**
@@ -136,7 +137,7 @@ export function cannotSayDraft(tables: ClassifyTables): Draft {
 export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tables: ClassifyTables): Draft | undefined {
   const verb = step.claim.verb;
   if (verb?.kind !== "thing") return undefined;
-  const verbLeaf = morphGlossFor(verb.head, tables).replace(/^[a-z]+-/, "v-");
+  const verbLeaf = refront(morphGlossFor(verb.head, tables), ROLE.verb);
   const leaves = roles.flatMap((role) => {
     if (role === ROLE.subject) return [];
     const term = step.claim.roles[role];
@@ -146,9 +147,9 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
     const end = throughAntecedent(term!);
     return [end.kind === "thing" && !end.named ? { ...leaf, english: `the ${leaf.english}` } : leaf];
   });
-  const english = [verbLeaf.replace(/^v-/, ""), ...leaves.map((l) => l.english)].join(" ");
+  const english = [leafLabel(verbLeaf), ...leaves.map((l) => l.english)].join(" ");
   return {
-    gloss: [leafOf(`z${speakerSpelling(tables)}`, tables), `[${verbLeaf} | v-not]`, ...leaves.map((l) => l.leaf)].join(" | "),
+    gloss: [speakerLeaf(tables), `[${verbLeaf} | ${deniedVerb()}]`, ...leaves.map((l) => l.leaf)].join(" | "),
     english: `I didn't ${english}.`,
   };
 }
@@ -159,12 +160,12 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
  * the orders in the cycle by key, in `because`.
  */
 export function standingLoopDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | d-recurrence | v-stop`, english: "I stop the loop." };
+  return { gloss: `${speakerLeaf(tables)} | ${frontLeaf(ROLE.object, "recurrence")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop the loop." };
 }
 
 /** *I stop at the limit*: the turn's standing orders fired as often as one turn allows (`MAX_FIRINGS`), a cutoff, not a loop. */
 export function firingCapDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | b-boundary | v-stop`, english: "I stop at the limit." };
+  return { gloss: `${speakerLeaf(tables)} | ${frontLeaf(ROLE.extraNoun, "boundary")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop at the limit." };
 }
 
 /** A cascade's stop as a reply, naming `orders` by key; when its draft does not spell, the English alone, with no line. */
@@ -175,7 +176,7 @@ export function cascadeStopReply(shape: "standingLoop" | "firingCap", orders: re
 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
 export function whichOneDraft(role: ClaimRole): Draft {
-  return { gloss: `y-question | ${roleCode(role)}-wh`, english: "Which one?" };
+  return { gloss: `${frontLeaf(ROLE.act, "question")} | ${frontLeaf(role, "wh")}`, english: "Which one?" };
 }
 
 /**
@@ -183,7 +184,7 @@ export function whichOneDraft(role: ClaimRole): Draft {
  * the noun's leaf, in any role.
  */
 export function whatIsItLikeDraft(noun: { leaf: string; english: string }): Draft {
-  return { gloss: `y-question | g-wh | ${noun.leaf.replace(/^[a-z]+-/, "z-")}`, english: `Which ${noun.english}?` };
+  return { gloss: `${frontLeaf(ROLE.act, "question")} | ${frontLeaf(ROLE.adjective, "wh")} | ${refront(noun.leaf, ROLE.subject)}`, english: `Which ${noun.english}?` };
 }
 
 /** Several leaves in one role as a list: the one leaf, or `[a | b | <role>-and]` (joins.md#and-lists-a). */
@@ -209,10 +210,14 @@ export function giveUpReply(readings: readonly string[]): Reply {
   return { shape: "giveUp", english, because: [...readings] };
 }
 
-/** The morph gloss of one surface word. */
-/** The speaker pronoun as the tables spell it (`uwen`), for a reply's own *I*. */
-const speakerSpelling = (tables: ClassifyTables): string => memberSpelling("closed.pronoun", "speaker", tables.inventory);
+/** The speaker pronoun as the subject (`zuwen`, as the tables spell it), glossed, for a reply's own *I*. */
+const speakerLeaf = (tables: ClassifyTables): string =>
+  leafOf(`${roleSpelling(ROLE.subject, tables.inventory)}${memberSpelling("closed.pronoun", "speaker", tables.inventory)}`, tables);
 
+/** The verb denial of a reply (`v-not`). */
+const deniedVerb = (): string => frontLeaf(ROLE.verb, "not");
+
+/** The morph gloss of one surface word. */
 function leafOf(surface: string, tables: ClassifyTables): string {
   return morphGlossLine(surface, tables).replace(/\.$/, "").trim();
 }
@@ -220,7 +225,8 @@ function leafOf(surface: string, tables: ClassifyTables): string {
 /** A where blank in the question's line: its hook's leaf, and which `[<hook> | bl-wh]` group of the line it is. */
 export type PlaceBlank = { hook: string; nth: number };
 
-const PLACE_GROUP = /\[([^[\]|]+) \| bl-wh\]/g;
+/** Each `[<hook> | bl-wh]` group of a gloss line; group 1 is the hook. */
+const placeGroups = (gloss: string): RegExpExecArray[] => [...gloss.matchAll(new RegExp(`\\[([^[\\]|]+) \\| ${frontLeaf(HOSTED, "wh")}\\]`, "g"))];
 
 /**
  * Find a where blank (a blank hosted in a detail, from `blankSites`) in the question's line: the claim's `nth` hosted
@@ -230,7 +236,7 @@ export function placeBlank(questionText: string, site: BlankSite, sites: readonl
   if (!site.detail || !site.at.endsWith("/hosted")) return undefined;
   const gloss = unlessRejected(() => morphGlossLine(questionText, tables));
   if (gloss === undefined) return undefined;
-  const groups = [...gloss.matchAll(PLACE_GROUP)];
+  const groups = placeGroups(gloss);
   const places = sites.filter((s) => s.detail && s.at.endsWith("/hosted"));
   const nth = places.indexOf(site);
   if (groups.length !== places.length || nth < 0) return undefined;
@@ -243,7 +249,13 @@ export function placeBlank(questionText: string, site: BlankSite, sites: readonl
  */
 function placeLeaf(landmark: { leaf: string; english: string }, place: PlaceBlank): { leaf: string; english: string } {
   if (landmark.leaf.startsWith("[")) return landmark;
-  return { leaf: `[${place.hook} | ${landmark.leaf.replace(/^[a-z]+-/, "bl-")}]`, english: `${place.hook} ${landmark.english}` };
+  return { leaf: `[${place.hook} | ${refront(landmark.leaf, HOSTED)}]`, english: `${place.hook} ${landmark.english}` };
+}
+
+/** A noun leaf moved to the place `at`, a claim role's code or a blank's `at`; a leaf of any other front stays as it is. */
+function atRole(leaf: string, at: string): string {
+  const { front, label } = splitLeaf(leaf);
+  return isClaimRole(front) ? `${at}-${label}` : leaf;
 }
 
 /**
@@ -256,8 +268,8 @@ export function answerLeaf(term: Term, at: string, tables: ClassifyTables, place
   const t = end.kind === "pronoun" && end.sort === "generic" ? thing(end.word) : end;
   if (t.kind !== "thing" && t.kind !== "speaker" && t.kind !== "listener" && t.kind !== "we") return undefined;
   const word = t.kind === "thing" ? t.head : t.word;
-  const leaf = morphGlossFor(word, tables).replace(/^[zdb]-/, `${place ? "b" : at}-`);
-  const english = t.kind === "speaker" ? "me" : t.kind === "listener" ? "you" : t.kind === "we" ? "us" : t.kind === "thing" && t.named ? namedEnglish(t.root) : leaf.replace(/^[a-z]+-[←]?/, "");
+  const leaf = atRole(morphGlossFor(word, tables), place ? roleCode(ROLE.extraNoun) : at);
+  const english = t.kind === "speaker" ? "me" : t.kind === "listener" ? "you" : t.kind === "we" ? "us" : t.kind === "thing" && t.named ? namedEnglish(t.root) : leafLabel(leaf).replace(/^←/, "");
   return place ? placeLeaf({ leaf, english }, place) : { leaf, english };
 }
 
@@ -286,13 +298,22 @@ export function fillAnswerReply(answer: { verdict: string; fillers: readonly { a
   for (const f of answer.fillers) {
     const at = f.at[0];
     const word = f.term[0];
-    if (f.at.length !== 1 || !at || !word || /\s/.test(word) || !/^([zdb]|predicate\.\d+)$/.test(at)) return undefined;
+    if (f.at.length !== 1 || !at || !word || /\s/.test(word) || !(claimRoleOfCodeIn(at) || /^predicate\.\d+$/.test(at))) return undefined;
     let leaf = unlessRejected(() => leafOf(word, tables));
     if (leaf === undefined) return undefined;
-    if (at.length === 1) leaf = leaf.replace(/^[zdb]-/, `${at}-`);
-    if (!leaves.some((l) => l.leaf === leaf)) leaves.push({ leaf, english: leaf.replace(/^[a-z]+-/, "") });
+    if (claimRoleOfCodeIn(at)) leaf = atRole(leaf, at);
+    if (!leaves.some((l) => l.leaf === leaf)) leaves.push({ leaf, english: leafLabel(leaf) });
   }
   return firstReply("fillFragment", fillFragmentDrafts(leaves), tables, { phrase: true });
+}
+
+/** The labels of the act words that ask. */
+const ASK_LABELS: ReadonlySet<string> = new Set(["question", "soft-question", "working-question"]);
+
+/** Whether a leaf is an act word that asks (`y-question`). */
+function isAskLeaf(leaf: string): boolean {
+  const { front, label } = splitLeaf(leaf);
+  return front === ROLE.act && ASK_LABELS.has(label);
 }
 
 /**
@@ -310,16 +331,16 @@ export function fillClauseDraft(
   const gloss = unlessRejected(() => morphGlossLine(questionText, tables).replace(/[.?!]\s*$/, ""));
   if (gloss === undefined) return undefined;
   if (place) {
-    const group = [...gloss.matchAll(PLACE_GROUP)][place.nth];
+    const group = placeGroups(gloss)[place.nth];
     if (!group || !answer.leaf.startsWith("[")) return undefined;
     const replaced = gloss.slice(0, group.index) + answer.leaf + gloss.slice(group.index + group[0].length);
-    const body = replaced.split(" | ").filter((l) => !/^y-(question|soft-question|working-question)$/.test(l));
+    const body = replaced.split(" | ").filter((l) => !isAskLeaf(l));
     return { gloss: body.join(" | "), english: `${answer.english}.` };
   }
   const leaves = gloss.split(" | ");
   const at = leaves.findIndex((l) => l.replace(/^\[/, "").replace(/\]$/, "") === `${blankAt}-wh`);
   if (at < 0) return undefined;
   leaves[at] = leaves[at]!.replace(`${blankAt}-wh`, answer.leaf);
-  const body = leaves.filter((l) => !/^y-(question|soft-question|working-question)$/.test(l));
+  const body = leaves.filter((l) => !isAskLeaf(l));
   return { gloss: body.join(" | "), english: `${answer.english}.` };
 }

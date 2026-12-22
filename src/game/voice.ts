@@ -12,12 +12,13 @@ import type { LexWord, ParseResult } from "../parse/types.js";
 import { parseWords } from "../parse/word.js";
 import { checkLine, closed } from "../interpret/reply.js";
 import type { Spoken } from "./types.js";
+import { frontCode, type LeafFront } from "../parse/leaf-front.js";
 
 export type Voice = {
   /** Spell a gloss, parse it, and list what reading it needs; undefined when it does not spell or parses two ways. */
   say(gloss: string, english: string): Spoken | undefined;
-  /** The gloss of one word: role letter + root + ending (`z-←book` for `z`, the book root, `r`). */
-  leaf(pos: string, root: string, ending: string): string;
+  /** The gloss of one word: front + root + ending (`z-←book` for the subject, the book root, `r`), with no front a citation. */
+  leaf(front: LeafFront | undefined, root: string, ending: string): string;
   /** Make the index spell `root` (callers that build glosses from labels, such as a typed gloss). */
   learn(root: string): void;
   index: GlossIndex;
@@ -75,9 +76,9 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
   return {
     index,
     learn,
-    leaf(pos, root, ending) {
+    leaf(front, root, ending) {
       learn(root);
-      const surface = `${pos}${root}${ending}`;
+      const surface = `${front ? frontCode(front) : ""}${root}${ending}`;
       const words = parseWords(surface);
       if (words.length !== 1) throw new Error(`not one word: ${surface}`);
       return morphGlossFor(classify(words[0]!, tables), tables, {});

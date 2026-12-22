@@ -13,6 +13,8 @@ import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
 import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */
 export const NOUN_ENGLISH: Record<string, string> = {
@@ -36,13 +38,21 @@ export const HOOK_ENGLISH: Record<string, string> = Object.fromEntries(
   Object.entries(HOOK_MEMBER_ENGLISH).map(([member, english]) => [placeHook(member as MemberJob<"parser.HOOK_EXTRA_NOUN">), english]),
 );
 
+/** A one-word fixed line; its front is read when the line is used, as the inventory spells it then. */
+const fixedLine = (front: LeafFront, label: string, english: string): ReplyDraft => ({
+  get gloss() {
+    return frontLeaf(front, label);
+  },
+  english,
+});
+
 /** Fixed lines: glosses spelled at build time, with their English. */
 export const FIXED = {
-  confused: { gloss: "y-question", english: "Huh?" },
-  yes: { gloss: "y-yes", english: "Yes." },
-  no: { gloss: "y-no", english: "No." },
-  sure: { gloss: "y-sure", english: "Sure." },
-  thanks: { gloss: "th-relatedness-met-for-a-while", english: "Thank you, that meant a lot to me." },
+  confused: fixedLine(ROLE.act, "question", "Huh?"),
+  yes: fixedLine(ROLE.act, "yes", "Yes."),
+  no: fixedLine(ROLE.act, "no", "No."),
+  sure: fixedLine(ROLE.act, "sure", "Sure."),
+  thanks: fixedLine(ROLE.stance, "relatedness-met-for-a-while", "Thank you, that meant a lot to me."),
 } as const;
 
 /** Whose *I* and *you* a line uses. */
@@ -59,8 +69,8 @@ export type Generator = {
   fixed(line: keyof typeof FIXED): Spoken | undefined;
   /** English for an entity: *I*, *you*, a name, or *the* / *a* thing. */
   english(world: World, id: EntityId, view: View): string;
-  /** A noun leaf for an entity in slot `pos`; `fresh` writes a first mention (**-l**) even for a known thing. */
-  mention(world: World, id: EntityId, pos: string, view: View, fresh?: boolean): string;
+  /** A noun leaf for an entity under `front`; `fresh` writes a first mention (**-l**) even for a known thing. */
+  mention(world: World, id: EntityId, front: LeafFront, view: View, fresh?: boolean): string;
   nounEnglish(root: string): string;
   verbLeaf(root: string): string;
   hookLeaf(hook: string): string;
@@ -91,15 +101,15 @@ export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
       if (world.mentioned.includes(id)) return `the ${noun}`;
       return MASS_NOUNS.has(lex.concrete(e.root)) ? `some ${noun}` : `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
     },
-    mention(world, id, pos, view, fresh = false) {
-      if (id === view.speaker) return voice.leaf(pos, CLOSED.microphone, "n");
-      if (id === view.listener) return voice.leaf(pos, CLOSED.headphones, "n");
+    mention(world, id, front, view, fresh = false) {
+      if (id === view.speaker) return voice.leaf(front, CLOSED.microphone, "n");
+      if (id === view.listener) return voice.leaf(front, CLOSED.headphones, "n");
       const e = entity(world, id);
-      if (e.name) return voice.leaf(pos, e.name, "n");
-      return voice.leaf(pos, e.root, !fresh && world.mentioned.includes(id) ? "r" : "l");
+      if (e.name) return voice.leaf(front, e.name, "n");
+      return voice.leaf(front, e.root, !fresh && world.mentioned.includes(id) ? "r" : "l");
     },
     nounEnglish,
-    verbLeaf: (root) => voice.leaf("v", root, "l"),
+    verbLeaf: (root) => voice.leaf(ROLE.verb, root, "l"),
     hookLeaf: (hook) => HOOK_ENGLISH[hook] ?? hook,
   };
   return gen;
@@ -112,9 +122,9 @@ export function reportDrafts(gen: Generator, world: World, event: WorldEvent, vi
   const drafts: Draft[] = [];
   const mentions = [event.agent, event.patient, event.recipient, event.place?.landmark].filter((id): id is EntityId => !!id);
   for (const fresh of [false, true]) {
-    const m = (id: EntityId | undefined, pos: string) => (id ? gen.mention(world, id, pos, view, fresh) : undefined);
-    const place = event.place ? `[${gen.hookLeaf(event.place.hook)} | ${m(event.place.landmark, "bl")}]` : undefined;
-    drafts.push({ gloss: join([m(event.agent, "z"), m(event.patient, "d"), gen.verbLeaf(event.verb), m(event.recipient, "b"), place]), english, mentions });
+    const m = (id: EntityId | undefined, front: LeafFront) => (id ? gen.mention(world, id, front, view, fresh) : undefined);
+    const place = event.place ? `[${gen.hookLeaf(event.place.hook)} | ${m(event.place.landmark, HOSTED)}]` : undefined;
+    drafts.push({ gloss: join([m(event.agent, ROLE.subject), m(event.patient, ROLE.object), gen.verbLeaf(event.verb), m(event.recipient, ROLE.extraNoun), place]), english, mentions });
   }
   return drafts;
 }
@@ -123,22 +133,22 @@ export function reportDrafts(gen: Generator, world: World, event: WorldEvent, vi
 export function listDrafts(gen: Generator, world: World, subject: EntityId, items: EntityId[], verb: string, view: View, english: string): Draft[] {
   const drafts: Draft[] = [];
   for (const fresh of [false, true]) {
-    const objects = items.map((id) => gen.mention(world, id, "d", view, fresh));
+    const objects = items.map((id) => gen.mention(world, id, ROLE.object, view, fresh));
     const list = listGroup(objects);
-    drafts.push({ gloss: join([gen.mention(world, subject, "z", view), list, gen.verbLeaf(verb)]), english, mentions: items });
+    drafts.push({ gloss: join([gen.mention(world, subject, ROLE.subject, view), list, gen.verbLeaf(verb)]), english, mentions: items });
   }
   return drafts;
 }
 
 /** Describe a thing: `z-←book | g-red`. */
 export function describeDrafts(gen: Generator, world: World, id: EntityId, prop: string, view: View, english: string): Draft[] {
-  return [{ gloss: join([gen.mention(world, id, "z", view), gen.voice.leaf("g", prop, "l")]), english, mentions: [id] }];
+  return [{ gloss: join([gen.mention(world, id, ROLE.subject, view), gen.voice.leaf(ROLE.adjective, prop, "l")]), english, mentions: [id] }];
 }
 
 /** Say where a thing is: `z-book | [at | bl-←table]`. */
 export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: string, landmark: EntityId, view: View, english: string): Draft[] {
   return [false, true].map((fresh) => ({
-    gloss: `${gen.mention(world, id, "z", view, fresh)} | [${gen.hookLeaf(hook)} | ${gen.mention(world, landmark, "bl", view, fresh)}]`,
+    gloss: `${gen.mention(world, id, ROLE.subject, view, fresh)} | [${gen.hookLeaf(hook)} | ${gen.mention(world, landmark, HOSTED, view, fresh)}]`,
     english,
     mentions: [id, landmark],
   }));
@@ -146,10 +156,10 @@ export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: st
 
 /** A greeting: the speaker's own name as a citation (word-endings.md#greeting). */
 export function greetingDrafts(gen: Generator, nameRoot: string): Draft[] {
-  return [{ gloss: gen.voice.leaf("", nameRoot, "n"), english: "Hello.", mentions: [] }];
+  return [{ gloss: gen.voice.leaf(undefined, nameRoot, "n"), english: "Hello.", mentions: [] }];
 }
 
 /** Which one? about a scene noun: `y-question | g-wh | z-←dog` (*What is the dog like?*). */
 export function whichDrafts(gen: Generator, root: string): Draft[] {
-  return [{ ...whatIsItLikeDraft({ leaf: gen.voice.leaf("z", root, "r"), english: gen.nounEnglish(root) }), mentions: [] }];
+  return [{ ...whatIsItLikeDraft({ leaf: gen.voice.leaf(ROLE.subject, root, "r"), english: gen.nounEnglish(root) }), mentions: [] }];
 }

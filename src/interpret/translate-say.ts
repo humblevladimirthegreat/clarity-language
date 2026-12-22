@@ -17,6 +17,7 @@ import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
 import { ROLE, isRole, roleCode } from "../parse/role-jobs.js";
+import { frontCode, HOSTED } from "../parse/leaf-front.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -234,11 +235,11 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   const v = { reach, part: isRole(job) ? roleCode(job) : "", answer, ending: isEnding(ending) ? ending : "" };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
   if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
-  const hosted = say.hosted ? tr.term(say.hosted, "bl", { ...ctx, asserted: false }) : undefined;
+  const hosted = say.hosted ? tr.term(say.hosted, frontCode(HOSTED), { ...ctx, asserted: false }) : undefined;
   let who: string | undefined;
   let to: string | undefined;
   // On `v` the reader gives who says it: the party (a hosted `bl-` word, or the speaker), else `source`.
-  if (job === ROLE.verb) who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
+  if (job === ROLE.verb) who = say.party ? tr.term(say.party, frontCode(HOSTED), { ...ctx, asserted: false }) : say.values["source"];
   else if (isClaimRole(job)) {
     const filler = reading.claim.roles[job];
     const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
@@ -292,7 +293,7 @@ export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | W
     if (!amount || hosted.kind !== "thing" || hosted.details.length !== 1) return bad;
     fact = { when: "at", When: `rel(${name(hosted.root)},${tr.value(amount)})` };
   } else if (hosted.kind === "thing" || hosted.kind === "pronoun" || hosted.kind === "listener" || hosted.kind === "speaker" || hosted.kind === "we") {
-    fact = { when: "source", S: tr.term(hosted, "bl", { ...ctx, asserted: false }) };
+    fact = { when: "source", S: tr.term(hosted, frontCode(HOSTED), { ...ctx, asserted: false }) };
   } else return bad;
   const { when, ...values } = fact;
   for (const r of filledRules(93, { when, values: { Id: ctx.id, ...values } })) tr.rule(ctx, r.head, r.body, r.kind);
@@ -369,14 +370,14 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
   if (party.kind !== "pronoun") for (const l of ctx.reading.links) if (l.kind === "anaphor" && frame.words.some((w) => l.words.includes(w))) tr.use(l);
   const through = throughAntecedent(party);
   if (through.kind === "listener") {
-    const text = tr.term(through, "h", ctx);
+    const text = tr.term(through, roleCode(ROLE.adverb), ctx);
     tr.holders.set(text, "your");
     return text;
   }
   let text: string;
   let english: string;
   let plural: boolean | undefined;
-  if (through.kind === "we") [text, english, plural] = [tr.term(through, "h", ctx), "our", through.word.plural];
+  if (through.kind === "we") [text, english, plural] = [tr.term(through, roleCode(ROLE.adverb), ctx), "our", through.word.plural];
   else if (through.kind === "pronoun" && through.sort === "generic") [text, english, plural] = ["generic", "the generic", through.word.plural];
   else if (through.kind !== "thing") return undefined;
   else {

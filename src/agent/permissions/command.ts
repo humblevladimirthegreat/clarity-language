@@ -45,9 +45,9 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): Map<ClaimRole, T
     if (value) given.push([role, value]);
   }
   const terms = new Map<ClaimRole, Term>();
-  const verb = senseLeaf("v", ACTION_SENSES.write, "the line that holds a value", tables);
+  const verb = senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a value", tables);
   for (const [role, value] of given) {
-    const word = "name" in value ? wordLeaf(`${roleCode(role)}${value.name}`, tables) : span(roleCode(role), value.payload);
+    const word = "name" in value ? wordLeaf(`${roleCode(role)}${value.name}`, tables) : span(role, value.payload);
     if (word === undefined) throw new Error(`the ${at(role)} name ${"name" in value ? value.name : ""} is no name word`);
     const text = spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
     const term = text === undefined ? undefined : readText(text, tables)[0]?.claim.roles[role];
@@ -69,7 +69,7 @@ function nounOf(term: Term): { root: string; ending: string | undefined } | unde
 
 /** *VALUE is a K*, K the noun the role was said with; undefined when that noun has no gloss to write the fact from. */
 function kindFact(value: Term, word: string, noun: { root: string; ending: string | undefined }, tables: ClassifyTables): Fact | undefined {
-  const kind = leaf("g", noun.root, isPlainEnding(noun.ending, [ENDING.concrete, ENDING.abstract]) ? noun.ending : ENDING.concrete, tables);
+  const kind = leaf(roleCode(ROLE.adjective), noun.root, isPlainEnding(noun.ending, [ENDING.concrete, ENDING.abstract]) ? noun.ending : ENDING.concrete, tables);
   if (kind === undefined) return undefined;
   const same = (t: Term | undefined): boolean => (value.kind === "literal" ? literal(t, value.payload) : t?.kind === "thing" && value.kind === "thing" && t.named && t.root === value.root);
   return { gloss: `${word} | ${kind}`, reads: (c) => same(c.roles.subject) };
@@ -101,7 +101,7 @@ export function commandAct(call: CommandCall, tables: ClassifyTables): Asked {
     if (value && "payload" in value) for (const f of payloadFacts(value.payload, value, tables)) facts.set(f.gloss, f);
     const noun = value && said ? nounOf(said) : undefined;
     if (!value || !noun) continue;
-    const word = "payload" in value ? span(roleCode(ROLE.subject), value.payload) : wordLeaf(`${roleCode(ROLE.subject)}${value.name}`, tables)!;
+    const word = "payload" in value ? span(ROLE.subject, value.payload) : wordLeaf(`${roleCode(ROLE.subject)}${value.name}`, tables)!;
     const fact = kindFact(term, word, noun, tables);
     if (!fact) return { basis: "beyond", reason: `the ${at(role)} noun's root ${noun.root} has no gloss, so its kind cannot be stated` };
     facts.set(fact.gloss, fact);

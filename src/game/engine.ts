@@ -34,6 +34,7 @@ import { createVoice, lineRoots, unknownWordsIn, type Voice } from "./voice.js";
 import { entity, roomOf, sees, setState } from "./world.js";
 import type { EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
+import { leafPattern, NAME_FRONTS } from "../parse/leaf-front.js";
 
 /** What the engine reads from the build: gate data, the doc-derived error table, and fixed lines already spelled. */
 export type EngineData = {
@@ -154,7 +155,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
 
   function spellGloss(gloss: string): string | undefined {
     for (const leaf of gloss.split(" | ")) {
-      const label = leaf.replace(/^(?:th|gl|[zdbvgwhxy])-/, "").replace(/^←/, "");
+      const label = leafPattern("([^]*)", NAME_FRONTS).exec(leaf)![2]!.replace(/^←/, "");
       for (const root of lex.rootsLabelled(label)) voice.learn(root);
     }
     try {

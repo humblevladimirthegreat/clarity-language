@@ -335,10 +335,16 @@ export function deniableTerms(claim: Claim): Term[] {
 }
 
 export function placeOf(claim: Claim, term: Term): string {
-  if (claim.verb === term) return "v";
+  if (claim.verb === term) return roleCode(ROLE.verb);
   for (const r of CLAIM_ROLES) if (claim.roles[r] === term) return roleCode(r);
   const i = claim.predicate.indexOf(term);
-  return claim.predicate.length > 1 ? `g${i + 1}` : "g";
+  return predicatePlace(claim, i);
+}
+
+/** The place of a claim's predicate word `i`: the adjective code, numbered when the claim has several. */
+export function predicatePlace(claim: Claim, i: number): string {
+  const code = roleCode(ROLE.adjective);
+  return claim.predicate.length > 1 ? `${code}${i + 1}` : code;
 }
 
 export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {

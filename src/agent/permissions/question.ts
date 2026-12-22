@@ -8,7 +8,7 @@ import type { ClassifyTables } from "../../parse/classify.js";
 import type { MeaningReading } from "../../realize/meaning.js";
 import { realize, type Realized } from "../../realize/realize.js";
 import { ENDING } from "../../parse/ending-jobs.js";
-import { ROLE } from "../../parse/role-jobs.js";
+import { ROLE, roleCode } from "../../parse/role-jobs.js";
 import { SERIES } from "../../parse/series-jobs.js";
 
 /** The question, written: its morph gloss and its Ageben, or the realizer's gap. */
@@ -30,7 +30,7 @@ export function questionFor(act: MeaningReading, tables: ClassifyTables): Questi
     frames: [structuredClone(ASK), structuredClone(LEAVE), ...act.frames],
     order: [{ over: 0, under: 1, kind: "rule" }, ...act.order.map((o) => ({ ...o, over: o.over + 2, under: o.under + 2 }))],
     unordered: act.unordered.map(([a, b]) => [a + 2, b + 2]),
-    claim: { ...act.claim, roles: { ...act.claim.roles, z: { kind: "speaker", values: { ending: ENDING.named } } } },
+    claim: { ...act.claim, roles: { ...act.claim.roles, [roleCode(ROLE.subject)]: { kind: "speaker", values: { ending: ENDING.named } } } },
     links: [...act.links, { kind: "speaker", key: "slot:speaker" }],
   };
   if (act.termOrder) view.termOrder = act.termOrder.map((t) => ({ ...t, over: t.over + 2 }));
