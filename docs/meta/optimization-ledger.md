@@ -5114,3 +5114,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and either held up its phase 5 critical-path minutes or more, or was followed by a cache rewrite of 150k weighted or more
 - **Runs:**
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
+
+### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `7340359b1`, `tips-from_forms-job-role-letters-close.md` #1
+- **Cause:** in `forms-job-role-letters-close` the P1 owner gave leaf C2 all of `src/realize/` (75 files, about 123k tokens read, size about 400k by `outline --cluster`) on the guess that it would read by slices; C2 read nearly every file and stopped at 210k context with no edit, about 400k weighted tokens, and the P2 owner then converted the folder in its own context with one script (medium confidence; the source-conversion half of the opportunity `leaf-sized-past-its-context`, whose test-conversion half stays open)
+- **Change:** `.claude/agents/phase-owner.md` (two sentences in *Hand off leaves*)
+- **Expected:** about 400k weighted tokens per run with a source conversion over the split size
+- **Watch:** phase owners that map a cluster over the 100k split size: whether they give it to a leaf whole, split it, or keep it for an owner with a fresh context, and whether any leaf stopped at its context threshold with no edit
+- **Harm:** a cluster a leaf could have finished kept for a later phase, adding more critical-path minutes than the failed leaf would have cost
+- **Probe:** `report /leaf .*context threshold/i`
+- **Status:** trial
+- **Runs:**
