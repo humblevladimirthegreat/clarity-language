@@ -26,11 +26,11 @@ Inbound links: npm run page-refs -- plurality.md
 
 # Plurality
 
-English *they* and *the Smiths* often mean a named person plus people around them, not a counted list. Ageben marks that **associative group** with optional `-x`{data-form=form.roleLetter.joiner} after the [word ending](word-endings.md).
+English *they* and *the Smiths* often mean a named person plus people around them, not a counted list. Ageben marks that **associative group** with optional `-x`{data-form=form.pluralMark.plural} after the [word ending](word-endings.md).
 
 
-### Associative group (`-x`{data-form=form.roleLetter.joiner}) {#associative}
-<!-- Agent summary: no `-x`{data-form=form.roleLetter.joiner} → one person or thing; `-x`{data-form=form.roleLetter.joiner} after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam}) = some of the kind. Name `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = that group as anchor + the people around it. Resume `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x`{data-form=form.roleLetter.joiner} the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x`{data-form=form.roleLetter.joiner} over a part that held a joined list = the whole list as one group. Kind `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam} = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x`{data-form=form.roleLetter.joiner} goes on the word whose group it is, in any role (`balazunx`). Cue: `-x`{data-form=form.roleLetter.joiner} ≈ the set built on the word. -->
+### Associative group (`-x`{data-form=form.pluralMark.plural}) {#associative}
+<!-- Agent summary: no `-x`{data-form=form.pluralMark.plural} → one person or thing; `-x`{data-form=form.pluralMark.plural} after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural}) = some of the kind. Name `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = that group as anchor + the people around it. Resume `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x`{data-form=form.pluralMark.plural} the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x`{data-form=form.pluralMark.plural} over a part that held a joined list = the whole list as one group. Kind `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural} = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x`{data-form=form.pluralMark.plural} goes on the word whose group it is, in any role (`balazunx`). Cue: `-x`{data-form=form.pluralMark.plural} ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #associative | rows f00a839e563d | prose 8a7ba0b16892 | confirmed by agent 2026-12-22, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
@@ -91,14 +91,14 @@ row reserved.pluralStance | word | closed | rejects pluralOnPos
   reject: zazozon thomamx vowurol.
 -->
 
-Without `-x`{data-form=form.roleLetter.joiner}, a word means one person or thing. With `-x`{data-form=form.roleLetter.joiner}, it means a **set built on the word**, and what the word names decides what the set holds:
+Without `-x`{data-form=form.pluralMark.plural}, a word means one person or thing. With `-x`{data-form=form.pluralMark.plural}, it means a **set built on the word**, and what the word names decides what the set holds:
 
 - On a word for one person or thing, such as a name, a [resume](pronouns.md#resume-r) or a [role pointer](pronouns.md#role-pointers), the set is that one and the people around them.
 - On a word for a kind, a first mention in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the set is some of that kind.
 
-(cue: think of `-x`{data-form=form.roleLetter.joiner} as the set built on the word)
+(cue: think of `-x`{data-form=form.pluralMark.plural} as the set built on the word)
 
-Take a name first. With `-x`{data-form=form.roleLetter.joiner} after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation.
+Take a name first. With `-x`{data-form=form.pluralMark.plural} after the ending, it means that one, called the **anchor**, plus the **associates** around them: family, coworkers, a unit, a household, and so on. You don't list the associates, and who counts as one comes from the conversation and the situation.
 
 > `zazozon vowurol.`
 >
@@ -114,7 +114,7 @@ Take a name first. With `-x`{data-form=form.roleLetter.joiner} after the ending,
 
 A name already ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, so a name plus associates ends in `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural}. A group with its own name or title (*Team Alpha*) is one named thing and takes plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. With `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural}, that group is the anchor, and the set adds the people around it.
 
-A resume, the word that repeats an earlier word's stem with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to mean the same one again, is a word for one person or thing too. Put `-x`{data-form=form.roleLetter.joiner} after the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and the earlier one is the anchor. That's how you point back to Azozon and associates in a later sentence. Plain `zazozor` is Azozon alone:
+A resume, the word that repeats an earlier word's stem with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} to mean the same one again, is a word for one person or thing too. Put `-x`{data-form=form.pluralMark.plural} after the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and the earlier one is the anchor. That's how you point back to Azozon and associates in a later sentence. Plain `zazozor` is Azozon alone:
 
 > `zazozor vehohel.`
 >
@@ -130,7 +130,7 @@ A resume, the word that repeats an earlier word's stem with `-r`{data-form=parse
 
 The earlier word can be the group `zazozonx` or plain `zazozon`. With `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} you mean the earlier group, or the earlier person and their associates.
 
-A role pointer works the same way. It is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for that sentence's doer. With `-x`{data-form=form.roleLetter.joiner}, it means that one and associates:
+A role pointer works the same way. It is the short word for whoever had a given part in an earlier sentence, such as `zwuzer` for that sentence's doer. With `-x`{data-form=form.pluralMark.plural}, it means that one and associates:
 
 > `zazozon vowurol. zwuzerx vehohel.`
 >
@@ -138,9 +138,9 @@ A role pointer works the same way. It is the short word for whoever had a given 
 >
 > "Azozon walks. They sit." (Azozon and associates)
 
-There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x`{data-form=form.roleLetter.joiner} means the whole list, taken as one group.
+There is one exception: if the earlier sentence had a joined list in that part, the pointer with `-x`{data-form=form.pluralMark.plural} means the whole list, taken as one group.
 
-Now take a word for a kind. Plain `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (concrete) and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (abstract) introduce one thing of the kind. With `-x`{data-form=form.roleLetter.joiner} added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
+Now take a word for a kind. Plain `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (concrete) and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (abstract) introduce one thing of the kind. With `-x`{data-form=form.pluralMark.plural} added, they introduce an **indefinite group**: a set of that kind in this situation, with no anchor and no associates. That's how you say English *some cats*:
 
 > `zogozel vehohel.`
 >
@@ -160,7 +160,7 @@ Now take a word for a kind. Plain `-l`{data-form=parser.WORD_ENDING_CONSTRUCTION
 >
 > "Azozon sees some dogs."
 
-An abstract word works the same way with `-mx`{data-form=form.wordMark.approximateSeam}:
+An abstract word works the same way with `-mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural}:
 
 > `zazozon dobevamx vayebel.`
 >
@@ -170,7 +170,7 @@ An abstract word works the same way with `-mx`{data-form=form.wordMark.approxima
 
 **Compare with:** English *cats* can also mean the kind in general, as in *cats sit a lot*. `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} doesn't mean that. `zogozelx vehohel.` is about one set of cats, the ones sitting in this situation.
 
-You put `-x`{data-form=form.roleLetter.joiner} on the word whose group it is, whatever its role. So far that has been a subject or a direct object. Here it's an extra noun, the one Azozon talks to:
+You put `-x`{data-form=form.pluralMark.plural} on the word whose group it is, whatever its role. So far that has been a subject or a direct object. Here it's an extra noun, the one Azozon talks to:
 
 > `zazozon vezuyol balazunx.`
 >
@@ -181,16 +181,16 @@ You put `-x`{data-form=form.roleLetter.joiner} on the word whose group it is, wh
 | Ageben | Use | English |
 |--------|-----|---------|
 | `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} | some of a kind: an indefinite group (a set in this situation), concrete | *some cats* (a set in this situation) |
-| `-mx`{data-form=form.wordMark.approximateSeam} | some of a kind: an indefinite group (a set in this situation), abstract | same grouping on a `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} root |
+| `-mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural} | some of a kind: an indefinite group (a set in this situation), abstract | same grouping on a `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} root |
 | `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} | the named one and associates | *Azozon and associates*; *Team Alpha and associates* |
 | `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} | the earlier one and associates, or the earlier group | *they* (that one and associates) |
-| role pointer + `-x`{data-form=form.roleLetter.joiner} (`zwuzerx`) | the one in that part and associates; the whole list if that part was a joined list | *they* (that one and associates) |
+| role pointer + `-x`{data-form=form.pluralMark.plural} (`zwuzerx`) | the one in that part and associates; the whole list if that part was a joined list | *they* (that one and associates) |
 
-### Person-role `-x`{data-form=form.roleLetter.joiner} {#person-role-x}
+### Person-role `-x`{data-form=form.pluralMark.plural} {#person-role-x}
 <a id="clusivity"></a>
-<!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} on the speaker and listener roots; each root's place in the conversation fixes who is in the set, so the word says whether the listener is in it (clusivity). Exception to the set built on the word (#associative): `awanx` = address set, everyone you are talking to right now, speaker out, not the listener's associates (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` follows the rule = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x`{data-form=form.roleLetter.joiner} (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x`{data-form=form.roleLetter.joiner} on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
+<!-- Agent summary: `-x`{data-form=form.pluralMark.plural} on the speaker and listener roots; each root's place in the conversation fixes who is in the set, so the word says whether the listener is in it (clusivity). Exception to the set built on the word (#associative): `awanx` = address set, everyone you are talking to right now, speaker out, not the listener's associates (`zawan vowurol.` = you walk; `zawanx vowurol.` = you all walk). `uwenx` follows the rule = the speaker + the speaker's people, listener out (`zuwenx vehohel.`). Listener in → `ayan`, you and I, no `-x`{data-form=form.pluralMark.plural} (`zayan vowurol.`); `ayanx` = both + their shared people beyond this conversation (`zayanx vowurol.`). Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`. English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`. *You and yours* (one listener + that person's people) → `-x`{data-form=form.pluralMark.plural} on the listener's name (`zalazunx vehohel.`); `awanx` = only the address set. -->
 
-English *we* and *you* don't say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). In Ageben you put `-x`{data-form=form.roleLetter.joiner} on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set, so the word says whether the listener is in it. On the listener root, plain `awan` is the person you're talking to, and with `-x`{data-form=form.roleLetter.joiner} it's the **address set**: everyone you're talking to right now, and not the speaker. This is an exception to the [set built on the word](#associative): `awanx` is the people you address, not the listener and that person's associates.
+English *we* and *you* don't say whether the listener is in the group (the split between *we including you* and *we without you* is called **clusivity**). In Ageben you put `-x`{data-form=form.pluralMark.plural} on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set, so the word says whether the listener is in it. On the listener root, plain `awan` is the person you're talking to, and with `-x`{data-form=form.pluralMark.plural} it's the **address set**: everyone you're talking to right now, and not the speaker. This is an exception to the [set built on the word](#associative): `awanx` is the people you address, not the listener and that person's associates.
 
 > `zawan vowurol.`
 >
@@ -212,7 +212,7 @@ The speaker root follows the rule: `uwenx` is the speaker plus that person's peo
 >
 > "My people and I sit." (not you)
 
-When the listener is in the group, the word is `aya` instead, the [special pronoun](pronouns.md#special-pronouns) for the speaker and the people being addressed together. It means *you and I* with no `-x`{data-form=form.roleLetter.joiner}. Add `-x`{data-form=form.roleLetter.joiner}, and it also means the people the two of you share.
+When the listener is in the group, the word is `aya` instead, the [special pronoun](pronouns.md#special-pronouns) for the speaker and the people being addressed together. It means *you and I* with no `-x`{data-form=form.pluralMark.plural}. Add `-x`{data-form=form.pluralMark.plural}, and it also means the people the two of you share.
 
 > `zayan vowurol.`
 >
@@ -258,7 +258,7 @@ These words take the role letter of their role, like any noun. As a direct objec
 
 **Compare with:** to put English *we* into Ageben, ask whether the person you're talking to is in the group. If they are, use `ayan`, or `ayanx` when you also mean the people around the two of you. If they aren't, use `uwenx`, which leaves the listener out in the same way that `awanx` leaves the speaker out.
 
-English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to. *You and yours* is one listener plus that person's people. For that, put `-x`{data-form=form.roleLetter.joiner} on the listener's name, as you would for [anyone and their associates](#associative):
+English *you and yours* looks like a case for `awanx`, but `awanx` means only the address set, the people you're talking to. *You and yours* is one listener plus that person's people. For that, put `-x`{data-form=form.pluralMark.plural} on the listener's name, as you would for [anyone and their associates](#associative):
 
 > `zalazunx vehohel.`
 >
@@ -440,4 +440,4 @@ z-interlocutors | v-sit
 ## See also
 
 - Inclusive *we* `aya`: [Special pronouns](pronouns.md#special-pronouns)
-- Endings before `-x`{data-form=form.roleLetter.joiner}: [Word endings](word-endings.md)
+- Endings before `-x`{data-form=form.pluralMark.plural}: [Word endings](word-endings.md)

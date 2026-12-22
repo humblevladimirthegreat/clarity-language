@@ -61,10 +61,10 @@ Beginner taught four hooks that sit between two phrases in the same role, `A HOO
 <!-- cheat-sheet: joins-hooks -->
 | | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 |--|--------|--------|
-| `a`{data-form=form.forceVowel.and} (*including*) | `al`: including B | `am`: including B, and maybe more |
-| `o`{data-form=form.forceVowel.rankMore} (*rather*) | `ol`: or rather B | `om`: or rather B, and maybe more |
-| `e`{data-form=form.forceVowel.orExactlyOne} (*instead*) | `el`: instead (B in place of A) | `em`: B instead of A, B being one of several possible replacements |
-| `u`{data-form=form.forceVowel.not} (*except*) | `ul`: except B | `um`: except B, and maybe more |
+| `a`{data-form=form.vowelSeries.open} (*including*) | `al`: including B | `am`: including B, and maybe more |
+| `o`{data-form=form.vowelSeries.back} (*rather*) | `ol`: or rather B | `om`: or rather B, and maybe more |
+| `e`{data-form=form.vowelSeries.front} (*instead*) | `el`: instead (B in place of A) | `em`: B instead of A, B being one of several possible replacements |
+| `u`{data-form=form.vowelSeries.close} (*except*) | `ul`: except B | `um`: except B, and maybe more |
 
 Here is *including* with each ending:
 
