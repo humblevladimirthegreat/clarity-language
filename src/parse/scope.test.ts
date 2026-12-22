@@ -198,6 +198,11 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:stance thahum", "joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
+    // So does the join that closes a hosted item list, in a binder series and on any ending, as in a role.
+    assert.deepEqual(frames("zohahal gaen blazozon blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
+    assert.deepEqual(frames("zazozon herom blohahal blual vowurol."), ["joinSeries:everythingBut blual"]);
+    assert.deepEqual(frames("zazozon gewem blezahol buom."), ["joinSeries:rankLess buom"]);
+    assert.deepEqual(frames("zazozon hewem blalazun blahelan bal vowurol."), []);
     // An `a`-series join binds nothing, here as in a role.
     assert.deepEqual(frames("zazozon vowurol hewem blal."), []);
   });

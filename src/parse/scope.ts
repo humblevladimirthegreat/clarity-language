@@ -21,7 +21,7 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, binderSeries } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
-import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
@@ -477,13 +477,33 @@ export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
 
 /**
  * The join word on `-l` with no items that a hinge or a relation hosts (`thahum blual`, `herom blual gazurom`,
- * `gaen blual`), or undefined: it is the list it is in a role (`zual`, joins.md#everything-ua), so it binds as a role
- * phrase's join does, and the plain adjectives after it are its shared words.
+ * `gaen blual gragel`), or undefined: it is the list it is in a role (`zual`, joins.md#everything-ua), so it binds as a
+ * role phrase's join does, and the count and the plain adjectives after it are its shared words (`hostedShared`).
  */
 export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
   const bound = hosted?.bound;
   if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || bound.ending !== ENDING.concrete) return undefined;
   return bound.reading === "join" ? bound : undefined;
+}
+
+const countPackages = new WeakMap<Hosted, GPackage>();
+
+/**
+ * The shared words of a hosted join with no items (`hostedJoin`): the count right after it (`gaen blual gragel`), then
+ * the plain adjectives, as after `zual` in a role (list-structure.md#a-word-for-the-whole-list). A count is the same
+ * package on every call, since the shared records are looked up by it.
+ */
+export function hostedShared(hosted: Hosted): GPackage[] {
+  const adjs = hosted.adjs ?? [];
+  if (!hosted.amount) return adjs;
+  let count = countPackages.get(hosted);
+  if (!count) countPackages.set(hosted, (count = { word: hosted.amount, modifiers: [] }));
+  return [count, ...adjs];
+}
+
+/** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */
+function hostedListJoin(hosted: Hosted | undefined): LexWord | undefined {
+  return hosted?.boundJoin?.join ?? hostedJoin(hosted);
 }
 
 /** What the hinges and relations of one clause's own units host: each `/h/` word's `/b/`, and each adjective's. */
@@ -614,7 +634,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       if (contrary) frames.push(contrary);
     }
     for (const hosted of unitHosts(unit)) {
-      const join = hostedJoin(hosted);
+      const join = hostedListJoin(hosted);
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
       const binder = join && series && codesOf(binderSeries).has(seriesCode(series)) ? frame(`joinSeries:${series}`, join) : undefined;

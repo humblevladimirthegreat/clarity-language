@@ -120,6 +120,9 @@ export const grammar = {
         { anchor: "universals-domains.md#universals-domains-generics", quote: "Standalone `zual` = *everything* / *everyone*." },
         { anchor: "universals-domains.md#not-every", quote: "`zual` / `zuam` + kind + a further `/ɡ/` = property of every member, *every K is ADJ*, never *there is …* (`zual gavulul gohamul.`)." },
         { anchor: "universals-domains.md#not-every", quote: "`zuam` = same claim, exceptions left open, the everyday general claim (`zuam gogozel guzemel.` = cats are sleepy); `zual` = no exceptions (`zual gogozel guzemel.`); unsure → `zuam`." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "So the word after `blual` names its range, and the *every* phrase covers what comes after it, as `zual` does" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A list hosted by a relation word or a hinge" },
+        { anchor: "join-relations.md#join-relations", quote: "The list means what it means in a role, so `zazozon han blalazun blual vowurol` is *Azozon walks with everyone but Alazun*." },
         { anchor: "usually-vs-must.md#general-claims", quote: "general claim (*always*, *usually*, *every*, *never*) = a universal fence (`zual` / `zuam` + kind)" },
         { anchor: "usually-vs-must.md#general-claims", quote: "Ending = exceptions allowed" },
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel first, before the fence or restrictor → how you know the whole generalization" },
@@ -136,6 +139,11 @@ export const grammar = {
         "zazozon zual gogozel vezuvel.",
         "zual vezuvel.",
         "zazozon d<src/a.ts> dual varuyol hwuval.",
+        // The list a relation or a hinge hosts binds as it does in a role: with items, and with a count as its shared word.
+        "zohahal gaen blazozon blual.",
+        "zohahal gaen blual gragel.",
+        { text: "zazozon vowurol hewem blual godozel.", teach: true },
+        { text: "zazozon han blalazun blual vowurol", teach: true },
       ],
       reject: [],
       differ: [
