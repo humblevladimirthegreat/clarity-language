@@ -80,7 +80,7 @@ export function defineVpRules(p: GrammarParser): void {
 
   p.vpItemsAfterB = vpItemsRule(p, "vpItemsAfterB", ROLE.extraNoun);
 
-  p.vpItemsAfterH = vpItemsRule(p, "vpItemsAfterH", "h");
+  p.vpItemsAfterH = vpItemsRule(p, "vpItemsAfterH", ROLE.adverb);
 
   p.vpItemsAfterHook = vpItemsRule(p, "vpItemsAfterHook", "hook");
 
@@ -193,15 +193,15 @@ function vpCoordPartRule(p: GrammarParser, name: string, at: "first" | "alone" |
   });
 }
 
-function vpItemsRule(p: GrammarParser, name: string, state: "start" | Extract<NpLevel, "object" | "extraNoun"> | "h" | "hook") {
+function vpItemsRule(p: GrammarParser, name: string, state: "start" | Extract<NpLevel, "object" | "extraNoun"> | typeof ROLE.adverb | "hook") {
   return p.RULE(name, () => {
     // A hook with its `/b/` (an extra noun) is item material too, so `ul b_9 oel b_17` before a verb is that verb's.
     const kinds = [
       { kind: ROLE.object, unit: p.vpItemUnitD, next: () => p.vpItemsAfterD },
       { kind: ROLE.extraNoun, unit: p.vpItemUnitB, next: () => p.vpItemsAfterB },
-      { kind: "h", unit: state === "h" ? p.vpItemUnitHSingle : p.vpItemUnitH, next: () => p.vpItemsAfterH },
+      { kind: ROLE.adverb, unit: state === ROLE.adverb ? p.vpItemUnitHSingle : p.vpItemUnitH, next: () => p.vpItemsAfterH },
       { kind: "hook", unit: p.vpItemUnitHook, next: () => p.vpItemsAfterHook },
-    ].filter((k) => k.kind !== state || k.kind === "h" || k.kind === "hook");
+    ].filter((k) => k.kind !== state || k.kind === ROLE.adverb || k.kind === "hook");
     p.or(
       1,
       kinds.map((k, i) => ({

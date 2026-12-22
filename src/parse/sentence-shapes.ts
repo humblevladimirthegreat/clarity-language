@@ -64,11 +64,11 @@ export function tokenIs(token: IToken, ...types: TokenType[]): boolean {
 export const NP_SLOTS = [ROLE.subject, ROLE.object, ROLE.extraNoun] as const satisfies readonly NpLevel[];
 
 /**
- * What the last unit of a clause was, which limits the next one (see the `unit` rules). `zFree` (and `dFree`, `bFree`):
+ * What the last unit of a clause was, which limits the next one (see the `unit` rules). `subjectFree` (and `objectFree`, `extraNounFree`):
  * the main clause ended with a stand-in or `barl` of that slot and no tag, so the next sentence starts as at `start`,
  * except with a bare tag of that slot, which would name the phrase before it (tag-pronouns.md#naming-with-a-tag).
  */
-export type ChainState = "start" | NpLevel | "v" | "g" | "h" | `${NpLevel}Free`;
+export type ChainState = "start" | NpLevel | typeof ROLE.verb | typeof ROLE.adjective | typeof ROLE.adverb | `${NpLevel}Free`;
 /**
  * How a unit ends: `open` when a plain adjective right after it would describe it, `shared` when it is a list whose
  * join shares an adjective, `bare` when it is a list whose join shares nothing (a plain adjective right after it would

@@ -93,17 +93,17 @@ export function defineUnitRules(p: GrammarParser): void {
 
   p.unitAfterBFreeBare = unitChainRule(p, "unitAfterBFreeBare", "extraNounFree", "bare");
 
-  p.unitAfterV = unitChainRule(p, "unitAfterV", "v", "closed");
+  p.unitAfterV = unitChainRule(p, "unitAfterV", ROLE.verb, "closed");
 
-  p.unitAfterVOpen = unitChainRule(p, "unitAfterVOpen", "v", "open");
+  p.unitAfterVOpen = unitChainRule(p, "unitAfterVOpen", ROLE.verb, "open");
 
-  p.unitAfterG = unitChainRule(p, "unitAfterG", "g", "closed");
+  p.unitAfterG = unitChainRule(p, "unitAfterG", ROLE.adjective, "closed");
 
-  p.unitAfterGOpen = unitChainRule(p, "unitAfterGOpen", "g", "open");
+  p.unitAfterGOpen = unitChainRule(p, "unitAfterGOpen", ROLE.adjective, "open");
 
-  p.unitAfterH = unitChainRule(p, "unitAfterH", "h", "closed");
+  p.unitAfterH = unitChainRule(p, "unitAfterH", ROLE.adverb, "closed");
 
-  p.unitAfterHOpen = unitChainRule(p, "unitAfterHOpen", "h", "open");
+  p.unitAfterHOpen = unitChainRule(p, "unitAfterHOpen", ROLE.adverb, "open");
 
   /** A unit chain that starts with a hook (read by {@link chainUnits} like any `unit` rule). */
   p.hookChain = unitChainRule(p, "hookChain", "start", "closed", "only");
@@ -151,21 +151,21 @@ function unitChainRulesOf(p: GrammarParser): UnitChainRules {
       [ROLE.subject]: p.unitAfterZ,
       [ROLE.object]: p.unitAfterD,
       [ROLE.extraNoun]: p.unitAfterB,
-      v: p.unitAfterV,
-      g: p.unitAfterG,
-      h: p.unitAfterH,
+      [ROLE.verb]: p.unitAfterV,
+      [ROLE.adjective]: p.unitAfterG,
+      [ROLE.adverb]: p.unitAfterH,
       subjectFree: p.unitAfterZFree,
       objectFree: p.unitAfterDFree,
       extraNounFree: p.unitAfterBFree,
     },
     open: {
       start: p.unitOpen,
-      v: p.unitAfterVOpen,
+      [ROLE.verb]: p.unitAfterVOpen,
       [ROLE.subject]: p.unitAfterZOpen,
       [ROLE.object]: p.unitAfterDOpen,
       [ROLE.extraNoun]: p.unitAfterBOpen,
-      g: p.unitAfterGOpen,
-      h: p.unitAfterHOpen,
+      [ROLE.adjective]: p.unitAfterGOpen,
+      [ROLE.adverb]: p.unitAfterHOpen,
       subjectFree: p.unitAfterZFreeOpen,
       objectFree: p.unitAfterDFreeOpen,
       extraNounFree: p.unitAfterBFreeOpen,
@@ -234,19 +234,19 @@ function unitKinds(p: GrammarParser): {
     ...np(ROLE.subject),
     ...np(ROLE.object),
     ...np(ROLE.extraNoun),
-    { rule: p.vpCoord, label: "vpCoord", state: "v", end: "closed", kind: "v" },
-    { rule: p.vpVerb, label: "vpCoord", state: "v", end: "closed", kind: "v" },
+    { rule: p.vpCoord, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
+    { rule: p.vpVerb, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
     // A speech-act verb whose sentence follows ends the main clause, so the chain goes on as at the start.
-    { rule: p.vpStandIn, label: "vpCoord", state: "start", end: "closed", kind: "v" },
-    { rule: p.gCoord, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["closed"] },
-    { rule: p.gCoordPlainLead, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["shared"] },
-    { rule: p.gCoordLead, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["bare"] },
-    { rule: p.gCoordJoinLead, label: "gCoord", state: "g", end: "closed", kind: "g", after: ["open"] },
-    { rule: p.gSingleClosed, label: "gCoord", state: "g", end: "closed", kind: "list", after: notOpen },
-    { rule: p.gSingleOpen, label: "gCoord", state: "g", end: "open", kind: "list", after: notOpen },
-    { rule: p.hCoord, label: "hCoord", state: "h", end: "closed", kind: "h" },
-    { rule: p.hSingleClosed, label: "hCoord", state: "h", end: "closed", kind: "list" },
-    { rule: p.hSingleOpen, label: "hCoord", state: "h", end: "open", kind: "list" },
+    { rule: p.vpStandIn, label: "vpCoord", state: "start", end: "closed", kind: ROLE.verb },
+    { rule: p.gCoord, label: "gCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["closed"] },
+    { rule: p.gCoordPlainLead, label: "gCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["shared"] },
+    { rule: p.gCoordLead, label: "gCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["bare"] },
+    { rule: p.gCoordJoinLead, label: "gCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["open"] },
+    { rule: p.gSingleClosed, label: "gCoord", state: ROLE.adjective, end: "closed", kind: "list", after: notOpen },
+    { rule: p.gSingleOpen, label: "gCoord", state: ROLE.adjective, end: "open", kind: "list", after: notOpen },
+    { rule: p.hCoord, label: "hCoord", state: ROLE.adverb, end: "closed", kind: ROLE.adverb },
+    { rule: p.hSingleClosed, label: "hCoord", state: ROLE.adverb, end: "closed", kind: "list" },
+    { rule: p.hSingleOpen, label: "hCoord", state: ROLE.adverb, end: "open", kind: "list" },
     { rule: p.hGrounds, label: "hCoord", state: "start", end: "closed", kind: "list" },
     { rule: p.hookUnitPlain, label: "hookUnit", state: "start", end: "closed", kind: "start" },
     { rule: p.hookUnitClosed, label: "hookUnit", state: "start", end: "closed", kind: "start" },
