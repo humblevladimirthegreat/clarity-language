@@ -37,18 +37,26 @@ Asks the user three rulings on the member claims that rows 75 and 76 derive beyo
    **Class:** review later, Meanings.
    **Recommendation (high):** (a): `holder.md` already gives the holder the whole clause, B's part included; the say-word twin would move a consent to B and turn a ban on the order into a ban on B's act.
    **Settled by:** `holder.md#what-belongs-to-the-holder` ("The rest of the clause, before or after the seam word, is the holder's"), or the user's ruling.
+
+   **User decision (2026-12-22):** (a): `holder.md` already gives the holder the whole clause, B's part included; the say-word twin would move a consent to B and turn a ban on the order into a ban on B's act.
+
 2. **B as a new thing.** A same-role word's B that is a new noun is written as its kind alone, with no individual: after `zodozel abam zogozel vowurol.`, A is an individual of kind dog and B is only the kind cat. Existence (`? zogozel vuzuvem.`), the fill question and the clash with a denial already answer as for A; what differs is that two sentences' new Bs of one kind merge into one claim, and B has no individual a later word can resume.
    - (a) A first mention of its own, at a place of its own beside A's, so B is written as an individual with its kind (`isa(nm(…), ogoze)`), as A is.
    - (b) Its kind, as today.
 
    **Class:** review later, Meanings.
    **Recommendation (low):** (a). `predication.md#existence` has a new `-l` noun bring its thing in, and B is mentioned as any new noun is; no answer probed today changes, so the witness is the program's terms, and the change may need `src/interpret/translate.ts` (see The change, step 2).
+
+   **User decision (2026-12-22):** (a). `predication.md#existence` has a new `-l` noun bring its thing in, and B is mentioned as any new noun is; no answer probed today changes, so the witness is the program's terms, and the change may need `src/interpret/translate.ts` (see The change, step 2).
+
 3. **A verb's place list distributes.** The solver takes a plain landmark list as each landmark only on a verbless claim (`claimMemberLists`); no page teaches a plain landmark list either way, and `hooks.md#extra-noun` teaches only the denied one (*neither … nor*).
    - (a) Yes: *walks at the house and the station* is a walk at each, as for the verbless claim, and `hooks.md` teaches it for both.
    - (b) No: a verb's place list stays one place, read as a route.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a), the set join's plain *and*, which holds of each member as a subject list does; a route already has its own word, the rank join `blaol`, so (b) would give `blal` a second route reading. Either way the row adds an inference, so it is review later by `solver.md#adding-a-row`.
+
+   **User decision (2026-12-22):** (a), the set join's plain *and*, which holds of each member as a subject list does; a route already has its own word, the rank join `blaol`, so (b) would give `blal` a second route reading. Either way the row adds an inference, so it is review later by `solver.md#adding-a-row`.
 
 ## The change
 
