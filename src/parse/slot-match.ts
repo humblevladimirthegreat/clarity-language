@@ -7,7 +7,7 @@ import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeRow, codeSets, spellCode, hostKey } from "./word-codes.js";
-import { ENDING, endingCode, endingSpelling, endingText } from "./ending-jobs.js";
+import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { seriesCode, seriesSpelling } from "./series-jobs.js";
 import { isPartsSet, jobOfParts } from "./series-parts.js";
 import { isMemberJob } from "./set-jobs.js";
@@ -15,7 +15,7 @@ import { isKeyedByJob } from "../grammar/expand.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
-import type { AnaphorBind, LexWord, PointerVowel, Pos, RolePart, Unit } from "./types.js";
+import type { AnaphorBind, Ending, LexWord, PointerVowel, Pos, RolePart, Unit } from "./types.js";
 import { HOOK_MEMBER_SETS, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
 import { ROLE, roleCode } from "./role-jobs.js";
 import { type Code } from "../forms/spelling.js";
@@ -146,7 +146,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   "parser.DIRECTIVE_ACTS": (word) => (word.family.kind === "joinMarker" && word.pos === ROLE.act ? word.raw : undefined),
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   "parser.LINKER_ENGLISH": (word) =>
-    word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0]! + (word.ending ? endingText(word.ending) : "") : undefined,
+    word.family.kind === "content" && word.family.roots.length === 1 ? heldSpelling(word.family.roots[0]!, word.ending && endingCode(word.ending)) : undefined,
 };
 
 /** Each set's members in an inventory, built once per set. */
@@ -214,12 +214,14 @@ function joinSeam(word: LexWord): string | undefined {
   if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
-  const { ending } = hookParts(hook);
-  return ending === ENDING.resume || ending === ENDING.abstract || ending === ENDING.concrete ? `${endingText(ending)}x` : undefined;
+  return JOIN_SEAM_BY_ENDING.get(hookParts(hook).ending);
 }
 
+/** Each hooked-join seam as a row's `seam` names it, by its hook's ending. */
+const JOIN_SEAM_BY_ENDING: ReadonlyMap<Ending, string> = new Map([[ENDING.resume, "rx"], [ENDING.abstract, "mx"], [ENDING.concrete, "lx"]]);
+
 /** The hooked-join seams `joinSeam` gives. */
-const JOIN_SEAMS: readonly string[] = ["rx", "mx", "lx"];
+const JOIN_SEAMS: readonly string[] = [...JOIN_SEAM_BY_ENDING.values()];
 
 /** A slot the parser can read, or a build error that names the row. */
 export function checkSlot(id: string, slot: Slot): void {

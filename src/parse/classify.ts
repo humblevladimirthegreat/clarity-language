@@ -30,12 +30,12 @@ import { memberJob, memberOfCode } from "./set-jobs.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
-import { defaultFormInventory, type FormInventory, jobOfCodeIn, codeText, defaultSpelling, heldSpelling } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, heldSpelling } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
-import { codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts, hostKey } from "./word-codes.js";
+import { codeSets, formJob, type HostGrade, hostKey, hostSplits, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, senseParts, tailRoot, wholeWordParts } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
-import { ENDING, endingCode, endingJob, endingSpelling, endingText, endingOfText } from "./ending-jobs.js";
+import { ENDING, endingCode, endingJob, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesSpelling, type Series, seriesText, seriesOfText } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
 import { ROLE, roleOfTextIn } from "./role-jobs.js";
@@ -119,8 +119,8 @@ export function overlayTableRow(row: OverlayRow): OverlayTableRow {
 }
 
 function overlayFromRow(row: OverlayTableRow): LexOverlay {
-  const grade = stanceGrade(row);
   invariant(row.job, () => `overlay row ${row.pos}${row.senseForm} has no job`);
+  const grade = stanceGrade({ role: row.role, kind: row.kind, job: row.job });
   return {
     job: memberJob(overlaySetOf(row.kind) as OverlaySet, row.job),
     senseForm: row.senseForm,
@@ -155,21 +155,21 @@ function overlaySenseForm(word: MorphWord): Spelling | null {
 }
 
 /**
- * An overlay word with its stem and ending as its job's code, the default sense form (`readCode`), so every rule
- * that reads the word's ending or series reads its job; the word as it is when its code is its spelling.
+ * An overlay word with the stem and ending its job names (`senseParts`), so every rule that reads the word's ending or
+ * series reads its job, however the tables' inventory spells the sense form.
  */
 function overlayCodeShape(word: MorphWord, kind: string, senseForm: Spelling, tables: ClassifyTables): MorphWord {
   const { family } = word;
-  if (family.kind === "joinMarker" && isPartsSet(overlaySetOf(kind))) return joinOverlayShape(word, family, kind, senseForm, tables);
-  const code = readCode(overlaySetOf(kind), senseForm, tables.inventory);
-  if (code === undefined || defaultSpelling(code) === senseForm) return word;
-  const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(code));
-  invariant(split, () => `an overlay's default sense form is a stem and a one-letter ending: ${kind} ${codeText(code)}`);
-  const [stem, ending] = [split[1]!, endingOfText(split[2]!)];
-  if (family.kind === "content") return { ...word, family: { ...family, roots: [stem] }, ending };
+  const set = overlaySetOf(kind);
+  if (family.kind === "joinMarker" && isPartsSet(set)) return joinOverlayShape(word, family, kind, senseForm, tables);
+  const found = formJob(set, senseForm, tables.inventory);
+  if (found === undefined) return word;
+  const { stem, ending } = senseParts(set, found.job);
+  if (family.kind === "content") return family.roots[0] === stem && word.ending === ending ? word : { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
   // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
-  return { ...word, family: { ...family, series: seriesOfText(stem) }, ending };
+  const series = seriesOfText(stem);
+  return family.series === series && word.ending === ending ? word : { ...word, family: { ...family, series }, ending };
 }
 
 /**
@@ -186,8 +186,7 @@ function joinOverlayShape(
 ): MorphWord {
   const set = overlaySetOf(kind);
   // The sense form as this parse's inventory spells it, so a trade of the overlay set itself moves the job.
-  const code = readCode(set, senseForm, tables.inventory);
-  const job = code === undefined ? undefined : jobOfCodeIn(set, code);
+  const job = formJob(set, senseForm, tables.inventory)?.job;
   const parts = job !== undefined && isPartsSet(set) ? partsOf(set, job) : undefined;
   invariant(parts, () => `series-parts.ts names no parts for the join overlay ${set} ${senseForm}`);
   return parts.series === family.series && parts.ending === word.ending ? word : { ...word, family: { ...family, series: parts.series }, ending: parts.ending };
@@ -702,30 +701,24 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
   if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) return undefined;
   if (family.leftRoots.every((root) => tables.sakeRoots.has(root))) return undefined;
   if (family.leftRoots.length !== 1 || (family.locus?.length ?? 0) !== 1) return undefined;
-  const anchor = `${family.stanceVowel}${endingText(family.horizon)}${family.locus}`;
+  invariant(family.stanceVowel && family.locus, () => `a stance tail has a stance vowel and a locus: ${word.raw}`);
+  const anchor = tailRoot(family.stanceVowel, family.horizon, family.locus);
   return { ...word, family: { kind: "x", xFamily: "lateral", leftRoots: family.leftRoots, rightRoots: [anchor] } };
 }
 
 /** Overlay kinds whose `/th/` word can take a holder after its grade letter (holder.md#naming-a-holder). */
 export const HOLDER_HOST_KINDS = new Set(["evidential", "may"]);
 
-/** Each `/th/` overlay a one-root content word's root opens with, its grade letter after it and a holder's vowel next. */
-function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: "l" | "m" | "r"; holder: string; kind: string }[] {
+/** Each `/th/` overlay a one-root content word's root opens with, its grade after it and a holder's vowel next. */
+function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: HostGrade; holder: string; kind: string }[] {
   const family = word.family;
   if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return [];
   const root = family.roots[0]!;
   if (tables.published.has(root)) return [];
-  const hosts = [];
-  for (let cut = 1; cut < root.length - 2; cut++) {
-    const host = root.slice(0, cut);
-    const grade = root[cut]!;
-    const holder = root.slice(cut + 1);
-    if (grade !== endingText(ENDING.concrete) && grade !== endingText(ENDING.abstract) && grade !== endingText(ENDING.resume)) continue;
-    if (!/^[aeou]/.test(holder)) continue;
-    const row = tables.overlays.get(hostKey(host, grade));
-    if (row) hosts.push({ host, grade: grade as "l" | "m" | "r", holder, kind: row.kind });
-  }
-  return hosts;
+  return hostSplits(root).flatMap(({ host, grade, holder }) => {
+    const row = /^[aeou]/.test(holder) ? tables.overlays.get(hostKey(host, grade)) : undefined;
+    return row ? [{ host, grade, holder, kind: row.kind }] : [];
+  });
 }
 
 /**
@@ -755,10 +748,9 @@ export function isNonHostSeam(word: MorphWord, tables: ClassifyTables): boolean 
 export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean {
   const family = word.family;
   if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return false;
-  const root = family.roots[0]!;
-  const match = /^(.+?)([lmr])w[aeou]/.exec(root);
-  if (!match) return false;
-  const row = tables.overlays.get(hostKey(match[1]!, match[2]));
+  // Only the first seam before a `w` and a vowel is read.
+  const split = hostSplits(family.roots[0]!).find(({ holder }) => /^w[aeou]/.test(holder));
+  const row = split && tables.overlays.get(hostKey(split.host, split.grade));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }
 

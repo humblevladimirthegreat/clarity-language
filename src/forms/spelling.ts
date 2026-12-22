@@ -1,13 +1,15 @@
 /**
  * The types a word part has (docs/meta/grammar-tables.md#code-table): a `Spelling` is letters, read against an
  * inventory (`ClassifyTables.inventory`); a `Code` names a set's member and is opaque, so no string operation takes
- * one and it passes where no `string` is wanted. A code compares by `===` and keys a `Map`. Its letters in the tree's
- * own spelling, for an atom, a key or a message, are a `CodeText` (`codeText`, inventory.ts).
+ * one and it passes where no `string` is wanted. Its value is its member's set and job (`closed.turn:command`), which
+ * no inventory spells a member as. A code compares by `===` and keys a `Map`. Its letters in the tree's own spelling,
+ * for an atom, a key or a message, are a `CodeText` (`codeText`, inventory.ts).
  *
  * This module holds every cast to either type: a cast to one elsewhere fails `lint inventory sides`
  * (scripts/lint-inventory-sides.ts). `asSpelling` starts a spelling on text whose side its reader knows, and refuses a
- * value already typed. `formJob`, `readCode` and `spellCode` (src/parse/word-codes.ts) turn a spelling into a code and
- * back, through a member's job. Uses no Node API, since the site bundles the parser.
+ * value already typed; a code is only looked up (`codeOfJob`, inventory.ts), never made of text. `formJob`, `readCode`
+ * and `spellCode` (src/parse/word-codes.ts) turn a spelling into a code and back, through a member's job. Uses no Node
+ * API, since the site bundles the parser.
  */
 
 declare const SIDE: unique symbol;
@@ -15,7 +17,7 @@ declare const SIDE: unique symbol;
 /** Letters as an inventory spells them: a word as written, a set's member, an overlay row's sense form. */
 export type Spelling = string & { readonly [SIDE]: "spelling" };
 
-/** A member's code, as the word grammar gives a part and `readCode` returns one: opaque, with no letters to read. */
+/** A member's code, as `codeOfJob` and `readCode` return one: its set and job, opaque, with no letters to read. */
 export type Code = { readonly [SIDE]: "code" };
 
 /**
@@ -33,14 +35,16 @@ export function asSpelling<T extends string>(text: Unsided<T>): Spelling {
   return text as string as Spelling;
 }
 
-/** A part the word grammar gives, which is a code (word.ts); any other text is read by `jobOfText` or `codeOfText`. */
-export function asCode<T extends string>(text: Unsided<T>): Code {
-  return text as unknown as Code;
+/** The code of a set's job, its value the two; only inventory.ts calls it, for the set that spells the member itself. */
+export function codeNamed(set: string, job: string): Code {
+  return `${set}:${job}` as unknown as Code;
 }
 
-/** A code's letters; only inventory.ts calls it, which types them as a spelling or as text. */
-export function lettersOf(code: Code): string {
-  return code as unknown as string;
+/** The set and job a code names; only inventory.ts calls it. */
+export function namedBy(code: Code): { set: string; job: string } {
+  const value = code as unknown as string;
+  const at = value.indexOf(":");
+  return { set: value.slice(0, at), job: value.slice(at + 1) };
 }
 
 /** Letters typed as a code's text; only inventory.ts calls it. */
@@ -62,9 +66,4 @@ export function asSetForms(forms: Readonly<Record<string, string>>): SetForms {
 /** Moves of a set's members, each spelling to its new one, as `movedFormInventory` takes them. */
 export function spellingMoves(moves: Iterable<readonly [string, string]>): Map<Spelling, Spelling> {
   return new Map(moves) as Map<string, string> as Map<Spelling, Spelling>;
-}
-
-/** The default inventory's spellings of a set, read as the codes they are there; only inventory.ts calls it. */
-export function coded(forms: SetForms): SetCodes {
-  return forms as unknown as SetCodes;
 }

@@ -19,14 +19,14 @@ const SPELLING = `declare const SIDE: unique symbol;
 export type Spelling = string & { readonly [SIDE]: "spelling" };
 export type Code = string & { readonly [SIDE]: "code" };
 export const asSpelling = (text: string): Spelling => text as Spelling;
-export function coded<T>(built: T): T {
+export function codeNamed<T>(built: T): T {
   return built;
 }
 `;
-const INVENTORY = `import { coded, type Spelling } from "./spelling.ts";
+const INVENTORY = `import { codeNamed, type Spelling } from "./spelling.ts";
 export type FormInventory = { readonly name: string; readonly sets: Readonly<Record<string, Spelling>> };
 export function defaultFormInventory(): FormInventory {
-  return coded({ name: "default", sets: {} });
+  return codeNamed({ name: "default", sets: {} });
 }
 export const codes = defaultFormInventory();
 `;
@@ -119,8 +119,8 @@ describe("lint-inventory-sides: casts", () => {
     assert.deepEqual(found, []);
   });
 
-  it("fails an import of `coded` outside the inventory module", () => {
-    assert.deepEqual(lint({ "src/a.ts": ['import { coded as codes } from "./forms/spelling.ts";', "export const all = codes([]);"] }), ["src/a.ts:1 coded"]);
+  it("fails an import of `codeNamed` outside the inventory module", () => {
+    assert.deepEqual(lint({ "src/a.ts": ['import { codeNamed as codes } from "./forms/spelling.ts";', "export const all = codes([]);"] }), ["src/a.ts:1 code-maker"]);
   });
 });
 

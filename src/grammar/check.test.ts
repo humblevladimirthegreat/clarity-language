@@ -263,7 +263,7 @@ describe("grammar row statuses", () => {
         { name: "ROOT", root: true },
         { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
       ],
-      fields: { pos: { code: "PoS" }, ending: { job: "ending" }, kind: { constant: "number" } },
+      fields: { pos: { text: "PoS" }, ending: { job: "ending" }, kind: { constant: "number" } },
       priority: 1,
     };
     const bad: WordShape = {
@@ -279,7 +279,7 @@ describe("grammar row statuses", () => {
         { check: "numericBodyOk", of: ["other", "later"] },
         { name: "later", glyph: ["x"] },
       ],
-      fields: { pos: { code: "PoS" }, lost: { present: "none" }, computed: { fn: "noFn", of: ["PoS"] }, twin: { carried: "PoS", from: "form.none" } },
+      fields: { pos: { text: "PoS" }, lost: { present: "none" }, computed: { fn: "noFn", of: ["PoS"] }, twin: { carried: "PoS", from: "form.none" } },
       inherit: ["missing"],
     };
     // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.

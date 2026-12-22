@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { defaultFormInventory, movedFormInventory, defaultSpelling } from "../forms/inventory.js";
 import { CODE_TABLE } from "./code-table.js";
 import { isMemberJob, JOB_SETS, memberJob, memberJobs, memberOfCode, memberOfCodeIn, memberOfSpelling, memberSpelling, memberText, memberOfText, memberCode } from "./set-jobs.js";
-import { spellingMoves, asCode } from "../forms/spelling.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 describe("the closed sets by job", () => {
   it("serve every code-table set of the word, sense, root-and-ending and hook parts", () => {
@@ -28,7 +28,7 @@ describe("the closed sets by job", () => {
 
   it("refuse what is no member", () => {
     assert.equal(isMemberJob("closed.turn", "add"), false);
-    assert.equal(memberOfCodeIn("closed.pronoun", asCode("zzz")), undefined);
+    assert.equal(memberOfCodeIn("closed.pronoun", memberCode("closed.turn", "question")), undefined);
     assert.throws(() => memberOfText("closed.discourseHook", "zzz"), /spells no member of closed\.discourseHook/);
     assert.throws(() => memberJob("closed.polar", "question"), /closed\.polar has no member question/);
   });

@@ -628,7 +628,7 @@ export type ShapePart =
 
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
- * - `code`: the spelling the part read; `job`: the job of the set member it read;
+ * - `text`: the letters the part read, a set's member as the tree spells it; `job`: the job of the set member it read;
  * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
  * - `present`: whether the part read anything (an optional `plural`);
  * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
@@ -636,7 +636,7 @@ export type ShapePart =
  *   (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
  *   zone, else `l`);
- * - `carried`: a value the member the part read carries: the code of the member of `from` with its job, or with the
+ * - `carried`: a value the member the part read carries: the text of the member of `from` with its job, or with the
  *   job `twin` gives it (a spoken marker's written twin, the calendar ordinal's the label's), or the value `values`
  *   gives its job (a digit syllable's digit, `true` for the calendar ordinal), a job it names none for giving no value;
  *   or, on a part that reads no set's member, the value `values` gives the text it read (a writing mark's ending);
@@ -648,7 +648,7 @@ export type ShapePart =
  * - `fn`: what a named function computes from the parts `of` names.
  */
 export type ShapeValue =
-  | { code: string }
+  | { text: string }
   | { job: string }
   | { constant: string | number | boolean | readonly [] }
   | { present: string }

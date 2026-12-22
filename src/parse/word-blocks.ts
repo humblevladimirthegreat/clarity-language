@@ -1,8 +1,9 @@
 /**
  * The generated blocks of the word grammar (`src/parse/word.peggy`; docs/meta/grammar-tables.md#word-grammar): each
  * rule or preamble table that lists spellings, written from the form tables of an inventory. A rule's alternatives are
- * its members' spellings in the inventory, longest first, and each returns its job's code, the default spelling, so the
- * grammar's actions and every engine after them read the same value under any inventory. One block, between
+ * its members' spellings in the inventory, longest first, and each returns its member's text, the tree's spelling
+ * (`codeText`), so the grammar's actions read the same value under any inventory and `parseWord` (word.ts) finds each
+ * member's job by it. One block, between
  * `// generated: shapes` and `// /generated`, holds the rules generated from the shape rows (word-shape-rules.ts); the
  * structural rules around the blocks are hand-written and name no spelling. `npm run grammar-sets` writes the default
  * inventory's blocks into the file; `wordGrammarFor` (word-grammar.ts) fills them for another in memory. The site
@@ -18,13 +19,13 @@ import { renderShapeRules } from "./word-shape-rules.js";
 /** One generated block: a rule of the grammar, or a constant of its preamble, written from an inventory. */
 type WordBlock = { readonly name: string; readonly render: (inventory: FormInventory) => string };
 
-/** A rule whose alternatives are a table's members (or the jobs named), longest first, each returning its code. */
+/** A rule whose alternatives are a table's members (or the jobs named), longest first, each returning its text. */
 function rule(name: string, table: string, jobs?: readonly string[]): WordBlock {
   return {
     name,
     render: (inventory) => {
       const alternatives = longestFirst(inventory, table, jobs).map(
-        ({ spelling, job }) => `${JSON.stringify(spelling)} { return ${JSON.stringify(returned(table, job, "code"))}; }`,
+        ({ spelling, job }) => `${JSON.stringify(spelling)} { return ${JSON.stringify(returned(table, job, "text"))}; }`,
       );
       return `${name}\n  = ${alternatives.join("\n  / ")}\n`;
     },
@@ -46,58 +47,58 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   // The rules generated from the shape rows, each set part written from the inventory.
   { name: SHAPES, render: (inventory) => renderShapeRules(inventory) },
   {
-    // The hooks a hook compound may end in, each spelling to its code, longest first: the split tries each in turn.
+    // The hooks a hook compound may end in, each spelling to its text, longest first: the split tries each in turn.
     name: "EXTRA_NOUN_HOOKS",
     render: (inventory) => {
       const hooks = longestFirst(inventory, "parser.EXTRA_NOUN_HOOKS").map(
-        ({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(returned("parser.EXTRA_NOUN_HOOKS", job, "code"))}`,
+        ({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(returned("parser.EXTRA_NOUN_HOOKS", job, "text"))}`,
       );
       return `  const EXTRA_NOUN_HOOKS = { ${hooks.join(", ")} };\n`;
     },
   },
   {
-    // A hooked join's hook before the seam, each written form to its code, longest first: every hook the hook sets
-    // hold whose code or spelling ends in -l, -m or -r, an -l spelling written without its l (hooked-joins.md#hooked-joins),
-    // so a named hook an inventory spells on -l reads as its code, which no join takes. A hook no set holds falls
+    // A hooked join's hook before the seam, each written form to its text, longest first: every hook the hook sets
+    // hold whose text or spelling ends in -l, -m or -r, an -l spelling written without its l (hooked-joins.md#hooked-joins),
+    // so a named hook an inventory spells on -l reads as its text, which no join takes. A hook no set holds falls
     // through to the composed rule after the block.
     name: "HookedJoinHook",
     render: (inventory) => {
       const hooks = new Map<string, string>();
       for (const table of codeSets("hook")) {
         for (const { spelling, job } of longestFirst(inventory, table)) {
-          const code = returned(table, job, "code");
-          if (!/[lmr]$/.test(code) && !/[lmr]$/.test(spelling)) continue;
+          const text = returned(table, job, "text");
+          if (!/[lmr]$/.test(text) && !/[lmr]$/.test(spelling)) continue;
           const written = spelling.endsWith("l") ? spelling.slice(0, -1) : spelling;
           const was = hooks.get(written);
-          if (was !== undefined && was !== code) throw new Error(`word grammar: the hooks ${was} and ${code} are both written ${written}`);
-          hooks.set(written, code);
+          if (was !== undefined && was !== text) throw new Error(`word grammar: the hooks ${was} and ${text} are both written ${written}`);
+          hooks.set(written, text);
         }
       }
-      const alternatives = [...hooks].map(([written, code], at) => ({ written, code, at }))
+      const alternatives = [...hooks].map(([written, text], at) => ({ written, text, at }))
         .sort((a, b) => b.written.length - a.written.length || a.at - b.at)
-        .map(({ written, code }) => `${JSON.stringify(written)} { return ${JSON.stringify(code)}; }`);
+        .map(({ written, text }) => `${JSON.stringify(written)} { return ${JSON.stringify(text)}; }`);
       return `GeneratedHookedJoinHook\n  = ${alternatives.join("\n  / ")}\n`;
     },
   },
   {
-    // Each word ending's job by its code, and by its spelling, for the hand-written helpers that read an ending off a
-    // last letter (a hook's form, a code; a hook compound's citation, as written): a word's ending is its job
+    // Each word ending's job by its text, and by its spelling, for the hand-written helpers that read an ending off a
+    // last letter (a hook's form, as text; a hook compound's citation, as written): a word's ending is its job
     // (grammar-tables.md#code-table).
     name: "ENDING_JOBS",
     render: (inventory) => {
       const members = longestFirst(inventory, ENDING_SET);
-      const byCode = members.map(({ job }) => `${JSON.stringify(returned(ENDING_SET, job, "code"))}: ${JSON.stringify(job)}`);
+      const byText = members.map(({ job }) => `${JSON.stringify(returned(ENDING_SET, job, "text"))}: ${JSON.stringify(job)}`);
       const bySpelling = members.map(({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(job)}`);
-      return `  const ENDING_JOBS = { ${byCode.join(", ")} };\n  const ENDING_JOBS_SPELLED = { ${bySpelling.join(", ")} };\n`;
+      return `  const ENDING_JOBS = { ${byText.join(", ")} };\n  const ENDING_JOBS_SPELLED = { ${bySpelling.join(", ")} };\n`;
     },
   },
   {
-    // Each role's job by its code, for the hand-written test of a body by the word's role (`bodyPosOk`): a word's role is
+    // Each role's job by its text, for the hand-written test of a body by the word's role (`bodyPosOk`): a word's role is
     // its job (grammar-tables.md#code-table).
     name: "ROLE_JOBS",
     render: (inventory) => {
-      const byCode = longestFirst(inventory, ROLE_SET).map(({ job }) => `${JSON.stringify(returned(ROLE_SET, job, "code"))}: ${JSON.stringify(job)}`);
-      return `  const ROLE_JOBS = { ${byCode.join(", ")} };\n`;
+      const byText = longestFirst(inventory, ROLE_SET).map(({ job }) => `${JSON.stringify(returned(ROLE_SET, job, "text"))}: ${JSON.stringify(job)}`);
+      return `  const ROLE_JOBS = { ${byText.join(", ")} };\n`;
     },
   },
   {

@@ -6,10 +6,10 @@
  * plural by job), hook-members.ts (a hook word's member in each hook set, `HookMembers`, and its extra-noun column and
  * ending, `hookParts`), ending-jobs.ts, series-jobs.ts, series-parts.ts (the parts of a word spelled whole, by job),
  * role-jobs.ts (a word's role) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
- * hosted `bl`). A member's code, its job's default spelling, is what `readCode` reads from a word part, what the
- * solver's and realizer's values hold for a hook (`hookCode`), and what the find tool and the form parts compare with a
- * written form; it is the tree's spelling, so after a committed trade it is the traded one. The classify shapes, the
- * slot readers of `SET_PARTS` (slot-match.ts) and the spelling the realizer and the glosser write (`spellCode`,
+ * hosted `bl`). A member's code, its set and job, is what `readCode` reads from a word part and what a built word's part
+ * holds (`codePart`); its letters as the tree spells them (`codeText`) are what a value, an atom or a message shows, so
+ * after a committed trade they are the traded ones. The classify shapes, the slot readers of `SET_PARTS`
+ * (slot-match.ts) and the spelling the realizer and the glosser write (`spellCode`,
  * word-codes.ts) all read their set's row here, so a set comes into the table by gaining a row.
  * src/forms/ending-trade.test.ts, series-trade.test.ts, closed-trade.test.ts and role-trade.test.ts trade them.
  */
@@ -25,13 +25,13 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  * The part of a word a set's members spell:
  * - `word`: the whole word (`yem`, an act word), as written;
  * - `sense`: an overlay sense form after a role letter, a stem (a root or a join series) and an ending (`evum` in
- *   `thevum`), the ending held as its code;
- * - `rootEnding`: a one-root content word less its role letter, the root and the ending, held as its code, and a
+ *   `thevum`), the ending held as the tree spells it;
+ * - `rootEnding`: a one-root content word less its role letter, the root and the ending, held as the tree spells it, and a
  *   plural `-x` where the row says `plural` (`uwenx`);
  * - `series`: a join word's series (`oe` in `zoel`), as written;
  * - `ending`: a word's ending (`m`), as written, read as its job (`abstract`, ending-jobs.ts);
- * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, so a code is read after its series and
- *   ending are spelled, and one the set does not hold is spelled by those parts;
+ * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, read by the job its series and ending
+ *   name (series-parts.ts);
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
  * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job (role-jobs.ts), so a
  *   word built from its front's job (`frontParts`, src/forms/built.ts) starts with the letter the inventory writes for it.

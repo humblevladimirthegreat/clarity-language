@@ -53,7 +53,7 @@ describe("renderShapeRules", () => {
     assert.match(rule("tagWord"), /\["family\.vowels", shapeLetters\(vowels\)\]/);
     assert.match(rule("joinMarker"), /\["plural", shapeUnset\]/);
     assert.match(rule("prefixedWord"), /\["plural", shapeGiven\(body, "plural"\)\]/);
-    assert.match(rule("ClusterRoot"), /&\{ return clusterRootOk\(shapeCode\(root\)\); \}/);
+    assert.match(rule("ClusterRoot"), /&\{ return clusterRootOk\(shapeText\(root\)\); \}/);
   });
 
   it("writes a set part as its members, longest first, each returning its code, and a name group through a label", () => {
@@ -61,7 +61,7 @@ describe("renderShapeRules", () => {
       id: "SeamVowel.1",
       shape: {
         parts: [{ name: "reach", set: "form.wordMark", jobs: ["approximateSeam", "compoundSeam"] }, { optional: { seq: [{ set: "form.wordMark", jobs: ["reachSeam"] }, { name: "plural", shape: "PluralSuffix" }] } }, { notFollowedBy: { rest: true } }],
-        fields: { reach: { code: "reach" }, plural: { present: "plural" }, "family.kind": { constant: "x" } },
+        fields: { reach: { text: "reach" }, plural: { present: "plural" }, "family.kind": { constant: "x" } },
       },
     }];
     assert.equal(ruleText(rows), [
@@ -77,11 +77,11 @@ describe("renderShapeRules", () => {
       id: "RootTail.1",
       shape: {
         parts: [{ name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { check: "numericBodyOk", of: ["roots"] }, { name: "tail", capture: { repeat: { set: "form.letter", jobs: ["openVowel"] }, min: 0 } }],
-        fields: { roots: { list: "roots" }, tail: { code: "tail" } },
+        fields: { roots: { list: "roots" }, tail: { text: "tail" } },
       },
     }];
     assert.match(ruleText(rows), /roots:\(ContentRoot\|1\.\., \("x" \{ return "x"; \}\)\|\) &\{ return numericBodyOk\(roots\); \} tail:\(\("a" \{ return "a"; \}\)\*\)\n/);
-    assert.match(ruleText(rows), /\["roots", roots\], \["tail", shapeCode\(tail\)\]/);
+    assert.match(ruleText(rows), /\["roots", roots\], \["tail", shapeText\(tail\)\]/);
   });
 
   it("writes a glyph class, a letterless member plain, a joined atom, job tests (one in a lookahead), values by code and the rewrites", () => {
@@ -100,7 +100,7 @@ describe("renderShapeRules", () => {
           marker: { carried: "marker", from: "form.writtenMarker", twin: { labelRank: "label" } },
           calendarOrdinal: { carried: "marker", values: { labelRank: true } },
           job: { job: "written" },
-          exp: { code: "exp" },
+          exp: { text: "exp" },
         },
         rewrite: ["foldDigitlessTail", "foldBareExponent"],
       },
@@ -110,7 +110,7 @@ describe("renderShapeRules", () => {
     assert.match(text, / &\{ return !\["roe","rua"\]\.includes\(marker\); \} written:\("#" \/ "\+" \/ "-"\) digits:\(\[0-9\]\+\) exp:\("0e-" \/ "0e" \/ "1e-" \/ "1e"\)\?\n/);
     assert.match(text, /\{ return foldBareExponent\(foldDigitlessTail\(shapeFields\(\[\["marker", \(\{"ruo":"#-","roe":"_",.*"re":"_"\}\)\[marker\]\], \["calendarOrdinal", \(\{"roe":true\}\)\[marker\]\], \["job", \(\{"#":"rank","\+":"plus","-":"minus"\}\)\[written\]\], \["exp", exp\]\]\)\)\); \}$/);
     // A glyph class's letter gives its text as its code, as a glyph does.
-    assert.equal(ruleText([{ id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { code: "digit" } } }]), "Digit\n  = digit:[0-9]\n    { return digit; }");
+    assert.equal(ruleText([{ id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { text: "digit" } } }]), "Digit\n  = digit:[0-9]\n    { return digit; }");
   });
 
   it("refuses a rule with no rows, a row out of its place, priorities out of order and a term it does not write yet", () => {
@@ -119,7 +119,7 @@ describe("renderShapeRules", () => {
     assert.throws(() => renderShapeRules(base, only([row("xWord.2")])), /xWord.2 stands at xWord.1/);
     assert.throws(() => renderShapeRules(base, only([row("xWord.1", 1), row("xWord.2", 2)])), /xWord.2 has priority 2, above a row before it/);
     assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }], fields: { y: { job: "x" } } } }]), /xWord.1: the job of x, which is no set part is not generated yet/);
-    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", root: true }], value: { code: "x" } } }]), /xWord.1: the atom name, root is not generated yet/);
+    assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", root: true }], value: { text: "x" } } }]), /xWord.1: the atom name, root is not generated yet/);
     assert.throws(() => ruleText([{ id: "xWord.1", shape: { parts: [{ name: "x", shape: "Ending" }, { jobOf: "x", jobs: ["concrete"] }], value: { given: "x" } } }]), /the job test of x, which is no set part bound before it/);
   });
 });

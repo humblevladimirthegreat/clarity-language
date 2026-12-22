@@ -6,8 +6,8 @@
  */
 import { invariant } from "../assert.js";
 import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "../forms/inventory.js";
-import { asCode, asSpelling, type Code, type Spelling } from "../forms/spelling.js";
-import { endingOfText } from "./ending-jobs.js";
+import { asSpelling, type Code, type Spelling } from "../forms/spelling.js";
+import { ENDING, ENDING_SET, endingCode, endingOfText } from "./ending-jobs.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
 import type { Series } from "./series-jobs.js";
@@ -17,11 +17,8 @@ import type { Ending, Pos } from "./types.js";
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
 
-/**
- * Where a word is read or written: its role letter, which a row's `after` must hold; and the overlay rows keyed by
- * `overlayKey`, which a `sense` member must have a row in on that letter.
- */
-export type CodeSite = { readonly pos?: Pos; readonly overlays?: ReadonlyMap<string, unknown> };
+/** Where a word is read or written: its role letter, which a row's `after` must hold. */
+export type CodeSite = { readonly pos?: Pos };
 
 const setsOf = (sets: CodeSets): readonly CodeSetName[] => (typeof sets === "string" ? [sets] : (sets as readonly CodeSetName[]));
 
@@ -84,51 +81,35 @@ export function readCode(sets: CodeSets, form: Spelling, inventory: FormInventor
 
 /**
  * The member of the first of `sets` whose job's code is `code`, as `inventory` spells it and its set holds it (a
- * `sense` or `rootEnding` member with its ending as a code), and its set; undefined when none holds it at `at`. A
- * `sense` member read with the overlay rows must have a row on the site's letter, one that respells the code first.
+ * `sense` or `rootEnding` member with its ending as the tree spells it), and its set; undefined when none holds it at `at`.
  */
 export function codeMember(sets: CodeSets, code: Code, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): { set: CodeSetName; member: Spelling } | undefined {
-  let same: { set: CodeSetName; member: Spelling } | undefined;
   for (const set of setsOf(sets)) {
-    const row = codeRow(set, table);
-    if (!placedAt(row, at) || !holds(inventory, set)) continue;
+    if (!placedAt(codeRow(set, table), at) || !holds(inventory, set)) continue;
     const job = jobOfCodeIn(set, code);
-    if (job === undefined) continue;
-    const member = formOfJob(inventory, set, job);
-    if (row.part !== "sense" || !at?.overlays) return { set, member };
-    if (at.pos === undefined || !at.overlays.has(overlayKey(at.pos, member))) continue;
-    if (member !== defaultSpelling(code)) return { set, member };
-    same ??= { set, member };
+    if (job !== undefined) return { set, member: formOfJob(inventory, set, job) };
   }
-  return same;
+  return undefined;
 }
 
 /**
  * How `inventory` writes the word part whose code is `code`, in the first of `sets` that holds it at `at`: its member,
- * a `sense` or `rootEnding` member with its ending written as the inventory spells it. A code none holds is written by
- * its parts: a `seriesEnding` code as its series and ending spelled, a `sense` or `rootEnding` code with its ending
- * spelled, any other as it is.
+ * a `sense` or `rootEnding` member with its ending written as the inventory spells it. A code none holds there (an
+ * inventory without its set) is its member as the tree spells it, its ending written the same way.
  */
 export function spellCode(sets: CodeSets, code: Code, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): Spelling {
   const found = codeMember(sets, code, inventory, at, table);
-  const part = codeRow(found?.set ?? setsOf(sets)[0]!, table).part;
-  if (found) return part === "sense" || part === "rootEnding" ? endingWritten(found.member, inventory, table) : found.member;
-  if (part === "seriesEnding") return partsSpelled(code, inventory, table);
-  return part === "sense" || part === "rootEnding" ? endingWritten(defaultSpelling(code), inventory, table) : defaultSpelling(code);
-}
-
-/** A series and ending code (`ual`), its series and its ending spelled as `inventory` spells them. */
-function partsSpelled(code: Code, inventory: FormInventory, table: readonly CodeSetRow[]): Spelling {
-  const split = /^([aeiou]*)(.*)$/.exec(codeText(code))!;
-  const [series, ending] = [spellCode(codeSets("series", table), asCode(split[1]!), inventory, undefined, table), spellCode(codeSets("ending", table), asCode(split[2]!), inventory, undefined, table)];
-  return asSpelling(`${series}${ending}`);
+  const { part } = codeRow(found?.set ?? setsOf(sets)[0]!, table);
+  const member = found?.member ?? defaultSpelling(code);
+  return part === "sense" || part === "rootEnding" ? endingWritten(member, inventory) : member;
 }
 
 /** A member as its set holds it (`heldSpelling`: `uwen`, `ubom`), its ending written as `inventory` spells it. */
-function endingWritten(form: Spelling, inventory: FormInventory, table: readonly CodeSetRow[]): Spelling {
+function endingWritten(form: Spelling, inventory: FormInventory): Spelling {
   const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
   invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
-  return asSpelling(`${split[1]!}${spellCode(codeSets("ending", table), asCode(split[2]!), inventory, undefined, table)}${split[3]!}`);
+  const ending = endingCode(endingOfText(split[2]!));
+  return asSpelling(`${split[1]!}${spellCode(ENDING_SET, ending, inventory)}${split[3]!}`);
 }
 
 /** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
@@ -184,19 +165,54 @@ export function overlayKey(pos: OverlayRole, senseForm: Spelling): string {
 
 /**
  * The key of the `/th/` overlay row a compound's host names (`theyom` in `theyomazozor`): the host's stem, and its own
- * grade letter, which a holder's host keeps as its ending's code (`seamHosts`, classify.ts).
+ * ending, which a holder's host keeps as its grade (`hostSplits`).
  */
-export function hostKey(stem: string, grade: string | undefined): string {
-  return overlayKey("stance", heldSpelling(stem, grade === undefined ? undefined : asCode(grade)));
+export function hostKey(stem: string, grade: Ending | undefined): string {
+  return overlayKey("stance", heldSpelling(stem, grade && endingCode(grade)));
+}
+
+/** A `/th/` host's own ending before its holder (`m` in `theyomazozor`), by job. */
+export type HostGrade = Extract<Ending, "concrete" | "abstract" | "resume">;
+
+const HOST_GRADES: readonly HostGrade[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
+
+/** The host grade a letter inside a root spells, as the tree spells it (`HostGrade`); undefined for any other letter. */
+export function hostGradeOf(letter: string): HostGrade | undefined {
+  const job = jobOfText(ENDING_SET, letter);
+  return HOST_GRADES.find((grade) => grade === job);
+}
+
+/** Each way a root splits into a host's stem, its grade and what stands after it (`eyom` + `azozo`). */
+export function hostSplits(root: string): { host: string; grade: HostGrade; holder: string }[] {
+  const out: { host: string; grade: HostGrade; holder: string }[] = [];
+  for (let cut = 1; cut < root.length - 2; cut++) {
+    const grade = hostGradeOf(root[cut]!);
+    if (grade) out.push({ host: root.slice(0, cut), grade, holder: root.slice(cut + 1) });
+  }
+  return out;
+}
+
+/** The root a stance tail's letters spell when its host is no sake (`tailLateral`, classify.ts): the stance vowel, the horizon's letter and the locus. */
+export function tailRoot(stance: string, horizon: Ending, locus: string): string {
+  return `${stance}${codeText(endingCode(horizon))}${locus}`;
+}
+
+/**
+ * `codes` less each that the tree spells as one before it: two sets may spell a hook alike and share no member (`ar` is
+ * the *add to earlier* discourse hook and the *in there* point-back), and a word built of either is one word.
+ */
+export function distinctlySpelled(codes: Iterable<Code>): Code[] {
+  const byText = new Map<string, Code>();
+  for (const code of codes) if (!byText.has(codeText(code))) byText.set(codeText(code), code);
+  return [...byText.values()];
 }
 
 /**
  * The codes of every hook a hooked join can be written with: each member of the `hook` sets that the tree spells on
- * **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order.
+ * **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order, one for each spelling.
  */
 export function hookedJoinHookCodes(): Code[] {
-  const codes = codeSets("hook").flatMap((set) => Object.values(codesByJob(set)));
-  return [...new Set(codes.filter((code) => /[lmr]$/.test(codeText(code))))];
+  return distinctlySpelled(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)))).filter((code) => /[lmr]$/.test(codeText(code)));
 }
 
 /** The code of the member that the tree's own data or a reading writes as `text` (`codeText`), in the first of `sets` that holds it; undefined when none does. */

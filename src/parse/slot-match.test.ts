@@ -102,7 +102,7 @@ describe("slot-match: the x-family parts and the bl- word", () => {
   const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a" });
   const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "e", horizon: "abstract", locus: "o" });
   const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "a" });
-  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "m" });
+  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "abstract" });
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
 
   it("reads the stance vowel as a count of letters or a list of vowels", () => {

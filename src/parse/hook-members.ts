@@ -11,7 +11,7 @@ import { codeText, jobOfText, perInventory, type FormInventory } from "../forms/
 import { asSpelling, type Code, type CodeText, type Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING, endingText } from "./ending-jobs.js";
-import { memberCode, memberOfCodeIn, memberOfSpelling, type MemberJob } from "./set-jobs.js";
+import { memberCode, memberOfSpelling, type MemberJob } from "./set-jobs.js";
 import type { Ending } from "./types.js";
 
 /** Each key of `HookMembers` and the `hook` set it holds the member of, in the code table's order. */
@@ -38,9 +38,9 @@ export function hookMembersOfSpelling(form: Spelling, inventory: FormInventory):
   return membersBy((set) => memberOfSpelling(set, form, inventory));
 }
 
-/** The members a hook whose code is `code` is, one per set holding it. */
+/** The members a hook whose code is `code` is, one per set that the tree spells a member of alike: two such sets may share no member's code. */
 export function hookMembersOfCode(code: Code): HookMembers {
-  return membersBy((set) => memberOfCodeIn(set, code));
+  return hookMembersOfText(codeText(code));
 }
 
 /** The members a hook the tree's own data or a reading writes as `text` (`hookText`) is, one per set holding it. */

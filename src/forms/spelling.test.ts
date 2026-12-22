@@ -7,8 +7,8 @@ import { describe, it } from "node:test";
 
 import { rankSeries } from "../parse/series.js";
 import { readCode, spellCode } from "../parse/word-codes.js";
-import { codeOfJob, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
-import { asCode, asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
+import { codeOfJob, codesByJob, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
+import { asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
 
 const SET = "overlay.joinRelation";
 const base = defaultFormInventory();
@@ -21,10 +21,10 @@ describe("a spelling and a code", () => {
     const code: Code = codeOfJob(SET, "include");
     assert.equal(jobOfFormIn(traded, SET, spelled), "include");
     assert.equal(jobOfCodeIn(SET, code), "include");
-    // @ts-expect-error a spelling is no code: under the trade this is the fault, the other member's job
-    assert.equal(jobOfCodeIn(SET, spelled), "startWith");
+    // @ts-expect-error a spelling is no code, and names no member past the types either
+    assert.equal(jobOfCodeIn(SET, spelled), undefined);
     // @ts-expect-error a code is no spelling: the same fault the other way
-    assert.equal(jobOfFormIn(traded, SET, code), "startWith");
+    assert.equal(jobOfFormIn(traded, SET, code), undefined);
   });
 
   it("turn into each other only through a member's job", () => {
@@ -35,19 +35,17 @@ describe("a spelling and a code", () => {
     // @ts-expect-error `readCode` reads a spelling
     readCode(SET, codeOfJob(SET, "include"), traded);
     // @ts-expect-error `spellCode` writes a code
-    spellCode(SET, spelled, traded);
+    assert.throws(() => spellCode(SET, spelled, traded));
   });
 
   it("start on text of no known side, never on a value already typed", () => {
-    const [spelled, code] = [asSpelling("al"), asCode("al")];
-    // @ts-expect-error a spelling is not relabelled as a code
-    asCode(spelled);
+    const [spelled, code] = [asSpelling("al"), codeOfJob("closed.discourseHook", "add")];
     // @ts-expect-error a code is not relabelled as a spelling
     asSpelling(code);
     // @ts-expect-error a plain string has no side yet
     jobOfCodeIn("closed.discourseHook", "al");
     // @ts-expect-error nor may the two be compared
-    assert.ok(spelled === code);
+    assert.ok(spelled !== code);
     assert.equal(defaultSpelling(code), spelled);
   });
 
@@ -70,6 +68,19 @@ describe("a spelling and a code", () => {
     void cut;
   });
 
+  it("are never the same value: no set's code is any set's spelling, and each names the set and job that spell it", () => {
+    const spellings = new Set(Object.values(base.sets).flatMap((forms) => Object.values(forms).map(String)));
+    for (const [set, forms] of Object.entries(base.sets)) {
+      for (const [job, code] of Object.entries(codesByJob(set))) {
+        assert.ok(!spellings.has(String(code)), `${set} ${job} has the code ${String(code)}, a spelling`);
+        assert.equal(jobOfCodeIn(set, code), job);
+        assert.equal(codeText(code), forms[job]);
+      }
+    }
+    assert.equal(String(codeOfJob("closed.turn", "command")), "closed.turn:command");
+    assert.equal(codeOfJob("parser.RANK_SERIES", "rankMore"), codeOfJob("parser.JOIN_SERIES", "rank/more"), "a member named by `same` has the named member's code");
+  });
+
   it("key a table by one of the two", () => {
     const code = codeOfJob("parser.JOIN_SERIES", "rank/more");
     assert.ok(codesIn("parser.RANK_SERIES").has(code));
@@ -80,9 +91,9 @@ describe("a spelling and a code", () => {
   });
 
   it("build a longer value of the side its lookup reads", () => {
-    const held: Spelling = heldSpelling("uwe", asCode("n"), true);
+    const held: Spelling = heldSpelling("uwe", codeOfJob("parser.WORD_ENDING_CONSTRUCTIONS", "named"), true);
     assert.deepEqual([held, heldSpelling("uwe", undefined)], ["uwenx", "uwe"]);
     // @ts-expect-error a held member's ending is a code
-    heldSpelling("uwe", asSpelling("n"));
+    assert.throws(() => heldSpelling("uwe", asSpelling("n")));
   });
 });

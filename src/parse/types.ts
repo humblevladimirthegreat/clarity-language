@@ -128,8 +128,8 @@ export type MorphWordFamily =
       hook?: ExtraNounMember;
       /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook, by job. */
       stemHook?: { leftEnding: SenseEnding; hook: ExtraNounMember };
-      /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
-      grade?: "l" | "m" | "r";
+      /** Holder seam: the host's own ending before the holder, its grade (holder.md#naming-a-holder). */
+      grade?: Extract<Ending, "concrete" | "abstract" | "resume">;
     }
   /**
    * Hook word, by its member in each hook set its spelling is in, by job (`{ discourseHook: "add", extraNoun: "in" }` for

@@ -7,12 +7,11 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { hookMembersOfCode, hookMembersOfSpelling, hookParts, hookSetsText } from "./hook-members.js";
-import { memberOfCode } from "./set-jobs.js";
+import { hookMembersOfSpelling, hookMembersOfText, hookParts, hookSetsText } from "./hook-members.js";
+import { memberOfText } from "./set-jobs.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 import { ENDING } from "./ending-jobs.js";
-import { asCode } from "../forms/spelling.js";
 
 /** Thrown when a word does not parse under the word grammar; carries the Peggy error and the word. */
 export class WordParseError extends Error {
@@ -118,8 +117,8 @@ function readResumeSense(word: MorphWord): MorphWord {
  * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), and its first
  * member's ending (`hookParts`), so every rule, gloss and reader of a hook reads the member of the set its position
  * reads, and a trade of one set changes no reading of another. The hook sets spell a hook word whole, so its members are
- * found by the word as written in the parser's inventory, not by the codes the word grammar gives (`HookForm`), whose
- * ending a trade of the endings has already turned into its code (`al` as `ar` when **-r** is written **-l**). A hook in
+ * found by the word as written in the parser's inventory, not by the letters the word grammar gives (`HookForm`), whose
+ * ending a trade of the endings has already turned into the tree's (`al` as `ar` when **-r** is written **-l**). A hook in
  * no set holds no member and keeps the ending its letters spell.
  */
 function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
@@ -130,11 +129,11 @@ function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
     // The ending is the member's, not the letters': a trade within a set may move it.
     return { ...word, family: { kind: "hook", members }, ...(known ? { ending: hookParts(members).ending } : {}) };
   }
-  // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: their codes.
-  const code = (family as { hook?: unknown }).hook;
-  if (typeof code !== "string") return word;
-  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfCode(asCode(code)) } };
-  if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfCode("parser.HOOK_EXTRA_NOUN", asCode(code)) } };
+  // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: as the tree spells them.
+  const text = (family as { hook?: unknown }).hook;
+  if (typeof text !== "string") return word;
+  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfText(text) } };
+  if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfText("parser.HOOK_EXTRA_NOUN", text) } };
   throw new Error(`a hook on a ${family.kind} word: ${word.raw}`);
 }
 

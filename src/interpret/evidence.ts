@@ -4,7 +4,6 @@
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
 import { crosses } from "../parse/boundaries.js";
-import { endingOfText } from "../parse/ending-jobs.js";
 import type { Ending } from "../parse/types.js";
 import type { FramePath, PathFrame } from "./match.js";
 import { nestedKinds } from "./read-context.js";
@@ -148,11 +147,11 @@ function entry(channel: Placed | undefined,numbers: readonly Placed[]): Evidence
 
 /**
  * A seam word's grade as the ending it spells: its ending is the holder's (holder.md#naming-a-holder), the grade the
- * evidence strength. The grade keeps its letters, so it is cut to the job a channel's own ending holds.
+ * evidence strength, named by its job as a channel's own ending is.
  */
 function seamGrade(frame: Frame): Ending | undefined {
   const family = frame.words[0]?.family;
-  return family?.kind === "x" && family.grade ? endingOfText(family.grade) : undefined;
+  return family?.kind === "x" ? family.grade : undefined;
 }
 
 /** The holder frame of a seam host: the one on the same word, in the host's reading. */

@@ -671,9 +671,9 @@ function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTab
 /** A holder: its host overlay's gloss, then the holder's stem or, on **-r**, the resumed person. */
 function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
   // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
-  const grade = family.grade ?? `${endingText(ENDING.abstract)}`;
+  const grade = family.grade ?? ENDING.abstract;
   const host = tables.overlays.get(hostKey(family.leftRoots[0]!, grade))?.gloss;
-  invariant(host !== undefined, () => `no holder overlay row for th ${family.leftRoots[0]}${grade}: ${word.raw}`);
+  invariant(host !== undefined, () => `no holder overlay row for th ${family.leftRoots[0]} (${grade}): ${word.raw}`);
   // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
   if (word.ending === ENDING.resume) {
     const { overlay: _overlay, ...bare } = word;

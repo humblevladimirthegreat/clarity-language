@@ -5,8 +5,8 @@
  */
 import { type FormInventory, membersByJob, formOfJob, codeOfJob, codeText } from "../forms/inventory.js";
 
-/** What a generated alternative returns for its member: the job's code (as text, for the grammar's source), the job, or a value by job. */
-export type Returns = "code" | "job" | { readonly codeOf: string } | { readonly byJob: Readonly<Record<string, string>> };
+/** What a generated alternative returns for its member: its letters as the tree spells it, whatever the inventory writes (`codeText`), or its job. */
+export type Returns = "text" | "job";
 
 /** The jobs of a table, in its order, or those named. */
 export function jobsOf(inventory: FormInventory, table: string, jobs?: readonly string[]): readonly string[] {
@@ -15,12 +15,7 @@ export function jobsOf(inventory: FormInventory, table: string, jobs?: readonly 
 
 /** The value a member's alternative returns. */
 export function returned(table: string, job: string, returns: Returns): string {
-  if (returns === "code") return codeText(codeOfJob(table, job));
-  if (returns === "job") return job;
-  if ("codeOf" in returns) return codeText(codeOfJob(returns.codeOf, job));
-  const value = Object.hasOwn(returns.byJob, job) ? returns.byJob[job] : undefined;
-  if (value === undefined) throw new Error(`word grammar: no value for ${table}.${job}`);
-  return value;
+  return returns === "job" ? job : codeText(codeOfJob(table, job));
 }
 
 /** The members `{ spelling, job }` of a table in the inventory, longest spelling first, the table's order kept within a length. */

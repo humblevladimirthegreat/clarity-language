@@ -154,9 +154,9 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/parse/gloss-inverse.ts": {},
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
   "src/forms/inventory.ts": { names: ["codeOfJob", "formOfJob", "formsOfJobs", "jobOfCodeIn", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
-  // A word's code and the default spelling of its job: the realizer builds each word in codes and never spells a part
+  // A word's text and the default spelling of its job: the realizer builds each word in codes and never spells a part
   // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
-  // The two types of a form: the realizer starts neither (`asSpelling`, `asCode`).
+  // The two types of a form: the realizer starts no spelling (`asSpelling`) and makes no code.
   // The parts a built word is a sequence of: the realizer hands the word to a gloss lookup and never joins its codes.
   "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "codePart", "textParts", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
   "src/forms/spelling.ts": { typeOnly: true },

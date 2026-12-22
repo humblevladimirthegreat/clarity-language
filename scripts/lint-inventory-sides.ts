@@ -7,7 +7,8 @@
 // - a type assertion or a type predicate that gives text one of the two types, outside src/forms/spelling.ts: the type
 //   itself, an element, a key or a value of a container of it, or a field of a type that has one. Matched by the
 //   checker, so an alias of either type counts, and narrowing a value that is typed already does not;
-// - an import of `coded`, which types a value's every spelling as a code, outside src/forms/inventory.ts.
+// - an import of `codeNamed` or `namedBy`, which make a code of a set and job and take one apart, outside
+//   src/forms/inventory.ts.
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -28,7 +29,7 @@ const cli = defineCli({
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
-export type Rule = "unmarked" | "uncalled" | "bare-marker" | "cast" | "coded";
+export type Rule = "unmarked" | "uncalled" | "bare-marker" | "cast" | "code-maker";
 export type Finding = { file: string; line: number; rule: Rule; message: string };
 
 /** The module that defines the two types, the only one that may cast to them. */
@@ -36,6 +37,8 @@ export const SPELLING_MODULE = "src/forms/spelling.ts";
 /** The module of the default inventory, whose code lookups read it with no marker. */
 export const INVENTORY_MODULE = "src/forms/inventory.ts";
 const SIDES = ["Spelling", "Code"];
+/** The functions of `SPELLING_MODULE` that make a code and take one apart. */
+const CODE_MAKERS = ["codeNamed", "namedBy"];
 const DEFAULT_INVENTORY = "defaultFormInventory";
 const MARKER = "default inventory";
 /** How many fields deep a cast's two types are compared: a word's family's hook is three. */
@@ -45,8 +48,8 @@ const MESSAGES: Record<Rule, string> = {
   unmarked: `\`${DEFAULT_INVENTORY}()\` with no \`// ${MARKER}: <reason>\`; read the tables' inventory, or a code by a code lookup (\`codeOfJob\`, \`jobOfCodeIn\`), else say why the tree's own spelling is wanted`,
   uncalled: `\`${DEFAULT_INVENTORY}\` renamed or passed on uncalled, which hides the call; call it where it is read`,
   "bare-marker": `a \`// ${MARKER}:\` marker with no reason; say why the tree's own spelling is wanted`,
-  cast: `a cast to a spelling or a code; start the type with \`asSpelling\` or \`asCode\`, or turn one into the other through its job (\`readCode\`, \`spellCode\`)`,
-  coded: "`coded` imported; a code is read by a code lookup of the inventory module (`codeOfJob`, `codesIn`)",
+  cast: `a cast to a spelling or a code; start a spelling with \`asSpelling\`, look a code up by its job (\`codeOfJob\`), or turn one into the other through its job (\`readCode\`, \`spellCode\`)`,
+  "code-maker": "`codeNamed` or `namedBy` imported; a code is made and read by a code lookup of the inventory module (`codeOfJob`, `jobOfCodeIn`)",
 };
 
 /** Whether giving a value of type `from` the type `to` makes text a spelling or a code. */
@@ -130,9 +133,9 @@ function fileFindings(sf: ts.SourceFile, file: string, checker: ts.TypeChecker, 
         if (!isMarked(markers, lineOf(node))) add(lineOf(node), "unmarked");
       } else if (!ts.isImportSpecifier(node.parent) || node.parent.propertyName) add(lineOf(node), "uncalled");
     }
-    if (ts.isImportSpecifier(node) && file !== INVENTORY_MODULE && (node.propertyName ?? node.name).text === "coded") {
+    if (ts.isImportSpecifier(node) && file !== INVENTORY_MODULE && CODE_MAKERS.includes((node.propertyName ?? node.name).text)) {
       const from = node.parent.parent.parent.moduleSpecifier;
-      if (ts.isStringLiteral(from) && /(^|\/)spelling\.[jt]s$/.test(from.text)) add(lineOf(node), "coded");
+      if (ts.isStringLiteral(from) && /(^|\/)spelling\.[jt]s$/.test(from.text)) add(lineOf(node), "code-maker");
     }
     if ((ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) && !ts.isConstTypeReference(node.type)) castTo(node, checker.getTypeAtLocation(node.expression), node.type);
     if (ts.isTypePredicateNode(node) && node.type) {

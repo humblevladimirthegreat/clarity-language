@@ -28,7 +28,7 @@ import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { Ending, ParseResult, Pos } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { parseWords } from "./word.js";
-import { codeSets, hookedJoinHookCodes } from "./word-codes.js";
+import { codeSets, distinctlySpelled, hookedJoinHookCodes } from "./word-codes.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { extraNounCode, type HookColumn, hookMemberOfParts, hookMembersOfCode } from "./hook-members.js";
 import { GlossReader } from "./gloss-tree.js";
@@ -738,11 +738,11 @@ type HookedJoinGroup = { front: LeafFront; pos: Pos; hook: Code; surfaces: Built
  * the time hooks × the bare restrictors. `codes` are code tables.
  */
 function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
-  const hooks = [...new Set<Code>([
+  const hooks = distinctlySpelled([
     // Every hook the grid has on **-r** is a point-back.
     ...gridHooks(ENDING.concrete, ENDING.abstract, ENDING.resume),
     ...hookedJoinHookCodes(),
-  ])];
+  ]);
   const joins = indexSeries(codes.inventory).flatMap((series) => {
     const [vowels, resume] = [part("series", series), endingPart(ENDING.resume)];
     return [[vowels, endingPart(ENDING.concrete)], [vowels, endingPart(ENDING.abstract)], [vowels, resume], [vowels, resume, PLURAL]];

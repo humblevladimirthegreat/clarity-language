@@ -1,6 +1,6 @@
 {{
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
-  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), read as its job.
+  // say word's (`hwazam`), never a pointer. `pos` is the role part's text (the rule's `of`), read as its job.
   function bodyPosOk(pos, body) {
     const f = body.family;
     if (f && f.kind === "x" && f.xFamily === "pointer" && ROLE_JOBS[pos] === "adverb") return false;
@@ -36,9 +36,9 @@
     return value[field] === undefined && Object.hasOwn(value, field) ? shapeUnset : value[field];
   }
 
-  // A shape value's `letters`: the letters of a code, `th` one.
-  function shapeLetters(code) {
-    return code === undefined || code === null ? undefined : code.match(/th|./g);
+  // A shape value's `letters`: the letters of a text, `th` one.
+  function shapeLetters(text) {
+    return text === undefined || text === null ? undefined : text.match(/th|./g);
   }
 
   // A shape value's `concat`: the values that are not missing, joined, else the default.
@@ -47,9 +47,9 @@
     return present.length > 0 ? present.join("") : fallback;
   }
 
-  // A capture's `code`: the codes of every part it read, joined, so a root reads its default spelling.
-  function shapeCode(value) {
-    if (Array.isArray(value)) return value.map(shapeCode).join("");
+  // A capture's `text`: the text of every part it read, joined, so a root reads as the tree spells it.
+  function shapeText(value) {
+    if (Array.isArray(value)) return value.map(shapeText).join("");
     return value === undefined || value === null ? "" : value;
   }
 
@@ -82,7 +82,7 @@
     return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root);
   }
 
-  // A hook's ending: the job its form's last letter spells as a code (`ENDING_JOBS`).
+  // A hook's ending: the job its form's last letter spells in the tree (`ENDING_JOBS`).
   function lastLetter(form) {
     return ENDING_JOBS[form.charAt(form.length - 1)];
   }
@@ -307,7 +307,7 @@ hook
 
 HookForm
   = form:((("ao" { return "ao"; } / "ae" { return "ae"; } / "oe" { return "oe"; } / "ua" { return "ua"; } / "ue" { return "ue"; } / "uo" { return "uo"; } / "a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) ("l" { return "l"; } / "m" { return "m"; } / "n" { return "n"; } / "r" { return "r"; })))
-    { return shapeCode(form); }
+    { return shapeText(form); }
 
 prefixedWord
   = pos:("g" { return "g"; }) ("l" { return "l"; }) body:PrefixedBody
@@ -487,9 +487,9 @@ WritingCodeField
   = m:WritingMantissa !("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; })
     { return shapeFields([["mantissa", shapeGiven(m, "digits")], ["decimal", shapeGiven(m, "decimal")]]); }
   / chars:((Digit* "." (("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; }) / Digit)+))
-    { return shapeFields([["code", shapeCode(chars)]]); }
+    { return shapeFields([["code", shapeText(chars)]]); }
   / chars:((("th" { return "th"; } / "b" { return "b"; } / "d" { return "d"; } / "g" { return "g"; } / "h" { return "h"; } / "z" { return "z"; } / "v" { return "v"; } / "r" { return "r"; } / "l" { return "l"; } / "n" { return "n"; } / "m" { return "m"; } / "w" { return "w"; } / "y" { return "y"; } / "u" { return "u"; } / "a" { return "a"; } / "o" { return "o"; } / "e" { return "e"; }) / Digit)+)
-    { return shapeFields([["code", shapeCode(chars)]]); }
+    { return shapeFields([["code", shapeText(chars)]]); }
 
 WritingNumberBody
   = digitless:WritingDigitlessExp NumberBodyEnd
@@ -507,19 +507,19 @@ WritingDigitGroup
 
 WritingExponent
   = sign:("e-" { return "e-"; }) digits:(Digit+)
-    { return shapeFields([["sign", ({"e-":"wu"})[sign]], ["digits", shapeCode(digits)]]); }
+    { return shapeFields([["sign", ({"e-":"wu"})[sign]], ["digits", shapeText(digits)]]); }
   / sign:("e" { return "e"; }) digits:(Digit+)
-    { return shapeFields([["sign", ({"e":"wa"})[sign]], ["digits", shapeCode(digits)]]); }
+    { return shapeFields([["sign", ({"e":"wa"})[sign]], ["digits", shapeText(digits)]]); }
 
 WritingMantissa
   = digits:((Digit+ "." Digit+))
-    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+    { return shapeFields([["digits", shapeText(digits)], ["decimal", true]]); }
   / digits:((Digit+ "."))
-    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+    { return shapeFields([["digits", shapeText(digits)], ["decimal", true]]); }
   / digits:(("." Digit+))
-    { return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]); }
+    { return shapeFields([["digits", shapeText(digits)], ["decimal", true]]); }
   / digits:(Digit+)
-    { return shapeFields([["digits", shapeCode(digits)]]); }
+    { return shapeFields([["digits", shapeText(digits)]]); }
 
 WritingPercent
   = percent:("%*" / "%")
@@ -529,11 +529,11 @@ WritingDigitlessExp
   = exp:("0e-" / "0e" / "1e-" / "1e")
     { return exp; }
   / sign:("e-" { return "e-"; }) digits:(Digit+)
-    { return shapeConcat([sign, shapeCode(digits)]); }
+    { return shapeConcat([sign, shapeText(digits)]); }
   / sign:("e-" { return "e-"; })
     { return sign; }
   / sign:("e" { return "e"; }) digits:(Digit+)
-    { return shapeConcat([sign, shapeCode(digits)]); }
+    { return shapeConcat([sign, shapeText(digits)]); }
   / sign:("e" { return "e"; })
     { return sign; }
 
@@ -563,9 +563,9 @@ SpeechCodeField
   = m:SpeechMantissa !SpeechCodeLetter
     { return shapeFields([["mantissa", shapeGiven(m, "digits")], ["decimal", shapeGiven(m, "decimal")]]); }
   / int:SpeechDigitSeq? ("ye" { return "ye"; }) frac:((SpeechCodeLetter / SpeechDigitSyllable)+)
-    { return shapeFields([["code", shapeConcat([int, ".", shapeCode(frac)])]]); }
+    { return shapeFields([["code", shapeConcat([int, ".", shapeText(frac)])]]); }
   / chars:((SpeechCodeLetter / SpeechDigitSyllable)+)
-    { return shapeFields([["code", shapeCode(chars)]]); }
+    { return shapeFields([["code", shapeText(chars)]]); }
 
 SpeechCodeLetter
   = name:("tho" { return "tho"; } / "bu" { return "bu"; } / "de" { return "de"; } / "go" { return "go"; } / "ha" { return "ha"; } / "zu" { return "zu"; } / "ve" { return "ve"; } / "ro" { return "ro"; } / "la" { return "la"; } / "nu" { return "nu"; } / "me" { return "me"; } / "wa" { return "wa"; } / "yu" { return "yu"; })
@@ -591,7 +591,7 @@ SpeechMantissa
 
 SpeechDigitSeq
   = digits:(SpeechDigitSyllable+)
-    { return shapeCode(digits); }
+    { return shapeText(digits); }
 
 SpeechDigitSyllable
   = digit:("mo" { return "mo"; } / "ba" { return "ba"; } / "do" { return "do"; } / "ge" { return "ge"; } / "hu" { return "hu"; } / "za" { return "za"; } / "vo" { return "vo"; } / "re" { return "re"; } / "lu" { return "lu"; } / "na" { return "na"; })
@@ -628,12 +628,12 @@ ContentRoot
     { return shapeConcat([first, rest]); }
 
 ClusterRoot
-  = root:((("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) (("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; })+ ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)) &{ return clusterRootOk(shapeCode(root)); }
-    { return shapeCode(root); }
+  = root:((("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }) (("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; })+ ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)) &{ return clusterRootOk(shapeText(root)); }
+    { return shapeText(root); }
 
 RootTail
   = tail:((("h" { return "h"; } / "w" { return "w"; } / "d" { return "d"; } / "y" { return "y"; } / "b" { return "b"; } / "g" { return "g"; } / "z" { return "z"; } / "m" { return "m"; } / "n" { return "n"; } / "v" { return "v"; } / "l" { return "l"; } / "r" { return "r"; }) ("a" { return "a"; } / "e" { return "e"; } / "o" { return "o"; } / "u" { return "u"; }))+)
-    { return shapeCode(tail); }
+    { return shapeText(tail); }
 
 probe_writingSpan
   = word:writingSpan EOF

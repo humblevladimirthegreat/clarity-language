@@ -8,7 +8,7 @@ import { type FormInventory, membersByJob, perInventory, heldSpelling } from "..
 import { labelOf } from "./morph-gloss-tables.js";
 import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
-import { ENDING, endingCode, endingText } from "./ending-jobs.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
 
@@ -42,7 +42,7 @@ export function isTopicCompound(word: LexWord): boolean {
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord, inventory: FormInventory): string | undefined {
   if (word.pos !== ROLE.joiner || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingText(word.ending))];
+  return linkerEnglishOf(inventory)[heldSpelling(word.family.roots[0]!, word.ending && endingCode(word.ending))];
 }
 
 /** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
