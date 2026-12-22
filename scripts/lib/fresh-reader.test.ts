@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { sectionRules } from "../../src/lint/section-rules.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import type { CallResult } from "./models/adapters/claude-cli.ts";
+import type { CompleteResult } from "./models/provider.ts";
 import {
   askSection,
   buildPrompt,
@@ -26,11 +26,11 @@ import {
 
 const tables = loadDefaultTables();
 
-/** A recorded reply, as `claude -p` returns one with a schema. */
-const reply = (predictions: object[], cost = 0.01): CallResult => ({ text: "", structured: { predictions }, models: ["sonnet"], cost, tokens: { input: 1, output: 1 } });
+/** A recorded reply, as a provider returns one with a schema. */
+const reply = (predictions: object[], cost = 0.01): CompleteResult => ({ text: "", structured: { predictions }, model: "model-a", cost, tokens: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 } });
 
 /** A caller that answers from recorded replies in order, and keeps each prompt it was given; one call too many throws. */
-function replay(replies: CallResult[]): Caller & { prompts: string[] } {
+function replay(replies: CompleteResult[]): Caller & { prompts: string[] } {
   const prompts: string[] = [];
   const call: Caller = async (_system, prompt) => {
     prompts.push(prompt);
@@ -145,7 +145,7 @@ describe("fresh-reader", () => {
     const capped = await askSection("p.md#a", "s", "t", replay([reply([UNKNOWN])]), tables, { count: 1, retries: 0 });
     assert.deepEqual([capped.rounds, capped.scored.length, capped.dropped.length], [1, 0, 1]);
 
-    const report = reportLines([result], [{ cost: 0.02, cached: false }, { cost: 0.01, cached: true }], "sonnet").join("\n");
+    const report = reportLines([result], [{ cost: 0.02, cached: false }, { cost: 0.01, cached: true }], "model-a").join("\n");
     assert.match(report, /- `zodozel vowurol\.`: predicted reject, the parser accepts it, reading `z-dog \| v-walk`\n {2}- rests on: a verb takes no `\/w\/` word/);
     assert.match(report, /`zodozel welazem gonumul vowurol\.`: expected "A very angry dog walks\."; reads `\[z-dog/);
     assert.match(report, /`zobabal vowurol\.`: not in the lexicon: zobabal/);
@@ -157,14 +157,14 @@ describe("fresh-reader", () => {
     try {
       const file = join(dir, "replies.jsonl");
       const first: CallRecord[] = [];
-      const live = recordedCaller(replay([reply([REJECT], 0.05)]), "sonnet", file, first);
+      const live = recordedCaller(replay([reply([REJECT], 0.05)]), "model-a", file, first);
       await live("system", "prompt", {});
       const again: CallRecord[] = [];
-      const recorded = recordedCaller(replay([]), "sonnet", file, again);
+      const recorded = recordedCaller(replay([]), "model-a", file, again);
       assert.deepEqual(parseReply("p.md#a", await recorded("system", "prompt", {})).map((p) => p.sentence), [REJECT.sentence]);
       assert.deepEqual([first, again], [[{ cost: 0.05, cached: false }], [{ cost: 0.05, cached: true }]]);
-      await assert.rejects(recordedCaller(replay([]), "opus", file, [])("system", "prompt", {}), /no recorded reply left/);
-      await assert.rejects(recordedCaller(replay([]), "sonnet", file, [], true)("system", "prompt", {}), /no recorded reply left/);
+      await assert.rejects(recordedCaller(replay([]), "model-b", file, [])("system", "prompt", {}), /no recorded reply left/);
+      await assert.rejects(recordedCaller(replay([]), "model-a", file, [], true)("system", "prompt", {}), /no recorded reply left/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

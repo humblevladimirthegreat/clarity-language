@@ -14,8 +14,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { claude } from "./lib/models/adapters/claude-cli.js";
 import { withRetry } from "./lib/models/provider.js";
+import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
 import {
   askSection,
   buildPrompt,
@@ -44,7 +44,7 @@ const cli = defineCli({
   flags: {
     changed: { type: "string", value: "REV", help: "also every section `npm run changed-sections -- REV` lists (the page lead left out)" },
     "dry-run": { type: "boolean", help: "print each section's prompt and make no call" },
-    model: { type: "string", value: "M", default: "sonnet", help: "the model that reads the section" },
+    model: { type: "string", value: "M", default: "standard", help: "the model that reads the section: a tier or an alias (npm run models)" },
     count: { type: "string", value: "N", default: "4", check: wholeNumber, help: "sentences to ask for of each verdict, per section" },
     retries: { type: "string", value: "N", default: "2", check: wholeNumber, help: "times to ask again for predictions dropped for a word the lexicon lacks" },
     fresh: { type: "boolean", help: "ignore recorded replies and call again" },
@@ -74,8 +74,18 @@ if (refs.length === 0) cli.refuse("wants a section (PAGE#ID) or --changed REV");
 const COUNT = Number(flags.count);
 const OUT = tmpPath("state", "fresh-reader");
 mkdirSync(join(OUT, "empty"), { recursive: true });
+let caller: ModelCaller;
+try {
+  caller = modelCaller(flags.model, { cwd: join(OUT, "empty") });
+} catch (error) {
+  if (error instanceof UnknownModelError || error instanceof ModelIdUnsetError) cli.refuse(`--model: ${error.message}`);
+  throw error;
+}
+if (!costKnown(caller.model)) cli.refuse(`--model ${flags.model}: ${caller.model.id} has no price and its provider reports no cost, so the run's cost could not be counted`);
+// The concrete id keys the recorded replies and names the model in the report.
+const MODEL = caller.model.id;
 const calls: CallRecord[] = [];
-const call = recordedCaller((system, prompt, schema) => withRetry(() => claude(join(OUT, "empty"), flags.model, system, prompt, schema)), flags.model, join(OUT, "replies.jsonl"), calls, flags.fresh);
+const call = recordedCaller((system, prompt, schema) => withRetry(() => caller.complete({ system, prompt, schema })), MODEL, join(OUT, "replies.jsonl"), calls, flags.fresh);
 const tables = loadDefaultTables();
 
 const results: SectionResult[] = [];
@@ -108,6 +118,6 @@ for (const ref of refs) {
 if (flags["dry-run"]) process.exit(0);
 
 const report = join(OUT, "report.md");
-writeFileSync(report, reportLines(results, calls, flags.model).join("\n") + "\n");
+writeFileSync(report, reportLines(results, calls, MODEL).join("\n") + "\n");
 const cost = calls.filter((c) => !c.cached).reduce((sum, c) => sum + c.cost, 0);
 console.log(`${results.length} section(s), ${results.reduce((n, r) => n + r.scored.filter((s) => s.outcome === "mismatch").length, 0)} mismatch(es), ${calls.length} call(s), $${cost.toFixed(2)} this run. Report: ${report}`);

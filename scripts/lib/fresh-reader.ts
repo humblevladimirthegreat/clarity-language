@@ -19,7 +19,7 @@ import { parseWithTables } from "../../src/parse/parse-core.ts";
 import { isParseRejection } from "../../src/parse/try-parse.ts";
 import { LEAD_ID, pageSections } from "../../src/lint/sections.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.ts";
-import type { CallResult } from "./models/adapters/claude-cli.ts";
+import type { CompleteResult } from "./models/provider.ts";
 import { VERIFY_JOB_ENV } from "./verify.ts";
 
 // ── Refusal ──
@@ -154,7 +154,7 @@ export type Prediction = { sentence: string; verdict: "accept" | "reject"; rests
 const nonEmpty = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 
 /** The predictions of a reply (its structured output, or JSON in its text); a malformed reply throws an error naming the section. */
-export function parseReply(name: string, reply: Pick<CallResult, "text" | "structured">): Prediction[] {
+export function parseReply(name: string, reply: Pick<CompleteResult, "text" | "structured">): Prediction[] {
   const bad = (why: string): never => {
     throw new Error(`${name}: malformed reply: ${why}`);
   };
@@ -230,13 +230,13 @@ export function scorePrediction(p: Prediction, tables: ClassifyTables): Scored {
 // ── Asking ──
 
 /** One model call: the system prompt, the prompt and the schema in, the reply with its cost out. */
-export type Caller = (system: string, prompt: string, schema: object) => Promise<CallResult>;
+export type Caller = (system: string, prompt: string, schema: object) => Promise<CompleteResult>;
 
-/** A call as the report counts it: its cost, and whether a recorded reply answered it. */
+/** A call as the report counts it: its cost (0 when the provider and the price give none), and whether a recorded reply answered it. */
 export type CallRecord = { cost: number; cached: boolean };
 
-/** The recorded replies, one JSON line each: the key of the model and prompt, and the reply. */
-type Recorded = { key: string; reply: Pick<CallResult, "text" | "structured" | "cost"> };
+/** The recorded replies, one JSON line each: the key of the model (its concrete id) and prompt, and the reply. */
+type Recorded = { key: string; reply: { text: string; structured?: unknown; cost: number } };
 
 export const replyKey = (model: string, system: string, prompt: string): string =>
   createHash("sha256").update([model, system, prompt].join("\0")).digest("hex").slice(0, 16);
@@ -258,11 +258,12 @@ export function recordedCaller(call: Caller, model: string, file: string, calls:
     const hit = recorded.get(key);
     if (hit) {
       calls.push({ cost: hit.cost, cached: true });
-      return { ...hit, models: [model], tokens: { input: 0, output: 0 } };
+      return { ...hit, model, models: [model], tokens: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 } };
     }
     const result = await call(system, prompt, schema);
-    calls.push({ cost: result.cost, cached: false });
-    const reply = { text: result.text, structured: result.structured, cost: result.cost };
+    const cost = result.cost ?? 0;
+    calls.push({ cost, cached: false });
+    const reply = { text: result.text, structured: result.structured, cost };
     recorded.set(key, reply);
     appendFileSync(file, JSON.stringify({ key, reply } satisfies Recorded) + "\n");
     return result;
