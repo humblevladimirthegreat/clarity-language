@@ -7,7 +7,7 @@
   ],
   "related": [],
   "effort": "high",
-  "size": 4,
+  "size": 2,
   "defer_until": null,
   "cloud": true
 }
