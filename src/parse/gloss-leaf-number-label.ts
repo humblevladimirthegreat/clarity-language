@@ -111,11 +111,11 @@ function writtenNumbers(label: string, front: LeafFront | undefined): Written[] 
   if (date) return [{ marker: "_#", body: date[1]! }];
   const code = label.match(/^_(?!-)(.+)$/);
   if (code) return [{ marker: "_", body: code[1]! }];
-  // A rank with its marker and no hyphen (`#2,3`, `#-2,3`); `#-e-2,3` may also be the fallback's below, so both are
-  // candidates and the re-gloss check keeps the one it is.
+  // A rank with its marker and no hyphen, a digitless exponent after its body (`#2,3`, `#-2,3`, `#2,3e`); `#-e0` may
+  // also be the fallback's below (`#` and `e0`), so both are candidates and the re-gloss check keeps the one it is.
   const rank = label.match(/^(#-?)([\d.e][\d.,e-]*)$/);
   const ranks = rank ? [{ marker: rank[1]!, body: rank[2]! }] : [];
-  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e-2,3`, `+-1e`, `+--e-`); a
+  // The glosser's fallback: marker, digitless exponent and body joined by `-` (`#-e0`, `+-1e`, `+--e-`); a
   // two-letter marker first, so `+--e-` is `rua` with `e-`.
   const joined = label.match(/^(_-|\+-|#-|[#+-])-(.+)$/);
   if (joined) return [...ranks, { marker: joined[1]!, body: bodyOf(joined[2]!) }];
