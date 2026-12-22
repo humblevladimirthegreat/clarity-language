@@ -172,6 +172,7 @@ In priority order. Each cites its section above.
 | `forms-job-role-letters-structure` | The role letters named by their jobs: the parse tree's unit kinds, fence levels and other fields that hold one; areas `engine`, `tooling` |
 | `forms-job-role-letters-rows` | The role letters named by their jobs: the rows' slots and the classification and id keys; areas `engine`, `tooling` |
 | `forms-job-role-letters-close` | The role letters named by their jobs: the gloss leaves, what a learner is shown, and the trade test; areas `engine`, `tooling` |
+| `forms-spelling-code-types` | A word part's spelling and its code as two types, so that reading a form against the wrong inventory does not compile ([the drill](#drill)'s late-found fault); areas `engine`, `tooling` |
 | `forms-job-closed-sets` | The closed-word, overlay-sense, pronoun and hook sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-degree-words` | The degree words' meaning stated once: read by their form-table job, or held back from the drill's trade with the row that says why (its decision 1), so the drill's one set that differs is settled; areas `language`, `engine`, `tooling` |
 | `forms-shape-terms` | [Word shapes from rows](#word-shapes): the shape terms, the `wordShape` templates stated in them, one matcher |
