@@ -60,6 +60,9 @@ Asks the user three rulings, on which hosted joins get a binder frame and on the
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). The comment on `hostedJoin` reads a hosted join as the list it is in a role, and the hook landmark already binds; no page gives a reason for a relation or a hinge to differ.
+
+   **User decision (2026-12-22):** (a). The comment on `hostedJoin` reads a hosted join as the list it is in a role, and the hook landmark already binds; no page gives a reason for a relation or a hinge to differ.
+
 2. **A count after a hosted join with no items.** In `gaen blual gragel` the count is the hosted amount, and the binder frame hosts nothing; after `zual` in a role the same count is a shared word.
    - (a) A shared word, as after `zual`: the list term holds the count and any adjectives after it as its shared words, and the binder hosts the list.
    - (b) An amount, as today, with the empty binder dropped so the scope stage and the interpreter agree.
@@ -67,6 +70,9 @@ Asks the user three rulings, on which hosted joins get a binder frame and on the
    **Class:** review later, Meanings.
    **Recommendation (low):** (a), since the same words should read alike in a role and hosted, which is the rule the comment on `hostedJoin` states. No page teaches a count after a join with no items, in either place.
    **Settled by:** `npm run engine-diff -- --diff` under (a), read against `docs/grammar/intermediate/list-structure.md` and `joins.md#everything-ua`: a reading of `zual gragel` that the pages contradict would rule it out.
+
+   **User decision (2026-12-22):** (a), since the same words should read alike in a role and hosted, which is the rule the comment on `hostedJoin` states. No page teaches a count after a join with no items, in either place.
+
 3. **The gloss of a digitless exponent on a rank.** The fallback writes marker, exponent and body with hyphens, so `g#2,3el` and `g#-e-2,3l` both gloss `g-#-e-2,3`, and `g#-3el` glosses `g-#--e-3.short`, which the realizer misreads.
    - (a) The exponent after the body, after a hyphen: `g-#2,3-e`, `g-#-2,3-e`, `g-#-3-e.short`.
    - (b) The written shorthand, as a rank with no exponent already glosses (`g-#2,3`): `g-#2,3e`, `g-#-2,3e`, `g-#-3e.short`.
@@ -75,6 +81,8 @@ Asks the user three rulings, on which hosted joins get a binder frame and on the
    **Class:** review later, Meanings.
    **Recommendation (low):** (b). It follows the written and spoken order, adds no hyphen the word lacks, and extends the rule a rank with no exponent already keeps; no other word was found to gloss `#2,3e` or `#2,3-e`.
    **Settled by:** the user's call on the gloss shape, stated in `docs/meta/glosses.md`.
+
+   **User decision (2026-12-22):** (b). It follows the written and spoken order, adds no hyphen the word lacks, and extends the rule a rank with no exponent already keeps; no other word was found to gloss `#2,3e` or `#2,3-e`.
 
 ## The change
 
