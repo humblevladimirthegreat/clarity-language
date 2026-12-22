@@ -156,7 +156,7 @@ export class Translator {
   readonly notes: Note[] = [];
   /** Terms the log gives a constant (first-mention nouns, lists), by object, so a pronoun resumes the same one. */
   readonly consts = new Map<Term, string>();
-  /** Individuals a closed or open universal may stand for: named things and first-mention nouns. */
+  /** Individuals a closed or open universal may stand for: named things, first-mention nouns and literals. */
   readonly individuals = new Map<string, Term>();
   /** The reading and id each noun written as its kind with details was first written in ({@link described}). */
   readonly homes = new Map<Term, Pick<Ctx, "reading" | "id">>();
@@ -329,8 +329,11 @@ export class Translator {
       }
       case "blank":
         return "blank";
-      case "literal":
-        return `lit(${str(t.payload)})`;
+      case "literal": {
+        const text = `lit(${str(t.payload)})`;
+        this.individuals.set(text, t);
+        return text;
+      }
       case "clause": {
         // A content clause is one term; the stand-in that names it is written with it. Row 64: the term is the
         // sentence's own, with its denial and the joins between its clauses (`sentenceTerm`).

@@ -4045,7 +4045,7 @@
     "tracked": true
   },
   "src/agent/permissions/check.test.ts": {
-    "hash": "e125f5fc04fb",
+    "hash": "c26f989d1e7a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4067,8 +4067,19 @@
     ],
     "tracked": true
   },
+  "src/agent/permissions/command.test.ts": {
+    "hash": "d0df5bd74319",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/agent/permissions/question.test.ts": {
-    "hash": "c4cd9b0af4be",
+    "hash": "689c80d9baea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6168,7 +6179,7 @@
     "tracked": true
   },
   "src/interpret/solve-say.test.ts": {
-    "hash": "9ab7b7138268",
+    "hash": "d538c7597637",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
