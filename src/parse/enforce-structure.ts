@@ -14,7 +14,7 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { formSet, joinHook, rankSeries, respectivelyEndings, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, TurnWordMods } from "./types.js";
+import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, Pos, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -361,13 +361,11 @@ function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | und
 }
 
 /** The role a clause unit fills: a noun phrase's slot, a verb phrase, or its first word's letter; none for a hook or a clause. */
-function unitRole(unit: Unit | undefined): string | undefined {
+function unitRole(unit: Unit | undefined): Pos | undefined {
   if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
-  // A role here is its code, as a blank's is (forms-job-role-letters-rows removes this).
-  if (unit.kind === "np") return roleCode(unit.coord.level);
-  if (unit.kind === "vp") return "v";
-  const pos = edgeWord(unit, "first")?.pos;
-  return pos === undefined ? undefined : roleCode(pos);
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return ROLE.verb;
+  return edgeWord(unit, "first")?.pos;
 }
 
 /** A fill-ask blank as a whole phrase: one join word on **-r** with no items (`zar`, `dar`, `var`). */
@@ -390,7 +388,7 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   const run = [unit.word.raw, edgeWord(next, "first")?.raw].filter(Boolean).join(" ");
   // Code, not the rows `reserved.sameRoleExtraNoun` and its `.b`: their slot kind `hook` does not pick out a same-role
   // word, whose family is a content word's (run-state E13, Fields).
-  if (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "stray" || role === "b") {
+  if (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "stray" || role === ROLE.extraNoun) {
     throw new ConstructionError("sameRoleExtraNoun", run);
   }
   // An opening hook opens its clause, so no clause word stands before it.
@@ -969,7 +967,7 @@ export type WReplyHost = { kind: "blank" } | { kind: "predicate" } | { kind: "wo
 type PartWords = { keep: (word: LexWord) => boolean; onHost?: boolean };
 
 /**
- * A clause's words that `kind` keeps, by the part each fills, as a reply rebuilds it (D5): a role (`role:z`), the
+ * A clause's words that `kind` keeps, by the part each fills, as a reply rebuilds it (D5): a role (`role:subject`), the
  * predicate, the verb, or a part only this clause has (`<tag>:<i>`), which a later reply adds to and never replaces. In
  * a clause join, a reply with no blank applies to the last main clause (D8), so the last member's parts, through nested
  * joins, are keyed as a plain clause's and a later reply replaces in them; each earlier member is a part of its own,
@@ -994,7 +992,7 @@ function clauseParts(clause: Clause, tag: string, kind: PartWords): Map<string, 
       if (last) for (const [key, words] of clauseParts(last, `${tag}:${i}:last`, kind)) put(key, words);
       return;
     }
-    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${roleCode(unit.coord.level)}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
+    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
     const hooked = kind.onHost && host !== undefined && (unit.kind === "hook" || clause.units[i - 1]?.kind === "hook");
     if (!hooked) host = own;
     visitUnit(unit, { word: add(hooked ? host! : own) });
@@ -1080,7 +1078,7 @@ type BodyAt = { utteranceIndex: number; bodyIndex: number };
 
 /** The parts of the clause before that a reply's words replace (D5): a `/ɡ/` predicate the predicate, a noun its role, a verb the verb. */
 function replacedParts(clause: Clause): string[] {
-  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${roleCode(unit.coord.level)}`] : unit.kind === "vp" ? ["verb"] : []));
+  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
   if (clause.predicateAdj) replaced.push("predicate");
   return replaced;
 }

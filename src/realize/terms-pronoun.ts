@@ -16,6 +16,7 @@ import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf, 
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** A pronoun term: its head word, then its adjectives. */
 function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables): string {
@@ -36,7 +37,7 @@ function referent(term: MeaningTerm): Resumable | undefined {
 }
 
 /** A role compound's participant part on -r, as the glosser labels it (roles.md#role-compounds). */
-const POINTER_PART: Record<string, string> = { z: "agent", d: "patient", b: "recipient" };
+const POINTER_PART: Record<string, string> = { [ROLE.subject]: "agent", [ROLE.object]: "patient", [ROLE.extraNoun]: "recipient" };
 
 /** A role pointer's pointer vowel, as the glosser labels it (pronouns.md#role-pointers). */
 const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };

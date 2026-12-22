@@ -43,11 +43,11 @@ describe("reader (C15): values the realizer reads", () => {
     const both = ["zahelan d@~[onuren alazun] vozuyel.", "zahelan d~@[onuren alazun] vozuyel."].map((text) => read(text)[0]!.claim.roles.object);
     assert.deepEqual(both.map((term) => term?.kind === "literal" && term.values?.["marks"]), ["~@", "~@"]);
     const aside = read("zazozon vowurol th(zemem gelazem).")[0]!.claim.details.find((d) => d.values["bracket"] === "(");
-    assert.equal(aside?.values["pos"], "th");
+    assert.equal(aside?.values["pos"], "stance");
     const [closed] = keyed(read("zazozon d[abezum#] vezuyol."), "unit:writingSpan") as Frame[];
     assert.equal(closed?.values["close"], "#");
     const [loan] = keyed(read("zazozon h<allegro> vowurol."), "unit:writingSpan") as Frame[];
-    assert.deepEqual([loan?.values["payload"], loan?.values["bracket"], loan?.values["pos"]], ["allegro", "<", "h"]);
+    assert.deepEqual([loan?.values["payload"], loan?.values["bracket"], loan?.values["pos"]], ["allegro", "<", "adverb"]);
   });
 
   it("extra-noun-hooks.md: a hook on the left of its landmark is a detail of the term it follows", () => {
@@ -65,8 +65,8 @@ describe("reader (C15): values the realizer reads", () => {
 
   it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
     const titled = (text: string) => keyed(read(text), "hookJob:extraNoun").map((d) => d.values["titleLeft"]);
-    assert.deepEqual(titled("zazozon danal aon blabewol varuyol."), ["d"]);
-    assert.deepEqual(titled("zazozon vozuyel aon bledudal."), ["v"]);
+    assert.deepEqual(titled("zazozon danal aon blabewol varuyol."), ["object"]);
+    assert.deepEqual(titled("zazozon vozuyel aon bledudal."), ["verb"]);
     assert.deepEqual(titled("zazozon vozuyel aol bledudal."), [undefined]);
   });
 
@@ -77,7 +77,7 @@ describe("reader (C15): values the realizer reads", () => {
     };
     assert.deepEqual(
       [title("zobodel zubudal zan vagedal.", "z"), title("zalazun dogudal dedudal dan vayebel.", "d"), title("zobodel zubudal zal vagedal.", "z")],
-      ["z", "d", undefined],
+      ["subject", "object", undefined],
     );
   });
 
@@ -168,17 +168,17 @@ describe("reader (U19): values the realizer reads", () => {
 
   it("verb-and-stance-joins.md#vp-clause-forms: the shared noun's role letter is on the verbShared link", () => {
     const [reading] = read("zazozon vugudol vozedal val dabedal.");
-    assert.deepEqual(reading!.links.find((l) => l.kind === "verbShared")?.values, { part: "d" });
+    assert.deepEqual(reading!.links.find((l) => l.kind === "verbShared")?.values, { part: "object" });
   });
 
   it("verb-and-stance-joins.md#vp-clause-forms: a shared /h/ adverb after the join is a claim detail its verbShared link names", () => {
     const [reading] = read("zalazun vezuyol varal val bazozon hahunom.");
     const links = reading!.links.filter((l) => l.kind === "verbShared");
-    assert.deepEqual(links.map((l) => l.values), [{ part: "b" }, { part: "h" }]);
+    assert.deepEqual(links.map((l) => l.values), [{ part: "extraNoun" }, { part: "adverb" }]);
     const adverb = reading!.claim.details.find((d) => d.key === "unit:h")!;
     assert.deepEqual(links[1]!.details!.map((d) => d === adverb), [true]);
     const [front] = read("hahunom zalazun vezuyol varal val bazozon.");
-    assert.deepEqual(front!.links.filter((l) => l.kind === "verbShared").map((l) => l.values), [{ part: "b" }]);
+    assert.deepEqual(front!.links.filter((l) => l.kind === "verbShared").map((l) => l.values), [{ part: "extraNoun" }]);
   });
 
   it("spans.md#pos: a cite in the verb slot is a quote term with its readings", () => {
@@ -191,9 +191,9 @@ describe("reader (U19): values the realizer reads", () => {
 describe("reader (C19): values the realizer reads", () => {
   it("spans-as-words.md#gl-spans: a /ɡ/ span before its noun has side gl; one after it has no side", () => {
     const [before] = keyed(read("gl(gerulol) zodozel vowurol."), "unit:writingSpan") as Frame[];
-    assert.deepEqual([before?.values["side"], before?.values["pos"]], ["gl", "g"]);
+    assert.deepEqual([before?.values["side"], before?.values["pos"]], ["gl", "adjective"]);
     const [after] = keyed(read("zodozel g(gerulol) vowurol."), "unit:writingSpan") as Frame[];
-    assert.deepEqual([after?.values["side"], after?.values["pos"]], [undefined, "g"]);
+    assert.deepEqual([after?.values["side"], after?.values["pos"]], [undefined, "adjective"]);
   });
 
   it("spans-as-words.md#mention: the topic link carries the mention marker's root, ending and gloss", () => {
@@ -206,7 +206,7 @@ describe("reader (C19): values the realizer reads", () => {
     for (const [text, key] of [["yel thar zazozon vowurol.", "joinSeries:and"], ["yel thuar zazozon vowurol.", "joinSeries:everythingBut"], ["yel thuor zazozon vowurol.", "joinSeries:rankLess"]] as const) {
       const [reading] = read(text);
       const blank = reading!.claim.details.find((d) => d.key === key);
-      assert.deepEqual([reading!.unread, blank?.values["ask"], blank?.values["pos"]], [[], "fillAsk", "th"], text);
+      assert.deepEqual([reading!.unread, blank?.values["ask"], blank?.values["pos"]], [[], "fillAsk", "stance"], text);
     }
   });
 

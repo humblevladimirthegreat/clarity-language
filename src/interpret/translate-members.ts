@@ -23,7 +23,8 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
-import { claimRoleOfCodeIn } from "./claim-roles.js";
+import { isClaimRole } from "./claim-roles.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
@@ -64,15 +65,15 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
   for (const d of members) {
     const b = d.hosted;
     if (!b || !(b.kind === "thing" || b.kind === "speaker" || b.kind === "listener" || b.kind === "we")) return undefined;
-    if (part === "v") {
+    if (part === ROLE.verb) {
       if (!claim.verb || b.kind !== "thing") return undefined;
       out.push({ claim: { ...claim, verb: b, details } });
       continue;
     }
-    // A same-role word's `values.part` names a role, or `v` for two verbs.
-    const role = claimRoleOfCodeIn(part);
+    // A same-role word's `values.part` names a role, or `verb` for two verbs.
+    const role = isClaimRole(part) ? part : undefined;
     if (!role || !claim.roles[role]) return undefined;
-    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part } });
+    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: roleCode(role) } });
   }
   return out;
 }

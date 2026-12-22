@@ -148,7 +148,7 @@ export function universalRange(target: Term): { instance: Term | undefined; left
 }
 
 /** A closed `zual`'s set named by a role compound ({@link universalDomain}). */
-export type UniversalDomain = { word: LexWord; root: string; part: "z" | "d"; party: Term | undefined; leftovers: readonly Term[] };
+export type UniversalDomain = { word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined; leftovers: readonly Term[] };
 
 /**
  * Closed `zual` bounded by a role compound in the kind's place (universals-domains.md#kind-domains): the event's
@@ -170,8 +170,8 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === "e" && part === "d" && party) return { word, root, part, party, leftovers: target.members };
-  if (reach === "u" && (part === "z" || part === "d") && !party) return { word, root, part, party: undefined, leftovers: target.members };
+  if (reach === "e" && part === ROLE.object && party) return { word, root, part, party, leftovers: target.members };
+  if (reach === "u" && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined, leftovers: target.members };
   return undefined;
 }
 

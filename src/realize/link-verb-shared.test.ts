@@ -14,7 +14,7 @@ const run = (link: Partial<MeaningLink>): boolean => VERB_SHARED_LINKS.value(lin
 
 describe("VERB_SHARED_LINKS", () => {
   it("takes a link that names the shared role or /h/ adverb", () => {
-    assert.equal(run({ kind: "verbShared", values: { part: "d" } }), true);
+    assert.equal(run({ kind: "verbShared", values: { part: "object" } }), true);
     assert.equal(run({ kind: "verbShared" }), false);
   });
 });

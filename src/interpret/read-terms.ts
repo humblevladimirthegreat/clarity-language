@@ -26,7 +26,7 @@ import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
 
 /**
@@ -58,10 +58,9 @@ export function pronoun(word: LexWord, here: Here): Term {
   // who"; role-parts.md#content-of-the-event, "`dwuher` is the event's own manner").
   const family = word.family;
   const pointerReach: Record<string, string> = family.kind === "x" && family.reachVowel ? { reach: family.reachVowel } : {};
-  // A reading's `values.part` keeps the part's letters (forms-job-role-letters-rows removes this).
   const pointer: Record<string, string> =
     bind?.kind === "pointer" && bind.part && bind.pointerVowel
-      ? { part: roleCode(bind.part), pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
+      ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
   // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
   // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group"). So does a name's `-x`
@@ -73,7 +72,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
-    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: roleCode(family.part), reach: family.reachVowel } : {}; // the reading's letters (forms-job-role-letters-rows removes this)
+    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which,
   // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`); so does an
   // unbound role compound (`zwuzoguyor`, roles.md#role-compounds), the party of the event its stem names.
@@ -237,7 +236,7 @@ function fragmentParts(text: string, cite: LexWord, here: Here, tables: Classify
     const sub = tryParseWithTables(spanText(family.payload), tables, {});
     if (!sub) return undefined;
     const { outerTerm: _, ...options } = here.ctx.options;
-    parts.push({ aside: roleCode(aside), readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
+    parts.push({ aside, readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
   }
   return parts;
 }
@@ -756,8 +755,8 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
   // A list closed by a `/z/`, `/d/` or `/b/` join on `-n` is one name over its items (set-joins.md#named-phrase-n,
-  // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role letter, as `titleLeft` is a titled hook's.
-  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === ROLE.subject || join.pos === ROLE.object || join.pos === ROLE.extraNoun) ? roleCode(join.pos) : undefined;
+  // proper-names.md#titled-phrases; `reading:namedList`): `values.title` is its role, as `titleLeft` is a titled hook's.
+  const title = join?.ending === ENDING.named && members.length && join.family.kind === "joinMarker" && !join.family.hook && (join.pos === ROLE.subject || join.pos === ROLE.object || join.pos === ROLE.extraNoun) ? join.pos : undefined;
   const term: Term = {
     kind: "list",
     ...(join ? { join } : {}),
@@ -778,9 +777,9 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
 function barTerm(unit: HUnit, here: Here, clause: Clause, holder?: HUnit): Term {
   const bar = thing(unit.word) as Extract<Term, { kind: "thing" }>;
   const frame = frameOf("slot:bar", unit.word, here);
-  // The bar's letter (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
+  // The bar's role (`/th/` stance word or `/h/` adverb) and, for an ability word, its family (bars.md#bars,
   // stance-bars.md): the stem alone does not say which word stands there.
-  if (unit.word.pos && !frame.values["pos"]) frame.values["pos"] = roleCode(unit.word.pos);
+  if (unit.word.pos && !frame.values["pos"]) frame.values["pos"] = unit.word.pos;
   if (unit.word.family.kind === "x" && unit.word.family.xFamily === "ability") frame.values["built"] = "ability";
   // A holder seam word as a bar (bars.md#bars, holder.md#naming-a-holder: `thabemalazun`) is its host stance seen by
   // its holder: the host row's gloss, and the holder as the frame's party, as on a holder seam in the clause.
@@ -895,12 +894,12 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     for (const unit of part.sharedUnits ?? []) {
       const before = here.reading.claim.details.length;
       readUnit(unit, here, clause);
-      // The role letter of the noun the joined verbs share, so the link says which role term it is.
-      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: roleCode(unit.coord.level) } }));
+      // The role of the noun the joined verbs share, so the link says which role term it is.
+      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
       // A shared `/h/` adverb after the join (`val bazozon hahunom`) stays a claim detail; the link names that detail,
       // so the shared word is told from an adverb before the subject, which covers every verb too.
       const adverbs = here.reading.claim.details.slice(before);
-      if (unit.kind === ROLE.adverb && adverbs.length) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: "h" }, details: adverbs }));
+      if (unit.kind === ROLE.adverb && adverbs.length) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: ROLE.adverb }, details: adverbs }));
     }
     // A label-reach verb's hosted `/b/` (label-seams.md#reach-vowels) nests on that verb's term: one place for the verb.
     const labels = new Map<LexWord, Detail>();

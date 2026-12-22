@@ -12,6 +12,7 @@ import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
+import { roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -48,7 +49,8 @@ export function timeHingeGloss(
   landmark: (term: MeaningTerm) => string,
   degree?: (detail: MeaningDetail) => string,
 ): string {
-  const { gloss, pos, ending } = detail.values;
+  const { gloss, ending } = detail.values;
+  const pos = detail.values["pos"] === undefined ? undefined : roleCode(detail.values["pos"] as RoleJob);
   if (!gloss || !pos) throw new Unrealized("missingValue", `a ${detail.key} detail with no gloss or letter`);
   if (!letters.includes(pos)) throw noRule(`${detail.key} on /${pos}/ here`);
   const degrees = detail.details ?? [];

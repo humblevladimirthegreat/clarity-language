@@ -25,6 +25,7 @@ import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 import { degreeSpan } from "./details-g-span.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word
@@ -91,7 +92,7 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   const frame = withoutUnpicked(marked);
   if (STANCE_WORDS[frame.key]?.[0] !== frame.family) return false;
   // A sake word on the event (sakes.md#word-shape) is a `/th/` word placed as a stance word (clause.md#stance-th).
-  if (frame.family === "sake") return frame.values["pos"] === "th" && isSakeWord(frame);
+  if (frame.family === "sake") return frame.values["pos"] === ROLE.stance && isSakeWord(frame);
   if (frame.party || frame.content || frame.inner?.length || frame.details?.some((d) => !isWordAside(d)) || frame.occasions) return false;
   // A stance word on an ordinary root is that root on its ending (tone-marks.md#speech-manner).
   // One built with a numeric prefix (numeric-derivation.md) also keeps how it was built: its number and `mx` seam.
@@ -99,7 +100,7 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   // The hostless ability word on the clause (can-and-cant.md#ability-fallback) is its letter, ability vowel and ending.
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
-  if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values["pos"] === "h" && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
+  if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values["pos"] === ROLE.adverb && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
   // MAY right before `thezem` is marked as taking only its expectation (`placeStanceWords` writes it there).
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost) || (key === "reach" && frame.values[key] === "expectation"));
 }
@@ -146,7 +147,7 @@ export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, wri
  * word's is written (terms.ts, `degreeSpan`).
  */
 function isWordAside(detail: MeaningDetail): boolean {
-  return detail.key === "unit:writingSpan" && detail.values["pos"] === "w" && detail.values["side"] === undefined && detail.kind === "aside";
+  return detail.key === "unit:writingSpan" && detail.values["pos"] === ROLE.nextDescriber && detail.values["side"] === undefined && detail.kind === "aside";
 }
 
 /** The frame without its `w(…)` asides, which {@link stanceWordGloss} writes before the word. */
@@ -185,7 +186,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   if (frame.family === "ability") {
     // Read off the gloss index by its form in codes: the hostless ability root, `x`, the ability vowel and the ending.
     const { pos, stanceVowel, ending } = frame.values;
-    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${pos}${tables.hostlessAbilityRoot}x${stanceVowel}${viewEndingCode(ending)}`, tables) : undefined;
+    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${roleCode(pos as RoleJob)}${tables.hostlessAbilityRoot}x${stanceVowel}${viewEndingCode(ending)}`, tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
     return able;
   }

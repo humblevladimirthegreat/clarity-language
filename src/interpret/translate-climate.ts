@@ -19,6 +19,7 @@ import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 export type ClimateWrap = Extract<Wrap, { kind: "climate" }>;
 
@@ -67,5 +68,5 @@ export function formerBarOf(claim: Claim): Frame | undefined {
   const frames = termFrames(bar);
   const f = frames.length === 1 ? frames[0]! : undefined;
   if (bar.kind !== "thing" || termDetails(bar).length || !f) return undefined;
-  return f.key === "slot:bar" && f.values["gloss"] === "FORMER" && f.values["pos"] === "h" && !f.inner?.length && !f.hosted && !f.party ? f : undefined;
+  return f.key === "slot:bar" && f.values["gloss"] === "FORMER" && f.values["pos"] === ROLE.adverb && !f.inner?.length && !f.hosted && !f.party ? f : undefined;
 }

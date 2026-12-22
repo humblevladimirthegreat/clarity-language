@@ -129,8 +129,7 @@ export function constructionFor(key: string, word?: LexWord): string {
 export const SAY_VALUES = (word: LexWord): Record<string, string> => {
   const family = word.family;
   if (family.kind !== "say") return {};
-  // A reading's `values.part` keeps the part's letters (forms-job-role-letters-rows removes this).
-  return { reach: family.reach, part: roleCode(family.part), answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
+  return { reach: family.reach, part: family.part, answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
 };
 
 /** The shorthand symbol of each speech marker (number-markers.md#writing-preferred-shorthand). */
@@ -176,7 +175,7 @@ function spanValues(word: LexWord): Record<string, string> {
   if (marks.length > 0) values["marks"] = marks.join("");
   const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
   if (close) values["close"] = close;
-  if (word.pos) values["pos"] = roleCode(word.pos);
+  if (word.pos) values["pos"] = word.pos;
   // A `/ɡ/` span's side (spans-as-words.md#gl-spans): `gl` before its noun; an after-noun span carries no side.
   if (word.gl) values["side"] = "gl";
   return values;
@@ -197,7 +196,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   // An ability word's letter: `/v/` or `/ɡ/` for the verb or adjective it is built into, `/h/` for the whole clause,
   // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback). `oda` on `/v/` is built into
   // no verb: it says what `hodaxol` says, so its letter is `/h/`.
-  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = roleCode(word.pos === ROLE.verb && word.hostOverlay?.kind === "ability" ? ROLE.adverb : word.pos);
+  if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos === ROLE.verb && word.hostOverlay?.kind === "ability" ? ROLE.adverb : word.pos;
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
@@ -221,7 +220,7 @@ export function wordValues(word: LexWord): Record<string, string> {
  */
 function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x" }>): Record<string, string> {
   const values: Record<string, string> = { root: family.leftRoots.join("") };
-  if (word.pos) values["pos"] = roleCode(word.pos);
+  if (word.pos) values["pos"] = word.pos;
   if (family.horizon) values["horizon"] = family.horizon;
   if (family.locus) values["locus"] = family.locus;
   return values;
@@ -460,7 +459,7 @@ function detailAt(anchor: string, key: string, word: LexWord, kind: string, tabl
   if (built["built"]) Object.assign(values, built, { root: stemOf(word) });
   // A key whose letter is `*` (a time hinge, `overlay:clause_hinge:*:after`) drops the word's role letter, which says what
   // the word applies to (as-of.md#as-of: `/h/` the clause, `/th/` the stances, `/ɡ/` one noun), so the detail keeps it.
-  if (key.includes(":*:") && word.pos) values["pos"] = roleCode(word.pos);
+  if (key.includes(":*:") && word.pos) values["pos"] = word.pos;
   return { kind, construction: constructionFor(key, word), key, anchor, words: [word], values };
 }
 
@@ -484,7 +483,7 @@ export function builtValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
-  if (family.part) values["part"] = roleCode(family.part); // the reading's letters (forms-job-role-letters-rows removes this)
+  if (family.part) values["part"] = family.part;
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   if (family.hook) values["hook"] = extraNounCode(family.hook);

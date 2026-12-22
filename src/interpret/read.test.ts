@@ -33,7 +33,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("say and binder: the say word's own fields are values", () => {
     const [reading] = read("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not");
-    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "v", answer: "a", ending: "abstract" }]);
+    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "verb", answer: "a", ending: "abstract" }]);
   });
 
   it("plain details: an adjective's or adverb's root is a value, a degree word's job in place of its root", () => {
@@ -890,7 +890,7 @@ describe("reader (C13): values the realizer reads", () => {
 
   it("bars.md: a holder-seam bar's frame carries its channel's gloss, `built: holder` and the holder as its party", () => {
     const [bar] = keyed(readText("zazozon thabemalazun zol guzemel.", tables), "slot:bar") as Frame[];
-    assert.deepEqual([bar?.values, bar?.party?.kind === "thing" && bar.party.root], [{ gloss: "INTUITION", ending: "named", pos: "th", built: "holder" }, "alazu"]);
+    assert.deepEqual([bar?.values, bar?.party?.kind === "thing" && bar.party.root], [{ gloss: "INTUITION", ending: "named", pos: "stance", built: "holder" }, "alazu"]);
   });
 
   it("bars.md#bars: a holder word before a PLAN or WANT bar is held in the bar's frame, and the ranking stays the speaker's", () => {

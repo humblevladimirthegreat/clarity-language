@@ -26,30 +26,30 @@ const aside = (pos: string, content: MeaningReading[] = [SENTENCE]): MeaningDeta
 describe("asideDetail", () => {
   it("writes an aside on /th/ after the verb, its sentence as a reading (spans.md#pos)", () => {
     const placed = out();
-    assert.equal(asideDetail(aside("th"), placed, context()), true);
+    assert.equal(asideDetail(aside("stance"), placed, context()), true);
     assert.deepEqual(placed.after, ["th-ASIDE[said:t/a2]"]);
   });
   it("writes an aside on /h/ after the verb too, as the page does (spans.md#asides-th)", () => {
     const placed = out();
-    assert.equal(asideDetail(aside("h"), placed, context()), true);
+    assert.equal(asideDetail(aside("adverb"), placed, context()), true);
     assert.deepEqual([placed.before, placed.after], [[], ["h-ASIDE[said:t/a2]"]]);
   });
   it("places an aside on /th/ or /h/ where its row's preferSlot names (spanSlot.aside)", () => {
     const rows = preferRows().map((row): PreferRow => (row.id === "spanSlot.aside" ? { ...row, prefer: { ...row.prefer, preferSlot: "detailsBefore" } } : row));
     const placed = out();
-    withPreferRows(rows, () => ["th", "h"].forEach((pos) => asideDetail(aside(pos), placed, context())));
+    withPreferRows(rows, () => ["stance", "adverb"].forEach((pos) => asideDetail(aside(pos), placed, context())));
     assert.deepEqual([placed.before, placed.after], [["th-ASIDE[said:t/a2]", "h-ASIDE[said:t/a2]"], []]);
   });
   it("lets the aside's bracket stand for a sentence that is one unit (glosses.md#phrase-brackets)", () => {
     const placed = out();
     const one = (gloss: string): DetailContext => ({ ...context(), clause: () => gloss });
-    asideDetail(aside("h"), placed, one("[in | bl-bank]"));
-    asideDetail(aside("h"), placed, one("[z-dog | g-red] | [in | bl-bank]"));
+    asideDetail(aside("adverb"), placed, one("[in | bl-bank]"));
+    asideDetail(aside("adverb"), placed, one("[z-dog | g-red] | [in | bl-bank]"));
     assert.deepEqual(placed.after, ["h-ASIDE[in | bl-bank]", "h-ASIDE[[z-dog | g-red] | [in | bl-bank]]"]);
   });
   it("leaves an aside on another letter to a gap, and has no rule with no one sentence", () => {
-    assert.equal(asideDetail(aside("g"), out(), context()), false);
-    assert.throws(() => asideDetail(aside("th", []), out(), context()), Unrealized);
-    assert.throws(() => asideDetail(aside("th"), out(), context(false)), Unrealized);
+    assert.equal(asideDetail(aside("adjective"), out(), context()), false);
+    assert.throws(() => asideDetail(aside("stance", []), out(), context()), Unrealized);
+    assert.throws(() => asideDetail(aside("stance"), out(), context(false)), Unrealized);
   });
 });

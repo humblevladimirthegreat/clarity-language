@@ -13,6 +13,7 @@ import type { RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
 import { claimGloss } from "./claim.js";
 import { nameLabel, spanLabel, spellsAs } from "./terms-literal.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** Each cite's span values (`bracket`, `marks`, `close`), set by its `quote` frame (frames-span.ts) before its term is written. */
 const citeValues = new WeakMap<MeaningTerm, Readonly<Record<string, string>>>();
@@ -57,7 +58,7 @@ export function fragmentGloss(pos: string, fragment: readonly MeaningFragmentPar
     if ("spelling" in part) return capital(part.spelling);
     const [reading, ...rest] = part.readings;
     if (!reading || rest.length) throw new Unrealized("noRule", `an aside in a cite with ${part.readings.length} sentences`);
-    return `${part.aside}-ASIDE[${write(reading)}]`;
+    return `${roleCode(part.aside)}-ASIDE[${write(reading)}]`;
   });
   return `${pos}-${label}[${words.join(" | ")}]${close}`;
 }

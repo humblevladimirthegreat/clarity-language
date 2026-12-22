@@ -16,6 +16,7 @@ import { carriedOf, setCarried } from "./reply-clause.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, endingOfCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** Each object the pass made, so a normal object passes through. */
 const NORMAL = new WeakSet<object>();
@@ -203,7 +204,7 @@ function rewriteClaim(claim: Claim): void {
   if (!able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return;
   const ending = term.values?.["ending"];
   invariant(ending !== undefined, `a quality with can has no ending: ${term.head.raw}`);
-  able.values = { ending, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  able.values = { ending, pos: ROLE.verb, stanceVowel: able.values["stanceVowel"] };
   term.details = [];
   term.frames = [able];
   claim.verb = term;

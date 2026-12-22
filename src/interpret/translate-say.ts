@@ -15,7 +15,8 @@ import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
 import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { claimRoleOfCode, claimRoleOfCodeIn } from "./claim-roles.js";
+import { isClaimRole } from "./claim-roles.js";
+import { ROLE, isRole, roleCode } from "../parse/role-jobs.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -228,18 +229,18 @@ function planFacts(tr: Translator, intention: Frame, ctx: Ctx): true | Why | und
  * facts, which the act's role then shares, so two readings of *a dog* are two dogs.
  */
 export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
-  const { reach = "", part = "", answer = "", ending = "" } = say.values;
-  // The ending goes into the solver's `say(..)` term as its job, which `entryOf` reads back.
-  const v = { reach, part, answer, ending: isEnding(ending) ? ending : "" };
+  const { reach = "", part: job = "", answer = "", ending = "" } = say.values;
+  // The ending goes into the solver's `say(..)` term as its job, which `entryOf` reads back; the part as its code.
+  const v = { reach, part: isRole(job) ? roleCode(job) : "", answer, ending: isEnding(ending) ? ending : "" };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
   if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
   const hosted = say.hosted ? tr.term(say.hosted, "bl", { ...ctx, asserted: false }) : undefined;
   let who: string | undefined;
   let to: string | undefined;
   // On `v` the reader gives who says it: the party (a hosted `bl-` word, or the speaker), else `source`.
-  if (v.part === "v") who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
-  else if (claimRoleOfCodeIn(v.part)) {
-    const filler = reading.claim.roles[claimRoleOfCode(v.part)];
+  if (job === ROLE.verb) who = say.party ? tr.term(say.party, "bl", { ...ctx, asserted: false }) : say.values["source"];
+  else if (isClaimRole(job)) {
+    const filler = reading.claim.roles[job];
     const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
     who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;

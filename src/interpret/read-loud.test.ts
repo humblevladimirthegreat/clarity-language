@@ -49,7 +49,7 @@ describe("reader: a quote's sub-parse", () => {
     assert.ok(cite?.kind === "quote" && reading!.unread.length === 0);
     assert.deepEqual(
       cite.fragment?.map((part) => ("spelling" in part ? part.spelling : `${part.aside}(${part.readings.length})`)),
-      ["th(1)", "azozon"],
+      ["stance(1)", "azozon"],
     );
   });
 

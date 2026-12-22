@@ -12,7 +12,8 @@ import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } 
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -121,7 +122,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     // compound's is `set(P, C)` (its part and its event without the member), and the leftovers are inside it,
     // `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const own = domain ? `set(${domain.part},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
+    const own = domain ? `set(${roleCode(domain.part)},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
     const set = [own, ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
     const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
     tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);
@@ -158,7 +159,7 @@ const PERSONS: ReadonlySet<Term["kind"]> = new Set(["speaker", "listener", "we"]
  */
 function domainClaim(tr: Translator, domain: UniversalDomain, list: Term | undefined, ctx: Ctx): string {
   const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
-  const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [claimRoleOfCode(domain.part)]: list } : {}) };
+  const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
   return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
 }
 

@@ -35,7 +35,7 @@ describe("placeDetail", () => {
   });
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "d" }, HOSTED), placed, context()), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["using", "bl-x"]]], ["d"]]);
   });
   it("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", () => {

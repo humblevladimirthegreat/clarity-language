@@ -7,7 +7,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
@@ -369,12 +369,12 @@ export function restrictorOnHook(frame: MeaningFrame, tables: ClassifyTables): s
 function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {
   // A sake word on `/w/` (sakes.md#personal-possession): about the property the next adjective names.
   if (frame.family === "sake") {
-    if (frame.values["pos"] !== "w" || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
+    if (frame.values["pos"] !== ROLE.nextDescriber || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
     return sakeWordGloss(frame, tables);
   }
   // The hostless ability word on `/w/` (can-and-cant.md#ability-fallback: `wodaxam guzemel`, *can be sleepy*).
   if (frame.family === "ability") {
-    if (!isHostlessAbility(frame, "w")) throw noRule(`a ${frame.key} frame on an adjective`);
+    if (!isHostlessAbility(frame, ROLE.nextDescriber)) throw noRule(`a ${frame.key} frame on an adjective`);
     return hostlessAbilityGloss(frame, tables);
   }
   const gloss = frame.values["gloss"];
@@ -400,10 +400,10 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // A numeric prefix on `/h/` (numeric-derivation.md: `hrumoxuzubam`) is a built word, written from its stem.
   if (detail.key === "xFamily:numeric") return plainWord(detail, "h", detail.values["root"], tables);
   // An asked adverb (verb-and-stance-joins.md#standalone-stance-joins: `yel thar zazozon vowurol`, `th-why`): its
-  // letter, series and ending, by their fill-ask gloss.
+  // role, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${pos}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
+    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${roleCode(pos as RoleJob)}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -502,7 +502,8 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
   // seam, from the frame's gloss and party: the bar thing's own stem names both roots.
-  const { built, gloss, pos } = frame.values;
+  const { built, gloss } = frame.values;
+  const pos = frame.values["pos"] && roleCode(frame.values["pos"] as RoleJob);
   if (built === "holder" && gloss && frame.party && !frame.hosted && !frame.content && !frame.inner?.length && !frame.details?.length && !term.details.length) {
     return `${pos ?? "th"}-${gloss}-${holderLabel(frame, tables)}`;
   }
@@ -528,7 +529,10 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
  * the reader records, or whichever of `/th/` and `/h/` has a form of its gloss.
  */
 function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
-  const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
+  const { gloss, ending, reach, answer, stanceVowel, built } = frame.values;
+  // The role and the say part go into the word's form in codes.
+  const pos = frame.values["pos"] && roleCode(frame.values["pos"] as RoleJob);
+  const part = frame.values["part"] && roleCode(frame.values["part"] as RoleJob);
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
     const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : viewEndingCode(ending)}`, tables);
@@ -633,7 +637,7 @@ export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListS
   const party = hosted?.key === "slot:hosted" && hosted.hosted && term.values["built"] && !rest.length ? hosted.hosted : undefined;
   // An ability vowel built into the verb (can-and-cant.md#ability) glosses after the verb's own label (`v-sing-able`).
   const frames = ownFrames(term.frames);
-  const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values["pos"] === "v" ? frames[0] : undefined;
+  const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values["pos"] === ROLE.verb ? frames[0] : undefined;
   for (const part of [...(ability ? [] : frames), ...(party ? [] : term.details)]) skip(part.key, noRule("a verb with its own frame or detail"));
   const own = term.values["ending"];
   // A list verb, a join on **-n** under `/v/` (list-verbs.md#list-verbs: `zazozon daledel van.`), is its series' verb.

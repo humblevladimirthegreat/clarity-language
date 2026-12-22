@@ -30,6 +30,7 @@ import type {
   NpCoord,
   NpLevel,
   ParseResult,
+  Pos,
   TurnWordMods,
   Unit,
 } from "../parse/types.js";
@@ -51,7 +52,6 @@ import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, disco
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
-import { claimRoleOfCode } from "./claim-roles.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -280,7 +280,7 @@ function channelDate(frame: Frame, here: Here): void {
  * is said to, and stays `hosted`.
  */
 function sayParty(frame: Frame, word: LexWord): void {
-  if (frame.key !== "wordFamily:say" || frame.values["part"] !== "v") return;
+  if (frame.key !== "wordFamily:say" || frame.values["part"] !== ROLE.verb) return;
   if (frame.hosted) {
     frame.party = frame.hosted;
     delete frame.hosted;
@@ -365,21 +365,21 @@ function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: 
 
 /**
  * What a hook on `-n` titles together with its landmark (proper-names.md#titled-phrases: "Put `-n` on the hook … that
- * holds those words together, and that ending names the whole phrase"): the unit right before it, by its role letter
- * (`z`, `d`, `b`), `v` a verb, `g` a predicate, `h` a stance or adverb.
+ * holds those words together, and that ending names the whole phrase"): the unit right before it, by its role
+ * (`subject`, `object`, `extraNoun`), `verb` a verb, `adjective` a predicate, `adverb` a stance or adverb.
  */
-function titleLeft(unit: Unit, clause: Clause): string | undefined {
+function titleLeft(unit: Unit, clause: Clause): Pos | undefined {
   const before = clause.units[clause.units.indexOf(unit) - 1];
   switch (before?.kind) {
     case "vp":
-      return "v";
+      return ROLE.verb;
     case "predicate":
-      return "g";
+      return ROLE.adjective;
     case ROLE.adverb:
-      return "h";
+      return ROLE.adverb;
     case "np": {
-      let pos: string | undefined;
-      visitUnit(before, { word: (w) => void (pos ??= w.pos === ROLE.subject || w.pos === ROLE.object || w.pos === ROLE.extraNoun ? roleCode(w.pos) : undefined) });
+      let pos: Pos | undefined;
+      visitUnit(before, { word: (w) => void (pos ??= w.pos === ROLE.subject || w.pos === ROLE.object || w.pos === ROLE.extraNoun ? w.pos : undefined) });
       return pos;
     }
     // fallback: no unit before the hook, or one with no role letter (a hook, a join): nothing is titled
@@ -519,7 +519,7 @@ function isReciprocal(detail: Detail): boolean {
 }
 
 function setRole(level: NpLevel, term: Term, here: Here, word?: LexWord): void {
-  const role = claimRoleOfCode(roleCode(level));
+  const role = level;
   if (here.reading.claim.roles[role]) {
     unread(here, "unplaced", "unit:np", word);
     return;
@@ -556,7 +556,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const end = units[i + 1];
   const counted = countedNumber(units[i - 1]);
   if (hook?.kind !== "hook" || hook.job !== "span" || end?.kind !== "predicate" || !isNumberAdj(end.adj) || !counted) return false;
-  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[claimRoleOfCode(roleCode(counted.level))];
+  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[counted.level];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
   const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
@@ -591,9 +591,8 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     hook.hosted = npTerm(unit.coord, here, clause);
     // The landmark's head words, as the resolve stage notes them: a point-back hook that resumes one resumes this detail.
     if (hook.key === "hookJob:extraNoun") for (const head of landmarkWords(unit.coord)) here.ctx.hookHosts.set(head, hook);
-    // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
-    // A reading's part keeps the slot's letters (forms-job-role-letters-rows removes this).
-    hook.values["part"] = roleCode(unit.coord.level);
+    // The role of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
+    hook.values["part"] = unit.coord.level;
     sameRoleMember(hook);
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
@@ -602,7 +601,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   }
   if (hook && unit.kind === "vp") {
     hook.hosted = vpTerm(unit.coord, here, clause);
-    hook.values["part"] = "v";
+    hook.values["part"] = ROLE.verb;
     sameRoleMember(hook);
     return;
   }
@@ -610,7 +609,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && hook.key === "hookJob:clause" && unit.kind === "predicate") {
     hook.hosted = thing(unit.adj.word);
     addDetails(hook.hosted, [adjDetail(unit.adj, here, clause)]);
-    hook.values["part"] = "g";
+    hook.values["part"] = ROLE.adjective;
     return;
   }
   switch (unit.kind) {
@@ -1163,9 +1162,9 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
   const kind = frame.words?.[0] && gaps.get(frame.words[0]);
   if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values["ask"] = kind;
   // An asked join word standing as an adverb (`yel thar …`, *why?*, verb-and-stance-joins.md) is the blank too, and
-  // keeps its role letter, since the letter says what is asked: `/th/` the reason.
+  // keeps its role, since the role says what is asked: `/th/` the reason.
   const word = frame.words?.[0];
-  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: roleCode(word.pos) } : {}) });
+  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: word.pos } : {}) });
   for (const [key, child] of Object.entries(value)) if (!["source", "links", "order", "unordered", "people"].includes(key)) markAsked(child, gaps, seen);
 }
 

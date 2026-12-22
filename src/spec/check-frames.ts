@@ -12,6 +12,7 @@
 import type { MeaningFrame } from "../realize/meaning.js";
 import type { Check, CheckName, Finding, SpecRecord } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** Every frame of the record's readings, those inside a frame's `inner` frames or `content` readings included. */
 function* framesOf(record: SpecRecord): Generator<MeaningFrame> {
@@ -53,7 +54,7 @@ export const isSketch = (frame: MeaningFrame): boolean =>
  * own say (`z`: `hwuzer`, `hwozem`) is their choice, not an affected person's consent.
  */
 const isConsent = (frame: MeaningFrame): boolean =>
-  frame.family === "say" && (frame.values["part"] === "d" || frame.values["part"] === "b" || frame.values["reach"] === "e");
+  frame.family === "say" && (frame.values["part"] === ROLE.object || frame.values["part"] === ROLE.extraNoun || frame.values["reach"] === "e");
 
 /** Assumed consent: a consent say word with the ending `-r`, a yes nobody said (`hwudar`, `hwudor`, `hwubar`, `hwevar`). */
 export const isAssumedConsent = (frame: MeaningFrame): boolean => isConsent(frame) && frame.values["ending"] === ENDING.resume;

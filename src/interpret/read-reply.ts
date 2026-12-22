@@ -53,7 +53,7 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { ROLE } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
-import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
+import { isClaimRole, type ClaimRole } from "./claim-roles.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -580,7 +580,7 @@ export function citedRole(base: Reading, blanks: readonly LexWord[]): ClaimRole 
   const blank = blanks.length === 1 ? blanks[0]! : undefined;
   if (!blank) return undefined;
   const span = blank.family.kind === "hook" ? holderOf(base, blank)?.claim.details.find((d) => d.words[0] === blank) : undefined;
-  const role = span ? claimRoleOfCodeIn(span.values["part"]) : blank.pos;
+  const role = span ? span.values["part"] : blank.pos;
   return isClaimRole(role) ? role : undefined;
 }
 

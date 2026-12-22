@@ -13,6 +13,7 @@ import { isSpellMiss } from "./gaps.js";
 import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames, type RolePos } from "./terms.js";
 import type { Ending } from "./words.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 /** A span's package label by its bracket (spans.md#writing): `[…]` a cite, `<…>` opaque writing, `(…)` an aside. */
 const SPAN_TYPE: Record<string, string> = { "[": "CITE", "<": "OPAQUE", "(": "ASIDE" };
@@ -87,7 +88,8 @@ export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>,
   const [mention, ...more] = details;
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
-  if (values["pos"] !== undefined && values["pos"] !== pos) throw noRule(`a literal under /${values["pos"]}/ in a /${pos}/ role`);
+  const under = values["pos"] === undefined ? undefined : roleCode(values["pos"] as RoleJob);
+  if (under !== undefined && under !== pos) throw noRule(`a literal under /${under}/ in a /${pos}/ role`);
   const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
   return mention ? `[gl-${mention.values["gloss"]} | ${span}]` : span;
 }
@@ -105,7 +107,7 @@ export const LITERAL_TERMS = termEntry(["literal"], literalRoleWord);
  */
 export function spanVerb(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string | undefined {
   const [frame, ...rest] = ownFrames(term.frames);
-  if (frame?.key !== "unit:writingSpan" || frame.values["pos"] !== "v" || rest.length || term.details.length) return undefined;
+  if (frame?.key !== "unit:writingSpan" || frame.values["pos"] !== ROLE.verb || rest.length || term.details.length) return undefined;
   const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === ENDING.concrete);
   if (!plain || (frame.values["ending"] ?? ENDING.concrete) !== ENDING.concrete) throw noRule("a loan verb with a word on it");
   return payloadGloss("v", frame.values, tables);

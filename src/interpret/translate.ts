@@ -60,7 +60,7 @@ import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } f
 import { ENDING } from "../parse/ending-jobs.js";
 import { asSeries, SERIES, seriesCode, type Series } from "../parse/series-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -316,7 +316,7 @@ export class Translator {
         // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
         // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
         // said of the person. With no event in the log it is the pronoun's own constant, below.
-        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${t.values["part"]})`;
+        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${roleCode(t.values["part"] as RoleJob)})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked reading's claim, nested and not
         // claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
@@ -611,7 +611,7 @@ export class Translator {
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (standaloneJoin(f)) out.standalone.push(f);
       // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
-      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === "th" && !out.motive) out.motive = f;
+      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance && !out.motive) out.motive = f;
       else out.other ??= f;
     }
     settleNoteSlots(reading, out, withNotes);

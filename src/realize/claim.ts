@@ -31,6 +31,7 @@ import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 import { movedBodies, type FilledPosition } from "./placement.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -252,11 +253,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A clause in a role is its stand-in word, written with the clause after the body (stand-in-roles.md#stand-in-words).
   // A noun every joined verb shares goes after the join, inside the verb list (verb-and-stance-joins.md#vp-clause-forms:
   // `[v-cooking | v-eat | v-and | d-popcorn]`), so it leaves its own slot.
-  // A shared `/h/` adverb (`part: h`) is the claim detail its link names, written after the shared noun:
+  // A shared `/h/` adverb (`part: adverb`) is the claim detail its link names, written after the shared noun:
   // `[v-tell | v-pay | v-and | b-Azozon | h-intensity]`.
   const verbShared = view.links.filter((link) => link.kind === "verbShared");
-  const shared = verbShared.find((link) => link.values?.["part"] !== "h")?.values?.["part"] as Role | undefined;
-  const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.["part"] === "h").flatMap((link) => link.details ?? []));
+  const sharedPart = verbShared.find((link) => link.values?.["part"] !== ROLE.adverb)?.values?.["part"];
+  const shared = sharedPart === undefined ? undefined : (roleCode(sharedPart as RoleJob) as Role);
+  const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.["part"] === ROLE.adverb).flatMap((link) => link.details ?? []));
   // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
   // as a short reply (`zazozon vayebel dorn.`).
   const bare = claim.verb ? ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];

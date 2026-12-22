@@ -14,6 +14,7 @@ import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./detail
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -76,8 +77,9 @@ function standInHook(claim: MeaningClaim): MeaningDetail | undefined {
  */
 function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading: MeaningReading) => string, tables: ClassifyTables): string[] {
   const { clauses: _, ...claim } = view.claim;
-  const part = hook.values["part"];
-  if (part !== "z" && part !== "d" && part !== "b") throw noRule(`a hook after a clause of its own, on the part ${part ?? "?"}`);
+  const job = hook.values["part"];
+  if (job !== ROLE.subject && job !== ROLE.object && job !== ROLE.extraNoun) throw noRule(`a hook after a clause of its own, on the part ${job === undefined ? "?" : roleCode(job as RoleJob)}`);
+  const part = roleCode(job);
   if (Object.keys(claim.roles).length) throw noRule("a hook after a clause of its own, with a role before its hosted phrase");
   const writers: DetailWriters = {
     phrase: () => {
