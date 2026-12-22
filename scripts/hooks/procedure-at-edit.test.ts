@@ -175,6 +175,11 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /stops a test at 60 s by default/);
   });
 
+  it("warns a grammar page edit to check its agent summaries' verdicts before the scoped verify", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
+    assert.match(warning.text, /`npm run -s grammar-rows -- --summaries <pages>`/);
+  });
+
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
     assert.match(warning.text, /`--write-baseline --unchecked`/);
