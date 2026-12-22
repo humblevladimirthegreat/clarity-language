@@ -130930,5 +130930,339 @@
       "id": "rulings-cites-and-counts",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T18:14:57.918Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-gate",
+      "kind": "phase-started",
+      "session": "02670d22-3701-4a09-a19c-d42fc685d3c6"
+    },
+    "seq": 6838,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:15:00.259Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.21
+      },
+      "finished": "1",
+      "id": "generic-ui-gate",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 4
+        },
+        "cells": {
+          "opus/process": 4.21
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.21
+      }
+    },
+    "seq": 6839,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:15:00.509Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-gate",
+      "kind": "finishing"
+    },
+    "seq": 6840,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:15:00.712Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:15:00.615Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "9f8640d7b1b0358ff6999a87fb5d917fdc81b4ff",
+      "step": "retro",
+      "tip": "09f5fabb53b1ce01f8642d268fe961f627a9dfd4"
+    },
+    "seq": 6841,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:17:26.389Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-gate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "cells": {
+          "opus/process": 0.96
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.96
+      }
+    },
+    "seq": 6842,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:17:26.471Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:17:26.448Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "9f8640d7b1b0358ff6999a87fb5d917fdc81b4ff",
+      "step": "rebase",
+      "tip": "e3e509a5aa52e41751e438fc9cab2176b2dce974"
+    },
+    "seq": 6843,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:17:26.780Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:17:26.765Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "9f8640d7b1b0358ff6999a87fb5d917fdc81b4ff",
+      "step": "rebase",
+      "tip": "788ef3f3a29529d20478c388855023130a2cd300"
+    },
+    "seq": 6844,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:17:28.979Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:17:28.963Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "9f8640d7b1b0358ff6999a87fb5d917fdc81b4ff",
+      "step": "verify",
+      "tip": "4f91c780f1d36b890946ae7fe7c46cbffc127b57"
+    },
+    "seq": 6845,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:21:34.899Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 2,
+      "id": "forms-job-role-letters-close",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "phase-1 map: C1 the gloss front lookup and src/parse (~77k), C3 solver, replies, permissions, game, helper (~78k), C4 trade test and page (~40k), and the realizer, C2a ~141k, C2b ~146k, C2c ~138k; src/realize passes a front as a string through about 33 files whose types flip together, so no leaf took it whole",
+      "to": 3
+    },
+    "seq": 6846,
+    "subject": {
+      "id": "forms-job-role-letters-close",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:21:45.640Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-job-role-letters-close",
+      "kind": "phase-started",
+      "session": "a1a0f14c-d6ea-4c83-a98b-8afc2568335c"
+    },
+    "seq": 6847,
+    "subject": {
+      "id": "forms-job-role-letters-close",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:22:25.349Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-gate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6848,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:22:25.424Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:22:25.406Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "9f8640d7b1b0358ff6999a87fb5d917fdc81b4ff",
+      "step": "merge",
+      "tip": "4f91c780f1d36b890946ae7fe7c46cbffc127b57"
+    },
+    "seq": 6849,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:22:25.685Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:22:25.665Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "5c2e4c9cbb049a0f0785f3d90feba994d66461e0",
+      "step": "fold",
+      "tip": "4f91c780f1d36b890946ae7fe7c46cbffc127b57"
+    },
+    "seq": 6850,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:22:26.291Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T18:22:26.275Z",
+      "id": "generic-ui-gate",
+      "kind": "step-begun",
+      "main": "5c2e4c9cbb049a0f0785f3d90feba994d66461e0",
+      "step": "cleanup",
+      "tip": "4f91c780f1d36b890946ae7fe7c46cbffc127b57"
+    },
+    "seq": 6851,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T18:22:26.923Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 17,
+        "lines": {
+          "backlog": {
+            "added": 104,
+            "moved": 0,
+            "removed": 3
+          },
+          "code": {
+            "added": 277,
+            "moved": 50,
+            "removed": 104
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 27,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 121,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 543,
+        "lines_modified": 45,
+        "lines_removed": 117
+      },
+      "id": "generic-ui-gate",
+      "kind": "done"
+    },
+    "seq": 6852,
+    "subject": {
+      "id": "generic-ui-gate",
+      "kind": "story"
+    }
   }
 ]

@@ -6,7 +6,10 @@
     "phases": [
       "1"
     ],
-    "rest": false,
+    "rest": true,
+    "sessions": [
+      "a1a0f14c-d6ea-4c83-a98b-8afc2568335c"
+    ],
     "status": "running",
     "takenUp": "2026-12-22T17:38:47.844Z"
   },
@@ -15,6 +18,17 @@
     "by": "agent",
     "value": 3.3
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-22T18:21:34.899Z",
+      "by": "agent",
+      "from": 2,
+      "phase": "1",
+      "reason": "phase-1 map: C1 the gloss front lookup and src/parse (~77k), C3 solver, replies, permissions, game, helper (~78k), C4 trade test and page (~40k), and the realizer, C2a ~141k, C2b ~146k, C2c ~138k; src/realize passes a front as a string through about 33 files whose types flip together, so no leaf took it whole",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
