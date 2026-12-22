@@ -110,7 +110,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `code-layout.md` | Source file size limits, browser entries (no Node APIs in what the site bundles), splitting a file, `npm run deps`. |
 | `hygiene-checks.md` | Checks whose findings block nothing (every size limit, repeated code, code smells): `npm run hygiene`, which nothing runs on its own, what belongs there, adding a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
-| `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, prices, adding a provider, `npm run models`. |
+| `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, the runner's model words and `modelOverrides`, prices, adding a provider, `npm run models`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |
 
