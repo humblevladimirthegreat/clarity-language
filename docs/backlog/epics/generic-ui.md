@@ -1,89 +1,148 @@
 # A generic UI: Ageben text that calls any application's functions
 
-**Status:** IDEA, 2026-11-14. Decided 2026-11-14: each application describes its functions in a manifest written in Ageben; a solver composes several calls into one plan; what the grammar's own composition constructs do when run is defined once, in the interpreter, not per application. Decided 2026-12-02 in `shared-interpretation.md` (user, its decision 4, this idea's former question 1): a manifest's needs, gives and yields use the statement kinds `statementKind` names where they fit and a convention for the rest (a condition hinge for needs, CAUSE for gives, a fill question for yields), never a new form. Decided 2026-12-21 (user): this idea composes in one way only, a described role resolved through one query; chaining steps by their needs and gives is `plan-planner.md`'s. The tool catalogue, its bindings, the adapters and drafted manifests are this idea's, and `plan-executor.md` calls through them. Decided 2026-12-21 (user): when two applications fit one query or one command, the host narrows and then asks which; it never runs both, and pooling a query's results waits. Decided 2026-12-21 (user): a person names an application the way a grant names a folder, so this follows `place-bound-folder-grants.md`. Shipped: the convention and its reader `readActions` ([action descriptions](../../meta/interpreter.md#action-descriptions)), piloted on ten of the wizard's handlers in [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt); the evaluator and standing orders ([the host](../../meta/interpreter-hosts.md#the-host)); the permissions check ([agent-permissions.md](../../meta/agent-permissions.md)).  
-**Related:** the interpreter's reader, matcher, host and loop ([interpreter.md](../../meta/interpreter.md), [interpreter-hosts.md](../../meta/interpreter-hosts.md), [host.ts](../../../src/interpret/host.ts)); `readActions` in [actions.ts](../../../src/interpret/actions.ts); the evaluator and its dry run ([evaluate.ts](../../../src/interpret/evaluate.ts)); [standing-orders.ts](../../../src/interpret/standing-orders.ts); [kinds.ts](../../../src/interpret/kinds.ts); the permissions check and its action classes ([agent-permissions.md](../../meta/agent-permissions.md)); [Ageben Spec's vocabulary](../../meta/ageben-spec.md#vocabulary); the [solver](../../meta/solver.md); the agent bundle ([ageben.ts](../../../src/agent/ageben.ts)); what plans across steps (`plan-planner.md`), runs a plan (`plan-executor.md`), and holds a tool to its description (`tool-sandbox.md`); the other users of the catalogue (`ageben-plan.md`, `ageben-agent.md`); grammar pages [clause](/clause), [questions](/questions), [fill-ask roles](/fill-ask-roles), [causation](/causation), [ability](/can-and-cant#ability), [spans](/spans), [say words](/permission-consent#say-words), [as if](/notional).
+**Status:** READY, 2026-12-21. Drawn from the idea of the same name (2026-11-14). User decisions: (2026-11-14) each application describes its functions in a manifest written in Ageben, and what the grammar's composition constructs do when run is defined once, in the interpreter; (2026-12-02, decision 4 of `shared-interpretation.md`) a manifest's parts use the statement kinds where they fit and a convention for the rest, never a new form; (2026-12-21) the host composes in one way of its own, a described role resolved through one query, and chaining steps by their needs and gives is `plan-planner.md`'s; the tool catalogue, its bindings and the protocol adapters are this epic's, and `plan-executor.md` calls through them; when two applications fit one query or one command the host narrows and then asks, and never runs both; a person names an application the way a grant names a folder; and, on the recommendations: the scope in [Goals](#goals), with drafted manifests, OpenAPI and application events left to `generic-ui-sources.md`; the wizard behind a stub MCP server first, then one real filesystem server held to reads; the official MCP TypeScript SDK; plain promises, with no Effect; Ageben Spec's vocabulary layers; [the gate](#the-gate) on what the person did not name, reading the command's own claim; the binding in a sidecar; a scenario turn as a dry run.
 
-Not design authority. Tooling only: the sketch adds no form and changes no reading. Where it needs a meaning the grammar pages do not state, that is an open question for the user.
+**Related:** the interpreter ([interpreter.md](../../meta/interpreter.md), [action descriptions](../../meta/interpreter.md#action-descriptions)); [the host](../../meta/interpreter-hosts.md#the-host) and its contract ([host.ts](../../../src/interpret/host.ts)); the loop ([run.ts](../../../src/interpret/run.ts)), the evaluator and its dry run ([evaluate.ts](../../../src/interpret/evaluate.ts)), [standing-orders.ts](../../../src/interpret/standing-orders.ts); `readActions` ([actions.ts](../../../src/interpret/actions.ts)) and the pilot ([actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt)); how the knowledge view reads a record by role letter ([view-told.ts](../../../src/interpret/view-told.ts)); statement kinds ([kinds.ts](../../../src/interpret/kinds.ts)); the permissions check ([agent-permissions.md](../../meta/agent-permissions.md), `src/agent/permissions/`); [Ageben Spec's vocabulary](../../meta/ageben-spec.md#vocabulary); the wizard host ([host.ts](../../../src/game/host.ts)); [browser entries](../../meta/code-layout.md#browser-entries); grammar [resume with -r](../../grammar/beginner/pronouns.md#resume-r), [dependents](../../grammar/beginner/dependents.md#which-noun), [dated channel](../../grammar/intermediate/dated-channel.md#counting-from-now), [say words](../../grammar/intermediate/permission-consent.md#say-words), [as if](../../grammar/intermediate/notional.md#follow-up-endings-notional).
+
+**Areas:** `engine`
+
+**Design authority:** *none*. Tooling only: no form or reading changes. The host acts on readings the grammar already gives.
 
 ## Problem
+<a id="problem"></a>
 
 Every application has its own way to be told what to do: menus, a command line, an API. A person learns each one, and none can be spoken. A chat box over a language model is uniform and speakable, but the same words can give a different call each time, and nobody can audit what it will do.
 
-Ageben has what both lack: one parse per sentence, roles marked by letter and not by position, and frames for who may do what, on whose say, with what fallback. The interpreter gives a command to a host's handler. What is missing is a host that is not written by hand for one application.
+Ageben has what both lack: one parse per sentence, roles marked by letter and not by position, and frames for who may do what, on whose say, with what fallback. The interpreter gives a command to a host's handler, but every host is written by hand for one application, and the host contract cannot wait for a call that goes out of process.
 
-## Sketch
+## Goals
+<a id="goals"></a>
 
-**One host, many manifests.** The generic host loads a manifest per application, in the line format the pilot and `*.spec.ab` files share (`@ label`, one Ageben line, `= English`). `readActions` reads it into one record per verb, and the host's handlers come from those records; it has no verbs of its own. `statementKind` names each reading's kind, and the kind picks what the host does:
+- One generic host that runs any application a manifest describes, with no verbs of its own.
+- A host contract whose `handler` and `refer` may wait, so a step can call out of process.
+- A role the command describes, not names, resolved through one query.
+- Two applications on one root narrowed, then asked about.
+- A gate on every step, through the permissions check, reading the command's own claim.
+- A scenario turn answered as a dry run.
+- An MCP adapter; the wizard's ten pilot verbs behind a stub MCP server, end to end; one real filesystem server, held to reads.
+- A meta page that owns the result, `docs/meta/generic-ui.md`, with its `AGENTS.md` row.
+
+## Non-goals
+<a id="non-goals"></a>
+
+- **No new forms**, and none for programming: no variables, types, recursion, or procedure definitions.
+- **No planning.** Chaining steps by needs and gives is `plan-planner.md`'s; running a stored plan is `plan-executor.md`'s.
+- **No trust in a manifest's claims.** Permission attaches to the function, never to the effect it declares, and a query's having no effect is a claim like any other. Holding a tool to its description at run time is `tool-sandbox.md`'s, which is why the real server here only reads.
+- **No English input, and no language model in the path** from sentence to call.
+- **No surface design.** Text box, voice, or editor is a later choice; the stories drive the host from tests and a CLI.
+- **Not here:** drafted manifests, an OpenAPI adapter, application events reaching the loop, a dated input to a query, and pooling the results of several queries (`generic-ui-sources.md`).
+
+## Design
+<a id="design"></a>
+
+### The host contract
+<a id="host-contract"></a>
+
+`handler` and `refer` answer at once today; only `verdict` may be a promise ([the host](../../meta/interpreter-hosts.md#the-host)). Each widens to a value or a promise, as `verdict` is, and the loop, the evaluator, its dry run `plan` and the standing orders await them, so the wizard's host stays as it is. Effects performed after the turn would not do: a refused step stops the rest of a sequence and starts its backup, so the loop needs each call's outcome before the next.
+
+A step can also end the turn with a question to the person: *which one?*, *which application?*, or the permission check's *may I?*. `refer`'s `several` already gives the first, as a reply; the contract gains a way for a step to give the others. The person's short reply to any of the three resumes the command it stopped, which no host does today: the wizard's player says the command again. Without it, the gate's ask and the ask about two applications would leave the person repeating every command.
+
+### Manifests and the binding
+<a id="manifests"></a>
+
+A manifest is an Ageben text in the line format the pilot and `*.spec.ab` files share (`@ label`, one Ageben line, `= English`). `readActions` reads it into one record per verb, and the host's handlers come from those records. Each function has an action description in the shared convention:
+
+| Part | Example | Becomes |
+|------|---------|---------|
+| Call shape (a scenario, `theyul`) | *suppose A sends O to E* (`theyul zwal dwol vobohal bwel.`) | verb root, role letters, the kind each role takes |
+| Needs (an only-if hinge) | *only if A can read O* | precondition |
+| Gives (CAUSE) | *then E has O* | effect |
+| Yields (a fill question) | *what does A give E?* (`yel dar zwal vewal bwel.`) | inputs, and the blank as output |
+
+An action with a yields line and no gives line is a **query**.
+
+The **binding** is a sidecar file beside the manifest, not a fifth part: per verb, the protocol, the tool, which role fills which parameter, and how each value is written (an entity, a number, an opaque span as a string). Each value is **portable** (a string, a number, a URL, an address) or one application's own **handle**; a handle passes only to the application it came from, and otherwise the turn is `beyond`, naming the step a planner would add. A tool with no effect on the world (dates, strings, units) is marked **pure** and runs in process.
+
+**Vocabulary** follows [Ageben Spec's layers](../../meta/ageben-spec.md#vocabulary), in order: a published root or compound, a compound matched on its head; a project `-n` name; a generic verb with the function's name in an opaque span. One root serves one job across manifests, the permission classes and spec vocabulary, so a grant on *send* covers the same act everywhere. A concept that keeps coming up becomes a proposed lexicon row the user approves; the wizard needs none.
+
+### What each kind does
+<a id="kinds"></a>
+
+`statementKind` names each reading's kind, and the kind picks what the host does:
 
 | Kind | Does | Comes back as |
 |------|------|---------------|
 | task | runs the action, through the evaluator when it composes | `ok`, `refused`, `beyond` |
 | question, with a blank | runs a query; the blank is the return value | a fragment answer, or *which one?* |
 | question, yes / no | runs a check | yes, no, can't say |
-| norm, requirement | joins the permission state the gate reads | a log entry |
-| fact, decision, wish | is logged, for later questions and standing orders | a log entry |
-| scenario | the dry run of the act it rehearses (question 5) | the steps, none of them run |
+| norm, requirement | is logged; [the gate](#the-gate) reads it | a log entry |
+| fact, decision, wish | is logged, for later questions, standing orders and [narrowing](#two-applications) | a log entry |
+| scenario | its `told` runs the evaluator's `plan` on the act it rehearses | the steps, none of them run |
 
-Role letters are the parameter names, so word order never matters. A number word is a value, and an opaque span is a string. Published roots are the shared vocabulary: two applications that both say *file* mean the same kind, which tool protocols have no way to state.
+A turn that does not parse is `parse`, as for every host. Role letters are the parameter names, so word order never matters. What the loop already does works on every manifest: conditions, clause sequences, backups, closed *every* and and-lists as a tree of calls, and standing orders under `MAX_FIRINGS`.
 
-**A manifest is an Ageben text**, read by the same reader, so it is parser-checked, searchable by shape, and readable by the person who grants permissions. Per function it holds an action description in the shared convention, shown here in English:
+### Resolving a described role
+<a id="resolution"></a>
 
-| Part | Example | Becomes |
-|------|---------|---------|
-| Call shape (a scenario, `theyul`) | *someone sends a file to a person* | verb root, role letters, the kind each role takes |
-| Needs (an only-if hinge) | *only if the sender can read the file* | precondition |
-| Gives (CAUSE) | *then the receiver has the file* | effect |
-| Yields (a fill question) | *which files did a person share on a day?* | inputs, and the blank as output |
+Ageben has no *who / that / which* word ([dependents](../../grammar/beginner/dependents.md#which-noun)): *send Alazun the file Azozon gave me yesterday* is two sentences, and the command resumes the file with `-r` ([resume](../../grammar/beginner/pronouns.md#resume-r)). Probed 2026-12-21:
 
-An action with a yields line and no gives line is a **query**. That it changes nothing is the manifest's claim, not a guarantee (*Non-goals*).
+```
+zazozon thevum blazurom grubal davonal vewal buwen. yol davonar vobohal balazun.
+z-Azozon | [th-MEMORY | [bl-day | g-minus-one]] | d-file-box | v-give | b-speaker
+y-command | d-←file-box | v-post-box | b-Alazun
+```
 
-**What the loop already gives every application.** The generic host is an ordinary `Host`, so the shipped loop works on any manifest with no code of its own:
+*I saw Azozon give me a file yesterday. Send the file to Alazun.* The reader links `davonar` to `davonal` (`anaphor:content`), and the loop logs the statement before the command runs.
 
-- **Composition the person states.** Conditions, clause sequences, backups, closed *every* and and-lists run as a tree of handler calls ([evaluate.ts](../../../src/interpret/evaluate.ts)), each call into the application.
-- **A dry run.** The evaluator's `plan` gives that tree with nothing run, for the host to show first.
-- **Standing orders.** *Whenever Lee shares a file, send it to Ana* waits and fires on its trigger, bounded by `MAX_FIRINGS`. A trigger is asked of the log and of `holds`, so an application's events have to reach the loop (*Not checked*).
+1. `refer` finds that the role's antecedent is a new member of a claim it cannot resolve. That claim is the **description**, and the antecedent's role is the unknown.
+2. The host compares the description with the yields question of every query record, by verb root and role letter, as the knowledge view reads a *gives* line ([view-told.ts](../../../src/interpret/view-told.ts)). A tag takes the description's term in its role, as an input; the blank must sit in the unknown's role; the kind each role takes, from the call shape, must fit. This is not `match`, for which a tag is a pointer and not a variable: over the description, `yel dar zwal vewal bwel.` (*what does A give E?*) matched nothing, and `yel dar zazozon vewal buwen.` (*what did Azozon give me?*) matched with `/d/` bound.
+3. The inputs resolve by `refer` alone, never by another query. The host gates the query ([the gate](#the-gate)), calls it, and takes the blank's values as candidates. One: it is the referent, and the command runs. Several: *which one?*. None: the turn is `refused`, naming the description.
 
-**The host contract goes async.** `handler` and `refer` answer at once; only `verdict` may be a promise ([the host](../../meta/interpreter-hosts.md#the-host)). Every call into an application is async, so both widen to a value or a promise, as `verdict` is, and the loop, the evaluator and its dry run await them; the wizard's host stays as it is. Effects performed after the turn would not do: a refused step stops the rest of a sequence and starts its backup, so the loop needs each call's outcome before the next.
+When no query fits, the turn is `beyond` and says what nothing yields. Only roles pass to the query. The description's date dates the event ([dated channel](../../grammar/intermediate/dated-channel.md#counting-from-now)), but a yields question has no way yet to take a date as an input, so the date narrows nothing here and several files from Azozon give *which one?*.
 
-**Resolving a described role.** This is the one composition the host makes itself. *Send Ana the file Lee shared yesterday* names a file it does not identify.
+### Two applications, one root
+<a id="two-applications"></a>
 
-1. `refer` resolves Ana and cannot resolve the file: its term is a kind with a hosted clause, a description.
-2. The matcher compares the description with the yields question of every query record, the description giving the question's other roles (Lee, yesterday). The share query fits.
-3. The host gates the query, since the person did not name it (question 2), calls it, and takes the blank's values as candidates. One: it is the referent, and the send runs. Several: the reply is *which one?*. None: the turn is `refused`, naming the description.
+Shared roots make this common: two applications with a *give* query, or two that *send*. `handler` is looked up by root alone, so a command meets it as a query does. The host narrows, in order:
 
-A query's own roles resolve by `refer` alone, never by another query. When no query fits, the turn is `beyond` and says what nothing yields (*nothing yields a file from a person and a day*). Anything longer, a step whose need an earlier step's gives meets, is planning, and waits for `plan-planner.md`.
+1. **By the records:** a role's kind or a need rules an application out, and a query in the application of the act that uses its result comes first.
+2. **By a stated preference:** a wish or a decision in the log that names an application.
+3. **By the person:** a turn that names the application the way a grant names a folder: today as what holds the thing ([sets](../../meta/agent-permissions.md#sets)), and with an *in* hook as well if `place-bound-folder-grants.md` adds one. The same form answers the host's ask.
 
-**Two applications, one root.** Shared roots make this common: a drive and a chat app both have a *share* query, and an email app and the drive both *send*. `handler` is looked up by root alone, so a command meets it as a query does. The host narrows, in order:
+If two are still tied, the host asks which application, naming each by its name word, and runs nothing until it is answered. It never runs both: an act would happen twice, and pooled results would need an identity across applications that nothing gives yet.
 
-1. **By the records:** a role's kind or a need rules an application out (an email *send* needs an address), and a query in the application of the act that uses its result comes first.
-2. **By a stated preference:** a wish or decision in the log (*I keep files in the drive*).
-3. **By the person:** a description or command that names the application (*the file Lee shared yesterday in the drive*), the way a grant names a folder: today as what holds the thing ([sets](../../meta/agent-permissions.md#sets)), and with an *in* hook as well if `place-bound-folder-grants.md` adds one. The same form answers the host's ask.
+### The gate
+<a id="the-gate"></a>
 
-What is still tied, the host asks which application, naming each, and runs nothing until it is answered. It never runs both: an act would happen twice, and pooled query results would need an identity across applications that nothing gives yet.
+Every step goes through the permissions check, with its verdict table, its silence setting and its question unchanged ([agent-permissions.md](../../meta/agent-permissions.md)).
 
-**Reaching the applications.** A tool is a description and a binding. The binding (question 3) names the protocol, the tool, and which role fills which parameter; a code identifier a sentence must name stays in an opaque span. The host needs one adapter per protocol, not per application: MCP first, for desktop and agent tools, then OpenAPI for web services; an application with neither needs its own. MCP brings the repo's first MCP client library. Every call has a timeout. A tool with no effect on the world (dates, strings, units) is marked **pure** in the catalogue and runs in process. `plan-executor.md` and `plan-planner.md` reach tools through this catalogue and these adapters.
+- **The act it reads** is the command's own claim, so a grant can name roles (*you may send files to Alazun*), beside the four action classes and payload span it reads today. If a grant that names roles waits on solver rows, the first cut has each manifest action name its class and its payload role, and the claim follows in the same story.
+- **Which calls it holds back.** A command the person gave runs unless the check gives *forbidden*, and a standing order's body counts as the person's command. A step the person did not name, here a resolution query, runs only on *allow*, and asks under the *ask* silence setting.
+- **The host has a name word,** which the check takes as its agent and grants name.
 
-**Drafted manifests.** An MCP tool's input schema, an OpenAPI file or a TypeScript signature gives a draft: the call shape's roles and the kind each takes, proposed from parameter names and types. A person picks the roots and writes the needs and gives, and the entry stays proposed until confirmed. A model that drafts one is a separate idea, as in `ageben-agent.md`.
+### Reaching the applications
+<a id="adapters"></a>
 
-**The gate** is the shipped permissions check ([agent-permissions.md](../../meta/agent-permissions.md)): its verdict table, its silence setting and the question an *ask* carries. Which calls it checks and what act it reads are questions 2 and 4.
+One adapter per protocol, not per application. The MCP adapter uses the official TypeScript SDK (`@modelcontextprotocol/sdk`), a new dependency. It is Node-only: no browser entry and not the agent bundle imports it ([browser entries](../../meta/code-layout.md#browser-entries)). Every call has a timeout; calls are plain promises, with no Effect. The adapter turns a binding and a step's values into a tool call, and its result into effects, a refusal, or the blank's values.
 
-## Open questions
+### The first applications
+<a id="first-applications"></a>
 
-1. **How is a function with no fitting root named?** Applications have thousands of functions. Options: (a) a published root or compound, a compound matched on its head; (b) a project `-n` name, defined as an Ageben Spec glossary defines one; (c) a generic *do* verb with the function's name in an opaque span. [Ageben Spec's vocabulary](../../meta/ageben-spec.md#vocabulary) takes these in that order, and a general concept that keeps coming up becomes a proposed lexicon row the user approves; the permissions check took the nearest root for *read* and *run* and filed a follow-up. **Recommendation:** the same layers in the same order, with one root per job across manifests, the permission classes and spec vocabulary, so a grant on *send* covers the same act everywhere. Confidence **high**.
-2. **Which calls does the gate check?** Under silence the check gives *deny* or *ask*, never *allow*, so a gate on every call runs nothing before a grant. Options: (a) every call, on the same terms; (b) a command the person gave runs unless the check gives *forbidden*, and a step the person did not name (a resolution query, later a planner's step) runs only on *allow*, asking under the *ask* setting; (c) no gate. **Recommendation:** (b), with a standing order's body counting as the person's command: a direct command is the person's own say on that act, and what the host adds is not. Confidence **medium**.
-3. **Where does the binding live?** (a) A sidecar file beside the manifest; (b) a fifth part of the manifest, the tool and its parameters in opaque spans. `readActions` reads four parts, so a `binding` entry comes back as a gap today. **Recommendation:** (a): the manifest stays readings a person checks, and the binding is code, as `plan-executor.md` already has it. Confidence **medium**.
-4. **What act does the gate ask about?** The check reads a call as the agent, one payload span and one of four action classes (*see*, *write*, *press play*, *send*). A manifest action has its own verb and several roles. (a) Each action names its class and its payload role: the check is reused unchanged, and grants stay coarse; (b) the check also takes the command's own claim, so a grant can name roles (*you may send files to Ana*), under the same verdict table and silence setting. **Recommendation:** (b), since a person grants and bans in the terms of the command; (a) only as a first cut, if (b) waits on solver rows. Confidence **medium**.
-5. **Does a scenario turn run as a dry run?** `theyul` rehearses a scene to prepare for action ([as if](/notional#follow-up-endings-notional)). (a) The host's `told` runs the evaluator's `plan` on the act it rehearses and replies with the steps, running none; (b) a scenario is only logged, and a dry run is a control of the surface. **Recommendation:** (a): it is the reading's own sense and costs no form. Confidence **medium**.
-6. **The first application.** (a) The wizard's ten pilot handlers behind a stub MCP server; (b) one real MCP server whose acts fit the permission classes, such as a filesystem server; (c) the repo's own command-line tools. **Recommendation:** (a), then (b): (a) tests manifest, host, adapter and gate on descriptions already written, with nothing real at stake, and (b) is the first real application, whose reading and writing already have permission classes. Confidence **medium**.
+- **The wizard** first: the ten pilot verbs (`actions-wizard.txt`) behind a stub MCP server over the game engine, with a second stub application that shares a root, so manifest, sidecar, adapter, resolution, narrowing, gate and dry run run end to end with nothing real at stake.
+- **A filesystem server** last: the MCP project's reference filesystem server, added as a development dependency. Its manifest describes only its reading functions, in the roots of the permission classes, and a policy ban on writing, sending and running backs that. Writes wait on `tool-sandbox.md`.
 
-## Non-goals
+### Stories
+<a id="stories"></a>
 
-- **No new forms for programming.** No variables, types, recursion, or procedure definitions are added to Ageben.
-- **No trust in a manifest's claims.** A manifest is untrusted input: permission attaches to the function, never to the effect it declares, and a query's having no effect is a claim like any other. `tool-sandbox.md` has the runtime refuse what a description did not state.
-- **No planning.** Chaining steps by needs and gives is `plan-planner.md`'s; running a stored plan is `plan-executor.md`'s.
-- **No English input, and no language model in the path** from sentence to call.
-- **No surface design.** Text box, voice, or editor is a later choice.
+1. `generic-ui-async-host`: [the host contract](#host-contract).
+2. `generic-ui-gate`: the check's half of [the gate](#the-gate), in `src/agent/permissions/` and `agent-permissions.md`; it shares no file with story 1.
+3. `generic-ui-host`: [manifests and the binding](#manifests), [kinds](#kinds), [resolution](#resolution), [two applications](#two-applications), the host's half of the gate, with an in-process stub adapter, and the meta page; after stories 1 and 2.
+4. `generic-ui-mcp`: [the MCP adapter](#adapters) and the wizard of [the first applications](#first-applications); after story 3.
+5. `generic-ui-filesystem`: the filesystem server of [the first applications](#first-applications); after story 4.
 
-## Not checked
+**Not checked:** the convention on an application outside the wizard (the pilot left gaps where no form says a need, such as *the door between here and E*); solve time for the gate with many applications loaded.
 
-Whether the matcher gives a query's roles from a description's hosted clause as it stands (resolution, step 2); whether MCP input schemas carry enough to draft a manifest from, and whether MCP's tool annotations, a read-only hint among them, help mark a query, given that the MCP specification has a client treat them as untrusted; whether a value passes from one application's query to another's act, which may need the binding to mark a role's value as portable (a string, a URL, an address) or as one application's own handle; how an application's events reach the loop as turns, so a standing order can fire on them; the convention on an application outside the wizard (the pilot left gaps where no form says a need, such as *the door between here and E*); whether the Effect v4 epic should shape how the adapters carry failures; solve time for the gate with many applications loaded.
+## Open decisions
+<a id="open-decisions"></a>
+
+*None*.
