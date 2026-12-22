@@ -211,7 +211,7 @@ export function commandFrames(reading: Reading): Frame[] {
  * checks run on each member; a `xun` member's denied act runs as a prohibition, so only its own denial composes. A
  * standing form or a *no longer* runs only on the whole command (`top`), never on one member of a join.
  */
-function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true, sentence: Reading = reading): BeyondPart[] {
+export function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true, sentence: Reading = reading): BeyondPart[] {
   const out: BeyondPart[] = [];
   const frames = commandFrames(reading);
   const denied = thenNotVerb(reading) !== undefined;
@@ -249,7 +249,7 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   return out;
 }
 
-/** What puts a reading beyond the loop before dispatch; `accepts` is asked only when nothing else does. */
+/** What puts a reading beyond the loop before dispatch. */
 async function beyondBefore<E>(reading: Reading, session: Session<E>, turn: readonly Reading[]): Promise<BeyondPart[]> {
   const { host } = session;
   const out: BeyondPart[] = [];
@@ -428,7 +428,8 @@ async function replyTo<E>(waiting: Pending<E>, read: readonly Reading[], text: s
 export function defaultVerdict(question: Reading, matches: readonly Match[], held: readonly Held[]): Verdict {
   const counted = matches.filter(plain);
   const ids = counted.map((m) => m.reading.id);
-  if (forceFrame(question)?.values["ask"] === "fillAsk") {
+  // A fill question asked again in short (`yel zalazun.`) keeps its blank and not its act word's `ask`.
+  if (forceFrame(question)?.values["ask"] === "fillAsk" || blankSites(question.claim).length) {
     const answers: FillAnswer[] = [
       ...counted.flatMap((m) => m.binding.blanks.map((b) => ({ at: b.at, term: b.term }))),
       ...held.filter((h) => h.holds).flatMap((h) => Object.entries(h.answers ?? {}).map(([at, leaf]) => ({ at, leaf: leaf! }))),
@@ -463,7 +464,7 @@ async function boundOf<E>(reading: Reading, session: Session<E>): Promise<Bound<
 export async function askVerdict<E>(reading: Reading, session: Session<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
   const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
-  const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading) : [];
+  const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading, session) : [];
   if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}) } };
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   return { matches, held, verdict };

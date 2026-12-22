@@ -1,0 +1,78 @@
+# Generic UI
+
+<!-- retie: skip -->
+
+**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: a role the command describes and does not name, narrowing between two applications, and an adapter for a protocol out of process  
+**Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
+
+The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
+
+It never plans: a step that is missing is named and not added. It never trusts what a manifest claims: a query goes through the gate as an action does.
+
+## Manifests and the binding file
+<a id="manifests"></a>
+
+An application gives two files, which `loadManifest` (`src/generic-ui/manifest.ts`) reads together:
+
+- **The manifest**, an Ageben text of [action descriptions](interpreter.md#action-descriptions), one per function: its call shape, needs, gives and yields.
+- **The binding file**, JSON, which says how each function is called. It is a file of its own so that the manifest stays plain Ageben.
+
+A function with a yields line and no gives line is a **query**: it answers, and changes nothing by its own account. Any other is an **action**.
+
+| Binding key | Holds |
+|-------------|-------|
+| `application` | the application's name word |
+| `functions` | one binding for each function, keyed by the name in the manifest's labels |
+| `protocol` | which of the application's [adapters](#adapters) makes the call; `pure` for a tool with no effect on the world, run in process |
+| `tool` | the tool's own name |
+| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); and `optional` |
+| `returns` | on a query only, what its values are: `handle`, `string` or `number` |
+
+Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter, or when two functions have one verb. A value that would be dropped in silence is a problem at load, not at the call.
+
+The host does not evaluate a function's needs: the tool refuses what it cannot do, and its reason is the turn's.
+
+## Values and handles
+<a id="handles"></a>
+
+A value is **portable** (a string or a number) or one application's own **handle**, an id that only that application understands. A handle passes to its own application alone. When a tool cannot take a value, the turn is `beyond`, and the part names the step a planner would add (*a step that turns it into a string for send is missing*). The host finds this by a dry run before anything runs, so no earlier step of a sequence is left done.
+
+A role finds its value so:
+
+- An opaque span is a string, and a number is a number.
+- *You* is the host, and *I* is the person, when the host was given the person's name word.
+- A name, or a noun with plain adjectives, is looked up in every application. What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
+
+Anything else on the command that no parameter takes is `beyond`, by name: another role, a place with another hook, an adverb, a description the lookup cannot use. So are a command whose doer, or whose call, is someone other than the host.
+
+## What each kind does
+<a id="kinds"></a>
+
+The reading's [statement kind](interpreter.md#statement-kinds) picks what the host does:
+
+| Kind | Does |
+|------|------|
+| task | runs the action, through the evaluator when it composes; a prohibition calls nothing. A query is not run by a command: an action that claims no effect would report as done what it only looked up |
+| question with a blank | runs the query whose yields line fits by verb root and role letter; its values are the answer |
+| yes / no question | runs the query that lists one of the question's roles: *yes* when that role's value is among the values, else *no*. With no such query, the log answers, or *can't say* |
+| norm, requirement | is logged; [the gate](#the-gate) reads it. A norm is never run, and never stands as an order |
+| fact, decision, wish | is logged |
+| scenario | on the host's own act, answers with the steps the act would take, by the evaluator's `plan`, and runs none; any other scene is logged |
+
+A question that no query fits, or that carries a frame or a detail, is the log's alone, since the query would drop it. An input that several values fit asks *which one?*, and the person [asks again in short](interpreter-hosts.md#the-host). An act that two applications have is `beyond`, and so is a question that two queries answer, each naming both: neither is called.
+
+## The gate
+<a id="the-gate"></a>
+
+Every call goes through `checkPermission`, over the standing policy's turns and then the conversation's. The host has a name word, which the check takes as its agent, so a grant or a ban names the host as it would any agent.
+
+- **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
+- **A question the person asked** is held to the same rule. The act checked is the query's own call, with its inputs, since the host is who calls it.
+- **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
+
+## Adapters
+<a id="adapters"></a>
+
+An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call and gives its values, or a refusal whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
+
+`inProcessAdapter` calls plain functions. It serves the `pure` protocol and the two stub applications of the tests (`src/generic-ui/test-apps.ts`).

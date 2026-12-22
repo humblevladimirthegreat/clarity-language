@@ -1,0 +1,9 @@
+# The second stub application's manifest: it sends text to an address (docs/meta/generic-ui.md#manifests).
+
+@ send.call
+theyul zwal dwol vobohal bwel.
+= Suppose A sends O to E.
+
+@ send.gives
+zwel dwol vohurol thewom thohem blarl zwal dwor vobohal bwer.
+= If A sends O to E, that makes E hold O.

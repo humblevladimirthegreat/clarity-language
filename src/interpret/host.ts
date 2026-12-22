@@ -173,7 +173,7 @@ export type Host<E = string> = {
    * Live state, for a host with more than a log. `question` is the reading asked, for its frames. It may answer later (a
    * promise), which the loop awaits; a {@link HeldRefusal} makes the question `refused`, and no verdict is asked for.
    */
-  holds?: (claim: Claim, bound: Bound<E>, question: Reading) => Held[] | HeldRefusal | Promise<Held[] | HeldRefusal>;
+  holds?: (claim: Claim, bound: Bound<E>, question: Reading, session: Session<E>) => Held[] | HeldRefusal | Promise<Held[] | HeldRefusal>;
   /** What a verb does, by its root, for a host that acts. */
   handler?: (root: string) => Handler<E> | undefined;
   /**
