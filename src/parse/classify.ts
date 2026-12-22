@@ -34,7 +34,7 @@ import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.j
 import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
-import { codeInventory, codeSets, overlayKey, overlaySetOf, readCode, wholeWordParts } from "./word-codes.js";
+import { codeInventory, codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
@@ -102,17 +102,17 @@ export { overlayKey } from "./word-codes.js";
  * An overlay row as the tables hold it: its `pos` letters read once as the role they spell, by job (`ROLE.stance`), or
  * kept for a row that names no role (`cite`, `gl`, `bl`). Ids, keys and lookups name the row by `role`, never by `pos`.
  */
-export type OverlayTableRow = OverlayRow & { role: string };
+export type OverlayTableRow = OverlayRow & { role: OverlayRole };
 
 /** The overlay rows' `pos` values that name no role. */
-const NON_ROLE_POS: ReadonlySet<string> = new Set(["cite", "gl", "bl"]);
+const NON_ROLE_POS: ReadonlySet<string> = new Set<NonRolePos>(["cite", "gl", "bl"]);
 
 /**
  * An overlay row with its role read from its `pos` letters, which the CSV spells as the default inventory does under
  * any trade (a trade moves the words, not the table's letters).
  */
 export function overlayTableRow(row: OverlayRow): OverlayTableRow {
-  if (NON_ROLE_POS.has(row.pos)) return { ...row, role: row.pos };
+  if (NON_ROLE_POS.has(row.pos)) return { ...row, role: row.pos as NonRolePos };
   const role = roleOfCodeIn(row.pos);
   invariant(role !== undefined, () => `overlay row ${row.pos}${row.senseForm}: ${row.pos} spells no role`);
   return { ...row, role };

@@ -184,8 +184,14 @@ export function overlaySetOf(kind: string): SetName {
   return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as SetName;
 }
 
-/** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
-export function overlayKey(pos: string, senseForm: string): string {
+/** An overlay row's `pos` that names no role: a same-role row (`cite`), a `gl-` or a `bl-` word. */
+export type NonRolePos = "cite" | "gl" | "bl";
+
+/** What an overlay row sits on: a role by job, or a `NonRolePos`. */
+export type OverlayRole = Pos | NonRolePos;
+
+/** The key of an overlay row in `ClassifyTables.overlays`: its role (by job, or its `NonRolePos`) and sense form. */
+export function overlayKey(pos: OverlayRole, senseForm: string): string {
   return `${pos}\0${senseForm}`;
 }
 

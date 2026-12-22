@@ -839,7 +839,7 @@ function builtFrontClashes(
     if (front) senses.set(front, `z${root}x${stem}${endingCode(ENDING.concrete)}`);
     for (const ending of glossEndings(tables.inventory)) {
       for (const prefix of [...POS, "gl"]) {
-        if (tables.overlays.has(overlayKey(prefix === "gl" ? "g" : prefix, `${root}${ending}`))) continue;
+        if (tables.overlays.has(overlayKey(prefix === "gl" ? ROLE.adjective : roleOfCode(prefix), `${root}${ending}`))) continue;
         const surface = `${prefix}${root}${ending}`;
         const body = glosses.get(surface)?.replace(/^(?:th|gl|bl|[zdbvgwhxy])-/, "");
         if (body) senses.set(body, surface);
