@@ -76,7 +76,8 @@ export function programView(program: string, view: ProgramView): string {
 
 /**
  * The cases of a probe file. A line starting `---` starts a case (the rest of the line is its label); `#` lines and
- * blanks are skipped; `Name:` sets the speaker for the case's later turns; `? text` and `?~ text` are questions.
+ * blanks are skipped; `Name:` sets the speaker for the case's later turns, and the asker of its later questions;
+ * `? text` and `?~ text` are questions.
  * A solve fixture's lines read too: `@ id` tags the next turn, `= English` is skipped, so a fixture file is one case,
  * one log, as `translate.test.ts` reads it. A `+` line gives the case's last turn its witnesses (`parseWitnesses`); a
  * malformed one, or one before the case's first turn, throws.
