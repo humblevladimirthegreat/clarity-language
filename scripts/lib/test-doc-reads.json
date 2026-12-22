@@ -4454,7 +4454,7 @@
     "tracked": true
   },
   "src/english-helper/detectors.test.ts": {
-    "hash": "64830d6fe314",
+    "hash": "2989d92213b4",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -5020,6 +5020,18 @@
     "hash": "b74baf477bf2",
     "reads": [
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/role-trade.test.ts": {
+    "hash": "0c89bf47456b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7242,6 +7254,13 @@
     ],
     "tracked": true
   },
+  "src/parse/leaf-front.test.ts": {
+    "hash": "fd8abb96b4d8",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/parse/lexicon-check.test.ts": {
     "hash": "1d05f002c289",
     "reads": [
@@ -7254,7 +7273,7 @@
     "tracked": true
   },
   "src/parse/llm-prompt.test.ts": {
-    "hash": "d19f507ab871",
+    "hash": "b00e5941ee39",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7279,7 +7298,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss-labels.test.ts": {
-    "hash": "5f7b62470a46",
+    "hash": "66720cbc0fef",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7463,7 +7482,7 @@
     "tracked": true
   },
   "src/parse/word-codes.test.ts": {
-    "hash": "2be275ada5ec",
+    "hash": "59c93adfb83a",
     "reads": [
       "package.json",
       "tsconfig.json"
