@@ -69,7 +69,7 @@ describe("run: statements", () => {
 
   it("told can refuse a statement: the turn is refused with its reason and leaves the log as it was", async () => {
     const told: string[] = [];
-    const t = toy({ told: (reading) => (told.push(reading.id), reading.claim.roles.z ? { ok: false, reason: "cannot be found" } : []) });
+    const t = toy({ told: (reading) => (told.push(reading.id), reading.claim.roles.subject ? { ok: false, reason: "cannot be found" } : []) });
     const session = createSession(t.host, tables);
     const r = await run(spell(PAID), session);
     assert.equal(r.outcome, "refused");
@@ -107,7 +107,7 @@ describe("run: statements", () => {
       assert.deepEqual(session.log.entries.map((e) => e.speaker), ["user", "other", "user", "user"]);
       assert.deepEqual(entries.map((e) => e.readings.length), [1, 1]);
       assert.ok(entries[0]!.readings[0]!.frames.some((f) => f.family === "call"));
-      assert.ok(entries[1]!.readings[0]!.claim.roles.z);
+      assert.ok(entries[1]!.readings[0]!.claim.roles.subject);
       assert.deepEqual(t.told.length, 2);
     });
   }
@@ -312,7 +312,7 @@ describe("run: commands", () => {
     const t = toy();
     const [r] = await say(t, "y-command | b-Azozon | v-pay");
     assert.equal(r!.outcome, "ok");
-    assert.deepEqual(t.calls.map((c) => [c.prohibition, c.roles]), [[false, { b: ANA }]]);
+    assert.deepEqual(t.calls.map((c) => [c.prohibition, c.roles]), [[false, { extraNoun: ANA }]]);
     assert.deepEqual(r!.effects.map((e) => e.kind), ["did"]);
   });
 
@@ -438,7 +438,7 @@ describe("run: a first-mention noun on a command (joins.md#new-member-in-a-comma
     const t = toy({ refer: oneDoor });
     const [r] = await say(t, OPEN_A_DOOR);
     assert.equal(r!.outcome, "ok", r!.beyond.map((p) => p.name).join(", "));
-    assert.deepEqual(t.calls.map((c) => c.roles), [{ d: "door-1" }]);
+    assert.deepEqual(t.calls.map((c) => c.roles), [{ object: "door-1" }]);
   });
 });
 

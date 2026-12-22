@@ -59,6 +59,8 @@ import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBo
 import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { asSeries, SERIES, seriesCode, type Series } from "../parse/series-jobs.js";
+import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -212,7 +214,7 @@ export class Translator {
     const told = links.find((l) => l.to)?.to;
     if (told === undefined) return this.speaker(this.people.get(t) ?? ctx.reading);
     const telling = this.byId.get(told);
-    const teller = telling?.claim.roles.z;
+    const teller = telling?.claim.roles.subject;
     // A teller the telling reading leaves unsaid (`d[zuwen vowurol] vezuyol.`) has no row yet.
     if (!telling || !teller || teller.kind === "quote") throw new NoRow({ construction: "slot:speaker", key: "slot:speaker", reason: "noRow" });
     return this.term(teller, "z", { ...ctx, reading: telling, asserted: false });
@@ -357,7 +359,7 @@ export class Translator {
     const isa = `isa(${text},${thingKind(this, t)})`;
     this.witness(ctx, isa);
     // F4a (predication.md#existence): a first mention brings its thing in, so its `isa` answers *there is K*.
-    if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [], details: [] } });
+    if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [], details: [] } });
     for (const detail of t.details) {
       const number = detailNumber(detail);
       if (number) {
@@ -397,7 +399,7 @@ export class Translator {
       this.rule({ ...ctx, out: probe }, head, []);
       if (ctx.out.includes(probe[0]!)) continue;
       this.witness(ctx, head);
-      if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { z: t }, predicate: [adj], details: [] } });
+      if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [adj], details: [] } });
     }
   }
 
@@ -465,8 +467,8 @@ export class Translator {
     // Row 64 (stand-in-roles.md#speech-act-verbs): the sentence after a speech-act verb is its object, written as a
     // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
     const content = verbContent(claim);
-    const role = (r: "z" | "d" | "b"): Term | undefined => claim.roles[r] ?? (r === "d" && content ? { kind: "clause", reading: content.content![0]! } : undefined);
-    const roles = (["z", "d", "b"] as const).filter((r) => role(r)).map((r) => `${r}(${this.term(role(r)!, r, ctx)})`);
+    const role = (r: ClaimRole): Term | undefined => claim.roles[r] ?? (r === ROLE.object && content ? { kind: "clause", reading: content.content![0]! } : undefined);
+    const roles = CLAIM_ROLES.filter((r) => role(r)).map((r) => `${roleCode(r)}(${this.term(role(r)!, roleCode(r), ctx)})`);
     const kinds = claim.predicate.map((p, i) => this.kind(p, claim.predicate.length > 1 ? `g${i + 1}` : "g", ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
@@ -474,13 +476,13 @@ export class Translator {
     // (`zalazun gwuzaruyoxam.`): then *can* covers the classification, `able(V, isa(X, K))`. A resumed `oda` word
     // (`hodaxor`) names its antecedent's activity again.
     if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.wrap.activity ?? ctx.id, [...roles, ...kinds.map((k) => `g(${k})`), ...details]);
-    if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.z && !details.length) {
-      return `isa(${this.term(claim.roles.z, "z", ctx)},${kinds[0]})`;
+    if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.subject && !details.length) {
+      return `isa(${this.term(claim.roles.subject, "z", ctx)},${kinds[0]})`;
     }
     // An existence claim on a new noun (`existenceClaim`) is its witness, `isa(nm(Id, z), K)`.
-    const lone = claim.roles.z && throughAntecedent(claim.roles.z);
+    const lone = claim.roles.subject && throughAntecedent(claim.roles.subject);
     if (!claim.verb && !kinds.length && roles.length === 1 && lone?.kind === "thing" && !lone.named && !details.length) {
-      return `isa(${this.term(claim.roles.z!, "z", ctx)},${thingKind(this, lone)})`;
+      return `isa(${this.term(claim.roles.subject!, "z", ctx)},${thingKind(this, lone)})`;
     }
     const args = [...roles, ...kinds.map((k) => `g(${k})`), ...details];
     let functor = "be";
@@ -994,8 +996,8 @@ export class Translator {
    * Beyond R1-8 the clause has no frame: a denied rank and `zom` wait.
    */
   ranked(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
-    const z = claim.roles.z;
-    if (claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
+    const z = claim.roles.subject;
+    if (claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
     if (z?.kind !== "list" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
     const shared = z.sharedDetails ?? [];
     const scale = shared[0];
@@ -1135,7 +1137,7 @@ export class Translator {
       const inner = m.reading.claim;
       if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;
       if (m.reading.frames.some((f) => f.key !== "slot:newMember" || !f.hosted || f.hosted.kind === "list")) return undefined;
-      if (claimTerms(inner, false).some((t) => t.kind === "list") || (["z", "d", "b"] as const).some((r) => inner.roles[r] && each.roles[r])) return undefined;
+      if (claimTerms(inner, false).some((t) => t.kind === "list") || CLAIM_ROLES.some((r) => inner.roles[r] && each.roles[r])) return undefined;
       return { ...each, verb: inner.verb, roles: { ...each.roles, ...inner.roles }, details: [...each.details, ...inner.details] };
     };
     const items = v.members.map(own);
@@ -1148,8 +1150,8 @@ export class Translator {
         for (const f of r.frames) {
           const t = f.hosted!;
           this.newMembers.add(t);
-          const role = (["z", "d", "b"] as const).find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
-          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${role}${k + 1}`, ctx);
+          const role = CLAIM_ROLES.find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
+          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${roleCode(role)}${k + 1}`, ctx);
         }
         this.use(...r.frames);
         if (!this.visited.includes(r)) this.visited.push(r);
@@ -1193,8 +1195,8 @@ export class Translator {
    *   for each ordered pair A ≠ B the term of `A gewem blB.`
    */
   asOne(claim: Claim, frames: Frames, ctx: Ctx): { heads: { text: string; claim: Claim }[]; one: true } | undefined {
-    const z = claim.roles.z;
-    if (claim.verb || claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
+    const z = claim.roles.subject;
+    if (claim.verb || claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
     if (z?.kind !== "list" || !memberList(z) || !bareFrames(frames, ctx)) return undefined;
     const shared = z.sharedDetails ?? [];
     const d = shared[0];
@@ -1221,8 +1223,8 @@ export class Translator {
    * predicate, carrying the word as its detail as the reader gives a lone `/ɡ/` word; undefined for any other shape.
    */
   sharedPredicate(claim: Claim): Claim | undefined {
-    const z = claim.roles.z;
-    if (claim.verb || claim.predicate.length || claim.roles.d || claim.roles.b || claim.details.length) return undefined;
+    const z = claim.roles.subject;
+    if (claim.verb || claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
     if (z?.kind !== "list" || z.values["series"] !== SERIES.and || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
     const shared = sharedAdjectives(z);
     if (shared?.length !== 1 || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
@@ -1282,7 +1284,7 @@ export class Translator {
         if (shared) this.use(...shared);
       });
       // R4a-11: a list in the say word's own part is its `Who` too.
-      const own = say && (["z", "d", "b"] as const).find((r) => r === say.part && group.includes(claim.roles[r] as ListTerm));
+      const own = say && CLAIM_ROLES.find((r) => r === claimRoleOfCodeIn(say.part) && group.includes(claim.roles[r] as ListTerm));
       const wrap = own ? { ...say, who: subst.get(claim.roles[own]!)!.text } : ctx.wrap;
       this.rule(ctx, wrapText(wrap, this.claim(claim, { ...ctx, subst })), body);
       // Each member place as a ground term, for fits.

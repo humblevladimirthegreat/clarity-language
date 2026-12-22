@@ -20,7 +20,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { ask, type Match } from "./ask.js";
 import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
-import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type RoleLetter, type Session, type Verdict } from "./host.js";
+import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type Session, type Verdict } from "./host.js";
 import { appendTurn, emptyLog, readQuestion, ruleBroken, type RuleBroken } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
@@ -40,6 +40,8 @@ import {
   type Reply,
 } from "./reply.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 export type Outcome = "parse" | "beyond" | "refused" | "ok";
 
@@ -170,7 +172,6 @@ export function commandFrames(reading: Reading): Frame[] {
   return [...new Set(out)];
 }
 
-export const ROLES: readonly RoleLetter[] = ["z", "d", "b"];
 
 /**
  * What puts a command (or one member of its clause join) beyond the loop: a frame on neither `PASS_THROUGH` nor
@@ -212,9 +213,9 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.["plural"] === "x") {
-    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : each.role}` });
+    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : roleCode(each.role)}` });
   }
-  if (!host.refer && ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
+  if (!host.refer && CLAIM_ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;
 }
 
@@ -314,7 +315,7 @@ function boundOf<E>(reading: Reading, session: Session<E>): Bound<E> {
   const out: Bound<E> = {};
   const refer = session.host.refer;
   if (!refer) return out;
-  for (const role of ROLES) {
+  for (const role of CLAIM_ROLES) {
     const term = reading.claim.roles[role];
     if (term && term.kind !== "blank") out[role] = refer(term, { reading, role, side: "query", session });
   }

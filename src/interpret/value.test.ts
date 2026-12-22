@@ -63,13 +63,13 @@ describe("numberValue", () => {
 
 describe("measureValue", () => {
   it("measures-and-percent.md#measure-phrases: the unit's root and the amount", () => {
-    const meter = readText("zazozon bozerom gradol vowurol.", tables)[0]!.claim.roles.b!;
+    const meter = readText("zazozon bozerom gradol vowurol.", tables)[0]!.claim.roles.extraNoun!;
     assert.deepEqual(measureValue(meter), { unit: "ozero", amount: { kind: "scalar", value: 2 } });
-    assert.equal(measureValue(readText("zazozon bozerom vowurol.", tables)[0]!.claim.roles.b!), undefined);
+    assert.equal(measureValue(readText("zazozon bozerom vowurol.", tables)[0]!.claim.roles.extraNoun!), undefined);
   });
 
   it("measures-and-percent.md#measure-phrases: a `/ɡ/` unit on a noun is the measure, not the noun", () => {
-    const dog = readText("zazozon dodozel gozerom g+2 vayebel.", tables)[0]!.claim.roles.d!;
+    const dog = readText("zazozon dodozel gozerom g+2 vayebel.", tables)[0]!.claim.roles.object!;
     assert.equal(measureValue(dog), undefined);
     const meter = dog.kind === "thing" ? dog.details[0]! : undefined;
     assert.deepEqual(measureValue(meter!), { unit: "ozero", amount: { kind: "scalar", value: 2 } });

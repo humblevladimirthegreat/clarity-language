@@ -11,6 +11,7 @@ import { type Translation, type LeftOut, type TermSource, unwrapText, type Wrap,
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
 
 // ── Questions ───────────────────────────────────────────────────────────────
 
@@ -52,7 +53,7 @@ function rangeDetail(term: Term | undefined): Detail | undefined {
 export function fitsQuestion(question: Claim, target: Claim, options: SolveOptions, sites: { querySite: TermSite; targetSite: TermSite }): SolveSwitch[] | undefined {
   let q = question;
   let t = target;
-  for (const r of ["z", "d", "b"] as const) {
+  for (const r of CLAIM_ROLES) {
     const qt = q.roles[r];
     const range = rangeDetail(qt);
     if (!range || qt?.kind !== "thing") continue;

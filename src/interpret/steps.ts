@@ -79,7 +79,7 @@ export function collective(claim: Claim): boolean {
  * A collective verb is one shared act and is read by {@link collective}.
  */
 export function openCount(claim: Claim): boolean {
-  const object = claim.roles.d && throughAntecedent(claim.roles.d);
+  const object = claim.roles.object && throughAntecedent(claim.roles.object);
   const counted = object?.kind === "thing" && object.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === ROLE.adjective && d.values["marker"] === "+");
   if (!counted) return false;
   const perMember = claim.details.some((d) => d.key === "lexReading:number" && d.words[0]?.pos === ROLE.adverb && d.values["number"] === "-1" && d.hosted?.kind === "thing" && d.hosted.head.bl === true);

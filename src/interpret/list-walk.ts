@@ -6,7 +6,8 @@
  */
 import { assertNever } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
-import type { Term, Frame, Detail, Reading, StanceList } from "./types.js";
+import type { ClaimRole, Term, Frame, Detail, Reading, StanceList } from "./types.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
@@ -33,7 +34,7 @@ const framePart = (frame: Frame): Part => ({ kind: "frame", frame });
  */
 export function claimHolds(reading: Reading): Part[] {
   const claim = reading.claim;
-  const roles = Object.entries(claim.roles).flatMap(([letter, term]) => (term ? [termPart(term, letter)] : []));
+  const roles = (Object.entries(claim.roles) as [ClaimRole, Term | undefined][]).flatMap(([role, term]) => (term ? [termPart(term, roleCode(role))] : []));
   return [
     ...(claim.verb ? [termPart(claim.verb, "v")] : []),
     ...roles,

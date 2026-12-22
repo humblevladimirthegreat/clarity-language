@@ -51,7 +51,7 @@ export function climateOf(tr: Translator, reading: Reading, frames: Frames): Cli
   if (carried.some((l) => l.key !== "carry:channel")) return bad;
   const claim = reading.claim;
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
-  if ([claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
+  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "climate", name };
 }
@@ -61,7 +61,7 @@ export function climateOf(tr: Translator, reading: Reading, frames: Frames): Cli
  * nothing on it; undefined for any other claim.
  */
 export function formerBarOf(claim: Claim): Frame | undefined {
-  const z = claim.roles.z;
+  const z = claim.roles.subject;
   if (claim.verb || z?.kind !== "list" || z.values["series"] !== SERIES.rankMore || z.members.length !== 2) return undefined;
   const bar = z.members[1]!;
   const frames = termFrames(bar);

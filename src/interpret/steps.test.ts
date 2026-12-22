@@ -6,11 +6,12 @@ import { readText } from "./read.js";
 import { asMember, claimMemberLists, collective, compoundHeads, memberList, openCount, universalInstance } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
 const read = (gloss: string): Reading => readText(glossToAgeben(gloss, tables, index) + ".", tables)[0]!;
-const role = (gloss: string, letter: "z" | "d"): Term => read(gloss).claim.roles[letter]!;
+const role = (gloss: string, letter: "z" | "d"): Term => read(gloss).claim.roles[claimRoleOfCode(letter)]!;
 const rootOf = (gloss: string): string => {
   const term = role(`z-Azozon | d-${gloss} | v-see`, "d");
   assert.equal(term.kind, "thing");
@@ -25,7 +26,7 @@ describe("steps: widen", () => {
   });
 
   it("compounds.md: an x compound's head is its last root; a tail suffix is no head", () => {
-    const x = readText("zazozon duwedaxubudal vayebel.", tables)[0]!.claim.roles.d!;
+    const x = readText("zazozon duwedaxubudal vayebel.", tables)[0]!.claim.roles.object!;
     assert.deepEqual(compoundHeads(x, tables), [rootOf("butter")]);
     assert.deepEqual(compoundHeads(role("z-Azozon | d-bedroom | v-see", "d"), tables), []);
   });
@@ -54,11 +55,11 @@ describe("steps: infer", () => {
 
   it("list-structure.md#respectively: one list, paired lists in one group, unpaired lists none, collective none", () => {
     const one = read("[z-Azozon | z-Alazun | z-and] | v-walk");
-    assert.deepEqual([...claimMemberLists(one.claim, one).entries()], [[one.claim.roles.z, undefined]]);
+    assert.deepEqual([...claimMemberLists(one.claim, one).entries()], [[one.claim.roles.subject, undefined]]);
     const paired = read("[z-Azozon | z-Alazun | z-and] | [d-cat | d-dog | w-respectively | d-and] | v-see");
     const groups = claimMemberLists(paired.claim, paired);
     assert.equal(groups.size, 2);
-    assert.ok(groups.get(paired.claim.roles.z!) !== undefined && groups.get(paired.claim.roles.z!) === groups.get(paired.claim.roles.d!));
+    assert.ok(groups.get(paired.claim.roles.subject!) !== undefined && groups.get(paired.claim.roles.subject!) === groups.get(paired.claim.roles.object!));
     const unpaired = read("[z-Azozon | z-Alazun | z-and] | [d-cat | d-dog | d-and] | v-see");
     assert.equal(claimMemberLists(unpaired.claim, unpaired).size, 0);
     const together = read("[z-Azozon | z-Alazun | z-and] | v-walk-x");
@@ -91,16 +92,16 @@ describe("steps: infer", () => {
   it("universals-domains.md#universals-domains-generics: closed zual + kind gives an instance; open or with leftovers does not", () => {
     const instance = universalInstance(role("[z-everything | g-cat] | v-sleep", "z"));
     assert.ok(instance?.kind === "thing" && instance.root === rootOf("cat"));
-    assert.equal(universalInstance(readText("zuam gogozel vezuvel.", tables)[0]!.claim.roles.z!), undefined);
-    assert.equal(universalInstance(readText("zual gogozel zul vezuvel.", tables)[0]!.claim.roles.z!), undefined);
+    assert.equal(universalInstance(readText("zuam gogozel vezuvel.", tables)[0]!.claim.roles.subject!), undefined);
+    assert.equal(universalInstance(readText("zual gogozel zul vezuvel.", tables)[0]!.claim.roles.subject!), undefined);
     assert.equal(universalInstance(role("z-Azozon | v-sleep", "z")), undefined);
   });
 
   it("universals-domains.md#universals-domains-generics: closed zul + kind (no K) gives the instance its denial covers", () => {
-    const none = readText("zul gobozal vewobol.", tables)[0]!.claim.roles.z!;
+    const none = readText("zul gobozal vewobol.", tables)[0]!.claim.roles.subject!;
     const instance = universalInstance(none, "not");
     assert.ok(instance?.kind === "thing" && instance.root === rootOf("penguin"));
     assert.equal(universalInstance(none), undefined);
-    assert.equal(universalInstance(readText("zual gogozel vezuvel.", tables)[0]!.claim.roles.z!, "not"), undefined);
+    assert.equal(universalInstance(readText("zual gogozel vezuvel.", tables)[0]!.claim.roles.subject!, "not"), undefined);
   });
 });

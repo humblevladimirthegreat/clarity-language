@@ -12,6 +12,7 @@ import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } 
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -144,7 +145,7 @@ function boundClaim(tr: Translator, bound: UniversalBound, list: Term, ctx: Ctx)
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
   const hook = { ...bound.join, raw: bound.relation };
   const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
-  return tr.claim({ roles: { z: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
+  return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 
 /** Row 89's parties written as they are on a plain claim: the speaker, the listener and `we`, beside a name or a literal. */
@@ -157,7 +158,7 @@ const PERSONS: ReadonlySet<Term["kind"]> = new Set(["speaker", "listener", "we"]
  */
 function domainClaim(tr: Translator, domain: UniversalDomain, list: Term | undefined, ctx: Ctx): string {
   const verb: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, details: [] };
-  const roles: Claim["roles"] = { ...(domain.party ? { z: domain.party } : {}), ...(list ? { [domain.part]: list } : {}) };
+  const roles: Claim["roles"] = { ...(domain.party ? { subject: domain.party } : {}), ...(list ? { [claimRoleOfCode(domain.part)]: list } : {}) };
   return tr.claim({ verb, roles, predicate: [], details: [] }, { ...ctx, asserted: false });
 }
 
@@ -168,7 +169,7 @@ function domainClaim(tr: Translator, domain: UniversalDomain, list: Term | undef
  * have no row on it yet.
  */
 function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, leftovers: readonly Term[]): boolean {
-  if (!claim.verb || claim.verb === list || !(["z", "d", "b"] as const).some((r) => claim.roles[r] === list)) return false;
+  if (!claim.verb || claim.verb === list || !CLAIM_ROLES.some((r) => claim.roles[r] === list)) return false;
   if (frames.hinge || frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
   if (ctx.wrap && ctx.wrap.kind !== "say") return false;
   return leftovers.every(named);

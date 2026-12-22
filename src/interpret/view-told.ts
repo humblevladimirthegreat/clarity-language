@@ -27,6 +27,7 @@ import type { Log, LogEntry } from "./log.js";
 import { framePath, readingTree } from "./match.js";
 import { commitment, plain, standingOf } from "./standing.js";
 import type { Reading, Term } from "./types.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /**
  * One reading a party has by what the text states. `from` is who they have it from: the teller for `told`, the party
@@ -63,13 +64,13 @@ export function accessShapes(actions: readonly ActionRecord[]): Shape[] {
       if (verbRoot(give.act) !== record.verb) continue;
       const act = Object.entries(give.act.claim.roles);
       const roleOf = (tag: string | undefined) => (tag === undefined ? undefined : act.find(([, t]) => tagOf(t) === tag)?.[0]);
-      const z = roleOf(tagOf(give.result.claim.roles.z));
-      const d = roleOf(tagOf(give.result.claim.roles.d));
-      if (z === "z" && d && content.includes(d) && verbRoot(give.result) === record.verb) {
+      const z = roleOf(tagOf(give.result.claim.roles.subject));
+      const d = roleOf(tagOf(give.result.claim.roles.object));
+      if (z === ROLE.subject && d && content.includes(d) && verbRoot(give.result) === record.verb) {
         out.push({ verb: record.verb, kind: "see", doer: z, content: content.filter((r) => r !== z) });
         continue;
       }
-      if (!z || d !== "z" || z === d) continue;
+      if (!z || d !== ROLE.subject || z === d) continue;
       out.push({ verb: record.verb, kind: "tell", doer: d, receiver: z, content: content.filter((r) => r !== d && r !== z) });
     }
   }

@@ -69,7 +69,7 @@ export function predicateAbility(claim: Claim): Frame | undefined {
 export function qualityForm(claim: Claim): Claim | undefined {
   const { verb, ...rest } = claim;
   if (verb?.kind !== "thing" || verb.named || verb.values?.["built"] || verb.details.length || verb.frames?.some((f) => f.key !== "xFamily:ability")) return undefined;
-  if (!claim.roles.z || claim.roles.d || claim.roles.b || claim.predicate.length || claim.details.length || claim.clauses) return undefined;
+  if (!claim.roles.subject || claim.roles.object || claim.roles.extraNoun || claim.predicate.length || claim.details.length || claim.clauses) return undefined;
   return { ...rest, predicate: [{ ...verb, frames: [], details: [] }] };
 }
 
@@ -86,7 +86,7 @@ export function abilityOf(tr: Translator, reading: Reading, frames: Frames): Abi
   const vowel = vowelOf(f);
   if (!vowel || (frames.ability && word) || !only(frames, ["ability"]) || reading.links.some((l) => l.kind === "carriedFrame")) return bad;
   if (f.hosted || f.inner?.length || f.content?.length || reading.stanceLists?.length) return bad;
-  if ([reading.claim.verb, reading.claim.roles.z, reading.claim.roles.d, reading.claim.roles.b, ...reading.claim.predicate].some((t) => t?.kind === "list")) return bad;
+  if ([reading.claim.verb, reading.claim.roles.subject, reading.claim.roles.object, reading.claim.roles.extraNoun, ...reading.claim.predicate].some((t) => t?.kind === "list")) return bad;
   const resume = frames.ability ? resumeLink(reading, frames.ability) : undefined;
   const activity = resume ? resumedActivity(tr, resume) : undefined;
   if (resume && !activity) return bad;

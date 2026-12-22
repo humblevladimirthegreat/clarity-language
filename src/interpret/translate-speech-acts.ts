@@ -92,7 +92,7 @@ const OWN_ACTS: Readonly<Record<string, 1 | -1>> = { [SERIES.and]: 1, [SERIES.in
  */
 export function ownActOf(tr: Translator, reading: Reading, plain: boolean): OwnAct | undefined {
   if (!plain || tr.options.question === reading.id || reading.stanceLists?.length) return undefined;
-  const z = reading.claim.roles.z;
+  const z = reading.claim.roles.subject;
   if (z?.kind !== "speaker" || z.values?.["plural"] || z.details?.length || z.frames?.length) return undefined;
   const content = verbContent(reading.claim)?.content?.[0];
   const link = content && reading.links.find((l) => l.kind === "standIn" && l.to === content.id);

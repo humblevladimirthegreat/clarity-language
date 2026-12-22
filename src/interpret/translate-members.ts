@@ -23,12 +23,11 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
+import { claimRoleOfCodeIn } from "./claim-roles.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
 
-/** The roles a same-role word's `values.part` names, beside `v` for two verbs. */
-const ROLE_PARTS = ["z", "d", "b"] as const;
 
 /** One derived claim; `member` is the B a same-role word puts in a role, written as a hosted phrase is. */
 export type MemberClaim = { claim: Claim; member?: { term: Term; part: string } };
@@ -53,7 +52,7 @@ function namedMembers(z: Term | undefined): z is ListTerm {
 export function likenessPairs(z: ListTerm, d: Detail): Claim[] {
   const word = d.words[0]!;
   const root = word.family.kind === "content" ? word.family.roots.join("") : word.raw;
-  return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [{ roles: { z: a }, predicate: [{ kind: "thing" as const, head: word, root, named: false, details: [{ ...d, hosted: b }] }], details: [] }])));
+  return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [{ roles: { subject: a }, predicate: [{ kind: "thing" as const, head: word, root, named: false, details: [{ ...d, hosted: b }] }], details: [] }])));
 }
 
 /** A same-role word's derived claims: the clause with each B in the role its detail names, or as the verb. */
@@ -70,7 +69,8 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
       out.push({ claim: { ...claim, verb: b, details } });
       continue;
     }
-    const role = ROLE_PARTS.find((r) => r === part);
+    // A same-role word's `values.part` names a role, or `v` for two verbs.
+    const role = claimRoleOfCodeIn(part);
     if (!role || !claim.roles[role]) return undefined;
     out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part } });
   }
@@ -79,13 +79,13 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
 
 /** A `distribute` relation's derived claims on a clause with a verb: one for each ordered pair of the subject's members. */
 function pairClaims(claim: Claim): MemberClaims | undefined {
-  const z = claim.roles.z;
+  const z = claim.roles.subject;
   if (!claim.verb || !namedMembers(z)) return undefined;
   const hosted = claim.details.filter((d) => H_RELATION_KEYS.has(d.key) && d.values["role"] === "distribute" && !d.hosted);
   const shared = z.sharedDetails ?? [];
   if (hosted.length === 1 && !shared.length) {
     const d = hosted[0]!;
-    const pair = (a: Term, b: Term): MemberClaim => ({ claim: { ...claim, roles: { ...claim.roles, z: a }, details: claim.details.map((x) => (x === d ? toModel(d, b) : x)) } });
+    const pair = (a: Term, b: Term): MemberClaim => ({ claim: { ...claim, roles: { ...claim.roles, subject: a }, details: claim.details.map((x) => (x === d ? toModel(d, b) : x)) } });
     return { claims: z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [pair(a, b)]))), used: [] };
   }
   const d = shared[0];

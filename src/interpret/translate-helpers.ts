@@ -9,7 +9,8 @@ import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
 
@@ -212,9 +213,9 @@ export function hingeDenied(reading: Reading): Frame | undefined {
 export type NounHinge = { outcome: Extract<Term, { kind: "thing" }>; detail: Detail; frame: Frame; cond: Extract<Term, { kind: "thing" }>; stack?: { detail: Detail; frame: Frame } };
 export function nounHinge(reading: Reading): NounHinge | undefined {
   const c = reading.claim;
-  const z = c.roles.z;
+  const z = c.roles.subject;
   const pred = c.predicate[0];
-  if (c.verb || c.roles.d || c.roles.b || c.details.length || c.clauses || z?.kind !== "thing") return undefined;
+  if (c.verb || c.roles.object || c.roles.extraNoun || c.details.length || c.clauses || z?.kind !== "thing") return undefined;
   if (reading.unread.length || reading.stanceLists?.length || reading.frames.some((f) => f.key !== "slot:newMember")) return undefined;
   if (!c.predicate.length) return stackedNounHinge(z);
   if (c.predicate.length !== 1 || pred?.kind !== "thing") return undefined;
@@ -272,14 +273,14 @@ export function ownChannel(reading: Reading): { channel: Frame; frames: Set<Fram
  */
 export function fragment(reading: Reading): Why | undefined {
   const c = reading.claim;
-  if (c.verb || c.predicate.length || c.roles.d || c.roles.b || c.clauses) return undefined;
+  if (c.verb || c.predicate.length || c.roles.object || c.roles.extraNoun || c.clauses) return undefined;
   const reaches = reading.links.some((l) => l.to);
   const dangling = reaches
     ? undefined
-    : reading.links.find((l) => l.kind === "standIn" || l.kind === "hookResume" || (l.key === "edge:hook" && !c.roles.z && !c.details.length));
+    : reading.links.find((l) => l.kind === "standIn" || l.kind === "hookResume" || (l.key === "edge:hook" && !c.roles.subject && !c.details.length));
   if (dangling) return { construction: "fragment", key: dangling.key, reason: "fragment" };
   if (c.details.length) return undefined;
-  const f = c.roles.z?.kind === "list" ? termFrames(c.roles.z).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:not") : undefined;
+  const f = c.roles.subject?.kind === "list" ? termFrames(c.roles.subject).find((x) => x.key.startsWith("joinSeries:") && x.key !== "joinSeries:not") : undefined;
   return f ? { construction: "fragment", key: f.key, reason: "fragment" } : undefined;
 }
 
@@ -313,7 +314,7 @@ export function termDetails(term: Term): Detail[] {
 
 /** The claim's own terms: verb, roles, predicate, and (with `deep`) list members. */
 export function claimTerms(claim: Claim, deep = true): Term[] {
-  const top = [claim.verb, claim.roles.z, claim.roles.d, claim.roles.b, ...claim.predicate].filter((t): t is Term => t !== undefined);
+  const top = [claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate].filter((t): t is Term => t !== undefined);
   if (!deep) return top;
   const out: Term[] = [];
   const visit = (t: Term): void => {
@@ -335,7 +336,7 @@ export function deniableTerms(claim: Claim): Term[] {
 
 export function placeOf(claim: Claim, term: Term): string {
   if (claim.verb === term) return "v";
-  for (const r of ["z", "d", "b"] as const) if (claim.roles[r] === term) return r;
+  for (const r of CLAIM_ROLES) if (claim.roles[r] === term) return roleCode(r);
   const i = claim.predicate.indexOf(term);
   return claim.predicate.length > 1 ? `g${i + 1}` : "g";
 }
@@ -343,7 +344,7 @@ export function placeOf(claim: Claim, term: Term): string {
 export function replaceTerm(claim: Claim, from: Term, to: Term): Claim {
   const swap = (t: Term | undefined): Term | undefined => (t === from ? to : t);
   const roles: Claim["roles"] = {};
-  for (const r of ["z", "d", "b"] as const) {
+  for (const r of CLAIM_ROLES) {
     const t = swap(claim.roles[r]);
     if (t) roles[r] = t;
   }
@@ -371,11 +372,11 @@ function isExistenceVerb(term: Term | undefined): boolean {
  */
 export function existenceClaim(reading: Reading): Claim | undefined {
   const c = reading.claim;
-  const z = c.roles.z;
-  if (!z || c.roles.d || c.roles.b || c.predicate.length || c.details.length || c.clauses || !isExistenceVerb(c.verb)) return undefined;
+  const z = c.roles.subject;
+  if (!z || c.roles.object || c.roles.extraNoun || c.predicate.length || c.details.length || c.clauses || !isExistenceVerb(c.verb)) return undefined;
   const fresh = z.kind === "thing" && !z.named && reading.frames.some((f) => f.key === "slot:newMember" && f.hosted === z);
   const every = z.kind === "list" && reading.frames.some((f) => (f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && f.hosted === z);
-  return fresh || every ? { roles: { z }, predicate: [], details: [] } : undefined;
+  return fresh || every ? { roles: { subject: z }, predicate: [], details: [] } : undefined;
 }
 
 /**

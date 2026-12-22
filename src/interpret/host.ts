@@ -12,7 +12,8 @@ import type { LogEntry } from "./log.js";
 import type { Log } from "./log.js";
 import type { MatchOptions, Switch, TermSite } from "./match.js";
 import type { Match } from "./ask.js";
-import type { Claim, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import type { Claim, ClaimRole, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import { roleCode } from "../parse/role-jobs.js";
 import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
@@ -22,7 +23,7 @@ import type { Ending } from "../parse/types.js";
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
 export type Referent<E> = { kind: "one"; entity: E } | { kind: "several"; entities: E[] } | { kind: "none" };
 
-export type RoleLetter = "z" | "d" | "b";
+export type { ClaimRole };
 
 /** Where a term sits when the host is asked to refer it. */
 export type ReferCtx<E> = TermSite & {
@@ -32,7 +33,7 @@ export type ReferCtx<E> = TermSite & {
    */
   sentence?: Reading;
   /** The role the term fills, when it fills one. */
-  role?: RoleLetter;
+  role?: ClaimRole;
   /** A question's term (`query`) or a logged reading's (`target`); unset when the loop resolves a command's role. */
   side?: "query" | "target";
   /** The turn a logged term was said in: a `speaker` term's speaker is `entry.speaker`. */
@@ -42,7 +43,7 @@ export type ReferCtx<E> = TermSite & {
 };
 
 /** The referents of a claim's roles, as the loop resolved them. */
-export type Bound<E> = Partial<Record<RoleLetter, Referent<E>>>;
+export type Bound<E> = Partial<Record<ClaimRole, Referent<E>>>;
 
 /**
  * Live state the host holds about a question's claim (beyond what the log says). `holds` is whether the claim holds;
@@ -50,7 +51,7 @@ export type Bound<E> = Partial<Record<RoleLetter, Referent<E>>>;
  * concrete sense, never a spelling. A blank that fills a role is keyed by its role letter; any blank, including one
  * hosted in a detail (a *where* blank), by its `at` ({@link blankSites}). `source` names the state, for *why*.
  */
-export type Held = { holds: boolean; source: string; answers?: Partial<Record<RoleLetter | string, { leaf: string; english: string }>> };
+export type Held = { holds: boolean; source: string; answers?: Partial<Record<ClaimRole | string, { leaf: string; english: string }>> };
 
 /** A blank in a question's claim and its `at`: the same id a log match gives the blank it binds (match.ts). */
 export type BlankSite = { at: string; blank: Term; detail?: Detail };
@@ -74,7 +75,7 @@ export function blankSites(claim: Claim): BlankSite[] {
     if ("details" in t && t.details) details(t.details, at);
   };
   if (claim.verb) term(claim.verb, "verb");
-  for (const [letter, t] of Object.entries(claim.roles) as [RoleLetter, Term][]) term(t, letter);
+  for (const [role, t] of Object.entries(claim.roles) as [ClaimRole, Term][]) term(t, roleCode(role));
   claim.predicate.forEach((t, i) => term(t, `predicate.${i}`));
   details(claim.details, "claim");
   return out;
@@ -92,7 +93,7 @@ export type Action<E> = {
   /** True for a prohibition: the handler is asked to keep from the act. */
   prohibition: boolean;
   /** The entity each role refers to, as the host's `refer` resolved it. */
-  roles: Partial<Record<RoleLetter, E>>;
+  roles: Partial<Record<ClaimRole, E>>;
   /**
    * The landmark of the command's first place detail, when the evaluator gives it: a member of an *every* or an
    * and-list there, or a referent the landmark points back to. Unset, the host resolves the landmark itself.

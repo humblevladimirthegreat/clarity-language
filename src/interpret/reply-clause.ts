@@ -34,7 +34,7 @@ import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/
 import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedLetter, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
+import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
@@ -366,7 +366,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
     const base = before && byId.get(`${ctx.text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
     const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
-    const cited = citation && base && citedLetter(base, citation.blanks) ? citation : undefined;
+    const cited = citation && base && citedRole(base, citation.blanks) ? citation : undefined;
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
     if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return undefined;
     isReply = true;

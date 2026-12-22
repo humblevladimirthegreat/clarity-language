@@ -47,7 +47,7 @@ export function selfAnswerKey(reading: Reading): string {
  */
 export function isStatement(reading: Reading): boolean {
   const { verb, clauses, roles, predicate } = reading.claim;
-  return !reading.frames.some((f) => f.family === "force") && (!!verb || !!clauses || (!!roles.z && predicate.length > 0));
+  return !reading.frames.some((f) => f.family === "force") && (!!verb || !!clauses || (!!roles.subject && predicate.length > 0));
 }
 
 /**

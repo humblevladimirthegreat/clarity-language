@@ -373,7 +373,7 @@ export const HANDLERS: Record<string, Handler> = {
     patientScope: "create",
     run(d) {
       const { ctx } = d;
-      const ref = d.reading?.claim.roles.d;
+      const ref = d.reading?.claim.roles.object;
       if (!ref || ref.kind !== "thing" || ref.named) return refuse(ctx, "Make what? Name a kind of thing as the object: a new one ends in -l.");
       if (!rootTraits(ref.root, ctx.lex).physical) return refuse(ctx, `${capitalize(ctx.gen.nounEnglish(ref.root))} has no body to make.`);
       const room = roomOf(ctx.world, d.actor ?? ctx.world.player)!;

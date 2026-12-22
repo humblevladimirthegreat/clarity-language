@@ -287,7 +287,7 @@ function cascade(on: Record<string, (f: Facts) => void>) {
       return end.root === BOX ? { kind: "one", entity: `box${facts.box}` } : { kind: "none" };
     },
     handler: (root) => (action) => {
-      calls.push(action.roles.d ? `${root} ${action.roles.d}` : root);
+      calls.push(action.roles.object ? `${root} ${action.roles.object}` : root);
       on[root]?.(facts);
       return { ok: true, effects: [] };
     },
@@ -359,7 +359,7 @@ describe("standing orders: cascades (bounded-evaluator.md#standing-orders, decis
     t.facts.sits = true;
     const r = await t.say(QUIET);
     const [first] = standingOrders(t.session);
-    const opened = r.firings.filter((f) => f.key === first!.key).map((f) => f.steps[0]!.roles.d);
+    const opened = r.firings.filter((f) => f.key === first!.key).map((f) => f.steps[0]!.roles.object);
     assert.deepEqual(opened, ["box0", "box2", "box4"]);
     assert.equal(r.firings.length, 5);
     assert.deepEqual(stops(r), []);

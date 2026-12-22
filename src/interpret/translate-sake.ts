@@ -33,9 +33,9 @@ const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", 
 /** The verbless claim the sake row takes: one thing in `/z/` and one sake word on `/ɡ/`, or undefined. */
 export function sakeOf(reading: Reading): SakeClaim | undefined {
   const { claim } = reading;
-  const thing = claim.roles.z;
+  const thing = claim.roles.subject;
   const pred = claim.predicate[0];
-  if (reading.unread.length || claim.verb || claim.clauses || claim.roles.d || claim.roles.b || claim.details.length || claim.predicate.length !== 1) return undefined;
+  if (reading.unread.length || claim.verb || claim.clauses || claim.roles.object || claim.roles.extraNoun || claim.details.length || claim.predicate.length !== 1) return undefined;
   if (thing?.kind !== "thing" || pred?.kind !== "thing" || termFrames(thing).length || termFrames(pred).length) return undefined;
   if (reading.stanceLists?.length || reading.frames.some((f) => f.key !== "slot:newMember")) return undefined;
   if (thing.details.some((d) => d.frames?.length || d.content?.length || d.hosted)) return undefined;

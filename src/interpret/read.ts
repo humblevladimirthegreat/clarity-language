@@ -50,6 +50,7 @@ import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, disco
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -500,7 +501,7 @@ export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h
  * (collectives.md#reciprocal): the act runs between the members, `reciprocal`.
  */
 function eachOtherRelations(reading: Reading): void {
-  const z = reading.claim.roles.z;
+  const z = reading.claim.roles.subject;
   if (z?.kind !== "list" || !z.join || z.values["series"] !== SERIES.and) return;
   for (const detail of reading.claim.details) {
     if (H_RELATION_KEYS.has(detail.key) && !detail.hosted) detail.values["role"] = "distribute";
@@ -516,11 +517,12 @@ function isReciprocal(detail: Detail): boolean {
 }
 
 function setRole(level: "z" | "d" | "b", term: Term, here: Here, word?: LexWord): void {
-  if (here.reading.claim.roles[level]) {
+  const role = claimRoleOfCode(level);
+  if (here.reading.claim.roles[role]) {
     unread(here, "unplaced", "unit:np", word);
     return;
   }
-  here.reading.claim.roles[level] = term;
+  here.reading.claim.roles[role] = term;
 }
 
 function firstWord(coord: NpCoord): LexWord | undefined {
@@ -552,7 +554,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const end = units[i + 1];
   const counted = countedNumber(units[i - 1]);
   if (hook?.kind !== "hook" || hook.job !== "span" || end?.kind !== "predicate" || !isNumberAdj(end.adj) || !counted) return false;
-  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[counted.level];
+  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[claimRoleOfCode(counted.level)];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
   const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
@@ -1134,7 +1136,7 @@ function coAgents(readings: Reading[]): void {
     if (verb.values?.["plural"] === "x") verb.values = { ...verb.values, coAgents: "unnamed" };
     else if (verb.kind === "list") verb.members.forEach(mark);
   };
-  for (const { claim } of readings) if (namesOne(claim.roles.z)) mark(claim.verb);
+  for (const { claim } of readings) if (namesOne(claim.roles.subject)) mark(claim.verb);
 }
 
 /**

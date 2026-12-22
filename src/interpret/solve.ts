@@ -31,6 +31,8 @@ import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences,
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
+import { roleCode } from "../parse/role-jobs.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -227,16 +229,16 @@ function fillBlanks(claim: Claim): FillBlank[] | { key: string } {
     if (claim.verb || (series !== SERIES.and && series !== SERIES.orExactlyOne)) return { key: `blank:${t.word.raw}` };
     out.push({ at: `predicate.${i}`, term: t, existence: series === SERIES.orExactlyOne });
   }
-  for (const r of ["z", "d", "b"] as const) {
+  for (const r of CLAIM_ROLES) {
     const t = claim.roles[r];
     if (t?.kind === "blank") {
       const family = t.word.family;
       const series = family?.kind === "joinMarker" ? family.series : undefined;
       if (series !== SERIES.and && series !== SERIES.orExactlyOne) return { key: `blank:${t.word.raw}` };
-      out.push({ at: r, term: t, existence: series === SERIES.orExactlyOne });
+      out.push({ at: roleCode(r), term: t, existence: series === SERIES.orExactlyOne });
     } else if (t?.kind === "list" && t.values["ending"] === ENDING.resume) {
       if (t.values["series"] !== SERIES.and || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
-      out.push({ at: r, term: t, listed: t.members, existence: false });
+      out.push({ at: roleCode(r), term: t, listed: t.members, existence: false });
     }
   }
   const existence = out.filter((b) => b.existence).length;
@@ -270,7 +272,7 @@ function fillerText(term: Term): string {
   }
 }
 
-const roleClaim = (t: Term): Claim => ({ roles: { z: t }, predicate: [], details: [] });
+const roleClaim = (t: Term): Claim => ({ roles: { subject: t }, predicate: [], details: [] });
 
 /** Where a term's word sits in its sentence. */
 function termAt(term: Term): number {
@@ -337,7 +339,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     if (!b.listed) continue;
     const list = b.term as Extract<Term, { kind: "list" }>;
     const blank: Term = { kind: "blank", word: list.join! };
-    asked.roles[b.at as "z" | "d" | "b"] = blank;
+    asked.roles[claimRoleOfCode(b.at)] = blank;
     open.set(b, blank);
   }
   const querySite = p.translation.site(p.qid!);

@@ -102,7 +102,7 @@ function namesIntroduced(reading: Reading): string[] {
   const { verb, roles, predicate } = reading.claim;
   if (verb || predicate.length === 0) return [];
   const names: string[] = [];
-  const subject = nameOf(roles.z);
+  const subject = nameOf(roles.subject);
   if (subject !== undefined) names.push(subject);
   for (const term of predicate) {
     for (const detail of ("details" in term ? term.details : undefined) ?? []) if (detail.key.startsWith("overlay:identity")) names.push(...[nameOf(detail.hosted)].filter((n) => n !== undefined));

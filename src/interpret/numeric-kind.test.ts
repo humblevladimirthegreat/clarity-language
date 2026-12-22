@@ -8,7 +8,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 const tables = loadDefaultTables();
 /** The values on the subject of a one-word-subject sentence (`zNUMxROOTl vayebel.`). */
 const subject = (text: string): Record<string, string> | undefined => {
-  const z = readText(text, tables)[0]!.claim.roles.z;
+  const z = readText(text, tables)[0]!.claim.roles.subject;
   return z?.kind === "thing" ? z.values : undefined;
 };
 

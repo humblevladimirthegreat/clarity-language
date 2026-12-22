@@ -14,7 +14,7 @@ const tables = loadDefaultTables();
 
 /** The object's adjectives, each as its key and the keys of its own details. */
 function objectDetails(text: string): { key: string; details: string[] }[] {
-  const d = readText(text, tables)[0]!.claim.roles.d!;
+  const d = readText(text, tables)[0]!.claim.roles.object!;
   assert.equal(d.kind, "thing", text);
   return (d.kind === "thing" ? d.details : []).map((detail: Detail) => ({ key: detail.key, details: (detail.details ?? []).map((own) => own.key) }));
 }

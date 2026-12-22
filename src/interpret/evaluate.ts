@@ -30,13 +30,15 @@ import {
   type Effect,
   type Host,
   type Referent,
-  type RoleLetter,
+  type ClaimRole,
   type Session,
   type Verdict,
 } from "./host.js";
 import { cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, type Reply } from "./reply.js";
-import { askVerdict, commandFrames, forceOf, ROLES } from "./run.js";
+import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /**
  * How the walk runs a clause join: each member in turn (`sequence`), each in turn with the later members denied
@@ -91,7 +93,7 @@ export function stepVerb(reading: Reading, sentence: Reading = reading): { root:
  * the command's first place detail ({@link firstPlace}) rather than a role: each member is then the step's place, and
  * `role` is `b`, the case a hook's landmark takes.
  */
-export type Each = { every: boolean; role: RoleLetter; list: Term; binder?: Frame; place?: Detail };
+export type Each = { every: boolean; role: ClaimRole; list: Term; binder?: Frame; place?: Detail };
 
 /** How a refusal names an {@link Each}: its role letter, or `place`. */
 const eachName = (each: Each): string => (each.place ? "place" : each.role);
@@ -104,14 +106,14 @@ const eachName = (each: Each): string => (each.place ? "place" : each.role);
 export function eachRoles(reading: Reading, sentence: Reading = reading): Each[] {
   if (forceOf(sentence) !== "command" || thenNotVerb(reading)) return [];
   const frames = commandFrames(reading);
-  const each = (role: RoleLetter, list: Term | undefined, place?: Detail): Each[] => {
+  const each = (role: ClaimRole, list: Term | undefined, place?: Detail): Each[] => {
     const every = isEvery(list);
     if (!list || (!every && !isAndList(list))) return [];
     const binder = frames.find((f) => f.family === "binder" && f.hosted === list);
     return [{ every, role, list, ...(binder ? { binder } : {}), ...(place ? { place } : {}) }];
   };
   const place = firstPlace(reading.claim);
-  return [...ROLES.flatMap((role) => each(role, reading.claim.roles[role])), ...(place ? each("b", place.hosted, place) : [])];
+  return [...CLAIM_ROLES.flatMap((role) => each(role, reading.claim.roles[role])), ...(place ? each(ROLE.extraNoun, place.hosted, place) : [])];
 }
 
 /** A composing hinge on a command, its condition found: the hosted clause, or the sentence its `grounds` link names. */
@@ -142,10 +144,10 @@ export function conditionHinges(reading: Reading, turn: readonly Reading[] = [])
  *   `place`, of that place detail's landmark.
  */
 export type PlanNode<E> =
-  | { kind: "step"; path: string; reading: Reading; verb: string; prohibition: boolean; roles: Partial<Record<RoleLetter, Referent<E>>>; place?: Referent<E> }
+  | { kind: "step"; path: string; reading: Reading; verb: string; prohibition: boolean; roles: Partial<Record<ClaimRole, Referent<E>>>; place?: Referent<E> }
   | { kind: "condition"; path: string; reading: Reading; hinge: Frame; sense: string; condition: Reading; grounds?: ReadingId; yes: PlanNode<E>; no: null }
   | { kind: "join"; path: string; reading: Reading; join: string; run: JoinRun; members: PlanNode<E>[] }
-  | { kind: "each"; path: string; reading: Reading; every: boolean; role: RoleLetter; list: Term; binder?: Frame; place?: Detail; members: PlanNode<E>[] };
+  | { kind: "each"; path: string; reading: Reading; every: boolean; role: ClaimRole; list: Term; binder?: Frame; place?: Detail; members: PlanNode<E>[] };
 
 /** One handler call, as it ran: the turn's `steps` hold these in run order. */
 export type StepResult<E = unknown> = {
@@ -156,7 +158,7 @@ export type StepResult<E = unknown> = {
   verb: string;
   prohibition: boolean;
   /** The referred roles. */
-  roles: Partial<Record<RoleLetter, E>>;
+  roles: Partial<Record<ClaimRole, E>>;
   /** The first place detail's landmark, when the evaluator gave it (a member, or a landmark pointing back). */
   place?: E;
   outcome: "ok" | "refused";
@@ -241,7 +243,7 @@ function linkedReferent<E>(term: Term, referred: Referred): Referent<E> | undefi
  * A role's referent: taken from earlier in the turn, or asked of `refer`; one entity is kept for the rest of the turn.
  * A place detail's landmark is asked with no `role`. `at` is the step's reading and the sentence it is in.
  */
-function referRole<E>(term: Term, role: RoleLetter | undefined, at: Site, session: Session<E>, referred: Referred): Referent<E> {
+function referRole<E>(term: Term, role: ClaimRole | undefined, at: Site, session: Session<E>, referred: Referred): Referent<E> {
   const linked = linkedReferent<E>(term, referred);
   if (linked) return linked;
   const refer = session.host.refer;
@@ -299,8 +301,8 @@ export function plan<E>(reading: Reading, session: Session<E>, options: Evaluate
       const members = membersOf(s.each, s, session, referred).map((m, i) => bindingEach(referred, list, m, () => node(s.body, under(path, `e${i}`))));
       return { kind: "each", path, reading: s.reading, every, role, list, ...(binder ? { binder } : {}), ...(place ? { place } : {}), members };
     }
-    const roles: Partial<Record<RoleLetter, Referent<E>>> = {};
-    for (const role of ROLES) {
+    const roles: Partial<Record<ClaimRole, Referent<E>>> = {};
+    for (const role of CLAIM_ROLES) {
       const term = s.reading.claim.roles[role];
       if (term) roles[role] = referRole(term, role, s, session, referred);
     }
@@ -319,7 +321,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
   const referred: Referred = options.referred ?? new Map();
   const out: Evaluation<E> = { outcome: "ok", steps: [], conditions: [], effects: [], replies: [] };
   const push = (reply: Reply | undefined): void => void (reply && out.replies.push(reply));
-  const whichOne = (role: RoleLetter, name: string = role): NodeOutcome => {
+  const whichOne = (role: ClaimRole, name: string = roleCode(role)): NodeOutcome => {
     push(firstReply("whichOne", [whichOneDraft(role)], tables, options.text !== undefined ? { before: options.text } : {}));
     return { outcome: "refused", refused: `${name}: several referents` };
   };
@@ -328,8 +330,8 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     const r = s.reading;
     const handler = host.handler?.(s.verb);
     if (!handler) return { outcome: "refused", refused: `${s.verb}: no handler` };
-    const roles: Partial<Record<RoleLetter, E>> = {};
-    for (const role of ROLES) {
+    const roles: Partial<Record<ClaimRole, E>> = {};
+    for (const role of CLAIM_ROLES) {
       const term = r.claim.roles[role];
       if (!term) continue;
       const referent = referRole(term, role, s, session, referred);
@@ -338,14 +340,14 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
       roles[role] = referent.entity;
     }
     const placed = placeReferent<E>(r, referred);
-    if (placed?.kind === "several") return whichOne("b", "place");
+    if (placed?.kind === "several") return whichOne(ROLE.extraNoun, "place");
     const place = placed?.kind === "one" ? { place: placed.entity } : {};
     const result = handler({ reading: r, sentence: s.sentence, prohibition: s.prohibition, roles, ...place, session });
     const effects = result.ok ? (result.effects ?? []).map((e) => ({ reading: r.id, ...e })) : [];
     out.steps.push({ path, reading: r.id, verb: s.verb, prohibition: s.prohibition, roles, ...place, outcome: result.ok ? "ok" : "refused", ...(result.ok ? {} : { refused: result.reason }), effects });
     out.effects.push(...effects);
     if (result.ok) return { outcome: "ok" };
-    const draft = stepRefusedDraft(r, Object.keys(roles) as RoleLetter[], tables);
+    const draft = stepRefusedDraft(r, Object.keys(roles) as ClaimRole[], tables);
     if (draft) push(firstReply("stepRefused", [draft], tables));
     return { outcome: "refused", refused: result.reason };
   };

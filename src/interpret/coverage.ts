@@ -21,6 +21,7 @@ import type { LexWord, ParseResult } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey } from "./read-context.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
 
 /** Where a word sits in the parse tree: field names from the utterance down, indices dropped (`left.interjections`). */
 export type WordSlot = { word: LexWord; slot: string; utterance: number };
@@ -193,7 +194,7 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     }
     const claim = r.claim;
     term(claim.verb, r, none);
-    for (const role of ["z", "d", "b"] as const) term(claim.roles[role], r, none);
+    for (const role of CLAIM_ROLES) term(claim.roles[role], r, none);
     for (const p of claim.predicate) term(p, r, none);
     for (const d of claim.details) detail(d, r, none);
     term(claim.clauses, r, none);

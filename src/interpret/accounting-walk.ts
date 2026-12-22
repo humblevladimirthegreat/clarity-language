@@ -34,7 +34,7 @@ export function walked(reading: Reading): object[] {
     }
     if (t?.kind === "blank") out.push(t);
   };
-  [reading.claim.verb, reading.claim.roles.z, reading.claim.roles.d, reading.claim.roles.b, ...reading.claim.predicate].forEach(term);
+  [reading.claim.verb, reading.claim.roles.subject, reading.claim.roles.object, reading.claim.roles.extraNoun, ...reading.claim.predicate].forEach(term);
   return out;
 }
 

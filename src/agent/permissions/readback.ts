@@ -82,8 +82,8 @@ export async function askState(turns: readonly Turn[], question: string, options
   const action = actionOf(reading.claim.verb, tables);
   if (!action) return { kind: "unasked", why: "its verb is no action class" };
   const facts = { ...(options.kind ? { kind: options.kind } : {}), ...(options.folders ? { folders: options.folders } : {}) };
-  const z = reading.claim.roles.z;
-  const d = reading.claim.roles.d;
+  const z = reading.claim.roles.subject;
+  const d = reading.claim.roles.object;
   const why = reading.frames.some((f) => f.family === "hinge" && f.hosted?.kind === "blank");
   if (force === "yesNo" || why) {
     const agent = nameOf(z);

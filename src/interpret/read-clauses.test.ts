@@ -8,6 +8,7 @@ import { coverage } from "./coverage.js";
 import { sameReadings } from "./equal.js";
 import { readParse, readText } from "./read.js";
 import type { Reading, Term } from "./types.js";
+import { claimRoleOfCode } from "./claim-roles.js";
 
 const tables = houseTables();
 
@@ -102,14 +103,14 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
       const [reading] = readText(text, tables);
       const link = reading!.links.find((l) => l.kind === "standIn")!;
       assert.deepEqual(
-        [reading!.claim.roles[role]?.kind, link.key, link.words[0]!.raw, link.to, reading!.unread],
+        [reading!.claim.roles[claimRoleOfCode(role)]?.kind, link.key, link.words[0]!.raw, link.to, reading!.unread],
         ["clause", "lexReading:standInNamed", word, `${reading!.id}/d`, []],
         text,
       );
     }
     // With no sentence after it, the word is a term of its own and its link points nowhere.
     const [bare] = readText("zazozon vayebel darn.", tables);
-    assert.deepEqual([bare!.claim.roles.d?.kind, bare!.links.find((l) => l.kind === "standIn")!.to], ["pronoun", undefined]);
+    assert.deepEqual([bare!.claim.roles.object?.kind, bare!.links.find((l) => l.kind === "standIn")!.to], ["pronoun", undefined]);
   });
 });
 
@@ -119,7 +120,7 @@ describe("dependents.md#dependent-clauses: a `/ɡ/` word right after `darl` desc
     const lexicon = loadDefaultTables();
     const text = "zazozon vayebel darl gamahum zalazun vowurol.";
     const [reading] = readText(text, lexicon);
-    const d = reading!.claim.roles.d;
+    const d = reading!.claim.roles.object;
     if (d?.kind !== "clause") throw new Error("the stand-in's role is not its clause");
     assert.deepEqual([d.reading.id, d.details?.map((detail) => [detail.key, detail.words.map((w) => w.raw)])], [`${reading!.id}/d`, [["slot:adj", ["gamahum"]]]]);
     const result = parse(text, lexicon);

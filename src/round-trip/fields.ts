@@ -144,7 +144,7 @@ function pairs(input: FieldInput, tables: ClassifyTables): Pair[] {
     r.frames.forEach(frame);
     r.stanceLists?.forEach(stanceList);
     const { verb, roles, predicate, details, clauses } = r.claim;
-    [verb, roles.z, roles.d, roles.b, ...predicate, clauses].forEach((t) => t && term(t));
+    [verb, roles.subject, roles.object, roles.extraNoun, ...predicate, clauses].forEach((t) => t && term(t));
     details.forEach(detail);
     r.links.forEach(link);
   };

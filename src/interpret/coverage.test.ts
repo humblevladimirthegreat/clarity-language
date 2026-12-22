@@ -29,7 +29,7 @@ describe("coverage: every word lands in exactly one place", () => {
 
   it("a dropped word is missing", () => {
     const { result, readings } = read("z-Azozon | v-walk");
-    delete readings[0]!.claim.roles.z;
+    delete readings[0]!.claim.roles.subject;
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.missing), ["zazozon"]);
   });

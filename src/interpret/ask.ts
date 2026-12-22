@@ -103,7 +103,7 @@ function holderOf(frame: Frame, frames: readonly Frame[]): Term | undefined {
 
 /** A one-role claim, so two parties compare as terms do: through antecedent, by referent, else by root. */
 const sameParty = (a: Term, b: Term, options: MatchOptions): boolean =>
-  match({ roles: { z: a }, predicate: [], details: [] }, { roles: { z: b }, predicate: [], details: [] }, options) !== undefined;
+  match({ roles: { subject: a }, predicate: [], details: [] }, { roles: { subject: b }, predicate: [], details: [] }, options) !== undefined;
 
 /**
  * A stance filter fits only a path frame with the same holder: a plain stance is your own view, a held one the holder's

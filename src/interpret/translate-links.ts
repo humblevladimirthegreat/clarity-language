@@ -23,6 +23,7 @@ import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookMemberOfParts, hookMembersOfCode, hookParts } from "../parse/hook-members.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -60,7 +61,7 @@ export function withdrawn(lines: readonly string[], ids: ReadonlySet<ReadingId>)
 export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm): string[] {
   const claim = tr.byId.get(prior)?.claim;
   if (!claim) return [];
-  const roles = (["z", "d", "b"] as const).filter((r) => claim.roles[r] === list);
+  const roles = CLAIM_ROLES.filter((r) => claim.roles[r] === list);
   const out: string[] = [];
   for (const r of tr.byId.values()) {
     if (!r.links.some((l) => discourseHook(l) && l.to === prior && EXCEPT_HOOKS.has(l.values?.["job"] ?? ""))) continue;
@@ -126,13 +127,13 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
 export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
   const resumed = resumedDetails(tr, claim, reading);
   const roles = { ...claim.roles };
-  for (const r of ["z", "d", "b"] as const) {
+  for (const r of CLAIM_ROLES) {
     const t = roles[r];
     const back = t?.kind === "pronoun" ? reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to) : undefined;
     const content = back?.to ? tr.byId.get(back.to) : undefined;
     if (content && content !== reading) roles[r] = { kind: "clause", reading: content };
   }
-  const changed = resumed.length > 0 || (["z", "d", "b"] as const).some((r) => roles[r] !== claim.roles[r]);
+  const changed = resumed.length > 0 || CLAIM_ROLES.some((r) => roles[r] !== claim.roles[r]);
   return changed ? { ...claim, roles, details: [...claim.details, ...resumed] } : claim;
 }
 
