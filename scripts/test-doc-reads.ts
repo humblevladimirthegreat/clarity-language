@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { normalizeReads, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { normalizeReads, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { readTree } from "./lib/test-cache.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   const hashOf = (test: string) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));
 
   if (!write) {
-    const stale = all.filter((t) => !map[t]?.tracked || map[t]?.hash !== hashOf(t));
+    const stale = all.filter((t) => !recorded(map, t, hashOf(t)));
     console.log(`test-doc-reads: ${all.length - stale.length} of ${all.length} test files recorded`);
     for (const t of stale) console.log(`  not recorded: ${t}`);
     if (stale.length) console.log("  record them: npm run test-doc-reads -- --write FILE…");

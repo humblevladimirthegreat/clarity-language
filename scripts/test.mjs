@@ -54,6 +54,7 @@ const cli = defineCli({
     "With FILEs, the run holds one of the machine's test slots (TEST_SLOTS, default 2; shared by every checkout of the\n" +
     "clone): while that many named runs are under way it waits, printing `waiting for a test slot` on stderr. A run that\n" +
     "holds its slot past TEST_RUN_TIMEOUT_MS (default 15 minutes; 0: no cap) is stopped and exits 124.\n" +
+    "A run of named files fails a test past 60 s unless given --test-timeout (--test-timeout=0: no limit).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
     "A full run skips each test file whose inputs (its imports, the files it is recorded as reading, and what every test\n" +
     "shares) are unchanged since it last passed, and carries its times over; the files that ran and why are in\n" +
@@ -78,7 +79,7 @@ const cli = defineCli({
     "test-skip-pattern": { type: "string", value: "NAME", multiple: true, help: "skip the tests whose name matches NAME" },
     "test-only": { type: "boolean", help: "run only the tests marked `only`" },
     "test-concurrency": { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number of files", help: "how many test files node runs at once in a shard; only with FILE" },
-    "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit)" },
+    "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit); a run of named files fails a test past 60 s unless given --test-timeout" },
     "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
     budgets: { type: "boolean", help: "a full run: print the test cost warnings, which are otherwise only hygiene findings (npm run hygiene): files and tests over their budgets, and a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
@@ -119,6 +120,10 @@ const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
 const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache" && name !== "memory").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
+// A run of named files fails a test past 60 s unless given --test-timeout (0: no limit), so a hung test costs a
+// minute, not the whole slot. Kept out of `flags`, which also decides the record and the cache mode.
+const timeoutGiven = given.some(({ name }) => name === "test-timeout") || nodeArgs.some((arg) => arg === "--test-timeout" || arg.startsWith("--test-timeout="));
+const defaultTimeout = named.length && !timeoutGiven ? ["--test-timeout=60000"] : [];
 if (opts.times && (!named.length || opts["test-reporter"].length)) cli.refuse("--times goes with FILE and no --test-reporter; a full run's slowest tests: npm run test-times -- --tests");
 // A full run plans its own processes (one per shard, two at a time in the own-process shard); a flag that overrides
 // that plan across every file can start hundreds of processes at once, as --test-isolation=process did in a crash.
@@ -281,7 +286,7 @@ function runShard(index) {
   // held when it ends, so that shard is not read.
   const reading = memory && !own ? ["--expose-gc", MEMORY_PRELOAD] : [];
   const isolation = own ? ["--test-isolation=process", "--test-concurrency=2", BLOCKING_STDOUT] : ["--test-isolation=none", LOOKAHEAD_PRELOAD, HEAP_CAP, ...reading];
-  const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...shardFiles];
+  const shardArgs = ["--test", ...isolation, "--test-force-exit", ...reporters, ...flags, ...defaultTimeout, ...shardFiles];
   return new Promise((resolve) => {
     const child = spawn(tsx, shardArgs, {
       cwd: root,

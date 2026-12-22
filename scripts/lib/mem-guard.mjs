@@ -136,18 +136,35 @@ export function jobMb(job, proc) {
   return Math.round(kb / 1024);
 }
 
+/**
+ * Whether the job waits on a lock: some member is a `flock` (its command line's first word) that has not yet started
+ * its command, so no member has it as its parent. Such a job frees nothing by its stop (realizer-follow-ups-2026-12-17:
+ * the floor stopped two verifies whose `flock -s …/heavy.lock` waited for another run).
+ */
+export function waitingOnLock(job, proc) {
+  const parents = new Set();
+  const locks = [];
+  for (const pid of job.members.keys()) {
+    const stat = proc.read(pid, "stat");
+    if (stat !== null) parents.add(parseStat(stat).ppid);
+    const first = (proc.read(pid, "cmdline") ?? "").split("\0")[0];
+    if (first.split("/").pop() === "flock") locks.push(pid);
+  }
+  return locks.some((pid) => !parents.has(pid));
+}
+
 const gb = (mb) => `${(mb / 1024).toFixed(1)} GB`;
 
 /**
  * Why the job is stopped, or null: too many processes, too much memory, or a machine nearly out of it while no other
- * guarded job holds more. `mark` is the job's own, `peers` the other jobs' readings (peerReadings); of two jobs that
- * hold the same, the one whose mark sorts first is the largest. `reason` is the kind (`processes`, `memory`, `floor`),
- * `text` the words of the report.
+ * guarded job holds more and the job does not wait on a lock (`waiting`, waitingOnLock). `mark` is the job's own,
+ * `peers` the other jobs' readings (peerReadings); of two jobs that hold the same, the one whose mark sorts first is
+ * the largest. `reason` is the kind (`processes`, `memory`, `floor`), `text` the words of the report.
  */
-export function verdict({ procs, heldMb, availableMb, mark = "", peers = [] }, { maxProcs, maxMb, floorMb }) {
+export function verdict({ procs, heldMb, availableMb, mark = "", peers = [], waiting = false }, { maxProcs, maxMb, floorMb }) {
   if (procs > maxProcs) return { reason: "processes", text: `it has ${procs} processes, over the limit of ${maxProcs} (MEM_GUARD_MAX_PROCS)` };
   if (heldMb > maxMb) return { reason: "memory", text: `it holds ${gb(heldMb)} of memory, over the limit of ${gb(maxMb)} (MEM_GUARD_MAX_MB)` };
-  if (availableMb >= floorMb || heldMb < FLOOR_SHARE_MB) return null;
+  if (availableMb >= floorMb || heldMb < FLOOR_SHARE_MB || waiting) return null;
   const larger = peers.find((p) => p.heldMb > heldMb || (p.heldMb === heldMb && p.mark < mark));
   if (larger) return null;
   const others = peers.length ? `, the most of the ${peers.length + 1} guarded jobs` : "";
@@ -378,7 +395,8 @@ if (process.argv[1] === GUARD) {
     if (readings) writeReading(readings, mark, { pid: process.pid, heldMb, at: Date.now() });
     // The others' readings are read only under the floor, the one verdict that weighs them.
     const peers = readings && availableMb < limits.floorMb ? peerReadings(readings, mark, Date.now(), realSys.alive) : [];
-    const found = verdict({ procs: job.members.size, heldMb, availableMb, mark, peers }, limits);
+    const waiting = availableMb < limits.floorMb && waitingOnLock(job, realProc);
+    const found = verdict({ procs: job.members.size, heldMb, availableMb, mark, peers, waiting }, limits);
     if (!found) return;
     const stopped = stopJob(job, realProc, realSys);
     const text = report(name, root, found.text, stopped);

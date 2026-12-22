@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { commonCommands, dropReading, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, peerReadings, READING_STALE_MS, readingsDir, report, scan, stopJob, verdict, writeReading, type ProcReader } from "./mem-guard.mjs";
+import { commonCommands, dropReading, guardJob, guardRecord, JOB_ENV, jobMb, limitsFrom, logsEnd, newJob, NOTE_ENV, noteGuardedJob, notePath, parseMeminfo, parseStat, peerReadings, READING_STALE_MS, readingsDir, report, scan, stopJob, verdict, waitingOnLock, writeReading, type ProcReader } from "./mem-guard.mjs";
 
 type FakeProcess = { ppid: number; start?: string; state?: string; env?: string[]; anonKb?: number; cmd?: string; unreadable?: boolean };
 
@@ -133,6 +133,28 @@ describe("the memory guard's verdict", () => {
 
   it("leaves a small job alone on a machine under its floor: the runaway is someone else's", () => {
     assert.equal(verdict({ procs: 7, heldMb: 1023, availableMb: 100 }, limits), null);
+  });
+
+  it("under the floor, leaves a job that waits on a lock alone, but still stops it over the memory limit", () => {
+    // The verify stopped in realizer-follow-ups-2026-12-17: five processes holding 1.1 GB, one a `flock` on the heavy lock.
+    assert.equal(verdict({ procs: 5, heldMb: 1126, availableMb: 2000, waiting: false }, limits)?.reason, "floor");
+    assert.equal(verdict({ procs: 5, heldMb: 1126, availableMb: 2000, waiting: true }, limits), null);
+    assert.equal(verdict({ procs: 5, heldMb: 19001, availableMb: 2000, waiting: true }, limits)?.reason, "memory");
+  });
+
+  it("finds a job waiting on a lock while its `flock` has no child, and not once it has one", () => {
+    const table: Record<number, FakeProcess> = {
+      10: { ppid: 1, cmd: "npm run verify -- --changed" },
+      11: { ppid: 10, env: [MARK], cmd: "node scripts/verify.ts --changed" },
+      12: { ppid: 11, env: [MARK], cmd: "flock -s /repo/tmp/heavy.lock node scripts/build.mjs" },
+    };
+    const { proc } = fakeProc(table);
+    const job = newJob(10, "job1", 99);
+    scan(job, proc);
+    assert.equal(waitingOnLock(job, proc), true);
+    table[13] = { ppid: 12, env: [MARK], cmd: "node scripts/build.mjs" };
+    scan(job, proc);
+    assert.equal(waitingOnLock(job, proc), false);
   });
 
   it("under the floor, stops only the larger of two guarded jobs, and the smaller once the larger's reading is gone", () => {

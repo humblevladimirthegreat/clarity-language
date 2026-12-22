@@ -114,13 +114,14 @@ describe("unit-worktree merge --generate", () => {
       { script: "generate:word", result: "skipped" },
       { script: "grammar-sets", result: "nothing" },
       { script: "grammar-rows", result: "committed", sha: "<sha>" },
+      { script: "grammar-exceptions", result: "nothing" },
       { script: "unassigned-rows", result: "nothing" },
       { script: "page-readers", result: "committed", sha: "<sha>" },
       { script: "cheat-sheet-blocks", result: "nothing" },
       { script: "realizer-tables", result: "nothing" },
       { script: "english-helper-wordnet", result: "skipped" },
     ]);
-    assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
+    assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
     assert.deepEqual(first.ran, [
       "add -u -- a.txt",
       `commit --quiet -m plan-x: npm run grammar-rows -- --render --write\n\n${trailer}`,
@@ -135,9 +136,10 @@ describe("unit-worktree merge --generate", () => {
       { script: "generate:word", result: "committed", sha: "<sha>" },
       { script: "grammar-sets", result: "nothing" },
       { script: "grammar-rows", result: "nothing" },
+      { script: "grammar-exceptions", result: "nothing" },
       { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" },
     ]);
-    assert.deepEqual(second.scripts, ["generate:word", "grammar-sets", "grammar-rows", "unassigned-rows"]);
+    assert.deepEqual(second.scripts, ["generate:word", "grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows"]);
     assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
   });
 });

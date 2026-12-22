@@ -100,7 +100,7 @@ function report(label, code, out, secs) {
 
 /** Runs a command; with `parts`, reports each part of its output under its own label (scripts/lib/build-jobs.ts). */
 function run(label, cmd, args, env = {}, parts = undefined) {
-  const start = Date.now();
+  const start = performance.now();
   return new Promise((resolve) => {
     const child = spawn(cmd, args, {
       cwd: root,
@@ -115,7 +115,7 @@ function run(label, cmd, args, env = {}, parts = undefined) {
       children.delete(child);
       const note = exitNote(code, signal);
       if (note) out += `${out && !out.endsWith("\n") ? "\n" : ""}${note}\n`;
-      const secs = ((Date.now() - start) / 1000).toFixed(1);
+      const secs = ((performance.now() - start) / 1000).toFixed(1);
       const results = parts ? splitParts(out, parts, code) : [{ label, code, out }];
       for (const result of results) report(result.label, result.code, result.out, secs);
       resolve(results);
@@ -125,7 +125,7 @@ function run(label, cmd, args, env = {}, parts = undefined) {
 
 /** Write the full log, then end stdout with the footer for every failed job. */
 function finish(failed) {
-  const summary = `build ${failed.length ? "FAILED" : "ok"} in ${((Date.now() - t0) / 1000).toFixed(1)}s`;
+  const summary = `build ${failed.length ? "FAILED" : "ok"} in ${((performance.now() - t0) / 1000).toFixed(1)}s`;
   log.push(`\n${summary}`);
   if (failed.length) log.push(`failed: ${failed.map((r) => r.label).join(", ")}`);
   mkdirSync(tmpPath("logs"), { recursive: true });
@@ -152,7 +152,7 @@ if (refusal) {
 guardJob("npm run build", { peaks: true });
 await holdHeavyLock(root);
 
-const t0 = Date.now();
+const t0 = performance.now();
 
 sweepScratch();
 const stray = strayTmpEntries();

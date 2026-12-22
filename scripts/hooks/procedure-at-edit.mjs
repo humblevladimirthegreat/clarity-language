@@ -72,7 +72,8 @@ export const WARNINGS = [
     applies: (path) => /\.test\.(?:ts|mjs)$/.test(path) || path === "scripts/lib/run-queue-world.ts",
     text:
       "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds, and several files with " +
-      "`--test-timeout=20000`, so a hung test fails and names itself in the one run. A run that reaches the limit, or that Bash " +
+      "`--test-timeout=20000`, so a hung test fails and names itself in the one run (a named run stops a test at 60 s by default; " +
+      "`--test-timeout=0` turns that off). A run that reaches the limit, or that Bash " +
       "moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, rerun it with `--test-timeout=20000`, and " +
       "never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
       "read it instead of rerunning. Name an epic or story in a fixture with a made-up name (`my-epic.md`): the cite-backlog lint and " +
@@ -156,6 +157,8 @@ export const WARNINGS = [
     runs: (name) => name === "english-helper-recall",
     text:
       "english-helper-recall: `--check` is deferred until the epic `recall-check-in-runs.md` lands and fails at once, so skip it. " +
+      "While it is deferred, `--write-baseline` refuses at once too: write a baseline after a measured helper change with " +
+      "`--write-baseline --unchecked`. " +
       "A scoring run takes 6 to 12 minutes, past a 270 s wait. Start it with `run_in_background`, never under a shorter `timeout`, " +
       "and wait for a `--check` with `npm run -s english-helper-recall -- --wait` (Bash timeout 270000 ms), rerunning it when it times out; poll " +
       "any other run's output in calls of at most 270 s. In a unit worktree, leave `--check` to the phase owner after the merge unless your " +

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { docTests, isTrackedDoc, normalizeReads, readsCover, sourceHash, type DocReads } from "./doc-reads.ts";
+import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
 import { EPICS_DIR } from "./plan-paths.ts";
 
 describe("normalizeReads", () => {
@@ -18,6 +18,19 @@ describe("readsCover", () => {
     assert.equal(readsCover(["docs/grammar/"], "docs/grammar/beginner/new.md"), true);
     assert.equal(readsCover(["docs/grammar/"], "docs/meta/glosses.md"), false);
     assert.equal(readsCover(["./"], "data/closed-words.csv"), true);
+  });
+});
+
+describe("recorded", () => {
+  it("holds only for a tracked entry of the current source hash", () => {
+    const map: DocReads = {
+      "a.test.ts": { hash: "h1", reads: ["./"], tracked: true },
+      "b.test.ts": { hash: "h1", reads: ["docs/grammar/"] },
+    };
+    assert.equal(recorded(map, "none.test.ts", "h1"), false);
+    assert.equal(recorded(map, "b.test.ts", "h1"), false);
+    assert.equal(recorded(map, "a.test.ts", "h2"), false);
+    assert.equal(recorded(map, "a.test.ts", "h1"), true);
   });
 });
 

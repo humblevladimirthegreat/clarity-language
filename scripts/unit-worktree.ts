@@ -310,6 +310,7 @@ export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
   { script: "generate:word", args: [], onlyIfTouched: ["src/parse/word.peggy"] },
   { script: "grammar-sets", args: ["--write"] },
   { script: "grammar-rows", args: ["--render", "--write"] },
+  { script: "grammar-exceptions", args: ["--write"] },
   { script: "unassigned-rows", args: ["--write"] },
   { script: "page-readers", args: ["--write"] },
   { script: "cheat-sheet-blocks", args: ["--write"] },

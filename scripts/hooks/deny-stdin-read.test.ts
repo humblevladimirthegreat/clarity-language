@@ -68,6 +68,8 @@ describe("deny-stdin-read", () => {
       `grep -rn pattern${heredoc}`,
       `grep -e a -e b docs/x.md${heredoc}`,
       `grep -n pattern "$f"${heredoc}`,
+      `grep -nE "code[\\"'](l|m)[\\"']" $(cat tmp/x.txt) | cut -d: -f1,2 > tmp/out.txt${heredoc}`,
+      `wc -l $(cat tmp/x.txt)${heredoc}`,
       `echo hi | cat > out${heredoc}`,
       `git log | head -5 | wc -l${heredoc}`,
       `sort < in.txt > out.txt${heredoc}`,
