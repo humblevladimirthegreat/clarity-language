@@ -42,18 +42,26 @@ Asks the user three rulings on two holes in what the parser refuses (a foreign w
 
    **Class:** review later, New learning.
    **Recommendation (medium):** (b). A learner keeps one rule for a cite (a foreign word goes in `<…>`) and learns no new spelling, and both forms it needs parse today; (a) adds an escape to learn for one glyph, and (c) leaves a foreign word beside a `>` unmarked with no error.
+
+   **User decision (2026-12-22):** (b). A learner keeps one rule for a cite (a foreign word goes in `<…>`) and learns no new spelling, and both forms it needs parse today; (a) adds an escape to learn for one glyph, and (c) leaves a foreign word beside a `>` unmarked with no error.
+
 2. **What a count in the `/b/` of RESIDUE or FORMER means.**
    - (a) Nothing: refuse it under a rejection that names the counted noun and the `/b/`, as a reservation with status `open`.
    - (b) A reading a page teaches: the amount the residue or the former state held (*formerly five grams' worth*).
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a), since no page uses it and no reading has been asked for; a learner who writes it is told why, and a later reading can open it.
+
+   **User decision (2026-12-22):** (a), since no page uses it and no reading has been asked for; a learner who writes it is told why, and a later reading can open it.
+
 3. **Which other words refuse it.** MAY, a speaker attitude and MIRATIVE take the same count unread, while a sake word's `/b/` names whose stake it is, so a count there has a job.
    - (a) Every `/th/` and `/h/` word whose `/b/` has no job for a counted noun, found word by word from each owning section, as `rulings-time-on-stance-words` did for the offset.
    - (b) RESIDUE and FORMER alone.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a): one rule a learner can state (a stance word's `/b/` takes a counted noun only where its page gives one a job), where (b) leaves the same hole on MAY, the attitudes and MIRATIVE.
+
+   **User decision (2026-12-22):** (a): one rule a learner can state (a stance word's `/b/` takes a counted noun only where its page gives one a job), where (b) leaves the same hole on MAY, the attitudes and MIRATIVE.
 
 ## The change
 
