@@ -306,10 +306,10 @@
       "held": []
     },
     "parser.FORCE_CONSTRUCTIONS": {
-      "verdict": "row-driven",
-      "texts": 2012,
+      "verdict": "no-trade",
+      "texts": 0,
       "differ": 0,
-      "madeOf": "slot series 4/5, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 5 more",
+      "madeOf": "none (no word spells a member)",
       "held": []
     },
     "parser.GRADED_STANCE_KINDS": {
