@@ -95,23 +95,6 @@
     "by": "ui",
     "value": 7
   },
-  "sessionBuild": {
-    "claimed": "2026-12-22T16:23:14.593Z",
-    "landingBegun": {
-      "at": "2026-12-22T16:51:56.806Z",
-      "main": "054e8b2fa33144654a6b09d397eec7c4ce5cf501",
-      "step": "merged",
-      "tip": "c4351fe38a5c6c33f6e75f7c8f3fd9181068f882"
-    },
-    "reading": {
-      "resets_at": "2026-12-29T03:00:00.000Z",
-      "used": 4
-    },
-    "sessions": [
-      "7e687670-abca-4074-be79-00ed0c2a1d3b"
-    ],
-    "worktree": ".claude/worktrees/agent-ideas-refill-2026-12-22"
-  },
   "skipRetro": false,
   "staged": {}
 }
