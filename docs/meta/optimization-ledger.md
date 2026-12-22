@@ -140,7 +140,7 @@ Notified is none until the first notice.
 
 - **Cause:** workers make one small independent lookup per turn at high context, and the `lookup-chain` nudge fires only in main sessions (`chainDue` in `scripts/hooks/context-threshold.mjs`); in `decision-records.md` the C4 leaf's chains at calls 65-67 and 79-82 cost 111k where batched they would have cost about 30k; in `prose-in-step-judge-intermediate-1` 21 of 22 leaves made 86 chains of three to six one-lookup turns, 3.2M weighted where batched about 1.2M; in `runner-ui-done-panel` leaves C1, C2 and C3 made 10 chains, 369k weighted where batched about 150k (waits on the user's call on the `regressed` OPT-065); in `rulings-placement-and-cites` leaves C1, C2 and C3 made 10 chains, 236k weighted where batched about 80k; in `engine-follow-ups-2026-12-20` leaves C4 (at 100k to 186k context) and C6 made 6 chains, 242k weighted where batched about 80k
 - **Estimate:** about 80k to 330k weighted tokens per run, or about 1.8M with eight or more judging or settling leaves, 6 retros, about 2.71M weighted tokens in total (grammar-follow-ups-2026-12-17 330k, six of eight leaves; rulings-placement-and-cites 155k, three mapping leaves; engine-follow-ups-2026-12-20 160k, two leaves)
-- **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id
+- **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id. A retro judges a `lookup-chain` fire whose `agentType` in the fire log is `worker` or `researcher` here, never under OPT-065 or OPT-071, whose **Watch:** covers phase owners and main sessions
 - **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_rulings-placement-and-cites.md`, `tips-from_engine-follow-ups-2026-12-20.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
 - **Status:** queued: worker-lookup-chain-nudge
@@ -323,7 +323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 3 critical-path minutes per run where a worker polls a background check with a `for` loop
 - **Watch:** `guard-wait-loop` fires in the *Hook fires* section on `for` loops, and whether the worker then runs the check in the foreground or acts on the completion notice; any `for` wait loop on `pgrep -f` that still runs out
 - **Harm:** a deny on a command that does not wait on itself, such as a one-shot `pgrep -f` next to an unrelated `for` loop, or a write whose text holds the word `for` and `pgrep -f`
-- **Status:** reverted 3bf08fc7 2026-12-05: one harm, a deny on a one-shot `pgrep -f` next to a `for` loop that kills, not a wait loop (grammar-tables-roles-intention P1)
+- **Status:** reverted 5abf3d24 2026-12-05: one harm, a deny on a one-shot `pgrep -f` next to a `for` loop that kills, not a wait loop (grammar-tables-roles-intention P1)
 - **Runs:**
   - grammar-tables-first-leftovers 2026-12-04: not exercised, 0 `guard-wait-loop` fires and no `for` or `pgrep` wait loop in the 26 transcripts searched (all but the trial planner)
   - grammar-tables-clause 2026-12-04: not exercised, 0 `guard-wait-loop` fires, and no wait loops in any transcript
@@ -339,7 +339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-005 Tell the planner where a landed plan is
 
 - **Tier:** unattended
-- **Applied:** 2026-12-04, `6367d5df`, `tips-from_grammar-tables-clause.md` #1
+- **Applied:** 2026-12-04, `cc45598e`, `tips-from_grammar-tables-clause.md` #1
 - **Cause:** a landed plan is gone from the tree, and nothing told the planner where to find one; it ran ten `git log` searches for two earlier batch plans (about 137k weighted tokens)
 - **Change:** `docs/meta/procedures/queues.md`
 - **Expected:** about 120k weighted tokens per run whose planner uses an earlier batch's plan as a model
@@ -354,7 +354,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-006 Workers know the stale-block noise in a scoped verify
 
 - **Tier:** unattended
-- **Applied:** 2026-12-04, `19ba4b2c`, `tips-from_grammar-tables-speech-dependents.md` #1
+- **Applied:** 2026-12-04, `32ba896d`, `tips-from_grammar-tables-speech-dependents.md` #1
 - **Cause:** in a unit worktree, `verify --changed` failed `page readers` and `grammar rows` on stale generated blocks only, listed every judged page's `--prose` line as new (about 50), and nine workers spent 2 to 6 calls each digging through `tmp/logs/verify-last.log` for the two real lines (454k weighted tokens)
 - **Change:** `.claude/agents/worker.md`
 - **Expected:** about 350k weighted tokens per run whose rows units cite pages with generated blocks
@@ -369,7 +369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-007 Say the shell is zsh
 
 - **Tier:** unattended
-- **Applied:** 2026-12-04, `3088d55b`, `tips-from_grammar-tables-speech-dependents.md` #2
+- **Applied:** 2026-12-04, `a08ae274`, `tips-from_grammar-tables-speech-dependents.md` #2
 - **Cause:** an unquoted glob that matched nothing (`--include=*.ts`, `--exclude=*.test.ts`, an empty path glob) failed the whole command under zsh with `no matches found`, and the agent ran it again; 36 calls across 21 transcripts, 30 of them in workers (about 320k weighted tokens)
 - **Change:** `.claude/agents/worker.md`, `.claude/agents/conductor.md`
 - **Expected:** about 300k weighted tokens per run, the part in workers and conductors; the planner and plan checker do not read these files
@@ -384,7 +384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-008 grammar-rows --page takes the page's file name with .md
 
 - **Tier:** unattended
-- **Applied:** 2026-12-04, `1c4710ba`, `tips-from_grammar-tables-speech-dependents.md` #3
+- **Applied:** 2026-12-04, `e22c17d1`, `tips-from_grammar-tables-speech-dependents.md` #3
 - **Cause:** `grammar-rows --page` printed `0 ids` for a page name without `.md` or for a path, and the docs said only `PAGE`; the four survey workers spent 18 calls finding the form that works (about 150k weighted tokens)
 - **Change:** `docs/meta/grammar-tables.md`
 - **Expected:** about 150k weighted tokens per run with survey units
@@ -399,7 +399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-009 Conductors read only the steps of Running with workers they use
 
 - **Tier:** unattended
-- **Applied:** 2026-12-05, `d478a4da`, `tips-from_grammar-tables-predication-questions.md` #1
+- **Applied:** 2026-12-05, `a0492fb3`, `tips-from_grammar-tables-predication-questions.md` #1
 - **Cause:** every conductor read all of `conducting.md` *Running with workers* (about 15k tokens) and carried it to the end of its phase, though step 2's brief contents and steps 3, 4, 6, 7, 8, 10, 13 and 15 are covered by `npm run brief` and `conductor.md` or used only by workers; the `conductor-reads-unused-procedure-steps` opportunity
 - **Change:** `.claude/agents/conductor.md`
 - **Expected:** about 70k to 90k weighted tokens per run of four phases
@@ -414,7 +414,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-010 Gate the conductor's rebase on a real count
 
 - **Tier:** unattended
-- **Applied:** 2026-12-05, `61a7ef81`, `tips-from_grammar-tables-spans-causation.md` #1
+- **Applied:** 2026-12-05, `636902f5`, `tips-from_grammar-tables-spans-causation.md` #1
 - **Cause:** the P2, P3 and P4 conductors chained `git log --oneline HEAD..origin/main | wc -l && git rebase origin/main`; `wc -l` exits 0 on `0`, so the rebase always ran, flattened the branch's merge commits, and each conductor spent two calls proving the trees matched and restoring the branch (about 91k weighted tokens)
 - **Change:** `.claude/agents/conductor.md`
 - **Expected:** about 90k weighted tokens per run of four phases, and no rewritten history pushed
@@ -429,7 +429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-011 Name the stdin hang and the leftover background task
 
 - **Tier:** unattended
-- **Applied:** 2026-12-05, `5574b5fc`, `tips-from_grammar-tables-spans-causation.md` #2
+- **Applied:** 2026-12-05, `f0a3b6c3`, `tips-from_grammar-tables-spans-causation.md` #2
 - **Cause:** the P2 conductor ran `grep -n '…' $f` with `$f` empty, so grep read stdin until the 120 s Bash timeout; the call moved to the background, `pkill` missed it, and it kept the `claude -p` process idle after the final report until it was killed (about 8.3 critical-path minutes)
 - **Change:** `.claude/agents/conductor.md`
 - **Expected:** about 8 critical-path minutes per run where a conductor's variable file list is empty
@@ -567,7 +567,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-013 Conductors drop finished phases from the Phases list
 
 - **Tier:** unattended
-- **Applied:** 2026-12-05, `2ab5feec`, `tips-from_grammar-tables-feelings-topic.md` #1
+- **Applied:** 2026-12-05, `57849a4d`, `tips-from_grammar-tables-feelings-topic.md` #1
 - **Cause:** P2's consolidation folded both finished phases into one bullet (`**P1 Surveys** and **P2 The four row files.** Done`), which the runner read as phase P1 with 0 units and relaunched; the conductor spent about 70k weighted tokens finding P1 done and overwrote P1's phase report
 - **Change:** `.claude/agents/conductor.md`
 - **Expected:** about 70k weighted tokens and 0.6 critical-path minutes per run whose consolidation would keep a finished phase's bullet
