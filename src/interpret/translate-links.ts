@@ -84,13 +84,15 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
  * the other of two speakers its link names (speech-moves.md#vocative); plural *you* the people its `addressees` links
  * name (collectives.md#addressing-several-people). With no one found (a goodbye ended it, no one was called, a call to
  * several for singular *you*), *you* is no one the log names (`listener(N)`). Undefined in a question, which keeps the
- * turn's listener.
+ * turn's listener, but for one asked in a turn of the log (`AskedTurn`) after a call of its own: the call names *you*
+ * there as it does in the turn.
  */
 export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | undefined {
   const at = tr.turnOf.get(ctx.reading.id.split("/")[0]!);
   if (!at) {
-    linkedYou(t, ctx.reading.links, "", undefined, (l) => tr.use(l));
-    return undefined;
+    const you = linkedYou(t, ctx.reading.links, "", (p) => tr.consts.get(p), (l) => tr.use(l));
+    const called = ctx.reading.links.some((l) => l.frame?.party && (l.kind === "listener" || l.kind === "addressees") && t.kind === "listener" && l.words.includes(t.word));
+    return called && tr.askedIn(ctx.reading.id.split("/")[0]!) ? you || undefined : undefined;
   }
   return linkedYou(t, ctx.reading.links, turnPersons({ speaker: at.entry.speaker }, at.turn).listener, (p) => tr.consts.get(p), (l) => tr.use(l));
 }

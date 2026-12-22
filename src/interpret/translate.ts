@@ -17,6 +17,7 @@
  *
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
+import { invariant } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { plainWords, verbContent, type TermSite } from "./match.js";
@@ -191,20 +192,39 @@ export class Translator {
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
   readonly plainTerms = new Map<ReadingId, string>();
 
-  constructor(readonly options: TranslateOptions) {}
+  constructor(
+    readonly options: TranslateOptions,
+    /** The log's entries, when they are given. */
+    readonly entries: readonly LogEntry[] = [],
+  ) {}
 
   /**
    * A reading's turn persons (`turnPersons`): the constants when the turn is not known (a question), but for the asked
-   * reading's speaker, nested readings too, which is its asker's `sp(…)` when `TranslateOptions.asker` names one.
+   * reading's, nested readings too, when `TranslateOptions.asker` names one: the asker's `sp(…)` as its speaker, or every
+   * person of the turn it is asked in.
    */
   persons(reading: Reading | ReadingId): TurnPersons {
     const id = (typeof reading === "string" ? reading : reading.id).split("/")[0]!;
-    const at = this.turnOf.get(id);
+    const at = this.turnOf.get(id) ?? this.askedIn(id);
     const persons = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
-    const { asked, asker } = this.options;
+    const { asker } = this.options;
+    return !at && typeof asker === "string" && this.isAsked(id) ? { ...persons, speaker: speakerId(asker) } : persons;
+  }
+
+  /** Whether `id`, a top-level reading's, is the asked reading's. */
+  isAsked(id: ReadingId): boolean {
+    const { asked } = this.options;
     // The asked reading is `?<id>` (solve-questions.ts `prepare`); a reading nested in it keeps `<id>/…` (a dependent's).
-    const isAsked = asked !== undefined && (id === asked || `?${id}` === asked);
-    return !at && asker !== undefined && isAsked ? { ...persons, speaker: speakerId(asker) } : persons;
+    return asked !== undefined && (id === asked || `?${id}` === asked);
+  }
+
+  /** The log turn the asked reading is asked in (`AskedTurn`); undefined for any other reading, and with no such turn. */
+  askedIn(id: ReadingId): { entry: LogEntry; turn: number } | undefined {
+    const { asker } = this.options;
+    if (typeof asker !== "object" || !this.isAsked(id)) return undefined;
+    const entry = this.entries[asker.turn];
+    invariant(entry, `the turn a question is asked in is in the log (${asker.turn})`);
+    return { entry, turn: asker.turn };
   }
 
   /** The speaker of a reading's turn as a term (`sp("a")`), or the constant `speaker` when the turn is not known. */
@@ -1378,7 +1398,7 @@ export class Translator {
  */
 export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogEntry[] | undefined }, options: TranslateOptions = {}): Translation {
   const readings = normalize(log.readings);
-  const t = new Translator(options);
+  const t = new Translator(options, log.entries);
   // The turn's speaker (a say word's `-m` on `v`, `uwen` in a role), from the log's entries when given.
   (log.entries ?? []).forEach((entry, turn) => {
     for (const r of entry.readings) {

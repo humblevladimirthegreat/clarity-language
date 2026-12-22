@@ -2814,7 +2814,7 @@
     "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "82be359f156a",
+    "hash": "bba0cbe5bdc7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
