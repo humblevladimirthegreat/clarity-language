@@ -4866,3 +4866,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, a docs-only cluster with no `npm test` file to scope
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
+
+### OPT-128 One confirm line naming every stale section in grammar-rows --render
+
+- **Tier:** unattended
+- **Applied:** 2026-12-21, `d7b3cf003`, `tips-from_forms-job-closed-sets.md` #1
+- **Cause:** in `forms-job-closed-sets` `grammar-rows --render` capped its stale-stamp detail at 60 lines, so on a many-page run only the first sections showed; P2's owner spent about 18 calls (scoped verifies, `verify --last` filters, two loops of `--render` over every page) finding the other 26 sections to `--confirm`, and P3's grepped page by page; about 345k weighted and 7 critical-path minutes
+- **Change:** `scripts/grammar-rows.ts` (`confirmAll`: after the capped stamp lines, one `confirm (N): npm run grammar-rows -- --confirm PAGE#ID …` line naming every stale section), `scripts/grammar-rows.test.ts`
+- **Expected:** about 300k weighted tokens and 6 critical-path minutes per run with many stale section stamps
+- **Watch:** phase owners and workers that meet stale section stamps: whether they paste the one `confirm (N):` line, or still loop `--render` over pages or filter `verify --last` for `PAGE#ID`s
+- **Harm:** a `confirm (N):` line that becomes a verify key that churns the baseline, or an owner that confirms every section without reading its prose
+- **Probe:** `phase-owner: bash /for p in [^;]*; do npm run -s grammar-rows -- --render/` or `report /stale stamps|section stamps/i`
+- **Status:** trial
+- **Runs:**
