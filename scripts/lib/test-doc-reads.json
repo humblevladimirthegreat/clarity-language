@@ -4869,6 +4869,18 @@
     ],
     "tracked": true
   },
+  "src/forms/hook-compound-trade.test.ts": {
+    "hash": "499c4a65271d",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/parse/word.peggy",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/inventory-isolation.test.ts": {
     "hash": "cd674923a212",
     "reads": [
