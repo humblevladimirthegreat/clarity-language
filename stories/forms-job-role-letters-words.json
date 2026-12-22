@@ -7,17 +7,38 @@
         "phase": "1",
         "units": 0,
         "usd": 6.05
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.33
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.69
       }
     ],
+    "end": {
+      "at": "2026-12-22T14:24:03.306Z",
+      "main": "f4ce158e68df1a4577fc30b5e85af0e8502f2f3d",
+      "step": "rebase",
+      "tip": "f5c6b704a415a062d38ce10a0aaf48d241c2cd9b"
+    },
     "finished": [
-      "1"
+      "1",
+      "2",
+      "3"
     ],
-    "phase": "2",
+    "phase": "3",
     "phases": [
       "1",
-      "2"
+      "2",
+      "3"
     ],
-    "rest": false,
+    "rest": true,
     "spent": [
       {
         "after": {
@@ -50,9 +71,77 @@
         "shared": true,
         "step": "rebase before phase 2",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 7.33
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.33
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 3.69
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.69
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 1.25
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.25
       }
     ],
-    "status": "running",
+    "status": "finishing",
     "takenUp": "2026-12-22T13:01:35.345Z"
   },
   "priority": {
