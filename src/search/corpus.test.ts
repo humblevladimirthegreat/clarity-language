@@ -1,7 +1,7 @@
 /**
  * The grammar's examples as a corpus (docs/meta/structural-search.md#corpus): a page's sentence spans, each under its
- * section, struck-out spans and phrases left out; each span one passage, a match citing its page and section, and a
- * span that does not parse listed under *Not read* with its page.
+ * section, struck-out spans and phrases left out; each distinct text one passage, a match citing its page and section,
+ * and a span that does not parse listed under *Not read* with its page.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -49,7 +49,7 @@ describe("structural search: the grammar's examples", () => {
     assert.equal(exampleLink(spans[1]!), "/clause.html#who-paid");
   });
 
-  it("asks each span as its own passage, and lists one that does not parse under Not read with its page", () => {
+  it("asks each text as its own passage, and lists one that does not parse under Not read with its page", () => {
     const r = search("yel zar bazozon varal.", examplePassages(spans, tables), { tables });
     const rows = r.headings.flatMap((g) => g.matches.map((m) => [g.heading.title, m.answer.map((a) => a.text).join(", "), spans[Number(m.passage)]!.anchor]));
     assert.deepEqual(rows, [["Asserted", "alazun", "paying"]]);
