@@ -29,7 +29,7 @@ describe("read-rows class fields", () => {
   it("gives each row's key by id: its classKey, else its idKey, and a set row's members their filled idKey", () => {
     const set: ConstructionRow = { ...base, id: "hook", slots: [{ set: "closed.discourseHook" }], eachMember: true, idKey: "hookJob:{member}" };
     const keys = rowIdKeys(rowsIn({ ...base, reads }, { ...base, id: "plain", idKey: "unit:plain" }, { ...base, id: "none" }, ...expandRows([set])));
-    assert.deepEqual(["fixture", "plain", "none", "hook.al"].map((id) => keys.get(id)), ["unit:fixture", "unit:plain", undefined, "hookJob:al"]);
+    assert.deepEqual(["fixture", "plain", "none", "hook.add"].map((id) => keys.get(id)), ["unit:fixture", "unit:plain", undefined, "hookJob:add"]);
   });
 
   it("gives each key's note from the rows and the forms, and fails on two notes for one key", () => {

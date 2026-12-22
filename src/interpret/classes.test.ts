@@ -62,9 +62,9 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
     const ids: [string, string][] = [
       ["sentence.hookUnit.Hook", "hookJob:discourse"],
       ["sentence.hookUnit.W", "unit:hook"],
-      ["hook.el", "edge:hook"],
-      ["hook.al", "edge:hook"],
-      ["hook.uem", "wordFamily:hook"],
+      ["hook.replace", "edge:hook"],
+      ["hook.add", "edge:hook"],
+      ["hook.byWayOf", "wordFamily:hook"],
       ["overlay.unpicked.w", "overlay:unpicked:w"],
       ["overlay.unpicked.g", "overlay:unpicked:g"],
     ];

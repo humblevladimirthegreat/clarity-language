@@ -6,6 +6,8 @@ import * as lists from "./construction-sets.js";
 import { endingOfCode } from "./ending-jobs.js";
 import { jobsBySeries, seriesOfCode } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
+import { hookMemberName, hookMembersOfCode } from "./hook-members.js";
+import { memberOfCode } from "./set-jobs.js";
 
 /** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
@@ -18,10 +20,14 @@ describe("construction sets", () => {
   });
 
   it("lists in each group ids of the row registry, under the group's prefix", () => {
-    // The ending, series and stand-in groups keep the form table's spellings; their row ids take the job.
+    // The ending, series, stand-in, hook and range groups keep the form table's spellings; their row ids take the job
+    // (a hook's, the job in the first hook set holding it: `hook.add` for `al`).
     const standIn = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
     const member = (name: keyof typeof PREFIXES, key: string) =>
-      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key)) : key;
+      name === "WORD_ENDING_CONSTRUCTIONS" ? endingOfCode(key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? seriesOfCode(key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(seriesOfCode(key))
+        : name === "HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(hookMembersOfCode(key))
+        : name === "RANGE_MEMBER_CONSTRUCTIONS" ? memberOfCode("parser.RANGE_MEMBER_CONSTRUCTIONS", key)
+        : key;
     const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${member(name, key)}`).filter((id) => !CONSTRUCTIONS.has(id)));
     assert.deepEqual(missing, []);
   });
