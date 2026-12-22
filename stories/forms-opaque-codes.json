@@ -1,13 +1,31 @@
 {
   "created": "2026-12-22T15:37:51.477Z",
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-22T22:12:07.327Z"
   },
   "priority": {
     "at": "2026-12-22T20:40:17.377Z",
     "by": "agent",
     "value": 4.2
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-22T22:17:32.968Z",
+      "by": "agent",
+      "from": 4,
+      "phase": "1",
+      "reason": "map forecast 6: C1 the opaque type (101k and about 250 call sites), C2 the code's value in the word grammar and classify (164k), C3 the glosser's tables by job (174k), C4 with C5 the interior's reads in four engines, C6 the boundary folder and its check, C7 with C8 the boundary test, docs and full drill; the call sites across four engines drove it",
+      "to": 6
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
