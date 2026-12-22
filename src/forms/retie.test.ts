@@ -114,6 +114,44 @@ describe("respellWords", () => {
   });
 });
 
+describe("respellMarkdownForms on a trade of concrete and named", () => {
+  // `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
+  const ENDINGS: FormsMap = {
+    rev: "HEAD",
+    commit: "0".repeat(40),
+    sets: [
+      {
+        set: "parser.WORD_ENDING_CONSTRUCTIONS",
+        madeOf: { kind: "slot", slot: "ending" },
+        moved: [
+          { job: "concrete", from: "l", to: "n" },
+          { job: "named", from: "n", to: "l" },
+        ],
+        added: [],
+        removed: [],
+      },
+    ],
+  };
+  const ctx = formsRetieContext(ENDINGS, new Set(["run", "story", "cloud", "ceiling", "id", "hal"]));
+
+  it("respells a hook compound at its cited ending, its hook kept", () => {
+    const page = "`owurolul` *leave*: `zazozon dezahol vowurolul.` and `zazozon dabowum vowuroluel.` and `zalazun guoxowurolul.`";
+    assert.equal(respellMarkdownForms(page, ctx).text, "`owuronul` *leave*: `zazozol dezahon vowuronul.` and `zazozol dabowum vowuronuel.` and `zalazul guoxowuronul.`");
+  });
+
+  it("leaves a heading's span with English in it, and respells a heading's one-word span", () => {
+    const page = ["### 2. Launch: `npm run run-story -- <id> --cloud [--ceiling N]` {#launch}", "", "### Only when / never (`hal`)", ""].join("\n");
+    const result = respellMarkdownForms(page, ctx);
+    const lines = result.text.split("\n");
+    assert.equal(lines[0], "### 2. Launch: `npm run run-story -- <id> --cloud [--ceiling N]` {#launch}");
+    assert.equal(lines[2], "### Only when / never (`han`)");
+    assert.deepEqual(
+      result.lines.map((line) => [line.level, line.text]),
+      [["review", "npm run run-story -- <id> --cloud [--ceiling N]"]],
+    );
+  });
+});
+
 describe("mapProblems", () => {
   it("blocks a member moved onto a removed member's old spelling", () => {
     const map: FormsMap = { ...MAP, sets: [{ ...MAP.sets[0]!, removed: [{ job: "gone", from: "m" }] }] };
