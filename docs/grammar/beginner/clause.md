@@ -116,7 +116,7 @@ Each word keeps the ending of its citation. The dog still ends in `-l`{data-form
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #direct-object-d | rows b3797072af3a | prose 7c5096d69ce3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
-row sentence.unit.dCoord | placement | allowed
+row sentence.unit.objectCoord | placement | allowed
   template: [clause] object:d+
   reads: structure | key unit:np
   prefer: slot before
@@ -232,14 +232,14 @@ stamp: #adjective-detail-w | rows 567f60976853 | prose 40341314b7f5 | confirmed 
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
-  reads: detail:degree | key slot:w
+  reads: detail:degree | key slot:nextDescriber
   prefer: realizer plainWord
   also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, for-a-sake.md#attachment-sites
   accept: zodozel welazem gonumul vowurol.
   teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol. ; zazozon welazem guzemel. ; zazozon zalazun zol wohalal gamahum. ; zagayul welazem gorel blazozon ; zazozon waburom godozel. ; zewal welazem gawethal.
 row sentence.hUnitRule.W | placement | allowed
   template: [clause] degree:w+ adverb:h|th
-  reads: detail:degree | key slot:w
+  reads: detail:degree | key slot:nextDescriber
   also cites: clause.md#adverbs-h, clause.md#adverbs-h, very-and-slightly.md#grading-a-quality
   accept: zodozel welazem hadurom vowurol.
   teach: zodozel welazem hadurom vowurol. ; welazem hadurom
@@ -271,19 +271,19 @@ stamp: #adverbs-h | rows 1f678da0c758 | prose bb14af30aea6 | confirmed by agent 
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   prefer: slot detailsBefore
   also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: thevemem thomam zazozon vowurol.
   teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
   template: [clause] adverb:h|th
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   accept: zodozel hadurom vowurol.
   teach: zodozel hadurom vowurol.
 row sentence.hUnitRule.H | placement | allowed
   template: [clause] adverb:h|th
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   prefer: realizer plainWord
   also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, tone-marks.md#speech-manner, tone-marks.md#speech-manner, feelings.md#speaker-attitude, feelings.md#speaker-attitude, feelings.md#speaker-attitude
   accept: zodozel hadurom vowurol.
@@ -435,7 +435,7 @@ Doubling is what two words of the same kind do:
 stamp: #extra-nouns | rows b863cdf7b521 | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
-row sentence.unit.bCoord | placement | allowed
+row sentence.unit.extraNounCoord | placement | allowed
   template: [clause] extra:(b !bl)+
   reads: structure | key unit:np
   prefer: slot after
@@ -463,9 +463,9 @@ row word.bl | partner | allowed
   also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations
   accept: zodozel vezuvel hewem blazozon.
   teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol. ; zalazun growamol blazozon vowurol.
-row overlay.like.h | word | allowed
+row overlay.like.adverb | word | allowed
   slot: h root like {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:h
+  reads: detail:likeness | key overlay:likeness:adverb
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: clause.md#extra-nouns, clause.md#extra-nouns, clause.md#extra-nouns, relations.md#likeness, clause.md#extra-nouns, relations.md#likeness, relations.md#likeness, relations.md#likeness, fill-ask-jobs.md#how
   accept: zodozel hewem blazozon vezuvel.
@@ -518,9 +518,9 @@ row sentence.hUnitRule.G | placement | allowed
 stamp: #extra-nouns | rows 25b33ba7d48b | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
-row overlay.likeClosed.h | word | allowed
+row overlay.likeClosed.adverb | word | allowed
   slot: h root likeClosed {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:h
+  reads: detail:likeness | key overlay:likeness:adverb
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like, relations.md#like-nothing-else, relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like
   accept: zazozon hewel bladozal vowurol.

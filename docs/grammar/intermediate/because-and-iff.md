@@ -49,15 +49,15 @@ stamp: #choosing-a-hinge | rows 42d9ce4d83c4 | prose c4d4b5e9b816 | confirmed by
 rows: 3 (src/grammar/causation/because.ts)
 form gahum = because | job because | set overlay.clauseHinge
 form gewum = iff | job iff | set overlay.clauseHinge
-row overlay.because.g | word | allowed
+row overlay.because.adjective | word | allowed
   slot: g root because {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
   accept: zerulal gahum blugalal.
   teach: zerulal gahum blugalal. ; zerulal gebem gahum blugalal.
-row overlay.iff.g | word | allowed
+row overlay.iff.adjective | word | allowed
   slot: g root iff {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: because-and-iff.md#choosing-a-hinge
   accept: zerulal gewum blugalal.
   teach: zerulal gewum blugalal.
@@ -223,49 +223,49 @@ form thohel / gohel = iff.enough | job iffEnough | set overlay.clauseHinge
 form thebel / gebel = iff.needed | job iffNeeded | set overlay.clauseHinge
 form thoval / goval = so-that.only | job soThatOnly | set overlay.clauseHinge
 form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
-row overlay.iffEnough.th | word | allowed
+row overlay.iffEnough.stance | word | allowed
   slot: th root iffEnough {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thohel blarl zalazun vezuvel.
   teach: zazozon vowurol thohel blarl zalazun vezuvel.
-row overlay.iffEnough.g | word | allowed
+row overlay.iffEnough.adjective | word | allowed
   slot: g root iffEnough {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: because-and-iff.md#closed-hinges
   accept: zerulal gohel blugalal.
   teach: zerulal gohel blugalal.
-row overlay.iffNeeded.th | word | allowed
+row overlay.iffNeeded.stance | word | allowed
   slot: th root iffNeeded {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thebel blarl zalazun vezuvel.
   teach: zazozon vowurol thebel blarl zalazun vezuvel.
-row overlay.iffNeeded.g | word | allowed
+row overlay.iffNeeded.adjective | word | allowed
   slot: g root iffNeeded {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: because-and-iff.md#closed-hinges
   accept: zerulal gebel blugalal.
   teach: zerulal gebel blugalal.
-row overlay.soThatOnly.th | word | allowed
+row overlay.soThatOnly.stance | word | allowed
   slot: th root soThatOnly {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thoval blarl zalazun vezuvel.
   teach: zazozon vowurol thoval blarl zalazun vezuvel.
-row overlay.soThatOnly.g | word | allowed
+row overlay.soThatOnly.adjective | word | allowed
   slot: g root soThatOnly {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: because-and-iff.md#closed-hinges
   accept: zalazun goval blugalal.
   teach: zalazun goval blugalal.
-row overlay.whileOnly.h | word | allowed
+row overlay.whileOnly.adverb | word | allowed
   slot: h root whileOnly {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while.only
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol herol blozulul.
   teach: zazozon vowurol herol blozulul. ; zazozon vowurol herol blarl zalazun vezuvel.
-row overlay.whileOnly.g | word | allowed
+row overlay.whileOnly.adjective | word | allowed
   slot: g root whileOnly {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while.only
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges

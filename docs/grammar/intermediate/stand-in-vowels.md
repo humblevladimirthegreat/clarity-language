@@ -89,9 +89,9 @@ row standInHostUndo | partner | allowed | rejects standInHostUndo
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
   teach: zazozon vowurol thohem blurl zalazun vezuvel. ; zuwen vowurol thovam blurl zuwen vehohel.
   reject: zazozon vowurol thahum blurl zalazun vezuvel.
-row overlay.unpicked.g | word | allowed
+row overlay.unpicked.adjective | word | allowed
   slot: g {overlay.unpicked}
-  reads: detail:unpicked | key overlay:unpicked:g | attaches to the word
+  reads: detail:unpicked | key overlay:unpicked:adjective | attaches to the word
   prefer: slot afterHost
   also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
@@ -291,7 +291,7 @@ row reserved.standInRole.hwth | word | open | rejects standInRole
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
   also cites: stand-in-vowels.md#stand-in
   reject: harth
-row reserved.standInRole.v | word | open | rejects standInRole
+row reserved.standInRole.verb | word | open | rejects standInRole
   slot: v {parser.JOIN_SERIES} -rl|rm|rth
   note: Not guessable: a verb standing for a sentence could be *does so*, *says so* or *is so*.
   advice: For *does so*, say the verb again; for *says so*, a say verb with `darth` (`zazozon vezuyol darth.`).

@@ -194,8 +194,8 @@ row reading.feelingLandmark | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingLandmark
   predicate: addFeelingHost (kept as code)
-  solve: takes slot:th | no rule of its own
-  solve: takes slot:th, xFamily:holder | no rule of its own
+  solve: takes slot:stance | no rule of its own
+  solve: takes slot:stance, xFamily:holder | no rule of its own
   also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake
   accept: thunathulem blazozon.
   teach: thunathulem blazozon. ; thewathumum blalazun. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
@@ -307,7 +307,7 @@ Read these whole words part by part. The parentheses give the reading of each pa
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #speaker-attitude | rows d62c358d7667 | prose c757dbd89979 | confirmed by agent 2026-12-14, prose changed
 rows: 1 (src/grammar/feelings/more.ts)
-family attitude | seat body | order text | forms slot:th/clause, edge:interjection/clause, edge:tone/clause
+family attitude | seat body | order text | forms slot:stance/clause, edge:interjection/clause, edge:tone/clause
   in a short reply: dropped
   boundary: outerFrames
 -->

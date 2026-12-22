@@ -40,9 +40,9 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 stamp: #result-hinge | rows f8d09782ea86 | prose cab8c92ba175 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/dependents/hinges.ts)
 form hahom = so-result | job soResult | set overlay.clauseHinge
-row overlay.soResult.h | word | allowed
+row overlay.soResult.adverb | word | allowed
   slot: h root soResult {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:adverb
   solve: fn soResult
   also cites: more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge
   accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
@@ -117,15 +117,15 @@ stamp: #time-hinge-on-noun | rows 5c53d9262cc8 | prose 7002b4289685 | confirmed 
 rows: 2 (src/grammar/dependents/hinges.ts)
 form gezem = although | job although | set overlay.clauseHinge
 form govam = so-that | job soThat | set overlay.clauseHinge
-row overlay.although.g | word | allowed
+row overlay.although.adjective | word | allowed
   slot: g root although {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gezem blozulul vayebel.
   teach: zalazun dowurol gezem blozulul vayebel.
-row overlay.soThat.g | word | allowed
+row overlay.soThat.adjective | word | allowed
   slot: g root soThat {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol govam bluvodal vayebel.
   teach: zalazun dowurol govam bluvodal vayebel.

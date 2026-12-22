@@ -152,7 +152,7 @@ row reserved.sameRoleExtraNoun | placement | closed | rejects sameRoleExtraNoun
   advice: A landmark goes on the `/h/` relation (`habam blahelan`).
   accept: zazozon vowurol habam blahelan.
   reject: zazozon vowurol abam bahelan.
-row reserved.sameRoleExtraNoun.b | partner | closed | rejects sameRoleExtraNoun
+row reserved.sameRoleExtraNoun.extraNoun | partner | closed | rejects sameRoleExtraNoun
   slot: hook reading sameRole
   partner: after b [forbidden, adjacent]
   decision: D-66

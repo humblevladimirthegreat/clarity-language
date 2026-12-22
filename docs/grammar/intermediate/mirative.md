@@ -30,14 +30,14 @@ rows: 3 (src/grammar/residue/contrary.ts)
 form themem = MIRATIVE | job mirative | set overlay.mirative
 form themel = MIRATIVE.firm | job mirativeFirm | set overlay.mirative
 form themer = MIRATIVE.mild | job mirativeMild | set overlay.mirative
-family mirative | seat body | order text | forms overlay:mirative:th/clause
+family mirative | seat body | order text | forms overlay:mirative:stance/clause
   composes with: force, stance.channel, attitude, sake
   in a short reply: dropped
   boundary: outerFrames
-row overlay.mirative.th | word | allowed | each member of overlay.mirative
+row overlay.mirative.stance | word | allowed | each member of overlay.mirative
   slot: th {overlay.mirative}
-  reads: frame:mirative | family mirative | reach clause | key overlay:mirative:th
-  solve: takes overlay:mirative:th, carry:channel | no rule of its own
+  reads: frame:mirative | family mirative | reach clause | key overlay:mirative:stance
+  solve: takes overlay:mirative:stance, carry:channel | no rule of its own
   also cites: mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative
   accept: zalazun th{member} vudurul.
   teach: zalazun themem vudurul. ; zalazun thebam vudurul. zazozon themem vowurol. ; zewal wawethamar goyom themem.

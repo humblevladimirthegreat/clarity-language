@@ -48,9 +48,9 @@ row token.listVerb | word | allowed
   accept: zazozon daledel van.
   teach: zazozon daledel van. ; zazozon dalazun dahelan dal voen. ; zazozon dalazunx van. ; zazozon daledel van. zalazun daleder van.
   reject: zazozon daledel vin.
-row overlay.listVerb.v | word | allowed | each member of overlay.listVerb
+row overlay.listVerb.verb | word | allowed | each member of overlay.listVerb
   slot: v {overlay.listVerb}
-  reads: structure | key overlay:list_verb:v
+  reads: structure | key overlay:list_verb:verb
   also cites: list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs, list-verbs.md#list-verbs
   accept: zazozon duwedal v{member}.
   teach: zazozon daledel van.

@@ -49,16 +49,16 @@ stamp: #likeness | rows edee2583922b | prose 9e378410859f | confirmed by agent 2
 rows: 8 (src/grammar/relations/core.ts)
 form gewem / wewem = like | job like | set overlay.likeness
 form gewel = like.closed | job likeClosed | set overlay.likeness
-row overlay.like.g | word | allowed
+row overlay.like.adjective | word | allowed
   slot: g root like {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:g
+  reads: detail:likeness | key overlay:likeness:adjective
   prefer: slot afterHost | realizer relationWord
   also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like
   accept: zohahal gewem blazozon
   teach: zohahal gewem blazozon ; zazozon gewem bladozal. ; zodozel gewem blohahal vowurol. ; zazozon zalazun zal gewem. ; zohahal wuhuram gewem blazozon
-row overlay.like.w | word | allowed
+row overlay.like.nextDescriber | word | allowed
   slot: w root like {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:w
+  reads: detail:likeness | key overlay:likeness:nextDescriber
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol.
 row sentence.gPackage.likenessWPair | placement | allowed
@@ -91,9 +91,9 @@ row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduce
   note: With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.
   advice: Put the model as a `bl-` word right after `wewem`.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
-row overlay.likeClosed.g | word | allowed
+row overlay.likeClosed.adjective | word | allowed
   slot: g root likeClosed {overlay.likeness}
-  reads: detail:likeness | key overlay:likeness:g
+  reads: detail:likeness | key overlay:likeness:adjective
   prefer: slot afterHost | realizer relationWord
   also cites: relations.md#like-nothing-else
   accept: zohahal gewel blazozon
@@ -279,16 +279,16 @@ On `/w/`, `wewel` is not a word. A dog as big as a duck is as big as everything 
 stamp: #exchange | rows 6fdd623eaebb | prose 67d638ec8447 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 form heham / geham = in-exchange-for | job inExchangeFor | set overlay.exchange
-row overlay.inExchangeFor.h | word | allowed
+row overlay.inExchangeFor.adverb | word | allowed
   slot: h root inExchangeFor {overlay.exchange}
-  reads: detail:relation | key overlay:exchange:h
+  reads: detail:relation | key overlay:exchange:adverb
   prefer: slot detailsBefore
   also cites: relations.md#likeness, relations.md#exchange, relations.md#exchange
   accept: zazozon danal heham blohowel veham.
   teach: zazozon danal heham blohowel veham. ; zazozon daral heham blanal varal balazun.
-row overlay.inExchangeFor.g | word | allowed
+row overlay.inExchangeFor.adjective | word | allowed
   slot: g root inExchangeFor {overlay.exchange}
-  reads: detail:relation | key overlay:exchange:g
+  reads: detail:relation | key overlay:exchange:adjective
   also cites: relations.md#likeness, relations.md#exchange
   accept: danal geham blohowel
   teach: danal geham blohowel
@@ -333,16 +333,16 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 stamp: #proxy | rows 9f3cd1fd1b13 | prose 6536d20260e1 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 form hanem / ganem = on-behalf-of | job onBehalfOf | set overlay.proxy
-row overlay.onBehalfOf.h | word | allowed
+row overlay.onBehalfOf.adverb | word | allowed
   slot: h root onBehalfOf {overlay.proxy}
-  reads: detail:relation | key overlay:proxy:h
+  reads: detail:relation | key overlay:proxy:adverb
   prefer: slot detailsBefore
   also cites: relations.md#proxy, relations.md#likeness, relations.md#proxy, relations.md#proxy, relations.md#proxy, relations.md#proxy
   accept: zazozon hanem blalazun vezuyol.
   teach: zazozon hanem blalazun vezuyol. ; zazozon hanem blalazun vezuyol bahelan.
-row overlay.onBehalfOf.g | word | allowed
+row overlay.onBehalfOf.adjective | word | allowed
   slot: g root onBehalfOf {overlay.proxy}
-  reads: detail:relation | key overlay:proxy:g
+  reads: detail:relation | key overlay:proxy:adjective
   also cites: relations.md#proxy
   accept: danal ganem blalazun
   teach: danal ganem blalazun

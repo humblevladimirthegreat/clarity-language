@@ -125,7 +125,7 @@ Only a label with digits takes `-x`{data-form=form.roleLetter.joiner}; a count d
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #time | rows 1f1828a276bc | prose 58df1bba4cec | confirmed by agent 2026-12-18, prose unchanged
 rows: 4 (src/grammar/numbers/core.ts)
-form calendar / pos.h | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form calendar / pos.adverb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: digit-strings.md#time
@@ -139,8 +139,8 @@ row number.reserved.dateFields | word | closed | rejects dateFields
   also cites: digit-strings.md#time
   accept: h_#22,7,2026 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol.
-row number.pos.h | word | allowed
-  slot: root pos.h {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+row number.pos.adverb | word | allowed
+  slot: root pos.adverb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: digit-strings.md#time, digit-strings.md#time
   accept: h_15,30 zazozon vowurol.
   teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.

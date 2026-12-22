@@ -51,7 +51,7 @@ In the other six roles, what the number means comes from two things together: th
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-verb-by-marker | rows 7153e2415edf | prose 4d5294edaaa5 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
-form pos.v | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+form pos.verb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed
   slot: *
   reads: structure | key lexReading:number
@@ -59,8 +59,8 @@ row word.reading.number | word | allowed
   also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker
   accept: zalazun dodoram vradol.
   teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem. ; zogozelx vehohel. zogozerx gragel veruvol. ; zragel vezuvel. ; zalazun vowurol hrogel. ; zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.
-row number.pos.v | word | allowed
-  slot: root pos.v {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+row number.pos.verb | word | allowed
+  slot: root pos.verb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
   accept: zalazun dodoram vradol.
   teach: zalazun dodoram vradol. ; zahelan vrogel. ; zazozon v_12. ; zazozon dahelan vrogel.
@@ -141,9 +141,9 @@ The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstrac
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-interjection-by-marker | rows 1604957b39c4 | prose e42661f66b9d | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
-form pos.y | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-row number.pos.y | word | allowed
-  slot: root pos.y {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+form pos.act | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.act | word | allowed
+  slot: root pos.act {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker
   accept: yrobal zahelan vrobal.
   teach: yrobal zahelan vrobal. ; yrobal yel zahelan vrobal.
@@ -182,9 +182,9 @@ The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstrac
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-discourse-marker-by-marker | rows c507f8348254 | prose 25845ae5a9e3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
-form pos.x | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-row number.pos.x | word | allowed
-  slot: root pos.x {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+form pos.joiner | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.joiner | word | allowed
+  slot: root pos.joiner {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-discourse-marker-by-marker, number-roles.md#number-as-discourse-marker-by-marker, number-roles.md#number-as-discourse-marker-by-marker
   accept: xrobal zalazun vowurol. xrodol zazozon veruvol.
   teach: xrobal zalazun vowurol. xrodol zazozon veruvol. ; xradol zazozon veruvol. ; xrudol zazozon veruvol.
@@ -273,9 +273,9 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-stance-by-marker | rows 4fd152ad3ab2 | prose 681c0e52350c | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/numbers/roles.ts)
-form pos.th | set parser.NUMBER_FEATURE_CONSTRUCTIONS
-row number.pos.th | word | allowed
-  slot: root pos.th {parser.NUMBER_FEATURE_CONSTRUCTIONS}
+form pos.stance | set parser.NUMBER_FEATURE_CONSTRUCTIONS
+row number.pos.stance | word | allowed
+  slot: root pos.stance {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70. ; zalazun vowurol thral. ; zalazun vowurol th_3. ; zalazun vowurol throgel.

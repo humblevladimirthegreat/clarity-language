@@ -123,7 +123,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 stamp: #verbs-v | rows 53dc77933d77 | prose 1ef5d2b0cb02 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row join.plural.v | word | allowed
+row join.plural.verb | word | allowed
   slot: v {parser.JOIN_SERIES}
   also cites: collectives.md#verbs-v, join-limits.md#allowed-joins-by-pos
   accept: zayan varx.

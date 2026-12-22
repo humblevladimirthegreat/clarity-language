@@ -53,7 +53,7 @@ Inbound links: npm run page-refs -- knowing.md
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #knowing | rows 5ace8edcea89 | prose f85e74ab28db | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/knowing/core.ts)
-family stance | seat body | order text | forms overlay:evidential:th/clause, overlay:evidential:w/adjective, overlay:may:th/clause, overlay:may:w/adjective, joinSeries:and:standalone/clause, joinSeries:rankMore:standalone/clause, joinSeries:inOrder:standalone/clause, joinSeries:everythingBut:standalone/clause, joinSeries:rankLess:standalone/clause, joinSeries:orExactlyOne:standalone/clause, joinSeries:andOr:standalone/clause, joinSeries:equalRank:standalone/clause, joinSeries:anythingBut:standalone/clause, lexReading:number:th/clause
+family stance | seat body | order text | forms overlay:evidential:stance/clause, overlay:evidential:nextDescriber/adjective, overlay:may:stance/clause, overlay:may:nextDescriber/adjective, joinSeries:and:standalone/clause, joinSeries:rankMore:standalone/clause, joinSeries:inOrder:standalone/clause, joinSeries:everythingBut:standalone/clause, joinSeries:rankLess:standalone/clause, joinSeries:orExactlyOne:standalone/clause, joinSeries:andOr:standalone/clause, joinSeries:equalRank:standalone/clause, joinSeries:anythingBut:standalone/clause, lexReading:number:stance/clause
   carries: carriedFrame channel
   in a short reply: dropped
   boundary: outerFrames
@@ -69,9 +69,9 @@ rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
 form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
-row overlay.may.th | word | allowed
+row overlay.may.stance | word | allowed
   slot: th root may {overlay.may}
-  reads: frame:stance | family stance | reach clause | key overlay:may:th
+  reads: frame:stance | family stance | reach clause | key overlay:may:stance
   also cites: knowing.md#may, knowing.md#may
   accept: zahelan thomam vagamul.
   teach: zalazun thomam dahelan vudurul.
@@ -124,9 +124,9 @@ rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
 form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
-row overlay.may.th | word | allowed | each member of overlay.may
+row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
-  reads: frame:stance | family stance | reach clause | key overlay:may:th
+  reads: frame:stance | family stance | reach clause | key overlay:may:stance
   also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
@@ -193,9 +193,9 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 stamp: #when-unsure | rows d452b90131e6 | prose e1ccf0edd523 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
-row overlay.unpicked.w | word | allowed
+row overlay.unpicked.nextDescriber | word | allowed
   slot: w {overlay.unpicked}
-  reads: detail:unpicked | key overlay:unpicked:w | attaches to the word
+  reads: detail:unpicked | key overlay:unpicked:nextDescriber | attaches to the word
   also cites: knowing.md#when-unsure, knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.

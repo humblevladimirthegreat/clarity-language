@@ -170,7 +170,7 @@ row sentence.clause.clauseItem | placement | allowed
 row sentence.clauseItem.unit | placement | allowed
   template: [clause] unit:…+
   accept: zazozon vowurol.
-row sentence.unit.zCoord | placement | allowed
+row sentence.unit.subjectCoord | placement | allowed
   slot: z
   template: [clause] subject:z+
   prefer: slot before

@@ -82,16 +82,16 @@ form hegalom / gegalom = past | job past | set overlay.locative
 form herahom / gerahom = along | job along | set overlay.locative
 form havunam / gavunam = opposite | job opposite | set overlay.locative
 form huzurum / guzurum = beyond | job beyond | set overlay.locative
-row overlay.locative.h | word | allowed | each member of overlay.locative
+row overlay.locative.adverb | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
-  reads: detail:place | key overlay:locative:h
+  reads: detail:place | key overlay:locative:adverb
   prefer: slot detailsBefore | realizer landmark
   also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zalazun vehohel hedam bledavol blezahol bal.
   teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol. ; zalazun hedam bledavol blezahol bal vehohel.
-row overlay.locative.g | word | allowed | each member of overlay.locative
+row overlay.locative.adjective | word | allowed | each member of overlay.locative
   slot: g {overlay.locative}
-  reads: detail:place | key overlay:locative:g
+  reads: detail:place | key overlay:locative:adjective
   prefer: slot afterHost | realizer relationWord
   also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.

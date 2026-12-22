@@ -200,67 +200,67 @@ row roleCompoundEventPart | word | allowed
 stamp: #content-of-the-event | rows 7880a5ef1f1a | prose ddab017d43b0 | confirmed by agent 2026-12-22, prose unchanged
 rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row role.part.h | word | allowed
+row role.part.adverb | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: dwuhowurol vayebel.
   teach: dwuhowurol vayebel.
-row role.part.g | word | allowed
+row role.part.adjective | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuguguyol vayebel.
   teach: dwuguguyol
-row role.part.th | word | allowed
+row role.part.stance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuthowurol vayebel.
   teach: dwuthowurol
-row role.part.w | word | allowed
+row role.part.nextDescriber | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuwowurol vayebel.
   teach: dwuwowurol
-row role.part.y | word | allowed
+row role.part.act | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuyowurol vayebel.
   teach: dwuyowurol
-row role.part.x | word | allowed
+row role.part.joiner | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: dwuxowurol vayebel.
   teach: dwuxowurol
-row pointer.part.h | word | allowed
+row pointer.part.adverb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
   teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
-row pointer.part.g | word | allowed
+row pointer.part.adjective | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
-row pointer.part.th | word | allowed
+row pointer.part.stance | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
   teach: zazozon vowurol. zahelan dwuther vayebel.
-row pointer.part.w | word | allowed
+row pointer.part.nextDescriber | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
-row pointer.part.y | word | allowed
+row pointer.part.act | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: yel zazozon vowurol. zahelan dwuyer vayebel.
   teach: zazozon vowurol. zahelan dwuyer vayebel.
-row pointer.part.x | word | allowed
+row pointer.part.joiner | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
   teach: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
-row pointer.part.v | word | allowed
+row pointer.part.verb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuver vayebel.

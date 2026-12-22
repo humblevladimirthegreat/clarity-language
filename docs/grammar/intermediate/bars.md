@@ -46,7 +46,7 @@ rows: 8 (src/grammar/sakes/bars.ts)
 family bar | seat body | order text | forms slot:bar/nested
   in a short reply: dropped
   boundary: outerFrames
-row sentence.zCoordPart.bar | placement | allowed
+row sentence.subjectCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:z bar:th|h join:(z {parser.BAR_SERIES} -l|m)
   at: beforeJoin
@@ -56,7 +56,7 @@ row sentence.zCoordPart.bar | placement | allowed
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon thagom zuol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon thabemalazun zol guzemel. ; zazozon theyomalazun thagom zol bral vavurol. ; zanal em bluwen thagom zol garolem. ; zedudal thobatham blalazun zol gohamul. ; zedudal hwuvam blalazun zol gral. ; zazozon thubom bleyelx zol hral vowurol. ; zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal. ; zohahal hwuvom blalazun zoel gabobem.
   reject: zanal thagom em bluwen zol garolem. (joinlessRun)
-row sentence.dCoordPart.bar | placement | allowed
+row sentence.objectCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:d bar:th|h join:(d {parser.BAR_SERIES} -l|m)
   at: beforeJoin
@@ -64,7 +64,7 @@ row sentence.dCoordPart.bar | placement | allowed
   also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars
   accept: zazozon dodelx thagom dol gral vozedal.
   teach: zazozon dodelx thagom dol gral vozedal. ; zazozon dodelx thagom doel gral vozedal. ; zazozon dodelx hodaxal doel gral vozedal.
-row sentence.bCoordPart.bar | placement | allowed
+row sentence.extraNounCoordPart.bar | placement | allowed
   slot: th|h
   template: [list] item:b bar:th|h join:(b {parser.BAR_SERIES} -l|m)
   at: beforeJoin

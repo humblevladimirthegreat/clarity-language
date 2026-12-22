@@ -39,39 +39,39 @@ form gaham / haham = origin | job origin | set overlay.ofRelation
 form guvam / huvam = depiction | job depiction | set overlay.ofRelation
 form gehugom = about | job about | set overlay.ofRelation
 form gozowum = piece-of | job pieceOf | set overlay.ofRelation
-row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
+row overlay.ofRelation.adjective | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:g
+  reads: detail:relation | key overlay:of_relation:adjective
   prefer: slot afterHost | realizer relationWord
   also cites: of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations
   accept: zazozon dahebal gobom blalazun vayebel.
   teach: zazozon dahebal gobom blalazun vayebel. ; zazozon dedodal gadam bledudal vayebel. ; zazozon dohahal gulom blulol vayebel. ; zalazun gaham blazahol vowurol. ; zazozon dugewel guvam blayan vayebel. ; zazozon danal gehugom blalazun vayebel. ; zual gobom bluvayal vezuvel. ; zual gaham blanaham vowurol. ; zazozon dobodel gozowum vayebel.
-row overlay.partOf.h | word | allowed
+row overlay.partOf.adverb | word | allowed
   slot: h root partOf {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   prefer: slot detailsBefore
   also cites: of-relations.md#of-relations
   accept: zazozon hobom bleguval vudurol.
   teach: zazozon hobom bleguval vudurol.
-row overlay.contents.h | word | allowed
+row overlay.contents.adverb | word | allowed
   slot: h root contents {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zazozon hadam bledudal vobuvul.
   teach: zazozon hadam bledudal vobuvul.
-row overlay.material.h | word | allowed
+row overlay.material.adverb | word | allowed
   slot: h root material {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   also cites: of-relations.md#of-relations
   accept: zazozon hulom blulol vaguyel.
   teach: zazozon hulom blulol vaguyel.
-row overlay.origin.h | word | allowed
+row overlay.origin.adverb | word | allowed
   slot: h root origin {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zalazun haham blazahol vowurol.
   teach: zalazun haham blazahol vowurol.
-row overlay.depiction.h | word | allowed
+row overlay.depiction.adverb | word | allowed
   slot: h root depiction {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zazozon huvam blalazun vubewol.
   teach: zazozon huvam blalazun vubewol.
 -->
@@ -79,9 +79,9 @@ row overlay.depiction.h | word | allowed
 stamp: #of-relations | rows b75a4a73fa00 | prose b3b7c861a93a | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/topic.ts)
 form hehugom = about | job about | set overlay.ofRelation
-row overlay.about.h | word | allowed
+row overlay.about.adverb | word | allowed
   slot: h root about {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-question, of-relations.md#of-relations, of-relations.md#of-relations
   accept: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.
   teach: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel. ; zazozon vezuyol. yel hehugom blar. ; zazozon vezuyol hehugom blalazun bahelan.

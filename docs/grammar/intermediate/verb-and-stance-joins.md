@@ -62,13 +62,13 @@ row sentence.vpCoordPart.vpItemUnit | placement | allowed
   also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
   teach: zazozon vowurol dahelan vayebel val. ; zazozon vowurol bahelan vezuyol val. ; zazozon vowurol al blahaham vezuvel val.
-row sentence.vpItemUnit.dCoord | placement | allowed
+row sentence.vpItemUnit.objectCoord | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:vp
   prefer: realizer clauseVerb
   accept: zazozon vowurol dahelan vayebel val.
   teach: zazozon vowurol dahelan vayebel val. ; dabedal vugudol daledel vozedal val.
-row sentence.vpItemUnit.bCoord | placement | allowed
+row sentence.vpItemUnit.extraNounCoord | placement | allowed
   template: [list] items:b+
   reads: structure | key unit:vp
   accept: zazozon vowurol bahelan vezuyol val.
@@ -93,7 +93,7 @@ row sentence.vJoinClose.sharedAfterJoin | placement | allowed
 row sentence.sharedAfterJoin.hUnitRule | placement | allowed
   template: [list] shared:h
   at: afterListJoin
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   prefer: realizer plainWord
   accept: zazozon vowurol veruvol val hahunom.
   teach: zazozon vowurol veruvol val hahunom.
@@ -294,7 +294,7 @@ rows: 2 (src/grammar/joins/verbs.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.hCoord.hCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thahum blerulal thohem blalazun thol. ; zazozon vowurol thahum blerulal thal.
@@ -377,7 +377,7 @@ stamp: #stance-join-before-barl | rows 5d3b3e9937f4 | prose 60004d97dd2c | confi
 rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.hCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
-  reads: detail:adverb | key unit:h
+  reads: detail:adverb | key unit:adverb
   also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
   teach: zazozon vowurol thahum thul blarl zalazun veruvol.

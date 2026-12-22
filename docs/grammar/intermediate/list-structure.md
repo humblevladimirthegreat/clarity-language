@@ -236,9 +236,9 @@ stamp: #respectively | rows 1eaa95886480 | prose 518237bb313f | confirmed by age
 rows: 6 (src/grammar/joins/structure.ts)
 form wubam = respectively | job respectively | set overlay.pairing
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
-row overlay.respectively.w | word | allowed
+row overlay.respectively.nextDescriber | word | allowed
   slot: w root respectively {overlay.pairing}
-  reads: link | key overlay:pairing:w
+  reads: link | key overlay:pairing:nextDescriber
   solve: fn Translator.verbJoin | heads T[v] over verb :- member(ls(Id, P), X, k)
   also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.

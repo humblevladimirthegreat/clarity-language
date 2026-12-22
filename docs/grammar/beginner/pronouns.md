@@ -197,17 +197,17 @@ row pointer.scope.u | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel.
-row pointer.part.z | word | allowed
+row pointer.part.subject | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuzer veruvol.
   teach: zazozon dalazun vayebel. zwuzer veruvol.
-row pointer.part.d | word | allowed
+row pointer.part.object | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
   teach: zazozon dalazun vayebel. zwuder veruvol.
-row pointer.part.b | word | allowed
+row pointer.part.extraNoun | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: pronouns.md#role-pointers
   accept: zazozon vezuyol balazun. zwuber veruvol.

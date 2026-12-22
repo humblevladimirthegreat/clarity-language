@@ -50,7 +50,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h`{d
 stamp: #only-when-never-hal | rows a5c8fd8febcb | prose 95a0a9310930 | confirmed by agent 2026-12-18, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
-family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:w/adjective
+family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:nextDescriber/adjective
   in a short reply: carried
   boundary: outerFrames
 row word.reading.restrictor | word | allowed

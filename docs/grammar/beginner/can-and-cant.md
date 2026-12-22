@@ -43,7 +43,7 @@ stamp: #ability | rows 6965815c2b62 | prose c2868fe7af6e | confirmed by agent 20
 rows: 5 (src/grammar/intention/ability.ts)
 form ability / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form ability | set parser.WORD_READING_CONSTRUCTIONS
-family ability | seat body | order text | forms lexReading:ability/clause, xFamily:ability/word, overlay:ability:h/clause, overlay:ability:w/adjective
+family ability | seat body | order text | forms lexReading:ability/clause, xFamily:ability/word, overlay:ability:adverb/clause, overlay:ability:nextDescriber/adjective
   in a short reply: carried
   boundary: outerFrames
 row word.xFamily.ability | word | allowed
@@ -210,22 +210,22 @@ Two more, with other people and another verb:
 stamp: #ability-fallback | rows b814d1a8c79a | prose ae795605986d | confirmed by agent 2026-12-22, prose unchanged
 rows: 8 (src/grammar/intention/ability.ts)
 form hodam / wodam / vodam = ABIL | job ability | set overlay.ability
-row overlay.ability.h | word | allowed
+row overlay.ability.adverb | word | allowed
   slot: h root ability {overlay.ability}
-  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  reads: frame:ability | family ability | reach clause | key overlay:ability:adverb
   solve: fn abilityOf | [term] holds(able(V, T)) :- on(Id). % trace Id [program] holds(able(a, T)) :- holds(T), abl(T). % trace able [program] clash(able(u, T)) :- holds(able(a, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(o, T)), holds(able(u, T)). [program] clash(able(u, T)) :- holds(able(e, T)), holds(able(u, T)). [program] clash(able(e, T)) :- holds(able(a, T)), holds(able(e, T)), fired(R, able(a, T)), R != able. [quality] holds(able(a, A)) :- holds(Q), asact(Q, A). % trace able
   also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon hodaxol.
   teach: zazozon hodaxol. ; zazozon hodaxol dodozel vowurol.
-row overlay.ability.w | word | allowed
+row overlay.ability.nextDescriber | word | allowed
   slot: w root ability {overlay.ability}
-  reads: frame:ability | family ability | reach adjective | key overlay:ability:w
+  reads: frame:ability | family ability | reach adjective | key overlay:ability:nextDescriber
   also cites: can-and-cant.md#ability-fallback
   accept: zazozon dogozel wodaxam guzemel vayebel.
   teach: zazozon dogozel wodaxam guzemel vayebel.
-row overlay.ability.v | word | allowed
+row overlay.ability.verb | word | allowed
   slot: v root ability {overlay.ability}
-  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  reads: frame:ability | family ability | reach clause | key overlay:ability:adverb
   also cites: can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
   accept: zazozon vodaxol.
   teach: zazozon vodaxol. ; zazozon vodaxol. zalazun vodaxor.
@@ -243,7 +243,7 @@ row odaEnding | word | allowed | rejects odaEnding
   reject: zazozon hodaxan.
 row token.clauseAdverb | word | allowed
   slot: h
-  reads: frame:ability | family ability | reach clause | key overlay:ability:h
+  reads: frame:ability | family ability | reach clause | key overlay:ability:adverb
   prefer: slot late
   also cites: can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs, can-and-cant.md#intention-adverbs
   accept: zazozon hodaxol.

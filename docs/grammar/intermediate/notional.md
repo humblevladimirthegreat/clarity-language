@@ -35,7 +35,7 @@ rows: 3 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
 form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
-family notional | seat body | order text | forms overlay:notional:th/clause, overlay:notional:w/adjective
+family notional | seat body | order text | forms overlay:notional:stance/clause, overlay:notional:nextDescriber/adjective
   covers: view (premises wrapped)
   carries: supposition
   in a short reply: dropped
@@ -107,9 +107,9 @@ rows: 1 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
 form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
-row overlay.notional.th | word | allowed | each member of overlay.notional
+row overlay.notional.stance | word | allowed | each member of overlay.notional
   slot: th {overlay.notional}
-  reads: frame:notional | family notional | reach clause | key overlay:notional:th
+  reads: frame:notional | family notional | reach clause | key overlay:notional:stance
   prefer: implied when absent: carried
   solve: fn wrapOf
   also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional

@@ -48,12 +48,12 @@ Neither word says when anything happened, so use them alongside a channel or a w
 stamp: #residue | rows 25d5fee4c47a | prose e61a3d6f60fc | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/residue/core.ts)
 form haram = RESIDUE | job residue | set overlay.residue
-family residue | seat body | order text | forms overlay:residue:h/clause, overlay:residue:w/adjective, overlay:former_climate:h/clause, overlay:former_climate:w/adjective
+family residue | seat body | order text | forms overlay:residue:adverb/clause, overlay:residue:nextDescriber/adjective, overlay:former_climate:adverb/clause, overlay:former_climate:nextDescriber/adjective
   in a short reply: carried
   boundary: outerFrames
-row overlay.residue.h | word | allowed
+row overlay.residue.adverb | word | allowed
   slot: h root residue {overlay.residue}
-  reads: frame:residue | family residue | reach clause | key overlay:residue:h
+  reads: frame:residue | family residue | reach clause | key overlay:residue:adverb
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
   also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
@@ -106,9 +106,9 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 stamp: #former-climate | rows fa18b7a148d4 | prose 1bec8dcdb152 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/residue/core.ts)
 form helam = FORMER | job former | set overlay.formerClimate
-row overlay.former.h | word | allowed
+row overlay.former.adverb | word | allowed
   slot: h root former {overlay.formerClimate}
-  reads: frame:residue | family residue | reach clause | key overlay:former_climate:h
+  reads: frame:residue | family residue | reach clause | key overlay:former_climate:adverb
   solve: fn climateOf | holds(former(T)) :- on(Id). % trace Id
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
   also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate

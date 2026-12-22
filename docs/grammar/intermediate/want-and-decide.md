@@ -50,9 +50,9 @@ rows: 1 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | job wantLasting | set overlay.want
 form thalom = WANT-these-days | job wantTheseDays | set overlay.want
 form thalor = WANT-passing | job wantPassing | set overlay.want
-row overlay.want.th | word | allowed | each member of overlay.want
+row overlay.want.stance | word | allowed | each member of overlay.want
   slot: th {overlay.want}
-  reads: frame:intention | family intention | reach clause | key overlay:want:th
+  reads: frame:intention | family intention | reach clause | key overlay:want:stance
   prefer: slot late
   also cites: review-intermediate.md#intermediate-pick-one, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#whose-intention
   accept: zuwen th{member} vowurol.
@@ -165,9 +165,9 @@ rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | job decisionIrreversible | set overlay.decision
 form thogem = DECISION | job decision | set overlay.decision
 form thoger = DECISION-temporary | job decisionTemporary | set overlay.decision
-row overlay.decision.th | word | allowed | each member of overlay.decision
+row overlay.decision.stance | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
-  reads: frame:intention | family intention | reach clause | key overlay:decision:th
+  reads: frame:intention | family intention | reach clause | key overlay:decision:stance
   prefer: slot late
   also cites: review-intermediate.md#intermediate-what-changes, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability
   accept: zuwen th{member} vowurol.

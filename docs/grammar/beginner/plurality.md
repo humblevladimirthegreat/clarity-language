@@ -34,49 +34,49 @@ English *they* and *the Smiths* often mean a named person plus people around the
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #associative | rows 428c19bcc4e9 | prose 8a7ba0b16892 | confirmed by agent 2026-12-22, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
-row word.plural.z | word | allowed
+row word.plural.subject | word | allowed
   slot: z
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol. ; zanalx gerulol. ; zogozelx gragel
-row word.plural.d | word | allowed
+row word.plural.object | word | allowed
   slot: d
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#person-role-x
   accept: zazozon dodozelx vayebel.
   teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel. ; zazozon duwenx vayebel. ; zazozon dawanx vayebel.
-row word.plural.b | word | allowed
+row word.plural.extraNoun | word | allowed
   slot: b
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#associative
   accept: zazozon vezuyol balazunx.
   teach: zazozon vezuyol balazunx.
-row word.plural.v | word | allowed
+row word.plural.verb | word | allowed
   slot: v
   reads: label | key word:plural
   also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, universals-domains.md#universals-domains-generics
   accept: zazozonx vozuyelx.
   teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx. ; zahelan vozuyelx. ; zazozon zalazun zal dogozelx gragel vayebel. ; zazozon zalazun zal dogozelx gragel vayebelx. ; zual gogozel vehohelx.
-row word.plural.g | word | allowed
+row word.plural.adjective | word | allowed
   slot: g
   reads: label | key word:plural
   also cites: collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonalx garolemx.
   teach: zavonalx garolemx.
-row word.plural.y | word | allowed
+row word.plural.act | word | allowed
   slot: y
   reads: label | key word:plural
   also cites: collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yazozonx.
   teach: yazozonx. ; yogozenx. ; yawanx. ; yazozon. yazozorx.
-row word.plural.x | word | allowed
+row word.plural.joiner | word | allowed
   slot: x
   reads: label | key word:plural
   also cites: topic.md#topic-groups, topic.md#topic-groups
   accept: xazozonx zazozon vowurol.
   teach: xodozelx zazozon dalen vayebel.
-row word.plural.th | word | allowed
+row word.plural.stance | word | allowed
   slot: th
   reads: label | key word:plural
   also cites: holder.md#naming-a-holder

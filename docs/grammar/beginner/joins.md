@@ -88,19 +88,19 @@ row joinSeries.and | word | allowed
   also cites: joins.md#and-lists-a, joins.md#standalone-phrase, joins.md#standalone-phrase, restrictors.md#only-when-never-hal, collectives.md#associate-set-resolution
   accept: zodozel zogozel zal vowurol.
   teach: zazozon zalazun zal vowurol. zwuzer vehohel. ; zazozon zal vowurol. ; zazozon dogozel dal vayebel. ; zazozon zalazun zal vowurol.
-row sentence.zCoord.zCoordPart | placement | allowed
+row sentence.subjectCoord.subjectCoordPart | placement | allowed
   template: [list] items:z* join:(z {parser.JOIN_SERIES})
   reads: structure | key unit:np
   also cites: joins.md#and-lists-a, list-structure.md#fence-nesting, list-structure.md#fence-nesting, rank-joins.md#rank-single-standalone, join-limits.md#rare-arities-and-edge-readings, join-limits.md#rare-arities-and-edge-readings
   accept: zodozel zogozel zal vowurol.
   teach: zodozel zogozel zal ; zedudal zogudal zel zowulal zal ; zedudal zogudal zal zowulal zel ; zazozon zol ; zol
-row sentence.zCoordPart.npConjunct | placement | allowed
+row sentence.subjectCoordPart.npConjunct | placement | allowed
   template: [list] items:z+
   reads: structure | key unit:np
   also cites: list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel zal vowurol.
   teach: zodozel zogozel zal ; zodozel gamahum zogozel zal ; glamahum zodozel zogozel zal
-row sentence.zCoordPart.npJoinClose | placement | allowed
+row sentence.subjectCoordPart.npJoinClose | placement | allowed
   template: [list] join:(z {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
@@ -199,29 +199,29 @@ row word.reading.join | word | allowed
   also cites: joins.md#joins
   accept: zodozel zogozel zal vowurol.
   teach: zodozel zogozel zal ; zazozon dodozel dogozel dal vayebel.
-row sentence.dCoord.dCoordPart | placement | allowed
+row sentence.objectCoord.objectCoordPart | placement | allowed
   template: [list] items:d* join:(d {parser.JOIN_SERIES})
   reads: structure | key unit:np
   also cites: joins.md#right-close
   accept: zazozon dodozel dogozel dal vayebel.
   teach: zazozon dodozel dogozel dal vayebel.
-row sentence.bCoord.bCoordPart | placement | allowed
+row sentence.extraNounCoord.extraNounCoordPart | placement | allowed
   template: [list] items:b* join:(b {parser.JOIN_SERIES})
   reads: structure | key unit:np
   also cites: joins.md#right-close
   accept: zazozon vezuyol balazun bahelan bal.
   teach: zazozon vezuyol balazun bahelan bal.
-row sentence.dCoordPart.npConjunct | placement | allowed
+row sentence.objectCoordPart.npConjunct | placement | allowed
   template: [list] items:d+
   reads: structure | key unit:np
   accept: zazozon dodozel dogozel dal vayebel.
   teach: zazozon dodozel dogozel dal vayebel.
-row sentence.bCoordPart.npConjunct | placement | allowed
+row sentence.extraNounCoordPart.npConjunct | placement | allowed
   template: [list] items:b+
   reads: structure | key unit:np
   accept: zazozon vezuyol balazun bahelan bal.
   teach: zazozon vezuyol balazun bahelan bal.
-row sentence.dCoordPart.npJoinClose | placement | allowed
+row sentence.objectCoordPart.npJoinClose | placement | allowed
   template: [list] join:(d {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
@@ -229,7 +229,7 @@ row sentence.dCoordPart.npJoinClose | placement | allowed
   accept: zazozon dodozel dogozel dal vayebel.
   teach: zazozon dodozel dogozel dal vayebel.
   reject: zazozon dal dodozel dogozel vayebel. (leftFence)
-row sentence.bCoordPart.npJoinClose | placement | allowed
+row sentence.extraNounCoordPart.npJoinClose | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
@@ -416,13 +416,13 @@ This `e`{data-form=parser.JOIN_SERIES.or-exactly-one} is the same `e`{data-form=
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #standalone-phrase | rows 7126ab67b4d9 | prose 0867510bbcaf | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/joins/lists.ts)
-row sentence.dCoordPart.standaloneJoin | placement | allowed
+row sentence.objectCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(d {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   also cites: joins.md#standalone-phrase, joins.md#standalone-phrase
   accept: zazozon dal vayebel.
   teach: zazozon dal vayebel. ; zazozon dam vayebel.
-row sentence.bCoordPart.standaloneJoin | placement | allowed
+row sentence.extraNounCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   also cites: fill-ask-jobs.md#where
@@ -527,7 +527,7 @@ row sentence.gJoinClose.JoinG | word | allowed
   reads: structure | key wordFamily:joinMarker
   accept: zazozon gamahum gul.
   teach: gamahum gul
-row sentence.zCoordPart.standaloneJoin | placement | allowed
+row sentence.subjectCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(z {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   accept: zul vowurol.

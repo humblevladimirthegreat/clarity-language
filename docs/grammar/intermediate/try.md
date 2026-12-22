@@ -43,9 +43,9 @@ rows: 1 (src/grammar/intention/core.ts)
 form howal = ATTEMPT-committed | job attemptCommitted | set overlay.attempt
 form howam = ATTEMPT-real-go | job attemptRealGo | set overlay.attempt
 form howar = ATTEMPT-trial | job attemptTrial | set overlay.attempt
-row overlay.attempt.h | word | allowed | each member of overlay.attempt
+row overlay.attempt.adverb | word | allowed | each member of overlay.attempt
   slot: h {overlay.attempt}
-  reads: frame:intention | family intention | reach clause | key overlay:attempt:h
+  reads: frame:intention | family intention | reach clause | key overlay:attempt:adverb
   prefer: slot late
   also cites: try.md#fallback, try.md#trying, try.md#trying, try.md#trying, try.md#trying, try.md#fallback
   accept: zazozon h{member} varuyol.

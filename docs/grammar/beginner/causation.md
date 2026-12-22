@@ -40,7 +40,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #if | rows af5ff7c8890b | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/hinge.ts)
-family hinge | seat body | order text | forms overlay:clause_hinge:th/clause, overlay:clause_hinge:g/noun, overlay:clause_hinge:h/clause, overlay:cause:th/clause, overlay:cause:w/adjective
+family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause, overlay:clause_hinge:adjective/noun, overlay:clause_hinge:adverb/clause, overlay:cause:stance/clause, overlay:cause:nextDescriber/adjective
   composes with: holder, stance.may
   in a short reply: dropped
   boundary: outerFrames
@@ -50,18 +50,18 @@ pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may
 stamp: #if | rows 7069e01f060b | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
-row overlay.if.th | word | allowed
+row overlay.if.stance | word | allowed
   slot: th root if {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
   also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#unless-and-even-if, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thohem blerulal.
   teach: zazozon vowurol thohem blerulal. ; thohem blerulal zazozon vowurol. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; zalazun vehohel thohem blarl zazozon thomam vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem ; zual gogozel vezuvel thohem blarl zogozer guzemel. ; zazozon vowurol thohem blarl zalazun vezuvel. ; zazozon vowurol thohem blurl zalazun vezuvel. ; zual geyel gwozeduyol thohem blarl zeyer veduyol. ; thubol zual gogozel vezuvel thohem blarl zogozer guzemel.
-row overlay.if.g | word | allowed
+row overlay.if.adjective | word | allowed
   slot: g root if {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   solve: fn nounHinge
   also cites: causation.md#if
   accept: zerulal gohem blugalal.
@@ -160,22 +160,22 @@ stamp: #only-if | rows da5c67c57ef8 | prose dfc0973d7781 | confirmed by agent 20
 rows: 3 (src/grammar/causation/core.ts)
 form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
 form thewum = iff | job iff | set overlay.clauseHinge
-row overlay.onlyIf.th | word | allowed
+row overlay.onlyIf.stance | word | allowed
   slot: th root onlyIf {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   also cites: causation.md#only-if, causation.md#only-if, causation.md#only-if, because-and-iff.md#choosing-a-hinge
   accept: zazozon vowurol thebem blerulal.
   teach: zazozon vowurol thebem blerulal.
-row overlay.onlyIf.g | word | allowed
+row overlay.onlyIf.adjective | word | allowed
   slot: g root onlyIf {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: causation.md#only-if, causation.md#only-if
   accept: zerulal gebem blugalal.
   teach: zerulal gebem blugalal.
-row overlay.iff.th | word | allowed
+row overlay.iff.stance | word | allowed
   slot: th root iff {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   also cites: causation.md#only-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thewum blerulal.

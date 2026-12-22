@@ -34,17 +34,17 @@ English *makes it happen* can name how a result comes about or the one who makes
 stamp: #mechanism | rows 171299d0b0e9 | prose e57053e9651b | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thewom / wewom = CAUSE | job cause | set overlay.cause
-row overlay.cause.th | word | allowed
+row overlay.cause.stance | word | allowed
   slot: th root cause {overlay.cause}
-  reads: frame:hinge | family hinge | reach clause | key overlay:cause:th
+  reads: frame:hinge | family hinge | reach clause | key overlay:cause:stance
   solve: fn causeOf
   solve: fn causeOf
   also cites: cause.md#make, cause.md#cause-sitting, cause.md#mechanism, cause.md#mechanism, cause.md#mechanism, cause.md#make, cause.md#make, cause.md#make, cause.md#make, cause.md#mechanism, usually-vs-must.md#how-things-work
   accept: zalazun vobuvul thewom thahum blavulul.
   teach: zalazun vobuvul thewom thahum blavulul. ; zazozon vowurol thewom thohem blerulal. ; zalazun vezuyol thewom blazozon. ; zuwovol vezohul thewom thahum blalazun. ; zazozon vowurol thewom thahum blerulal. ; zalazun vezuyol thewom thohem blarl zazozon vezuyol. ; zual gogozel vezuvel thewom thohem blarl zogozer guzemel.
-row overlay.cause.w | word | allowed
+row overlay.cause.nextDescriber | word | allowed
   slot: w root cause {overlay.cause}
-  reads: frame:hinge | family hinge | reach adjective | key overlay:cause:w
+  reads: frame:hinge | family hinge | reach adjective | key overlay:cause:nextDescriber
   also cites: cause.md#mechanism, cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
   teach: zazozon wewom gelunem vowurol.

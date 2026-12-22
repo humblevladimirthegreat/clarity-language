@@ -49,7 +49,7 @@ row word.xFamily.role | word | allowed
   accept: zwuzeduyol
   teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
   reject: zodozwuzeduyol vezuvel.
-row role.part.z | word | allowed
+row role.part.subject | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwuzeduyol veruvol.
   teach: zwuzeduyol veruvol.
@@ -191,7 +191,7 @@ When no earlier sentence has that stem, `-r`{data-form=parser.WORD_ENDING_CONSTR
 stamp: #the-undergoer-d | rows 8d88ad4028d2 | prose f62d389c21b3 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row role.part.d | word | allowed
+row role.part.object | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-extra-b-party-b
   accept: zazozon dogozel vayebel. zwudayeber veruvol.
@@ -235,7 +235,7 @@ In the next example the role compound is itself a direct object, so it starts wi
 stamp: #the-extra-b-party-b | rows c937492bc476 | prose 3133951eea79 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row role.part.b | word | allowed
+row role.part.extraNoun | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon vezuyol. zwubezuyor veruvol.

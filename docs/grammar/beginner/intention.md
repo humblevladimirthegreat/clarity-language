@@ -41,12 +41,12 @@ form thagom = plan-itinerary | job planItinerary | set overlay.plan
 form thagol = plan-atlas | job planAtlas | set overlay.plan
 form ago
 form oge
-family intention | seat body | order text | forms overlay:plan:th/clause, overlay:decision:th/clause, overlay:attempt:h/clause, overlay:want:th/clause
+family intention | seat body | order text | forms overlay:plan:stance/clause, overlay:decision:stance/clause, overlay:attempt:adverb/clause, overlay:want:stance/clause
   in a short reply: carried
   boundary: outerFrames
-row overlay.plan.th | word | allowed | each member of overlay.plan
+row overlay.plan.stance | word | allowed | each member of overlay.plan
   slot: th {overlay.plan}
-  reads: frame:intention | family intention | reach clause | key overlay:plan:th
+  reads: frame:intention | family intention | reach clause | key overlay:plan:stance
   prefer: slot late
   solve: fn wrapOf | holds(W(T)) :- on(Id).
   also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, try.md#trying, try.md#fallback

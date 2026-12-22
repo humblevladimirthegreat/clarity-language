@@ -65,14 +65,14 @@ form thebar = REPORTED.weak | job reportedWeak | set overlay.evidential
 form thabem = INTUITION | job intuition | set overlay.evidential
 form thabel = INTUITION.strong | job intuitionStrong | set overlay.evidential
 form thaber = INTUITION.weak | job intuitionWeak | set overlay.evidential
-row overlay.evidential.th | word | allowed | each member of overlay.evidential
+row overlay.evidential.stance | word | allowed | each member of overlay.evidential
   slot: th {overlay.evidential}
-  reads: frame:stance | family stance | reach clause | key overlay:evidential:th
+  reads: frame:stance | family stance | reach clause | key overlay:evidential:stance
   prefer: implied when absent: carried | realizer sourceOf
-  solve: takes overlay:evidential:th, lexReading:number:th, carry:channel | no rule of its own
+  solve: takes overlay:evidential:stance, lexReading:number:stance, carry:channel | no rule of its own
   solve: fn groundsOf
   solve: fn channelFacts | [source] source(Id, S) :- on(Id). [at] at(Id, When) :- on(Id).
-  solve: takes overlay:evidential:th | no rule of its own
+  solve: takes overlay:evidential:stance | no rule of its own
   also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, evidentiality.md#deduction
   accept: zazozon th{member} vowurol.
   teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol. ; yel zalazun varuyol. thebam. ; verulal thubol th+50. ; zalazun thebar th+99 vudurul. ; zalazun thebam blazozon vudurul. ; zalazun thugem blugewel vezuvel. ; zalazun thebam blazozon vezuyol bahelan. ; zalazun thebam threbal vudurul. ; zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar. ; yel thubom blral verulal. ; zezuyol wawethumel goyom thevum blrul. ; zalazun thebam vudurul thahum blarl zazozon vowurol. ; zalazun thebam vudurul thahum blarl zazozon thugem vowurol. ; thahum blarth zalazun vabuvul theyom. ; zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zazozon veduyol thanam thewum blarl zazozon gwozeduyol. ; zazozon veduyol vul thanam thohem blarl zazozon vezuvel.

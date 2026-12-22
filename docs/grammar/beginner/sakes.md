@@ -270,7 +270,7 @@ form thodem = pleasure | job pleasure | set overlay.sake
 form thobam = physical | job physical | set overlay.sake
 form thowem = understanding | job understanding | set overlay.sake
 form thudam = sake | job anySake | set overlay.sake
-family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:g/noun, xFamily:sake/clause, overlay:sake:th/clause, overlay:sake:w/adjective, overlay:stimulus:g/noun
+family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:adjective/noun, xFamily:sake/clause, overlay:sake:stance/clause, overlay:sake:nextDescriber/adjective, overlay:stimulus:adjective/noun
   in a short reply: carried
   boundary: outerFrames
 row sakeSlot | word | allowed | rejects sakeSlot
@@ -306,9 +306,9 @@ row word.reading.sake | word | allowed
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar. ; zanal guwatham. ; zohahal guwatham. ; zuwen vezuyol thuwathal thawethom. ; yel zazozon vowurol thobatham.
-row overlay.sake.th | word | allowed | each member of overlay.sake
+row overlay.sake.stance | word | allowed | each member of overlay.sake
   slot: th {overlay.sake}
-  reads: frame:sake | family sake | reach clause | key overlay:sake:th
+  reads: frame:sake | family sake | reach clause | key overlay:sake:stance
   also cites: sakes.md#word-shape
   accept: zuwen vudurol thunatham thodethar.
   teach: zuwen vudurol thunatham thodethar. ; zuwen varuyol thurotham. ; zazozon vahuyal buwen thawetham. ; zuwen veduyol balazun thewatham. ; zuwen vazuvol thobathal. ; zuwen veluyol thowetham. ; zazozon vozuyel thudatham. ; zazozon vezuyol thuwatham.
@@ -395,15 +395,15 @@ form wobam = physical | job physical | set overlay.sake
 form wowem = understanding | job understanding | set overlay.sake
 form wudam = sake | job anySake | set overlay.sake
 form goyom = stimulus | job stimulus | set overlay.stimulus
-row overlay.sake.w | word | allowed | each member of overlay.sake
+row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
-  reads: frame:sake | family sake | reach adjective | key overlay:sake:w
+  reads: frame:sake | family sake | reach adjective | key overlay:sake:nextDescriber
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
   accept: zobeval wuwatham goyom.
   teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom. ; zedudal wodetham gohamul.
-row overlay.stimulus.g | word | allowed
+row overlay.stimulus.adjective | word | allowed
   slot: g root stimulus {overlay.stimulus}
-  reads: frame:sake | family sake | reach noun | key overlay:stimulus:g
+  reads: frame:sake | family sake | reach noun | key overlay:stimulus:adjective
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, sakes.md#personal-possession
   accept: zewal goyom.
   teach: zanal wuwatham goyom.

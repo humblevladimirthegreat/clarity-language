@@ -64,17 +64,17 @@ stamp: #mention | rows a3c17ba6cdbf | prose 4f19ad6678ba | confirmed by agent 20
 rows: 4 (src/grammar/spans/words.ts)
 form gegol = MENTION | job mention | set overlay.mention
 form gegon = NAME.MENTION | job nameMention | set overlay.mention
-row overlay.mention.g | word | allowed
+row overlay.mention.adjective | word | allowed
   slot: g root mention {overlay.mention}
-  reads: structure | edge lexReading:mention | key overlay:mention:g
+  reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
-row overlay.nameMention.g | word | allowed
+row overlay.nameMention.adjective | word | allowed
   slot: g root nameMention {overlay.mention}
-  reads: structure | edge lexReading:mention | key overlay:mention:g
+  reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
