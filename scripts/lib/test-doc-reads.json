@@ -6181,7 +6181,7 @@
     "tracked": true
   },
   "src/interpret/solve-places.test.ts": {
-    "hash": "9746d4929c2c",
+    "hash": "f88129532d89",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6426,7 +6426,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "22f257f9144b",
+    "hash": "fd9101c41876",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
