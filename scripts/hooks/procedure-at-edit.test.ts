@@ -189,6 +189,8 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`UPDATE_GOLDEN=1 npm test -- src\/grammar\/expand-rows\.test\.ts`/);
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
+    assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /in a unit worktree without `--render`/);
   });
 
   it("warns an edit of a site component or module, not its tests, how to probe the site in a browser", () => {

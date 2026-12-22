@@ -98,7 +98,10 @@ export const WARNINGS = [
     text:
       "grammar-row-edit: before the scoped verify, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
-      "`confirm (N):` line, read those sections, then run that line, and start `npm run verify -- --changed` only in a later call.",
+      "`confirm (N):` line, read those sections, then run that line. After each row edit, a fix after a failed verify included, start the verify as " +
+      "`npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed` (in a unit worktree " +
+      "without `--render`, since stale blocks are expected there): the first command takes seconds and fails on a cite with no teaching witness, a " +
+      "stale stamp or a sentence with no verdict, so read its log when the verify does not start. Redirect it, never pipe it: a pipe hides its exit code.",
   },
   {
     id: "site-probe",
