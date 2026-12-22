@@ -271,14 +271,16 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match((await run("probe", "--possible", file)).stdout, /^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m);
     });
 
-    it("a question is asked by the speaker a Name: line set before it, so its I is that speaker's", async () => {
+    it("a question is asked by the speaker a Name: line set before it, so its I is that speaker's, in a dependent too", async () => {
       const askerFile = join(dir, "probe-asker.txt");
-      const text = ["--- mine", "Bo: zuwen vowurol.", "? yel zuwen vowurol.", "--- another's", "Bo: zuwen vowurol.", "Cy: zazozon vowurol.", "? yel zuwen vowurol."].join("\n");
+      const dependent = "zalazun vowurol thovam blarl zuwen vehohel.";
+      const text = ["--- mine", "Bo: zuwen vowurol.", "? yel zuwen vowurol.", "--- another's", "Bo: zuwen vowurol.", "Cy: zazozon vowurol.", "? yel zuwen vowurol.", "--- dependent", `Bo: ${dependent}`, `? yel ${dependent}`].join("\n");
       writeFileSync(askerFile, text);
-      assert.deepEqual(parseProbe(text).map((c) => c.questions[0]!.asker), ["Bo", "Cy"]);
-      const [mine, another] = (await run("probe", askerFile)).stdout.split(/^(?====)/m);
+      assert.deepEqual(parseProbe(text).map((c) => c.questions[0]!.asker), ["Bo", "Cy", "Bo"]);
+      const [mine, another, nested] = (await run("probe", askerFile)).stdout.split(/^(?====)/m);
       assert.match(mine!, /^\? yel zuwen vowurol\. -> yes because t:0\.0$/m);
       assert.match(another!, /^\? yel zuwen vowurol\. -> unknown$/m);
+      assert.match(nested!, /^\? yel zalazun vowurol thovam blarl zuwen vehohel\. -> yes because t:0\.0$/m);
     });
 
     it("a fill question goes to the fill job: its fillers bracketed, ?~ brave", async () => {

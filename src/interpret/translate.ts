@@ -195,14 +195,16 @@ export class Translator {
 
   /**
    * A reading's turn persons (`turnPersons`): the constants when the turn is not known (a question), but for the asked
-   * reading's speaker, which is its asker's `sp(…)` when `TranslateOptions.asker` names one.
+   * reading's speaker, nested readings too, which is its asker's `sp(…)` when `TranslateOptions.asker` names one.
    */
   persons(reading: Reading | ReadingId): TurnPersons {
     const id = (typeof reading === "string" ? reading : reading.id).split("/")[0]!;
     const at = this.turnOf.get(id);
     const persons = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
     const { asked, asker } = this.options;
-    return !at && asker !== undefined && id === asked ? { ...persons, speaker: speakerId(asker) } : persons;
+    // The asked reading is `?<id>` (solve-questions.ts `prepare`); a reading nested in it keeps `<id>/…` (a dependent's).
+    const isAsked = asked !== undefined && (id === asked || `?${id}` === asked);
+    return !at && asker !== undefined && isAsked ? { ...persons, speaker: speakerId(asker) } : persons;
   }
 
   /** The speaker of a reading's turn as a term (`sp("a")`), or the constant `speaker` when the turn is not known. */
@@ -1382,8 +1384,7 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   for (const reading of allReadings(readings)) {
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
-  }
-  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
+  }  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
   const dropped = dropAsides(readings);
   let program: string;
   try {
