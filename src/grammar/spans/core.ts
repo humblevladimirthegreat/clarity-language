@@ -496,10 +496,11 @@ export const grammar = {
         "zazozon d[onuren alazun] vezuyol.",
         "y@[azozon alazun].",
         "zazozon d<tree> vezuyol.",
-        // wording with a `>`, which `<…>` cannot hold, is quoted as written (say-people-places.md#literal-content)
-        "zahelan d[code > 1] vezuyol.",
+        // a bare `>`, which `<…>` cannot hold, stands as written, each foreign word beside it in its own `<…>`
+        // (say-people-places.md#literal-content)
+        "zahelan d[ d<count> > d<1> ] vezuyol.",
       ],
-      reject: ["zazozon d[tree] vezuyol.", "zazozon d[abez] vezuyol.", "y[Wow].", "zazozon d[ zalazun d[tree] vezuyol #] vezuyol."],
+      reject: ["zazozon d[tree] vezuyol.", "zahelan d[hello > there] vezuyol.", "zahelan d[count > 1] vezuyol.", "zazozon d[abez] vezuyol.", "y[Wow].", "zazozon d[ zalazun d[tree] vezuyol #] vezuyol."],
     },
   ],
   families: [
