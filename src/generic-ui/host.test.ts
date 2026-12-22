@@ -4,9 +4,9 @@ import { describe, it } from "node:test";
 import type { Turn } from "../interpret/log.js";
 import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { inProcessAdapter, PURE } from "./adapter.js";
-import { createUiHost, type Application, type CallMade, type RehearsedStep } from "./host.js";
+import { createUiHost, type CallMade, type RehearsedStep } from "./host.js";
 import { loadManifest } from "./manifest.js";
-import { manifestOf, stubApplications, tables } from "./test-apps.js";
+import { stubApplications, tables } from "./test-apps.js";
 
 /** The host is Ezuyon, the person Azozon; *the book* is the post's text, *the file* the file store's own handle. */
 const NAME = "ezuyon";
@@ -146,13 +146,6 @@ describe("the generic UI host: what no function takes is beyond, by name", () =>
     ];
     for (const [text, why] of said) assert.equal(names(await t.say(text))[0], why);
     assert.deepEqual(t.calls, []);
-  });
-
-  it("an act that two applications have, neither of them called", async () => {
-    const { post, calls } = stubApplications();
-    const other: Application = { ...post, manifest: { application: "ovonan", functions: manifestOf("post").functions.map((f) => ({ ...f, application: "ovonan" })) } };
-    const r = await run("yol danal vobohal balazun.", createSession(createUiHost({ applications: [post, other], tables, name: NAME }), tables));
-    assert.deepEqual([r.outcome, names(r)[0], calls], ["beyond", "two applications have this act: obohan send, ovonan send", []]);
   });
 });
 

@@ -174,6 +174,13 @@ export function cascadeStopReply(shape: "standingLoop" | "firingCap", orders: re
   return { ...(firstReply(shape, [draft], tables) ?? { shape, english: draft.english }), because: [...orders] };
 }
 
+/** A host's own question to the person, checked after the player's line `before`: its Ageben line, or the English alone when the gloss does not spell. */
+export function askReply(question: { gloss?: string; english: string }, tables: ClassifyTables, before: string | undefined): Reply {
+  const { gloss, english } = question;
+  const spelled = gloss === undefined ? undefined : firstReply("ask", [{ gloss, english }], tables, before === undefined ? {} : { before });
+  return spelled ?? { shape: "ask", english };
+}
+
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
 export function whichOneDraft(role: ClaimRole): Draft {
   return { gloss: `${frontLeaf(ROLE.act, "question")} | ${frontLeaf(role, "wh")}`, english: "Which one?" };

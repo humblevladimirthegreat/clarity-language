@@ -111,9 +111,10 @@ export type Refusal = { ok: false; reason: string };
 /**
  * The host cannot check a question, and why. With `which`, the term in that role refers to several, and the loop asks
  * *which one?*. Nothing waits on it: the person asks again in short, the act word and the one meant (`yel zazozon.`),
- * which reads as the question with that word put in. A bare `zazozon.` would state the claim, as an answer does.
+ * which reads as the question with that word put in. A bare `zazozon.` would state the claim, as an answer does. `ask` is
+ * a question of the host's own (*which application?*), shown and answered the same way.
  */
-export type HeldRefusal = Refusal & { which?: ClaimRole };
+export type HeldRefusal = Refusal & { which?: ClaimRole; ask?: { gloss?: string; english: string } };
 
 /**
  * A step's question to the person, which ends the turn (interpreter-hosts.md#the-host). `which`: one of `candidates`
@@ -151,7 +152,7 @@ export type Handler<E> = (action: Action<E>) => HandlerResult<E> | Promise<Handl
 export type Verdict =
   | { kind: "yes" | "no" | "unknown"; because: string[] }
   | { kind: "fill"; answers: FillAnswer[]; because: string[] }
-  | { kind: "refused"; reason: string; which?: ClaimRole };
+  | { kind: "refused"; reason: string; which?: ClaimRole; ask?: { gloss?: string; english: string } };
 
 /** One answer to a fill question: the blank's role and the answer, a log term or a held leaf. */
 export type FillAnswer = { at: string; term?: Term; leaf?: { leaf: string; english: string } };

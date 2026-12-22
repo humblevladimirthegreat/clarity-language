@@ -6,6 +6,7 @@ import { ACTION_SENSES, senseLeaf, span } from "../agent/permissions/act.js";
 import type { RoleValue } from "../agent/permissions/command.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
+import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { nameLeaf } from "../realize/words.js";
@@ -49,10 +50,13 @@ export function answerLeaf(v: Value, role: RoleJob, tables: ClassifyTables): { l
   return { leaf: named ?? span(role, show(v)), english: show(v) };
 }
 
-/** Whether `word` is a name word: under a role letter it reads back as a name. */
-export function isNameWord(word: string, tables: ClassifyTables): boolean {
+/** A name word as the term it reads back as under `/z/`; undefined for a word that is no name word. */
+export function nameTerm(word: string, tables: ClassifyTables): Term | undefined {
   const leaf = nameLeaf(ROLE.subject, word, tables);
   const text = leaf && spell({ gloss: `${leaf} | ${senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a name", tables)}`, english: "" }, tables);
   const term = text ? readText(text, tables)[0]?.claim.roles.subject : undefined;
-  return term?.kind === "thing" && term.named;
+  return term?.kind === "thing" && term.named ? term : undefined;
 }
+
+/** Whether `word` is a name word: under a role letter it reads back as a name. */
+export const isNameWord = (word: string, tables: ClassifyTables): boolean => nameTerm(word, tables) !== undefined;

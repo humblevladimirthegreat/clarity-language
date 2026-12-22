@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: narrowing between two applications, and an adapter for a protocol out of process  
+**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: an adapter for a protocol out of process  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
@@ -42,7 +42,7 @@ A role finds its value so:
 - An opaque span is a string, and a number is a number.
 - *You* is the host, and *I* is the person, when the host was given the person's name word.
 - A word that resumes a noun which an earlier sentence describes is found by a query ([a described role](#described)).
-- Any other name, or noun with plain adjectives, is looked up in every application. What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
+- Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
 
 Anything else on the command that no parameter takes is `beyond`, by name: another role, a place with another hook, an adverb, a description the lookup cannot use. So are a command whose doer, or whose call, is someone other than the host.
 
@@ -64,12 +64,35 @@ The query runs once in a command, after [the gate](#the-gate), and its values ar
 | several candidates | asks *which one?*, and a [short reply](interpreter-hosts.md#the-host) picks one by the text it is shown by |
 | no candidate | `refused`, naming the description |
 | an input that several values fit, or none | `refused`, naming the input |
-| no query that fits, or two | `beyond`, naming what nothing yields, or both queries; nothing is called |
+| no query that fits | `beyond`, naming what nothing yields; nothing is called |
+| several queries that fit | narrows them, then asks [*which application?*](#two-applications) |
 | a query whose values the command's tool cannot take | `beyond`, naming the missing step; nothing is called |
 
 Only roles pass to the query. The date of an event narrows nothing, since a yields line has no way to take one, so two files given on two days give *which one?*. Anything else that would be lost makes the turn `beyond`: an adjective on the noun, a place, a denial or another frame that keeps the sentence from being plain.
 
 A scenario shows the query as a step before its act, and calls neither.
+
+## Two applications
+<a id="two-applications"></a>
+
+Applications share roots, so two of them can have the act of one command, or a query for one question or one [described role](#described). The host narrows them, and when more than one is left it asks. It never runs both: an act would happen twice, and nothing yet says when two applications' values are the same thing.
+
+These narrow, in this order (`actsFor` and `queriesFor`, `src/generic-ui/host.ts`; `src/generic-ui/narrow.ts`):
+
+1. **The person names one** in the sentence, as what holds a thing in it, the way a grant [names a folder](agent-permissions.md#sets): `yol danal gwedovonal blobohan vobohal balazun.` (*send Alazun the book that Obohan holds*). The word can sit on any role or on a question's blank, and for a described role on the description or on the command's word. The thing is then looked up only there.
+2. **The records rule one out:** its call lacks a role or takes another kind, it cannot take the value, or the log says that a need of it does not hold. A need that nobody spoke of rules nothing out.
+3. **For a described role,** a query in the application of the act that uses its result comes first.
+4. **The person said which one they want:** their latest wish or decision about the same act, with the application as its doer (`thalom zobohan vobohal.`, *I want Obohan to send*) or as what holds a thing in it. A denied one takes back what they said before of that application. Someone else's wish counts for nothing.
+
+The person's own word comes first because it is about this command, where a ranking is a guess and a wish may be old. A named application that the records would rule out is still the one called, and its own refusal is the turn's. In the same way, records that would rule out every application rule out none: they only tell applications apart, as the host evaluates no needs when there is one application.
+
+**The ask.** *Which application: obohan or ovonan?* (`yel gwedovonal blobohan blovonan blel.`) names each by its name word, and neither is called before the answer. The answer is the same form as a [short reply](interpreter-hosts.md#the-host) (`gwedovonal blobohan.`), and it serves every step of that command and no later command.
+
+- **The act's application is asked for first,** before a query for a described role runs and before *which one?*, since either may follow from it.
+- **Earlier steps of a sequence have run** by then, as with any question a step asks.
+- **A question** is asked again in short, with its act word (`yel gwedovonal blobohan.`), as after *which one?*.
+- **A scenario** shows the step with the applications it would ask about, under `tied`, and asks nothing.
+- **A standing order's firing** is refused, since nobody can answer.
 
 ## What each kind does
 <a id="kinds"></a>
@@ -85,7 +108,7 @@ The reading's [statement kind](interpreter.md#statement-kinds) picks what the ho
 | fact, decision, wish | is logged |
 | scenario | on the host's own act, answers with the steps the act would take, by the evaluator's `plan`, and runs none; any other scene is logged |
 
-A question that no query fits, or that carries a frame, a detail or [a described role](#described), is the log's alone, since the query would drop it. An input that several values fit asks *which one?*, and the person [asks again in short](interpreter-hosts.md#the-host). An act that two applications have is `beyond`, and so is a question that two queries answer, each naming both: neither is called.
+A question that no query fits, or that carries a frame, a detail or [a described role](#described), is the log's alone, since the query would drop it. An input that several values fit asks *which one?*, and the person [asks again in short](interpreter-hosts.md#the-host). An act or a question that [two applications](#two-applications) have is narrowed, then asked about.
 
 ## The gate
 <a id="the-gate"></a>
