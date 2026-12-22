@@ -2019,11 +2019,9 @@
     "tracked": true
   },
   "scripts/lib/models/registry.test.ts": {
-    "hash": "799cfa5927a1",
+    "hash": "220c7c040ceb",
     "reads": [
       "package.json",
-      "scripts/lib/backlog-store-version.json",
-      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2386,8 +2384,9 @@
     "tracked": true
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "0f1533fe6e03",
+    "hash": "b2520df2a010",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
