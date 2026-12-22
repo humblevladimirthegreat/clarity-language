@@ -106,7 +106,11 @@ export function spanRefs(span: string, line: number): IdentifierRef[] {
     refs.push(skip ? { ...ref, line, span, skip } : { ...ref, line, span });
   };
   for (const m of span.matchAll(CALL_RE)) push({ shape: "call", name: m[1]!, token: `${m[1]}(` }, skipAt(m));
-  for (const m of span.matchAll(UPPER_SNAKE_RE)) push({ shape: "upper-snake", name: m[1]!, token: m[1]! }, skipAt(m));
+  for (const m of span.matchAll(UPPER_SNAKE_RE)) {
+    // A set's name (`parser.KIND_SERIES`) is one id, which the dotted reference below checks whole: no code declares its last part.
+    if (span.slice(0, m.index).endsWith("parser.")) continue;
+    push({ shape: "upper-snake", name: m[1]!, token: m[1]! }, skipAt(m));
+  }
   for (const m of span.matchAll(DOTTED_RE)) {
     const first = m[1]!;
     const last = m[3]!;

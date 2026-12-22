@@ -15,6 +15,12 @@ export function nameLabel(root: string, inventory: FormInventory): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+/** The root of a name as a text writes it (`azozon` → `azozo`): the text less the inventory's `named` ending, or undefined when it does not end so. */
+export function writtenNameRoot(text: string, inventory: FormInventory): string | undefined {
+  const named = endingSpelling(ENDING.named, inventory);
+  return text.endsWith(named) ? text.slice(0, -named.length) : undefined;
+}
+
 /** The root of one name label piece (`Azozon` → `azozo`, `named` spelled `n`), or undefined when it does not end in `named`. */
 export function nameLabelStem(piece: string, named: string): string | undefined {
   const lower = piece.toLowerCase();

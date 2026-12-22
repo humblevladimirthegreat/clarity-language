@@ -8,7 +8,7 @@
  */
 import { invariant } from "../assert.js";
 import { codeText, jobOfText, perInventory, type FormInventory } from "../forms/inventory.js";
-import { asSpelling, type Code, type CodeText, type Spelling } from "../forms/spelling.js";
+import { type Code, type CodeText, type Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING, endingText } from "./ending-jobs.js";
 import { memberCode, memberOfSpelling, type MemberJob } from "./set-jobs.js";
@@ -262,26 +262,6 @@ export function hookColumnOfText(vowels: string): HookColumn | undefined {
 
 /** A hook table's label by its hook's parts; undefined for a hook the table does not list. */
 export type HookLabels = (found: HookParts) => string | undefined;
-
-/** Each spelling-keyed hook table by its hooks' parts, per inventory (`hookLabels`). */
-const labelsByParts = perInventory(() => new WeakMap<object, HookLabels>());
-
-/**
- * A table keyed by hook spelling in `inventory` (`extraNoun`, `hookInClause`), read by each hook's column and ending,
- * which every hook set its spelling is in shares: a reading holds a hook so, and a table a trade respells reads alike.
- */
-export function hookLabels(table: Readonly<Record<Spelling, string>>, inventory: FormInventory): HookLabels {
-  const tables = labelsByParts(inventory);
-  let labels = tables.get(table);
-  if (!labels) {
-    const byParts = new Map(Object.entries(table).map(([key, label]) => {
-      const { column, ending } = hookParts(hookMembersOfSpelling(asSpelling(key), inventory));
-      return [`${column} ${ending}`, label];
-    }));
-    tables.set(table, (labels = ({ column, ending }) => byParts.get(`${column} ${ending}`)));
-  }
-  return labels;
-}
 
 /** The two-vowel columns, whose hooks are the stacked hooks (extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m). */
 export const STACKED_COLUMNS: ReadonlySet<HookColumn> = new Set(["on", "toward", "outOf", "through", "using", "against"]);

@@ -177,7 +177,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     }
     if (!isPlainEnding(ending)) throw new Unrealized("noRule", `a stance word on -${ending}`);
     // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
-    if (frame.values["built"]) return builtLeaf(frame.values, ROLE.stance, stemLabel(root.split("x"), frame.values["built"], ROLE.stance, ending, tables), tables.inventory);
+    if (frame.values["built"]) return builtLeaf(frame.values, ROLE.stance, stemLabel(root.split("x"), frame.values["built"], ROLE.stance, ending, tables));
     return leafOf(ROLE.stance, root, ending, tables);
   }
   if (isStanceNumber(frame)) {

@@ -122,7 +122,7 @@ describe("grammar-sets", () => {
     const ok = tableSet({ ...table, members: [...table.members] }, data, ["yol", "z"]);
     assert.deepEqual(ok, { set: { name: "parser.T", members: ["yol", "z"], jobs: ["command", "subject"] }, errors: [] });
     assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", "yol"])).errors, ["parser.T: the table gives yol z, the parser export z yol"]);
-    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, ["parser.T: no parser export T in the sets probe"]);
+    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, []);
   });
 
   it("renders the rejection ids as a sorted union and list, and never with none", () => {

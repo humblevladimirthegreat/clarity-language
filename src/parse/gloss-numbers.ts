@@ -1,15 +1,11 @@
 /** Number words and mid-word `x` compounds spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part, X_SEAM, type BuiltWord } from "../forms/built.js";
-import { membersByJob, perInventory } from "../forms/inventory.js";
-import { spokenOfWritten } from "./number-marker.js";
+import { plainSpokenPart } from "../forms/spoken-number.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
 import type { Ending } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { leafPattern, ROLE_FRONTS } from "./leaf-front.js";
-
-/** Digit → its spoken syllable in the given inventory (`form.digit`, numbers.md#counts). */
-export const digitSyllables = perInventory((inventory): readonly string[] => Object.values(membersByJob(inventory, "form.digit")));
 
 /** Number form suffix → the ending it marks, spoken and as its written mark (glosses.md *Form suffixes*). */
 export const NUMBER_ENDING: Record<string, { ending: Ending; mark: string }> = {
@@ -35,8 +31,7 @@ export function numberOfLabel(label: string): { marker: string; digits: string }
  * The forms a number-word leaf can be (glosses.md#round-trip: one gloss, one word): `g-three` → `gragel`, `g+3`;
  * `z-twelve.about` → `zrabadom`, `z~+12`; `d-←three` (a resume) → `drager`, `d=+3`. Both writings are candidates; the
  * re-gloss check keeps the one the surface suffix (`.spelled`, `.short`, or none for the preferred writing) names.
- * Its marker, digits and number words are no code table row's (code-table.ts), so they are parts the word step
- * (`spellBuilt`) keeps as written: they are spelled here by the index's inventory.
+ * Its marker, digits and number words are no code table row's, so `spoken-number.ts` spells them by the index's inventory.
  */
 export function numberCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`(←)?(.+?)(\.about|\.named|\.again)?(?:\.spelled|\.short)?`).exec(core);
@@ -45,9 +40,8 @@ export function numberCandidates(core: string, index: GlossIndex): BuiltWord[] {
   if (!number || (leaf[2] && leaf[4])) return [];
   const pos = frontPartsOf(leaf[1]);
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
-  const syllables = [...number.digits].map((digit) => digitSyllables(index.inventory)[Number(digit)]).join("");
   return [
-    built(pos, part("marker", spokenOfWritten(number.marker, index.inventory)), part("digits", syllables), endingPart(ending)),
+    built(pos, plainSpokenPart(number.marker, number.digits, index.inventory), endingPart(ending)),
     built(pos, part("endingMark", mark), part("marker", number.marker), part("digits", number.digits)),
   ];
 }

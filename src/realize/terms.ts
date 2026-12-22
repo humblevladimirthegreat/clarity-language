@@ -33,7 +33,6 @@ import { clauseVerb } from "./terms-clause-verb.js";
 import { listWriters } from "./terms-list.js";
 import { unpickedPieces } from "./unpicked.js";
 import { relationWord } from "./details-likeness.js";
-import { extraNoun } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
@@ -41,7 +40,7 @@ import { spanVerb } from "./terms-literal.js";
 import { besideHost, hostSide } from "./rows.js";
 import { frontText, frontLeaf, leafLabel, refront, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
-import { hookLabels } from "../parse/hook-members.js";
+import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 
 export { blankTerm } from "./terms-blank.js";
 
@@ -175,7 +174,7 @@ function stemLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: LeafFront,
   if (!roots.length || roots.some((root) => !root)) throw new Unrealized("missingValue", "a built word's stem with no root");
   // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds: `guoxowurolul`) labels its stem by the
   // compound's own row (`g-against-x-leave`).
-  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], term.values["stemHook"] ? "hookCompound" : built, pos, ending, tables), tables.inventory);
+  return builtLeaf({ ...term.values, built }, pos, stemLabel(roots as string[], term.values["stemHook"] ? "hookCompound" : built, pos, ending, tables));
 }
 
 /**
@@ -252,7 +251,7 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   if (root && detail.values["built"] === "lateral") return lateralWord(detail, pos, root, tables);
   // A role word on -r (roles.md#this-instance-r: `gwuzuvuvur`, *the one fighting*) is `←` and its built label, its stem
   // the event on -l, as a role compound resumed in a role is (terms-pronoun.ts).
-  if (root && ending === ENDING.resume && detail.values["built"] === "role" && !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length) return frontLeaf(pos, `←${leafLabel(builtLeaf(detail.values, pos, stemLabel(root.split("x"), "role", pos, ENDING.concrete, tables), tables.inventory))}`);
+  if (root && ending === ENDING.resume && detail.values["built"] === "role" && !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length) return frontLeaf(pos, `←${leafLabel(builtLeaf(detail.values, pos, stemLabel(root.split("x"), "role", pos, ENDING.concrete, tables)))}`);
   if (!root || !isPlainEnding(ending) || ending === ENDING.named) throw noRule(`${detail.key} that is not a plain content word`);
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
@@ -279,7 +278,7 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   // by the compound's own row (`g-against-x-leave`).
   const stemHook = detail.values["stemHook"];
   const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
-  const head = marked(tones, built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables));
+  const head = marked(tones, built ? builtLeaf(detail.values, pos, stem as string) : leafOf(pos, root, ending, tables));
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
   const restrictor = restrictors.length ? restrictorOnAdjective(restrictors, pos, tables) : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
@@ -488,7 +487,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 /** A hook on a term: its label by series and ending (`extraNoun`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const ending = detail.values["ending"];
-  const label = hookValueLabel(hookLabels(extraNoun(tables.inventory), tables.inventory), detail.values["series"], ending);
+  const label = hookValueLabel(extraNounHookLabel, detail.values["series"], ending);
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables)]);
 }

@@ -75,7 +75,7 @@ function joinLabel(values: Record<string, string>, pos: LeafFront, ctx: MorphGlo
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
   if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
-  return fenceJoinLabel(series, ending as GlossEnding, isRole(pos) ? pos : undefined, ctx, tables.inventory);
+  return fenceJoinLabel(series, ending as GlossEnding, isRole(pos) ? pos : undefined, ctx);
 }
 
 /**

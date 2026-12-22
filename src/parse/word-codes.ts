@@ -152,6 +152,12 @@ export function overlaySetOf(kind: string): SetName {
   return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as SetName;
 }
 
+/** The code of an overlay row's sense form: its job's in its kind's set. */
+export function overlayCode(row: { kind: string; job?: string | undefined }): Code {
+  invariant(row.job, () => `an overlay row of the kind ${row.kind} has no job`);
+  return codeOfJob(overlaySetOf(row.kind), row.job);
+}
+
 /** An overlay row's `pos` that names no role: a same-role row (`cite`), a `gl-` or a `bl-` word. */
 export type NonRolePos = "cite" | "gl" | "bl";
 
@@ -229,4 +235,10 @@ export function senseParts(set: CodeSetName, job: string): { stem: string; endin
   const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(codeOfJob(set, job)));
   invariant(split, () => `an overlay's sense form is a stem and a one-letter ending: ${set} ${job}`);
   return { stem: split[1]!, ending: endingOfText(split[2]!) };
+}
+
+/** An overlay row's sense form as its stem and ending ({@link senseParts}), by its job in its kind's set. */
+export function sensePartsOf(row: { kind: string; job?: string | undefined }): { stem: string; ending: Ending } {
+  invariant(row.job, () => `an overlay row of the kind ${row.kind} has no job`);
+  return senseParts(overlaySetOf(row.kind), row.job);
 }

@@ -41,7 +41,7 @@ export function topicLeaf(values: Record<string, string>, tables: ClassifyTables
   } else if (!isPlainEnding(ending)) {
     throw noRule(`a topic word on -${ending}`);
   } else if (built) {
-    head = builtLeaf(values, ROLE.joiner, stemLabel(root.split("x"), built, ROLE.joiner, ending, tables), tables.inventory);
+    head = builtLeaf(values, ROLE.joiner, stemLabel(root.split("x"), built, ROLE.joiner, ending, tables));
   } else {
     head = leafOf(ROLE.joiner, root, ending, tables);
   }

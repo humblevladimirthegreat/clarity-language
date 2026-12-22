@@ -1,9 +1,10 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
-import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltWord, codePart, endingPart } from "../forms/built.js";
+import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, codePart, endingPart } from "../forms/built.js";
 import { type GlossIndex, stemOn } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, partCode } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
-import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
+import { spokenNumberStems } from "./gloss-leaf-number-label.js";
+import { spokenPart } from "../forms/spoken-number.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { type FormInventory } from "../forms/inventory.js";
 import { leafPattern } from "./leaf-front.js";
@@ -79,15 +80,15 @@ function withDigits(marker: string, body: (digits: string) => string, count: str
 }
 
 /** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`, `total-null` → `ramowa`. */
-function numericStem(label: string, inventory: FormInventory): string | undefined {
+function numericStem(label: string, inventory: FormInventory): BuiltPart | undefined {
   const kind = NUMERIC_KIND[label];
-  if (kind) return spokenNumber(kind, inventory);
+  if (kind) return spokenPart(kind, inventory);
   const body = numericBodyOfLabel(label);
-  if (body) return spokenNumber(body, inventory);
+  if (body) return spokenPart(body, inventory);
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
   if (!number) return spokenNumberStems(label, inventory)[0];
-  return spokenNumber({ marker: number.marker, body: number.digits }, inventory);
+  return spokenPart({ marker: number.marker, body: number.digits }, inventory);
 }
 
 const REACH_LABELS = Object.keys(REACH_BY_LABEL).join("|");
@@ -122,7 +123,7 @@ export function builtStems(body: string, index: GlossIndex): BuiltWord[] {
   const hooks = (HOOKS_BY_LABEL.get(front) ?? []).map((hook): BuiltWord => [codePart("hook", extraNounCode(hook)), X_SEAM]);
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
-  const fronts: BuiltWord[] = [...hooks, ...(number ? [[part("digits", number), about ? part("seam", "mx") : X_SEAM]] : [])];
+  const fronts: BuiltWord[] = [...hooks, ...(number ? [[number, about ? part("seam", "mx") : X_SEAM]] : [])];
   return fronts.flatMap((head) => stems.map((stem) => [...head, ...stem]));
 }
 

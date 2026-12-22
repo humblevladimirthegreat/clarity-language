@@ -9,13 +9,13 @@ import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { SERIES } from "../parse/series-jobs.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
-import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./details.js";
+import { hookWord, hostedOf, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
 import { frontLeaf } from "../parse/leaf-front.js";
-import { hookLabels } from "../parse/hook-members.js";
+import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -90,7 +90,7 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
     },
     endingOf: () => undefined,
   };
-  const word = hookWord(hook, hookLabels(inClauseLabels(tables.inventory), tables.inventory), writers);
+  const word = hookWord(hook, inClauseHookLabel, writers);
   const details = claim.details.filter((detail) => detail !== hook);
   return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [job]: hostedOf(hook) }, details } })];
 }

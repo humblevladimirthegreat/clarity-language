@@ -22,7 +22,7 @@ import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { degreeJob } from "../parse/mark-context.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { defaultFormInventory, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingText } from "../parse/ending-jobs.js";
@@ -527,11 +527,8 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   // A discourse hook is its row's job alone (hooks.md#discourse-hooks); its word stays on the link. Every discourse
   // hook that parses has a row, so one without is a parser and table mismatch, not a word to gloss.
   if (kind === "discourse" && word.family.kind === "hook") {
-    // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
-    if (!tables) return {};
-    // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
-    const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
-    if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
+    const job = word.family.members.discourseHook;
+    if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in closed.discourseHook`);
     return { job };
   }
   const values = wordValues(word);
@@ -540,8 +537,8 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const inventory = tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
-  if (family.kind === "hook") gloss = hookLabel(word.raw, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);
-  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, inventory);
+  if (family.kind === "hook") gloss = hookLabel(family.members, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
+  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {});
   else gloss = linkerEnglish(word, inventory);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;
   // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the

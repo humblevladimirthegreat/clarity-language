@@ -7,7 +7,6 @@
 import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
-import type { FormInventory } from "../forms/inventory.js";
 import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../parse/role-jobs.js";
@@ -34,7 +33,7 @@ export type LiftedRanges = { pieces: string[]; titled: boolean };
  * The ranges of `term`'s counts, written as the pieces that follow the term's phrase (`through | g-five`), each its
  * span hook and its hosted number as a `/ɡ/` word; marks each lifted, so the count's leaf leaves it out.
  */
-export function liftRanges(term: MeaningTerm, writers: DetailWriters, inventory: FormInventory): LiftedRanges {
+export function liftRanges(term: MeaningTerm, writers: DetailWriters): LiftedRanges {
   const details = "details" in term ? (term.details ?? []) : [];
   const spans = details.flatMap(countRanges);
   const titled = spans.some((span) => span.values["ending"] === ENDING.named);

@@ -9,16 +9,17 @@ import { degreeJob } from "./mark-context.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
-import { nameLabel } from "../forms/name-labels.js";
-import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish, HOOK_EXTRA_NOUN_GLOSS, standaloneJoinGloss } from "./morph-gloss-tables.js";
-import { ENDING, endingSpelling, endingText } from "./ending-jobs.js";
+import { jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
+import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
+import { nameLabel, writtenNameRoot } from "../forms/name-labels.js";
+import { writtenMarkerJob } from "./number-marker.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, DISCOURSE_HOOK_GLOSS, DISCOURSE_ADD_NAMED, HOOK_IN_CLAUSE_GLOSS, EXTRA_NOUN_LABEL, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish, HOOK_EXTRA_NOUN_GLOSS, standaloneJoinGloss } from "./morph-gloss-tables.js";
+import { ENDING, endingText } from "./ending-jobs.js";
 import { isSeries, SERIES, type Series, seriesText } from "./series-jobs.js";
 import { memberSpelling, type MemberJob } from "./set-jobs.js";
-import { spanJobOfColumn, type HookParts } from "./hook-members.js";
+import { extraNounCode, hookMemberOfParts, hookParts, hookText, spanJobOfColumn, type HookLabels, type HookMembers, type HookParts } from "./hook-members.js";
 import { ROLE } from "./role-jobs.js";
-import { hostKey } from "./word-codes.js";
+import { actPartsJob, hostKey, sensePartsOf } from "./word-codes.js";
 import { joinSeriesNames } from "./series.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
@@ -60,28 +61,11 @@ const SPAN_GLOSS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Range hooks between two same-role words, by spelling in the given inventory (ranges.md#ranges): a span vowel and an
- * ending, -m `.approx`, -n `.named`, -r `some.`.
- */
-export const spanHookGloss = perInventory((inventory): Readonly<Record<string, string>> => {
-  const endings = membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
-  const out: Record<string, string> = {};
-  for (const [job, vowels] of Object.entries(membersByJob(inventory, "parser.SPAN_VOWELS"))) {
-    const gloss = labelOf(SPAN_GLOSS, job, "range hook job");
-    out[`${vowels}${endings["concrete"]}`] = gloss;
-    out[`${vowels}${endings["abstract"]}`] = `${gloss}.approx`;
-    out[`${vowels}${endings["named"]}`] = `${gloss}.named`;
-    out[`${vowels}${endings["resume"]}`] = `some.${gloss}`;
-  }
-  return out;
-});
-
-/**
- * A range hook's gloss by its member's column and ending (hook-members.ts `hookParts`), as `spanHookGloss` spells it:
- * a trade of a hook set moves no range's gloss.
+ * A range hook's gloss (ranges.md#ranges) by its member's column and ending (hook-members.ts `hookParts`): -m `.approx`,
+ * -n `.named`, -r `some.`.
  */
 export function spanHookLabel({ column, ending }: HookParts): string {
-  // A column no range hook has is a gloss label error, as a spelling `spanHookGloss` lacks is.
+  // A column no range hook has is a gloss label error.
   const gloss = labelOf(SPAN_GLOSS, spanJobOfColumn(column) ?? column, "range hook job");
   switch (ending) {
     case ENDING.concrete:
@@ -97,37 +81,61 @@ export function spanHookLabel({ column, ending }: HookParts): string {
   }
 }
 
-/** A hook's gloss by the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
-export function hookLabel(form: string, ctx: MorphGlossContext, inventory: FormInventory): string {
-  const [HOOK_SPAN, HOOK_EXTRA_NOUN, HOOK_JOB, HOOK_IN_CLAUSE] = [spanHookGloss, hookExtraNoun, discourseHookGloss, hookInClause].map((table) => table(inventory)) as [
-    Readonly<Record<string, string>>,
-    Readonly<Record<string, string>>,
-    Readonly<Record<string, string>>,
-    Readonly<Record<string, string>>,
-  ];
-  // A hook form in no table is a word the lexicon cannot gloss; a known hook with no row for its job is a bug.
-  if (![HOOK_SPAN, HOOK_EXTRA_NOUN, HOOK_JOB, HOOK_IN_CLAUSE].some((table) => Object.hasOwn(table, form))) throw new UnknownWordError(form);
+/** Each table a hook's gloss is read from, by the hook's members: its label there, or undefined when the table has no row for it. */
+const HOOK_TABLES = {
+  span: (members: HookMembers): string | undefined => {
+    const found = hookParts(members);
+    return spanJobOfColumn(found.column) === undefined ? undefined : spanHookLabel(found);
+  },
+  extraNoun: ({ extraNoun }: HookMembers): string | undefined => (extraNoun === undefined ? undefined : HOOK_EXTRA_NOUN_GLOSS[extraNoun]),
+  discourse: ({ discourseHook, extraNoun }: HookMembers): string | undefined =>
+    discourseHook !== undefined ? DISCOURSE_HOOK_GLOSS[discourseHook] : extraNoun === DISCOURSE_ADD_NAMED.hook ? DISCOURSE_ADD_NAMED.label : undefined,
+  inClause: ({ extraNoun }: HookMembers): string | undefined => {
+    const job = extraNoun === undefined ? undefined : jobOfCodeIn("parser.HOOK_IN_CLAUSE", extraNounCode(extraNoun));
+    return job === undefined ? undefined : HOOK_IN_CLAUSE_GLOSS[job as ParserHookInClauseJob];
+  },
+};
+
+/** A hook's label in one of {@link HOOK_TABLES}; a hook the table has no row for is a gloss label error. */
+function hookLabelIn(table: keyof typeof HOOK_TABLES, members: HookMembers, what: string): string {
+  const label = HOOK_TABLES[table](members);
+  if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(hookText(members))}`);
+  return label;
+}
+
+/** An in-clause hook's label by its column and ending, as a reading holds a hook: the glosser's own (`HOOK_IN_CLAUSE_GLOSS`). */
+export const inClauseHookLabel: HookLabels = (found) => {
+  const extraNoun = hookMemberOfParts("extraNoun", found);
+  return extraNoun === undefined ? undefined : HOOK_TABLES.inClause({ extraNoun });
+};
+
+/** An extra-noun hook's label by its column and ending, as a reading holds a hook; undefined for a point-back (`EXTRA_NOUN_LABEL`). */
+export const extraNounHookLabel: HookLabels = (found) => {
+  const extraNoun = hookMemberOfParts("extraNoun", found);
+  return extraNoun === undefined ? undefined : EXTRA_NOUN_LABEL[extraNoun];
+};
+
+/** A hook's gloss by its members and the job the parser gave it: a range, the extra-noun grid, a discourse hook, or else an in-clause hook (hooks.md). */
+export function hookLabel(members: HookMembers, ctx: MorphGlossContext): string {
   const job = ctx.hookJob;
   switch (job) {
     case "span":
-      return labelOf(HOOK_SPAN, form, "range hook");
+      return hookLabelIn("span", members, "range hook");
     case "resume":
     case "extraNoun":
     case "genitive":
     case "zone":
-      return labelOf(HOOK_EXTRA_NOUN, form, "extra-noun hook");
+      return hookLabelIn("extraNoun", members, "extra-noun hook");
     case "discourse":
-      return labelOf(HOOK_JOB, form, "discourse hook");
+      return hookLabelIn("discourse", members, "discourse hook");
     case "clause":
     case "stray":
     case "plainLandmark":
-      return HOOK_IN_CLAUSE[form] ?? labelOf(HOOK_JOB, form, "hook");
-    case undefined: {
+      return HOOK_TABLES.inClause(members) ?? hookLabelIn("discourse", members, "hook");
+    case undefined:
       // No job: a word glossed alone (the inspector's word cards, a rejected sentence) reads the hook as in a clause
-      // where it has that reading, else by its first other job; the guard above says some table holds it.
-      const table = [HOOK_IN_CLAUSE, HOOK_JOB, HOOK_EXTRA_NOUN, HOOK_SPAN].find((t) => Object.hasOwn(t, form));
-      return labelOf(table!, form, "hook");
-    }
+      // where it has that reading, else by its first other job.
+      return HOOK_TABLES.inClause(members) ?? HOOK_TABLES.discourse(members) ?? HOOK_TABLES.extraNoun(members) ?? hookLabelIn("span", members, "hook");
     default:
       return assertNever(job, "hook job");
   }
@@ -153,10 +161,10 @@ export function listVerbLabel(series: Series): string {
 
 /**
  * A join word's gloss by its reading: a sentence stand-in, list verb, join-relation, act or polar word, restrictor, or
- * plain join (glosses.md § Underspecification and joins). An act or polar word glosses by its job in `inventory`
- * ({@link actWordLabel}), a plain join by its series' job there.
+ * plain join (glosses.md § Underspecification and joins). An act or polar word glosses by its job
+ * ({@link actWordLabel}), a plain join by its series'.
  */
-export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory: FormInventory): string {
+export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext): string {
   const family = word.family;
   invariant(family.kind === "joinMarker", () => `joinMarkerLabel on a ${family.kind} word: ${word.raw}`);
   const { series } = family;
@@ -211,7 +219,7 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
   }
 
   if (word.pos === ROLE.act) {
-    const act = actWordLabel(word, inventory);
+    const act = actWordLabel(word);
     if (act !== undefined) return act;
   }
 
@@ -219,22 +227,27 @@ export function joinMarkerLabel(word: LexWord, ctx: MorphGlossContext, inventory
     return restrictorLabel(series, ending, ctx.restrictorListed, ctx.fillAsk);
   }
 
-  return fenceJoinLabel(series, ending, word.pos, ctx, inventory);
+  return fenceJoinLabel(series, ending, word.pos, ctx);
 }
 
+/** The label tables of the act word sets, each with what its miss is called. */
+const ACT_WORD_TABLES: Readonly<Record<string, { table: Readonly<Record<string, string>>; what: string }>> = {
+  "closed.turn": { table: TURN_JOB_GLOSS, what: "turn word" },
+  "closed.stance": { table: STANCE_JOB_GLOSS, what: "stance act word" },
+  "closed.polar": { table: POLAR_JOB_GLOSS, what: "polar word" },
+};
+
 /**
- * An act or polar word's gloss by its job (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words): a
- * `closed.turn` word the firm act, a `closed.stance` word the soft act or the act held for now, a `closed.polar` word
- * its answer. `undefined` for a word in none of the three sets.
+ * An act or polar word's gloss by its job (firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words),
+ * which its series and ending name: a `closed.turn` word the firm act, a `closed.stance` word the soft act or the act
+ * held for now, a `closed.polar` word its answer. `undefined` for a word in none of the three sets.
  */
-function actWordLabel(word: LexWord, inventory: FormInventory): string | undefined {
-  const turn = jobOfFormIn(inventory, "closed.turn", word.raw);
-  if (turn) return labelOf(TURN_JOB_GLOSS, turn, "turn word");
-  const stance = jobOfFormIn(inventory, "closed.stance", word.raw);
-  if (stance) return labelOf(STANCE_JOB_GLOSS, stance, "stance act word");
-  const polar = jobOfFormIn(inventory, "closed.polar", word.raw);
-  if (polar) return labelOf(POLAR_JOB_GLOSS, polar, "polar word");
-  return undefined;
+function actWordLabel(word: LexWord): string | undefined {
+  const { family } = word;
+  if (family.kind !== "joinMarker" || family.hook || word.plural || !isSeries(family.series) || word.ending === undefined) return undefined;
+  const found = actPartsJob(family.series, word.ending);
+  const labels = found && ACT_WORD_TABLES[found.set];
+  return labels && labelOf(labels.table, found.job, labels.what);
 }
 
 /**
@@ -248,7 +261,6 @@ export function fenceJoinLabel(
   ending: Ending | undefined,
   pos: Pos | undefined,
   ctx: MorphGlossContext,
-  inventory: FormInventory,
 ): string {
   if (ending === ENDING.standInLocked || ending === ENDING.standInOpen) {
     const open = ending === ENDING.standInOpen ? ".open" : "";
@@ -400,7 +412,7 @@ function numericBodyLabel(stem: NumberStem): string | undefined {
  * digit or an exponent by its kind ({@link numericBodyLabel}), else the free number's label on no role letter, so the
  * prefix reads the same on every role letter (`three`, `1st`, `_1`).
  */
-export function numericKindLabel(stem: NumberStem, inventory?: FormInventory): string {
+export function numericKindLabel(stem: NumberStem): string {
   const exp = stem.digitlessExp;
   const noMantissa = stem.groups.every((g) => !g.mantissa && !g.exponentDigits);
   if (noMantissa) {
@@ -413,7 +425,7 @@ export function numericKindLabel(stem: NumberStem, inventory?: FormInventory): s
     if (stem.marker === "+" && !exp) return "poly";
     if (stem.marker === "-" && !exp) return "de";
   }
-  return numericBodyLabel(stem) ?? numberLabel(stem, undefined, inventory);
+  return numericBodyLabel(stem) ?? numberLabel(stem, undefined);
 }
 
 /** Stance `/th/` numbers (numbers.md § Number as stance): likelihood, virtually, source. */
@@ -474,7 +486,7 @@ function digitlessExpLabel(stem: NumberStem, exp: string, pos: Pos | undefined):
 }
 
 /** A number with neither digits nor exponent: an offset, some amount, rank or label; null for a calendar ordinal that fits none. */
-function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormInventory | undefined): string | null {
+function digitlessLabel(stem: NumberStem, pos: Pos | undefined): string | null {
   // Digitless signed amount on /b/ is an unmeasured offset (evidentiality.md#forecast).
   if (pos === ROLE.extraNoun && stem.marker === "+") return "later";
   if (pos === ROLE.extraNoun && stem.marker === "-") return "earlier";
@@ -482,7 +494,7 @@ function digitlessLabel(stem: NumberStem, pos: Pos | undefined, inventory: FormI
   if (stem.marker === "-") return "negative-unspecified";
   if (stem.marker === "#") return "some-rank";
   // `re` is some code or label, `ruo` some rank from the end (digitless-exponents.md#a-number-with-no-digits); a date keeps `_#`.
-  const job = stemMarkerJob(stem.marker, inventory);
+  const job = writtenMarkerJob(stem.marker);
   if (job === "label" && !stem.calendarOrdinal) return "some-label";
   if (job === "rankFromEnd") return "some-rank-from-end";
   if (!stem.calendarOrdinal) return String(stem.marker);
@@ -510,10 +522,10 @@ function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos
 }
 
 /** The digit groups after their marker's label (`#2,3`, `#-2,3`, `#2,3e`), else marker, exponent and digits joined. */
-function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined, inventory: FormInventory | undefined): string {
+function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined): string {
   const body = stem.groups.map(formatNumberGroup).filter(Boolean).join(",");
   // A digitless `rue` / `rua` with an exponent keeps it, in the fallback's shape below (`+--e-`).
-  const job = stemMarkerJob(stem.marker, inventory);
+  const job = writtenMarkerJob(stem.marker);
   if (job === "negativeLabel" && (body || !exp)) {
     return body ? `negative-label-${body}` : "negative-label";
   }
@@ -536,22 +548,10 @@ function markedBodyLabel(stem: NumberStem, exp: string | undefined, pos: Pos | u
 }
 
 /**
- * A stem's marker job: in `inventory` when given, else a written marker's alone, which a caller with no inventory (the
- * realizer, whose stems hold written markers) must give; a spoken marker with no inventory throws.
- */
-function stemMarkerJob(marker: string, inventory: FormInventory | undefined): NumberMarkerJob | undefined {
-  if (inventory) return markerJob(marker, inventory);
-  const job = writtenMarkerJob(marker);
-  invariant(job !== undefined, () => `number marker ${marker} is not written, and no inventory names its job`);
-  return job;
-}
-
-/**
  * A number word's gloss body from its stem and part letter: spelled cardinals and ordinals for a plain digit, else
- * marker, exponent and digits (glosses.md § Round trip). The realizer writes a number leaf with it too, from a stem with
- * written markers and no `inventory`.
+ * marker, exponent and digits (glosses.md § Round trip). The realizer writes a number leaf with it too.
  */
-export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory?: FormInventory): string {
+export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   const exp = stem.digitlessExp;
   if (pos === ROLE.stance) {
     const stance = stanceNumberLabel(stem);
@@ -563,14 +563,14 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined, inventory?: 
   }
 
   if (stem.groups.length === 0 && !exp) {
-    const label = digitlessLabel(stem, pos, inventory);
+    const label = digitlessLabel(stem, pos);
     if (label !== null) return label;
   }
 
   // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
   if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
 
-  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos, inventory);
+  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos);
 }
 
 type XFamily = Extract<LexWord["family"], { kind: "x" }>;
@@ -601,7 +601,7 @@ function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables
       ).concrete
     : roots.map((root) => rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos })).join("-x-");
   const reach = family.reachVowel ? `-th-${labelOf(REACH_VOWEL, family.reachVowel, "label reach")}` : "";
-  return [`${labelOf(hookExtraNoun(tables.inventory), family.hook ? memberSpelling("parser.HOOK_EXTRA_NOUN", family.hook, tables.inventory) : "", "hook prefix")}-x-${stem}${reach}`];
+  return [`${labelOf(HOOK_EXTRA_NOUN_GLOSS, family.hook, "hook prefix")}-x-${stem}${reach}`];
 }
 
 /** A sake word's host, stance and grain, or with an emotion horizon its urge and duration too. */
@@ -732,7 +732,7 @@ export function xPieces(word: LexWord, tables: ClassifyTables, antecedent?: LexW
       rootSense(root, word.ending, tables, { named: isNameEnding(word.ending), pos: word.pos }),
     );
     invariant(family.numberStem, () => `numeric prefix with no number stem: ${word.raw}`);
-    const num = numericKindLabel(family.numberStem, tables.inventory);
+    const num = numericKindLabel(family.numberStem);
     return [`${num}${family.approx ? ".about" : ""}`, ...stem];
   }
 
@@ -762,9 +762,8 @@ export function writingSpanLabel(
   const family = word.family;
   invariant(family.kind === "writingSpan", () => `writingSpanLabel on a ${family.kind} word: ${word.raw}`);
   const payload = family.payload;
-  const named = endingSpelling(ENDING.named, tables.inventory);
-  const stem = payload.endsWith(named) ? payload.slice(0, -named.length) : payload;
-  if (houseCast()[stem] && payload.endsWith(named)) return nameLabel(stem, tables.inventory);
+  const root = writtenNameRoot(payload, tables.inventory);
+  if (root !== undefined && houseCast()[root]) return nameLabel(root, tables.inventory);
   if (houseCast()[payload]) return nameLabel(payload, tables.inventory);
   return payload;
 }
@@ -822,8 +821,8 @@ export function namedInPackage(gloss: string): string {
 }
 
 /** A same-role word glosses its ending like a hook's: open on **-m**, closed on **-l** (`before.open`, `like.closed`). */
-export function sameRoleLabel(row: { gloss: string; senseForm: string }): string {
-  return `${row.gloss}.${row.senseForm.endsWith(endingText(ENDING.concrete)) ? "closed" : "open"}`;
+export function sameRoleLabel(row: { gloss: string; kind: string; job?: string | undefined }): string {
+  return `${row.gloss}.${sensePartsOf(row).ending === ENDING.concrete ? "closed" : "open"}`;
 }
 
 function packedRoleLemma(

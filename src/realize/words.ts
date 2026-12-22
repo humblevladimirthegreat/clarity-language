@@ -40,7 +40,7 @@ export function viewEndingCode(value: string): Code {
 }
 
 /**
- * The label `labels` (`hookLabels`) gives the hook a view's values hold, a tuple of its vowels, as the reader writes
+ * The label `labels` (`HookLabels`) gives the hook a view's values hold, a tuple of its vowels, as the reader writes
  * them (`hookVowelsText`), and its ending; undefined for a hook it does not list, or a value missing.
  */
 export function hookValueLabel(labels: HookLabels, series: string | undefined, ending: string | undefined): string | undefined {

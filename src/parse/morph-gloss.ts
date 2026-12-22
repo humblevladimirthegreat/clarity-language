@@ -47,9 +47,8 @@ import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type 
 import { nameLabel } from "../forms/name-labels.js";
 import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
-import { senseLabel, WRITTEN_SPAN, hookLabel, spanHookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
+import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING } from "./ending-jobs.js";
-import { hookParts } from "./hook-members.js";
 import { ROLE } from "./role-jobs.js";
 import { frontLeaf, frontOf } from "./leaf-front.js";
 import type { Pos } from "./types.js";
@@ -570,11 +569,9 @@ export function sensePieces(
   }
   switch (family.kind) {
     case "hook":
-      // A range reads its member's column and ending (hook-members.ts `hookParts`), as the range is found
-      // (`isSpanHook`); any other job reads the word as written in the tables' inventory.
-      return [ctx.hookJob === "span" ? spanHookLabel(hookParts(family.members)) : hookLabel(word.raw, ctx, tables.inventory)];
+      return [hookLabel(family.members, ctx)];
     case "joinMarker": {
-      const label = joinMarkerLabel(word, ctx, tables.inventory);
+      const label = joinMarkerLabel(word, ctx);
       return [family.hook ? `${hookedJoinHookLabel(family.hook.extraNoun, word.pos)}-x-${label}` : label];
     }
     case "number":
@@ -583,7 +580,7 @@ export function sensePieces(
         if (blank) return [blank];
       }
       return [
-        `${numberLabel(family.stem, word.pos, tables.inventory)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
+        `${numberLabel(family.stem, word.pos)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
       ];
     case "x":
       return xPieces(word, tables, ctx.antecedent);

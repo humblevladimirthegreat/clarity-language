@@ -164,10 +164,10 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series, and a degree word's from its job (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
-    names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
+    names: ["EXTRA_NOUN_LABEL", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
     typeNames: ["MorphGlossContext"],
   },
-  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookLabel", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
+  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookLabel", "inClauseHookLabel", "extraNounHookLabel", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
   // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
@@ -180,7 +180,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // A closed word, overlay sense, pronoun or hook named by its set's job, and its code letters (grammar-tables.md#code-table).
   "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberText", "memberOfCode"], typeNames: ["MemberJob"] },
   // A hook named by its column and ending, and a hook table read by them, never by a hook's letters (grammar-tables.md#code-table).
-  "src/parse/hook-members.ts": { names: ["hookColumnOfText", "hookLabels", "hookMembersOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
+  "src/parse/hook-members.ts": { names: ["hookColumnOfText", "hookMembersOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
   // A word's role named by its job, and its code letters for a gloss leaf built in codes (grammar-tables.md#code-table).
   "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "roleText", "isRole"], typeNames: ["RoleJob"] },
   // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).

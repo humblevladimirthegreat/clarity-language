@@ -101,6 +101,9 @@ describe("identifierFindings", () => {
     const [first] = identifierFindings([page("`goneFn()`")], declared);
     assert.deepEqual(first, { file: "docs/meta/x.md", line: 1, rule: "identifiers", span: "goneFn(", note: "no declaration of goneFn" });
   });
+  it("reads a parser set's name as one id, not its last part as a constant", () => {
+    assert.deepEqual(identifierRefs(page("`parser.GONE_SERIES`")).map((r) => [r.shape, r.token]), [["dotted", "parser.GONE_SERIES"]]);
+  });
   it("passes what is declared: a function, a constant, an env read, a member of a name or of `this`, a dotted id", () => {
     assert.deepEqual(
       found([

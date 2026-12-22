@@ -801,17 +801,15 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual([joinOf("zalazun vowurol hun bluwedal.")?.["job"], joinOf("zugedal gun bluwedal.")], ["against", { job: "against", ending: "named", series: "not" }]);
   });
 
-  it("join-relations.md#join-relations: a discourse hook's job comes from the read's inventory, none with no tables; a join-relation's is its word's overlay job", () => {
+  it("join-relations.md#join-relations: a discourse hook's job and a join-relation's are their word's own, whatever inventory the read is given", () => {
     const base = tables.inventory;
     const hooks = movedFormInventory(base, "closed.discourseHook", spellingMoves([["el", "aol"], ["aol", "el"]]), "traded hooks");
     const moved = { ...tables, inventory: movedFormInventory(hooks, "overlay.joinRelation", spellingMoves([["un", "an"], ["an", "un"]]), "traded") };
     const hookOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.links.find((l) => l.key === "edge:hook")?.values;
     const joinOf = (text: string, options: ReadOptions) => allReadings(readParse(parse(text, tables), options)).at(-1)!.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details : [])).find((d) => d.key === "lexReading:joinRelation")?.values;
-    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", { tables: moved }), { job: "goFurther" });
-    // The join-relation's job is the classified word's (`LexOverlay.job`), whatever inventory the read is given.
+    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", { tables: moved }), { job: "replace" });
     assert.deepEqual(joinOf("zugedal gun bluwedal.", { tables: moved })?.["job"], "against");
-    // A read with no tables (ReadOptions.tables) names no hook job.
-    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", {}), {});
+    assert.deepEqual(hookOf("zalazun veruvol. el zalazun vezuvel.", {}), { job: "replace" });
     assert.equal(joinOf("zugedal gun bluwedal.", {})?.["job"], "against");
   });
 

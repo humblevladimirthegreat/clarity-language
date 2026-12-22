@@ -96,7 +96,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     const built = values["built"];
     if (built) {
       const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, ENDING.concrete, tables);
-      return frontLeaf(pos, `←${leafLabel(builtLeaf(values, pos, stem, tables.inventory))}${pinMark(values)}`);
+      return frontLeaf(pos, `←${leafLabel(builtLeaf(values, pos, stem))}${pinMark(values)}`);
     }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
     const known = leafOf(pos, values["root"], house ? ENDING.named : values["sense"] === ENDING.abstract ? ENDING.abstract : ENDING.concrete, tables);

@@ -7,10 +7,10 @@
 import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { detailsAt, hookWord, hostedOf, inClauseLabels, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
+import { detailsAt, hookWord, hostedOf, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import type { RoleJob } from "../parse/role-jobs.js";
-import { hookLabels } from "../parse/hook-members.js";
+import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
 
 /**
  * A same-role word's detail (same-role-words.md#same-role-words): *before*, *after* and *while* under the same-role
@@ -51,7 +51,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   // so does a range hook on -n, which names the range as a whole (ranges.md#ranges: `NAME[z-Azozon | through | z-Ahelan]`).
   const named = (detail.key === "hookJob:clause" || detail.key === "hookJob:span") && detail.values["ending"] === ENDING.named && !detail.values["gloss"];
   if (named) out.named.add(part);
-  const table = detail.key === "hookJob:span" ? spanLabels : hookLabels(inClauseLabels(context.inventory), context.inventory);
+  const table = detail.key === "hookJob:span" ? spanLabels : inClauseHookLabel;
   const word = (named ? titledHookWord : hookWord)(detail, table, context);
   pieces.push(word, context.phrase(hosted, part, context.endingOf(hosted)));
   return true;

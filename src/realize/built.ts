@@ -7,8 +7,8 @@
  * `z-against-x-fight`); a numeric prefix its number, `-x-`, then its stem (numeric-derivation.md: `d-two-x-commitment`,
  * `d-three.about-x-speech`); a label seam its host, `-th-`, then its reach (label-seams.md: `v-misstate-th-role`).
  */
-import { extraNoun } from "./details.js";
-import type { FormInventory } from "../forms/inventory.js";
+import { EXTRA_NOUN_LABEL } from "../parse/morph-gloss-tables.js";
+import { hookMembersOfText } from "../parse/hook-members.js";
 import { numericLabel } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../parse/role-jobs.js";
@@ -62,7 +62,7 @@ function labelOf(table: Record<string, string>, vowel: string | undefined, what:
  * `commitment`), and `values` the reader's record of how the word was built. A mid-word compound and a listed hook
  * compound are their stem alone, which the caller already names.
  */
-export function builtLeaf(values: Record<string, string>, pos: LeafFront, stem: string, inventory: FormInventory): string {
+export function builtLeaf(values: Record<string, string>, pos: LeafFront, stem: string): string {
   switch (values["built"]) {
     case "compound":
     case "hookCompound":
@@ -74,7 +74,7 @@ export function builtLeaf(values: Record<string, string>, pos: LeafFront, stem: 
     }
     case "hookPrefix": {
       const reach = values["reach"] ? `-th-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}` : "";
-      return frontLeaf(pos, `${labelOf(extraNoun(inventory), values["hook"], "hook")}-x-${stem}${reach}`);
+      return frontLeaf(pos, `${labelOf(EXTRA_NOUN_LABEL, values["hook"] && hookMembersOfText(values["hook"]).extraNoun, "hook")}-x-${stem}${reach}`);
     }
     case "numeric":
       return frontLeaf(pos, `${numericLabel(values["number"])}${values["approx"] ? ".about" : ""}-x-${stem}`);

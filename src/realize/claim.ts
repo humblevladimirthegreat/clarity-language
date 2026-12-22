@@ -294,7 +294,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
     detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, ROLE.adverb, tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
-  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers, tables.inventory);
+  const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
   const grounds = offsetGroundsDetails(view);
@@ -342,7 +342,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
-    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers, tables.inventory), { pieces: [PLACEHOLDER], titled: false }) : { pieces: [], titled: false };
+    const ranges = standIn === undefined ? attempt(term.kind, () => liftRanges(term, writers), { pieces: [PLACEHOLDER], titled: false }) : { pieces: [], titled: false };
     // A lone subject with no verb: a `/ɡ/` word after it is the predicate (predication.md#property-is-adj). Before one, a
     // hosting relation word goes before the noun as `gl-` (longer-chains.md#complex-chaining: `glorel blazozon zagayul gorel
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:

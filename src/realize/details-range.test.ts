@@ -1,8 +1,6 @@
 /** The range and in-clause hook detail entry (details-range.ts): the hook and its phrase, after its part. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
-import { endingOfText } from "../parse/ending-jobs.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 
@@ -15,13 +13,11 @@ const context = (): DetailContext => ({
   landmark: () => "bl-x",
   adverb: (detail) => `h-${detail.values["gloss"] ?? "?"}`,
   extraNouns: [],
-  inventory: defaultFormInventory(),
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { rangeDetail } from "./details-range.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf } from "../parse/leaf-front.js";
-import { spellingMoves } from "../forms/spelling.js";
 
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {
@@ -51,16 +47,10 @@ describe("rangeDetail", () => {
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: "oe", ending: "named", part: "subject" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.subject, ["through", "z-x"]]], [ROLE.subject]]);
   });
-  it("names an in-clause hook by its job in the context's inventory, under a traded inventory too", () => {
-    const base = defaultFormInventory();
-    const [including, except] = [formOfJob(base, "parser.HOOK_IN_CLAUSE", "including"), formOfJob(base, "parser.HOOK_IN_CLAUSE", "except")];
-    const traded = movedFormInventory(base, "parser.HOOK_IN_CLAUSE", spellingMoves([[including, except], [except, including]]), "including and except traded");
-    const hook = detail("hook", "hookJob:clause", { series: except.slice(0, -1), ending: endingOfText(except.slice(-1)), part: "subject" }, HOSTED);
-    const [plain, moved] = [out(), out()];
-    assert.equal(rangeDetail(hook, plain, context()), true);
-    assert.equal(rangeDetail(hook, moved, { ...context(), inventory: traded }), true);
-    // The detail holds the hook's code, which names its job in every inventory: the trade moves the hook it names too.
-    assert.deepEqual([plain.attached.get(ROLE.subject), moved.attached.get(ROLE.subject)], [["except", "z-x"], ["except", "z-x"]]);
+  it("names an in-clause hook by its column and ending", () => {
+    const placed = out();
+    assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: "o", ending: "concrete", part: "subject" }, HOSTED), placed, context()), true);
+    assert.deepEqual(placed.attached.get(ROLE.subject), ["rather", "z-x"]);
   });
   it("has no rule for another range key", () => {
     assert.equal(rangeDetail(detail("range", "reading:fromTo"), out(), context()), false);
