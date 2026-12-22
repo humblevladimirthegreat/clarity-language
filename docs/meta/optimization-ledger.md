@@ -210,10 +210,10 @@ Notified is none until the first notice.
 
 ### owner-reads-code-whole-while-mapping
 
-- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
-- **Estimate:** about 115k weighted tokens per run, 1 retro, about 115k weighted tokens in total
+- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause); in `generic-ui-two-applications` the owner made six reads wider than their use before its first code edit, all by `sed -n` or `cat` in Bash (about 129k of carry, where outlines and the named declarations would have cost about 45k). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
+- **Estimate:** about 85k to 115k weighted tokens per run, 2 retros, about 200k weighted tokens in total (rulings-solver-terms 115k, generic-ui-two-applications 85k)
 - **Fix size:** medium, a fix other than a sentence or a nudge, such as a read hook that answers a long read of a code file before the preflight commit, by Read or by `sed -n` slice, with its outline (low confidence); a new deny hook is for the user
-- **Source:** `tips-from_rulings-solver-terms.md`
+- **Source:** `tips-from_rulings-solver-terms.md`, `tips-from_generic-ui-two-applications.md`
 - **Notified:** none
 - **Status:** open
 
