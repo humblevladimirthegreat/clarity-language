@@ -67,6 +67,18 @@ describe("diagnose-background", { skip }, () => {
     assert.doesNotMatch(text ?? "", /TaskStop/);
   });
 
+  it("reads a stdin as fed when a process of the command holds its writer on another fd: a socket's peer, a pipe on fd 3", async () => {
+    // esbuild's service under tsx: node spawns the child with a stdin socketpair and keeps the peer, never on fd 1.
+    const node = `${JSON.stringify(process.execPath)} -e 'require("child_process").spawn("cat", [], { stdio: ["pipe", "inherit", "inherit"] }); setInterval(() => {}, 1000)'`;
+    const socket = await diagnoseUntil(startShell("socket", node), /reading the output of pid \d+/);
+    assert.match(socket ?? "", /`cat`: reading the output of pid \d+ `\S*node -e/);
+    assert.doesNotMatch(socket ?? "", /TaskStop/);
+    // bash runs its last command in its own process, so `sleep 30` holds the pipe's write end on fd 3.
+    const fd3 = await diagnoseUntil(startShell("fd3", `bash -c 'exec 3> >(cat); sleep 30'`), /reading the output of pid \d+/);
+    assert.match(fd3 ?? "", /`cat`: reading the output of pid \d+ `sleep 30`/);
+    assert.doesNotMatch(fd3 ?? "", /TaskStop/);
+  });
+
   it("names the holder of a lock a process waits for", { skip: !hasFlock && "needs flock" }, async () => {
     const lock = join(dir, "heavy.lock");
     started.push(spawn("flock", [lock, "sleep", "30"], { stdio: "ignore", detached: true }));

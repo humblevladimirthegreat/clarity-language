@@ -14,6 +14,7 @@
  * Returns the text as PostToolUse `additionalContext`; prints nothing for a call that finished.
  * A crash prints its error and exits 2 (`failClosed`).
  */
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, readlinkSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +48,48 @@ const orGone = (f) => (path) => {
 };
 const read = orGone((path) => readFileSync(path, "utf8"));
 const link = orGone((path) => readlinkSync(path));
+const listDir = orGone((path) => readdirSync(path));
+
+/** Each open fd of a process, with what it links to; empty when the process is gone. */
+const openFds = (pid) => (listDir(`/proc/${pid}/fd`) ?? []).map((fd) => ({ fd, target: link(`/proc/${pid}/fd/${fd}`) }));
+
+/** Whether a process opened one of its fds for writing (`fdinfo` flags O_WRONLY or O_RDWR): the write end of a pipe. */
+const canWrite = (pid, fd) => {
+  const flags = /^flags:\s*([0-7]+)/m.exec(read(`/proc/${pid}/fdinfo/${fd}`) ?? "")?.[1];
+  return flags !== undefined && (parseInt(flags, 8) & 3) !== 0;
+};
+
+/**
+ * The far end of a Unix socket, `socket:[N]` of the inode `ss -xn` pairs with `target`'s, or null when `target` is no
+ * socket or ss does not list it. Node gives a spawned child's stdin a socketpair, whose peer its parent holds under
+ * another inode, so only the pairing tells who feeds it.
+ */
+export function socketPeer(target) {
+  const inode = /^socket:\[(\d+)\]$/.exec(target)?.[1];
+  if (!inode) return null;
+  let listing;
+  try {
+    listing = execFileSync("ss", ["-xn"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch (error) { // fallback: no ss on this machine, so no writer is named, as before the pairing was read
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+  for (const line of listing.split("\n")) {
+    const [, , , , , local, , peer] = line.trim().split(/\s+/);
+    if (local === inode && /^\d+$/.test(peer ?? "")) return `socket:[${peer}]`;
+  }
+  return null;
+}
+
+/**
+ * The process of `tree` other than `pid` that feeds a stdin linked to `stdin`: one holding that pipe on any fd opened
+ * for writing (a shell that only shares the read end does not count), or one holding the socket's peer.
+ */
+export function stdinWriter(pid, stdin, tree) {
+  const peer = socketPeer(stdin);
+  const feeds = (o) => openFds(o.pid).some(({ fd, target }) => (peer ? target === peer : target === stdin && canWrite(o.pid, fd)));
+  return tree.find((o) => o.pid !== pid && feeds(o));
+}
 
 /** One process from /proc/<pid>/stat: its state, parent and CPU ticks (user + system), or null when it is gone. */
 export function procStat(pid) {
@@ -115,7 +158,7 @@ export function describe(s, tree, cpuBefore, calls) {
     const fdLink = (fd) => link(`/proc/${s.pid}/fd/${fd}`);
     if (sys.nr === calls.read && sys.args[0] === 0) {
       const stdin = fdLink(0) ?? "?";
-      const writer = tree.find((o) => o.pid !== s.pid && link(`/proc/${o.pid}/fd/1`) === stdin);
+      const writer = stdinWriter(s.pid, stdin, tree);
       if (writer) return { text: `reading the output of pid ${writer.pid} \`${commandLine(writer.pid, 50)}\`` };
       return { text: `blocked reading stdin (${stdin}), which nothing in this command writes or closes, so it never ends`, stuck: true };
     }
