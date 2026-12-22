@@ -23,7 +23,7 @@ Run **`node scripts/english-helper.mjs '<english>'`** for per-clause root and gr
 
 When changing the helper:
 
-- `npm run english-helper-recall` scores it on doc pairs, English → Ageben checkpoint items, and the held-out wild set (`src/english-helper/wild.tsv`; never copy its sentences into cue rows or examples), including whether each reference word is in the prompt (free; `--help` names what it writes). Its `-- --check` is deferred until the epic `recall-check-in-runs.md` lands: it fails at once and scores nothing, so skip it, even before committing a change to `src/english-helper/` or a recipe table. Once it is restored, run it before such a commit, and `-- --write-baseline` to keep improved numbers; when the check fails, it lists the sentences that moved each metric: read those before anything else.
+- `npm run english-helper-recall` scores it on doc pairs, English → Ageben checkpoint items, and the held-out wild set (`src/english-helper/wild.tsv`; never copy its sentences into cue rows or examples), including whether each reference word is in the prompt (free; `--help` names what it writes). Its `-- --check` is deferred until the epic `recall-check-in-runs.md` lands: it fails at once and scores nothing, so skip it, even before committing a change to `src/english-helper/` or a recipe table. While it is deferred, `-- --write-baseline` refuses at once too: to keep improved numbers after a measured helper change, write with `-- --write-baseline --unchecked`. Once it is restored, run it before such a commit, and `-- --write-baseline` to keep improved numbers; when the check fails, it lists the sentences that moved each metric: read those before anything else.
 - Pin each fixed behavior with a line in `src/english-helper/cases.tsv`.
 - After a lexicon CSV change, run `npm run english-helper-wordnet` to regenerate its WordNet index (`npm test` fails when it is stale).
 
@@ -104,7 +104,7 @@ This is the first thing to check when a doc edit drops the scores.
 <!-- when: task=score-helper, fix-helper -->
 
 - **[`src/english-helper/cases.tsv`](../../../src/english-helper/cases.tsv)** has one line per pinned behavior: English, the slot word, an expectation, and why. `analyze.test.ts` runs it, and [`cases.ts`](../../../src/english-helper/cases.ts) lists the expectation kinds. An empty slot names the sentence's clause detectors. Expectations name senses, sections and closed words, never root spellings, so a retie never breaks them. Each fixed behavior adds a line.
-- **Baseline.** [`src/generated/english-helper-baseline.json`](../../../src/generated/english-helper-baseline.json) holds the headline metrics per set, and [`english-helper-baseline-items.json`](../../../src/generated/english-helper-baseline-items.json) holds each sentence's share of them, keyed by its English. `english-helper-recall -- --check` fails when a metric drops past its tolerance on the sentences both runs have, and `-- --write-baseline` updates both files for the sets it ran; `--help` says what the check prints and where. Each metric's tolerance and the sets it guards are in the metric table of `scripts/english-helper-recall.ts`:
+- **Baseline.** [`src/generated/english-helper-baseline.json`](../../../src/generated/english-helper-baseline.json) holds the headline metrics per set, and [`english-helper-baseline-items.json`](../../../src/generated/english-helper-baseline-items.json) holds each sentence's share of them, keyed by its English. `english-helper-recall -- --check` fails when a metric drops past its tolerance on the sentences both runs have, and `-- --write-baseline` updates both files for the sets it ran (while the check is deferred, `-- --write-baseline --unchecked`); `--help` says what the check prints and where. Each metric's tolerance and the sets it guards are in the metric table of `scripts/english-helper-recall.ts`:
   - Checkpoint guards all of them, *staged self-contained* included.
   - Wild has no reference, so it guards gap rate and prompt size.
   - Doc is in-sample, and doc edits move its scores for reasons unrelated to the helper. It guards only breakage: root recall anywhere, gap rate and prompt size.
@@ -126,7 +126,7 @@ Each round:
 1. `npm run english-helper-recall -- --check`. Read the headline of the report (`tmp/out/english-helper-report.md`) and the top 30 worklist rows.
 2. Group the rows by class. Take the largest group whose fix belongs in the tool or in an existing doc row.
 3. Fix it where the [routing table](#the-worklist-and-where-each-fix-goes) says, and add a `cases.tsv` line per behavior.
-4. Rerun. Confirm the headline went up on **checkpoint** (and wild's gap rate didn't rise), not just on doc, and that nothing else fell past tolerance. Then `--write-baseline`.
+4. Rerun. Confirm the headline went up on **checkpoint** (and wild's gap rate didn't rise), not just on doc, and that nothing else fell past tolerance. Then `--write-baseline` (while the check is deferred, `--write-baseline --unchecked`).
 5. Log grammar gaps from the worklist with the phrases you tried. Don't resolve them.
 6. `npm run build` (if docs changed), then `npm test`.
 7. Update [Next round](#next-round).

@@ -172,6 +172,12 @@ describe("procedure-at-edit", () => {
     assert.ok(warning.applies("scripts/run-queue.test.ts"));
     assert.ok(!warning.applies("scripts/lib/run-queue-settings.ts"));
     assert.match(warning.text, /--test-timeout=20000/);
+    assert.match(warning.text, /stops a test at 60 s by default/);
+  });
+
+  it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
+    assert.match(warning.text, /`--write-baseline --unchecked`/);
   });
 
   it("warns an edit of the test packer to predict its shards before a full run", () => {

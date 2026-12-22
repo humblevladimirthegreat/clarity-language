@@ -132,9 +132,10 @@ const cli = defineCli({
         "Holds the checkout's recall lock",
     },
     "write-baseline": { type: "boolean", help: "save this run's headline metrics, and each sentence's share, for the sets it ran. Holds the recall lock" },
+    unchecked: { type: "boolean", help: "with --write-baseline while --check is deferred: write anyway, after a measured helper change" },
     wait: { type: "boolean", help: "wait for a running --check or --write-baseline (taking the recall lock shared), then exit 0" },
   },
-  exits: { 0: "the run scored and wrote its files (or --wait waited)", 1: "--check: always, while it is deferred (see --check)" },
+  exits: { 0: "the run scored and wrote its files (or --wait waited)", 1: "--check: always, while it is deferred (see --check); --write-baseline without --unchecked, while --check is deferred" },
 });
 const { flags } = cli.parse(process.argv.slice(2));
 const json = flags.json;
@@ -143,8 +144,13 @@ const writeBaseline = flags["write-baseline"];
 const wait = flags.wait;
 // The check is deferred (docs/meta/procedures/english-helper.md#changing-the-helper): it fails at once, before the
 // lock and before any scoring, so no caller waits minutes for it.
-if (check) {
+const CHECK_DEFERRED = true;
+if (CHECK_DEFERRED && check) {
   console.error("english-helper-recall --check: deferred until the epic `recall-check-in-runs.md` lands; it fails at once and scores nothing (run without --check to score the helper)");
+  process.exit(1);
+}
+if (CHECK_DEFERRED && writeBaseline && !flags.unchecked) {
+  console.error("english-helper-recall --write-baseline: refused while --check is deferred (an unchecked write can record drift the change did not cause); pass --unchecked to write after a measured helper change");
   process.exit(1);
 }
 if (wait || check || writeBaseline) await holdRecallLock(REPO_ROOT, { shared: wait });
