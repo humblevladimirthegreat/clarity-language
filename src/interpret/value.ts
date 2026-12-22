@@ -136,8 +136,12 @@ function approx(word: LexWord): boolean {
   return word.ending === ENDING.abstract;
 }
 
-/** The number word a detail is, when the detail is one number word (a count or amount on a noun). */
+/**
+ * The number word a detail is, when the detail is one number word (a count or amount on a noun), or a date with no word
+ * of its own that stands for a stance's label (`Detail.label`).
+ */
 export function detailNumber(detail: Detail): LexWord | undefined {
+  if (detail.label) return detail.label;
   return detail.words.length === 1 && wordStem(detail.words[0]!) ? detail.words[0] : undefined;
 }
 

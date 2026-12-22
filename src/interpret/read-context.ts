@@ -182,11 +182,8 @@ function spanValues(word: LexWord): Record<string, string> {
   return values;
 }
 
-/**
- * A word's values. A join-relation gives its overlay's job (`LexOverlay.job`), any other overlay its gloss. `tables`
- * is read by no value now; its callers still pass it.
- */
-export function wordValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
+/** A word's values. A join-relation gives its overlay's job (`LexOverlay.job`), any other overlay its gloss. */
+export function wordValues(word: LexWord): Record<string, string> {
   const family = word.family;
   const values: Record<string, string> = { ...numberValues(word) };
   if (family.kind === "say") Object.assign(values, SAY_VALUES(word));
@@ -288,15 +285,15 @@ export type Here = {
   pendingHook?: Detail | undefined;
 };
 
-/** A frame for `key` on `word`; `tables` are the read's (`here`'s), passed apart only where there is no `here`. */
-export function frameOf(key: string, word: LexWord | undefined, here: Here | undefined, tables: ClassifyTables | undefined = here?.ctx.options.tables): Frame {
+/** A frame for `key` on `word`; `here` records a key with no frame row as unread. */
+export function frameOf(key: string, word: LexWord | undefined, here: Here | undefined): Frame {
   const row = classOf(key);
   if (!row || !row.cls.startsWith("frame:")) {
     if (here) here.reading.unread.push({ construction: constructionFor(key, word), key, ...(word ? { word } : {}), reason: "noRow" });
     return { family: "unknown", construction: constructionFor(key, word), key, anchor: "", words: word ? [word] : [], values: {} };
   }
   const family = row.cls.slice("frame:".length) as Frame["family"];
-  const values = word ? wordValues(word, tables) : {};
+  const values = word ? wordValues(word) : {};
   // An opaque span's frame (a loan word on a describing letter, `h<allegro>`; spans.md#pos) has no readings to hold its
   // words, so it keeps them.
   if (word?.family.kind === "writingSpan" && word.family.bracket === "<") values["payload"] = word.family.payload;
@@ -332,7 +329,7 @@ export function fromScope(frame: ScopeFrame, ctx: Ctx): Frame {
   const tables = ctx.options.tables;
   // A tone mark has no word of its own (tone-marks.md#showing-your-tone).
   if (frame.tone) return toneFrame(frame.tone);
-  const out = frameOf(frame.key, frame.word, undefined, tables);
+  const out = frameOf(frame.key, frame.word, undefined);
   if (frame.holderHost) out.values = { ...holderHostValues(frame.word, tables), ...out.values };
   // A reaction is its root under `/y/` (speech-moves.md#interjections-reactions): the root is what it reacts with.
   if (frame.key === "edge:interjection" && frame.word?.family.kind === "content") out.values["root"] = frame.word.family.roots.join("");
@@ -443,7 +440,7 @@ export function wordDetailOf(key: string, word: LexWord, kind: string, row: Clas
 }
 
 function detailAt(anchor: string, key: string, word: LexWord, kind: string, tables: ClassifyTables | undefined): Detail {
-  const values = wordValues(word, tables);
+  const values = wordValues(word);
   // A degree word says its job (very-and-slightly.md#grading-a-quality): `wohalal` is *extremely*, whatever root and
   // ending spell it, so a respelling of the set leaves its meaning as it was.
   const degree = tables && degreeJob(word, tables.inventory);
@@ -536,7 +533,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
     if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
     return { job };
   }
-  const values = wordValues(word, tables);
+  const values = wordValues(word);
   const family = word.family;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
   const inventory = tables?.inventory ?? defaultFormInventory();

@@ -268,7 +268,9 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     const model = isAsOfResume(d) ? undefined : d.hosted && roleTerm(d.hosted, "b", undefined, tables);
     return hingePair(hingeLabel(d, "w"), d.key === "slot:likeness" ? model?.replace(/^(\[?)b-/, "$1bl-") : model);
   });
-  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d)).map((d) => degreeLeaf(d, detail.key, tables));
+  // A `/w/` restrictor's occasions are the adjective's own `/w/` words, which the restrictor writes right before it.
+  const occasions = new Set(restrictors.flatMap((frame) => frame.occasions ?? []));
+  const degrees = (detail.details ?? []).filter((d) => !asOf.includes(d) && !occasions.has(d)).map((d) => degreeLeaf(d, detail.key, tables));
   // A built word (built.ts) is its front and its stem, which the reader records as `root`, parts joined at `x`.
   const built = detail.values["built"];
   // A hook prefix on a listed hook compound (hook-compounds.md#hook-compounds) labels its stem, the root and its hook,
@@ -277,7 +279,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   const stem = stemHook ? stemLabel([`${root}${stemHook}`], "hookCompound", pos, ending, tables) : built && stemLabel(root.split("x"), built, pos, ending, tables);
   const head = marked(tones, built ? builtLeaf(detail.values, pos, stem as string, tables.inventory) : leafOf(pos, root, ending, tables));
   // A built word's hosted party (label-seams.md: `gonumuthael blerulal`) is its `bl-` word, right after it.
-  const restrictor = restrictors.length ? restrictorOnAdjective(restrictors, pos, degrees.length > 0, tables) : [];
+  const restrictor = restrictors.length ? restrictorOnAdjective(restrictors, pos, tables) : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
   const headed = asOf[0]?.key === "slot:asOf" ? besideHost("sentence.asOfWPair.W", [withPlural(head, detail.values)], asOfPairs) : [...asOfPairs, withPlural(head, detail.values)];
   return unit([...moods, ...degrees, ...restrictor, ...headed, ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
@@ -331,19 +333,22 @@ export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables)
 
 /**
  * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
- * before the adjective, so every `/w/` word the adjective holds before it is one of its occasions; it reads as listed when
- * there are any. Its own degree words (`restrictor.degree`: `wamezem wal guzemel`) go right before it. An asked one
+ * before the adjective, its occasions (the adjective's `/w/` words it points at: `werulal wal guzemel`) right before it,
+ * read as listed when there are any; the adjective's other `/w/` words go before them. Its own degree words
+ * (`restrictor.degree`: `wamezem wal guzemel`) go right before it, and take no occasions. An asked one
  * (`yel war guzemel zazozon`, *How sleepy?*) is its fill-ask gloss, `w-when` (restrictorLeaf).
  */
-function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, listed: boolean, tables: ClassifyTables): string[] {
+function restrictorOnAdjective(frames: readonly MeaningFrame[], pos: string, tables: ClassifyTables): string[] {
   const [frame, ...more] = frames;
-  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.hosted && !frame!.occasions?.length;
+  const plain = !frame!.party && !frame!.content && !frame!.inner?.length && !frame!.hosted;
   if (more.length || pos !== "g" || !plain || !Object.keys(frame!.values).every((key) => key === "series" || key === "ending" || key === "ask")) {
     throw noRule(`a ${frame!.key} frame on an adjective`);
   }
-  const leaf = restrictorLeaf(frame!.values, "w", listed, tables);
+  const occasions = frame!.occasions ?? [];
+  if (occasions.length && frame!.details?.length) throw noRule("a graded restrictor on an adjective with occasions");
+  const leaf = restrictorLeaf(frame!.values, "w", occasions.length > 0, tables);
   if (!leaf) throw noRule(`a restrictor on an adjective of series ${frame!.values["series"] ?? "?"} on -${frame!.values["ending"] ?? "?"}`);
-  return [...(frame!.details ?? []).map((d) => degreeLeaf(d, frame!.key, tables)), leaf];
+  return [...[...(frame!.details ?? []), ...occasions].map((d) => degreeLeaf(d, frame!.key, tables)), leaf];
 }
 
 /**

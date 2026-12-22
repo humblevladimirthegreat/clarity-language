@@ -170,7 +170,11 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   const wish = intention ? ZONE_INTENTIONS[intention.key] : undefined;
   const intentionLeft = intention && { construction: intention.construction, key: intention.key, reason: "noRow" };
   if (intention && claimTerms(reading.claim, false).some((t) => t.kind === "list")) return intentionLeft!;
-  if (wish && !frames.holder) return tr.options.question === reading.id || inner ? intentionLeft! : { kind: "intention", name: wish };
+  if (wish && !frames.holder) {
+    if (tr.options.question === reading.id || inner) return intentionLeft!;
+    const facts = planFacts(tr, intention!, ctx);
+    return facts && facts !== true ? facts : { kind: "intention", name: wish };
+  }
   if (frames.holder) {
     if (!frames.channel && !frames.mayHost) return { construction: frames.holder.construction, key: frames.holder.key, reason: "noRow" };
     holder = holderOf(tr, frames.holder, ctx);
@@ -198,8 +202,23 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     if (facts && facts !== true) return facts;
     tr.use(channel);
   }
-  if (wish) return inner ? intentionLeft! : { kind: "intention", name: wish, holder };
+  if (wish) {
+    if (inner) return intentionLeft!;
+    const facts = planFacts(tr, intention!, ctx);
+    return facts && facts !== true ? facts : { kind: "intention", name: wish, holder };
+  }
   return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}), ...(scene ? { scene } : {}) };
+}
+
+/**
+ * Row 93 on PLAN (dated-channel.md#counting-from-now: "A date goes after any channel word, even after PLAN `thagom`"):
+ * the date or offset PLAN hosts dates the planned act, `at(Id, When)` as a channel's (`zuwen thagom bl_#22,7 vudurul.`),
+ * yours or a holder's. Undefined for any other intention, or a PLAN that hosts no date.
+ */
+function planFacts(tr: Translator, intention: Frame, ctx: Ctx): true | Why | undefined {
+  const hosted = intention.hosted;
+  const dated = hosted?.kind === "number" || (hosted?.kind === "thing" && hosted.details.some((d) => d.kind === "amount"));
+  return intention.key === "overlay:plan:th" && dated ? channelFacts(tr, intention, ctx) : undefined;
 }
 
 /**

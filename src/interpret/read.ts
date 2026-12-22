@@ -110,7 +110,7 @@ function readStanceList(unit: HUnit, key: string, here: Here): void {
     if (member) members.push(member);
     else unread(here, "unplaced", key, word);
   }
-  const list: StanceList = { kind: "stanceList", key, construction: constructionFor(key, word), anchor: STANCE_JOINS, join: word, values: wordValues(word, here.ctx.options.tables), members };
+  const list: StanceList = { kind: "stanceList", key, construction: constructionFor(key, word), anchor: STANCE_JOINS, join: word, values: wordValues(word), members };
   if (classOf(key)?.cls.startsWith("frame:")) list.inner = [frameOf(key, word, here)];
   if (unit.modifiers.length) {
     const holder: Detail = detailOf(key, word, "frame", here.ctx.options.tables);
@@ -260,7 +260,8 @@ const DATED_STANCE_KEYS = new Set(["overlay:plan:th", "overlay:may:th", "overlay
  * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
  * 22 July, as `h_#22,7` does, and the channel still says how you know it"): the claim gets the detail `h_#22,7` gives,
  * with the label's values and no word of its own, and the channel keeps the label as its hosted term, where the word sits.
- * So it is on every channel word, a holder's seam word among them (its host channel holds the label); on PLAN, where the
+ * The detail names the label's word as the one it stands for (`label`), so the solver spells and matches its date as
+ * `h_#22,7`'s (`cd("22","7")`) while the word keeps its one place. So it is on every channel word, a holder's seam word among them (its host channel holds the label); on PLAN, where the
  * date is the planned act's ("A date goes after any channel word, even after PLAN `thagom`"); and on MAY and NOTIONAL
  * ("After MAY `thomam`, and after NOTIONAL, a date dates the event too").
  */
@@ -270,7 +271,7 @@ function channelDate(frame: Frame, here: Here): void {
   const channel = frame.member === "channel" || frame.key === "overlay:evidential:th";
   if ((!channel && !DATED_STANCE_KEYS.has(frame.key)) || label?.kind !== "number" || label.stem.marker !== "_") return;
   const values = { ...(label.values ?? {}) };
-  here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], values });
+  here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], label: label.word, values });
 }
 
 /**
@@ -682,10 +683,10 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);
       // A standalone join (no first clause) is one part with the join and its members.
       if (!coord.first) {
-        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? clauseListValues(join, here.ctx.options.tables) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
+        here.reading.claim.clauses = { kind: "list", ...(join ? { join } : {}), members: terms, shared: [], values: join ? clauseListValues(join) : {}, parts: [{ members: terms, ...(join ? { join } : {}) }] };
         return;
       }
-      here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })), here.ctx.options.tables);
+      here.reading.claim.clauses = clauseGroups(terms[0]!, coord.links.map((l, i) => ({ join: l.join, member: l.clause ? terms[i + 1] : undefined })));
       // *The more …, the more …*: each clause's digitless number is its scale (comparative-arity.md#covarying).
       const scales = covaryingScales(coord);
       if (scales && join) readCovarying(readings, scales, join, here);
@@ -747,8 +748,8 @@ export function readDependent(clause: Clause, here: Here): Reading | undefined {
  * The mention marker before a topic span (spans-as-words.md#mention): its root and ending (`glegol` the spelling,
  * `glegon` the name-string) ride on the `topic` link.
  */
-function topicLink(word: LexWord, tables: ClassifyTables | undefined): Link {
-  const values = wordValues(word, tables);
+function topicLink(word: LexWord): Link {
+  const values = wordValues(word);
   if (word.family.kind === "content") values["root"] = word.family.roots.join("");
   return link("topic", "body:topicMarker", [word], { values });
 }
@@ -1071,7 +1072,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values["carried"] = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
-      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker, here.ctx.options.tables));
+      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
