@@ -8,8 +8,9 @@ import { Unrealized, skip } from "./gaps.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { closedGloss } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
-import { closedLeaf, viewEnding, viewSeries, hostedUnit } from "./words.js";
+import { viewEnding, viewSeries, hostedUnit } from "./words.js";
 import { adjectives } from "./terms.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-front.js";
@@ -20,7 +21,7 @@ import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-f
  * any other ending.
  */
 export function speechActGloss(series: string, ending: string, tables: ClassifyTables): string | undefined {
-  return ending === ENDING.standInNamed ? closedLeaf(built(frontParts(ROLE.verb), viewSeries(series), viewEnding(ending)), tables) : undefined;
+  return ending === ENDING.standInNamed ? closedGloss(built(frontParts(ROLE.verb), viewSeries(series), viewEnding(ending)), tables) : undefined;
 }
 
 /** The stand-in words a body writes: each one's word, the clause it hosts, and the checks on them. */

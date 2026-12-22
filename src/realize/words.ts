@@ -12,7 +12,7 @@
 import { built, builtText, endingPart, frontParts, memberParts, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
-import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, seriesGlossIndex, type GlossIndex } from "../parse/gloss-inverse.js";
+import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
@@ -137,25 +137,6 @@ export function wordLeaf(word: BuiltWord, tables: ClassifyTables): string | unde
 /** The leaf gloss of a name word (`alazun`, with no role letter) under `pos`; undefined when it glosses as none. */
 export function nameLeaf(pos: LeafFront, name: string, tables: ClassifyTables): string | undefined {
   return wordLeaf(built(frontParts(pos), memberParts(name)), tables);
-}
-
-const closedLeaves = new WeakMap<ClassifyTables, Map<string, string>>();
-
-/**
- * The first leaf gloss the index's closed forms give a built join word: an act word (`yel` → `y-question`), a
- * speech-act verb (`vaorn` → `v-confirm`) or a stand-in word (`blarl` → `bl-that-clause`), whose gloss there names more
- * than the word alone; undefined when they hold no such word.
- */
-export function closedLeaf(word: BuiltWord, tables: ClassifyTables): string | undefined {
-  let map = closedLeaves.get(tables);
-  if (!map) {
-    map = new Map();
-    for (const [gloss, words] of seriesGlossIndex(tables).forms) {
-      for (const text of [...words].map(builtText)) if (!map.has(text)) map.set(text, gloss);
-    }
-    closedLeaves.set(tables, map);
-  }
-  return map.get(builtText(word));
 }
 
 /** A say word (permission-consent.md#say-words): `h`, `w`, its reach, whose say, its answer and its ending, if the view has one. */

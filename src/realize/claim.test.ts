@@ -109,6 +109,10 @@ describe("realizer: the body and opening positions its rows name (realizer.md#co
     assert.deepEqual(realized("zodozel al bler dar vayebel."), ["zodozel dar vayebel al bler."]);
   });
 
+  it("writes an object the joined verbs share before the subject, and leaves a one-verb list's roles in their order (verb-and-stance-joins.md#vp-clause-forms)", () => {
+    for (const text of ["dabedal zazozon vugudol vozedal val.", "zazozon danal heham blaral veham vul."]) assert.deepEqual(realized(text), [text], text);
+  });
+
   it("throws when the rows of one piece name two positions, or two pieces one position", () => {
     assert.throws(() => withSlots({ "sentence.unit.subjectCoord": "after" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.subjectCoord, sentence\.unit\.objectCoord/);
     assert.throws(() => withSlots({ "sentence.unit.extraNounCoord": "verb" }, () => realized("zazozon vezuyol balazun.")), /sentence\.unit\.extraNounCoord place a piece in verb/);

@@ -368,8 +368,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   }
   // An object every joined verb shares, read before the subject rather than after the join (no verbShared link), stays
   // there (verb-and-stance-joins.md#vp-clause-forms: `dabedal zazozon vugudol vozedal val`); between the subject and the
-  // join it would be the first verb's own.
-  if (claim.verb?.kind === "list" && shared === undefined) {
+  // join it would be the first verb's own. A list of one verb has no other verb to share it, so its roles keep their order.
+  if (claim.verb?.kind === "list" && claim.verb.members.length > 1 && shared === undefined) {
     const [d, z] = [frontRoles.indexOf(ROLE.object), frontRoles.indexOf(ROLE.subject)];
     if (d > z && z >= 0) {
       groups.splice(z, 0, ...groups.splice(d, 1));
