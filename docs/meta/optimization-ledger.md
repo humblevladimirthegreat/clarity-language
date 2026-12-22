@@ -199,6 +199,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### scratch-say-stands-harness
+
+- **Cause:** no command runs a batch of acts through `sayStands` and prints each verdict with what was left, so a phase owner that probes permission verdicts writes a scratch harness again for each probe (`gate-probe.ts` to `gate-probe7.ts` in `generic-ui-gate`, `probe1.ts` to `probe4.ts` in `agent-permissions-core`); `reading.mjs probe` asks only `follows`, `couldBe` and `fill`, and `npm run permissions` judges one call on one log at a time (medium confidence)
+- **Estimate:** about 90k to 95k weighted tokens per run that probes permission verdicts, 2 retros, about 185k weighted tokens in total (agent-permissions-core 90k, generic-ui-gate 95k)
+- **Fix size:** small, `parseProbe` and `runProbeCase` in `src/interpret/probe.ts`, the command's `--help` and a test: a `!` line for an act in `reading.mjs probe`, such as `! zazozon d<src/a.ts> vobohal balazun.`, with the `Name:` line before it as the asker, that prints the `sayStands` verdict and what was left, and that `--program` and `--case` apply to
+- **Source:** `tips-from_agent-permissions-core.md`, `tips-from_generic-ui-gate.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
