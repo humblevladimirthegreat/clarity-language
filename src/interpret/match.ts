@@ -16,7 +16,7 @@
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import type { Ending, LexWord } from "../parse/types.js";
-import { detailNumber, inRange, numberRange, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
+import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -185,6 +185,9 @@ const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key ===
  */
 const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
+/** A detail that says *almost*. */
+const almost = (d: Detail): boolean => marginOf(d)?.name === "almost";
+
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
   if (switchOn(state, "infer") && tryIn(state, () => meetsRange(query, target, state, at))) return true;
@@ -245,9 +248,12 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
 
 /**
  * Every query detail has a matching target detail. An aside asks nothing (spans.md#asides-th: "you can drop the aside
- * and the sentence means the same"), so a query's aside needs no match.
+ * and the sentence means the same"), so a query's aside needs no match. A target's *almost* (`hruwul`, `wruwul`,
+ * special-values.md#special-number-as-verb-and-adverb) falls short of what it grades, so it says only what is asked
+ * with *almost* too.
  */
 function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string): boolean {
+  if (target.some(almost) && !query.some(almost)) return false;
   return query.every((q, i) => q.kind === "aside" || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }
 

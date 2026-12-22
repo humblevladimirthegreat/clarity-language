@@ -26,7 +26,7 @@ import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, memberList, throughAntecedent, type ListTerm } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -43,6 +43,7 @@ import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
+import { bareClaims, marginRows } from "./translate-margin.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -485,7 +486,8 @@ export class Translator {
       // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
       // An adjective graded by `wewem` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
       // so *about as big as a house* never answers *is big*.
-      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness") : []));
+      // Row 94: so does one *almost* or *barely* so (`zazozon wruwul gonumul.`), its margin in place of the likeness.
+      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness" || marginOf(l)) : []));
       const held = [...t.details.filter((d) => d.hosted), ...likeness];
       if (held.length) return `kd(${thingKind(this, t)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
       return thingKind(this, t);
@@ -959,6 +961,12 @@ export class Translator {
     // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
     const recast = recastRows(this, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
     if (recast !== true) return recast;
+    // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
+    for (const h of heads) {
+      if (h.sign < 0) continue;
+      marginRows(this, reading, h.text, h.claim, ctx);
+      if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
+    }
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
@@ -1331,7 +1339,10 @@ export class Translator {
         }
         const skipped = group.some((l) => excepted(this, reading.id, l).includes(s.get(l)!.text));
         if (skipped) continue;
-        poolClaim(this, reading, this.claim(claim, { ...ctx, subst: s }), c, 1);
+        const text = this.claim(claim, { ...ctx, subst: s });
+        poolClaim(this, reading, text, c, 1);
+        // Row 94: each member almost or barely does it.
+        marginRows(this, reading, text, claim, { ...ctx, subst: s }, c);
       }
     }
   }

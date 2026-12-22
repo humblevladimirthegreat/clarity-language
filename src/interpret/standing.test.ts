@@ -141,6 +141,7 @@ describe("standing: one case per row", () => {
     ["occasion.never", "zalazun hal vowurol.", 0, ["denied"], "denial"],
     ["occasion.always", "zazozon hual vehohel.", 0, [], "yes"],
     ["occasion.other", "zazozon vowurol ham.", 0, ["scoped"], "no"],
+    ["occasion.other", "zazozon vowurol wruwul hual.", 0, ["scoped"], "no"],
     ["sake.clause", "zahelan vozuyel thobathel blwuzor.", 0, [], "yes"],
     ["attitude", "thevemem zodozel vowurol.", 0, [], "yes"],
     ["call", "yalazun zazozon vowurol.", 0, [], "yes"],

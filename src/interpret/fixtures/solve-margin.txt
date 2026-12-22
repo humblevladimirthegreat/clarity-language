@@ -1,0 +1,24 @@
+# Solver fixture: the shortfall, *almost* and *barely* (row 94; special-values.md#special-number-as-verb-and-adverb).
+# Format: each entry is a label line "@ <id>", then one Ageben sentence, then "= <English>". Lines starting with # are comments; blank lines separate entries.
+# *Almost* denies the claim without it: after mg1, ? yel zazozon vehohel. -> no. *Barely* claims it: after mg2, ? yel zalazun vehohel. -> yes.
+# Before a restrictor the word is measured against the restrictor: after mg3, ? yel zazozon vowurol hual. -> no; after mg4, ? yel zalazun vowurol hal. -> no.
+
+@ mg1
+zazozon hruwul vehohel.
+= Azozon almost sits.
+
+@ mg2
+zalazun hrawul vehohel.
+= Alazun barely sits.
+
+@ mg3
+zazozon vowurol wruwul hual.
+= Azozon almost always walks.
+
+@ mg4
+zalazun vowurol wrawul har.
+= Alazun hardly ever walks.
+
+@ mg5
+zahelan wruwul gonumul.
+= Ahelan is almost angry.

@@ -5,6 +5,7 @@ import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, 
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
+import { restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
@@ -222,6 +223,19 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete;
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+  const margin = restrictorMargin(restrictor);
+  if (margin) {
+    if (denial || heads.length !== 1) return bad;
+    const { text, claim } = heads[0]!;
+    const graded = restrictorMarginRow(tr, restrictor, margin, text, ctx);
+    if (graded !== true && graded !== "beside") return graded;
+    // The claim is not held, only related to the claims *always* and *never* are about.
+    if (graded === true) {
+      tr.use(restrictor);
+      poolClaim(tr, reading, text, claim, always ? -1 : 1);
+      return true;
+    }
+  }
   if (denial || !(always || never || usually) || (usually && listed)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
   if (frames.may && usually) return bad;
