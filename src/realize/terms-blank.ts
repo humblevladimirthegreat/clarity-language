@@ -2,6 +2,7 @@
  * Fill-ask blanks as terms (questions.md#fill-ask): the `TERM_REALIZERS` entry for the `blank` kind, and the blank's
  * words under any letter.
  */
+import { built, frontParts } from "../forms/built.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { fillAskGloss } from "../parse/gloss-inverse.js";
@@ -9,7 +10,7 @@ import { type ListStyle, hookFront } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
 import { STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
-import { viewEndingCode, viewSeriesCode, type Ending } from "./words.js";
+import { viewEnding, viewSeries, type Ending } from "./words.js";
 import { numberBlankLeaf } from "./numbers.js";
 import { frontCode, leafLabel, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
@@ -38,8 +39,8 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: Le
   }
   // A number blank (`grar`, digitless-exponents.md#how-many) keeps its number word, not a join.
   if (!series || ending !== ENDING.resume) throw noRule("a number blank");
-  // The word in codes: the series and ending as the reader read them (an asked time, `har`, `restrictorShape`).
-  const plain = fillAskGloss(`${frontCode(pos)}${viewSeriesCode(series)}${viewEndingCode(ending)}`, tables);
+  // The word's parts: the series and ending as the reader read them (an asked time, `har`, `restrictorShape`).
+  const plain = fillAskGloss(built(frontParts(pos), viewSeries(series), viewEnding(ending)), tables);
   if (!plain || splitLeaf(plain).front !== pos) throw noRule(`a blank of series ${series} under /${frontCode(pos)}/`);
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${leafLabel(plain)}`, term.values));
   const details = [...(term.details ?? [])];

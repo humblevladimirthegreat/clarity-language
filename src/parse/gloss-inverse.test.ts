@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { builtText } from "../forms/built.js";
+import { builtText, part } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
@@ -157,7 +157,7 @@ describe("glossToAgeben", () => {
 
 describe("fillAskGloss", () => {
   it("glosses a join word as the blank it asks for, and nothing else as one", () => {
-    assert.deepEqual(["zar", "gur", "zodozel"].map((surface) => fillAskGloss(surface, tables)), ["z-wh", "g-wh-else", "z-dog"]);
+    assert.deepEqual(["zar", "gur", "zodozel"].map((surface) => fillAskGloss([part("written", surface)], tables)), ["z-wh", "g-wh-else", "z-dog"]);
   });
 });
 
@@ -165,7 +165,7 @@ describe("restrictorGloss", () => {
   it("glosses a restrictor by whether occasions come before it", () => {
     const cases: [string, boolean][] = [["hal", true], ["hal", false], ["wual", false], ["hoexual", false], ["hamxual", false]];
     assert.deepEqual(
-      cases.map(([surface, afterOccasions]) => restrictorGloss(surface, tables, afterOccasions)),
+      cases.map(([surface, afterOccasions]) => restrictorGloss([part("written", surface)], tables, afterOccasions)),
       ["h-only-when", "h-never", "w-always", "h-toward-x-always", "h-amid-x-always"],
     );
   });

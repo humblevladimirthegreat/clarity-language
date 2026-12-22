@@ -3,35 +3,24 @@
  * hinge hosts is its stand-in word on `/b/`, which ends the body, and the clause after the body (the `standInClause` position,
  * body-order.ts); reading them ties the two again.
  */
-import { builtText } from "../forms/built.js";
+import { built, frontParts } from "../forms/built.js";
 import { Unrealized, skip } from "./gaps.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
-import { viewEndingCode, viewSeriesCode, hostedUnit } from "./words.js";
+import { closedLeaf, viewEnding, viewSeries, hostedUnit } from "./words.js";
 import { adjectives } from "./terms.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-front.js";
-
-const speechActGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
+import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 
 /**
- * A speech-act verb's surface in codes (`vaorn`, stand-in-roles.md#speech-act-verbs) → its leaf gloss (`v-confirm`),
- * from the gloss index's closed forms, as act words' are (acts.ts).
+ * The leaf gloss (`v-confirm`) of the speech-act verb with a view's `series` and `ending` (`vaorn`,
+ * stand-in-roles.md#speech-act-verbs), from the gloss index's closed forms, as act words' are (acts.ts); undefined on
+ * any other ending.
  */
-export function speechActGloss(surface: string, tables: ClassifyTables): string | undefined {
-  let map = speechActGlosses.get(tables);
-  if (!map) {
-    map = new Map();
-    const speechAct = new RegExp(`^${frontCode(ROLE.verb)}[aeiou]{1,2}${endingCode(ENDING.standInNamed)}$`);
-    for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of [...surfaces].map(builtText)) if (speechAct.test(form) && !map.has(form)) map.set(form, gloss);
-    }
-    speechActGlosses.set(tables, map);
-  }
-  return map.get(surface);
+export function speechActGloss(series: string, ending: string, tables: ClassifyTables): string | undefined {
+  return ending === ENDING.standInNamed ? closedLeaf(built(frontParts(ROLE.verb), viewSeries(series), viewEnding(ending)), tables) : undefined;
 }
 
 /** The stand-in words a body writes: each one's word, the clause it hosts, and the checks on them. */
@@ -123,14 +112,14 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
       if (term.kind !== "thing") return undefined;
       // A speech-act verb with no following-sentence detail (`zazozon vaorn darth`, `varn darth`) is its speech-act
       // gloss all the same, not a join on `-rn`.
-      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === ENDING.standInNamed && term.values["series"]) return speechActGloss(`${frontCode(ROLE.verb)}${viewSeriesCode(term.values["series"])}${endingCode(ENDING.standInNamed)}`, tables);
+      if (!term.details.length && !term.frames?.length && term.values?.["ending"] === ENDING.standInNamed && term.values["series"]) return speechActGloss(term.values["series"], ENDING.standInNamed, tables);
       if (term.details.length !== 1) return undefined;
       const [detail] = term.details;
       const reading = detail!.key === "slot:dependent" && detail!.content?.length === 1 ? detail!.content[0]! : undefined;
       const link = reading && links.find((one) => one.to === reading.id);
       if (!link) return undefined;
       if (term.frames?.length) throw new Unrealized("noRule", "a speech-act verb with its own frame");
-      const gloss = speechActGloss(`${frontCode(ROLE.verb)}${viewSeriesCode(link.values!["series"]!)}${viewEndingCode(link.values!["ending"]!)}`, tables);
+      const gloss = speechActGloss(link.values!["series"]!, link.values!["ending"]!, tables);
       if (!gloss) throw new Unrealized("noRule", "a speech-act verb with no gloss");
       if (written.size) throw new Unrealized("noRule", "two stand-in clauses");
       written.add(link.to!);

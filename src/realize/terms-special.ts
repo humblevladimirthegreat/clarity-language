@@ -2,6 +2,7 @@
  * The discourse specials as role terms (speech-roles: `speaker`, `listener`, `we`): the `TERM_REALIZERS` entry for
  * their kinds, and their pronoun words.
  */
+import { built, frontParts, memberParts } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
@@ -20,7 +21,7 @@ export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youA
  * gloss index glosses it.
  */
 export function pronounWordLeaf(pos: LeafFront, job: string, tables: ClassifyTables): string {
-  const out = wordLeaf(`${frontCode(pos)}${codeOfJob("closed.pronoun", job)}`, tables);
+  const out = wordLeaf(built(frontParts(pos), memberParts(codeOfJob("closed.pronoun", job))), tables);
   if (!out) throw new Unrealized("noSpell", `no ${frontCode(pos)} form of the ${job} pronoun`);
   return out;
 }

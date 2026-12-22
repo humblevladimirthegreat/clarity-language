@@ -10,7 +10,7 @@ import type { ClassifyTables } from "../../parse/classify.js";
 import { ENDING } from "../../parse/ending-jobs.js";
 import { ROLE, roleCode, type RoleJob } from "../../parse/role-jobs.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
-import { leaf, rootOf, wordLeaf } from "../../realize/words.js";
+import { leaf, nameLeaf, rootOf } from "../../realize/words.js";
 
 /** What a tool call does: read a file, write one, run a command, send a message. */
 export type ActionClass = "read" | "write" | "run" | "send";
@@ -53,7 +53,7 @@ export const span = (role: RoleJob, payload: string): string => payloadGloss(rol
 /** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
 function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {
   const verb = senseLeaf(ROLE.verb, ACTION_SENSES[call.action], `the action class ${call.action}`, tables);
-  const agent = wordLeaf(`${roleCode(ROLE.subject)}${call.agent}`, tables);
+  const agent = nameLeaf(ROLE.subject, call.agent, tables);
   if (agent === undefined) throw new Error(`the agent's name ${call.agent} is no name word`);
   return `${agent} | ${span(ROLE.object, payload)} | ${verb}`;
 }

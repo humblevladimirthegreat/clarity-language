@@ -5,7 +5,7 @@
 
 import { ENDING } from "../parse/ending-jobs.js";
 import { isSeries } from "../parse/series-jobs.js";
-import { isPlainEnding, viewEndingCode, hostedUnit } from "./words.js";
+import { isPlainEnding, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
@@ -18,14 +18,14 @@ import { actOrder } from "./acts.js";
 import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
 import { isSakeWord, sakeWordGloss } from "./frames-sake.js";
-import { seamGloss } from "../parse/gloss-inverse.js";
+import { hostlessAbilityGloss } from "./frames-ability.js";
 import { frameEntry } from "./entries.js";
 import { unpickedPieces, withoutUnpicked } from "./unpicked.js";
 import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 import { degreeSpan } from "./details-g-span.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, HOSTED, splitLeaf } from "../parse/leaf-front.js";
 
 /**
@@ -185,11 +185,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     return numberStanceGloss(frame, asked);
   }
   if (frame.family === "ability") {
-    // Read off the gloss index by its form in codes: the hostless ability root, `x`, the ability vowel and the ending.
-    const { pos, stanceVowel, ending } = frame.values;
-    const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(`${roleCode(pos as RoleJob)}${tables.hostlessAbilityRoot}x${stanceVowel}${viewEndingCode(ending)}`, tables) : undefined;
-    if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
-    return able;
+    return hostlessAbilityGloss(frame, tables);
   }
   const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);

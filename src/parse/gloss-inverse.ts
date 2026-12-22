@@ -94,8 +94,13 @@ function add<T extends Entry>(map: Map<string, Set<T>>, key: string, value: T): 
   put(set, value);
 }
 
-function glossOne(word: Entry, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
-  const surface = typeof word === "string" ? word : builtText(word);
+/** The gloss of a built word, read under the code tables `codes`; undefined when it is no one word or has no label there. */
+function glossOne(word: BuiltWord, codes: ClassifyTables, ctx: MorphGlossContext): string | undefined {
+  return glossText(builtText(word), codes, ctx);
+}
+
+/** The gloss of one word as text, as the inventory of `tables` spells it. */
+function glossText(surface: string, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
   try {
     const words = parseWords(surface, tables.wordParser, tables.inventory);
     if (words.length !== 1) return undefined;
@@ -111,38 +116,38 @@ function glossOne(word: Entry, tables: ClassifyTables, ctx: MorphGlossContext): 
 
 /**
  * The gloss a join word takes as a fill-ask blank (questions.md#fill-ask: `zar` → `z-wh`), which its glosses elsewhere
- * (`z-something`) do not show; `undefined` when the surface is not one such word. The surface is built in codes and
- * glossed under the code tables of `tables`, as the index's forms are; so are the three lookups after it.
+ * (`z-something`) do not show; `undefined` when the word is not one such. The word is glossed under
+ * the code tables of `tables`, as the index's forms are; so are the words of the three lookups after it.
  */
-export function fillAskGloss(surface: Entry, tables: ClassifyTables): string | undefined {
-  return glossOne(surface, codeTables(tables), { fillAsk: true });
+export function fillAskGloss(word: BuiltWord, tables: ClassifyTables): string | undefined {
+  return glossOne(word, codeTables(tables), { fillAsk: true });
 }
 
 /**
  * The gloss a restrictor takes with occasions before it or bare (restrictors.md#only-when-never-hal: `hal` →
- * `h-only-when` listed, `h-never` bare), which one surface's index entries do not tell apart; `undefined` when the
- * surface is not one such word.
+ * `h-only-when` listed, `h-never` bare), which one word's index entries do not tell apart; `undefined` when the
+ * word is not one such.
  */
-export function restrictorGloss(surface: Entry, tables: ClassifyTables, listed: boolean): string | undefined {
-  return glossOne(surface, codeTables(tables), listed ? { restrictorListed: true } : {});
+export function restrictorGloss(word: BuiltWord, tables: ClassifyTables, listed: boolean): string | undefined {
+  return glossOne(word, codeTables(tables), listed ? { restrictorListed: true } : {});
 }
 
 /**
  * The gloss of a sake word (sakes.md#word-shape: `thuwatham` → `th-competence-met-for-a-while`; a feeling word,
- * how-you-feel.md#feeling-word, with its urge and duration); `undefined` when the surface is not one such word. The
+ * how-you-feel.md#feeling-word, with its urge and duration); `undefined` when the word is not one such. The
  * index keeps sakes as roots (`GlossIndex.sakes`), not forms, so the realizer asks for one word's gloss here.
  */
-export function sakeGloss(surface: Entry, tables: ClassifyTables): string | undefined {
-  return glossOne(surface, codeTables(tables), {});
+export function sakeGloss(word: BuiltWord, tables: ClassifyTables): string | undefined {
+  return glossOne(word, codeTables(tables), {});
 }
 
 /**
  * The gloss of one seam word the index keeps by its parts, not by its gloss: a say adverb (`hwuvol` →
  * `h-episode-event-REQUIRE-rule`, say-reasons.md) or an ability word (`hodaxal` → `h-ABIL-able`,
- * can-and-cant.md#ability); `undefined` when the surface is not one word.
+ * can-and-cant.md#ability); `undefined` when it is not one word.
  */
-export function seamGloss(surface: Entry, tables: ClassifyTables): string | undefined {
-  return glossOne(surface, codeTables(tables), {});
+export function seamGloss(word: BuiltWord, tables: ClassifyTables): string | undefined {
+  return glossOne(word, codeTables(tables), {});
 }
 
 /**
@@ -151,7 +156,7 @@ export function seamGloss(surface: Entry, tables: ClassifyTables): string | unde
  * one word.
  */
 export function writtenGloss(surface: string, tables: ClassifyTables): string | undefined {
-  return glossOne(surface, tables, {});
+  return glossText(surface, tables, {});
 }
 
 /** An empty index whose candidates are spelled for `tables`. */
