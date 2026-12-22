@@ -1,0 +1,61 @@
+/**
+ * A name's gloss label (glosses.md#round-trip): the name as written, capitalized, so it ends in the inventory's
+ * spelling of the `named` ending of `parser.WORD_ENDING_CONSTRUCTIONS` (`azozo` → `Azozon`, or `Azozol` under a trade
+ * of `concrete` and `named`). A trade of that ending respells every name label with it: `respellNameLabels` writes a
+ * gloss, a morph line or a recorded value as the traded inventory labels its names. Uses no Node API, since the site
+ * bundles the parser, which reads this.
+ */
+import { ENDING, endingCode, endingSpelling } from "../parse/ending-jobs.js";
+import { AGEBEN_CONSONANTS, AGEBEN_VOWELS } from "../root-shape.js";
+import type { FormInventory } from "./inventory.js";
+
+/** A name's label: its root capitalized, with the inventory's `named` ending (`azozo` → `Azozon`). */
+export function nameLabel(root: string, inventory: FormInventory): string {
+  const name = `${root}${endingSpelling(ENDING.named, inventory)}`;
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** The root of one name label piece (`Azozon` → `azozo`, `named` spelled `n`), or undefined when it does not end in `named`. */
+export function nameLabelStem(piece: string, named: string): string | undefined {
+  const lower = piece.toLowerCase();
+  return named.length > 0 && lower.length > named.length && lower.endsWith(named) ? lower.slice(0, -named.length) : undefined;
+}
+
+const VOWELS: ReadonlySet<string> = new Set(AGEBEN_VOWELS);
+const LETTERS = `[${[...AGEBEN_VOWELS, ...AGEBEN_CONSONANTS].join("")}]`;
+
+/** A capitalized run of root letters, a name label piece's shape: a vowel first, lower case after (`Azozon`, `Onurel`). */
+const PIECE = new RegExp(`(?<![A-Za-z0-9_'])[${AGEBEN_VOWELS.join("").toUpperCase()}](?:${LETTERS}|th)*(?![A-Za-z0-9_'])`, "g");
+
+/**
+ * `text` with each name label piece that ends in the `from` spelling of `named` written with the `to` spelling
+ * (`z-Azozon | v-walk` → `z-Azozol | v-walk`; `d-NAME.CITE.about[Onurel | Alazun]`, `←Azozon.instance`, each piece
+ * of `Azozo-x-Alazun`). A piece is a capitalized run of root letters whose stem before the ending ends in a vowel, as
+ * a root does; a quoted payload (`"iPhone"`) is foreign text and stays as written.
+ */
+export function respellNameLabels(text: string, from: string, to: string): string {
+  if (from === to) return text;
+  return text.replace(/"(?:[^"\\]|\\.)*"|[^"]+|"/g, (part) =>
+    part.startsWith('"') && part.length > 1
+      ? part
+      : part.replace(PIECE, (piece) => {
+          const stem = nameLabelStem(piece, from);
+          if (stem === undefined || !VOWELS.has(stem.at(-1)!)) return piece;
+          return piece.slice(0, piece.length - from.length) + to;
+        }),
+  );
+}
+
+/**
+ * `text`'s name labels as the code tables write them (code-respell.ts `codeTables`): from `inventory`'s spelling of
+ * `named` to the default inventory's, the code. The gloss index holds its labels so, since it glosses forms in codes;
+ * a gloss written under `inventory` is read against it so.
+ */
+export function codeNameLabels(text: string, inventory: FormInventory): string {
+  return respellNameLabels(text, endingSpelling(ENDING.named, inventory), endingCode(ENDING.named));
+}
+
+/** `text`'s name labels as `inventory` writes them: from the code's spelling of `named` to `inventory`'s; the inverse of {@link codeNameLabels}. */
+export function spelledNameLabels(text: string, inventory: FormInventory): string {
+  return respellNameLabels(text, endingCode(ENDING.named), endingSpelling(ENDING.named, inventory));
+}

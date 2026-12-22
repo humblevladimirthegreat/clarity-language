@@ -13,6 +13,7 @@ import { parseOverlayCsv, parsePublishedCsv, type OverlayRow } from "../lexicon-
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
+import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { scanWordTokens } from "../parse/span-scan.js";
@@ -39,6 +40,7 @@ import {
   type PartIndex,
 } from "./drill-sets.js";
 import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -151,7 +153,8 @@ export function wordTrade(text: string, to: Inventory): Map<string, string> {
  * text's own words, and the realized spelling's) written as the trade spells it, and each such word that holds more
  * than letters (a number word, `bl_#22,7`, whose label a reading names) whole. A quoted span the text does not hold
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
- * it stays as it is.
+ * it stays as it is. A name's gloss label is the name as written (name-labels.ts), so one the value holds takes the
+ * trade's spelling of the `named` ending (`z-Azozon` → `z-Azozol`, `[Onurel | Alazun]` inside a span's gloss too).
  */
 export function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
   const realized = /^realized (.*) = /.exec(value);
@@ -160,7 +163,9 @@ export function forward(value: string, text: string, trade: ReadonlyMap<string, 
   const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
   const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
   const runs = new RegExp([...escaped, letters].join("|"), "g");
-  const respell = (part: string) => part.replace(runs, (run) => words.get(run) ?? run);
+  const named = endingCode(ENDING.named);
+  const tradedNamed = to.slots.ending?.get(named) ?? named;
+  const respell = (part: string) => respellNameLabels(part.replace(runs, (run) => words.get(run) ?? run), named, tradedNamed);
   return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
 }
 
