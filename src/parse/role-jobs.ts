@@ -5,7 +5,8 @@
  *
  * A word's role (`Pos`) is its job, so a site still testing a letter fails to compile.
  */
-import { defaultFormInventory, formOfJob, jobOfFormIn, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, formOfJob, jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import type { Pos } from "./types.js";
 
 /** The role-letter set. */
@@ -45,24 +46,24 @@ export function isRole(value: unknown): value is Pos {
  * A role's code letters, for a code or key built from parts (a gloss key, a classification key, the solver's atom, a
  * word spelled from its parts): the default inventory's spelling of its job.
  */
-export function roleCode(pos: Pos): string {
-  return formOfJob(defaultFormInventory(), ROLE_SET, roleJob(pos));
+export function roleCode(pos: Pos): Code {
+  return codeOfJob(ROLE_SET, roleJob(pos));
 }
 
 /** The role a code's letters spell (a word's first letters); throws on a non-member. */
-export function roleOfCode(code: string): Pos {
-  const job = jobOfFormIn(defaultFormInventory(), ROLE_SET, code);
+export function roleOfCode(code: Code): Pos {
+  const job = jobOfCodeIn(ROLE_SET, code);
   if (job === undefined || !Object.hasOwn(ROLE, job)) throw new Error(`${code} spells no role of ${ROLE_SET}`);
   return ROLE[job as RoleJob];
 }
 
 /** The role a code's letters spell, or undefined when they spell none. */
-export function roleOfCodeIn(code: string): Pos | undefined {
-  const job = jobOfFormIn(defaultFormInventory(), ROLE_SET, code);
+export function roleOfCodeIn(code: Code): Pos | undefined {
+  const job = jobOfCodeIn(ROLE_SET, code);
   return job !== undefined && Object.hasOwn(ROLE, job) ? ROLE[job as RoleJob] : undefined;
 }
 
 /** What a learner sees for a role (a message, a gloss label, a cue): the inventory's spelling of its job. */
-export function roleSpelling(pos: Pos, inventory: FormInventory): string {
+export function roleSpelling(pos: Pos, inventory: FormInventory): Spelling {
   return formOfJob(inventory, ROLE_SET, roleJob(pos));
 }

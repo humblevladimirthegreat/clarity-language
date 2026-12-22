@@ -8,6 +8,7 @@ import { defaultFormInventory } from "./forms/inventory.js";
 import { isExtraNounHook } from "./parse/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
 import { SHAPE_VOWELS, type Shape } from "./root-tails.js";
+import { asSpelling } from "./forms/spelling.js";
 
 export const COMPOUND_HEADERS = [
   "stem",
@@ -66,7 +67,7 @@ export function retieCompoundRows(
   const changes: CompoundRetieChange[] = [];
   const next = rows.map((row, index) => {
     const left = map.get(row.left) ?? row.left;
-    const right = isExtraNounHook(row.right, defaultFormInventory()) || isTailSuffix(row.right) ? row.right : (map.get(row.right) ?? row.right);
+    const right = isExtraNounHook(asSpelling(row.right), defaultFormInventory()) || isTailSuffix(row.right) ? row.right : (map.get(row.right) ?? row.right);
     const stem = `${left}${row.join}${right}`;
     const rowNum = index + 2;
     if (left !== row.left) {
@@ -158,7 +159,7 @@ export function potentialCompoundSplits(
     const left = stem.slice(0, i);
     const right = stem.slice(i + 1);
     if (!isCompoundMemberRoot(left) || !isRoot(left)) continue;
-    if (!isExtraNounHook(right, defaultFormInventory()) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
+    if (!isExtraNounHook(asSpelling(right), defaultFormInventory()) && (!isCompoundMemberRoot(right) || !isRoot(right))) continue;
     if (isShortPair(left, right)) continue;
     splits.push({ left, join: join as CompoundJoin, right });
   }
@@ -253,7 +254,7 @@ export function validateCompoundRows(
       errors.push({ row: rowNum, stem, reason: `left is not a content root: ${left}` });
     }
 
-    const hookRight = isExtraNounHook(right, defaultFormInventory());
+    const hookRight = isExtraNounHook(asSpelling(right), defaultFormInventory());
     if (suffix) {
       if (left.length !== 5) {
         errors.push({ row: rowNum, stem, reason: `a tail suffix takes a five-letter left root (got ${left})` });

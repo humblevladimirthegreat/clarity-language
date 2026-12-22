@@ -1,10 +1,10 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { glossEndings, type GlossIndex } from "./gloss-inverse.js";
-import { codeInventory } from "./word-codes.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { frontCode, frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
+import { codesOf } from "../forms/inventory.js";
 
 /** The fronts a lateral takes (viewpoint.md#a-side-of-a-facing-person): every role but a stance, a joiner and an act, and the bound two. */
 const LATERAL_FRONTS: readonly LeafFront[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.nextDescriber, ROLE.adverb, LEFT_BOUND, HOSTED];
@@ -22,7 +22,7 @@ export function lateralCandidates(core: string, index: GlossIndex): string[] {
   const noun = frontCode(ROLE.subject);
   const anchors =
     leaf[3] === "landmark"
-      ? glossEndings(codeInventory()).map((ending) => `e${ending}`)
+      ? codesOf(glossEndings).map((ending) => `e${ending}`)
       : codeCandidates(frontLeaf(ROLE.subject, leaf[3]!), index, false).flatMap((form) => (form.startsWith(noun) ? [form.slice(noun.length)] : []));
   return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => `${front}${root}th${anchor}`));
 }

@@ -14,7 +14,7 @@ import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
-import { viewEndingCode, type Ending, type WordEnding, hostedUnit } from "./words.js";
+import { viewEndingCode, type Ending, type WordEnding, hostedUnit, hookValueCode } from "./words.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
@@ -212,7 +212,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[`${frame.values["series"] ?? "?"}${frame.values["ending"] === undefined ? "?" : viewEndingCode(frame.values["ending"])}`];
+  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[hookValueCode(frame.values["series"], frame.values["ending"])];
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

@@ -8,6 +8,8 @@ import { parseCsv } from "./csv.js";
 import { ENDING, endingCode } from "./parse/ending-jobs.js";
 import { ROLE, roleOfCodeIn } from "./parse/role-jobs.js";
 import type { Pos } from "./parse/types.js";
+import type { Spelling } from "./forms/spelling.js";
+import { asCode, asSpelling } from "./forms/spelling.js";
 
 /** The roles in the order `posEnglishLemmaList` lists their English. */
 const POS_ENGLISH_ORDER: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.nextDescriber, ROLE.adverb, ROLE.stance, ROLE.act, ROLE.joiner];
@@ -93,7 +95,7 @@ export function isJoinOverlayKind(kind: OverlayKind): boolean {
 /** One row of data/lexicon-overlays.csv: a fixed sense an overlay kind gives a form in one PoS slot. */
 export type OverlayRow = {
   /** The form without its PoS letter (`unam`); a hosted one starts with its published root. */
-  senseForm: string;
+  senseForm: Spelling;
   /** The PoS letter the sense holds in (`th`, `w`, …). */
   pos: string;
   /** The emoji of the published row it is hosted on; empty for an unhosted overlay. */
@@ -187,7 +189,7 @@ export function parseEnglishByPos(
     }
     const metaphor = Boolean(match[1]);
     const letter = match[2]!;
-    const pos = roleOfCodeIn(letter);
+    const pos = roleOfCodeIn(asCode(letter));
     const lemma = match[3]!;
     if (pos === undefined || !POS_ENGLISH_LEMMA_RE.test(lemma)) {
       throw new Error(`${label}bad english_by_pos piece "${piece}"`);
@@ -423,7 +425,7 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
     }
 
     overlays.push({
-      senseForm,
+      senseForm: asSpelling(senseForm),
       pos,
       emoji: (row["emoji"] ?? "").trim(),
       kind,
@@ -461,7 +463,7 @@ export function splitPosPrefixedQuery(query: string): { pos: string | null; stem
   if (q.length < 2) return { pos: null, stem: q };
   const pos = q.startsWith("th") ? "th" : q[0]!;
   const stem = q.slice(pos.length);
-  if (roleOfCodeIn(pos) !== undefined && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
+  if (roleOfCodeIn(asCode(pos)) !== undefined && /^[aeiou]/.test(stem) && senseFormEnding(stem) !== null) {
     return { pos, stem };
   }
   return { pos: null, stem: q };

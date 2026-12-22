@@ -11,6 +11,7 @@ import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
+import { asCode } from "../forms/spelling.js";
 
 const clause = (id: string): MeaningTerm => ({
   kind: "clause",
@@ -21,7 +22,7 @@ const join = (members: MeaningTerm[], series: string, ending: string): MeaningTe
   members,
   parts: members.map((member) => ({ members: [member] })),
   shared: [],
-  values: { series, ending: endingOfCode(ending) },
+  values: { series, ending: endingOfCode(asCode(ending)) },
 });
 const write = (reading: MeaningReading): string => `z-${reading.id} | v-walk`;
 const tables = loadDefaultTables();

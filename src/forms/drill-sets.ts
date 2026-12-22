@@ -18,6 +18,7 @@ import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormI
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
+import { type Spelling, asSpelling } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
 export type PartIndex = {
@@ -385,8 +386,8 @@ const ROLE_LETTERS = "form.roleLetter";
  * first letters, so no spelling is new, and a table that cuts the letter off such a word (`parser.LINKER_ENGLISH`)
  * still finds it there. Empty for a trade of anything but role letters.
  */
-export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<string, string>> {
-  const out = new Map<string, Map<string, string>>();
+export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> {
+  const out = new Map<string, Map<Spelling, Spelling>>();
   if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
   const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
   if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start && !root.end)) return out;
@@ -399,7 +400,7 @@ export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>,
       const to = letter === undefined ? undefined : cycle.get(letter);
       if (to === undefined) continue;
       if (!out.has(closed)) out.set(closed, new Map());
-      out.get(closed)!.set(word, to + word.slice(letter!.length));
+      out.get(closed)!.set(word, asSpelling(to + word.slice(letter!.length)));
     }
   }
   return out;
@@ -410,6 +411,6 @@ export function tradedOverlays(set: string, cycle: ReadonlyMap<string, string>, 
   const kind = overlayKindOf(set);
   return overlays.map((row) => {
     const next = row.kind === kind ? cycle.get(row.senseForm) : undefined;
-    return next === undefined ? row : { ...row, senseForm: next };
+    return next === undefined ? row : { ...row, senseForm: asSpelling(next) };
   });
 }

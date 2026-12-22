@@ -7,7 +7,7 @@
  * frame and an `unread` entry.
  */
 import { CLOSED } from "../closed-roots.js";
-import { overlayKey, type ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
@@ -52,6 +52,7 @@ import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, disco
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { hostKey } from "../parse/word-codes.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -303,9 +304,8 @@ export function holderFrame(word: LexWord, here: Here): Frame {
   const tables = here.ctx.options.tables;
   if (family.kind !== "x" || !tables) return holder;
   // Only the channels and MAY take a holder (holder.md#naming-a-holder), so the host is always an overlay row.
-  const hostForm = `${family.leftRoots[0]}${family.grade ?? ""}`;
-  const row = tables.overlays.get(overlayKey(ROLE.stance, hostForm));
-  invariant(row, () => `holder word on \`${hostForm}\` has no host overlay row`);
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
+  invariant(row, () => `holder word on \`${family.leftRoots[0]}${family.grade ?? ""}\` has no host overlay row`);
   const host = frameOf(`overlay:${row.kind}:${ROLE.stance}`, word, here);
   host.values = { ...holderHostValues(word, tables), ...host.values };
   const member = row.kind === "evidential" ? "channel" : row.kind === "may" ? "may" : undefined;

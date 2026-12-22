@@ -11,9 +11,10 @@ import { createClassifyTablesFromRows } from "./classify.js";
 import { wordParserFor } from "./word-grammar.js";
 import { DEFAULT_WORD_PARSER, parseWord } from "./word.js";
 import { ROLE } from "./role-jobs.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 const base = defaultFormInventory();
-const traded = (set: string, a: string, b: string) => movedFormInventory(base, set, new Map([[a, b], [b, a]]), `${set} traded`);
+const traded = (set: string, a: string, b: string) => movedFormInventory(base, set, spellingMoves([[a, b], [b, a]]), `${set} traded`);
 
 /** A parsed word's parts, without its surface. */
 const parts = ({ pos, family, ending }: ReturnType<typeof parseWord>) => ({ pos, family, ending });

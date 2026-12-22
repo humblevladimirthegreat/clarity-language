@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildGateData, readPage, ruleFromFix } from "./build.js";
 import type { RecastRule } from "./recast.js";
+import { asSpelling } from "../forms/spelling.js";
 
 // Made-up roots: only the word shape matters here.
 const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "page.md#fix", "kind");
@@ -32,7 +33,7 @@ describe("buildGateData", () => {
 
   it("throws on a construction anchor that does not resolve", () => {
     const [key, row] = [...tables.overlays][0]!;
-    const overlays = new Map([...tables.overlays, [`${key}-x`, { ...row, senseForm: `${row.senseForm}x`, anchor: nowhere }]]);
+    const overlays = new Map([...tables.overlays, [`${key}-x`, { ...row, senseForm: asSpelling(`${row.senseForm}x`), anchor: nowhere }]]);
     assert.throws(() => buildGateData({ ...tables, overlays }), /construction overlay\..*no-such-page\.md#no-such-section/);
   });
 

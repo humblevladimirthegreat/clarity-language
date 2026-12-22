@@ -7,6 +7,7 @@ import { FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { DEFAULT_WORD_PARSER } from "./word.js";
 import { ENDING } from "./ending-jobs.js";
 import { ROLE, roleOfCodeIn } from "./role-jobs.js";
+import { asCode } from "../forms/spelling.js";
 
 /** The parts a shape has read so far, by name: where each began and ended (the last time, in a repeat). */
 export type PartSpans = Readonly<Record<string, { from: number; to: number }>>;
@@ -177,7 +178,7 @@ export const WORD_SHAPE_FNS: Readonly<Record<string, WordShapeFn>> = {
     why: "a pointer body takes no `/h/`, and a role compound with an ability tail only `/ɡ/`: a filter on the PoS by which body row matched",
     test: (text, _at, parts) => {
       const code = partText(text, parts, "pos");
-      const role = code === undefined ? undefined : roleOfCodeIn(code);
+      const role = code === undefined ? undefined : roleOfCodeIn(asCode(code));
       const f = partValue<Body>("PrefixedBody", text, parts, "body")?.family;
       if (!f) return false;
       if (f.kind === "x" && f.xFamily === "pointer" && role === ROLE.adverb) return false;

@@ -11,9 +11,10 @@ import { joinByPos } from "./tokens.js";
 import { segmentUtterance } from "./tokenize.js";
 import { parseWord } from "./word.js";
 import { wordParserFor } from "./word-grammar.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 const inventory = defaultFormInventory();
-const traded = movedFormInventory(inventory, "form.roleLetter", new Map([["z", "g"], ["g", "z"]]), "z:g traded");
+const traded = movedFormInventory(inventory, "form.roleLetter", spellingMoves([["z", "g"], ["g", "z"]]), "z:g traded");
 
 describe("role letter readers under a trade", () => {
   it("keys each join token by the letter's code", () => {

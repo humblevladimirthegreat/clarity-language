@@ -25,6 +25,7 @@ import { isAgebenRootShape } from "../root-shape.js";
 import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeEntities, HTML_CODE_RE } from "./ageben-words.js";
 import { ROLE } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
+import { asSpelling } from "../forms/spelling.js";
 
 /**
  * Whole-span checks ([grammar-docs.md § Marking Ageben](../../docs/meta/grammar-docs.md#marking-ageben)).
@@ -177,7 +178,7 @@ export function isActWordMention(text: string, tables: ClassifyTables): boolean 
   const trimmed = text.trim();
   if (/[.?!]$/.test(trimmed)) return false;
   const words = spanWords(trimmed);
-  return words.length > 1 && words.every((word) => actWordJob(word, tables.inventory) !== undefined);
+  return words.length > 1 && words.every((word) => actWordJob(asSpelling(word), tables.inventory) !== undefined);
 }
 
 /** Receives each sentence span that parses, with its parse; `moved` when it follows `<!-- lint: moved -->`. */

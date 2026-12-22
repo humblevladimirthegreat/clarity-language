@@ -8,10 +8,10 @@
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
+import { asSetForms, asSpelling, coded, type Code, type Coded, type SetCodes, type SetForms, type Spelling } from "./spelling.js";
 import { FORM_TABLES, formsByJob } from "./tables.js";
 
-/** A set's spelling by job: `closed.turn` → `{ command: "yol", … }`. */
-export type SetForms = Readonly<Record<string, string>>;
+export type { SetForms } from "./spelling.js";
 
 /**
  * A spelling inventory: every spelling set's spelling by job, the data sets (`closed.*`, `overlay.*`) and the form
@@ -24,8 +24,9 @@ let defaultInventory: FormInventory | undefined;
 /** The default inventory: the data files' spellings (`DATA_FORMS`) and every form table, built once, when first asked. */
 export function defaultFormInventory(): FormInventory {
   if (defaultInventory) return defaultInventory;
-  const sets: Record<string, SetForms> = { ...DATA_FORMS };
-  for (const table of FORM_TABLES) sets[table.name] = formsByJob(table);
+  const sets: Record<string, SetForms> = {};
+  for (const [set, forms] of Object.entries(DATA_FORMS)) sets[set] = asSetForms(forms);
+  for (const table of FORM_TABLES) sets[table.name] = asSetForms(formsByJob(table));
   defaultInventory = { name: "default", sets };
   return defaultInventory;
 }
@@ -38,7 +39,7 @@ export function membersByJob(inventory: FormInventory, set: string): SetForms {
 }
 
 /** The form a set's job is spelled as; throws on an unknown set or job. */
-export function formOfJob(inventory: FormInventory, set: string, job: string): string {
+export function formOfJob(inventory: FormInventory, set: string, job: string): Spelling {
   const forms = membersByJob(inventory, set);
   const form = Object.hasOwn(forms, job) ? forms[job] : undefined;
   if (form === undefined) throw new Error(`inventory ${inventory.name}: ${set} has no job ${job}`);
@@ -46,14 +47,14 @@ export function formOfJob(inventory: FormInventory, set: string, job: string): s
 }
 
 /** The forms of a list of a set's jobs, in the list's order; throws on an unknown set or job. */
-export function formsOfJobs(inventory: FormInventory, set: string, jobs: readonly string[]): string[] {
+export function formsOfJobs(inventory: FormInventory, set: string, jobs: readonly string[]): Spelling[] {
   return jobs.map((job) => formOfJob(inventory, set, job));
 }
 
-const JOB_BY_FORM = new WeakMap<FormInventory, Map<string, ReadonlyMap<string, string>>>();
+const JOB_BY_FORM = new WeakMap<FormInventory, Map<string, ReadonlyMap<Spelling, string>>>();
 
 /** A set's job by form, built once per inventory and set. */
-function jobsByForm(inventory: FormInventory, set: string): ReadonlyMap<string, string> {
+function jobsByForm(inventory: FormInventory, set: string): ReadonlyMap<Spelling, string> {
   let bySet = JOB_BY_FORM.get(inventory);
   if (!bySet) JOB_BY_FORM.set(inventory, (bySet = new Map()));
   let jobs = bySet.get(set);
@@ -65,12 +66,12 @@ function jobsByForm(inventory: FormInventory, set: string): ReadonlyMap<string, 
 }
 
 /** The job of a set's form, or undefined when the form is no member of the set; throws on an unknown set. */
-export function jobOfFormIn(inventory: FormInventory, set: string, form: string): string | undefined {
+export function jobOfFormIn(inventory: FormInventory, set: string, form: Spelling): string | undefined {
   return jobsByForm(inventory, set).get(form);
 }
 
 /** The job of a set's form; throws on an unknown set, or a form that is no member of it. */
-export function jobOfForm(inventory: FormInventory, set: string, form: string): string {
+export function jobOfForm(inventory: FormInventory, set: string, form: Spelling): string {
   const job = jobOfFormIn(inventory, set, form);
   if (job === undefined) throw new Error(`inventory ${inventory.name}: ${form} is no member of ${set}`);
   return job;
@@ -88,6 +89,40 @@ export function perInventory<T>(build: (inventory: FormInventory) => T): (invent
     built.set(inventory, value);
     return value;
   };
+}
+
+/** The inventory a code is read against: the default one, which spells every job as its code, its members typed as codes. */
+type CodeInventory = Coded<FormInventory>;
+
+const codeInventory = (): CodeInventory => coded(defaultFormInventory());
+
+/** Whether the code inventory holds a set. */
+export function holdsCodes(set: string): boolean {
+  return Object.hasOwn(codeInventory().sets, set);
+}
+
+/** A set's codes by job, in the set's order; throws on a set the code inventory does not hold. */
+export function codesByJob(set: string): SetCodes {
+  return coded(membersByJob(defaultFormInventory(), set));
+}
+
+/** The code of a set's job; throws on an unknown set or job. */
+export function codeOfJob(set: string, job: string): Code {
+  return coded(formOfJob(defaultFormInventory(), set, job));
+}
+
+/** The job a set's code names, or undefined when the set has no such code; throws on an unknown set. */
+export function jobOfCodeIn(set: string, code: Code): string | undefined {
+  const jobs: ReadonlyMap<Code, string> = coded(jobsByForm(defaultFormInventory(), set));
+  return jobs.get(code);
+}
+
+/**
+ * A table built from an inventory ({@link perInventory}), built from the code inventory, its spellings typed as codes:
+ * what a reader that holds a code asks (`codesOf(rankSeries).has(seriesCode(series))`).
+ */
+export function codesOf<T>(table: (inventory: FormInventory) => T): Coded<T> {
+  return coded(table(defaultFormInventory()));
 }
 
 const TABLE_BY_NAME: ReadonlyMap<string, FormTable> = new Map(FORM_TABLES.map((table) => [table.name, table]));
@@ -123,12 +158,12 @@ export function spellingRoot(inventory: FormInventory, set: string, job: string)
 export function movedFormInventory(
   inventory: FormInventory,
   set: string,
-  moves: ReadonlyMap<string, string>,
+  moves: ReadonlyMap<Spelling, Spelling>,
   name: string,
-  also: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map(),
+  also: ReadonlyMap<string, ReadonlyMap<Spelling, Spelling>> = new Map(),
 ): FormInventory {
   // Each moved member's spelling root, with its new spelling, by the root's set.
-  const movedJobs = new Map<string, Map<string, string>>();
+  const movedJobs = new Map<string, Map<string, Spelling>>();
   for (const [movedSet, setMoves] of [[set, moves] as const, ...also]) {
     const forms = membersByJob(inventory, movedSet);
     const known = new Set(Object.values(forms));
@@ -138,7 +173,7 @@ export function movedFormInventory(
       if (to === undefined) continue;
       const root = spellingRoot(inventory, movedSet, job);
       if (!movedJobs.has(root.set)) movedJobs.set(root.set, new Map());
-      movedJobs.get(root.set)!.set(root.job, root.start + to + root.end);
+      movedJobs.get(root.set)!.set(root.job, asSpelling(`${root.start}${to}${root.end}`));
     }
   }
   const sets: Record<string, SetForms> = { ...inventory.sets };
@@ -160,6 +195,6 @@ export function movedFormInventory(
       return [table.name, { name: table.name, members }];
     }),
   );
-  for (const table of tables.values()) sets[table.name] = formsByJob(table, data, tables);
+  for (const table of tables.values()) sets[table.name] = asSetForms(formsByJob(table, data, tables));
   return { name, sets };
 }

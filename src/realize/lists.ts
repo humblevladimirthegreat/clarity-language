@@ -6,10 +6,8 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING } from "../parse/ending-jobs.js";
-import { codeInventory } from "../parse/word-codes.js";
-import { jobOfFormIn } from "../forms/inventory.js";
 import { isSeries, SERIES } from "../parse/series-jobs.js";
-import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
+import { fenceJoinLabel, hookedJoinCodeLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
 import { ROLE, isRole } from "../parse/role-jobs.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
@@ -19,6 +17,8 @@ import { unpickedJoin } from "./unpicked.js";
 import { type Ending, hostedUnit } from "./words.js";
 import { preferOf } from "./rows.js";
 import { frontCode, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { jobOfCodeIn } from "../forms/inventory.js";
+import { asCode } from "../forms/spelling.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -120,8 +120,9 @@ function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables:
 export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return frontCode(pos);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
-  if (jobOfFormIn(codeInventory(), "parser.HOOK_EXTRA_NOUN", hook) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
-  return frontLeaf(pos, `${hookedJoinHookLabel(hook, isRole(pos) ? pos : undefined, codeInventory())}-x`);
+  const code = asCode(hook);
+  if (jobOfCodeIn("parser.HOOK_EXTRA_NOUN", code) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
+  return frontLeaf(pos, `${hookedJoinCodeLabel(code, isRole(pos) ? pos : undefined)}-x`);
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */

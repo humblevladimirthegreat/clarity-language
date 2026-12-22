@@ -153,17 +153,19 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/closed-roots.ts": {},
   "src/parse/gloss-inverse.ts": {},
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
-  "src/forms/inventory.ts": { names: ["formOfJob", "formsOfJobs", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
+  "src/forms/inventory.ts": { names: ["codeOfJob", "codesOf", "formOfJob", "formsOfJobs", "jobOfCodeIn", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // A word's code and the default spelling of its job: the realizer builds each word in codes and never spells a part
   // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
-  "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "codeInventory", "hookCodeKeyed"] },
+  // The two types of a form, and the functions that start one.
+  "src/forms/spelling.ts": { names: ["asCode", "defaultSpelling"], typeNames: ["Code", "Spelling"] },
+  "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "hookCodeKeyed"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series, and a degree word's from its job (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
     names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
     typeNames: ["MorphGlossContext"],
   },
-  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookGloss", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
+  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookGloss", "hookedJoinCodeLabel", "fenceJoinLabel", "namedInPackage"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
   // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },

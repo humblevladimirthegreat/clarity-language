@@ -12,6 +12,7 @@ import { memberOfCode } from "./set-jobs.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 import { ENDING } from "./ending-jobs.js";
+import { asCode } from "../forms/spelling.js";
 
 /** Thrown when a word does not parse under the word grammar; carries the Peggy error and the word. */
 export class WordParseError extends Error {
@@ -130,8 +131,8 @@ function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
   // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: their codes.
   const code = (family as { hook?: unknown }).hook;
   if (typeof code !== "string") return word;
-  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfCode(code) } };
-  if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfCode("parser.HOOK_EXTRA_NOUN", code) } };
+  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfCode(asCode(code)) } };
+  if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfCode("parser.HOOK_EXTRA_NOUN", asCode(code)) } };
   throw new Error(`a hook on a ${family.kind} word: ${word.raw}`);
 }
 

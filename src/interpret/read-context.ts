@@ -1,6 +1,6 @@
 /** Reader context: word keys, the `Ctx` and `Here` records, scope copying, and the frame builders every reader group shares. */
 import { invariant } from "../assert.js";
-import { overlayKey, type ClassifyTables } from "../parse/classify.js";
+import { type ClassifyTables } from "../parse/classify.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
 import { CLOSED } from "../closed-roots.js";
 import { endsAt } from "../parse/discourse-slots.js";
@@ -30,6 +30,7 @@ import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookCode } from "../parse/hook-members.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { frontCode, LEFT_BOUND } from "../parse/leaf-front.js";
+import { hostKey } from "../parse/word-codes.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -321,7 +322,7 @@ export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
 export function holderHostValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !tables || !family.leftRoots[0]) return {};
-  const row = tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
   return row ? { gloss: row.gloss } : {};
 }
 

@@ -17,6 +17,7 @@ import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, endingOfCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { ROLE } from "../parse/role-jobs.js";
+import { asCode } from "../forms/spelling.js";
 
 /** Each object the pass made, so a normal object passes through. */
 const NORMAL = new WeakSet<object>();
@@ -116,7 +117,7 @@ function rewriteThing(term: Extract<Term, { kind: "thing" }>): void {
  * hinge is the plain one: its gloss and ending on `/th/` and on a noun's `/ɡ/` word, and as a `/ɡ/` predicate its root
  * and ending too.
  */
-const PLAIN_IFF = { gloss: "iff", root: DATA_FORMS["overlay.clauseHinge"].iff.slice(0, -1), ending: endingOfCode(DATA_FORMS["overlay.clauseHinge"].iff.slice(-1)) };
+const PLAIN_IFF = { gloss: "iff", root: DATA_FORMS["overlay.clauseHinge"].iff.slice(0, -1), ending: endingOfCode(asCode(DATA_FORMS["overlay.clauseHinge"].iff.slice(-1))) };
 const IFF_CLOSED: ReadonlySet<string> = new Set(["iff.enough", "iff.needed"]);
 
 const iffValues = (values: Record<string, string>): Record<string, string> =>

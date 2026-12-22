@@ -24,6 +24,7 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { extraNounCode, hookMemberOfParts, hookMembersOfCode, hookParts } from "../parse/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
+import { defaultSpelling } from "../forms/spelling.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -116,7 +117,7 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     const job = hookMemberOfParts("extraNoun", { column: hookParts(own.family.members).column, ending });
     invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
     const form = extraNounCode(job);
-    return [{ ...l.resumed, words: [{ ...resumed, raw: form, family: { kind: "hook", members: hookMembersOfCode(form) } }], details: undefined, frames: undefined }];
+    return [{ ...l.resumed, words: [{ ...resumed, raw: defaultSpelling(form), family: { kind: "hook", members: hookMembersOfCode(form) } }], details: undefined, frames: undefined }];
   });
 }
 

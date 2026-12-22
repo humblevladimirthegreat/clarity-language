@@ -1,8 +1,7 @@
 /** Morph-gloss label builders: hooks, joins, numbers, content words ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { joinSeriesOf } from "./series.js";
-import { codeInventory } from "./word-codes.js";
-import { hookCompoundGloss, overlayKey, SAME_ROLE_POS, STAND_IN_SERIES, type ClassifyTables } from "./classify.js";
+import { hookCompoundGloss, SAME_ROLE_POS, STAND_IN_SERIES, type ClassifyTables } from "./classify.js";
 import { type PublishedRow } from "../lexicon-search.js";
 import { CLOSED } from "../closed-roots.js";
 import { assertNever, invariant } from "../assert.js";
@@ -11,7 +10,7 @@ import { degreeJob } from "./mark-context.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
-import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { jobOfFormIn, membersByJob, perInventory, type FormInventory, codesOf, defaultFormInventory } from "../forms/inventory.js";
 import { nameLabel } from "../forms/name-labels.js";
 import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
@@ -20,6 +19,10 @@ import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { memberSpelling } from "./set-jobs.js";
 import { spanJobOfColumn, type HookParts } from "./hook-members.js";
 import { ROLE } from "./role-jobs.js";
+import type { Spelling } from "../forms/spelling.js";
+import type { Code } from "../forms/spelling.js";
+import { hostKey } from "./word-codes.js";
+import { defaultSpelling } from "../forms/spelling.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
 export function senseLabel(
@@ -136,15 +139,21 @@ export function hookLabel(form: string, ctx: MorphGlossContext, inventory: FormI
 /** On `/h/`, a hooked join's point-back names a time, by its `parser.HOOK_EXTRA_NOUN` job (hooked-joins.md#hooked-joins-time). */
 const HOOKED_JOIN_TIME_RESUME: Readonly<Record<string, string>> = { inThere: "within.then", there: "at.then", fromThere: "since.then" };
 
+/** A hooked join's hook by its code, as `hookedJoinHookLabel` labels it: for the realizer, which holds a hook as its code. */
+export function hookedJoinCodeLabel(hook: Code, pos: Pos | undefined): string {
+  // default inventory: a label table built for the default, which spells the hook as its code
+  return hookedJoinHookLabel(defaultSpelling(hook), pos, defaultFormInventory());
+}
+
 /** A hooked join's hook, read off the extra-noun grid of `inventory` (`at`, `near`, `there`; hooked-joins.md#hooked-joins). */
-export function hookedJoinHookLabel(hook: string, pos: Pos | undefined, inventory: FormInventory): string {
+export function hookedJoinHookLabel(hook: Spelling, pos: Pos | undefined, inventory: FormInventory): string {
   const job = jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", hook);
   if (pos === ROLE.adverb && job !== undefined && Object.hasOwn(HOOKED_JOIN_TIME_RESUME, job)) return HOOKED_JOIN_TIME_RESUME[job]!;
   return labelOf(hookExtraNoun(inventory), hook, "hooked-join hook");
 }
 
 /** A series' code letters, the key of a gloss table keyed by series; undefined for a value that is no series, which no table holds. */
-function seriesKey(series: Series): string | undefined {
+function seriesKey(series: Series): Code | undefined {
   return isSeries(series) ? seriesCode(series) : undefined;
 }
 
@@ -300,7 +309,7 @@ export function fenceJoinLabel(
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === SERIES.anythingBut && ending === ENDING.abstract) return "anything-offered";
   const key = seriesKey(series);
-  const job = key === undefined ? undefined : ((ctx.standaloneJoin ? joinJobStandalone(codeInventory())[key] : undefined) ?? joinSeriesOf(codeInventory())[key]?.job);
+  const job = key === undefined ? undefined : ((ctx.standaloneJoin ? codesOf(joinJobStandalone)[key] : undefined) ?? codesOf(joinSeriesOf)[key]?.job);
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${seriesShown(series)}"`);
   if (ending === ENDING.abstract) return `${job}.open`;
   if (ending === ENDING.named) return `${job}.named`;
@@ -677,9 +686,9 @@ function sakeOrAbilityPieces(word: LexWord, family: XFamily, tables: ClassifyTab
 /** A holder: its host overlay's gloss, then the holder's stem or, on **-r**, the resumed person. */
 function holderPieces(word: LexWord, family: XFamily, tables: ClassifyTables, antecedent?: LexWord): string[] {
   // Classify builds a holder only when its host's overlay row exists (holder.md#naming-a-holder).
-  const hostForm = `${family.leftRoots[0]}${family.grade ?? endingCode(ENDING.abstract)}`;
-  const host = tables.overlays.get(overlayKey(ROLE.stance, hostForm))?.gloss;
-  invariant(host !== undefined, () => `no holder overlay row for th ${hostForm}: ${word.raw}`);
+  const grade = family.grade ?? `${endingCode(ENDING.abstract)}`;
+  const host = tables.overlays.get(hostKey(family.leftRoots[0]!, grade))?.gloss;
+  invariant(host !== undefined, () => `no holder overlay row for th ${family.leftRoots[0]}${grade}: ${word.raw}`);
   // Holder -r resumes the person whose view it is (holder.md#naming-a-holder).
   if (word.ending === ENDING.resume) {
     const { overlay: _overlay, ...bare } = word;

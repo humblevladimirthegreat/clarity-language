@@ -18,6 +18,7 @@ import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/clas
 import { REPO_ROOT } from "../repo-paths.js";
 
 import { retieOverlayForm } from "./lexicon.js";
+import { asSpelling } from "../forms/spelling.js";
 
 export type RetieTables = { old: ClassifyTables; current: ClassifyTables };
 
@@ -54,7 +55,7 @@ function shiftRows(rows: Rows, map: ReadonlyMap<string, string>): Rows {
   const rootByEmoji = new Map(rows.published.map((row) => [row.emoji, row.root]));
   return {
     published: rows.published.map((row) => ({ ...row, root: map.get(row.root) ?? row.root })),
-    overlays: rows.overlays.map((row) => ({ ...row, senseForm: shiftSenseForm(row, rootByEmoji, map) })),
+    overlays: rows.overlays.map((row) => ({ ...row, senseForm: asSpelling(shiftSenseForm(row, rootByEmoji, map)) })),
     compounds: retieCompoundRows(rows.compounds, map).rows,
   };
 }

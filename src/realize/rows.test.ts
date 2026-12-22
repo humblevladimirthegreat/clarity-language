@@ -10,6 +10,7 @@ import { membersOf } from "../grammar/sets.generated.js";
 import { memberOfCode } from "../parse/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
 import { type PreferRow, preferOf, preferRows, preferRowsOf, withPreferRows } from "./rows.js";
+import { asCode } from "../forms/spelling.js";
 
 /** The row with id `id` as its file writes it. */
 function rowIn(file: GrammarFile, id: string): ConstructionRow {
@@ -71,7 +72,7 @@ describe("realizer rows: rows given whole", () => {
     const prefer = rowIn(joinsRelations, "token.joinRelationH").prefer!;
     const file: GrammarFile = { file: "test.ts", constructions: [{ ...setRow, prefer }] };
     // Each member row's id names its job (`overlay.include.adverb`), in the set's order.
-    const members = membersOf("overlay.joinRelation").map((code) => memberOfCode("overlay.joinRelation", code));
+    const members = membersOf("overlay.joinRelation").map((code) => memberOfCode("overlay.joinRelation", asCode(code)));
     assert.deepEqual(
       preferRowsOf([file]),
       members.map((member) => ({ id: `overlay.${member}.adverb`, prefer })),

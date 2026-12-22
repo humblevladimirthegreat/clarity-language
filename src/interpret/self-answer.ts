@@ -64,7 +64,7 @@ export function questionOf(text: string, reading: Reading, tables: ClassifyTable
  * starts a turn before its body (speech-moves.md#turn-y).
  */
 export function beforeBody(text: string, reading: Reading, word: string): string {
-  const call = new Set(reading.frames.filter((f) => f.key === "edge:vocative").flatMap((f) => f.words.map((w) => w.raw)));
+  const call = new Set<string>(reading.frames.filter((f) => f.key === "edge:vocative").flatMap((f) => f.words.map((w) => w.raw)));
   const words = text.trim().split(/\s+/);
   let at = 0;
   while (at < words.length - 1 && call.has(words[at]!)) at++;

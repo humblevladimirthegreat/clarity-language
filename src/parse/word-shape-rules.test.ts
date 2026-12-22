@@ -8,6 +8,7 @@ import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js"
 import { grammar as shapeRows } from "../grammar/shape-rows.js";
 import type { ShapeRow } from "../grammar/types.js";
 import { GENERATED_SHAPE_RULES, renderShapeRules } from "./word-shape-rules.js";
+import { spellingMoves } from "../forms/spelling.js";
 
 const base = defaultFormInventory();
 
@@ -68,7 +69,7 @@ describe("renderShapeRules", () => {
       '  = reach:("mx" { return "mx"; } / "x" { return "x"; }) _g1:(("th" { return "th"; }) plural:PluralSuffix { return { plural: plural }; })? WordEnd',
       '    { return shapeFields([["reach", reach], ["plural", (_g1?.plural != null)], ["family.kind", "x"]]); }',
     ].join("\n"));
-    assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", new Map([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mx" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
+    assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", spellingMoves([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mx" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
   });
 
   it("writes a repeat with its separator, a capture's code and a check of the parts before it", () => {

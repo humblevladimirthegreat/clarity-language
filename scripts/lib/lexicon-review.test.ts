@@ -30,6 +30,7 @@ import { runCheck, selectSubjects } from "./lexicon-review-runner.js";
 import { aggregate, cacheKeyFor, ReviewStore, storedTag } from "./lexicon-review-store.js";
 import { compoundSubjects, isCountryRow, loadLexiconData, rowSubjects, type LexiconData } from "./lexicon-review-subjects.js";
 import type { ReviewRecord, Subject } from "./lexicon-review-types.js";
+import { asSpelling } from "../../src/forms/spelling.js";
 
 function published(emoji: string, root: string, concrete: string, abstract = "", aliases: string[] = []): PublishedRow {
   return {
@@ -45,7 +46,7 @@ function published(emoji: string, root: string, concrete: string, abstract = "",
 }
 
 function overlay(senseForm: string, gloss: string): OverlayRow {
-  return { senseForm, pos: "th", emoji: "", kind: "sake", gloss, definition: "", mnemonic: "", anchor: "x.md#y", job: "fixture" };
+  return { senseForm: asSpelling(senseForm), pos: "th", emoji: "", kind: "sake", gloss, definition: "", mnemonic: "", anchor: "x.md#y", job: "fixture" };
 }
 
 const data: LexiconData = {

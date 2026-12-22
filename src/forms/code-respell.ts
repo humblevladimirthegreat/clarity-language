@@ -14,26 +14,27 @@ import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
-import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
+import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, holdsCodes } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, resumeOnStem, stemOf, type Inventory, type TradeSlot } from "./respell.js";
 import { roleCode } from "../parse/role-jobs.js";
+import { defaultSpelling } from "./spelling.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
-const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
+const roleCodes = (): string[] => Object.values(codesByJob("form.roleLetter"));
 
 /**
  * A row's members as `[code, written, member]`, each written as `inventory` spells its job, a sense member's ending
  * included; `member` is the job's member as `inventory` spells it, its ending not respelled.
  */
 function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, string, string][] {
-  if (!Object.hasOwn(inventory.sets, row.set) || !Object.hasOwn(defaultFormInventory().sets, row.set)) return [];
+  if (!Object.hasOwn(inventory.sets, row.set) || !holdsCodes(row.set)) return [];
   const spelled = membersByJob(inventory, row.set);
-  return Object.entries(membersByJob(defaultFormInventory(), row.set)).flatMap(([job, code]): [string, string, string][] => {
+  return Object.entries(codesByJob(row.set)).flatMap(([job, code]): [string, string, string][] => {
     if (!Object.hasOwn(spelled, job)) return [];
     const member = spelled[job]!;
     const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : member;
-    return written === code ? [] : [[code, written, member]];
+    return written === defaultSpelling(code) ? [] : [[code, written, member]];
   });
 }
 
@@ -147,7 +148,7 @@ export function codeTables(tables: ClassifyTables): ClassifyTables {
   if (codes) return codes;
   const overlays = [...tables.overlays.values()].map((row) => {
     const code = readCode(overlaySetOf(row.kind), row.senseForm, tables.inventory);
-    return code === undefined || code === row.senseForm ? row : { ...row, senseForm: code };
+    return code === undefined || defaultSpelling(code) === row.senseForm ? row : { ...row, senseForm: defaultSpelling(code) };
   });
   const rows: CodeRows = [[...tables.published.values()], overlays, [...tables.compounds.values()]];
   const shared = sharedCodeTables.findIndex((entry) => sameCodeRows(rows, entry.rows));

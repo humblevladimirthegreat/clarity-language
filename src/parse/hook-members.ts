@@ -7,6 +7,7 @@
  * the site bundles the parser.
  */
 import { perInventory, type FormInventory } from "../forms/inventory.js";
+import type { Code, Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING } from "./ending-jobs.js";
 import { memberCode, memberOfCodeIn, memberOfSpelling, type MemberJob } from "./set-jobs.js";
@@ -32,12 +33,12 @@ export type HookMembers = { readonly [K in HookMemberKey]?: MemberJob<HookMember
 const KEYS = Object.keys(HOOK_MEMBER_SETS) as HookMemberKey[];
 
 /** The members a hook spelled `form` in `inventory` is, one per set holding it. */
-export function hookMembersOfSpelling(form: string, inventory: FormInventory): HookMembers {
+export function hookMembersOfSpelling(form: Spelling, inventory: FormInventory): HookMembers {
   return membersBy((set) => memberOfSpelling(set, form, inventory));
 }
 
 /** The members a hook whose letters are `code` is (each set's default spelling, the word parser's reading). */
-export function hookMembersOfCode(code: string): HookMembers {
+export function hookMembersOfCode(code: Code): HookMembers {
   return membersBy((set) => memberOfCodeIn(set, code));
 }
 
@@ -63,7 +64,7 @@ function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefin
  * one set's member asks `hookCodeIn` or reads its key. Every spelling the word grammar reads as a hook is in some set,
  * so one in none throws.
  */
-export function hookCode(members: HookMembers): string {
+export function hookCode(members: HookMembers): Code {
   for (const key of KEYS) {
     const job = members[key];
     if (job !== undefined) return memberCode(HOOK_MEMBER_SETS[key], job as never);
@@ -101,12 +102,12 @@ export function hookMemberKey(set: string): HookMemberKey | undefined {
 const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
 
 /** The code of an extra-noun hook (a hook prefix's, a hook compound's): its job's default spelling (`al` for `in`). */
-export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): string {
+export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): Code {
   return memberCode("parser.HOOK_EXTRA_NOUN", job);
 }
 
 /** The code of `members` in the set `key` names: its member's default spelling there, or undefined when not in it. */
-export function hookCodeIn(members: HookMembers, key: HookMemberKey): string | undefined {
+export function hookCodeIn(members: HookMembers, key: HookMemberKey): Code | undefined {
   const job = members[key];
   return job === undefined ? undefined : memberCode(HOOK_MEMBER_SETS[key], job as never);
 }

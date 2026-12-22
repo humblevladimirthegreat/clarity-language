@@ -43,6 +43,7 @@ import { defaultFormInventory, type FormInventory, membersByJob, movedFormInvent
 import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 import { roleCode } from "../parse/role-jobs.js";
+import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -227,7 +228,7 @@ export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, strin
     if (!host) continue;
     hosts.add(host);
     const also = new Map([...closedWordMoves(host, cycle, ctx.tables.inventory), ...hookWordMoves(host, cycle, ctx.tables.inventory)]);
-    inventory = movedFormInventory(inventory, host, cycle, name, also);
+    inventory = movedFormInventory(inventory, host, spellingMoves(cycle), name, also);
   }
   if (hosts.size === 0) return ctx.tables;
   inventory = recomposedPlaced(inventory, hosts, to);
@@ -242,13 +243,13 @@ export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, strin
  * traded hook takes its new spelling too. The trade stays a bijection on hook spellings, so no two hooks are spelled
  * alike. Empty for a trade of anything but hooks: a set some member of which takes its spelling from no hook set.
  */
-function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<string, string>> {
-  const out = new Map<string, Map<string, string>>();
+function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
+  const out = new Map<string, Map<Spelling, Spelling>>();
   const hookSets: readonly string[] = codeSets("hook");
   if (cycle.size === 0 || !Object.keys(membersByJob(inventory, host)).every((job) => hookSets.includes(spellingRoot(inventory, host, job).set))) return out;
   for (const set of hookSets) {
     if (set === host) continue;
-    const moves = new Map(Object.values(membersByJob(inventory, set)).flatMap((form) => (cycle.has(form) ? [[form, cycle.get(form)!] as const] : [])));
+    const moves = spellingMoves(Object.values(membersByJob(inventory, set)).flatMap((form) => (cycle.has(form) ? [[form, cycle.get(form)!] as const] : [])));
     if (moves.size > 0) out.set(set, moves);
   }
   return out;
@@ -268,12 +269,12 @@ function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, 
     if (hosts.has(placed)) continue;
     const letters = placedAfter(placed);
     if (!letters && !contentWordSet(placed)) continue;
-    const moves = new Map<string, string>();
+    const moves = new Map<Spelling, Spelling>();
     for (const form of Object.values(membersByJob(inventory, placed))) {
       const next = letters ? new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos))) : new Set([respellWord(form, DEFAULT_INVENTORY, to)]);
       invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters?.join(", ")}`);
       const [spelled] = next;
-      if (spelled !== form) moves.set(form, spelled!);
+      if (spelled !== form) moves.set(form, asSpelling(spelled!));
     }
     if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
   }
@@ -322,7 +323,7 @@ function withoutFront(word: string, front: string): string {
 function hostSet(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): string | undefined {
   if (Object.hasOwn(inventory.sets, set)) return set;
   if (cycle.size === 0) return undefined;
-  const holders = Object.entries(inventory.sets).filter(([, forms]) => [...cycle.keys()].every((form) => Object.values(forms).includes(form)));
+  const holders = Object.entries(inventory.sets).filter(([, forms]) => [...cycle.keys()].every((form) => Object.values(forms).includes(asSpelling(form))));
   holders.sort((a, b) => Object.keys(a[1]).length - Object.keys(b[1]).length);
   return holders[0]?.[0];
 }
@@ -417,7 +418,7 @@ export function hasUnreadWord(text: string): boolean {
  * no reading tells apart; the drill leaves the text out.
  */
 export function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
-  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(next, inventory) !== undefined && actWordJob(word, defaultFormInventory()) === undefined);
+  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(asSpelling(next), inventory) !== undefined && actWordJob(asSpelling(word), defaultFormInventory()) === undefined);
 }
 
 /** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */

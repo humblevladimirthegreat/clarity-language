@@ -15,6 +15,7 @@ import { describe, it } from "node:test";
 
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
 import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
+import { asCode } from "./spelling.js";
 
 /** Trades the spellings of each pair of jobs in a form table's members, after checking the tree spells them as `before`. */
 function trade(members: { job: string; form: string }[], pairs: readonly (readonly [string, string])[], before: readonly string[]): void {
@@ -198,7 +199,7 @@ const CASES = [
 describe("a trade of three join series pairs and of never and always committed to the tree", () => {
   it("spells each traded series and reads each spelling back as its job", () => {
     assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map(seriesCode), ["e", "a", "uo", "o", "ue", "ua"]);
-    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map(seriesOfCode), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
+    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => seriesOfCode(asCode(code))), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
   });
 
   for (const { text, ...expected } of CASES) {

@@ -297,7 +297,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
     case "family":
       return family.kind === "x" ? [family.kind, family.xFamily] : [family.kind];
     case "overlay":
-      return [word.overlay?.senseForm, word.hostOverlay?.senseForm].filter((form): form is string => Boolean(form));
+      return [word.overlay?.senseForm, word.hostOverlay?.senseForm].filter((form) => form !== undefined);
     case "overlayKind":
       return overlayKinds(word);
     case "frame":

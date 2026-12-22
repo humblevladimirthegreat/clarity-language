@@ -13,6 +13,7 @@ import { extraNounCode, hookPartsIn } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
 import { isMemberJob, memberSpelling } from "./set-jobs.js";
 import { invariant } from "../assert.js";
+import type { Spelling } from "../forms/spelling.js";
 
 /** A hook compound's left ending, **-l** or **-m**: the type its family gives it. */
 type LeftEnding = Extract<MorphWordFamily, { kind: "hookCompound" }>["leftEnding"];
@@ -63,7 +64,7 @@ export function hookCompoundCode(parts: HookCompoundParts): string {
 }
 
 /** Whether a spelling is one of the extra-noun hooks of the given inventory. */
-export function isExtraNounHook(form: string, inventory: FormInventory): boolean {
+export function isExtraNounHook(form: Spelling, inventory: FormInventory): boolean {
   return jobOfFormIn(inventory, "parser.EXTRA_NOUN_HOOKS", form) !== undefined;
 }
 
