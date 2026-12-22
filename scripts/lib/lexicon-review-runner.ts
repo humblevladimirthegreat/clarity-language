@@ -1,4 +1,6 @@
 import { chatCompletionJson, type ChatMessage, type ChatOptions, type LlmClientConfig } from "./models/adapters/openai-compatible.js";
+import { invariant } from "../../src/assert.js";
+import { loadModels, openAiConfigOf, registryEnv, resolveModelName, type RegistryEnv, type ResolvedModel } from "./models/registry.js";
 import { parseVerdict } from "./lexicon-review-checks.js";
 import { cacheKeyFor, nearFlag, type ReviewStore } from "./lexicon-review-store.js";
 import type { Check, Subject, Verdict } from "./lexicon-review-types.js";
@@ -10,6 +12,40 @@ export type Reasoning = NonNullable<ChatOptions["reasoningEffort"]> | "default";
 /** The cache key must change with the reasoning setting, since it changes the answers. */
 export function modelTag(model: string, reasoning: Reasoning): string {
   return reasoning === "default" ? model : `${model}@${reasoning}`;
+}
+
+/** The review's model resolves to a provider that does not speak the OpenAI-compatible chat API. */
+export class NotChatModelError extends Error {}
+
+/** The alias the review calls when `--model` is not given: the local LM Studio model, never a paid tier. */
+export const DEFAULT_REVIEW_MODEL = "local";
+
+/**
+ * The review's model and chat config: `name` (a tier or an alias, default `local`) through the registry, with
+ * LEXICON_REVIEW_MODEL, when set, as the `local` alias's id in place of LM_STUDIO_MODEL. Throws the registry's
+ * `UnknownModelError` / `ModelIdUnsetError`, and `NotChatModelError` for a model the chat API cannot reach.
+ */
+export function reviewModel(name: string | undefined, opts: RegistryEnv = {}): { model: ResolvedModel; config: LlmClientConfig } {
+  const env = registryEnv(opts);
+  const reviewId = env["LEXICON_REVIEW_MODEL"]?.trim();
+  const scoped: RegistryEnv = { ...opts, env: reviewId ? { ...env, LM_STUDIO_MODEL: reviewId } : env, dotenv: {} };
+  const model = resolveModelName(name ?? DEFAULT_REVIEW_MODEL, scoped);
+  if (model.entry.kind !== "openai-compatible") {
+    throw new NotChatModelError(
+      `${model.name} resolves to ${model.id} on provider ${model.provider} (${model.entry.kind}); lexicon-review speaks only the OpenAI-compatible chat API: pass --model=local or another such alias`,
+    );
+  }
+  return { model, config: openAiConfigOf(model, scoped) };
+}
+
+/** The chat config of the `local` alias's server with no model id, for a health check when no id is set. */
+export function localServerConfig(opts: RegistryEnv = {}): LlmClientConfig {
+  const file = opts.file ?? loadModels();
+  const alias = file.aliases[DEFAULT_REVIEW_MODEL];
+  invariant(alias !== undefined, `models.json has no alias ${DEFAULT_REVIEW_MODEL}`);
+  const entry = file.providers[alias.provider]!;
+  const model: ResolvedModel = { name: DEFAULT_REVIEW_MODEL, tier: null, override: null, alias: DEFAULT_REVIEW_MODEL, provider: alias.provider, entry, id: "", price: alias.price };
+  return openAiConfigOf(model, opts);
 }
 
 /** Temperature 0 and a fixed seed so a rerun of the same prompt gives the same answer. */

@@ -354,6 +354,21 @@ test("a lone pass near the boundary stays missing; modelTag separates reasoning 
   assert.equal(modelTag("q", "default"), "q");
 });
 
+test("the review's model defaults to local, takes LEXICON_REVIEW_MODEL as its id, and refuses the rest", async () => {
+  const { NotChatModelError, localServerConfig, reviewModel } = await import("./lexicon-review-runner.js");
+  const { ModelIdUnsetError, UnknownModelError } = await import("./models/registry.js");
+  const at = (env: Record<string, string>) => ({ env, dotenv: {} });
+  const local = reviewModel(undefined, at({ LM_STUDIO_MODEL: "openai:q", LM_STUDIO_BASE_URL: "http://h:1/v1/" }));
+  assert.deepEqual([local.model.alias, local.model.id, local.config.model, local.config.baseUrl], ["local", "q", "q", "http://h:1/v1"]);
+  assert.equal(reviewModel(undefined, at({ LM_STUDIO_MODEL: "q", LEXICON_REVIEW_MODEL: "r" })).config.model, "r");
+  assert.equal(reviewModel(undefined, at({ METAPHOR_ASSIGN_MODEL: "m" })).model.id, "m");
+  assert.throws(() => reviewModel(undefined, at({})), ModelIdUnsetError);
+  assert.throws(() => reviewModel("qwen/qwen3.8-27b", at({ LM_STUDIO_MODEL: "q" })), UnknownModelError);
+  assert.throws(() => reviewModel("fast", at({ LM_STUDIO_MODEL: "q" })), NotChatModelError);
+  assert.equal(reviewModel("fast", at({ LM_STUDIO_MODEL: "q", MODEL_TIER_FAST: "local" })).model.id, "q");
+  assert.deepEqual([localServerConfig(at({})).model, localServerConfig(at({ LM_STUDIO_BASE_URL: "http://h:2" })).baseUrl], ["", "http://h:2"]);
+});
+
 test("country and territory flag rows are excluded from loaded lexicon data", () => {
   assert.equal(isCountryRow({ emoji: "🇦🇲" }), true);
   assert.equal(isCountryRow({ emoji: "⚙️" }), false);

@@ -16,9 +16,9 @@ import {
   chatCompletionJson,
   checkLlmHealth,
   embedTexts,
-  resolveLlmConfig,
   type LlmClientConfig,
 } from "./lib/models/adapters/openai-compatible.js";
+import { ModelIdUnsetError, UnknownModelError, type ResolvedModel } from "./lib/models/registry.js";
 import { loadProjectEnv } from "./lib/load-env.js";
 import { CHECKS, getCheck } from "./lib/lexicon-review-checks.js";
 import { goldPath, readGold, sampleForGold, scoreCalibration } from "./lib/lexicon-review-calibrate.js";
@@ -40,7 +40,16 @@ import {
   withBiasTags,
   type Finding,
 } from "./lib/lexicon-review-report.js";
-import { llmAsk, modelTag, runCheck, selectSubjects, type Reasoning } from "./lib/lexicon-review-runner.js";
+import {
+  NotChatModelError,
+  llmAsk,
+  modelTag,
+  reviewModel,
+  localServerConfig,
+  runCheck,
+  selectSubjects,
+  type Reasoning,
+} from "./lib/lexicon-review-runner.js";
 import { ReviewStore, storedTag } from "./lib/lexicon-review-store.js";
 import {
   REVIEW_DIR,
@@ -60,8 +69,10 @@ const checkIds = (list: boolean) => (value: string) =>
 
 const model = {
   type: "string",
-  value: "ID",
-  help: "the model (default: LEXICON_REVIEW_MODEL, else LM_STUDIO_MODEL; `ping` lists loaded models)",
+  value: "NAME",
+  help:
+    "the model, a tier or an alias with an OpenAI-compatible provider (default: local, the LM Studio model whose id is\n" +
+    "LEXICON_REVIEW_MODEL, else LM_STUDIO_MODEL; `ping` lists loaded models)",
 } as const;
 const reasoning = {
   type: "string",
@@ -148,6 +159,7 @@ const cli = defineCli({
     2: [
       "a bad argument",
       "no model set (LM_STUDIO_MODEL or --model) for a command that calls the model, or for one that reads cached results when they hold no tag or several",
+      "--model names no tier or alias, or one whose provider is not OpenAI-compatible",
     ],
   },
 });
@@ -177,18 +189,28 @@ const flagNum = (a: Args, name: string, fallback: number): number => {
   return n;
 };
 
-/** The model setting (`--model`, else LEXICON_REVIEW_MODEL, else LM_STUDIO_MODEL); empty when none is set. */
-function modelOf(args: Args): string {
-  return (flagStr(args, "model") ?? process.env["LEXICON_REVIEW_MODEL"] ?? resolveLlmConfig().model).trim();
+const NO_MODEL =
+  "no model set: set LM_STUDIO_MODEL or LEXICON_REVIEW_MODEL (e.g. qwen/qwen3.8-27b), or pass --model; `ping` lists loaded models";
+
+/**
+ * The model `--model` names (default `local`) through the registry, or `null` when it is `local` left at its default
+ * with no id set; refuses a name the registry does not know and one the chat API cannot reach.
+ */
+function modelOf(args: Args): { model: ResolvedModel; config: LlmClientConfig } | null {
+  const name = flagStr(args, "model");
+  try {
+    return reviewModel(name);
+  } catch (error) {
+    if (error instanceof ModelIdUnsetError && name === undefined) return null;
+    if (error instanceof ModelIdUnsetError) cli.refuse(`${NO_MODEL} (${error.message})`, {}, args.command);
+    if (error instanceof UnknownModelError || error instanceof NotChatModelError) cli.refuse(error.message, {}, args.command);
+    throw error;
+  }
 }
 
 /** For a command that calls the model: refuses when no model is set. */
 function config(args: Args): LlmClientConfig {
-  const model = modelOf(args);
-  if (!model) {
-    cli.refuse("no model set: set LM_STUDIO_MODEL (e.g. qwen/qwen3.8-27b) or pass --model; `ping` lists loaded models", {}, args.command);
-  }
-  return { ...resolveLlmConfig(), model };
+  return (modelOf(args) ?? cli.refuse(NO_MODEL, {}, args.command)).config;
 }
 
 /**
@@ -196,7 +218,8 @@ function config(args: Args): LlmClientConfig {
  * under; refuses when no model is set and the stores hold none, or several.
  */
 function readTag(args: Args): string {
-  if (modelOf(args)) return modelTag(modelOf(args), reasoningOf(args));
+  const set = modelOf(args);
+  if (set) return modelTag(set.model.id, reasoningOf(args));
   const found = storedTag(CHECKS.map((check) => new ReviewStore(check.id)));
   return "refusal" in found ? cli.refuse(found.refusal, {}, args.command) : found.tag;
 }
@@ -227,7 +250,7 @@ function subjectsFor(model: string): Subject[] {
 }
 
 async function cmdPing(args: Args): Promise<void> {
-  const cfg = resolveLlmConfig();
+  const cfg = modelOf(args)?.config ?? localServerConfig();
   const health = await checkLlmHealth(cfg);
   console.log(`Base URL: ${health.baseUrl}\nModel: ${cfg.model || "(not set)"}\nHealth: ${health.ok ? "ok" : "failed"}`);
   for (const id of health.models) console.log(`  - ${id}${id === cfg.model ? " *" : ""}`);
