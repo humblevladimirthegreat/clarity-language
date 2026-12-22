@@ -1,11 +1,12 @@
 {
   "ceiling": 100,
+  "cloudCap": null,
   "contextThreshold": null,
   "fableOverride": false,
-  "focusEpic": "max-cloud.md",
+  "focusEpic": null,
   "forceNext": null,
   "haltOnPark": false,
-  "parallel": 2,
+  "parallel": 1,
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": "blocking",
@@ -13,6 +14,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 2,
+  "stories": 1,
   "transport": "session"
 }

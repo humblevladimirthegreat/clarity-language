@@ -17,6 +17,19 @@
       "phase": null,
       "reason": "about 150 .pos tests in 43 files, plus role letters in morph gloss leaves and spellFront across parser, reader and realizer: two contexts of conversion and one for glosses and learner-facing spellings",
       "to": 3
+    },
+    {
+      "after": {
+        "id": "forms-job-closed-sets",
+        "phases": 6,
+        "size": 5
+      },
+      "at": "2026-12-22T01:00:25.689Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "same recipe as forms-job-closed-sets (no reader by letters, typed field, trade test, learner spellings), which ran 6 phases for four groups; one set read across parser, reader and realizer, with set-jobs.ts already built",
+      "to": 5
     }
   ],
   "skipRetro": false,
