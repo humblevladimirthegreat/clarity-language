@@ -7,7 +7,7 @@ import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { alive, DRIVER_WAIT, holderAlive, isRunning, lockPath, lockText, mergeLockPath, pidStartLine, pidStartOf, processStartTicks, readLock, readLockChecked, takeLock, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
+import { alive, DRIVER_WAIT, foreignHost, holderAlive, hostOf, isRunning, lockPath, lockText, mergeLockPath, pidStartLine, pidStartOf, processStartTicks, readLock, readLockChecked, takeLock, thisHost, withMergeLock, writeLock, type RunnerLock } from "./runner-lock.ts";
 
 const roots: string[] = [];
 
@@ -324,6 +324,37 @@ describe("runner lock", () => {
     } finally {
       child.kill();
     }
+  });
+
+  it("records the holder's host, and reads a lock from another machine as running whatever its pid", () => {
+    const root = tempRoot();
+    takeLock(root, false, 4242, new Date("2026-01-01T00:00:00Z"), () => 500);
+    assert.match(readFileSync(lockPath(root), "utf8"), new RegExp(`^4242\npid-start 500\nhost ${thisHost()}\n`));
+    assert.equal(readLock(root)?.host, thisHost());
+    assert.equal(hostOf("1\nhost box\n"), "box");
+    assert.equal(hostOf("1\n"), undefined);
+    assert.equal(foreignHost(undefined, "here"), false, "a lock with no host line is judged by its pid");
+    assert.equal(foreignHost("here", "here"), false);
+    assert.equal(foreignHost("box", "here"), true);
+    const dead = 2 ** 30;
+    writeLock(root, { pid: dead, pidStart: 500, host: "box", started: null, merged: [], stories: [] });
+    assert.deepEqual(isRunning(root, {}, 1, () => null, "here"), { running: true, pid: dead, host: "box" }, "another machine's pid is not checked");
+    assert.deepEqual(isRunning(root, {}, 1, () => null, "box"), { running: false, pid: dead }, "on its own machine a dead pid is dead");
+  });
+
+  it("waits on a merge lock held from another machine instead of taking it over", async () => {
+    const root = tempRoot();
+    const file = mergeLockPath(root);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${2 ** 30}\nsince 2026-01-01T00:00:00.000Z\nhost not-${thisHost()}\n`);
+    const old = new Date(Date.now() - 60_000);
+    utimesSync(file, old, old);
+    const logs: string[] = [];
+    const taking = withMergeLock(root, async () => readFileSync(file, "utf8"), { log: (l) => logs.push(l), pid: 7, pollMs: 1 });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(logs, [`run-queue: merge lock held by pid ${2 ** 30} on host not-${thisHost()}, which this machine cannot check; waiting (remove ${join("tmp", "state", "queues", "merge.lock")} if no process there holds it)`]);
+    rmSync(file);
+    assert.match(await taking, new RegExp(`^7\nsince .+\n(pid-start \\d+\n)?host ${thisHost()}\n$`), "taken once the user removes it, with this machine's host");
   });
 
   it("lets one of two waiters take a stale merge lock over, and runs both in turn", async () => {
