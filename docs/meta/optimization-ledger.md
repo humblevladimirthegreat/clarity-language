@@ -143,7 +143,7 @@ Notified is none until the first notice.
 - **Fix size:** small, `chainDue` in `scripts/hooks/context-threshold.mjs` fires once per worker transcript, keyed by agent id. A retro judges a `lookup-chain` fire whose `agentType` in the fire log is `worker` or `researcher` here, never under OPT-065 or OPT-071, whose **Watch:** covers phase owners and main sessions
 - **Source:** `tips-from_decision-records.md`, `tips-from_prose-in-step-judge-intermediate-1.md`, `tips-from_runner-ui-done-panel.md`, `tips-from_grammar-follow-ups-2026-12-17.md`, `tips-from_rulings-placement-and-cites.md`, `tips-from_engine-follow-ups-2026-12-20.md`
 - **Notified:** 2026-12-17, about 1.88M weighted tokens
-- **Status:** queued: worker-lookup-chain-nudge
+- **Status:** done
 
 ### test-leaf-cap-serializes-waves
 
