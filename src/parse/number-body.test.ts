@@ -8,6 +8,7 @@ import { it } from "node:test";
 import type { NumberBody } from "../grammar/types.js";
 import { bodyDigitValue, bodyExponents, bodyMatches, bodyStem } from "./number-body.js";
 import type { LexWord } from "./types.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { parseWord } from "./word.js";
 
 /** The free number word whose body is `body` (`rawuba` is `grawubal`). */
@@ -58,7 +59,7 @@ it("bodyMatches reads NumberBody.exponent and .digit", () => {
     [{ digit: { min: 1 } }, "rawamoyageyo", false], // +3e0%, a numeric prefix's body
   ];
   assert.deepEqual(
-    rows.map(([body, spoken]) => bodyMatches(body, twin(spoken))),
+    rows.map(([body, spoken]) => bodyMatches(body, twin(spoken), defaultFormInventory())),
     rows.map((row) => row[2]),
   );
 });
@@ -98,7 +99,7 @@ it("bodyMatches reads groups, decimal, percent and percentPoints as had, on a nu
     [{ markers: ["ruo"], tails: ["bawa"] }, "zruobawaxobewom", true],
   ];
   assert.deepEqual(
-    rows.map(([body, word]) => bodyMatches(body, parseWord(word) as LexWord)),
+    rows.map(([body, word]) => bodyMatches(body, parseWord(word) as LexWord, defaultFormInventory())),
     rows.map((row) => row[2]),
   );
 });

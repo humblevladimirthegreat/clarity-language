@@ -99,7 +99,8 @@ function sentences(text: string): string[] {
   const out: string[] = [];
   let start = 0;
   let cursor = 0;
-  for (const segment of segmentUtterance(trimmed)) {
+  // default inventory: the map draws a passage the tree spells
+  for (const segment of segmentUtterance(trimmed, defaultFormInventory())) {
     const find =
       segment.kind === "word"
         ? segment.text

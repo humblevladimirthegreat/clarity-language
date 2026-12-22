@@ -2,7 +2,7 @@
  * Character-level scans over surface text that the tokenizer, word parser and doc tools share: lowercasing native
  * text, finding where a written span or tone mark ends, and splitting text into word chunks.
  */
-import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
 
 /**
  * The fronts a written span opens with in an inventory, longest first: each role letter (`form.roleLetter`), and the
@@ -149,7 +149,7 @@ function skipMarks(text: string, i: number): number {
 }
 
 /** The span front at `i` as `inventory` spells it (`spanFronts`): the longest the text opens with there, or undefined. */
-export function spanFrontAt(text: string, i: number, inventory: FormInventory = defaultFormInventory()): string | undefined { // default inventory: a caller that names none reads the tree's words
+export function spanFrontAt(text: string, i: number, inventory: FormInventory): string | undefined {
   return spanFronts(inventory).find((front) => text.startsWith(front, i));
 }
 
@@ -157,7 +157,7 @@ export function spanFrontAt(text: string, i: number, inventory: FormInventory = 
  * If `start` begins a writing-span atom (`d[…]`, `th(…)`, `z@<Sam>`, `@<Sam>`), its front a role letter as `inventory` spells it,
  * return the index after the closing bracket.
  */
-export function writingSpanEnd(text: string, start: number, inventory: FormInventory = defaultFormInventory()): number | undefined { // default inventory: a caller that names none reads the tree's words
+export function writingSpanEnd(text: string, start: number, inventory: FormInventory): number | undefined {
   let i = start;
   if (i >= text.length) return undefined;
 
@@ -188,7 +188,7 @@ function peelPunct(chunk: string): string {
 }
 
 /** Word tokens: writing spans stay whole (found as `inventory` spells them); island edges skipped; trailing `.?!` peeled. */
-export function scanWordTokens(text: string, inventory: FormInventory = defaultFormInventory()): string[] { // default inventory: a caller that names none reads the tree's words
+export function scanWordTokens(text: string, inventory: FormInventory): string[] {
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];
   const tokens: string[] = [];
@@ -228,7 +228,7 @@ export function scanWordTokens(text: string, inventory: FormInventory = defaultF
  * Whitespace-separated chunks of an utterance, with each written span kept whole (a span may hold spaces; found as `inventory` spells them)
  * and any leading tone mark or trailing sentence mark left on its chunk.
  */
-export function scanChunks(text: string, inventory: FormInventory = defaultFormInventory()): { text: string; start: number }[] { // default inventory: a caller that names none reads the tree's words
+export function scanChunks(text: string, inventory: FormInventory): { text: string; start: number }[] {
   text = lowerNative(text);
   const chunks: { text: string; start: number }[] = [];
   let i = 0;

@@ -7,6 +7,7 @@
 // `NumberBody` picks out, `rest` any letters left, `joined` one spelling of each of its atoms read as one; a job test
 // (`jobOf`) reads the job of the member a named set part read. The matcher answers which shapes a string has; it fills
 // no field and reads no priority or rewrite, which the word grammar's generator reads.
+import { defaultFormInventory } from "../forms/inventory.js";
 import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
@@ -108,7 +109,8 @@ function bodyEnds(text: string, from: number, body: NumberBody): number[] {
   const ends: number[] = [];
   for (let end = from + 1; end <= text.length; end++) {
     const stem = parseNumberStem(text.slice(from, end));
-    if (stem && bodyMatches(body, { raw: asSpelling(text), family: { kind: "number", stem } } as LexWord)) ends.push(end);
+    // default inventory: the rows write a body's markers as the tree spells them
+    if (stem && bodyMatches(body, { raw: asSpelling(text), family: { kind: "number", stem } } as LexWord, defaultFormInventory())) ends.push(end);
   }
   return ends;
 }

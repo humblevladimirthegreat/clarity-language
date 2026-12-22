@@ -731,7 +731,7 @@ export function inspectText(text: string, tables: ClassifyTables): InspectResult
   let allWordsOk = true;
   let wordCount = 0;
 
-  for (const { text: chunk, start: chunkStart } of scanChunks(text)) {
+  for (const { text: chunk, start: chunkStart } of scanChunks(text, tables.inventory)) {
 
     if (chunk === "{" || chunk === "}") {
       tokens.push({ kind: "island", raw: chunk, start: chunkStart, end: chunkStart + 1 });

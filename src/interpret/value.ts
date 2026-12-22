@@ -15,6 +15,7 @@
  * `g-0e2`: mantissa `0` with exponent digits): it is not zero but too small for the 10^K place to show
  * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
+import { defaultFormInventory } from "../forms/inventory.js";
 import { numberMarkerIdentity } from "../parse/resolve.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
@@ -206,7 +207,8 @@ export function measureValue(term: Term | Detail): MeasureValue | undefined {
 export function sameNumberKind(a: LexWord, b: LexWord): boolean {
   const sa = wordStem(a);
   const sb = wordStem(b);
-  return sa !== undefined && sb !== undefined && numberMarkerIdentity(sa.marker) === numberMarkerIdentity(sb.marker);
+  // default inventory: a parsed marker is its written twin under every inventory
+  return sa !== undefined && sb !== undefined && numberMarkerIdentity(sa.marker, defaultFormInventory()) === numberMarkerIdentity(sb.marker, defaultFormInventory());
 }
 
 /** Two number words name the same number: equal values and the same ending (an exact amount is not an *about* one); words without a value compare by stem. */

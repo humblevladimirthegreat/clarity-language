@@ -209,7 +209,7 @@ const MARKER_IDENTITY: Readonly<Record<NumberMarkerJob, string>> = {
 };
 
 /** Writing / speech number markers that share referential identity. */
-export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string { // default inventory: a caller that names none reads the tree's words
+export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory): string {
   const job = markerJob(marker, inventory);
   return job ? MARKER_IDENTITY[job] : "label";
 }

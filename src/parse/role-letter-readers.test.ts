@@ -25,7 +25,7 @@ describe("role letter readers under a trade", () => {
   it("finds a span's front, and a lone role letter against a brace, as the inventory spells them", () => {
     assert.equal(spanFrontAt("zl[azozon]", 0, traded), "zl");
     assert.equal(writingSpanEnd("zl[azozon]", 0, traded), 10);
-    assert.equal(writingSpanEnd("zl[azozon]", 0), undefined);
+    assert.equal(writingSpanEnd("zl[azozon]", 0, defaultFormInventory()), undefined);
     const edge = segmentUtterance("zl{ gazozon }", traded).find((segment) => segment.kind === "islandEdge");
     assert.deepEqual(edge, { kind: "islandEdge", open: true, letter: "zl" });
   });

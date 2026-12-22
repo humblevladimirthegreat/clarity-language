@@ -175,7 +175,8 @@ function rewriteSpanPayload(
       i += 1;
       continue;
     }
-    const spanEnd = writingSpanEnd(payload, i);
+    // default inventory: a retie reads text the tree spells
+    const spanEnd = writingSpanEnd(payload, i, defaultFormInventory());
     let end = spanEnd ?? i;
     if (spanEnd === undefined) {
       while (end < payload.length && !/\s/.test(payload[end]!)) {

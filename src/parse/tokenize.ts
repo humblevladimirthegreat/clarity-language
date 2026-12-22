@@ -3,7 +3,7 @@
  * surface atoms (tone marks, island edges, end marks), parses and classifies the words, and lays each as a token.
  */
 
-import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
+import { type FormInventory, formOfJob, membersByJob, perInventory } from "../forms/inventory.js";
 import type { MorphWord } from "./types.js";
 import { classifyAll, markSameRoleWords, type ClassifyTables } from "./classify.js";
 import { lowerNative, toneRunLength, writingSpanEnd } from "./span-scan.js";
@@ -51,7 +51,7 @@ const loneRoleLetters = perInventory((inventory): ReadonlySet<string> => {
 });
 
 /** Split utterance text into Peggy words and peeled surface atoms, its role letters and spans as `inventory` spells them. */
-export function segmentUtterance(text: string, inventory: FormInventory = defaultFormInventory()): TokenizeSegment[] { // default inventory: a caller that names none reads the tree's words
+export function segmentUtterance(text: string, inventory: FormInventory): TokenizeSegment[] {
   const roleLetter = loneRoleLetters(inventory);
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];

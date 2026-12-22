@@ -79,7 +79,7 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
     leaf(front, root, ending) {
       learn(root);
       const surface = `${front ? frontText(front) : ""}${root}${ending}`;
-      const words = parseWords(surface);
+      const words = parseWords(surface, tables.wordParser, tables.inventory);
       if (words.length !== 1) throw new Error(`not one word: ${surface}`);
       return morphGlossFor(classify(words[0]!, tables), tables, {});
     },

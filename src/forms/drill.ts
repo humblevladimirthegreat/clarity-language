@@ -139,7 +139,8 @@ export function wordTrade(text: string, to: Inventory): Map<string, string> {
     if (next !== word) out.set(word, next);
   }
   const spans = (within: string): string[] =>
-    scanWordTokens(within).flatMap((token) => {
+    // default inventory: the text a trade respells is the tree's
+    scanWordTokens(within, defaultFormInventory()).flatMap((token) => {
       const open = token.search(/[[(]/);
       return open < 0 ? [] : [token, ...spans(token.slice(open + 1, -1))];
     });

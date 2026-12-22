@@ -4,6 +4,7 @@
  * `parseWithTables` fills `ParseResult.constructions` from these collectors when asked.
  */
 
+import { defaultFormInventory } from "../forms/inventory.js";
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import type { FormInventory } from "../forms/inventory.js";
@@ -77,7 +78,8 @@ function digitlessExpClass(stem: NumberStem, exp: string): string {
 
 /** `number.*` features of one stem (numbers.md lessons). */
 function numberFeatures(stem: NumberStem): string[] {
-  const ids = [`number.marker.${numberMarkerIdentity(stem.marker)}`];
+  // default inventory: a parsed marker is its written twin under every inventory
+  const ids = [`number.marker.${numberMarkerIdentity(stem.marker, defaultFormInventory())}`];
   if (isDigitless(stem)) ids.push("number.digitless");
   if (stem.groups.length > 1) ids.push("number.groups");
   if (stem.calendarOrdinal) ids.push("number.calendar");

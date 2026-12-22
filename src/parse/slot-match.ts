@@ -308,7 +308,8 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   // How many tags a tag pronoun names (`zwaol`, a pair, names two; tag-pronouns.md#tag-pairs).
   if (slot.tagVowels !== undefined && !(word.family.kind === "tag" && word.family.vowels.length === slot.tagVowels)) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
-  if (slot.body && !bodyMatches(slot.body, word)) return false;
+  // default inventory: the rows write a body's markers as the tree spells them
+  if (slot.body && !bodyMatches(slot.body, word, defaultFormInventory())) return false;
   // A lateral with a landmark (`gewuhothel`): a viewpoint lateral, no anchor root.
   if (slot.landmark && !(word.family.kind === "x" && word.family.landmark)) return false;
   // The plural `-x` (`zwalx`: ending `l`, plural), or none.

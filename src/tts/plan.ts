@@ -1,3 +1,4 @@
+import { defaultFormInventory } from "../forms/inventory.js";
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
 import { segmentUtterance, type TokenizeSegment } from "../parse/tokenize.js";
 import type { MorphWord, PunctKind } from "../parse/types.js";
@@ -108,7 +109,8 @@ export function expandWordToTokens(word: MorphWord): SpeechToken[] {
 
 /** Batch whitespace-split chunks and parse with Peggy `words` (same as sentence tokenize). */
 function speechSegmentsFromText(text: string): SpeechSegment[] {
-  const raw = segmentUtterance(text);
+  // default inventory: the text spoken is the tree's
+  const raw = segmentUtterance(text, defaultFormInventory());
   const out: SpeechSegment[] = [];
   let wordBatch: string[] = [];
 

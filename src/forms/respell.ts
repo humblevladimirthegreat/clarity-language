@@ -268,7 +268,8 @@ export type TextWord = { word: string; start: number; inSpan?: true };
  */
 function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
   return textWords(text, fronts).flatMap(({ word, start }) => {
-    const front = spanFrontAt(word, 0);
+    // default inventory: the text respelled is the tree's
+    const front = spanFrontAt(word, 0, defaultFormInventory());
     const open = (front === undefined ? 0 : front.length) + (/^[@~]*\(/.exec(word.slice(front?.length ?? 0))?.[0].length ?? 0);
     const unclosed = open > 0 && word[open - 1] === "(";
     if (unclosed && front !== undefined) fronts?.push({ word: front, start, inSpan: true });
@@ -286,10 +287,12 @@ function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
 export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
   const lowered = lowerNative(text);
   const words: TextWord[] = [];
-  for (const segment of segmentUtterance(text)) {
+  // default inventory: the text respelled is the tree's
+  for (const segment of segmentUtterance(text, defaultFormInventory())) {
     if (segment.kind !== "word") continue;
     const { text: word, start } = segment;
-    const spanEnd = writingSpanEnd(lowered, start);
+    // default inventory: the text respelled is the tree's
+    const spanEnd = writingSpanEnd(lowered, start, defaultFormInventory());
     if (spanEnd === undefined) {
       words.push({ word, start });
       continue;
@@ -298,7 +301,8 @@ export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
     const open = start + word.search(/[[(<]/);
     if (lowered[open] === "<") words.push({ word, start });
     else {
-      const front = spanFrontAt(lowered, start);
+      // default inventory: the text respelled is the tree's
+      const front = spanFrontAt(lowered, start, defaultFormInventory());
       if (front !== undefined) fronts?.push({ word: front, start });
       const inner: TextWord[] = [];
       for (const inWord of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...inWord, start: open + 1 + inWord.start });

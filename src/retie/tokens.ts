@@ -3,6 +3,7 @@
  * prose (with link targets and comments left alone), and the per-word rewrite each chunk gets.
  */
 
+import { defaultFormInventory } from "../forms/inventory.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { writingSpanEnd } from "../parse/span-scan.js";
 
@@ -34,7 +35,8 @@ export function forEachPlainChunk(
       i += 1;
       continue;
     }
-    const spanEnd = writingSpanEnd(text, i);
+    // default inventory: a retie reads text the tree spells
+    const spanEnd = writingSpanEnd(text, i, defaultFormInventory());
     let end = spanEnd ?? i;
     if (spanEnd === undefined) {
       while (end < text.length && !/\s/.test(text[end]!)) {

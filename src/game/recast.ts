@@ -4,8 +4,9 @@
  * build time) and token edit distance over the player's unlocked roots. This file only proposes; the
  * engine keeps a candidate only if it parses to one tree and its nouns resolve in the scene.
  */
+import { defaultFormInventory } from "../forms/inventory.js";
 import { unlessRejected } from "../parse/try-parse.js";
-import { parseWords } from "../parse/word.js";
+import { DEFAULT_WORD_PARSER, parseWords } from "../parse/word.js";
 import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 
@@ -117,7 +118,8 @@ const render = (toks: Tok[]) => toks.map((t) => t.word + t.tail).join(" ");
 /** The content root of one word, if it reads as a content word. */
 function contentRoot(word: string): string | undefined {
   // fallback: a word of the player's line the word grammar refuses has no content root
-  const words = unlessRejected(() => parseWords(word));
+  // default inventory: the game's content is written as the tree spells it
+  const words = unlessRejected(() => parseWords(word, DEFAULT_WORD_PARSER, defaultFormInventory()));
   const only = words?.[0];
   if (words?.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
   return only.family.roots[0];
