@@ -4437,7 +4437,7 @@
     "tracked": true
   },
   "src/digit-pegs.test.ts": {
-    "hash": "4089894ac6b0",
+    "hash": "dc66d6a9c80d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7630,14 +7630,14 @@
     "tracked": true
   },
   "src/parse/number-body.test.ts": {
-    "hash": "0c32d15e76d9",
+    "hash": "34def4db8ec9",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/parse/numeric-rows.test.ts": {
-    "hash": "187abe8099d5",
+    "hash": "68cc1f39f3da",
     "reads": [
       "tsconfig.json"
     ],
@@ -7684,7 +7684,7 @@
     "tracked": true
   },
   "src/parse/role-letter-readers.test.ts": {
-    "hash": "c4e36cb39f07",
+    "hash": "b7df6a3776eb",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -7761,7 +7761,7 @@
     "tracked": true
   },
   "src/parse/tokens.test.ts": {
-    "hash": "ca730716e6e5",
+    "hash": "5b747a56b8be",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
