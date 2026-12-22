@@ -4916,8 +4916,11 @@
     "tracked": true
   },
   "src/forms/respell.test.ts": {
-    "hash": "125288a7f9be",
+    "hash": "b872a4e2de34",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
       "tsconfig.json"
