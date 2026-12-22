@@ -190,6 +190,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### lookup-chain-after-nudges
+
+- **Cause:** one-lookup chains of three or more turns go on after both `lookup-chain` fires (`CHAIN_FIRES = 2` in `scripts/hooks/context-threshold.mjs`), and neither fire changes how the agent searches; in `forms-job-role-letters-rows` the owner (207k), C3 (164k) and C2 (228k) made such chains after their second fires, about 600k weighted where one batched turn per chain would have cost about 40% of it (OPT-065 and OPT-071 judged `no effect`)
+- **Estimate:** about 360k weighted tokens per run, 1 retro, about 360k weighted tokens in total
+- **Fix size:** medium, a fix other than a nudge: a helper that runs several greps and slices in one call, or a deny on the fourth one-lookup turn in a row (a deny is for the user)
+- **Source:** `tips-from_forms-job-role-letters-rows.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
