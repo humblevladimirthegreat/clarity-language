@@ -93,7 +93,7 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [w-ocean | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [w-extremely | g-challenge]]
 >
 > "Azozon is far more challenging than Alazun."
 
@@ -101,7 +101,7 @@ Keep the adjective, too. On the Joins page, one name and `zol` with nothing afte
 
 > `zazozon zalazun zol wamezem gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [w-small | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [w-slightly | g-challenge]]
 >
 > "Azozon is slightly more challenging than Alazun."
 
@@ -256,7 +256,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 ::: details Show answer
 `zalazun zazozon zol wohalal gamahum.`
 
-[z-Alazun | z-Azozon | z-rank/more | [w-ocean | g-challenge]]
+[z-Alazun | z-Azozon | z-rank/more | [w-extremely | g-challenge]]
 :::
 
 **6.** *Azozon is the angriest.*
@@ -288,7 +288,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 **3.** `zahelan zalazun zol wohalal guzezam.`
 
 ::: details Show answer
-[z-Ahelan | z-Alazun | z-rank/more | [w-ocean | g-slow]]
+[z-Ahelan | z-Alazun | z-rank/more | [w-extremely | g-slow]]
 
 *Ahelan is much slower than Alazun.*
 :::

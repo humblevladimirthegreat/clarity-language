@@ -51,7 +51,7 @@ To soften the kind (*sort of*), add a softening `/w/` word right before the kind
 
 > `zazozon waburom godozel.`
 >
-> z-Azozon | [w-degree | g-dog]
+> z-Azozon | [w-sort-of | g-dog]
 >
 > "Azozon is something of a dog."
 
@@ -222,7 +222,7 @@ z-Alazun | [g-same | bl-Azozon]
 ::: details Show answer
 `zahelan waburom gezahel.`
 
-z-Ahelan | [w-degree | g-statue]
+z-Ahelan | [w-sort-of | g-statue]
 :::
 
 **4.** *The guard is not Alazun.* (not the same person)
@@ -262,7 +262,7 @@ z-Alazun | d-statue | v-see . z-Ahelan | [d-statue | g-same] | v-see
 **3.** `zezahel waburom gagayul.`
 
 ::: details Show answer
-z-statue | [w-degree | g-guard]
+z-statue | [w-sort-of | g-guard]
 
 *The statue is kind of a guard.*
 :::
