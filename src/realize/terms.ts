@@ -6,15 +6,16 @@
  * file (`termRealizers`).
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { built, frontParts, part } from "../forms/built.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
-import { isSeries, seriesCode } from "../parse/series-jobs.js";
+import { isSeries } from "../parse/series-jobs.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, viewEndingCode, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueCode } from "./words.js";
+import { abilityWordOf, isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, sayWordOf, viewEnding, viewSeries, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -39,7 +40,7 @@ import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
 import { spanVerb } from "./terms-literal.js";
 import { besideHost, hostSide } from "./rows.js";
-import { frontCode, frontLeaf, leafLabel, refront, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, leafLabel, refront, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 export { blankTerm } from "./terms-blank.js";
@@ -107,7 +108,7 @@ export const cited = (gloss: string, values: Record<string, string> | undefined)
 /** The leaf for a root, or a `noSpell` part when the gloss index has no such form. */
 export function leafOf(pos: LeafFront, root: string, ending: WordEnding, tables: ClassifyTables): string {
   const out = leaf(pos, root, ending, tables);
-  if (!out) throw new Unrealized("noSpell", `no ${frontCode(pos)} form of ${root} on -${endingCode(ending)}`);
+  if (!out) throw new Unrealized("noSpell", `no ${frontText(pos)} form of ${root} on -${endingCode(ending)}`);
   return out;
 }
 
@@ -404,7 +405,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // role, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${roleCode(pos as RoleJob)}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
+    const gloss = pos && isSeries(series) && ending ? fillAskGloss(built(frontParts(pos as RoleJob), viewSeries(series), viewEnding(ending)), tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -487,7 +488,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 /** A hook on a term: its label by series and ending (`extraNoun`, details.ts) and its hosted phrase as a `bl-` word, each list member too. */
 export function termHook(detail: MeaningDetail, tables: ClassifyTables): string {
   const ending = detail.values["ending"];
-  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[hookValueCode(detail.values["series"], ending)];
+  const label = hookValueLabel(hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), detail.values["series"], ending);
   if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables)]);
 }
@@ -530,29 +531,28 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
  * the reader records, or whichever of `/th/` and `/h/` has a form of its gloss.
  */
 function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
-  const { gloss, ending, reach, answer, stanceVowel, built } = frame.values;
-  // The role and the say part go into the word's form in codes.
+  const { gloss, ending, reach, answer, stanceVowel, built: how } = frame.values;
   const pos = frame.values["pos"] as RoleJob | undefined;
-  const part = frame.values["part"] && roleCode(frame.values["part"] as RoleJob);
+  const whose = frame.values["part"] as RoleJob | undefined;
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
-  if (reach && part && answer) {
-    const say = seamGloss(`${frontCode(ROLE.adverb)}w${reach}${part}${answer}${ending === undefined ? "" : viewEndingCode(ending)}`, tables);
-    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${part}-${answer} on -${ending ?? "?"}`);
+  if (reach && whose && answer) {
+    const say = seamGloss(sayWordOf(reach, whose, answer, ending), tables);
+    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${roleCode(whose)}-${answer} on -${ending ?? "?"}`);
     return say;
   }
   if (!isPlainEnding(ending)) {
     // A bar on an ending no plain content word takes (an overlay on **-r**, overlay-kinds: `thagor` when the rows put
     // a plan there) is its form, when the gloss index glosses that form as the bar's gloss. The root and ending are
-    // the overlay word's code, as the reader read it, and the form is built in codes.
-    const [part] = term.stem;
-    const root = term.stem.length === 1 && part?.length === 1 ? rootOf(part[0]!, tables) : undefined;
-    const written = root && gloss && ending && !built ? (pos ? [pos] : [ROLE.stance, ROLE.adverb]).map((p) => wordLeaf(`${frontCode(p)}${root}${viewEndingCode(ending)}`, tables)).filter((l) => l !== undefined && leafLabel(l) === gloss) : [];
+    // the overlay word's code, as the reader read it.
+    const [only] = term.stem;
+    const root = term.stem.length === 1 && only?.length === 1 ? rootOf(only[0]!, tables) : undefined;
+    const written = root && gloss && ending && !how ? (pos ? [pos] : [ROLE.stance, ROLE.adverb]).map((p) => wordLeaf(built(frontParts(p), part("root", root), viewEnding(ending)), tables)).filter((l) => l !== undefined && leafLabel(l) === gloss) : [];
     if (written.length === 1) return written[0]!;
     throw new Unrealized("missingValue", "a bar with no ending in the view");
   }
   const root = oneRoot(term, tables);
-  if (built === "ability") {
-    const able = pos && stanceVowel ? seamGloss(`${frontCode(pos)}${root}x${stanceVowel}${endingCode(ending)}`, tables) : undefined;
+  if (how === "ability") {
+    const able = pos && stanceVowel ? seamGloss(abilityWordOf(pos, root, stanceVowel, ending), tables) : undefined;
     if (!able) throw new Unrealized("missingValue", "an ability bar with no letter or stance vowel");
     return able;
   }
@@ -574,7 +574,7 @@ function roleUnit(term: MeaningTerm, pos: ClaimRole, ending: Ending | undefined,
   const tag = style.tags?.get(term);
   if (tag) {
     style.tags!.delete(term);
-    return `[${roleTerm(term, pos, ending, tables, style)} | ${frontCode(pos)}-${tag}]`;
+    return `[${roleTerm(term, pos, ending, tables, style)} | ${frontText(pos)}-${tag}]`;
   }
   const gloss = roleWord(term, pos, ending, tables, style);
   // A list's frames are its join's; a blank writes its own mark.

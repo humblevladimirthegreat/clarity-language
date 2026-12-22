@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { builtText, part } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
@@ -46,7 +47,7 @@ function canonical(ageben: string): string {
 }
 
 /** A copy of each set, keys and members in their order. */
-function copySets(map: Map<string, Set<string>>): Map<string, Set<string>> {
+function copySets<T>(map: Map<string, Set<T>>): Map<string, Set<T>> {
   return new Map([...map].map(([key, set]) => [key, new Set(set)]));
 }
 
@@ -145,8 +146,8 @@ describe("glossToAgeben", () => {
 
   // A speech-act gloss is its `-rn` verb's alone: the list verb `vaon` and the join `vaol` are no confirming.
   it("indexes a speech-act verb's gloss under its -rn word only", () => {
-    assert.deepEqual([...(bare.forms.get("v-confirm") ?? [])], ["vaorn"]);
-    assert.deepEqual([...(bare.forms.get("v-state") ?? [])], ["varn"]);
+    assert.deepEqual([...(bare.forms.get("v-confirm") ?? [])].map(builtText), ["vaorn"]);
+    assert.deepEqual([...(bare.forms.get("v-state") ?? [])].map(builtText), ["varn"]);
   });
 
   it("rejects a stray bracket instead of looping (a role letter on a bracket)", () => {
@@ -156,7 +157,7 @@ describe("glossToAgeben", () => {
 
 describe("fillAskGloss", () => {
   it("glosses a join word as the blank it asks for, and nothing else as one", () => {
-    assert.deepEqual(["zar", "gur", "zodozel"].map((surface) => fillAskGloss(surface, tables)), ["z-wh", "g-wh-else", "z-dog"]);
+    assert.deepEqual(["zar", "gur", "zodozel"].map((surface) => fillAskGloss([part("written", surface)], tables)), ["z-wh", "g-wh-else", "z-dog"]);
   });
 });
 
@@ -164,7 +165,7 @@ describe("restrictorGloss", () => {
   it("glosses a restrictor by whether occasions come before it", () => {
     const cases: [string, boolean][] = [["hal", true], ["hal", false], ["wual", false], ["hoexual", false], ["hamxual", false]];
     assert.deepEqual(
-      cases.map(([surface, afterOccasions]) => restrictorGloss(surface, tables, afterOccasions)),
+      cases.map(([surface, afterOccasions]) => restrictorGloss([part("written", surface)], tables, afterOccasions)),
       ["h-only-when", "h-never", "w-always", "h-toward-x-always", "h-amid-x-always"],
     );
   });
@@ -177,7 +178,7 @@ describe("bareGlossIndex: hooked joins filled on lookup", () => {
     const traded = createClassifyTablesFromRows([], parseOverlayCsv(readData("lexicon-overlays.csv")), [], inventory, wordParserFor(inventory));
     const lazy = bareGlossIndex(traded);
     const eager = buildGlossIndex(traded);
-    const keyOf = (surface: string) => [...eager.forms].find(([, forms]) => forms.has(surface))?.[0];
+    const keyOf = (surface: string) => [...eager.forms].find(([, forms]) => [...forms].some((form) => builtText(form) === surface))?.[0];
     // A hooked join in codes under each front; `zarxal` (`z-in.there-x-…`) starts with the label `in` of `zaxal` too.
     const keys = ["zexal", "dexal", "bexal", "blexal", "hexal", "zarxal"].map((surface) => keyOf(surface)!);
     assert.equal(new Set(keys).size, keys.length);
@@ -187,7 +188,7 @@ describe("bareGlossIndex: hooked joins filled on lookup", () => {
 });
 
 /** A whole map as a walk lists it. */
-const walk = (map: Map<string, Set<string>>) => [...map].map(([key, set]) => [key, [...set]]);
+const walk = <T>(map: Map<string, Set<T>>) => [...map].map(([key, set]) => [key, [...set]]);
 
 describe("bareGlossIndex: shared across tables with the same code tables", () => {
   it("answers as an index built whole under each of two traded sets, each with its own pronouns", () => {

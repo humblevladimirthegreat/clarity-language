@@ -27,7 +27,7 @@ import { project } from "../realize/meaning.js";
 import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
 import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
-import { frontCode, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../parse/leaf-front.js";
 import { ROLE } from "../parse/role-jobs.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
@@ -158,8 +158,8 @@ export function exampleVariants(entry: CorpusEntry, domains: Map<string, string[
 const STATE = "varn";
 
 /** A `bl-` item of a hosted list (`hewem blodozel blalazun bal`), and the `/b/` join word that closes the list. */
-const hostedItem = (): RegExp => new RegExp(`^${frontCode(HOSTED)}[^.!?,]*$`);
-const listCloser = (): RegExp => new RegExp(`^${frontCode(ROLE.extraNoun)}[aeiou]+[lmr][.!?,]*$`);
+const hostedItem = (): RegExp => new RegExp(`^${frontText(HOSTED)}[^.!?,]*$`);
+const listCloser = (): RegExp => new RegExp(`^${frontText(ROLE.extraNoun)}[aeiou]+[lmr][.!?,]*$`);
 
 /**
  * The text with the first item of its first `bl-` list of two or more items moved to just before the join word that

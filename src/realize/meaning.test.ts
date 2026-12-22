@@ -157,6 +157,8 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // A word's code and the default spelling of its job: the realizer builds each word in codes and never spells a part
   // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
   // The two types of a form, and the functions that start one.
+  // The parts a built word is a sequence of: the realizer hands the word to a gloss lookup and never joins its codes.
+  "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
   "src/forms/spelling.ts": { names: ["asCode", "defaultSpelling"], typeNames: ["Code", "Spelling"] },
   "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "hookCodeKeyed"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
@@ -181,7 +183,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "isRole"], typeNames: ["RoleJob"] },
   // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
   "src/parse/leaf-front.ts": {
-    names: ["frontCode", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
+    names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
     typeNames: ["LeafFront"],
   },
   // The roles of a claim in their order, the meaning view's keys.

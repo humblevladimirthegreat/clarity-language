@@ -16,7 +16,7 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
 import { type Ending, hostedUnit } from "./words.js";
 import { preferOf } from "./rows.js";
-import { frontCode, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 import { jobOfCodeIn } from "../forms/inventory.js";
 import { asCode } from "../forms/spelling.js";
 
@@ -118,7 +118,7 @@ function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables:
  * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
 export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {
-  if (hook === undefined) return frontCode(pos);
+  if (hook === undefined) return frontText(pos);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
   const code = asCode(hook);
   if (jobOfCodeIn("parser.HOOK_EXTRA_NOUN", code) === undefined) throw noRule(`a hooked join on the hook ${hook}`);

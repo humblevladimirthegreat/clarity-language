@@ -1,19 +1,20 @@
 /** Leaf family: tag pronouns ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { built, endingPart, frontPartsOf, part, W_SEAM } from "../forms/built.js";
+import { ENDING } from "./ending-jobs.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
 import { leafPattern } from "./leaf-front.js";
 
 /**
  * Tag pronoun: `tag.A` → `wa` + **-l**; `←tag.A` is **-r**, `←tag.A.part` is **-m**, `tag.A.name` (a pseudonym) is
- * **-n**; a pair `←tag.A+E` is `wae`. In codes. A tag leaf is the last family tried.
+ * **-n**; a pair `←tag.A+E` is `wae`. A tag leaf is the last family tried.
  */
 export function tagLeaf({ core, suffix }: Leaf): LeafForms {
   const tag = leafPattern(String.raw`(←)?tag\.([AEOU](?:\+[AEOU])?)(\.part|\.name)?`).exec(core);
   if (!tag) return { forms: [] };
-  const ending = endingCode(tag[4] === ".name" ? ENDING.named : !tag[2] ? ENDING.concrete : tag[4] === ".part" ? ENDING.abstract : ENDING.resume);
+  const ending = endingPart(tag[4] === ".name" ? ENDING.named : !tag[2] ? ENDING.concrete : tag[4] === ".part" ? ENDING.abstract : ENDING.resume);
   return {
-    forms: [`${tag[1] ?? ""}w${tag[3]!.replace("+", "").toLowerCase()}${ending}${suffix}`],
+    forms: [built(frontPartsOf(tag[1]), W_SEAM, part("tag", tag[3]!.replace("+", "").toLowerCase()), ending, suffix)],
     last: true,
   };
 }

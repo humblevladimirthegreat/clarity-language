@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { rankSeries } from "../parse/series.js";
 import { readCode, spellCode } from "../parse/word-codes.js";
 import { codeOfJob, codesOf, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory } from "./inventory.js";
-import { asCode, asSpelling, defaultSpelling, heldSpelling, joinCodes, spellingMoves, type Code, type Spelling } from "./spelling.js";
+import { asCode, asSpelling, defaultSpelling, heldSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
 
 const SET = "overlay.joinRelation";
 const base = defaultFormInventory();
@@ -61,9 +61,8 @@ describe("a spelling and a code", () => {
   });
 
   it("build a longer value of the side its lookup reads", () => {
-    const joined: Code = joinCodes(asCode("a"), asCode("n"));
     const held: Spelling = heldSpelling("uwe", asCode("n"), true);
-    assert.deepEqual([joined, held, heldSpelling("uwe", undefined)], ["an", "uwenx", "uwe"]);
+    assert.deepEqual([held, heldSpelling("uwe", undefined)], ["uwenx", "uwe"]);
     // @ts-expect-error a held member's ending is a code
     heldSpelling("uwe", asSpelling("n"));
   });

@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { defaultFormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
-import { frontCode, frontLeaf, frontOf, frontOfCode, frontSpelling, HOSTED, LEAF_FRONTS, leafLabel, leafPattern, LEFT_BOUND, refront, splitLeaf } from "./leaf-front.js";
+import { frontText, frontLeaf, frontOf, frontOfText, frontSpelling, HOSTED, LEAF_FRONTS, leafLabel, leafPattern, LEFT_BOUND, refront, splitLeaf } from "./leaf-front.js";
 import { ROLE, ROLE_SET, roleCode } from "./role-jobs.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 describe("leaf fronts", () => {
   it("spells each front and reads it back, a bound one as its role letter and l", () => {
-    for (const front of LEAF_FRONTS) assert.equal(frontOfCode(frontCode(front)), front);
-    assert.deepEqual([frontCode(LEFT_BOUND), frontCode(HOSTED)], [`${roleCode(ROLE.adjective)}l`, `${roleCode(ROLE.extraNoun)}l`]);
-    assert.equal(frontOfCode("q"), undefined);
+    for (const front of LEAF_FRONTS) assert.equal(frontOfText(frontText(front)), front);
+    assert.deepEqual([frontText(LEFT_BOUND), frontText(HOSTED)], [`${roleCode(ROLE.adjective)}l`, `${roleCode(ROLE.extraNoun)}l`]);
+    assert.equal(frontOfText("q"), undefined);
   });
 
   it("spells a front as the given inventory spells its job", () => {
@@ -31,7 +31,7 @@ describe("leaf fronts", () => {
   });
 
   it("matches a leaf only under the fronts given", () => {
-    assert.equal(leafPattern("(swan)").exec(frontLeaf(HOSTED, "swan"))?.[1], frontCode(HOSTED));
+    assert.equal(leafPattern("(swan)").exec(frontLeaf(HOSTED, "swan"))?.[1], frontText(HOSTED));
     assert.equal(leafPattern("(swan)", [ROLE.subject]).test(frontLeaf(HOSTED, "swan")), false);
   });
 });

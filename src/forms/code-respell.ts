@@ -1,8 +1,8 @@
 /**
  * Words built in codes, spelled once (grammar-tables.md#forms-drill): the glosser's index and the realizer build each
- * word they hand to the word parser in codes, as the default inventory spells it, and gloss it under the code tables
- * (`codeTables`); one step, the respeller's word step (`respellWordAlone`, respell.ts), then writes it as the tables'
- * inventory spells it (`spellBuilt`). The respeller's inventory comes from the tables' `FormInventory` by the parts of
+ * word as a sequence of codes, each with its part (built.ts), and gloss it under the code tables (`codeTables`); one
+ * step, the respeller's word step (`spellSequence`, respell.ts), then writes it as the tables' inventory spells it
+ * (`spellBuilt`). The respeller's inventory comes from the tables' `FormInventory` by the parts of
  * the code table (`CODE_TABLE`, code-table.ts), so a part a trade moves needs no edit at any builder. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
@@ -14,9 +14,10 @@ import { CODE_TABLE, type CodeSetRow } from "../parse/code-table.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
+import { builtText, type BuiltWord } from "./built.js";
 import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, holdsCodes } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
-import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, resumeOnStem, stemOf, type Inventory, type TradeSlot } from "./respell.js";
+import { DEFAULT_INVENTORY, isDefaultInventory, resumeOnStem, spellSequence, stemOf, type Inventory, type TradeSlot } from "./respell.js";
 import { roleCode } from "../parse/role-jobs.js";
 import { defaultSpelling } from "./spelling.js";
 
@@ -90,7 +91,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   // A closed word set no code table row reads (the linkers, `xahom`) is read as written, so the builders' word in codes
   // is traded whole. A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) is written on the letters
   // before the ending of the linker it resumes, as that linker is spelled (`xugohul … xugohur`), so it is traded whole
-  // too: the word step reads a word alone, never the linker before it (`respellWordAlone`).
+  // too: the word step reads a word alone, never the linker before it (`spellSequence`).
   const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
   const plainEndings = [ENDING.concrete, ENDING.abstract, ENDING.named].map(endingCode);
   const resumeOf = (word: string): string | undefined => {
@@ -163,7 +164,7 @@ export function codeTables(tables: ClassifyTables): ClassifyTables {
 }
 
 /**
- * A tables object's speller: its respeller inventory, the words it has spelled, and the stems its whole-word sets move
+ * A tables object's speller: its respeller inventory, the written words it has spelled, and the stems its whole-word sets move
  * (`movedWholeStems`), built on first use.
  */
 type Speller = { to: Inventory; spelled: Map<string, string>; stems?: ReadonlyMap<string, string> };
@@ -183,24 +184,25 @@ function spellerOf(tables: ClassifyTables): Speller | null {
 }
 
 /**
- * A word built in codes as the inventory of `tables` spells it: the respeller's word step (`respellWordAlone`, a holder's
- * host and anchor included) under `respellerInventory`.
- * The word as it is when the inventory spells every code as itself, and when it does not parse under the default
- * inventory (a candidate no reading has, which the line's check drops).
+ * A built word as the inventory of `tables` spells it: its sequence of codes (built.ts) spelled by the respeller's word
+ * step (`spellSequence`, respell.ts) under `respellerInventory`, which reads the parts it is given and parses none.
+ * Only a `written` word, taken from a line as text, is read by parse, and is kept as it is when it is no word.
  */
-export function spellBuilt(word: string, tables: ClassifyTables): string {
+export function spellBuilt(word: BuiltWord, tables: ClassifyTables): string {
   const speller = spellerOf(tables);
-  if (!speller) return word;
-  let out = speller.spelled.get(word);
+  if (!speller) return builtText(word);
+  if (word[0]?.slot !== "written") return spellSequence(word, speller.to);
+  const text = builtText(word);
+  let out = speller.spelled.get(text);
   if (out !== undefined) return out;
   try {
-    out = respellWordAlone(word, DEFAULT_INVENTORY, speller.to);
+    out = spellSequence(word, speller.to);
   } catch (error) {
-    // fallback: a candidate that is no word under the default inventory has no reading, and the line's check drops it.
+    // fallback: a written word that is none under the default inventory has no reading, and the line's check drops it.
     if (!isParseRejection(error) && !(error instanceof UnspelledWord)) throw error;
-    out = word;
+    out = text;
   }
-  speller.spelled.set(word, out);
+  speller.spelled.set(text, out);
   return out;
 }
 
@@ -226,7 +228,7 @@ function movedWholeStems(inventory: FormInventory): Map<string, string> {
  * on the same stem keeps it (`delazer` after `gelazem` *big*): the line's check keeps the one that reads back. Empty
  * when the inventory moves no such stem.
  */
-export function movedResumes(word: string, tables: ClassifyTables): string[] {
+export function movedResumes(word: BuiltWord, tables: ClassifyTables): string[] {
   const speller = spellerOf(tables);
   if (!speller) return [];
   speller.stems ??= movedWholeStems(tables.inventory);

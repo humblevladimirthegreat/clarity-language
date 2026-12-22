@@ -3,13 +3,13 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
+import { part } from "../forms/built.js";
 import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
-import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
-import { isPlainEnding, leaf } from "./words.js";
+import { closedLeaf, isPlainEnding, leaf } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -19,37 +19,22 @@ import { payloadGloss } from "./terms-literal.js";
 import { preferOf } from "./rows.js";
 import { reactionNumberLeaf } from "./numbers.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
-
-const actGlosses = new WeakMap<ClassifyTables, Map<string, string>>();
-
-/**
- * Each act word's or polar word's surface in codes (`yel`, `yaol`) → its leaf gloss (`y-question`, `y-yes`), from the
- * gloss index's closed join forms.
- */
-function actGlossOf(surface: string, tables: ClassifyTables): string | undefined {
-  let map = actGlosses.get(tables);
-  if (!map) {
-    map = new Map();
-    const act = new RegExp(`^${frontCode(ROLE.act)}[aeou]{1,2}r?[lmr]$`);
-    for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (act.test(form) && !map.has(form)) map.set(form, gloss);
-    }
-    actGlosses.set(tables, map);
-  }
-  return map.get(surface);
-}
 
 /** The act or polar word whose series and ending (series-parts.ts) are the view's, by set and job; undefined for parts none has. */
 function actOfParts(series: string | undefined, ending: string | undefined): { set: string; job: string } | undefined {
   return isSeries(series) && isEnding(ending) ? actPartsJob(series, ending) : undefined;
 }
 
-/** An act word's or a polar word's code (`yol`): the default spelling of the job its series and ending name. */
-function actForm(series: string | undefined, ending: string | undefined): string | undefined {
-  return isSeries(series) && isEnding(ending) ? actPartsCode(series, ending) : undefined;
+/**
+ * The leaf gloss (`y-question`, `y-yes`) of the act word or polar word whose series and ending are the view's: its job's
+ * code (`yel`), a word spelled whole, from the gloss index's closed forms; undefined for parts none has.
+ */
+function actLeaf(series: string | undefined, ending: string | undefined, tables: ClassifyTables): string | undefined {
+  const code = isSeries(series) && isEnding(ending) ? actPartsCode(series, ending) : undefined;
+  return code && closedLeaf([part("root", code)], tables);
 }
 
 /** A view's series as a gap's detail shows it: its code letters, or the value as it is when it is no series. */
@@ -69,8 +54,7 @@ export function actGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   if (Object.keys(rest).length || frame.party || frame.content || frame.hosted || ownFrames(frame.inner).length || frame.details?.length) {
     throw noRule("an act word with its own parts");
   }
-  const form = actForm(series, ending);
-  const gloss = form && actGlossOf(form, tables);
+  const gloss = actLeaf(series, ending, tables);
   if (!gloss) throw noRule(`an act word of series ${seriesShown(series)} on -${ending ?? "?"}`);
   // A mark on the act word colors that word only (tone-marks.md#showing-your-tone).
   return marked(frame.inner, gloss);
@@ -84,8 +68,7 @@ export function polarGloss(link: MeaningLink, tables: ClassifyTables): string {
   const { series, ending, gloss, ...rest } = link.values ?? {};
   void gloss;
   if (Object.keys(rest).length || link.frame) throw noRule("a polar word with its own parts");
-  const form = actForm(series, ending);
-  const found = form && actGlossOf(form, tables);
+  const found = actLeaf(series, ending, tables);
   if (!found) throw noRule(`a polar word of series ${seriesShown(series)} on -${ending ?? "?"}`);
   return found;
 }

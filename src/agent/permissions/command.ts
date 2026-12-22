@@ -13,7 +13,7 @@ import { throughAntecedent } from "../../interpret/steps.js";
 import type { Claim, Reading, Term } from "../../interpret/types.js";
 import { project } from "../../realize/meaning.js";
 import { realize } from "../../realize/realize.js";
-import { isPlainEnding, leaf, wordLeaf } from "../../realize/words.js";
+import { isPlainEnding, leaf, nameLeaf } from "../../realize/words.js";
 import { ACTION_SENSES, literal, noSpan, payloadFacts, senseLeaf, span, type Asked, type Fact, type ResourceKind } from "./act.js";
 
 /**
@@ -47,7 +47,7 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): Map<ClaimRole, T
   const terms = new Map<ClaimRole, Term>();
   const verb = senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a value", tables);
   for (const [role, value] of given) {
-    const word = "name" in value ? wordLeaf(`${roleCode(role)}${value.name}`, tables) : span(role, value.payload);
+    const word = "name" in value ? nameLeaf(role, value.name, tables) : span(role, value.payload);
     if (word === undefined) throw new Error(`the ${at(role)} name ${"name" in value ? value.name : ""} is no name word`);
     const text = spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
     const term = text === undefined ? undefined : readText(text, tables)[0]?.claim.roles[role];
@@ -101,7 +101,7 @@ export function commandAct(call: CommandCall, tables: ClassifyTables): Asked {
     if (value && "payload" in value) for (const f of payloadFacts(value.payload, value, tables)) facts.set(f.gloss, f);
     const noun = value && said ? nounOf(said) : undefined;
     if (!value || !noun) continue;
-    const word = "payload" in value ? span(ROLE.subject, value.payload) : wordLeaf(`${roleCode(ROLE.subject)}${value.name}`, tables)!;
+    const word = "payload" in value ? span(ROLE.subject, value.payload) : nameLeaf(ROLE.subject, value.name, tables)!;
     const fact = kindFact(term, word, noun, tables);
     if (!fact) return { basis: "beyond", reason: `the ${at(role)} noun's root ${noun.root} has no gloss, so its kind cannot be stated` };
     facts.set(fact.gloss, fact);

@@ -34,7 +34,7 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  *   ending are spelled, and one the set does not hold is spelled by those parts;
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
  * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job (role-jobs.ts), so a
- *   word built from its front's job (`frontCode`, leaf-front.ts) starts with the letter the inventory writes for it.
+ *   word built from its front's job (`frontParts`, src/forms/built.ts) starts with the letter the inventory writes for it.
  */
 export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter";
 

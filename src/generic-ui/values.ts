@@ -7,8 +7,8 @@ import type { RoleValue } from "../agent/permissions/command.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
-import { wordLeaf } from "../realize/words.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { nameLeaf } from "../realize/words.js";
 import type { About, RawValue } from "./adapter.js";
 
 /** How a tool writes a value, in a parameter or a result: an id of its own, a string, or a number. */
@@ -45,13 +45,13 @@ export function roleValue(v: Value): RoleValue {
 
 /** A value as an answer's leaf under `role`: its name word, or its text as an opaque span. */
 export function answerLeaf(v: Value, role: RoleJob, tables: ClassifyTables): { leaf: string; english: string } {
-  const named = v.name === undefined ? undefined : wordLeaf(`${roleCode(role)}${v.name}`, tables);
+  const named = v.name === undefined ? undefined : nameLeaf(role, v.name, tables);
   return { leaf: named ?? span(role, show(v)), english: show(v) };
 }
 
 /** Whether `word` is a name word: under a role letter it reads back as a name. */
 export function isNameWord(word: string, tables: ClassifyTables): boolean {
-  const leaf = wordLeaf(`${roleCode(ROLE.subject)}${word}`, tables);
+  const leaf = nameLeaf(ROLE.subject, word, tables);
   const text = leaf && spell({ gloss: `${leaf} | ${senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a name", tables)}`, english: "" }, tables);
   const term = text ? readText(text, tables)[0]?.claim.roles.subject : undefined;
   return term?.kind === "thing" && term.named;

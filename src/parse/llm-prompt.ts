@@ -4,7 +4,7 @@
  * doc examples picked by shared constructions, and the task. Pure: the example index and the
  * label glosses come in from llm-examples.ts.
  */
-import { frontCode, type LeafFront } from "./leaf-front.js";
+import { frontText, type LeafFront } from "./leaf-front.js";
 import { MORPH_FORM_SUFFIXES } from "./morph-gloss-labels.js";
 import { ROLE_PART } from "./morph-gloss-tables.js";
 
@@ -145,7 +145,7 @@ export function renderCore(): string {
   for (const line of GLOSS_READER.layout) lines.push(`- ${line}`);
   lines.push("", "Each word is `prefix-english`. The prefix is the word's job:", "");
   for (const [front, text] of Object.entries(GLOSS_READER.prefixes) as [LeafFront | "hook", string][]) {
-    lines.push(front === "hook" ? `- ${text}` : `- \`${frontCode(front)}-\` ${text}`);
+    lines.push(front === "hook" ? `- ${text}` : `- \`${frontText(front)}-\` ${text}`);
   }
   lines.push("", "Parts (in `REACH-PART-verb` and `←REACH-PART.same`):", "");
   lines.push(

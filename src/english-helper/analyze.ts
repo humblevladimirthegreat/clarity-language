@@ -10,7 +10,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { searchEnglish } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
 import { BANDS } from "../lint/learning-order.js";
-import { frontCode, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../parse/leaf-front.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
 import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type GrammarJob } from "./cues.js";
@@ -758,7 +758,7 @@ function hookHead(form: string, link: string): string | undefined {
 }
 
 /** A noun suggestion's word as a hosted `bl-` word (`zolazun` → `blolazun`). */
-const asHosted = (s: RootSuggestion): string => `${frontCode(HOSTED)}${s.word!.slice(s.role!.length)}`;
+const asHosted = (s: RootSuggestion): string => `${frontText(HOSTED)}${s.word!.slice(s.role!.length)}`;
 
 /** The `/b/` word of the noun slot after slot `n`, past skipped words and modifiers. */
 function landmarkWord(slots: readonly Slot[], n: number): RootSuggestion | undefined {

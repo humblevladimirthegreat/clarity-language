@@ -14,7 +14,7 @@ import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames } from "./terms.js";
 import type { Ending } from "./words.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A span's package label by its bracket (spans.md#writing): `[…]` a cite, `<…>` opaque writing, `(…)` an aside. */
@@ -91,7 +91,7 @@ export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>,
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
   const under = values["pos"] as RoleJob | undefined;
-  if (under !== undefined && under !== pos) throw noRule(`a literal under /${frontCode(under)}/ in a /${frontCode(pos)}/ role`);
+  if (under !== undefined && under !== pos) throw noRule(`a literal under /${frontText(under)}/ in a /${frontText(pos)}/ role`);
   const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
   return mention ? `[${frontLeaf(LEFT_BOUND, mention.values["gloss"]!)} | ${span}]` : span;
 }

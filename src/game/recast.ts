@@ -6,7 +6,7 @@
  */
 import { unlessRejected } from "../parse/try-parse.js";
 import { parseWords } from "../parse/word.js";
-import { frontCode, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /**
@@ -32,10 +32,10 @@ function roleSwap(from: LeafFront, to: LeafFront, source: string): RecastRule {
   return {
     kind: "prefix",
     get from() {
-      return frontCode(from);
+      return frontText(from);
     },
     get to() {
-      return frontCode(to);
+      return frontText(to);
     },
     errorKind: "*",
     source,
@@ -55,7 +55,7 @@ export const SEED_RULES: RecastRule[] = [
   {
     kind: "front",
     get from() {
-      return frontCode(ROLE.act);
+      return frontText(ROLE.act);
     },
     to: "",
     errorKind: "turnMidSentence",

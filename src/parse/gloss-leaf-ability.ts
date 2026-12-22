@@ -1,4 +1,5 @@
 /** Leaf family: ability words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { built, frontPartsOf, part, X_SEAM, type BuiltWord } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { glossEndings } from "./gloss-inverse.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
@@ -24,17 +25,17 @@ export function abilityTail(body: string): { host: string; vowel: string } | und
  * (`h-ABIL-unable-temporary` → `hodaxol`), its **-m** marked (`w-ABIL-able.abstract` → `wodaxam`), and a resumed host
  * is **-r** (`v-←walk-able` → `vowuroxar`). In codes.
  */
-export function abilityCandidates(core: string, index: GlossIndex): string[] {
+export function abilityCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`(←)?(.+)`).exec(core);
   if (!leaf) return [];
   const abstract = leaf[3]!.endsWith(ABIL_ABSTRACT);
   const tail = abilityTail(abstract ? leaf[3]!.slice(0, -ABIL_ABSTRACT.length) : leaf[3]!);
   if (!tail || (abstract && (tail.host !== "ABIL" || leaf[2]))) return [];
-  const front = leaf[1] ?? "";
+  const front = frontPartsOf(leaf[1]);
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
   const plain = tail.host === "ABIL" ? codesOf(glossEndings).filter((ending) => ending !== endingCode(ENDING.abstract)) : codesOf(glossEndings);
   const endings = leaf[2] ? [endingCode(ENDING.resume)] : abstract ? [endingCode(ENDING.abstract)] : plain;
-  return roots.flatMap((root) => endings.map((ending) => `${front}${root}x${tail.vowel}${ending}`));
+  return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, part("stance", tail.vowel), part("ending", ending))));
 }
 
 /** The family's leaf entry: tried at order 130 among the leaf families (gloss-leaf.ts). */

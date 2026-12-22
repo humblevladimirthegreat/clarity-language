@@ -1,30 +1,41 @@
 /** Leaf family: stance words with a holder seam ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { type BuiltWord } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
+import { sequenceOf } from "../forms/respell.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontCode, frontLeaf, splitLeaf } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
+import { frontLeaf, splitLeaf } from "./leaf-front.js";
+import { ENDING, endingCode } from "./ending-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
-/** The endings a holder's host word takes, as codes (holder.md#naming-whose-view-a-sentence-gives). */
-const HOST_ENDINGS = ["l", "m", "r"];
+/** The endings a holder's host word takes (holder.md#naming-whose-view-a-sentence-gives). */
+const HOST_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;
+
+/** Each of `words` as its parts, a line's word read by parse, that opens on `role`'s letter alone. */
+export function onRole(words: Iterable<BuiltWord>, role: (typeof ROLE)["stance" | "subject"]): BuiltWord[] {
+  return [...words].flatMap((word) => {
+    const parts = sequenceOf(word);
+    return parts?.[0]?.slot === "pos" && parts[0].code === roleCode(role) && parts[1]?.slot !== "bound" ? [parts] : [];
+  });
+}
 
 /**
  * A stance word with a holder seam (holder.md#naming-a-holder): the channel or MAY word keeps its own **-l**, **-m** or
  * **-r**, and the holder follows as the noun for that person would be written, without its role letter
  * (`th-CLUES-Azozon` → `theyom` + `azozon`, `th-CLUES-←Azozon` → `theyomazozor`, `th-CLUES-person` → `theyomeyel`).
- * In codes: the host is one of the index's forms and the holder one of the holder leaf's code candidates, read by
- * their letters as the default inventory writes them.
+ * The host is one of the index's built words and the holder one of the holder leaf's candidates less its role letter,
+ * one sequence, which the word step spells as the two words are (`spellSequence`, respell.ts).
  */
-export function holderCandidates(core: string, index: GlossIndex): string[] {
+export function holderCandidates(core: string, index: GlossIndex): BuiltWord[] {
   if (splitLeaf(core).front !== ROLE.stance) return [];
-  const [stance, noun] = [frontCode(ROLE.stance), frontCode(ROLE.subject)];
+  const endings = HOST_ENDINGS.map(endingCode);
   const parts = core.split("-");
-  const out: string[] = [];
+  const out: BuiltWord[] = [];
   for (let k = 2; k < parts.length; k++) {
-    const words = [...(index.forms.get(parts.slice(0, k).join("-")) ?? [])].filter((form) => form.startsWith(stance) && HOST_ENDINGS.some((one) => form.endsWith(one)));
-    if (words.length === 0) continue;
-    const holders = codeCandidates(frontLeaf(ROLE.subject, parts.slice(k).join("-")), index, false).filter((form) => form.startsWith(noun));
-    for (const word of words) for (const holder of holders) out.push(word + holder.slice(noun.length));
+    const hosts = onRole(index.forms.get(parts.slice(0, k).join("-")) ?? [], ROLE.stance).filter((host) => host.at(-1)!.slot === "ending" && endings.some((one) => host.at(-1)!.code.endsWith(one)));
+    if (hosts.length === 0) continue;
+    const holders = onRole(codeCandidates(frontLeaf(ROLE.subject, parts.slice(k).join("-")), index, false), ROLE.subject);
+    for (const host of hosts) for (const holder of holders) out.push([...host, ...holder.slice(1)]);
   }
   return out;
 }

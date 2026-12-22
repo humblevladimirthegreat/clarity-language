@@ -3,29 +3,13 @@
  * vezuvel thahum blarl. zogozer guzemel.`): a `-rl` pronoun the reader binds to no term in its own sentence, written as
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
-import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
+import { built, frontParts } from "../forms/built.js";
+import { ENDING, isEnding } from "../parse/ending-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
-import { viewEndingCode, viewSeriesCode, type WordEnding } from "./words.js";
+import { closedLeaf, viewEnding, viewSeries, type WordEnding } from "./words.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
-
-const byForm = new WeakMap<ClassifyTables, Map<string, string>>();
-
-/** Each stand-in word's surface in codes (`blarl`) → its gloss (`bl-that-clause`), from the gloss index's closed forms. */
-function standInGlosses(tables: ClassifyTables): Map<string, string> {
-  let map = byForm.get(tables);
-  if (!map) {
-    map = new Map();
-    const standIn = new RegExp(`^[a-z]+?[aeiou]{1,2}(?:${STAND_IN_ENDINGS.map(endingCode).join("|")})$`);
-    for (const [gloss, surfaces] of seriesGlossIndex(tables).forms) {
-      for (const form of surfaces) if (standIn.test(form) && !map.has(form)) map.set(form, gloss);
-    }
-    byForm.set(tables, map);
-  }
-  return map;
-}
+import { splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 /** The endings of a stand-in pronoun that stands for a clause: locked, open and named. */
 const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed];
@@ -34,7 +18,7 @@ const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.st
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
   if (!series || !ending || !(isEnding(ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
-  const gloss = standInGlosses(tables).get(`${frontCode(pos)}${viewSeriesCode(series)}${viewEndingCode(ending)}`);
+  const gloss = closedLeaf(built(frontParts(pos), viewSeries(series), viewEnding(ending)), tables);
   return gloss && splitLeaf(gloss).front === pos ? gloss : undefined;
 }
 

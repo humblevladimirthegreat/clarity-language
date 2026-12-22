@@ -14,7 +14,7 @@ import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
-import { viewEndingCode, type Ending, type WordEnding, hostedUnit, hookValueCode } from "./words.js";
+import { type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
@@ -124,12 +124,12 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 
 /**
  * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
- * `series` and `ending` as its code (`readHookMembers`, src/parse/word.ts), so `table` is keyed by code (`hookCodeKeyed`).
+ * `series` and `ending` off its code (`readHookMembers`, src/parse/word.ts), so `table` is keyed by code (`hookCodeKeyed`).
  */
 export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
-  const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`];
+  const label = gloss ? sameRoleLabel(gloss, ending) : hookValueLabel(table, series, ending);
   if (!label) throw noRule(`${detail.key} on the hook ${series ?? "?"}${ending ?? "?"}`);
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:nextDescriber") throw noRule(`${d.key} on ${detail.key}`);
@@ -212,7 +212,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = hookCodeKeyed(extraNoun(tables.inventory), tables.inventory)[hookValueCode(frame.values["series"], frame.values["ending"])];
+  const label = hookValueLabel(hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), frame.values["series"], frame.values["ending"]);
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

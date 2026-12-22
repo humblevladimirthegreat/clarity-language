@@ -1,5 +1,6 @@
 /** Leaf family: resumes, `←…` ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { ENDING, endingCode } from "./ending-jobs.js";
+import { built, endingPart, frontPartsOf, part, W_SEAM, type BuiltWord } from "../forms/built.js";
+import { ENDING } from "./ending-jobs.js";
 import { builtStems } from "./gloss-built.js";
 import { nameRoot, partCode, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
@@ -7,27 +8,27 @@ import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
 import { leafPattern } from "./leaf-front.js";
 
-/** A resume's forms, in codes: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
+/** A resume's built words: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   const resume = leafPattern(String.raw`←(.*)`).exec(core);
   if (!resume) return { forms: [] };
-  const forms: string[] = [];
-  const pos = resume[1] ?? "";
+  const forms: BuiltWord[] = [];
+  const pos = frontPartsOf(resume[1]);
   let body = resume[2]!;
   const front = body.match(ROLE_FRONT);
   // Role pointer: `←episode-agent.same` → `w` + `u` + `z` + `e` + **-r**; `.new` is **-l**, `.part` is **-m**.
   const pointer = front?.[3]!.match(/^\.([a-z]+)(?:\.(new|part))?$/);
   if (front && pointer && POINTER_BY_LABEL[pointer[1]!] !== undefined) {
-    const ending = endingCode(pointer[2] === "new" ? ENDING.concrete : pointer[2] === "part" ? ENDING.abstract : ENDING.resume);
+    const ending = endingPart(pointer[2] === "new" ? ENDING.concrete : pointer[2] === "part" ? ENDING.abstract : ENDING.resume);
     forms.push(
-      `${pos}w${REACH_BY_LABEL[front[1]!]}${partCode(front[2]!)}${POINTER_BY_LABEL[pointer[1]!]}${ending}${suffix}`,
+      built(pos, W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), part("part", partCode(front[2]!)), part("pointer", POINTER_BY_LABEL[pointer[1]!]!), ending, suffix),
     );
     return { forms, last: true };
   }
   // Role-compound resume: `←episode-agent-write` → `w` + `a` + `z` + resumed stem + **-r**.
-  let roleFront = "";
+  let roleFront: BuiltWord = [];
   if (front?.[3]!.startsWith("-")) {
-    roleFront = `w${REACH_BY_LABEL[front[1]!]}${partCode(front[2]!)}`;
+    roleFront = [W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), part("part", partCode(front[2]!))];
     body = front[3]!.slice(1);
   }
   // A resume pinned to one sense (resume-sense.md#resume-sense) marks its pin (`d-←dog.pinned`): **-rl** or **-rm**
@@ -36,18 +37,18 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (pinned) body = body.slice(0, -".pinned".length);
   const quoted = unquote(body);
   if (pinned) {
-    if (roleFront) return { forms };
-    const stems = [...(quoted !== undefined ? [quoted] : (index.roots.get(body) ?? [])), ...(quoted === undefined ? builtStems(body, index) : [])];
-    for (const stem of stems) for (const pin of ["l", "m"]) forms.push(`${pos}${stem}r${pin}${suffix}`);
+    if (roleFront.length) return { forms };
+    const stems = [...(quoted !== undefined ? [quoted] : [...(index.roots.get(body) ?? [])]).map((root) => part("root", root)), ...(quoted === undefined ? builtStems(body, index) : [])];
+    for (const stem of stems) for (const pin of [ENDING.standInLocked, ENDING.standInOpen]) forms.push(built(pos, stem, endingPart(pin), suffix));
     return { forms };
   }
   const roots = quoted !== undefined ? [quoted] : [...(index.roots.get(body) ?? [])];
   // A resume of **-ln** keeps the instance label (`←Azawan.instance`); the stem is the name's.
   const name = nameRoot(body.replace(/\.instance$/, ""));
   if (name) roots.push(name);
-  for (const root of roots) forms.push(`${pos}${roleFront}${root}r${suffix}`);
+  for (const root of roots) forms.push(built(pos, roleFront, part("root", root), endingPart(ENDING.resume), suffix));
   // A built word's resume: its whole stem on **-r** (`z-←against-x-fight` → `zuoxuvuvur`).
-  if (!roleFront) for (const stem of builtStems(body, index)) forms.push(`${pos}${stem}r${suffix}`);
+  if (!roleFront.length) for (const stem of builtStems(body, index)) forms.push(built(pos, stem, endingPart(ENDING.resume), suffix));
   return { forms };
 }
 
