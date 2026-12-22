@@ -547,7 +547,7 @@ With two landmarks before `blul`, you deny both, as with any `u`{data-form=parse
 ### Since, while, at the moment when (a hook on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). One rule when the time is an event: a hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time: `ul blarl` since, `el blarl` at the moment when, `al blarl` while / during (`zazozon vowurol ul blarl zalazun vezuvel.`, `zazozon vehohel al blarl zalazun vowurol.`). The pair goes after the main clause, because the sentence after `blarl` runs to the period; as a short answer, the pair and the event can stand alone. `ol` has no time reading and takes no `blarl`; without `blarl`, a hook takes a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo: leave the starting point behind. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #since | rows a12e7e8ab06b | prose 8dc64c7a53a3 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #since | rows ea001dc32c60 | prose 8dc64c7a53a3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
