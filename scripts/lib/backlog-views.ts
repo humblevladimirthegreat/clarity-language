@@ -13,6 +13,7 @@ import type { Checkout } from "./checkouts.ts";
 import { formatPhase, phaseName, storyFile, epicFile } from "./plan-paths.ts";
 import { parkOf } from "./run-queue-life.ts";
 import type { Parallel } from "./run-queue-settings.ts";
+import { OWNER_MODEL } from "./run-queue-state.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { runnerIdleIds, storeReads } from "./runner-status.ts";
@@ -282,7 +283,7 @@ export function showLines(backlog: Backlog, id: string): string[] {
   if (s.supersedes?.length) out.push(`  supersedes ${s.supersedes.join(", ")}`);
   if (s.from) out.push(`  from     ${s.from}`);
   if (s.defer_until) out.push(`  deferred until ${s.defer_until}`);
-  out.push(`  owner    effort ${s.effort ?? "none"}, model ${s.model ?? "none (opus, fable under `fableOverride`)"}`);
+  out.push(`  owner    effort ${s.effort ?? "none"}, model ${s.model ?? `none (${OWNER_MODEL} through \`modelOverrides\`)`}`);
   out.push(`  areas    ${areasText(backlog, s)}${!s.global && !s.areas && declaredAreas(backlog, s) ? ` (epic ${s.epic})` : ""}`);
   out.push(r.ready ? "  ready" : `  blocked  ${r.blocks.map((b) => b.text).join("; ")}`);
   const unblocked = unblocks(backlog, s.id);

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { MODEL_CHOICES } from "./agent-words.ts";
 import type { BacklogRecords } from "./backlog-commands.ts";
 import { type BacklogFiles, joinBacklog, LEGACY_KEYS, loadFiles, parseStoryFile, type StoryFile, storyFileSchema, storyFileText, validateFiles, writeStoryFile } from "./backlog-files.ts";
 import { newEpicRecord, newStoryRecord } from "./backlog-record.ts";
@@ -129,6 +130,7 @@ describe("backlog files: a story file", () => {
       }
       return "";
     };
+    const modelProblem = `\`model\` must be one of ${MODEL_CHOICES.join(", ")}, one word with no \`/\`, or left out`;
     const cases: [Record<string, unknown>, string][] = [
       [{}, "`epic` must be an epic's file name or null"],
       [{ epic: " " }, "`epic` must be an epic's file name or null"],
@@ -139,9 +141,11 @@ describe("backlog files: a story file", () => {
       [{ epic: null, size: -1 }, "`size` must be a number of units or null"],
       [{ epic: null, effort: "extreme" }, "`effort` must be one of low, medium, high, xhigh, max"],
       [{ epic: null, effort: null }, "`effort` must be one of low, medium, high, xhigh, max"],
-      [{ epic: null, model: "opus/high" }, "`model` must be a model name such as opus, one word with no `/`, or left out"],
-      [{ epic: null, model: "" }, "`model` must be a model name such as opus, one word with no `/`, or left out"],
-      [{ epic: null, model: null }, "`model` must be a model name such as opus, one word with no `/`, or left out"],
+      [{ epic: null, model: "opus/high" }, modelProblem],
+      [{ epic: null, model: "opus/4" }, modelProblem],
+      [{ epic: null, model: "gpt5" }, modelProblem],
+      [{ epic: null, model: "" }, modelProblem],
+      [{ epic: null, model: null }, modelProblem],
       [{ epic: null, defer_until: "2027-1-1" }, "`defer_until` must be an ISO date or null"],
       [{ epic: null, reload: "yes" }, "`reload` must be true or false, or left out"],
       [{ epic: null, cloud: 1 }, "`cloud` must be true or false"],
@@ -157,6 +161,7 @@ describe("backlog files: a story file", () => {
     ];
     for (const [front, message] of cases) assert.equal(problem(front), message, JSON.stringify(front));
     assert.equal(problem({ epic: null, from: null }), "");
+    for (const model of ["deep", "fast", "opus", "fable"]) assert.equal(problem({ epic: null, model }), "", model);
   });
 
   it("loads an old-format file, reading past its status, priority and skipRetro, and lists it", () => {

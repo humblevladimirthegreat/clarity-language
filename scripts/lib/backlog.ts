@@ -47,7 +47,7 @@ export type StoryFront = StoryLinks & {
   priority: number | null;
   /** The effort every phase owner of the story runs at (`planning.md#choosing-effort`); a done story may have none. */
   effort?: Effort | undefined;
-  /** The model every phase owner of the story runs on, over `fableOverride`; none runs on opus through `fableOverride`. */
+  /** The model every phase owner of the story runs on, over `modelOverrides`; none runs on `OWNER_MODEL` through `modelOverrides`. */
   model?: string | undefined;
   /** The forecast in phases. */
   size: number | null;

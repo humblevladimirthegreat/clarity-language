@@ -12,7 +12,8 @@ import { priorityProblem } from "./backlog-schemas.ts";
 import type { Subject as StoreSubject } from "./backlog-store-for.ts";
 import { epicFile, storyId } from "./plan-paths.ts";
 import { type Area, AREAS, isArea } from "./story-areas.ts";
-import { EFFORTS, type Effort } from "./run-queue-state.ts";
+import { MODEL_CHOICES } from "./agent-words.ts";
+import { EFFORTS, type Effort, OWNER_MODEL } from "./run-queue-state.ts";
 import { isModelWord, isParallel, parallelWord, type Parallel } from "./run-queue-settings.ts";
 import { md } from "./backlog-views.ts";
 import { CUT_RESTS, type CutRest } from "./story-cut.ts";
@@ -181,9 +182,9 @@ export const cli = defineCli({
         model: {
           type: "string",
           value: "MODEL",
-          check: (text) => isModelWord(text) || "a MODEL, such as opus: one word with no `/`",
-          help: "sets `model`, the model every phase owner of the story runs on, over `fableOverride`\n" +
-            "(`backlog.md#frontmatter-fields`); default none, opus through `fableOverride`",
+          check: (text) => isModelWord(text) || `a MODEL, one of ${MODEL_CHOICES.join(", ")}: one word with no \`/\``,
+          help: "sets `model`, the model every phase owner of the story runs on, over `modelOverrides`\n" +
+            `(\`backlog.md#frontmatter-fields\`): one of ${MODEL_CHOICES.join(", ")}; default none, ${OWNER_MODEL} through \`modelOverrides\``,
         },
         kind: { type: "string", value: "K", help: "a standing epic's story field: a row of the epic's `## Kinds`" },
         audit: {
