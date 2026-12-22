@@ -219,7 +219,7 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
 function planFacts(tr: Translator, intention: Frame, ctx: Ctx): true | Why | undefined {
   const hosted = intention.hosted;
   const dated = hosted?.kind === "number" || (hosted?.kind === "thing" && hosted.details.some((d) => d.kind === "amount"));
-  return intention.key === "overlay:plan:th" && dated ? channelFacts(tr, intention, ctx) : undefined;
+  return intention.key === "overlay:plan:stance" && dated ? channelFacts(tr, intention, ctx) : undefined;
 }
 
 /**

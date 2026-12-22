@@ -409,7 +409,7 @@ function wOccasions(details: readonly Detail[], before: number, here: Here): Det
   const occasions: Detail[] = [];
   for (let at = before; ; at--) {
     const d = details.find((one) => one.words.length === 1 && one.words[0]!.at === at);
-    const plain = d && d.kind === "degree" && d.key === "slot:w" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
+    const plain = d && d.kind === "degree" && d.key === "slot:nextDescriber" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
     if (!plain || gradesRestrictorHere(d.words[0]!, here)) return occasions;
     occasions.unshift(d);
   }
@@ -437,7 +437,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
       into.details = into.details!.filter((d) => d !== degree);
       if (!into.details.length) delete into.details;
       frame.details = [...(frame.details ?? []), degree];
-    } else if (frame.key === "lexReading:restrictor:w" && before !== undefined) {
+    } else if (frame.key === "lexReading:restrictor:nextDescriber" && before !== undefined) {
       const occasions = wOccasions(into.details ?? [], before, here);
       if (occasions.length) frame.occasions = occasions;
     }
