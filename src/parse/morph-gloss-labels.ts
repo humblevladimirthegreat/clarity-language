@@ -14,7 +14,7 @@ import { sensePieces } from "./morph-gloss.js";
 import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { nameLabel } from "../forms/name-labels.js";
 import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
-import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, DEGREE_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
+import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { memberSpelling } from "./set-jobs.js";
@@ -794,7 +794,7 @@ export function contentBody(word: LexWord, roots: string[], tables: ClassifyTabl
   if (linker) return linker;
   // A degree word glosses by its job, not by the root it is spelled on (very-and-slightly.md#grading-a-quality).
   const degree = degreeJob(word, tables.inventory);
-  if (degree) return labelOf(DEGREE_JOB_GLOSS, degree, "degree word");
+  if (degree) return degreeLabel(degree);
   if (word.pos === "y" && word.ending === ENDING.concrete && roots.length === 1 && roots[0] === CLOSED.wave) return "greeting";
   if (roots.length === 1) {
     return rootSense(roots[0]!, word.ending, tables, {

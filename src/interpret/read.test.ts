@@ -34,12 +34,13 @@ describe("reader: one fixture per frame family", () => {
     assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "v", answer: "a", ending: "abstract" }]);
   });
 
-  it("plain details: an adjective, adverb or degree word's root is a value", () => {
+  it("plain details: an adjective's or adverb's root is a value, a degree word's job in place of its root", () => {
     const [reading] = read("[z-dog | [w-very | g-angry]] | h-haste | v-walk");
     const thing = reading!.claim.roles.z;
     assert.ok(thing?.kind === "thing");
     const adj = thing.details[0]!;
-    assert.deepEqual([adj, adj.details?.[0], reading!.claim.details[0]].map((detail) => detail?.values["root"]), ["onumu", "elaze", "aduro"]);
+    assert.deepEqual([adj, reading!.claim.details[0]].map((detail) => detail?.values["root"]), ["onumu", "aduro"]);
+    assert.deepEqual(adj.details?.[0]?.values, { degree: "very" });
   });
 
   it("stance and mirative: a channel and MIRATIVE commute, so no order is recorded", () => {

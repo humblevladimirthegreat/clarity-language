@@ -35,7 +35,7 @@ import { relationWord } from "./details-likeness.js";
 import { extraNoun } from "./details.js";
 import { withoutLifted } from "./terms-range.js";
 import { afterNounSpan, degreeSpan } from "./details-g-span.js";
-import { DEGREE_JOB_GLOSS, labelOf } from "../parse/morph-gloss-tables.js";
+import { degreeLabel } from "../parse/morph-gloss-tables.js";
 import { spanVerb } from "./terms-literal.js";
 import { besideHost, hostSide } from "./rows.js";
 
@@ -207,11 +207,12 @@ const isRelationWord = (detail: MeaningDetail, pos: string): boolean =>
 /** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
   // A degree word is its job's leaf (very-and-slightly.md#grading-a-quality: `w-extremely`), which the gloss index
-  // spells as the inventory does.
+  // spells as the inventory does, a tone mark on it written in front of it.
   const degree = detail.values["degree"];
   if (degree !== undefined) {
-    if (pos !== "w" || detail.content || detail.hosted || detail.frames?.length || detail.details?.length) throw noRule(`a degree word with its own detail`);
-    return `w-${labelOf(DEGREE_JOB_GLOSS, degree, "degree word")}`;
+    const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+    if (pos !== "w" || detail.content || detail.hosted || detail.details?.length || (detail.frames?.length ?? 0) > tones.length) throw noRule(`a degree word with its own detail`);
+    return marked(tones, `w-${degreeLabel(degree)}`);
   }
   // A role word's own ability (can-and-cant.md#ability: `gwudayebexal`) is its stance vowel, which its built leaf
   // writes; the reader's ability frame on it only restates that vowel.
