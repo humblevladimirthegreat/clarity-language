@@ -22,7 +22,7 @@ import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
-import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
+import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt, drillFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
 import { checkerAgent, resolveModel, storyOwnerModel } from "./runner-models.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
@@ -988,19 +988,6 @@ async function fixOnce(tr: QueueRun, id: string, cwd: string, check: RebaseCheck
   if (outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${note ?? `see ${run.log}`}`, "story");
   if (!(await check.run())) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
   tr.deps.log(`run-queue: ${id} ${check.passes} after the run merger's fix${note ? `: ${note}` : ""}`);
-}
-
-/** The run merger's one fix of the forms drill's compare that failed after the merge's rebase onto main (`queues.md#the-merge`). */
-function drillFixPrompt(id: string, cwd: string, result: string): string {
-  return [
-    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and \`npm run forms -- --drill --compare\` then found sets whose results differ from \`src/forms/drill-baseline.json\`: settle them, once. This replaces the rebase your definition describes.`,
-    "- Read the differing sets in `tmp/logs/forms-drill.log`; check one with `npm run forms -- --drill SET --compare`, not the full compare, which the queue runs after you.",
-    "- A difference the story meant (its story file and its commits say what it changed): run `npm run forms -- --drill --save` and commit the baseline on the run branch.",
-    "- Any other: fix it on the run branch with the smallest change that keeps both sides' intent, and check it with `npm run verify -- --changed`.",
-    `- Commit with a message that starts \`${id}:\` and names the forms drill after the rebase, then the attribution line.`,
-    "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
-    `Your last act writes \`${result}\`: \`{ "outcome": "fixed", "note": "the sets whose new results the story meant, if any" }\`, or \`{ "outcome": "stopped", "note": "the difference, and the choice it needs" }\`.`,
-  ].join("\n\n");
 }
 
 /** How many more times the merge reads main's dirty files after the first, and the wait before each read. */
