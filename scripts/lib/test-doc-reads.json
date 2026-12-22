@@ -752,7 +752,7 @@
     "tracked": true
   },
   "scripts/inventory-jobs.test.ts": {
-    "hash": "3cfe0cefeed8",
+    "hash": "f71c72469575",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -3572,6 +3572,13 @@
     ],
     "tracked": true
   },
+  "scripts/lint-inventory-sides.test.ts": {
+    "hash": "c8f9d7ceb9fb",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lint-meta-docs.test.ts": {
     "hash": "1a739ebb86d3",
     "reads": [
@@ -3587,7 +3594,7 @@
     "tracked": true
   },
   "scripts/lint-typed.test.ts": {
-    "hash": "8fd504bff467",
+    "hash": "23d17adca693",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4981,7 +4988,7 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "024b843cdccf",
+    "hash": "17279700aaa5",
     "reads": [
       "package.json",
       "tsconfig.json"
