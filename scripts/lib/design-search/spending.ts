@@ -8,7 +8,8 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { tmpPath } from "../../../src/tmp-paths.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CompleteResult } from "../models/provider.js";
+import { costKnown, resolveModelName, UnknownModelError, type RegistryEnv, type ResolvedModel } from "../models/registry.js";
 import { INPUT_USD_PER_TOKEN, modelFamily } from "../token-report-story.js";
 import { weight } from "../token-report-parse.js";
 
@@ -18,9 +19,23 @@ export const SPENDING_CAP_USD = 100;
 /** A paid step's estimate above the cap, refused because the call carried no `--over-cap`. */
 export class OverCapError extends Error {}
 
-/** A model's price per weighted token: the token report's input price; a model it does not price throws. */
-function pricePerToken(model: string): number {
-  const price = INPUT_USD_PER_TOKEN[modelFamily(model)];
+/** A paid step refused before any call: its model's cost would be unknown (no price, and a provider that reports none). */
+export class CostUnknownError extends Error {}
+
+/**
+ * A model's price per weighted token. The name is a tier or an alias, resolved by the registry, or a concrete id. The
+ * price is the token report's input price for the concrete id's family, else the alias's input price; a model whose
+ * cost would be unknown throws `CostUnknownError`, and a concrete id the token report does not price throws.
+ */
+function pricePerToken(model: string, registry: RegistryEnv): number {
+  let resolved: ResolvedModel | undefined;
+  try {
+    resolved = resolveModelName(model, registry);
+  } catch (e) { // fallback: a concrete id (as job-frequency passes), priced by the token report below
+    if (!(e instanceof UnknownModelError)) throw e;
+  }
+  if (resolved && !costKnown(resolved)) throw new CostUnknownError(`model ${model} (${resolved.id}) has no price and its provider reports no cost, so a paid step cannot be guarded`);
+  const price = INPUT_USD_PER_TOKEN[modelFamily(resolved?.id ?? model)] ?? (resolved?.price ? resolved.price.input / 1e6 : undefined);
   if (price === undefined) throw new Error(`no price for model ${model}: the token report prices ${Object.keys(INPUT_USD_PER_TOKEN).join(", ")}`);
   return price;
 }
@@ -39,6 +54,12 @@ export function guardSpend(step: string, estimateUsd: number, overCap: boolean, 
     return;
   }
   throw new OverCapError(`${step}: the estimate ${usd(estimateUsd)} is over the cap of ${usd(SPENDING_CAP_USD)}; it runs only with --over-cap`);
+}
+
+/** A reply's dollars; a reply with no cost throws, naming the step and the model, since the guard let only a model with a known cost start. */
+export function replyCost(step: string, reply: Pick<CompleteResult, "cost" | "model">): number {
+  if (reply.cost === null) throw new CostUnknownError(`${step}: the reply of ${reply.model} carries no cost`);
+  return reply.cost;
 }
 
 /** The line a paid step prints after its run: what it spent beside what it estimated. */
@@ -77,10 +98,11 @@ export type PlannedCall = { promptChars: number; output: number };
 /**
  * The estimated dollars of some planned calls: the one estimator every prompt-priced step calls. A cold `claude -p`
  * call writes its whole input to the 1 h cache, so the input is priced as that write (`weight`'s 2×), the output at
- * its weight, at the model's token-report rate, with the helper model's share of each call (`helperUsd`).
+ * its weight, at the model's token-report rate, with the helper model's share of each call (`helperUsd`). Since every
+ * paid step estimates before its first call, a model whose cost would be unknown is refused here (`CostUnknownError`).
  */
-export function estimateCallUsd(model: string, calls: readonly PlannedCall[]): number {
-  const price = pricePerToken(model);
+export function estimateCallUsd(model: string, calls: readonly PlannedCall[], registry: RegistryEnv = {}): number {
+  const price = pricePerToken(model, registry);
   let usdTotal = 0;
   for (const c of calls) {
     const t = callTokens(c.promptChars, c.output);
@@ -96,8 +118,8 @@ export const CALLS_LOG = tmpPath("state", "design-search", "calls.jsonl");
  * Appends one line to the call log for one attempt of a paid call, a reply that then fails to parse included: the step,
  * the model, the date, the estimated tokens, the CLI's raw `usage`, `num_turns`, the cost and the attempt's number.
  */
-export function logCall(step: string, estimate: { input: number; output: number }, reply: CallResult, attempt: number, file: string = CALLS_LOG): void {
+export function logCall(step: string, estimate: { input: number; output: number }, reply: CompleteResult, attempt: number, file: string = CALLS_LOG): void {
   mkdirSync(dirname(file), { recursive: true });
-  const line = { step, model: reply.models.join(","), date: new Date().toISOString(), estimate, usage: reply.usage, turns: reply.turns, cost: reply.cost, attempt };
+  const line = { step, model: (reply.models ?? [reply.model]).join(","), date: new Date().toISOString(), estimate, usage: reply.usage, turns: reply.turns, cost: reply.cost, attempt };
   appendFileSync(file, `${JSON.stringify(line)}\n`);
 }

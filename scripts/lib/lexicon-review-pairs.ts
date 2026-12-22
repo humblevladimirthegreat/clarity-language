@@ -1,6 +1,6 @@
 import { englishCitationForms } from "../../src/lexicon-published-lint.js";
 import { senseFormRoot, type OverlayRow, type PublishedRow } from "../../src/lexicon-search.js";
-import type { ChatMessage } from "./llm-client.js";
+import type { ChatMessage } from "./models/adapters/openai-compatible.js";
 import { isProtectedRow, overlayHosts, subjectField, type LexiconData } from "./lexicon-review-subjects.js";
 import type { Subject } from "./lexicon-review-types.js";
 

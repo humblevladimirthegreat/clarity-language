@@ -13,12 +13,13 @@ import { slotString } from "../../../src/grammar/render.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { grammarExceptions } from "../../grammar-exceptions.js";
-import { claude, withRetry, type CallResult } from "../claude-cli.js";
+import { withRetry, type CompleteResult } from "../models/provider.js";
+import { modelCaller, resolveModelName } from "../models/registry.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
-import { callTokens, estimateCallUsd, guardSpend, logCall, spentLine } from "./spending.js";
+import { callTokens, estimateCallUsd, guardSpend, logCall, replyCost, spentLine } from "./spending.js";
 
-/** The model that proposes, as the frequency run's. */
-export const STRUCTURAL_MODEL = "claude-sonnet-5-5";
+/** The model that proposes, a tier, as the frequency run's. */
+export const STRUCTURAL_MODEL = "standard";
 /** How many of the costliest families are asked about. */
 export const STRUCTURAL_FAMILIES = 3;
 
@@ -111,7 +112,7 @@ export function structuralPrompt(brief: FamilyBrief): string {
 export type Proposal = { family: string; title: string; move: string; why: string; lowers: RankedTerm[] };
 
 /** The proposals a reply gives for a family; a reply that does not match `PROPOSALS_SCHEMA` throws, naming the family. */
-export function readProposals(reply: CallResult, family: string): Proposal[] {
+export function readProposals(reply: CompleteResult, family: string): Proposal[] {
   const fail = (what: string): never => {
     throw new Error(`structural reply for ${family}: ${what}`);
   };
@@ -134,7 +135,7 @@ export function estimateStructural(model: string, briefs: readonly FamilyBrief[]
 }
 
 /** One model call: a system prompt, a prompt and a schema in, the reply out. */
-export type StructuralCall = (system: string, prompt: string, schema: object) => Promise<CallResult>;
+export type StructuralCall = (system: string, prompt: string, schema: object) => Promise<CompleteResult>;
 
 /**
  * Asks for structural moves, one call per brief, through the spending guard: the estimate is logged and guarded before
@@ -146,27 +147,29 @@ export async function structuralProposals(
 ): Promise<{ proposals: Proposal[]; estimate: number; spent: number }> {
   const model = options.model ?? STRUCTURAL_MODEL;
   const log = options.log ?? console.log;
+  const id = resolveModelName(model).id;
   const estimate = estimateStructural(model, briefs);
-  log(`${STEP}: ${briefs.length} families (${briefs.map((b) => b.family).join(", ")}), one call each, model ${model}`);
+  log(`${STEP}: ${briefs.length} families (${briefs.map((b) => b.family).join(", ")}), one call each, model ${id}`);
   guardSpend(STEP, estimate, options.overCap, log);
   const proposals: Proposal[] = [];
   let spent = 0;
   for (const b of briefs) {
     const reply = await options.call(STRUCTURAL_SYSTEM, structuralPrompt(b), PROPOSALS_SCHEMA);
-    spent += reply.cost;
+    spent += replyCost(STEP, reply);
     proposals.push(...readProposals(reply, b.family));
   }
   log(spentLine(STEP, estimate, spent));
   return { proposals, estimate, spent };
 }
 
-/** The real caller: an isolated `claude -p` call from an empty directory, retried on failure. */
+/** The real caller: the model's one-shot call through the registry (a tier or an alias; the Claude CLI runs from an empty directory), retried on failure. */
 export function claudeCall(model: string = STRUCTURAL_MODEL): StructuralCall {
   const empty = tmpPath("state", "design-search-structural", "empty");
   mkdirSync(empty, { recursive: true });
+  const caller = modelCaller(model, { cwd: empty });
   return (system, prompt, schema) =>
     withRetry(async (attempt) => {
-      const reply = await claude(empty, model, system, prompt, schema);
+      const reply = await caller.complete({ system, prompt, schema });
       logCall(STEP, callTokens(system.length + prompt.length, OUTPUT_PER_CALL), reply, attempt);
       return reply;
     });

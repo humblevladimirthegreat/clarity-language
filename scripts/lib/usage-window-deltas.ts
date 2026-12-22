@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { readJsonl } from "./jsonl.ts";
-import type { UsageWindow } from "./claude-cli.ts";
+import type { UsageWindow } from "./models/adapters/claude-cli.ts";
 
 export type Reading = {
   captured_at: number;

@@ -1,9 +1,12 @@
 /**
- * Isolated `claude -p` calls for the model evals (llm-eval.ts, english-helper-eval.ts) and the
- * usage-window probe (usage-window.ts), and the seeded shuffle the evals sample with. Each call runs from an empty directory with no tools,
- * settings, MCP, or project files, and reports its cost and tokens.
+ * The Claude CLI provider: isolated `claude -p` calls (`claude`, and `claudeCliProvider` as a `ModelProvider`), and
+ * the usage-window probe (usage-window.ts). Each call runs from an empty directory with no tools, settings, MCP, or
+ * project files, and reports its cost and tokens.
  */
 import { spawn } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { tmpPath } from "../../../../src/tmp-paths.ts";
+import type { CompleteResult, ModelProvider } from "../provider.js";
 
 /** Tokens one call used: input counts cache reads and writes too. */
 export type Tokens = { input: number; output: number };
@@ -52,6 +55,30 @@ export function claude(cwd: string, model: string, system: string, prompt: strin
     });
     child.stdin.end(prompt);
   });
+}
+
+/** The empty directory a provider call runs from when its caller names none. */
+function emptyCallDir(): string {
+  const dir = tmpPath("cache", "claude-cli-empty");
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+/** A `claude()` reply in the provider's shape: `model` the one asked for, the cached input from the CLI's `usage`. */
+export function completeResult(model: string, reply: CallResult): CompleteResult {
+  const u = (reply.usage ?? {}) as { cache_creation_input_tokens?: number; cache_read_input_tokens?: number };
+  const tokens = { input: reply.tokens.input, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, output: reply.tokens.output };
+  return { text: reply.text, structured: reply.structured, model, cost: reply.cost, tokens, usage: reply.usage, turns: reply.turns, models: reply.models };
+}
+
+/**
+ * The Claude CLI as a `ModelProvider`: each call one isolated `claude -p` run from `cwd` (an empty directory; by
+ * default one under `tmp/cache/`), a schema enforced by `--json-schema`, the cost the CLI reports.
+ */
+export function claudeCliProvider(opts: { cwd?: string | undefined } = {}): ModelProvider {
+  return {
+    complete: async ({ model, system, prompt, schema }) => completeResult(model, await claude(opts.cwd ?? emptyCallDir(), model, system, prompt, schema)),
+  };
 }
 
 /** One usage window: the share used (0-100) and when it resets (Unix epoch seconds). */
@@ -107,37 +134,4 @@ export function usageWindows(cwd: string): Promise<UsageWindows> {
     });
     child.stdin.end("ok");
   });
-}
-
-/** Runs `run` up to `tries` times, passing it the attempt's number from 1, and waits longer after each failure. */
-export async function withRetry<T>(run: (attempt: number) => Promise<T>, tries = 3): Promise<T> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      return await run(attempt);
-    } catch (error) {
-      if (attempt >= tries) throw error;
-      await new Promise((r) => setTimeout(r, 5000 * attempt));
-    }
-  }
-}
-
-/** Mulberry32: a seeded random source, so a rerun samples the same items. */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function shuffle<T>(items: readonly T[], random: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
 }

@@ -29,10 +29,10 @@ import {
   chatCompletionJson,
   checkLlmHealth,
   extractJsonPayload,
-  loadLlmConfig,
-  resolveLlmConfig,
   type LlmClientConfig,
-} from "./lib/llm-client.js";
+} from "./lib/models/adapters/openai-compatible.js";
+import { ModelIdUnsetError, openAiConfigOf, resolveModelName } from "./lib/models/registry.js";
+import { localServerConfig } from "./lib/lexicon-review-runner.js";
 import {
   parsePass1Response,
   parsePass2Response,
@@ -52,7 +52,8 @@ const integer = (least?: number) => (value: string) =>
 const cli = defineCli({
   summary:
     "Phase 5: two-pass LLM metaphor assignment (Approach B — target lemma).\n" +
-    "Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, OPENAI_API_KEY.",
+    "Calls the model alias local (LM Studio), never a paid tier.\n" +
+    "Env: LM_STUDIO_BASE_URL, LM_STUDIO_MODEL (else METAPHOR_ASSIGN_MODEL), OPENAI_API_KEY.",
   commands: {
     propose: {
       summary: "Pass 1 (random chunks → pool 50) + Pass 2 (top 5 + mnemonics), saved to the lemma's staging file.",
@@ -342,8 +343,34 @@ async function ensureLlmHealthy(config: LlmClientConfig): Promise<void> {
   }
 }
 
+/** The model this tool calls: the alias `local` (LM Studio, never a paid tier), through the registry. */
+const MODEL = "local";
+
+/** The `local` model's chat config, or `null` when neither LM_STUDIO_MODEL nor METAPHOR_ASSIGN_MODEL sets its id. */
+function localConfig(): LlmClientConfig | null {
+  try {
+    return openAiConfigOf(resolveModelName(MODEL));
+  } catch (error) {
+    if (error instanceof ModelIdUnsetError) return null;
+    throw error;
+  }
+}
+
+/** For a command that calls the model: refuses when its id is not set. */
+function requireLocalConfig(): LlmClientConfig {
+  const config = localConfig();
+  if (config) return config;
+  throw new Error(
+    [
+      "LM_STUDIO_MODEL or METAPHOR_ASSIGN_MODEL is required.",
+      "Example: export LM_STUDIO_MODEL=qwen/qwen3.6-27b",
+      "Run `npm run metaphor-assign -- ping` to list models from LM Studio.",
+    ].join(" "),
+  );
+}
+
 async function cmdPing(smokeTest: boolean): Promise<void> {
-  const config = resolveLlmConfig();
+  const config = localConfig() ?? localServerConfig();
   const health = await checkLlmHealth(config);
 
   console.log(`Base URL: ${health.baseUrl}`);
@@ -414,7 +441,7 @@ async function cmdPropose(args: CliArgs): Promise<void> {
     throw new Error(`Lemma "${lemma}" is already assigned in lexicon-published.csv`);
   }
 
-  const config = loadLlmConfig();
+  const config = requireLocalConfig();
   await ensureLlmHealthy(config);
   const existing = loadStaging(lemma);
   const staging =

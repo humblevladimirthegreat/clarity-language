@@ -10,7 +10,7 @@
  * in the prompt (word), shown as a pattern, or missing (coverage.ts)?
  *
  * Shortcuts: a draft equal to an accepted answer is right with no further call, and a draft
- * that does not parse is wrong with no further call. Calls `claude -p`, so it costs money and is
+ * that does not parse is wrong with no further call. Calls a paid model, so it costs money and is
  * not part of `npm test`.
  *
  * Output goes to `tmp/state/english-helper-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per item; a
@@ -51,7 +51,9 @@ import { morphGlossLine, morphGlossWords } from "../src/parse/morph-gloss.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { claude, rng, shuffle, withRetry, type CallResult } from "./lib/claude-cli.js";
+import { withRetry, type CompleteResult } from "./lib/models/provider.js";
+import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
+import { rng, shuffle } from "./lib/seeded-random.js";
 import { tmpPath } from "../src/tmp-paths.js";
 
 // ---------------------------------------------------------------------------------------------
@@ -67,17 +69,16 @@ const cli = defineCli({
     "sampled English → Ageben checkpoint item: the helper's LLM prompt with the item's own answers held out, a small\n" +
     "model's Ageben draft, the free checks (exact match, parse, unknown words, the verify checks), a back-translation, and\n" +
     "a stronger model's verdict against the item's English; each miss is read against the free metrics. A draft equal to\n" +
-    "an accepted answer is right, and one that does not parse is wrong, with no further call. Calls `claude -p`, so it\n" +
+    "an accepted answer is right, and one that does not parse is wrong, with no further call. Calls a paid model, so it\n" +
     "costs money. Writes tmp/state/english-helper-eval/: results.jsonl (one row per item; a rerun with the same settings\n" +
     "reuses rows whose prompt is unchanged), report.md and report.json. The sample is spread evenly over the three levels.",
   flags: {
     n: { type: "string", value: "N", default: "100", check: wholeNumber, help: "how many items to sample" },
     seed: { type: "string", value: "S", default: "1", check: wholeNumber, help: "the sampling seed" },
     concurrency: { type: "string", value: "C", default: "2", check: wholeNumber, help: "items in flight at once" },
-    // Full model IDs: the CLI's `haiku` alias can resolve to an older model.
-    translator: { type: "string", value: "M", default: "claude-haiku-5-5", help: "the model that writes the Ageben" },
-    back: { type: "string", value: "M", default: "claude-haiku-5-5", help: "the model that back-translates a draft" },
-    judge: { type: "string", value: "M", default: "claude-opus-5-5", help: "the model that judges a draft against the English" },
+    translator: { type: "string", value: "M", default: "fast", help: "the model that writes the Ageben: a tier or an alias (npm run models)" },
+    back: { type: "string", value: "M", default: "fast", help: "the model that back-translates a draft: a tier or an alias" },
+    judge: { type: "string", value: "M", default: "deep", help: "the model that judges a draft against the English: a tier or an alias" },
     fresh: { type: "boolean", help: "ignore the stored results and pay for every item again" },
     only: { type: "string", value: "PAGE:LINE,…", help: "run those items (page.md:line, comma-separated), no sampling" },
     dry: { type: "boolean", help: "list the sample and prompt sizes; with --only, print the prompts; no model calls" },
@@ -117,9 +118,6 @@ const { flags } = cli.parse(process.argv.slice(2));
 const N = Number(flags.n);
 const SEED = Number(flags.seed);
 const CONCURRENCY = Number(flags.concurrency);
-const TRANSLATOR = flags.translator;
-const BACK = flags.back;
-const JUDGE = flags.judge;
 const FRESH = flags.fresh;
 const ONLY = (flags.only ?? "").split(",").filter(Boolean);
 const DRY = flags.dry;
@@ -130,6 +128,26 @@ const COMPARED = (flags.variants ?? "").split(",").filter(Boolean) as Variant[];
 
 const OUT = tmpPath("state", "english-helper-eval");
 const EMPTY = join(OUT, "empty");
+
+/** The caller a model flag names; an unknown name, or a model whose cost would be unknown, is refused before any call. */
+function callerOf(flag: string, name: string): ModelCaller {
+  let caller: ModelCaller;
+  try {
+    caller = modelCaller(name, { cwd: EMPTY });
+  } catch (error) {
+    if (error instanceof UnknownModelError || error instanceof ModelIdUnsetError) cli.refuse(`--${flag}: ${error.message}`);
+    throw error;
+  }
+  if (!costKnown(caller.model)) cli.refuse(`--${flag} ${name}: ${caller.model.id} has no price and its provider reports no cost, so the run's cost could not be counted`);
+  return caller;
+}
+const TRANSLATOR_CALLER = callerOf("translator", flags.translator);
+const BACK_CALLER = callerOf("back", flags.back);
+const JUDGE_CALLER = callerOf("judge", flags.judge);
+// The concrete ids, as the rows, their keys and the report name the models.
+const TRANSLATOR = TRANSLATOR_CALLER.model.id;
+const BACK = BACK_CALLER.model.id;
+const JUDGE = JUDGE_CALLER.model.id;
 /** The plain run keeps the unsuffixed file names; each ablation has its own. */
 const fileOf = (stem: string, ext: string, variant: Variant = VARIANT) => join(OUT, `${stem}${variant === "helper" ? "" : `-${variant}`}.${ext}`);
 const RESULTS = fileOf("results", "jsonl");
@@ -386,9 +404,9 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
     tokens: { translate: { input: 0, output: 0 }, back: { input: 0, output: 0 }, judge: { input: 0, output: 0 } },
   };
   let spent = 0;
-  const spend = (step: Step, call: CallResult) => {
-    spent += call.cost;
-    row.cost[step] += call.cost;
+  const spend = (step: Step, call: CompleteResult) => {
+    spent += call.cost ?? 0;
+    row.cost[step] += call.cost ?? 0;
     row.tokens[step].input += call.tokens.input;
     row.tokens[step].output += call.tokens.output;
   };
@@ -398,7 +416,7 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
       row.cost.translate = cached.cost.translate;
       row.tokens.translate = cached.tokens.translate;
     } else {
-      const translated = await withRetry(() => claude(EMPTY, TRANSLATOR, TRANSLATOR_SYSTEM, prompt));
+      const translated = await withRetry(() => TRANSLATOR_CALLER.complete({ system: TRANSLATOR_SYSTEM, prompt }));
       spend("translate", translated);
       row.draftRaw = translated.text;
     }
@@ -444,12 +462,12 @@ async function evaluate(item: Item, job: ReturnType<typeof promptFor>, cached?: 
       row.readError = reads.readError;
       return { row, spent };
     }
-    const backed = await withRetry(() => claude(EMPTY, BACK, BACK_SYSTEM, reads.prompt));
+    const backed = await withRetry(() => BACK_CALLER.complete({ system: BACK_SYSTEM, prompt: reads.prompt }));
     spend("back", backed);
     // fallback: model input that is reported: an unreadable back-translation reaches the judge and the report as such
     row.back = parseEnglish(backed.text);
 
-    const judged = await withRetry(() => claude(EMPTY, JUDGE, JUDGE_SYSTEM, judgePrompt(item, reply.ageben, row.back), VERDICT_SCHEMA));
+    const judged = await withRetry(() => JUDGE_CALLER.complete({ system: JUDGE_SYSTEM, prompt: judgePrompt(item, reply.ageben, row.back), schema: VERDICT_SCHEMA }));
     spend("judge", judged);
     const verdict = judged.structured as Verdict | undefined;
     if (!verdict || !SENTENCE.includes(verdict.sentence)) throw new Error(`bad verdict: ${judged.text.slice(0, 300)}`);

@@ -1168,7 +1168,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/audit.test.ts": {
-    "hash": "108b46bfa5d2",
+    "hash": "02d1f5c21692",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-backtest.json",
@@ -1181,6 +1181,7 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/design-search/structural-reply.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1250,12 +1251,14 @@
     "tracked": true
   },
   "scripts/lib/design-search/estimate.test.ts": {
-    "hash": "4dffdb5a9b87",
+    "hash": "d227041fbc42",
     "reads": [
       "docs/grammar/",
       "package.json",
       "scripts/job-frequency.ts",
       "scripts/lib/backlog-store-version.json",
+      "scripts/lib/models/models.json",
+      "scripts/lib/models/provider.ts",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1327,7 +1330,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/learner.test.ts": {
-    "hash": "066a919c16e0",
+    "hash": "57a24cd24cc1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1335,6 +1338,7 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/design-search/learner-reply.json",
+      "scripts/lib/models/models.json",
       "src/forms/drill-baseline.json",
       "tsconfig.json"
     ],
@@ -1380,20 +1384,22 @@
     "tracked": true
   },
   "scripts/lib/design-search/spending.test.ts": {
-    "hash": "681435beacce",
+    "hash": "431d42d21036",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/design-search/structural.test.ts": {
-    "hash": "380bd039725d",
+    "hash": "ca1f5a8b4036",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/design-search/structural-reply.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1453,7 +1459,7 @@
     "tracked": true
   },
   "scripts/lib/fresh-reader.test.ts": {
-    "hash": "5f5aee202833",
+    "hash": "f74a064e8fa9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1628,13 +1634,15 @@
     "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "14148eeea53b",
+    "hash": "211c0477ead3",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -1670,13 +1678,6 @@
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
-  "scripts/lib/llm-client.test.ts": {
-    "hash": "debc02f661f4",
-    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -2006,6 +2007,23 @@
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/models/adapters/openai-compatible.test.ts": {
+    "hash": "3e9a6c89b80d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/models/registry.test.ts": {
+    "hash": "799cfa5927a1",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/models/models.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2340,7 +2358,9 @@
       "docs/grammar/.vitepress/lib/holding-list.ts",
       "package.json",
       "scripts/lib/backlog-store-version.json",
-      "scripts/lib/claude-cli.ts",
+      "scripts/lib/mem-guard.mjs",
+      "scripts/lib/models/adapters/claude-cli.ts",
+      "scripts/lib/models/provider.ts",
       "scripts/runner-ui/post-action.ts",
       "tsconfig.json"
     ],

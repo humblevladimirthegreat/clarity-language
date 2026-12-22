@@ -6,11 +6,11 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../../src/repo-paths.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CompleteResult } from "../models/provider.js";
 import { estimateCost, estimateJob, keyBriefs, planCalls, readRates, runCalls, summarize, type EstimateCall, type KeyBrief } from "./estimate.js";
 
 const brief = (key: string): KeyBrief => ({ key, band: "beginner", title: key, summary: "", gloss: "" });
-const reply = (rates: unknown): CallResult => ({ text: "", structured: { rates }, models: ["m"], cost: 0.01, tokens: { input: 1, output: 1 } });
+const reply = (rates: unknown): CompleteResult => ({ text: "", structured: { rates }, model: "m", cost: 0.01, tokens: { input: 1, cacheRead: 0, cacheWrite: 0, output: 1 } });
 
 describe("design-search frequency estimates", () => {
   it("briefs a key with its section's summary, its gloss and its band", () => {
@@ -27,7 +27,7 @@ describe("design-search frequency estimates", () => {
     for (const b of briefs) assert.equal(calls.filter((c) => c.includes(b)).length, 5);
     assert.ok(calls.every((c) => new Set(c).size === c.length && c.length <= 40));
     assert.notDeepEqual(calls[0]!.map((b) => b.key), briefs.slice(0, 40).map((b) => b.key));
-    assert.ok(estimateCost("claude-sonnet-5-5", calls) > 0);
+    assert.ok(estimateCost("standard", calls) > 0);
   });
 
   it("takes each asked key's rate once, and refuses a reply that leaves one out", () => {

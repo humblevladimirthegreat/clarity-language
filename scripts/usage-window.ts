@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath } from "../src/tmp-paths.js";
-import { usageWindows, type UsageWindow } from "./lib/claude-cli.js";
+import { usageWindows, type UsageWindow } from "./lib/models/adapters/claude-cli.js";
 import { type Reading, HISTORY, deltas } from "./lib/usage-window-deltas.js";
 
 const SNAPSHOT = tmpPath("state", "rate-limits.json");

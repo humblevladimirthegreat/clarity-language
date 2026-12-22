@@ -7,8 +7,8 @@
 import { loadSections, loadSectionSummaries } from "../../../src/english-helper/load.js";
 import { CLASSES } from "../../../src/interpret/classes.js";
 import { classNotes } from "../../../src/interpret/read-rows.js";
-import type { CallResult } from "../claude-cli.js";
-import { rng, shuffle } from "../claude-cli.js";
+import type { CompleteResult } from "../models/provider.js";
+import { rng, shuffle } from "../seeded-random.js";
 import { keyBands, median, memberKeys, type FrequencyRow, type KeyBand } from "./frequency.js";
 import { estimateCallUsd, type PlannedCall } from "./spending.js";
 
@@ -61,7 +61,7 @@ export const RATES_SCHEMA = {
 };
 
 /** One model call: a prompt in, the reply out. */
-export type Caller = (prompt: string) => Promise<CallResult>;
+export type Caller = (prompt: string) => Promise<CompleteResult>;
 
 /** The calls of a run: each pass shuffles the keys and splits them into batches, so each of a key's estimates is a separate call. */
 export function planCalls(briefs: readonly KeyBrief[], seed: number, passes = PASSES, batch = BATCH): KeyBrief[][] {
@@ -89,7 +89,7 @@ export function estimateCost(model: string, calls: readonly KeyBrief[][]): numbe
 }
 
 /** The rates a reply gives, each key of the call exactly once; any other reply throws, so the call is retried. */
-export function readRates(reply: CallResult, asked: readonly KeyBrief[]): Map<string, number> {
+export function readRates(reply: CompleteResult, asked: readonly KeyBrief[]): Map<string, number> {
   const rates = (reply.structured as { rates?: { key?: unknown; rate?: unknown }[] } | undefined)?.rates;
   if (!Array.isArray(rates)) throw new Error("reply holds no rates");
   const out = new Map<string, number>();

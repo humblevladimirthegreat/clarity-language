@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { invariant } from "../../src/assert.js";
-import type { ChatMessage } from "./llm-client.js";
+import type { ChatMessage } from "./models/adapters/openai-compatible.js";
 import { readJsonl } from "./jsonl.js";
 import { REVIEW_DIR } from "./lexicon-review-subjects.js";
 import type { Aggregate, Check, ReviewRecord } from "./lexicon-review-types.js";

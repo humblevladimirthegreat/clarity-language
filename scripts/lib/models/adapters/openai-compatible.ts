@@ -1,4 +1,10 @@
+/**
+ * The OpenAI-compatible provider (LM Studio, OpenAI, OpenRouter, Ollama, vLLM): chat completion, JSON chat completion
+ * with one re-ask, and `openAiCompatibleProvider` as a `ModelProvider`; embeddings and the health check are extras
+ * outside the interface.
+ */
 import { existsSync } from "node:fs";
+import type { CompleteResult, ModelProvider, Tokens } from "../provider.js";
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
@@ -16,7 +22,12 @@ type ModelsListResponse = {
   data?: Array<{ id?: string }>;
 };
 
+/** The `usage` an OpenAI-compatible server returns; `cost` is OpenRouter's, in USD. */
+type ChatUsage = { prompt_tokens?: number; completion_tokens?: number; prompt_tokens_details?: { cached_tokens?: number }; cost?: number };
+
 type ChatCompletionResponse = {
+  model?: string;
+  usage?: ChatUsage;
   choices?: Array<{
     message?: {
       content?: string | null;
@@ -171,6 +182,15 @@ export async function chatCompletion(
   messages: ChatMessage[],
   options: ChatOptions,
 ): Promise<string> {
+  return (await chatCompletionReply(config, messages, options)).text;
+}
+
+/** A chat completion's reply text, the model the server says answered, and its `usage`. */
+export async function chatCompletionReply(
+  config: LlmClientConfig,
+  messages: ChatMessage[],
+  options: ChatOptions,
+): Promise<{ text: string; model: string; usage: ChatUsage | undefined }> {
   const body: Record<string, unknown> = {
     model: config.model,
     messages,
@@ -208,7 +228,7 @@ export async function chatCompletion(
     const reason = data.choices?.[0]?.finish_reason ?? "unknown";
     throw new Error(`LLM returned empty content (finish_reason=${reason})`);
   }
-  return text;
+  return { text, model: data.model ?? config.model, usage: data.usage };
 }
 
 /** Extract JSON object or array from model output (handles fenced code blocks). */
@@ -230,12 +250,25 @@ export async function chatCompletionJson<T>(
   options: ChatOptions,
   parse: (value: unknown) => T,
 ): Promise<T> {
+  return (await chatJsonReplies(config, messages, options, parse)).value;
+}
+
+/** `chatCompletionJson`'s parsed value with the last reply's text and model and every attempt's `usage`. */
+async function chatJsonReplies<T>(
+  config: LlmClientConfig,
+  messages: ChatMessage[],
+  options: ChatOptions,
+  parse: (value: unknown) => T,
+): Promise<{ value: T; text: string; model: string; usages: Array<ChatUsage | undefined> }> {
   let lastError: Error | undefined;
+  const usages: Array<ChatUsage | undefined> = [];
   for (let attempt = 0; attempt < 2; attempt++) {
-    const content = await chatCompletion(config, messages, options);
+    const reply = await chatCompletionReply(config, messages, options);
+    usages.push(reply.usage);
+    const content = reply.text;
     try {
       const payload = extractJsonPayload(content);
-      return parse(JSON.parse(payload));
+      return { value: parse(JSON.parse(payload)), text: content, model: reply.model, usages };
     } catch (err) { // fallback: model input that is reported: the reply is retried once, then the parse error is thrown
       lastError = err instanceof Error ? err : new Error(String(err));
       messages = [
@@ -250,6 +283,55 @@ export async function chatCompletionJson<T>(
     }
   }
   throw new Error(`Failed to parse LLM JSON after retry: ${lastError?.message ?? "unknown"}`);
+}
+
+/** The tokens of some replies' `usage`, summed: `input` the prompt tokens, cached ones included, as `Tokens` counts them. */
+function tokensOf(usages: Array<ChatUsage | undefined>): Tokens {
+  const sum = (pick: (u: ChatUsage) => number | undefined) => usages.reduce((n, u) => n + (u ? (pick(u) ?? 0) : 0), 0);
+  return { input: sum((u) => u.prompt_tokens), cacheRead: sum((u) => u.prompt_tokens_details?.cached_tokens), cacheWrite: 0, output: sum((u) => u.completion_tokens) };
+}
+
+/** The cost the server reported for every reply, `null` when any reply reported none. */
+function reportedCost(usages: Array<ChatUsage | undefined>): number | null {
+  return usages.every((u) => typeof u?.cost === "number") ? usages.reduce((n, u) => n + u!.cost!, 0) : null;
+}
+
+/** How `openAiCompatibleProvider` calls: whether the server enforces a JSON schema, and the sampling options. */
+export type OpenAiCompatibleOptions = { schema: boolean; chat?: Partial<ChatOptions> | undefined };
+
+/**
+ * An OpenAI-compatible server as a `ModelProvider`. A schema goes as a `json_schema` `response_format` when
+ * `opts.schema` says the server enforces one; otherwise the prompt asks for JSON matching it, and a reply that does not
+ * parse is asked again once. `cost` is the server's reported cost, else `null` (the registry prices it).
+ */
+export function openAiCompatibleProvider(config: Omit<LlmClientConfig, "model">, opts: OpenAiCompatibleOptions): ModelProvider {
+  return {
+    complete: async ({ model, system, prompt, schema }): Promise<CompleteResult> => {
+      const call = { ...config, model };
+      const chat: ChatOptions = { temperature: 0, ...opts.chat };
+      const result = (text: string, answered: string, usages: Array<ChatUsage | undefined>, structured?: unknown): CompleteResult => ({
+        text,
+        ...(schema ? { structured } : {}),
+        model: answered,
+        cost: reportedCost(usages),
+        tokens: tokensOf(usages),
+        usage: usages.length === 1 ? usages[0] : usages,
+      });
+      const messages = (user: string): ChatMessage[] => [{ role: "system", content: system }, { role: "user", content: user }];
+      if (!schema) {
+        const reply = await chatCompletionReply(call, messages(prompt), chat);
+        return result(reply.text, reply.model, [reply.usage]);
+      }
+      if (opts.schema) {
+        const responseFormat = { type: "json_schema", json_schema: { name: "reply", strict: true, schema } };
+        const reply = await chatCompletionReply(call, messages(prompt), { ...chat, responseFormat });
+        return result(reply.text, reply.model, [reply.usage], JSON.parse(extractJsonPayload(reply.text)));
+      }
+      const asked = `${prompt}\n\nReply with JSON only, no markdown, matching this JSON schema:\n${JSON.stringify(schema)}`;
+      const reply = await chatJsonReplies(call, messages(asked), chat, (value) => value);
+      return result(reply.text, reply.model, reply.usages, reply.value);
+    },
+  };
 }
 
 type EmbeddingsResponse = {

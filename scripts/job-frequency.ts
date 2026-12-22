@@ -13,7 +13,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { BANDS, type Band } from "../src/lint/learning-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { claude, withRetry } from "./lib/claude-cli.js";
+import { withRetry } from "./lib/models/provider.js";
+import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
 import { BATCH, ESTIMATE_SYSTEM, estimateCost, estimateJob, estimatePrompt, keyBriefs, jobBrief, PASSES, planCalls, plannedCall, RATES_SCHEMA, readRates, runCalls, summarize, type EstimateCall } from "./lib/design-search/estimate.js";
 import { FREQUENCY_FILE, formatFrequency, parseFrequency } from "./lib/design-search/frequency.js";
 import { callTokens, guardSpend, logCall, OverCapError, spentLine } from "./lib/design-search/spending.js";
@@ -30,7 +31,7 @@ const cli = defineCli({
     job: { type: "string", value: "ENGLISH", help: "estimate a job not yet in the language from its English job, and print it; writes nothing" },
     band: { type: "string", value: "BAND", choices: [...BANDS], help: "the band of --job" },
     out: { type: "string", path: true, help: `the file to write (default ${FREQUENCY_FILE})` },
-    model: { type: "string", value: "M", default: "claude-sonnet-5-5", help: "the model that estimates" },
+    model: { type: "string", value: "M", default: "standard", help: "the model that estimates: a tier or an alias (npm run models)" },
     seed: { type: "string", value: "S", default: "1", check: (v: string) => /^\d+$/.test(v) || "a whole number", help: "the shuffle's seed" },
     "over-cap": { type: "boolean", help: "run although the estimate is over the cap; a phase owner never passes it" },
   },
@@ -45,7 +46,18 @@ async function run(argv: string[]): Promise<void> {
   const band = flags.band as Band;
   if (flags.job !== undefined && !flags.band) cli.refuse("--job needs --band");
   if (flags.job !== undefined && keys.length) cli.refuse("give --job or --keys, not both");
-  const model: string = flags.model;
+  const empty = tmpPath("state", "job-frequency", "empty");
+  let caller: ModelCaller;
+  try {
+    caller = modelCaller(flags.model, { cwd: empty });
+  } catch (error) {
+    if (error instanceof UnknownModelError || error instanceof ModelIdUnsetError) cli.refuse(`--model: ${error.message}`);
+    throw error;
+  }
+  // The guard prices the run before any call, so a model whose cost would be unknown is refused here.
+  if (!costKnown(caller.model)) cli.refuse(`--model ${flags.model}: ${caller.model.id} has no price and its provider reports no cost, so the spending guard cannot count it`);
+  // The concrete id: the estimate prices it by its family, and the rows and the log name it.
+  const model = caller.model.id;
   const briefs = flags.job !== undefined ? [jobBrief(flags.job, band)] : keyBriefs(keys.length ? keys : undefined);
   const calls = flags.job !== undefined ? planCalls(briefs, 1, PASSES, 1) : planCalls(briefs, Number(flags.seed));
   const step = flags.job !== undefined ? "job-frequency --job" : "job-frequency";
@@ -62,12 +74,13 @@ async function run(argv: string[]): Promise<void> {
     console.log(`dry run: no call made; the first call's prompt is ${estimatePrompt(calls[0]!).length} characters`);
     return;
   }
-  const empty = tmpPath("state", "job-frequency", "empty");
   mkdirSync(empty, { recursive: true });
   let spent = 0;
   const call: EstimateCall = (asked) =>
     withRetry(async (attempt) => {
-      const reply = await claude(empty, model, ESTIMATE_SYSTEM, estimatePrompt(asked), RATES_SCHEMA);
+      const completed = await caller.complete({ system: ESTIMATE_SYSTEM, prompt: estimatePrompt(asked), schema: RATES_SCHEMA });
+      // The models billed and the cost as the call log and the rates reader read them; costKnown above rules out a null cost.
+      const reply = { ...completed, models: completed.models ?? [completed.model], cost: completed.cost ?? 0 };
       spent += reply.cost;
       const planned = plannedCall(asked);
       logCall(step, callTokens(planned.promptChars, planned.output), reply, attempt);

@@ -4,7 +4,7 @@
  * sample doc pairs (example blocks, table rows, checkpoint answers), build the real prompt for each
  * with its own gloss held out of the example pool, translate with an isolated small model, judge
  * the reply against the doc English with a stronger model, and report the miss rate per
- * construction ID and per label. Calls `claude -p`, so it costs money and is not part of `npm test`.
+ * construction ID and per label. Calls a paid model, so it costs money and is not part of `npm test`.
  *
  * Output goes to `tmp/state/llm-eval/` (gitignored; paid results, never cleaned): `results.jsonl` (one row per pair; a rerun with the
  * same settings reuses rows whose prompt is unchanged), `report.md`, and `report.json`.
@@ -20,7 +20,9 @@ import { buildTestSet, docExamples, loadPromptContext } from "../src/parse/llm-e
 import { buildPrompt, featureWeights, normalizeGloss, type ExamplePair } from "../src/parse/llm-prompt.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { claude as claudeCall, rng, shuffle, withRetry } from "./lib/claude-cli.js";
+import { withRetry } from "./lib/models/provider.js";
+import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
+import { rng, shuffle } from "./lib/seeded-random.js";
 import { tmpPath } from "../src/tmp-paths.js";
 
 // ---------------------------------------------------------------------------------------------
@@ -33,15 +35,14 @@ const cli = defineCli({
     "Phase 3 of the translation prompt (llm-gloss-prompt.md): samples doc pairs (example blocks, table rows, checkpoint\n" +
     "answers), builds the real prompt for each with its own gloss held out of the example pool, translates with an\n" +
     "isolated small model, judges the reply against the doc English with a stronger model, and reports the miss rate per\n" +
-    "construction ID and per label. Calls `claude -p`, so it costs money. Writes tmp/state/llm-eval/: results.jsonl (one\n" +
+    "construction ID and per label. Calls a paid model, so it costs money. Writes tmp/state/llm-eval/: results.jsonl (one\n" +
     "row per pair; a rerun with the same settings reuses rows whose prompt is unchanged), report.md and report.json.",
   flags: {
     n: { type: "string", value: "N", default: "200", check: wholeNumber, help: "pairs to sample, shared across the kinds by pool size" },
     seed: { type: "string", value: "N", default: "1", check: wholeNumber, help: "the sampling seed" },
     concurrency: { type: "string", value: "N", default: "4", check: wholeNumber, help: "model calls at a time" },
-    // Full model IDs: the CLI's `haiku` alias can resolve to an older model.
-    translator: { type: "string", value: "MODEL", default: "claude-haiku-5-5", help: "the translating model (a full model ID)" },
-    judge: { type: "string", value: "MODEL", default: "claude-opus-5-5", help: "the judging model (a full model ID)" },
+    translator: { type: "string", value: "MODEL", default: "fast", help: "the translating model: a tier or an alias (npm run models)" },
+    judge: { type: "string", value: "MODEL", default: "deep", help: "the judging model: a tier or an alias (npm run models)" },
     fresh: { type: "boolean", help: "reuse no stored row: translate and judge every pair again" },
     only: {
       type: "string",
@@ -55,13 +56,29 @@ const { flags } = cli.parse(process.argv.slice(2));
 const N = Number(flags.n);
 const SEED = Number(flags.seed);
 const CONCURRENCY = Number(flags.concurrency);
-const TRANSLATOR = flags.translator;
-const JUDGE = flags.judge;
 const FRESH = flags.fresh;
 const ONLY = (flags.only ?? "").split(",").filter(Boolean);
 
 const OUT = tmpPath("state", "llm-eval");
 const EMPTY = join(OUT, "empty");
+
+/** The caller a model flag names; an unknown name, or a model whose cost would be unknown, is refused before any call. */
+function callerOf(flag: string, name: string): ModelCaller {
+  let caller: ModelCaller;
+  try {
+    caller = modelCaller(name, { cwd: EMPTY });
+  } catch (error) {
+    if (error instanceof UnknownModelError || error instanceof ModelIdUnsetError) cli.refuse(`--${flag}: ${error.message}`);
+    throw error;
+  }
+  if (!costKnown(caller.model)) cli.refuse(`--${flag} ${name}: ${caller.model.id} has no price and its provider reports no cost, so the run's cost could not be counted`);
+  return caller;
+}
+const TRANSLATOR_CALLER = callerOf("translator", flags.translator);
+const JUDGE_CALLER = callerOf("judge", flags.judge);
+// The concrete ids, as the rows, their keys and the report name the models.
+const TRANSLATOR = TRANSLATOR_CALLER.model.id;
+const JUDGE = JUDGE_CALLER.model.id;
 const RESULTS = join(OUT, "results.jsonl");
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 
@@ -110,7 +127,7 @@ if (ONLY.length && sample.length !== ONLY.length) {
 // ---------------------------------------------------------------------------------------------
 // Model calls
 
-const claude = (model: string, system: string, prompt: string, schema?: object) => claudeCall(EMPTY, model, system, prompt, schema);
+const call = (caller: ModelCaller, system: string, prompt: string, schema?: object) => caller.complete({ system, prompt, schema });
 
 // ---------------------------------------------------------------------------------------------
 // Translate and judge
@@ -226,8 +243,8 @@ async function evaluate(item: Item, prompt: string, examples: string[]): Promise
     cost: 0,
   };
   try {
-    const translated = await withRetry(() => claude(TRANSLATOR, TRANSLATOR_SYSTEM, prompt));
-    row.cost += translated.cost;
+    const translated = await withRetry(() => call(TRANSLATOR_CALLER, TRANSLATOR_SYSTEM, prompt));
+    row.cost += translated.cost ?? 0;
     row.replyRaw = translated.text;
     row.reply = parseReply(translated.text);
     if (!row.reply) {
@@ -236,8 +253,8 @@ async function evaluate(item: Item, prompt: string, examples: string[]): Promise
       return row;
     }
     const reply = row.reply;
-    const judged = await withRetry(() => claude(JUDGE, JUDGE_SYSTEM, judgePrompt(item, prompt, reply), VERDICT_SCHEMA));
-    row.cost += judged.cost;
+    const judged = await withRetry(() => call(JUDGE_CALLER, JUDGE_SYSTEM, judgePrompt(item, prompt, reply), VERDICT_SCHEMA));
+    row.cost += judged.cost ?? 0;
     const verdict = judged.structured as Verdict | undefined;
     if (!verdict || !SENTENCE.includes(verdict.sentence) || !NOTE.includes(verdict.note)) throw new Error(`bad verdict: ${judged.text.slice(0, 300)}`);
     row.verdict = verdict;
