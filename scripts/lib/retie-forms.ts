@@ -1,9 +1,9 @@
 /**
  * `retie-docs --forms MAP`: the closed-form retie. Applies the forms map `npm run forms -- --map REV` wrote to what a
  * lexicon retie walks (the Markdown pages, solver and Spec fixtures, the Claritish keyword forms, source literals: row
- * witnesses and tests), with src/forms/retie.ts. A dry run prints each respelling and each `blocking`, `warning` and
- * `review` line; `--write` writes them, stamps the map as applied, and writes the set files, the row blocks and the cheat-sheet blocks
- * again.
+ * witnesses and tests), with src/forms/retie.ts, and the inventories in data/ that spell words (closed words, overlay
+ * sense forms, compounds), with src/forms/retie-data.ts. A dry run prints each respelling and each `blocking`,
+ * `warning` and `review` line; `--write` writes them, stamps the map as applied, and runs `FORMS_REGENERATE`.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,8 @@ import { join, relative } from "node:path";
 
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
 import { parseFormsMap } from "../../src/forms/map.js";
-import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieResult } from "../../src/forms/retie.js";
+import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
+import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { SOURCE_RETIE_SKIP_RE } from "../../src/retie/source.js";
@@ -27,6 +28,18 @@ export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), jo
 export type FormsRetieInputs = { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[] };
 
 export type FormsRetieOptions = { mapPath: string; write: boolean; force: boolean };
+
+/**
+ * What `--write` runs after the respelled files are written, in order: the set files generated from the inventories,
+ * the exception list read from the rows and those sets, then the row blocks (which stop on a section whose stamp the
+ * respelled witnesses no longer match) and the cheat-sheet blocks generated from the rows and the data.
+ */
+export const FORMS_REGENERATE: readonly (readonly string[])[] = [
+  ["grammar-sets", "--", "--write"],
+  ["grammar-exceptions", "--", "--write"],
+  ["grammar-rows", "--", "--render", "--write"],
+  ["cheat-sheet-blocks", "--", "--write"],
+];
 
 /**
  * The heading ids a respelling moves, as a link map (`page.md#old` → `page.md#new`): a heading that spells a moved
@@ -74,18 +87,19 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   for (const problem of mapProblems(map, ctx)) block(`map  ${problem}`);
 
   const written: { file: string; text: string }[] = [];
-  const report = (file: string, original: string, result: FormsRetieResult): void => {
-    for (const line of result.lines) {
-      const rendered = `${rel(file)}:${lineNumberAt(original, line.index)}  ${line.level}  \`${line.text}\`  (${line.detail})`;
-      if (line.level === "blocking") block(rendered);
-      else if (line.level === "warning") {
-        warnings += 1;
-        console.warn(rendered);
-      } else {
-        reviews += 1;
-        console.log(rendered);
-      }
+  const weigh = (level: FormsRetieLevel, where: string, text: string, detail: string): void => {
+    const rendered = `${where}  ${level}  \`${text}\`  (${detail})`;
+    if (level === "blocking") block(rendered);
+    else if (level === "warning") {
+      warnings += 1;
+      console.warn(rendered);
+    } else {
+      reviews += 1;
+      console.log(rendered);
     }
+  };
+  const report = (file: string, original: string, result: FormsRetieResult): void => {
+    for (const line of result.lines) weigh(line.level, `${rel(file)}:${lineNumberAt(original, line.index)}`, line.text, line.detail);
     for (const change of result.changes) console.log(`${rel(file)}:${lineNumberAt(original, change.index)}  ${change.from} → ${change.to}`);
     total += result.changes.length;
   };
@@ -118,6 +132,16 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
     total += keywords.changes.length;
     written.push({ file: keywordsPath, text: keywords.text });
   }
+  // The inventories that spell words: a closed word, an overlay's sense form, a compound row by its parts.
+  for (const name of RETIE_DATA_FILES) {
+    const file = dataPath(name);
+    const original = readFileSync(file, "utf8");
+    const result = respellDataCsv(name, original, ctx);
+    for (const line of result.lines) weigh(line.level, `${rel(file)}:${line.line}`, line.text, line.detail);
+    for (const change of result.changes) console.log(`${rel(file)}:${change.line}  ${change.column}  ${change.from} → ${change.to}`);
+    total += result.changes.length;
+    if (result.changes.length > 0) written.push({ file, text: result.text });
+  }
 
   // Source literals: row witnesses under src/grammar/, sample fillers, tests.
   for (const file of inputs.sourceFiles) {
@@ -143,9 +167,9 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   for (const { file, changes } of relinked) for (const change of changes) console.log(`${file}  anchor  ${change.from} → ${change.to}`);
   writeFileSync(options.mapPath, `${JSON.stringify({ ...(JSON.parse(mapText) as object), appliedAt: new Date().toISOString() }, null, 2)}\n`);
   console.log(`Wrote ${summary}. Stamped ${rel(options.mapPath)} as applied.`);
-  // Files generated from the inventories, then blocks generated from the rows and the data: written again from the
-  // respelled sources.
-  for (const script of [["grammar-sets", "--", "--write"], ["grammar-rows", "--", "--render", "--write"], ["cheat-sheet-blocks", "--", "--write"]]) {
+  // Files generated from the inventories, then lists and blocks generated from the rows and the data: written again from
+  // the respelled sources.
+  for (const script of FORMS_REGENERATE) {
     console.log(`npm run ${script.join(" ")}`);
     execFileSync("npm", ["run", "--silent", ...script], { cwd: REPO_ROOT, stdio: "inherit" });
   }
