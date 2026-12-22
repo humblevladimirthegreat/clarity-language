@@ -7,6 +7,7 @@ import type { RoleValue } from "../agent/permissions/command.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { wordLeaf } from "../realize/words.js";
 import type { About, RawValue } from "./adapter.js";
 
@@ -42,16 +43,16 @@ export function roleValue(v: Value): RoleValue {
   return { payload: show(v), ...(v.resource ? { kind: v.resource } : {}), ...(v.folders ? { folders: v.folders } : {}) };
 }
 
-/** A value as an answer's leaf under role letter `pos`: its name word, or its text as an opaque span. */
-export function answerLeaf(v: Value, pos: string, tables: ClassifyTables): { leaf: string; english: string } {
-  const named = v.name === undefined ? undefined : wordLeaf(`${pos}${v.name}`, tables);
-  return { leaf: named ?? span(pos, show(v)), english: show(v) };
+/** A value as an answer's leaf under `role`: its name word, or its text as an opaque span. */
+export function answerLeaf(v: Value, role: RoleJob, tables: ClassifyTables): { leaf: string; english: string } {
+  const named = v.name === undefined ? undefined : wordLeaf(`${roleCode(role)}${v.name}`, tables);
+  return { leaf: named ?? span(role, show(v)), english: show(v) };
 }
 
 /** Whether `word` is a name word: under a role letter it reads back as a name. */
 export function isNameWord(word: string, tables: ClassifyTables): boolean {
-  const leaf = wordLeaf(`z${word}`, tables);
-  const text = leaf && spell({ gloss: `${leaf} | ${senseLeaf("v", ACTION_SENSES.write, "the line that holds a name", tables)}`, english: "" }, tables);
+  const leaf = wordLeaf(`${roleCode(ROLE.subject)}${word}`, tables);
+  const text = leaf && spell({ gloss: `${leaf} | ${senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a name", tables)}`, english: "" }, tables);
   const term = text ? readText(text, tables)[0]?.claim.roles.subject : undefined;
   return term?.kind === "thing" && term.named;
 }

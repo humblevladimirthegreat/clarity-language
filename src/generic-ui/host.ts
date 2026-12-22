@@ -333,7 +333,7 @@ export function createUiHost(options: UiHostOptions): Host<Value> {
     const source = `${done.made.application} ${done.made.tool}`;
     if (!blank) return [{ holds: entities(bound[role]).some((v) => done.values.includes(v)), source }];
     const letter = roleCode(role);
-    return done.values.map((v) => ({ holds: true, source, answers: { [letter]: answerLeaf(v, letter, tables) } }));
+    return done.values.map((v) => ({ holds: true, source, answers: { [letter]: answerLeaf(v, role, tables) } }));
   }
 
   const onlyLogs = (reading: Reading): boolean => statementKind(reading)[0] === "norm";
