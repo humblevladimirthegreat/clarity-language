@@ -2,12 +2,12 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: a role the command describes and does not name, narrowing between two applications, and an adapter for a protocol out of process  
+**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: narrowing between two applications, and an adapter for a protocol out of process  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
 
-It never plans: a step that is missing is named and not added. It never trusts what a manifest claims: a query goes through the gate as an action does.
+It never plans: a step that is missing is named and not added, but for the one query that finds [a described role](#described). It never trusts what a manifest claims: a query goes through the gate as an action does.
 
 ## Manifests and the binding file
 <a id="manifests"></a>
@@ -41,9 +41,35 @@ A role finds its value so:
 
 - An opaque span is a string, and a number is a number.
 - *You* is the host, and *I* is the person, when the host was given the person's name word.
-- A name, or a noun with plain adjectives, is looked up in every application. What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
+- A word that resumes a noun which an earlier sentence describes is found by a query ([a described role](#described)).
+- Any other name, or noun with plain adjectives, is looked up in every application. What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
 
 Anything else on the command that no parameter takes is `beyond`, by name: another role, a place with another hook, an adverb, a description the lookup cannot use. So are a command whose doer, or whose call, is someone other than the host.
+
+## A described role
+<a id="described"></a>
+
+A person often says which thing they mean in a sentence of its own: *Azozon gave me a file. Send the file to Alazun.* The command's word [resumes](../grammar/beginner/pronouns.md#resume-r) a noun first said in the sentence before, so that sentence is the **description**, and the noun's role in it is the unknown (`describedBy`, `src/generic-ui/described.ts`).
+
+- **What describes.** A sentence that states a fact and holds the first mention of an unnamed noun. A command, a question, a wish, a decision or a scenario describes nothing, so its noun is looked up by itself.
+- **It wins over the noun.** The host never falls back on a lookup by the noun, even when one thing would be found: that thing may not be the one described.
+- **One query finds it.** The description is held to the yields line of each query, by verb root and role letter, as a question is (`queryFit`, `src/generic-ui/query.ts`). A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
+- **Inputs are looked up, never queried.** An input that is itself described would need a second query, so the turn is `beyond`.
+
+The query runs once in a command, after [the gate](#the-gate), and its values are the candidates:
+
+| The host finds | The turn |
+|----------------|----------|
+| one candidate | runs the command with it; the query's call is an effect before the act's |
+| several candidates | asks *which one?*, and a [short reply](interpreter-hosts.md#the-host) picks one by the text it is shown by |
+| no candidate | `refused`, naming the description |
+| an input that several values fit, or none | `refused`, naming the input |
+| no query that fits, or two | `beyond`, naming what nothing yields, or both queries; nothing is called |
+| a query whose values the command's tool cannot take | `beyond`, naming the missing step; nothing is called |
+
+Only roles pass to the query. The date of an event narrows nothing, since a yields line has no way to take one, so two files given on two days give *which one?*. Anything else that would be lost makes the turn `beyond`: an adjective on the noun, a place, a denial or another frame that keeps the sentence from being plain.
+
+A scenario shows the query as a step before its act, and calls neither.
 
 ## What each kind does
 <a id="kinds"></a>
@@ -59,7 +85,7 @@ The reading's [statement kind](interpreter.md#statement-kinds) picks what the ho
 | fact, decision, wish | is logged |
 | scenario | on the host's own act, answers with the steps the act would take, by the evaluator's `plan`, and runs none; any other scene is logged |
 
-A question that no query fits, or that carries a frame or a detail, is the log's alone, since the query would drop it. An input that several values fit asks *which one?*, and the person [asks again in short](interpreter-hosts.md#the-host). An act that two applications have is `beyond`, and so is a question that two queries answer, each naming both: neither is called.
+A question that no query fits, or that carries a frame, a detail or [a described role](#described), is the log's alone, since the query would drop it. An input that several values fit asks *which one?*, and the person [asks again in short](interpreter-hosts.md#the-host). An act that two applications have is `beyond`, and so is a question that two queries answer, each naming both: neither is called.
 
 ## The gate
 <a id="the-gate"></a>
@@ -68,6 +94,7 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 
 - **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
 - **A question the person asked** is held to the same rule. The act checked is the query's own call, with its inputs, since the host is who calls it.
+- **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
 ## Adapters

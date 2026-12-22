@@ -5529,6 +5529,21 @@
     ],
     "tracked": true
   },
+  "src/generic-ui/described.test.ts": {
+    "hash": "3a06671bead7",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/generic-ui/fixtures/files.json",
+      "src/generic-ui/fixtures/files.txt",
+      "src/generic-ui/fixtures/post.json",
+      "src/generic-ui/fixtures/post.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/generic-ui/host.test.ts": {
     "hash": "325a8f3617f6",
     "reads": [

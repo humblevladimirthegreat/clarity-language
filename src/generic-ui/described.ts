@@ -1,0 +1,66 @@
+/**
+ * A role the command describes and does not name (docs/meta/generic-ui.md#described): *Azozon gave me a file. Send the
+ * file to Alazun.* The command's word resumes a noun first said in a sentence that states a fact, so that sentence is
+ * the description, and the noun's role in it is the unknown. Reads readings only (interpreter.md#reader-rules), and asks
+ * no application: the host finds the query and makes the call (host.ts).
+ */
+import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
+import { statementKind, type StatementKind } from "../interpret/kinds.js";
+import { readingTree } from "../interpret/match.js";
+import { throughAntecedent } from "../interpret/steps.js";
+import { claimTerms } from "../interpret/translate-helpers.js";
+import type { Claim, Detail, Reading, Term } from "../interpret/types.js";
+import { plainReading } from "../interpret/view-told.js";
+import { wordsUnder } from "../parse/scope.js";
+import type { QueryFit } from "./query.js";
+import type { CallMade } from "./host.js";
+import type { Value } from "./values.js";
+
+/** The sentence that describes a noun, as written, with the role the noun fills there; or why no query could take it. */
+export type Description = { text: string } & ({ reading: Reading; role: ClaimRole } | { why: string });
+
+/**
+ * A role's referent before its query has run: the query that finds it, or why there is none. One object stands for the
+ * noun through a command, so `value`, once found, serves each later step. `asked` is the question its step waits on, and
+ * `made` the query's call until an effect reports it.
+ */
+export type Described = { type: "described"; text: string; value?: Value; asked?: "may" | "which"; made?: CallMade } & ({ reading: Reading; fit: QueryFit } | { why: string });
+
+/** What a role refers to: a value, or a described thing whose query has not run. */
+export type Entity = Value | Described;
+
+export const isValue = (e: Entity): e is Value => e.type !== "described";
+
+/** The kinds that state no fact about a noun they mention first: it is looked up by the noun, since nothing yet says which one it is. */
+const NO_FACT: ReadonlySet<StatementKind> = new Set(["question", "norm", "task", "requirement", "decision", "wish", "scenario"]);
+
+const words = (reading: Reading): string => [...wordsUnder(reading.source.clause.units)].sort((a, b) => a.at! - b.at!).map((w) => w.raw).join(" ");
+
+/** The nouns a claim's details host, at any depth. */
+const hostedIn = (details: readonly Detail[]): Term[] =>
+  details.flatMap((d) => [...(d.hosted ? [d.hosted, ...("details" in d.hosted ? hostedIn(d.hosted.details ?? []) : [])] : []), ...hostedIn(d.details ?? [])]);
+
+const mentions = (claim: Claim): Term[] => [...claimTerms(claim), ...hostedIn(claim.details)];
+
+/**
+ * What describes a term, among the top-level readings said so far, or undefined when nothing does. A turn is read once
+ * before it is logged and once after, so the noun is found by its place among the conversation's words, which is the same
+ * in both.
+ */
+export function describedBy(term: Term, said: readonly Reading[]): Description | undefined {
+  const noun = term.kind === "pronoun" ? throughAntecedent(term) : undefined;
+  if (noun?.kind !== "thing" || noun.named) return undefined;
+  const isNoun = (t: Term | undefined): boolean => t?.kind === "thing" && t.head.at === noun.head.at;
+  const tree = readingTree(said);
+  const reading = [...tree.keys()].find((r) => mentions(r.claim).some(isNoun));
+  if (!reading) return undefined;
+  let top = reading;
+  for (let up = tree.get(top); up; up = tree.get(top)) top = up.reading;
+  if ([reading, top].some((r) => statementKind(r).some((k) => NO_FACT.has(k)))) return undefined;
+  const text = words(top);
+  const role = CLAIM_ROLES.find((r) => isNoun(reading.claim.roles[r]));
+  if (!role) return { text, why: `nothing yields what «${text}» describes` };
+  if (!plainReading(reading, tree)) return { text, why: `«${text}» does not say it is so` };
+  if (noun.details.length) return { text, why: `no query takes ${noun.details[0]!.words.map((w) => w.raw).join(" ")} in «${text}»` };
+  return { text, reading, role };
+}
