@@ -1,0 +1,104 @@
+// test-process: own
+/**
+ * A trade of the closed-word, overlay-sense and pronoun sets committed to the tree (grammar-tables.md#code-table): two
+ * members of each trade spellings, in the form tables themselves and in the overlay rows of lexicon-overlays.csv,
+ * before anything reads them, so the default inventory is the traded one, as after a committed trade: `question` and
+ * `statement` of `closed.turn` (`yel`, `yal`), `please` and `pleaseDont` of `closed.stance` (`yom`, `yum`), `yes` and
+ * `no` of `closed.polar` (`yaol`, `yuol`), `clues` and `deduced` of `overlay.evidential` (`eyom`, `anam`), and
+ * `speaker` and `listener` of `closed.pronoun` (`uwen`, `awan`). Every reading, row key, classification key and gloss
+ * stays as it was: each word holds its member's job, and only its spelling moved. The hook sets
+ * (`closed.discourseHook`, `closed.pointBackHook`, `parser.HOOK_EXTRA_NOUN`, `parser.RANGE_MEMBER_CONSTRUCTIONS`)
+ * join the trade once their vowel readers read by job. The file runs in a process of its own, since the trade is the
+ * process's default.
+ */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { DATA_FORMS } from "../grammar/data-forms.generated.js";
+
+/** The traded pairs of jobs, by set, with the spellings the tree gives them. */
+const TRADES: readonly { set: keyof typeof DATA_FORMS; pair: readonly [string, string]; before: readonly [string, string] }[] = [
+  { set: "closed.turn", pair: ["question", "statement"], before: ["yel", "yal"] },
+  { set: "closed.stance", pair: ["please", "pleaseDont"], before: ["yom", "yum"] },
+  { set: "closed.polar", pair: ["yes", "no"], before: ["yaol", "yuol"] },
+  { set: "overlay.evidential", pair: ["clues", "deduced"], before: ["eyom", "anam"] },
+  { set: "closed.pronoun", pair: ["speaker", "listener"], before: ["uwen", "awan"] },
+];
+
+// The trade, before any module that reads the form tables is loaded: each import below runs after it.
+for (const { set, pair: [a, b], before } of TRADES) {
+  const forms = DATA_FORMS[set] as unknown as Record<string, string>;
+  assert.deepEqual([forms[a], forms[b]], before, "the test trades the tree's spellings");
+  [forms[a], forms[b]] = [forms[b]!, forms[a]!];
+}
+
+const { defaultFormInventory } = await import("./inventory.js");
+const { createClassifyTables } = await import("../parse/classify.js");
+const { builtWordParser } = await import("../parse/word-grammar.js");
+const { parseWithTables } = await import("../parse/parse-core.js");
+const { morphGlossLine } = await import("../parse/morph-gloss.js");
+const { readText } = await import("../interpret/read.js");
+const { formatReadings } = await import("../interpret/cli.js");
+const { constructionKey } = await import("../interpret/classes.js");
+const { readData } = await import("../repo-paths.js");
+const { formOfJob } = await import("./inventory.js");
+
+/** lexicon-overlays.csv with each traded overlay row's sense form (its first column) spelled as the trade spells its job (its last). */
+function tradedOverlays(csv: string): string {
+  const inventory = defaultFormInventory();
+  const traded = TRADES.filter(({ set }) => set.startsWith("overlay."));
+  return csv
+    .split("\n")
+    .map((line) => {
+      const job = line.slice(line.lastIndexOf(",") + 1).trim();
+      const kind = line.split(",")[3];
+      const trade = traded.find(({ set, pair }) => set === `overlay.${kind}` && pair.includes(job));
+      return trade ? `${formOfJob(inventory, trade.set, job)}${line.slice(line.indexOf(","))}` : line;
+    })
+    .join("\n");
+}
+
+const inventory = defaultFormInventory();
+const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
+
+/** The construction ids that name an act, polar or overlay word by its job. */
+const MEMBER_IDS = /^(force|polar|overlay)\./;
+
+/** What a text gives: its morph gloss, its members' construction ids and their classification keys, and its readings. */
+function valuesOf(text: string) {
+  const parsed = parseWithTables(text, tables, { constructions: true });
+  const ids = parsed.constructions!.filter((id) => MEMBER_IDS.test(id));
+  return {
+    gloss: morphGlossLine(text, tables, { strict: true, parsed }),
+    ids,
+    keys: [...new Set(ids.flatMap((id) => constructionKey(id, []) ?? []))].sort(),
+    readings: formatReadings(readText(text, tables)).map((line) => line.trim()),
+  };
+}
+
+// Each traded text, and what its untraded spelling gives on the tree as it stands (`yel zazozon vowurol.` for the
+// first), its readings spelled as the trade spells their words.
+const CASES = [
+  { text: "yal zazozon vowurol.", gloss: "y-question | z-Azozon | v-walk", ids: ["force.orExactlyOne"], keys: ["edge:force"], readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z zazozon (named)"] },
+  { text: "yel zazozon vowurol.", gloss: "y-statement | z-Azozon | v-walk", ids: ["force.and"], keys: ["edge:force"], readings: ["t:0.0", "frame force edge:force \"yel\"", "claim verb vowurol | z zazozon (named)"] },
+  { text: "yum zazozon vowurol.", gloss: "y-request | z-Azozon | v-walk", ids: ["force.rankMore", "force.soft"], keys: ["edge:force"], readings: ["t:0.0", "frame force edge:force \"yum\"", "claim verb vowurol | z zazozon (named)"] },
+  { text: "yom zazozon vowurol.", gloss: "y-soft-prohibition | z-Azozon | v-walk", ids: ["force.not", "force.soft"], keys: ["edge:force"], readings: ["t:0.0", "frame force edge:force \"yom\"", "claim verb vowurol | z zazozon (named)"] },
+  { text: "yal zazozon vowurol. yaol.", gloss: "y-question | z-Azozon | v-walk . y-no", ids: ["force.orExactlyOne", "polar.starter"], keys: ["edge:force", "edge:polar"], readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z zazozon (named)", "t:1.0", "claim verb -", "link polar edge:polar \"yaol\" -> t:0.0"] },
+  { text: "yal zazozon vowurol. yuol.", gloss: "y-question | z-Azozon | v-walk . y-yes", ids: ["force.orExactlyOne", "polar.starter"], keys: ["edge:force", "edge:polar"], readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z zazozon (named)", "t:1.0", "claim verb -", "link polar edge:polar \"yuol\" -> t:0.0"] },
+  { text: "thanam zalazun vowurol.", gloss: "th-CLUES | z-Alazun | v-walk", ids: ["overlay.clues.th"], keys: [], readings: ["t:0.0", "frame stance overlay:evidential:th \"thanam\" member channel", "claim verb vowurol | z zalazun (named)"] },
+  { text: "theyom zalazun vowurol.", gloss: "th-DEDUCED | z-Alazun | v-walk", ids: ["overlay.deduced.th"], keys: [], readings: ["t:0.0", "frame stance overlay:evidential:th \"theyom\" member channel", "claim verb vowurol | z zalazun (named)"] },
+  { text: "zawan vayebel duwen.", gloss: "z-speaker | v-see | d-listener", ids: [], keys: [], readings: ["t:0.0", "claim verb vayebel | z speaker zawan | d listener duwen", "link speaker slot:speaker \"zawan\"", "link listener slot:listener \"duwen\""] },
+  { text: "zuwen vowurol.", gloss: "z-listener | v-walk", ids: [], keys: [], readings: ["t:0.0", "claim verb vowurol | z listener zuwen", "link listener slot:listener \"zuwen\""] },
+];
+
+describe("a trade of two members of each closed-word, overlay-sense and pronoun set committed to the tree", () => {
+  it("spells each traded member with the other's spelling", () => {
+    assert.deepEqual(TRADES.map(({ set, pair }) => pair.map((job) => formOfJob(inventory, set, job))), TRADES.map(({ before }) => [before[1], before[0]]));
+  });
+
+  for (const { text, ...expected } of CASES) {
+    it(`reads ${text} as its untraded spelling reads, each member with its traded spelling's job`, () => {
+      assert.deepEqual(valuesOf(text), expected);
+    });
+  }
+});
