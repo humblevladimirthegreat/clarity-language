@@ -101,7 +101,7 @@ export function standingOrders<E>(session: Session<E>): StandingOrder[] {
   };
   const entries = new Map<Reading, LogEntry>();
   const pick = (reading: Reading, entry: LogEntry): boolean => {
-    if (!isStanding(reading)) return false;
+    if (!isStanding(reading) || session.host.onlyLogs?.(reading)) return false;
     entries.set(reading, entry);
     return true;
   };

@@ -1,0 +1,12 @@
+{
+  "application": "avonan",
+  "functions": {
+    "burn": { "protocol": "stub", "tool": "delete_file", "params": { "file": { "from": "d", "as": "handle" } } },
+    "give": {
+      "protocol": "stub",
+      "tool": "list_gifts",
+      "params": { "from": { "from": "z", "as": "string" }, "to": { "from": "b", "as": "string" }, "file": { "from": "d", "as": "handle", "optional": true } },
+      "returns": "handle"
+    }
+  }
+}

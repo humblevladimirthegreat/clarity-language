@@ -1,0 +1,6 @@
+{
+  "application": "obohan",
+  "functions": {
+    "send": { "protocol": "stub", "tool": "post_text", "params": { "text": { "from": "d", "as": "string" }, "to": { "from": "b", "as": "string" } } }
+  }
+}

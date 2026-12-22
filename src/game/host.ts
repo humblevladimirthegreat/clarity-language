@@ -223,8 +223,8 @@ function asReferent(res: Resolution): Referent<EntityId> {
 const callFrames = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "call" && f.party);
 const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "place" && d.hosted && d.words[0]);
 
-/** The wizard's host. Its `refer` answers at once: the engine checks a scene line's roles with it (engine.ts). */
-export type GameHost = Omit<Host<EntityId>, "refer"> & { refer: (term: Term, ctx: ReferCtx<EntityId>) => Referent<EntityId> };
+/** The wizard's host. Its `refer` and `accepts` answer at once: the engine checks a scene line with them (engine.ts). */
+export type GameHost = Omit<Host<EntityId>, "refer" | "accepts"> & { refer: (term: Term, ctx: ReferCtx<EntityId>) => Referent<EntityId>; accepts: (reading: Reading) => string[] };
 
 /** The roles of a command step the evaluator already referred, and its first place detail's landmark when it gave one. */
 type Given = Partial<Record<ClaimRole, EntityId>> & { place?: EntityId };

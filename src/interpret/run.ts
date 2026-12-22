@@ -55,6 +55,7 @@ import {
   firstReply,
   noDraft,
   whyReply,
+  whichOneDraft,
   yesDraft,
   type PlaceBlank,
   type Reply,
@@ -210,7 +211,7 @@ export function commandFrames(reading: Reading): Frame[] {
  * checks run on each member; a `xun` member's denied act runs as a prohibition, so only its own denial composes. A
  * standing form or a *no longer* runs only on the whole command (`top`), never on one member of a join.
  */
-function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true, sentence: Reading = reading): BeyondPart[] {
+export function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = true, sentence: Reading = reading): BeyondPart[] {
   const out: BeyondPart[] = [];
   const frames = commandFrames(reading);
   const denied = thenNotVerb(reading) !== undefined;
@@ -249,16 +250,18 @@ function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, top = t
 }
 
 /** What puts a reading beyond the loop before dispatch. */
-function beyondBefore<E>(reading: Reading, host: Host<E>): BeyondPart[] {
+async function beyondBefore<E>(reading: Reading, session: Session<E>, turn: readonly Reading[]): Promise<BeyondPart[]> {
+  const { host } = session;
   const out: BeyondPart[] = [];
   for (const r of allReadings([reading])) {
     for (const u of r.unread) out.push({ kind: "unread", reading: r.id, name: u.construction });
     for (const [a, b] of r.unordered) out.push({ kind: "unordered", reading: r.id, name: `${a.key} / ${b.key}` });
   }
-  for (const part of host.accepts?.(reading) ?? []) out.push({ kind: "accepts", reading: reading.id, name: part });
+  const accepts = (await host.accepts?.(reading, session, turn)) ?? [];
+  for (const part of accepts) out.push({ kind: "accepts", reading: reading.id, name: part });
   const force = forceOf(reading);
   if (!force) out.push({ kind: "force", reading: reading.id, name: forceFrame(reading)!.key, frame: forceFrame(reading)! });
-  if (force === "command" || force === "prohibition") out.push(...commandBeyond(reading, force, host));
+  if ((force === "command" || force === "prohibition") && !host.onlyLogs?.(reading)) out.push(...commandBeyond(reading, force, host));
   return out;
 }
 
@@ -301,6 +304,7 @@ async function command<E>(
   turn: readonly Reading[],
   referred: Referred,
 ): Promise<{ result: ReadingResult; asked?: Asked<E> } | BeyondPart[]> {
+  if (session.host.onlyLogs?.(reading)) return { result: { reading, force, outcome: "ok", effects: [], replies: [], steps: [] } };
   const late = commandBeyond(reading, force, session.host).filter((p) => p.kind === "verb" || p.kind === "handler");
   if (late.length) return late;
   if (isStanding(reading) || withdraws(reading)) return { result: { reading, force, outcome: "ok", effects: [], replies: [], steps: [] } };
@@ -424,7 +428,8 @@ async function replyTo<E>(waiting: Pending<E>, read: readonly Reading[], text: s
 export function defaultVerdict(question: Reading, matches: readonly Match[], held: readonly Held[]): Verdict {
   const counted = matches.filter(plain);
   const ids = counted.map((m) => m.reading.id);
-  if (forceFrame(question)?.values["ask"] === "fillAsk") {
+  // A fill question asked again in short (`yel zalazun.`) keeps its blank and not its act word's `ask`.
+  if (forceFrame(question)?.values["ask"] === "fillAsk" || blankSites(question.claim).length) {
     const answers: FillAnswer[] = [
       ...counted.flatMap((m) => m.binding.blanks.map((b) => ({ at: b.at, term: b.term }))),
       ...held.filter((h) => h.holds).flatMap((h) => Object.entries(h.answers ?? {}).map(([at, leaf]) => ({ at, leaf: leaf! }))),
@@ -459,7 +464,8 @@ async function boundOf<E>(reading: Reading, session: Session<E>): Promise<Bound<
 export async function askVerdict<E>(reading: Reading, session: Session<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
   const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
-  const held = host.holds ? host.holds(reading.claim, await boundOf(reading, session)) : [];
+  const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading, session) : [];
+  if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}) } };
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   return { matches, held, verdict };
 }
@@ -469,9 +475,12 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
   const { tables } = session;
   const { matches, held, verdict } = await askVerdict(reading, session);
   const base = { reading, force: "question" as const, effects: [], matches, held, verdict };
-  if (verdict.kind === "refused") return { ...base, outcome: "refused", refused: verdict.reason, replies: [] };
   const replies: Reply[] = [];
   const push = (reply: Reply | undefined) => reply && replies.push(reply);
+  if (verdict.kind === "refused") {
+    if (verdict.which) push(firstReply("whichOne", [whichOneDraft(verdict.which)], tables, { before: text }));
+    return { ...base, outcome: "refused", refused: verdict.reason, replies };
+  }
   if (verdict.kind === "yes") push(firstReply("yes", [yesDraft()], tables));
   else if (verdict.kind === "no") push(firstReply("no", [noDraft()], tables));
   else if (verdict.kind === "unknown") push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
@@ -528,7 +537,9 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     dropped = { dropped: waiting.sentence.id };
   };
   const grounded = groundedConditions(read);
-  const beyond = [...read.flatMap((r) => beyondBefore(r, host)), ...grounded.beyond];
+  const beyond: BeyondPart[] = [];
+  for (const r of read) beyond.push(...(await beyondBefore(r, session, read)));
+  beyond.push(...grounded.beyond);
   if (beyond.length) {
     await drop();
     return { ...empty, outcome: "beyond", beyond, ...dropped };
@@ -558,13 +569,15 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   else await drop();
 
   // Statements (and turn words that make no claim) first: `told` runs before the turn is logged, and a refusal keeps the turn out of the log.
-  const results: (ReadingResult | undefined)[] = readings.map((reading) => {
+  const results: (ReadingResult | undefined)[] = readings.map(() => undefined);
+  for (const [i, reading] of readings.entries()) {
     const force = forceOf(reading);
-    if ((force !== "statement" && force !== "said") || !told(reading)) return undefined;
-    const said = host.told?.(reading, session) ?? [];
-    if (!Array.isArray(said)) return { reading, force, outcome: "refused", refused: said.reason, effects: [], replies: [] };
-    return { reading, force, outcome: "ok", effects: said.map((e) => ({ reading: reading.id, ...e })), replies: [] };
-  });
+    if ((force !== "statement" && force !== "said") || !told(reading)) continue;
+    const said = (await host.told?.(reading, session)) ?? [];
+    results[i] = Array.isArray(said)
+      ? { reading, force, outcome: "ok", effects: said.map((e) => ({ reading: reading.id, ...e })), replies: [] }
+      : { reading, force, outcome: "refused", refused: said.reason, effects: [], replies: [] };
+  }
   let given: number | undefined;
   if (logged && !results.some((r) => r?.outcome === "refused")) {
     session.log = logged;

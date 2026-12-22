@@ -1,0 +1,19 @@
+# The first stub application's manifest: files it holds by handles of its own (docs/meta/generic-ui.md#manifests).
+
+# burn: deletes a file.
+@ burn.call
+theyul zwal davonal dwol vavulul.
+= Suppose A burns a file, O.
+
+@ burn.gives
+zwol vuzuvem vul thewom thohem blarl zwal dwor vavulul.
+= If A burns O, that makes O not exist.
+
+# give: a query, with no gives line. It lists the files one person gave another.
+@ give.call
+theyul zwal dwol vewal bwel.
+= Suppose A gives O to E.
+
+@ give.yields
+yel dar zwal vewal bwel.
+= What does A give E?

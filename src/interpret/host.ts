@@ -109,6 +109,13 @@ export type Action<E> = {
 export type Refusal = { ok: false; reason: string };
 
 /**
+ * The host cannot check a question, and why. With `which`, the term in that role refers to several, and the loop asks
+ * *which one?*. Nothing waits on it: the person asks again in short, the act word and the one meant (`yel zazozon.`),
+ * which reads as the question with that word put in. A bare `zazozon.` would state the claim, as an answer does.
+ */
+export type HeldRefusal = Refusal & { which?: ClaimRole };
+
+/**
  * A step's question to the person, which ends the turn (interpreter-hosts.md#the-host). `which`: one of `candidates`
  * (*which one?*, *which application?*); the reply names it in `role`, or the host's `pick` finds it in the reply's
  * reading. `may`: yes or no, as the permission check's *may I?*. `about` is the turn's `refused` reason while the
@@ -144,7 +151,7 @@ export type Handler<E> = (action: Action<E>) => HandlerResult<E> | Promise<Handl
 export type Verdict =
   | { kind: "yes" | "no" | "unknown"; because: string[] }
   | { kind: "fill"; answers: FillAnswer[]; because: string[] }
-  | { kind: "refused"; reason: string };
+  | { kind: "refused"; reason: string; which?: ClaimRole };
 
 /** One answer to a fill question: the blank's role and the answer, a log term or a held leaf. */
 export type FillAnswer = { at: string; term?: Term; leaf?: { leaf: string; english: string } };
@@ -162,22 +169,34 @@ export type Host<E = string> = {
    * promise), which the loop and `plan` await; `ask` then takes no referent from it, so such a host gives `referent`.
    */
   refer?: (term: Term, ctx: ReferCtx<E>) => Referent<E> | Promise<Referent<E>>;
-  /** Live state, for a host with more than a log. */
-  holds?: (claim: Claim, bound: Bound<E>) => Held[];
+  /**
+   * Live state, for a host with more than a log. `question` is the reading asked, for its frames. It may answer later (a
+   * promise), which the loop awaits; a {@link HeldRefusal} makes the question `refused`, and no verdict is asked for.
+   */
+  holds?: (claim: Claim, bound: Bound<E>, question: Reading, session: Session<E>) => Held[] | HeldRefusal | Promise<Held[] | HeldRefusal>;
   /** What a verb does, by its root, for a host that acts. */
   handler?: (root: string) => Handler<E> | undefined;
   /**
    * What a statement does beyond being logged. Called before the turn is logged; a {@link Refusal} makes the reading
-   * `refused`, and the turn then leaves the log as it was.
+   * `refused`, and the turn then leaves the log as it was. It may answer later (a promise); the loop awaits it before the
+   * turn's next statement.
    */
-  told?: (reading: Reading, session: Session<E>) => Effect[] | Refusal;
+  told?: (reading: Reading, session: Session<E>) => Effect[] | Refusal | Promise<Effect[] | Refusal>;
   /**
    * Which frames count, and who wins. Unset: the loop's default verdict (run.ts). It may answer later (a promise); the
    * loop awaits it before the turn's next reading.
    */
   verdict?: (question: Reading, matches: Match[], held: Held[]) => Verdict | Promise<Verdict>;
-  /** Parts of a reading this host cannot act on yet: each makes the turn `beyond`. Narrows only. */
-  accepts?: (reading: Reading) => string[];
+  /**
+   * Parts of a reading this host cannot act on yet: each makes the turn `beyond`. Narrows only. `turn` is the turn's
+   * readings. It may answer later (a promise), so a host can refer the reading's roles before anything runs.
+   */
+  accepts?: (reading: Reading, session: Session<E>, turn: readonly Reading[]) => string[] | Promise<string[]>;
+  /**
+   * A command or prohibition this host only logs: it runs nothing, needs no handler, and never stands as an order
+   * (a rule, `yol yal`, for a host whose permission check reads the log).
+   */
+  onlyLogs?: (reading: Reading) => boolean;
   /** How many earlier turns are parsed with each new one (decision 5). Unset: the whole transcript. */
   window?: number;
   /** Switches, off by default ({@link Switch}). */

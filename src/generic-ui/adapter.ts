@@ -1,0 +1,43 @@
+/**
+ * How the generic UI host reaches an application (docs/meta/generic-ui.md#adapters): one adapter per protocol. The
+ * in-process adapter calls plain functions: it is the stub the tests use, and the home of a tool with no effect on the
+ * world, which a binding gives the protocol `pure`.
+ */
+import type { ResourceKind } from "../agent/permissions/act.js";
+
+/** What an adapter says of a value beside the value: its name word, a label to show, and what kind of resource it is. */
+export type About = { name?: string; label?: string; resource?: ResourceKind; folders?: readonly string[] };
+
+/** A value as an application gives it; the binding's `returns` says what it is. */
+export type RawValue = About & { value: string | number };
+
+/** An entity an application knows: a portable value, or with `own` an id that only this application understands. */
+export type Found = RawValue & { own?: true };
+
+/** What a command or question calls something: a name word (`alazun`), or a noun's root with its adjectives' roots. */
+export type Look = { name: string } | { noun: string; traits: readonly string[] };
+
+export type Args = Readonly<Record<string, string | number>>;
+
+export type CallResult = { ok: true; values?: readonly RawValue[] } | { ok: false; reason: string };
+
+/** One protocol's way to an application. `find` answers from what the adapter already knows, and calls no tool. */
+export type Adapter = {
+  call: (tool: string, args: Args) => CallResult | Promise<CallResult>;
+  find?: (look: Look) => readonly Found[] | Promise<readonly Found[]>;
+};
+
+/** The protocol of a tool with no effect on the world, run in process. */
+export const PURE = "pure";
+
+/** An adapter over functions in this process; a tool it lacks throws, since the binding names it. */
+export function inProcessAdapter(tools: Readonly<Record<string, (args: Args) => CallResult | Promise<CallResult>>>, find?: Adapter["find"]): Adapter {
+  return {
+    call: (tool, args) => {
+      const run = tools[tool];
+      if (!run) throw new Error(`the in-process adapter has no tool ${tool}`);
+      return run(args);
+    },
+    ...(find ? { find } : {}),
+  };
+}
