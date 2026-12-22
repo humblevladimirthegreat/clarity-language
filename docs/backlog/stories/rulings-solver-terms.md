@@ -51,6 +51,9 @@ All three ideas change terms the translator writes in `src/interpret/translate.t
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). The check asks whether a statement answers itself, and that question is the statement in its own turn, with *you* the turn's listener as `pronouns.md` says. Only the check moves, since a caller that names no asker keeps the constants.
+
+   **User decision (2026-12-22):** (a). The check asks whether a statement answers itself, and that question is the statement in its own turn, with *you* the turn's listener as `pronouns.md` says. Only the check moves, since a caller that names no asker keeps the constants.
+
 2. **One term for a denied or joined sentence.** A `xan` step to a top-level denied clause writes `then` to a list constant, and a stand-in pointing back at a sentence writes its claim alone, while after a speech-act verb the same sentence is `sentenceTerm`'s `neg(T)` or `grp(Id, K)`. The change moves what rows 50 and R4d-8 derive for a fixture in the tree (`solve-links.lp`), which `solver.md#adding-a-row` makes blocking for a row, so it is asked here.
    - (a) Name the sentence by `sentenceTerm` at both sites: `ends` skips a denied top-level clause as it skips a denied item, and a stand-in's term is the `sentenceTerm` of the reading it points back at.
    - (b) Only `ends`; the stand-in keeps the claim term `cl(…)`.
@@ -58,6 +61,9 @@ All three ideas change terms the translator writes in `src/interpret/translate.t
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). Both sites then apply the term the speech-act rows already settled, and `xan` after a denied clause writes no `then`, as row 50 already does for `xun`, the same sentence by `clause-sequence.md`.
+
+   **User decision (2026-12-22):** (a). Both sites then apply the term the speech-act rows already settled, and `xan` after a denied clause writes no `then`, as row 50 already does for `xun`, the same sentence by `clause-sequence.md`.
+
 3. **A stand-in for a denied sentence, asked back.** Under decision 2 (a), does a question that asks back a stand-in for a denied sentence answer by the denial? Today the list constant answers nothing.
    - (a) Yes, as `neg(T)` answers after a speech-act verb.
    - (b) No: the stand-in answers only its claim's own question.
@@ -65,6 +71,9 @@ All three ideas change terms the translator writes in `src/interpret/translate.t
    **Class:** review later, Meanings.
    **Recommendation (low):** (a), as `neg(T)` answers after a speech-act verb; the pages say what a stand-in points at, not how a question on it is answered.
    **Settled by:** a sentence on `stand-in-vowels.md` or `pronouns.md` that says what a pointer to a denied sentence claims, or the user's ruling.
+
+   **User decision (2026-12-22):** (a), as `neg(T)` answers after a speech-act verb; the pages say what a stand-in points at, not how a question on it is answered.
+
 4. **What *almost X* entails.** The translation drops the shortfall, so *almost X* entails X: a learner who asks whether *almost always* means *always* is told it does.
    - (a) Nothing about X: the question answers *unknown*.
    - (b) Not X: *almost always* is *not always*, and *almost sits* is *does not sit*.
@@ -72,12 +81,17 @@ All three ideas change terms the translator writes in `src/interpret/translate.t
 
    **Class:** review later, Meanings.
    **Recommendation (high):** (b). The page reads every *almost* as a shortfall: `h-e-` "falls a tiny amount short of one full time", and `gruwul` is "a hair under". So X is not reached, and (a) would leave unanswered a question the page answers. (c) can be added later as a row of its own.
+
+   **User decision (2026-12-22):** (b). The page reads every *almost* as a shortfall: `h-e-` "falls a tiny amount short of one full time", and `gruwul` is "a hair under". So X is not reached, and (a) would leave unanswered a question the page answers. (c) can be added later as a row of its own.
+
 5. **What *barely X* entails.** The same drop makes *barely X* entail X today, by accident.
    - (a) X, just: *barely sits* entails *sits*, since `h+e-` "clears one full time by a tiny amount"; and `wrawul har` *hardly ever*, a hair over never, entails *not never*.
    - (b) Nothing about X.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a), from the page's readings. The case of `har` shows that *barely* reads as a hair over the value: that reaches X when X is a count, and leaves *never* behind when X is *never*.
+
+   **User decision (2026-12-22):** (a), from the page's readings. The case of `har` shows that *barely* reads as a hair over the value: that reaches X when X is a count, and leaves *never* behind when X is *never*.
 
 ## The change
 
