@@ -6,7 +6,7 @@ checkpoint:
   setting: a chess club
   introduces: PLAN **`thago`**; map-resolution endings
   notes: >-
-    Not values (sake roots). Not role compounds (vowel *left* of `x`{data-form=form.roleLetter.joiner}). Not conversation length (named citation or
+    Not values (sake roots). Not role compounds (vowel *left* of `x`{data-form=form.wordMark.compoundSeam}). Not conversation length (named citation or
     `/y/`). Ability **`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}/`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}/`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}/`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
     Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
     them
