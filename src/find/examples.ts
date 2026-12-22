@@ -136,7 +136,7 @@ export function parseExample(
   if (cls === "word") {
     const { core } = peelLintChunk(text.trim());
     if (!isAgebenLintCandidate(core)) return null;
-    const word = unlessFindRejected(() => classify(parseWord(core), tables));
+    const word = unlessFindRejected(() => classify(parseWord(core, tables.wordParser), tables));
     if (!word) return null;
     return { words: [{ word, unit: "", position: 0 }], constructions: wordConstructions(word), boundResumes: new Set(), readings: [], allReadings: [] };
   }

@@ -862,7 +862,7 @@ export function wordFailure(word: string, tables: ClassifyTables): WordFailure |
 
 /** Whether a word parses and misses the lexicon (its reading is `unknown`): where a `wordShapeMiss` shape is laid. A rejected word misses nothing; any other throw is rethrown. */
 export function missesLexicon(word: string, tables: ClassifyTables): boolean {
-  return unlessRejected(() => withLexiconClosedRoots(tables.published, () => classify(parseWord(word), tables).reading === "unknown")) ?? false;
+  return unlessRejected(() => withLexiconClosedRoots(tables.published, () => classify(parseWord(word, tables.wordParser), tables).reading === "unknown")) ?? false;
 }
 
 function rejectOf(reject: Reject, rejection: string | undefined): { text: string; expected: string | undefined } {

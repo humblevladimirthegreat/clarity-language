@@ -377,7 +377,7 @@ export function pointsBack(word: LexWord | undefined, tables: ClassifyTables | u
   if (word?.ending === ENDING.resume) return true;
   // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a hook's job by
   if (word?.family.kind !== "hook" || !tables) return false;
-  // A hook's form is its code (`hookShape`, src/parse/classify.ts): its job is the word as written in the inventory.
+  // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
   const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
   return job !== undefined && PRIOR_CLAIM_HOOK_JOBS.has(job);
 }

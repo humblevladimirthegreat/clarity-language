@@ -260,7 +260,7 @@ export function wordSpanConstructions(text: string, tables: ClassifyTables): str
   const { core } = peelLintChunk(text.trim());
   if (!isAgebenLintCandidate(core)) return [];
   // A word that does not parse exercises nothing here: the per-word lint reports it.
-  const word = unlessRejected(() => classify(parseWord(core), tables));
+  const word = unlessRejected(() => classify(parseWord(core, tables.wordParser), tables));
   if (!word) return [];
   return [`token.${classifyTokenBranch(word, tables.inventory).branch}`, ...wordConstructions(word)];
 }
@@ -434,7 +434,7 @@ export type NativeOpaqueIssue = { text: string; index: number; payload: string }
 function readsAsAgebenWord(word: string, tables: ClassifyTables): boolean {
   if (!/^[a-z]+$/.test(word) || !isAgebenLintCandidate(word)) return false;
   if (isAgebenRootShape(word) || looksLikeFullSpelledWord(word)) return true;
-  return unlessRejected(() => classifiedShape(parseWord(word), tables)) !== undefined;
+  return unlessRejected(() => classifiedShape(parseWord(word, tables.wordParser), tables)) !== undefined;
 }
 
 /**

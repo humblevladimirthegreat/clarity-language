@@ -6,7 +6,7 @@
  * (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`, `parser.EXTRA_NOUN_HOOKS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
-import type { FormInventory } from "../forms/inventory.js";
+import { perInventory, type FormInventory } from "../forms/inventory.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING } from "./ending-jobs.js";
 import { memberCode, memberOfCodeIn, memberOfSpelling, type MemberJob } from "./set-jobs.js";
@@ -41,6 +41,13 @@ export function hookMembersOfCode(code: string): HookMembers {
   return membersBy((set) => memberOfCodeIn(set, code));
 }
 
+/**
+ * The hook sets' spellings in `inventory`, as one text: two inventories with the same text read every hook word as the
+ * same members, so they may share a word parser's memo (`wordParserOf`, word.ts). A set the inventory does not hold is
+ * left out.
+ */
+export const hookSetsText = perInventory((inventory): string => JSON.stringify(KEYS.map((key) => Object.entries(inventory.sets[HOOK_MEMBER_SETS[key]] ?? {}))));
+
 function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefined): HookMembers {
   const out: Partial<Record<HookMemberKey, string>> = {};
   for (const key of KEYS) {
@@ -48,11 +55,6 @@ function membersBy(find: (set: HookMemberSet<HookMemberKey>) => string | undefin
     if (job !== undefined) out[key] = job;
   }
   return out as HookMembers;
-}
-
-/** Whether two hook words are the same members. */
-export function sameHookMembers(a: HookMembers, b: HookMembers): boolean {
-  return KEYS.every((key) => a[key] === b[key]);
 }
 
 /**

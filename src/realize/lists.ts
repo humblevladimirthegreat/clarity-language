@@ -114,7 +114,7 @@ function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables:
 
 /**
  * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by
- * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`hookShape`, src/parse/classify.ts),
+ * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`readHookMembers`, src/parse/word.ts),
  * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
 export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {

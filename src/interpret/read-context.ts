@@ -528,7 +528,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   if (kind === "discourse" && word.family.kind === "hook") {
     // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
     if (!tables) return {};
-    // A hook's form is its code (`hookShape`, src/parse/classify.ts): its job is the word as written in the inventory.
+    // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
     const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
     if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
     return { job };

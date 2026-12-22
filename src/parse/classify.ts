@@ -27,7 +27,6 @@ import {
 } from "./hook-compounds.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos } from "./types.js";
 import { memberJob, memberOfCode } from "./set-jobs.js";
-import { hookMembersOfSpelling, hookParts, sameHookMembers } from "./hook-members.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
@@ -36,7 +35,7 @@ import { stanceGrade } from "./overlay-grade.js";
 import { joinSeriesOf } from "./series.js";
 import { codeInventory, codeSets, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, readCode, wholeWordParts } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
-import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
+import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
 import { ENDING, endingCode, endingJob, endingOfCode, endingSpelling } from "./ending-jobs.js";
 import { isSeries, SERIES, seriesCode, seriesOfCode, seriesSpelling, type Series } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
@@ -495,14 +494,15 @@ function finishTables(
 }
 
 /**
- * The generated default parser, for an inventory whose word grammar is the default's; an inventory that spells a part of
- * a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and tests reach.
+ * The parser over the generated default grammar, for an inventory whose word grammar is the default's; an inventory
+ * that spells a part of a word otherwise needs its own, from `wordParserFor` (word-grammar.ts), which only tools and
+ * tests reach.
  */
 function defaultWordParserFor(inventory: FormInventory): WordParser {
   if (!spellsWordsAsDefault(inventory)) {
     throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/parse/word-grammar.ts`);
   }
-  return DEFAULT_WORD_PARSER;
+  return wordParserOf(DEFAULT_WORD_GRAMMAR, inventory);
 }
 
 /**
@@ -782,7 +782,6 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
   const shaped =
     actWordShape(word, tables) ??
     pronounShape(word, tables) ??
-    hookShape(word, tables) ??
     restrictorShape(word, tables) ??
     tailLateral(word, tables) ??
     landmarkLateral(word) ??
@@ -835,27 +834,6 @@ function pronounJobOf(word: MorphWord, root: string, tables: ClassifyTables): Cl
 function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWord["family"]): MorphWord {
   const { plural: _, ...rest } = word;
   return { ...rest, ...(parts.plural ? { plural: true } : {}), family, ending: parts.ending };
-}
-
-/**
- * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), found by
- * the word as written in the tables' inventory, and its first member's ending (`hookParts`). Every rule, gloss and reader
- * of a hook reads the member of the set its position reads, so a trade of one set changes no reading of another. The
- * hook sets spell a hook word whole, so its members are read from the word as written (`raw`), not from the letters the
- * word parser gives (the row `HookForm.1`'s codes, whose ending the parser of an inventory that trades the endings
- * already reads as its code: `al` as `ar` when **-r** is written **-l**). A hooked join's hook needs no shape: the word
- * parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
- * undefined for any other word, or one whose members are already those.
- */
-function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
-  const family = word.family;
-  if (family.kind !== "hook") return undefined;
-  const members = hookMembersOfSpelling(word.raw, tables.inventory);
-  if (Object.keys(members).length === 0) return undefined;
-  // The ending is the member's (hook-members.ts `hookParts`), not the letters': a trade within a set may move it.
-  const { ending } = hookParts(members);
-  if (sameHookMembers(members, family.members) && ending === word.ending) return undefined;
-  return { ...word, family: { kind: "hook", members }, ending };
 }
 
 /**

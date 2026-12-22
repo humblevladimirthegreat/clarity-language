@@ -7,7 +7,7 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { hookMembersOfCode } from "./hook-members.js";
+import { hookMembersOfCode, hookMembersOfSpelling, hookParts, hookSetsText } from "./hook-members.js";
 import { memberOfCode } from "./set-jobs.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
@@ -42,22 +42,47 @@ export type WordGrammar = {
 };
 
 /**
- * A word grammar with its memos: words and number stems parsed under it, by input. `ClassifyTables.wordParser` carries
- * the one its inventory spells words with; a parse under another inventory never reads this one's memos.
+ * A word grammar with the inventory it spells words with, which names a hook word's members, and its memos: words and
+ * number stems parsed under it, by input. `ClassifyTables.wordParser` carries the one its inventory spells words with;
+ * a parse under an inventory that spells a word or a hook otherwise never reads this one's memos (`wordParserOf`).
  */
 export type WordParser = {
   readonly grammar: WordGrammar;
+  readonly inventory: FormInventory;
   readonly words: Map<string, MorphWord | PeggySyntaxError>;
   readonly numberStems: Map<string, NumberStem | undefined>;
 };
 
-/** A word parser over `grammar`, with empty memos. */
-export function wordParserOf(grammar: WordGrammar): WordParser {
-  return { grammar, words: new Map(), numberStems: new Map() };
-}
+/** The word grammar of the default inventory, generated into `src/generated/word-parser.js`; the site's only one. */
+export const DEFAULT_WORD_GRAMMAR: WordGrammar = { parse: peggyParse, SyntaxError: PeggySyntaxError };
 
-/** The parser of the default inventory, generated into `src/generated/word-parser.js`; the site's only one. */
-export const DEFAULT_WORD_PARSER: WordParser = wordParserOf({ parse: peggyParse, SyntaxError: PeggySyntaxError });
+/** The parser of the default inventory, which it asks for at its first hook word, never at import. */
+export const DEFAULT_WORD_PARSER: WordParser = {
+  grammar: DEFAULT_WORD_GRAMMAR,
+  get inventory() {
+    return defaultFormInventory();
+  },
+  words: new Map(),
+  numberStems: new Map(),
+};
+
+/** Each grammar's parsers, by the hook sets' spellings (`hookSetsText`). */
+const PARSERS = new WeakMap<WordGrammar, Map<string, WordParser>>();
+
+/**
+ * The word parser over `grammar` for `inventory`. No block of the word grammar spells a hook on **-n** (`an`, `en`), so
+ * two inventories may share a grammar and differ in a hook set; they share a parser, and its memos, only when they
+ * spell every hook set alike.
+ */
+export function wordParserOf(grammar: WordGrammar, inventory: FormInventory): WordParser {
+  const key = hookSetsText(inventory);
+  if (grammar === DEFAULT_WORD_GRAMMAR && key === hookSetsText(defaultFormInventory())) return DEFAULT_WORD_PARSER;
+  let parsers = PARSERS.get(grammar);
+  if (!parsers) PARSERS.set(grammar, (parsers = new Map()));
+  let parser = parsers.get(key);
+  if (!parser) parsers.set(key, (parser = { grammar, inventory, words: new Map(), numberStems: new Map() }));
+  return parser;
+}
 
 /** The grammar's parse of `input` from `startRule`, or its syntax error (typed as the default grammar's, whose shape it has). */
 function parseOrError(parser: WordParser, input: string, startRule?: string): unknown {
@@ -87,15 +112,20 @@ function readResumeSense(word: MorphWord): MorphWord {
 }
 
 /**
- * A hook word's letters, as the word grammar gives them (`HookForm`: the codes of its vowel series and ending, `form`),
- * read as the members whose default spelling they are, one per hook set (hook-members.ts). Classify reads them again
- * from the word as written in its tables' inventory (`hookShape`, classify.ts).
+ * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), and its first
+ * member's ending (`hookParts`), so every rule, gloss and reader of a hook reads the member of the set its position
+ * reads, and a trade of one set changes no reading of another. The hook sets spell a hook word whole, so its members are
+ * found by the word as written in the parser's inventory, not by the codes the word grammar gives (`HookForm`), whose
+ * ending a trade of the endings has already turned into its code (`al` as `ar` when **-r** is written **-l**). A hook in
+ * no set holds no member and keeps the ending its letters spell.
  */
-function readHookMembers(word: MorphWord): MorphWord {
+function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
   const family = word.family;
   if (family.kind === "hook") {
-    const { form } = family as unknown as { form: string };
-    return { ...word, family: { kind: "hook", members: hookMembersOfCode(form) } };
+    const members = hookMembersOfSpelling(word.raw, inventory);
+    const known = Object.keys(members).length > 0;
+    // The ending is the member's, not the letters': a trade within a set may move it.
+    return { ...word, family: { kind: "hook", members }, ...(known ? { ending: hookParts(members).ending } : {}) };
   }
   // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: their codes.
   const code = (family as { hook?: unknown }).hook;
@@ -120,7 +150,7 @@ export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSE
   let parsed = parser.words.get(key);
   if (parsed === undefined) {
     const out = parseOrError(parser, key);
-    parsed = out instanceof SyntaxErrorBox ? out.error : readHookMembers(readResumeSense(out as MorphWord));
+    parsed = out instanceof SyntaxErrorBox ? out.error : readHookMembers(readResumeSense(out as MorphWord), parser.inventory);
     if (parser.words.size >= WORD_MEMO_CAP) parser.words.clear();
     parser.words.set(key, parsed);
   }

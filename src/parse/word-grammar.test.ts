@@ -24,6 +24,24 @@ describe("word grammar in memory", () => {
     assert.equal(wordParserFor(traded("closed.turn", "yel", "yal")), DEFAULT_WORD_PARSER);
   });
 
+  it("gives a hook word its members under a trade of a hook set alone, with no classify", () => {
+    // Two named hooks trade: no block spells a hook on -n, so the blocks stay the default's and only the members move.
+    const inventory = traded("parser.HOOK_EXTRA_NOUN", "an", "en");
+    const parser = wordParserFor(inventory);
+    assert.equal(parser.grammar, DEFAULT_WORD_PARSER.grammar, "the two inventories share a word grammar");
+    assert.notEqual(parser, DEFAULT_WORD_PARSER, "but no parsed hook word");
+    // Read under the default first, so a shared memo would answer with the default's members.
+    const member = (text: string, from = DEFAULT_WORD_PARSER) => {
+      const { family } = parseWord(text, from);
+      return family.kind === "hook" ? family.members.extraNoun : undefined;
+    };
+    assert.deepEqual([member("an"), member("en")], ["inNamed", "atNamed"]);
+    assert.deepEqual([member("an", parser), member("en", parser)], ["atNamed", "inNamed"]);
+    assert.deepEqual([member("an"), member("en")], ["inNamed", "atNamed"], "the default parser still reads its own");
+    assert.equal(wordParserFor(traded("parser.HOOK_EXTRA_NOUN", "an", "en")), parser, "inventories that spell the hooks alike share a parser");
+    assert.equal(createClassifyTablesFromRows([], [], [], inventory).wordParser, parser, "the tables take it when given none");
+  });
+
   it("reads a traded part of a word as the default's code", () => {
     const parser = wordParserFor(traded("form.roleLetter", "z", "d"));
     assert.notEqual(parser, DEFAULT_WORD_PARSER);

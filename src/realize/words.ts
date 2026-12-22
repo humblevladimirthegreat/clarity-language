@@ -126,7 +126,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
  * `pos`, the series and the ending, a hooked one's hook before the seam (`hoexual`, hooked-joins.md#hooked-joins), read
  * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal); an
  * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`). The
- * hook, series and ending are codes, as the reader read them (`hookShape`, `restrictorShape`, src/parse/classify.ts).
+ * hook, series and ending are codes, as the reader read them (`readHookMembers`, src/parse/word.ts; `restrictorShape`, src/parse/classify.ts).
  */
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;

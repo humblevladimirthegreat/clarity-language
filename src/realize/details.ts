@@ -124,7 +124,7 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 
 /**
  * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
- * `series` and `ending` as its code (`hookShape`, src/parse/classify.ts), so `table` is keyed by code (`hookCodeKeyed`).
+ * `series` and `ending` as its code (`readHookMembers`, src/parse/word.ts), so `table` is keyed by code (`hookCodeKeyed`).
  */
 export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;

@@ -142,7 +142,7 @@ export function lintAgebenToken(
 
   let word;
   try {
-    word = classifiedShape(parseWord(core), tables);
+    word = classifiedShape(parseWord(core, tables.wordParser), tables);
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     if (!looksLikeFullSpelledWord(core)) {

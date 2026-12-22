@@ -173,7 +173,7 @@ export function vocabUses(word: LexWord, tables: ClassifyTables): { root: string
       const core = chunk.replace(/^[^a-z]+|[^a-z]+$/g, "");
       if (!core) continue;
       try {
-        inner.push(...vocabUses(classify(parseWord(core), tables), tables));
+        inner.push(...vocabUses(classify(parseWord(core, tables.wordParser), tables), tables));
       } catch (error) {
         // The span lint reports an interior that does not parse.
         if (!(error instanceof WordParseError)) throw error;
@@ -197,7 +197,7 @@ export function bankRoots(ageben: string, tables: ClassifyTables): string[] {
 export function bankUses(ageben: string, tables: ClassifyTables): { root: string; overlay: boolean }[] {
   const surface = ageben.replace(/[.,!?]+$/, "");
   try {
-    const morph = parseWord(surface);
+    const morph = parseWord(surface, tables.wordParser);
     if (isForeignPayload(morph.family)) return [];
     return vocabUses(classify(morph, tables), tables);
   } catch (error) {
