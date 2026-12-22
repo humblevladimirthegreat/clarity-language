@@ -34,6 +34,13 @@ const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>([
   ...JOB_SETS.filter((set) => set.startsWith("overlay.")),
   "parser.LIVE_CHANNELS",
   "parser.MEMORY_CHANNELS",
+  "closed.discourseHook",
+  "closed.pointBackHook",
+  "parser.HOOK_EXTRA_NOUN",
+  "parser.RANGE_MEMBER_CONSTRUCTIONS",
+  "parser.POINT_BACK_HOOKS",
+  "parser.TIME_HOOKS",
+  "parser.EXTRA_NOUN_HOOKS",
 ]);
 
 /** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */

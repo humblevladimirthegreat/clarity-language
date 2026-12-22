@@ -1,6 +1,6 @@
 // The slot readers: which words a grammar row's `Slot` picks out (`slotMatches`), and the build check that refuses a
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
-import { assertNever } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
@@ -16,7 +16,7 @@ import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
-import { hookCode as hookMembersCode } from "./hook-members.js";
+import { HOOK_MEMBER_SETS, hookCode as hookMembersCode, hookMemberKey, type HookMembers } from "./hook-members.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -61,6 +61,24 @@ const overlayForm = (word: LexWord): string | undefined => word.overlay?.senseFo
 const hookCode = (word: LexWord): string | undefined =>
   word.family.kind === "joinMarker" ? word.family.hook && hookMembersCode(word.family.hook) : word.family.kind === "hook" ? hookMembersCode(word.family.members) : undefined;
 
+/** A hook word's members, or a hooked join's hook's. */
+const hookMembersOf = (word: LexWord): HookMembers | undefined =>
+  word.family.kind === "joinMarker" ? word.family.hook : word.family.kind === "hook" ? word.family.members : undefined;
+
+/**
+ * A hook's member in a `hook` set of the code table, spelled as the tables' inventory spells its job in the set that
+ * holds it (`parser.HOOK_EXTRA_NOUN` for the sets that share its members), else as the default inventory does.
+ */
+function hookPart(set: string, word: LexWord, tables?: SlotTables): string | undefined {
+  const key = hookMemberKey(set);
+  invariant(key !== undefined, `${set} is no hook set`);
+  const job = hookMembersOf(word)?.[key];
+  if (job === undefined) return undefined;
+  const source = HOOK_MEMBER_SETS[key];
+  const inventory = tables?.inventory && Object.hasOwn(tables.inventory.sets, source) ? tables.inventory : defaultFormInventory();
+  return formOfJob(inventory, source, job);
+}
+
 /** A word part's code as the tables' inventory spells it through its part's sets (`spellCode`); the code itself with no inventory. */
 const spelled = (part: CodePart, code: string | undefined, tables: SlotTables | undefined, pos?: string): string | undefined =>
   code === undefined || !tables?.inventory ? code : spellCode(codeSets(part), code, tables.inventory, pos === undefined ? undefined : { pos });
@@ -99,8 +117,10 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
         if (found && (after === undefined || after.includes(word.pos ?? ""))) return formOfJob(inventory, found.set, found.job);
         return seriesSpelling(word.family.series, inventory) + (word.ending ? endingSpelling(word.ending, inventory) : "");
       };
+    // A hook's member in the row's set (hook-members.ts `hookMemberKey`) as the tables' inventory spells its job, so a
+    // trade of one hook set moves only that set's members; a hook the set does not hold has none.
     case "hook":
-      return (word, tables) => spelled("hook", hookCode(word), tables);
+      return (word, tables) => hookPart(row.set, word, tables);
     case "roleLetter":
       return (word, tables) => spelled("roleLetter", word.pos, tables);
     default:

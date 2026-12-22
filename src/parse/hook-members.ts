@@ -66,6 +66,35 @@ export function hookCode(members: HookMembers): string {
   throw new Error(`a hook word in no hook set: ${JSON.stringify(members)}`);
 }
 
+/**
+ * The name a hook's construction id and its rows give it (`hook.add` for `al`): its member's job in the first set
+ * holding it, as `hookCode` takes that set's code. A job repeated across the sets (`withIt`, `throughThere`) names the
+ * same spelling in each, so no two hooks share a name.
+ */
+export function hookMemberName(members: HookMembers): string {
+  for (const key of KEYS) {
+    const job = members[key];
+    if (job !== undefined) return job;
+  }
+  throw new Error(`a hook word in no hook set: ${JSON.stringify(members)}`);
+}
+
+/** The members an extra-noun hook (a hook prefix's, a hook compound's) is, in every hook set its spelling is in. */
+export const extraNounMembers = (job: MemberJob<"parser.HOOK_EXTRA_NOUN">): HookMembers => hookMembersOfCode(extraNounCode(job));
+
+/**
+ * The key of `HookMembers` a `hook` set of the code table reads (`extraNoun` for `parser.TIME_HOOKS`, which shares its
+ * members), or undefined for a set that is no hook set.
+ */
+export function hookMemberKey(set: string): HookMemberKey | undefined {
+  const key = KEYS.find((k) => HOOK_MEMBER_SETS[k] === set);
+  if (key) return key;
+  return SAME_AS_EXTRA_NOUN.has(set) ? "extraNoun" : undefined;
+}
+
+/** The sets of the code table whose members are `parser.HOOK_EXTRA_NOUN`'s (`same:`). */
+const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
+
 /** The code of an extra-noun hook (a hook prefix's, a hook compound's): its job's default spelling (`al` for `in`). */
 export function extraNounCode(job: MemberJob<"parser.HOOK_EXTRA_NOUN">): string {
   return memberCode("parser.HOOK_EXTRA_NOUN", job);

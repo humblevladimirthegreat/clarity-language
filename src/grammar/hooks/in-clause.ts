@@ -192,33 +192,33 @@ export const grammar = {
     // The three stacked point-back hooks, each in the job `resume`. No `reads`: a `hook.*` row's `reads.classKey` would
     // become the id's table key (classes.ts), and today these ids keep `wordFamily:hook`.
     {
-      id: "hook.aer",
+      id: "hook.onIt",
       idKey: "wordFamily:hook",
       shape: "word",
       summary: "aer resume hook (on it)",
-      slots: [{ root: "ae", endings: ["resume"], job: ["resume"] }],
+      slots: [{ set: "closed.pointBackHook", root: "onIt", job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "A stacked hook with `-r`, such as `aer`, looks first for the latest landmark that a hook with its own vowels named." },
       accept: [{ text: "zazozon vehohel ael blehohel. zalazun vehohel aer.", teach: true }, "zazozon grazal vayebel aer."],
       reject: [],
     },
     {
-      id: "hook.aor",
+      id: "hook.withIt",
       idKey: "wordFamily:hook",
       shape: "word",
       summary: "aor resume hook (with it)",
-      slots: [{ root: "ao", endings: ["resume"], job: ["resume"] }],
+      slots: [{ set: "closed.pointBackHook", root: "withIt", job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "with `-r` you leave the landmark out" },
       accept: [{ text: "zazozon danal aol blabewol varuyol. zalazun varuyol aor.", teach: true }],
       reject: [],
     },
     {
-      id: "hook.uer",
+      id: "hook.throughThere",
       idKey: "wordFamily:hook",
       shape: "word",
       summary: "uer resume hook (through there)",
-      slots: [{ root: "ue", endings: ["resume"], job: ["resume"] }],
+      slots: [{ set: "closed.pointBackHook", root: "throughThere", job: ["resume"] }],
       status: "allowed",
       cite: { anchor: "in-clause-hooks.md#hook-resume", quote: "with `-r` you leave the landmark out" },
       accept: [{ text: "zazozon vowurol uel blohahal. zalazun vowurol uer.", teach: true }, "zazozon vowurol uer."],
@@ -351,11 +351,11 @@ export const grammar = {
         ["z+13 oen z+19 vezuvel.", "z+13 oel z+19 vezuvel."],
       ],
     },
-    // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<form>` in the parser's trace).
+    // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<job>` in the parser's trace).
     {
       id: "rangeMember",
       shape: "word",
-      memberEntries: { oer: { summary: "oer some member, A through B" }, uer: { summary: "uer some member, A up to B, B left out", reader: "`A | some.through-excluding | B` = some one member from A up to B, B left out." }, uar: { summary: "uar some member outside A–B" }, uor: { summary: "uor some member strictly between A and B" }, aor: { summary: "aor the current one, whose turn it is", reader: "`A | some.taking-turns | B` = the current one, whose turn it is, on the walk from A through B (the ones before it have had their turn); under a question it asks which one now (whose turn? which chapter are you on?)." } },
+      memberEntries: { towardThere: { summary: "oer some member, A through B" }, throughThere: { summary: "uer some member, A up to B, B left out", reader: "`A | some.through-excluding | B` = some one member from A up to B, B left out." }, outOfThere: { summary: "uar some member outside A–B" }, againstThere: { summary: "uor some member strictly between A and B" }, withIt: { summary: "aor the current one, whose turn it is", reader: "`A | some.taking-turns | B` = the current one, whose turn it is, on the walk from A through B (the ones before it have had their turn); under a question it asks which one now (whose turn? which chapter are you on?)." } },
       slots: [{ set: "parser.RANGE_MEMBER_CONSTRUCTIONS", job: ["span"] }],
       eachMember: true,
       reads: { class: "detail:range", classKey: "word:rangeMember" },

@@ -4,12 +4,13 @@
  * member takes the next member's spelling.
  */
 import { invariant } from "../assert.js";
-import { citesOf } from "../grammar/expand.js";
+import { citesOf, isKeyedByJob } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { endingCode, isEnding } from "../parse/ending-jobs.js";
+import { memberCode, memberJob } from "../parse/set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
@@ -187,7 +188,9 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
       if (!set || !byMember) continue;
       for (const [member, to] of Object.entries(byMember)) {
         if (to === undefined || to === row.reads?.to) continue;
-        out.push({ set, member, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
+        // A set keyed by job names its member by job (`addToEarlier`); the member held back is its spelling.
+        const spelling = isKeyedByJob(set) ? memberCode(set, memberJob(set, member)) : member;
+        out.push({ set, member: spelling, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
       }
     }
   }
