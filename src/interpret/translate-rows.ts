@@ -307,7 +307,7 @@ function slotOf(body: readonly string[], held: string): string | undefined {
  * A row's rule as `Translator.rule` takes it: the head atom split into its term and kind (`holds(T)` gives `T`,
  * `{ holds(T) }` a choice, `{ maybe(Id) }` a gate, `clash` / `always` / `never` their argument; any other kind
  * the whole atom), `on(Id)` dropped (`rule` adds it), `…k` expanded, the caller's lead before the template's
- * literals, the sign and the wrap applied, and each `holds(..)` (its term) and `never(..)` (the atom) marked a
+ * literals, the sign and the wrap applied, and each `holds(..)` (its term) and `always(..)` or `never(..)` (the atom) marked a
  * premise. The text is compact, as the claim encoder writes (`fits(c(r1),P)`).
  */
 export function fillRule(rule: SolverRule, how: RuleFill = {}): RowRule {
@@ -337,7 +337,7 @@ function fillLiteral(literal: string, body: readonly string[], values: FillValue
     return held[1] ? { atom: `not holds(${term})` } : { atom: `holds(${term})`, premise: term };
   }
   const atom = fill(literal, values, true);
-  return /^never\(/.test(atom) ? { atom, premise: atom } : { atom };
+  return /^(always|never)\(/.test(atom) ? { atom, premise: atom } : { atom };
 }
 
 /** A row's head as a kept function writes it: the term and its body filled, compact, the body's premises marked. */

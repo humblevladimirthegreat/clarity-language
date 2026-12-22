@@ -24,10 +24,14 @@ export type TranslateOptions = {
   asked?: ReadingId | undefined;
   /**
    * Who asks the reading `asked` names, as the log names speakers: its *I* is that speaker's `sp(…)`, so *did I walk?*
-   * asks about the asker's own turns. Unset: the constant `speaker`, which is no turn's speaker.
+   * asks about the asker's own turns. An {@link AskedTurn} asks it as that turn's: its *I*, *you* and *we* are that
+   * turn's. Unset: the constant `speaker`, which is no turn's speaker.
    */
-  asker?: string | undefined;
+  asker?: string | AskedTurn | undefined;
 };
+
+/** The place in the log of the turn a question is asked in, when it asks a statement back in the statement's own turn. */
+export type AskedTurn = { turn: number };
 
 /**
  * A reading left out of the program, as an `unread` part is: the turn is `beyond` for a solver job. Reason `noRow`: a

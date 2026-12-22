@@ -14,6 +14,7 @@ import type { FramePath } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import { universalInstance } from "./steps.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
+import { marginOf } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import type { Ending } from "../parse/types.js";
@@ -115,8 +116,9 @@ const everyList = (frame: Frame, ending: Ending): boolean => {
   return list?.kind === "list" && list.values["series"] === SERIES.everythingBut && list.values["ending"] === ending;
 };
 
+/** Bare *always* or *never*; *almost always* (`wruwul hual`) falls short of it (special-values.md#special-number-as-verb-and-adverb). */
 const restrictor = (series: Series, ending: Ending) => (frame: Frame): boolean =>
-  frame.values["series"] === series && frame.values["ending"] === ending && !frame.occasions?.length;
+  frame.values["series"] === series && frame.values["ending"] === ending && !frame.occasions?.length && !frame.details?.some((d) => marginOf(d)?.name === "almost");
 
 /** A sourced REPORTED: a channel with its own `/b/` source, not a holder's seam host (evidentiality.md#source). */
 const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!frame.hosted && !frame.holderHost;

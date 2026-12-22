@@ -5,6 +5,7 @@ import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
 import { over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
+import { marginWhy } from "./translate-margin.js";
 import { readingPair } from "./translate-pairs.js";
 import { type RuleFill, type FillValues, filledHeads } from "./translate-rows.js";
 import type { Frames, Why, MayOver, Literal, Part } from "./translate-types.js";
@@ -45,6 +46,9 @@ export function frameCombinationWhy(reading: Reading, frames: Frames): Why | und
   const combination = { construction: "frameCombination", reason: "noRow" };
   const kinds = [frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length;
   if (kinds > 1 && !(frames.hinge && frames.universal)) return combination;
+  // Row 94: *almost* or *barely* right before a restrictor.
+  const margin = marginWhy(frames);
+  if (margin) return margin;
   // R2-1 row 8: a hinge beside *because* only as *only because*, `thebem` over `thahum`; contrary to only on a plain claim.
   const onlyBecause = !frames.hinge || (frames.because && pair(frames.hinge, frames.because).rule === "rules" && !becauseDenied(reading));
   // R4b-2: *because* inside a holder's view; R4b-5, R4b-6 (D3, D11): MAY right before or after it; R4b-7 (D12): under

@@ -61,13 +61,15 @@ export const saidTerm = (t: SentenceTerm, sign: 1 | -1 = 1): string => (t.sign *
 
 /**
  * Row 64: the own term of `content`, a sentence that is a term of the reading `ctx` writes (the head comment lists
- * its shapes). A joined sentence that is no group has no row: {@link NoRow}, `noRow clauseJoin`.
+ * its shapes). A joined sentence that is no group has no row: {@link NoRow}, `noRow clauseJoin`. `place`: the role of a
+ * stand-in that points back at `content`, which is no part of the reading, so its group is keyed as the group of a
+ * sentence said in that role is.
  */
-export function sentenceTerm(tr: Translator, content: Reading, ctx: Ctx): SentenceTerm {
+export function sentenceTerm(tr: Translator, content: Reading, ctx: Ctx, place?: string): SentenceTerm {
   const at: Ctx = { ...ctx, reading: content, asserted: false };
   tr.use(...content.frames.filter(standaloneJoin));
   if (content.claim.clauses) {
-    const text = sentenceGroup(tr, content, at);
+    const text = sentenceGroup(tr, content, at, place);
     if (text === undefined) throw new NoRow({ construction: "clauseJoin", reason: "noRow" });
     return { text, sign: 1 };
   }

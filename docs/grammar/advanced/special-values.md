@@ -22,9 +22,9 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
-- #special-values: 1 construction home, 2 rejections, 21 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 2 rejections, 22 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
-- #special-number-as-verb-and-adverb: 3 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 16 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
@@ -54,7 +54,7 @@ In writing, `e`{data-form=form.forceVowel.orExactlyOne} stands for spoken `wa`{d
 <a id="extremum-digitless"></a>
 <a id="infinity"></a>
 <a id="special-numeric-values"></a>
-<!-- Agent summary: No mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). Not words: `gruewal` (`rue`{data-form=form.numberMarker.negativeLabel} takes no exponent or letter), `groewal` (a date, `roe`{data-form=form.numberMarker.labelRank}, takes no digitless exponent), `h_#22,7e3` (nor an exponent with digits). `wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact (default); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wa`{data-form=form.numberWord.exponentUp} → arbitrarily large but finite / near last place; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wu`{data-form=form.numberWord.exponentDown} → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} form; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = a call to the one named by the value (`yrawan`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
+<!-- Agent summary: No mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). Not words: `gruewal` (`rue`{data-form=form.numberMarker.negativeLabel} takes no exponent or letter), `groewal` (a date, `roe`{data-form=form.numberMarker.labelRank}, takes no digitless exponent), `h_#22,7e3` (nor an exponent with digits). `wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact (default); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wa`{data-form=form.numberWord.exponentUp} → arbitrarily large but finite / near last place; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wu`{data-form=form.numberWord.exponentDown} → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair; *barely X* says X, *almost X* says not X), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. Before a restrictor, measured against it: `wruwul hual` *almost always* = not always (whether any one time counts is left open), `wruwul hal` *almost never* = not never, `wrawul har` *hardly ever* = a hair over *sometimes*, so not never. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} form; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = a call to the one named by the value (`yrawan`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (`x#3e2`; taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #special-values | rows bdb93f5cb93b | prose 65a76b2929a3 | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/numeric-prefixes.ts)
@@ -136,14 +136,15 @@ A few cells mean more than the value and the role together predict, such as `hra
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-referential | rows b4467f60e1e9 | prose 2299390097af | confirmed by agent 2026-12-18, prose unchanged
+stamp: #special-referential | rows 5562e6a9e70a | prose 2299390097af | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: special-values.md#special-values
+  solve: fn marginRows | [almost] holds(neg(M)) :- holds(T), on(Id). [barely] holds(M) :- holds(T), on(Id). [almostMark] holds(almost(E, M)) :- on(Id). [barelyMark] holds(barely(E, M)) :- on(Id). [notAlways] clash(always(T)) :- always(T), on(Id). [notAlwaysFits] clash(always(P)) :- always(P), fits(T, P), on(Id). [notNever] clash(never(T)) :- never(T), on(Id). [notNeverFits] clash(never(P)) :- never(P), fits(P, T), on(Id).
+  also cites: special-values.md#special-values, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values
   accept: zazozon gruwul vayebel.
-  teach: zazozon thevum blruwul vowurol. ; zazozon thruwul vehohel.
+  teach: zazozon thevum blruwul vowurol. ; zazozon thruwul vehohel. ; zazozon hruwul vehohel. ; zazozon vowurol wruwul hual.
 -->
 
 <!-- cheat-sheet: numbers -->
@@ -279,8 +280,8 @@ In shorthand, the amount forms are these:
 - `v+e` *increase without bound* and `v-e` *decrease without bound*, with soft `v~+e` *increase a lot but finite* and `v~-e` *decrease a lot but finite*.
 - `v+e-` *nudge up* and `v-e-` *nudge down*: increase or decrease by an arbitrarily small but finite amount. Soft `v~-e-` is *ease down a little*.
 - `h+e` *unboundedly many times*, an unbounded multiplicity, with soft `h~+e` *many times but finite*.
-- `h+e-` *barely*: the action clears one full time by a tiny amount (`zazozon h+e- vehohel.` *Azozon barely sits*). Soft `h~+e-` is *scraped by*: it happened, though with strain.
-- `h-e-` *almost*: the action falls a tiny amount short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*). Soft `h~-e-` is *came close*: it fell short despite a real effort.
+- `h+e-` *barely*: the action clears one full time by a tiny amount (`zazozon h+e- vehohel.` *Azozon barely sits*): it happened. Soft `h~+e-` is *scraped by*: it happened, though with strain.
+- `h-e-` *almost*: the action falls a tiny amount short of one full time (`zazozon h-e- vehohel.` *Azozon almost sits*): it didn't happen. Soft `h~-e-` is *came close*: it fell short despite a real effort.
 
 On `/v/`, the amount is a change. `vrawal` and `vruwal` increase and decrease without bound, soft `vrawam` and `vruwam` change by a lot that is still finite, and `vrawul` and `vruwul` nudge up and down by a hair. Soft `vruwum` is *ease down a little*. As on any `ra`{data-form=form.numberMarker.plus} verb, the object is what changes, or the subject when there is no object:
 
@@ -320,6 +321,8 @@ With `wu`{data-form=form.numberWord.exponentDown}, the count is measured against
 >
 > "Azozon almost sits."
 
+So the two words give opposite answers to *Does Azozon sit?* (`yel zazozon vehohel.`). After *Azozon barely sits* the answer is *yes*, and after *Azozon almost sits* it is *no*.
+
 The ending changes what these two report. With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `hrawul` and `hruwul` measure the margin, a tiny amount over or a tiny amount under. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (written `~`), they report the felt effort instead: `zazozon hrawum vehohel.` is *Azozon managed to sit, just*, and `zazozon hruwum vehohel.` is *Azozon tried hard to sit and didn't quite*. Division into parts keeps its counted form `h-N`.
 
 The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *almost* of a quality: **`wrawul`** is *barely* and **`wruwul`** is *almost*.
@@ -329,9 +332,9 @@ The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *a
 >
 > "An almost angry dog walks."
 
-With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely angry dog walks*.
+With `wrawul` in the same place, `zodozel wrawul gonumul vowurol.` is *a barely angry dog walks*. The barely angry dog is angry, and the almost angry one isn't.
 
-The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does: `zazozon vowurol wruwul hual.` is *Azozon almost always walks*, and `zazozon vowurol wrawul har.` is *Azozon hardly ever walks*.
+The pair also goes right before a [restrictor](restrictors.md#only-when-never-hal), as a degree word does: `zazozon vowurol wruwul hual.` is *Azozon almost always walks*, and `zazozon vowurol wrawul har.` is *Azozon hardly ever walks*. Here the margin is measured against the restrictor. *Almost always* falls short of *always*, so there are times when Azozon doesn't walk, and `zazozon vowurol hual.` is not true. *Hardly ever* is a hair over *sometimes*, so it is not *never*: Azozon does walk now and then. In the same way, *almost never* (`wruwul hal`) is not *never*.
 
 *Almost* can also be about your whole claim. A claim that holds all but a hair is stance, so the word goes on `/th/`: **`thruwul`** is *virtually* or *practically*, and **`thruwum`** is *more or less*. Compare this with *Azozon almost sits* above:
 

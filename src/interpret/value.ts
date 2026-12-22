@@ -20,6 +20,7 @@ import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 
 export type NumberValue =
@@ -143,6 +144,24 @@ function approx(word: LexWord): boolean {
 export function detailNumber(detail: Detail): LexWord | undefined {
   if (detail.label) return detail.label;
   return detail.words.length === 1 && wordStem(detail.words[0]!) ? detail.words[0] : undefined;
+}
+
+/** A tiny amount over or under the word it grades, by the ending: `-l` measures the margin, `-m` reports the effort. */
+export type Margin = { name: "almost" | "barely"; ending: "concrete" | "abstract" };
+
+/**
+ * The margin a detail states (special-values.md#special-number-as-verb-and-adverb): `hruwul` / `wruwul` *almost*, the
+ * digitless negative exponent on `ru`, and `hrawul` / `wrawul` *barely*, on `ra`. Only on `/h/` and `/w/`, where the
+ * amount is measured against the claim or the word after it.
+ */
+export function marginOf(detail: Detail): Margin | undefined {
+  const word = detail.words.length === 1 && !detail.hosted && !detail.details?.length ? detail.words[0] : undefined;
+  const stem = word && wordStem(word);
+  if (!stem || stem.groups.length || stem.digitlessExp !== "e-" || (word.pos !== ROLE.adverb && word.pos !== ROLE.nextDescriber)) return undefined;
+  if (word.ending !== ENDING.concrete && word.ending !== ENDING.abstract) return undefined;
+  const marker = MARKERS[stem.marker];
+  if (marker !== "scalar-" && marker !== "scalar+") return undefined;
+  return { name: marker === "scalar-" ? "almost" : "barely", ending: word.ending };
 }
 
 /** A term's own number word: a number term, or a predicate number the reader keeps as a word. */

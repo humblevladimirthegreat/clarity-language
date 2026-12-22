@@ -17,6 +17,7 @@
  *
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
+import { invariant } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { plainWords, verbContent, type TermSite } from "./match.js";
@@ -25,7 +26,7 @@ import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, memberList, throughAntecedent, type ListTerm } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, wordStem, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -42,6 +43,7 @@ import { although, expectationHolder } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
+import { bareClaims, marginRows } from "./translate-margin.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -191,20 +193,39 @@ export class Translator {
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
   readonly plainTerms = new Map<ReadingId, string>();
 
-  constructor(readonly options: TranslateOptions) {}
+  constructor(
+    readonly options: TranslateOptions,
+    /** The log's entries, when they are given. */
+    readonly entries: readonly LogEntry[] = [],
+  ) {}
 
   /**
    * A reading's turn persons (`turnPersons`): the constants when the turn is not known (a question), but for the asked
-   * reading's speaker, nested readings too, which is its asker's `sp(…)` when `TranslateOptions.asker` names one.
+   * reading's, nested readings too, when `TranslateOptions.asker` names one: the asker's `sp(…)` as its speaker, or every
+   * person of the turn it is asked in.
    */
   persons(reading: Reading | ReadingId): TurnPersons {
     const id = (typeof reading === "string" ? reading : reading.id).split("/")[0]!;
-    const at = this.turnOf.get(id);
+    const at = this.turnOf.get(id) ?? this.askedIn(id);
     const persons = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
-    const { asked, asker } = this.options;
+    const { asker } = this.options;
+    return !at && typeof asker === "string" && this.isAsked(id) ? { ...persons, speaker: speakerId(asker) } : persons;
+  }
+
+  /** Whether `id`, a top-level reading's, is the asked reading's. */
+  isAsked(id: ReadingId): boolean {
+    const { asked } = this.options;
     // The asked reading is `?<id>` (solve-questions.ts `prepare`); a reading nested in it keeps `<id>/…` (a dependent's).
-    const isAsked = asked !== undefined && (id === asked || `?${id}` === asked);
-    return !at && asker !== undefined && isAsked ? { ...persons, speaker: speakerId(asker) } : persons;
+    return asked !== undefined && (id === asked || `?${id}` === asked);
+  }
+
+  /** The log turn the asked reading is asked in (`AskedTurn`); undefined for any other reading, and with no such turn. */
+  askedIn(id: ReadingId): { entry: LogEntry; turn: number } | undefined {
+    const { asker } = this.options;
+    if (typeof asker !== "object" || !this.isAsked(id)) return undefined;
+    const entry = this.entries[asker.turn];
+    invariant(entry, `the turn a question is asked in is in the log (${asker.turn})`);
+    return { entry, turn: asker.turn };
   }
 
   /** The speaker of a reading's turn as a term (`sp("a")`), or the constant `speaker` when the turn is not known. */
@@ -317,13 +338,13 @@ export class Translator {
         // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
         // said of the person. With no event in the log it is the pronoun's own constant, below.
         if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${roleCode(t.values["part"] as RoleJob)})`;
-        // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked reading's claim, nested and not
-        // claimed again, as the forward stand-in's dependent is written.
+        // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
+        // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
         const content = back?.to ? this.byId.get(back.to) : undefined;
         if (back && content && content !== ctx.reading) {
           this.use(back);
-          return `cl(${this.claim(content.claim, { ...ctx, reading: content, asserted: false })})`;
+          return `cl(${saidTerm(sentenceTerm(this, content, ctx, place))})`;
         }
         return `pro(${ctx.id},${str(t.word.raw)})`;
       }
@@ -465,7 +486,8 @@ export class Translator {
       // `kd(K, w(D, ..))` as a hook-held landmark's kind does, so *is Azozon* and *is Emezen* stay apart.
       // An adjective graded by `wewem` claims only the match (relations.md#likeness): `kd(K, w(Likeness))`,
       // so *about as big as a house* never answers *is big*.
-      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness") : []));
+      // Row 94: so does one *almost* or *barely* so (`zazozon wruwul gonumul.`), its margin in place of the likeness.
+      const likeness = t.details.flatMap((d) => (d.key === "slot:adj" ? (d.details ?? []).filter((l) => l.key === "slot:likeness" || marginOf(l)) : []));
       const held = [...t.details.filter((d) => d.hosted), ...likeness];
       if (held.length) return `kd(${thingKind(this, t)},w(${held.map((d) => this.detail(d, ctx)).join(",")}))`;
       return thingKind(this, t);
@@ -939,6 +961,12 @@ export class Translator {
     // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
     const recast = recastRows(this, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
     if (recast !== true) return recast;
+    // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
+    for (const h of heads) {
+      if (h.sign < 0) continue;
+      marginRows(this, reading, h.text, h.claim, ctx);
+      if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
+    }
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
@@ -1311,7 +1339,10 @@ export class Translator {
         }
         const skipped = group.some((l) => excepted(this, reading.id, l).includes(s.get(l)!.text));
         if (skipped) continue;
-        poolClaim(this, reading, this.claim(claim, { ...ctx, subst: s }), c, 1);
+        const text = this.claim(claim, { ...ctx, subst: s });
+        poolClaim(this, reading, text, c, 1);
+        // Row 94: each member almost or barely does it.
+        marginRows(this, reading, text, claim, { ...ctx, subst: s }, c);
       }
     }
   }
@@ -1378,7 +1409,7 @@ export class Translator {
  */
 export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogEntry[] | undefined }, options: TranslateOptions = {}): Translation {
   const readings = normalize(log.readings);
-  const t = new Translator(options);
+  const t = new Translator(options, log.entries);
   // The turn's speaker (a say word's `-m` on `v`, `uwen` in a role), from the log's entries when given.
   (log.entries ?? []).forEach((entry, turn) => {
     for (const r of entry.readings) {

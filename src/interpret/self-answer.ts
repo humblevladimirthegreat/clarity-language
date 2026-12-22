@@ -7,6 +7,7 @@ import { formOfJob } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { blankSites } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
@@ -120,13 +121,12 @@ export function checkedDenialOf(text: string, reading: Reading): string | undefi
 
 /**
  * One question after one turn, in a fresh log: the verdict (`SelfVerdict`; `want` is the right one), undefined when the
- * parser rejects the turn alone (an example the corpus reads only in its context). The question's *I* is the turn's
- * speaker (`SolveOptions.asker`), but it reads as a turn of its own, so no frame the turn carries (a holder, a
- * supposition) carries into it.
+ * parser rejects the turn alone (an example the corpus reads only in its context) or its question asks for a blank. The question is asked in
+ * the turn's place (`SolveOptions.asker`), so its *I*, *you* and *we* are the turn's,
+ * but it reads as a turn of its own, so no frame the turn carries (a holder, a supposition) carries into it.
  */
 async function ask(turn: string, question: string, want: SolveVerdict, tables: ClassifyTables): Promise<SelfVerdict | undefined> {
-  const speaker = "speaker";
-  const log = buildLog([{ speaker, at: 0, text: turn }], tables);
+  const log = buildLog([{ speaker: "speaker", at: 0, text: turn }], tables);
   if (log.rejected.length || !log.readings.length) return undefined;
   let read: Reading | undefined;
   try {
@@ -137,7 +137,9 @@ async function ask(turn: string, question: string, want: SolveVerdict, tables: C
     return "error";
   }
   if (!read) return "error";
-  const answer = await follows(log, read, { lexicon: tables, asker: speaker });
+  // `har` after `yel` asks *when?* (fill-ask-jobs.md#when), so the statement has no yes/no question of its own.
+  if (blankSites(read.claim).length) return undefined;
+  const answer = await follows(log, read, { lexicon: tables, asker: { turn: 0 } });
   if (answer.verdict === want) return want;
   const turnIds = new Set(log.readings.map((r) => r.id));
   return answer.left.some((l) => turnIds.has(l.reading)) ? "left" : answer.verdict;

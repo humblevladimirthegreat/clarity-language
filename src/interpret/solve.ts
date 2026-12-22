@@ -25,7 +25,7 @@ import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
-import { type LeftOut, type Translation } from "./translate-types.js";
+import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
@@ -49,9 +49,10 @@ export type SolveOptions = {
   maxBytes?: number;
   /**
    * Who asks, as the log names speakers: the question's *I* is that speaker's (`TranslateOptions.asker`), so *did I
-   * walk?* asks about the asker's own turns. Unset: the question's *I* is no turn's speaker.
+   * walk?* asks about the asker's own turns. An `AskedTurn` asks the question as that turn's, its *you* and *we* too.
+   * Unset: the question's *I* is no turn's speaker.
    */
-  asker?: string;
+  asker?: string | AskedTurn;
 };
 
 /**

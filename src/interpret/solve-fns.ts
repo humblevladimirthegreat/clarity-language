@@ -16,6 +16,7 @@ import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
 import { soResult } from "./translate-result.js";
+import { marginRows } from "./translate-margin.js";
 import { memberClaimsOf } from "./translate-members.js";
 import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
@@ -58,6 +59,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   groundsOf,
   hinge,
   hits,
+  marginRows,
   memberClaimsOf,
   motiveRow,
   phaseOf,

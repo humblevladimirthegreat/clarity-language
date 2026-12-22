@@ -103,6 +103,13 @@ describe("self-answer counts", () => {
     assert.ok(formatCounts(counts).includes("self-answer, tried: asserted 3, denied 1; missed: 1"));
   });
 
+  it("asks each statement in its own turn, so its *I*, *you* and *we* answer themselves", async () => {
+    const examples = ["zuwen vowurol.", "zawan vowurol.", "zayan vowurol.", "yazozon zawan vowurol.", "zawan vebal hal thevumayan."].map(example);
+    const { tried, misses } = await checkSelfAnswer(examples, tables);
+    assert.equal(tried.asserted, examples.length);
+    assert.deepEqual(misses.filter((m) => m.check === "asserted"), []);
+  });
+
   it("diffs the self-answer tables, an old save without them counting as zero", () => {
     const after = { kept: 1, left: {}, unused: {}, threw: {}, tried: { asserted: 1 }, self: { "asserted:unknown plain": 1 } };
     assert.deepEqual(

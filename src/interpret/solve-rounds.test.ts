@@ -644,6 +644,26 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
     assert.equal(await said(lk("lk33"), "yel zalazun valom durl vehohel."), "yes");
   });
 
+  it("a stand-in pointing back at a denied or a joined sentence holds the sentence's own term, as one said after the stand-in is", async () => {
+    const back = (first: string) => logOf([`${first} zazozon vezuyol darth.`].map((text) => ({ speaker: "a", at: 0, text })), tables);
+    const denied = back("zalazun vehohel vul.");
+    assert.equal(await said(denied, "yel zazozon vezuyol darm zalazun vehohel vul."), "yes");
+    assert.equal(await said(denied, "yel zazozon vezuyol darm zalazun vehohel."), "unknown");
+    assert.match(translate(denied, { lexicon: tables }).program, /^holds\(ezuyo\(z\(azozo\),d\(cl\(neg\(ehohe\(z\(alazu\)\)\)\)\)\)\)/m);
+    const joined = back("zalazun vehohel xal zahelan veruvol.");
+    assert.equal(await said(joined, "yel zazozon vezuyol darm zalazun vehohel xal zahelan veruvol."), "yes");
+    assert.equal(await said(joined, "yel zazozon vezuyol darm zalazun vehohel."), "unknown");
+  });
+
+  it("row 50: a `xan` step to or from a denied clause writes no `then`, as `xun` writes none", async () => {
+    const seq = (text: string) => logOf([{ speaker: "a", at: 0, text }], tables);
+    for (const text of ["zazozon vehohel vul xan zalazun vowurol.", "zazozon vehohel xan zalazun vowurol vul."]) {
+      assert.doesNotMatch(translate(seq(text), { lexicon: tables }).program, /then\(/, text);
+      assert.equal(await said(seq(text), `yel ${text}`), "yes", text);
+    }
+    assert.equal(await said(seq("zazozon vehohel xan zalazun vowurol vul."), "yel zazozon vehohel xun zalazun vowurol."), "yes");
+  });
+
   it("row 64: lk50, lk51, a speech-act verb holds the sentence after it, which is not claimed", async () => {
     assert.equal(await said(lk("lk50"), "yel zazozon varn zalazun vehohel."), "yes");
     assert.equal(await said(lk("lk50"), "yel zazozon varn zahelan vehohel."), "unknown");
