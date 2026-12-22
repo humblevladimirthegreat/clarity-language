@@ -153,34 +153,36 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/closed-roots.ts": {},
   "src/parse/gloss-inverse.ts": {},
   // The lookups of a closed form by its set and job in the tables' inventory, never the default inventory itself.
-  "src/forms/inventory.ts": { names: ["codeOfJob", "codesOf", "formOfJob", "formsOfJobs", "jobOfCodeIn", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
+  "src/forms/inventory.ts": { names: ["codeOfJob", "formOfJob", "formsOfJobs", "jobOfCodeIn", "jobOfForm", "jobOfFormIn", "membersByJob", "perInventory"], typeNames: ["FormInventory", "SetForms"] },
   // A word's code and the default spelling of its job: the realizer builds each word in codes and never spells a part
   // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
-  // The two types of a form, and the functions that start one.
+  // The two types of a form: the realizer starts neither (`asSpelling`, `asCode`).
   // The parts a built word is a sequence of: the realizer hands the word to a gloss lookup and never joins its codes.
-  "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
-  "src/forms/spelling.ts": { names: ["asCode", "defaultSpelling"], typeNames: ["Code", "Spelling"] },
-  "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "hookCodeKeyed"] },
+  "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "codePart", "textParts", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
+  "src/forms/spelling.ts": { typeOnly: true },
+  "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "codeOfText", "codeSets"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series, and a degree word's from its job (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
     names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
     typeNames: ["MorphGlossContext"],
   },
-  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookGloss", "hookedJoinCodeLabel", "fenceJoinLabel", "namedInPackage"] },
+  "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookLabel", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
   "src/interpret/reply.ts": { names: ["spell", "checkLine"], typeNames: ["Draft", "LineCheck"] },
   // The grammar's rows, which `rows.ts` reads for the canonical choices they state (realizer.md#canonical-choices).
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
   "src/grammar/expand.ts": { names: ["expandFiles"] },
   "src/grammar/types.ts": { typeOnly: true },
   // A word ending named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
-  "src/parse/ending-jobs.ts": { names: ["ENDING", "endingCode", "isEnding"] },
+  "src/parse/ending-jobs.ts": { names: ["ENDING", "endingCode", "endingText", "isEnding"] },
   // A join series named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
-  "src/parse/series-jobs.ts": { names: ["SERIES", "seriesCode", "isSeries"], typeNames: ["Series"] },
+  "src/parse/series-jobs.ts": { names: ["SERIES", "seriesCode", "seriesText", "isSeries"], typeNames: ["Series"] },
   // A closed word, overlay sense, pronoun or hook named by its set's job, and its code letters (grammar-tables.md#code-table).
-  "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberCode", "memberOfCode"], typeNames: ["MemberJob"] },
+  "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberText", "memberOfCode"], typeNames: ["MemberJob"] },
+  // A hook named by its column and ending, and a hook table read by them, never by a hook's letters (grammar-tables.md#code-table).
+  "src/parse/hook-members.ts": { names: ["hookColumnOfText", "hookLabels", "hookMembersOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
   // A word's role named by its job, and its code letters for a gloss leaf built in codes (grammar-tables.md#code-table).
-  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "isRole"], typeNames: ["RoleJob"] },
+  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "roleText", "isRole"], typeNames: ["RoleJob"] },
   // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
   "src/parse/leaf-front.ts": {
     names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
