@@ -30,7 +30,7 @@ import { ROLE, roleCode } from "../parse/role-jobs.js";
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };
 
-export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler" | "stepRefused" | "standingLoop" | "firingCap";
+export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler" | "stepRefused" | "standingLoop" | "firingCap" | "ask";
 
 /** A line the interpreter shows: spelled and parsed. A *why* reply carries `because` and no line. */
 export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss?: string; because?: string[] };

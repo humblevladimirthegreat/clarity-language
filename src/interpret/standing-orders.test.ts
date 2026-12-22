@@ -244,16 +244,17 @@ describe("standing orders: past the log's window (window 1)", () => {
 });
 
 describe("standing orders: plan", () => {
-  it("plan shows the body that a firing runs, with no condition node and no holds call", () => {
+  it("plan shows the body that a firing runs, with no condition node and no holds call", async () => {
     const texts = [IF_SITS, WHILE_SITS, ALWAYS, RAIN];
-    const got = texts.map((text) => {
+    const got: unknown[] = [];
+    for (const text of texts) {
       let holds = 0;
       const t = toy();
       const session = createSession({ ...t.session.host, holds: () => (holds++, []) }, tables);
       const read = readQuestion(emptyLog(), text, tables);
-      const node = plan(read[0]!, session, { turn: read });
-      return [text, node.kind, t.calls.length, holds];
-    });
+      const node = await plan(read[0]!, session, { turn: read });
+      got.push([text, node.kind, t.calls.length, holds]);
+    }
     assert.deepEqual(
       got,
       texts.map((text) => [text, "step", 0, 0]),

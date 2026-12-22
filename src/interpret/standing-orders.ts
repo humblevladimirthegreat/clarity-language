@@ -209,9 +209,13 @@ async function dueOrders<E>(session: Session<E>, state: StandingState, first: bo
   return due;
 }
 
-/** Run one order's body through the evaluator; a once-order is then spent. */
+/**
+ * Run one order's body through the evaluator; a once-order is then spent. A step that asks the person is dropped at
+ * once, and the firing refused with the question's `about`: no turn of the person's gave it, so none replies to it.
+ */
 async function fire<E>(order: StandingOrder, session: Session<E>, state: StandingState): Promise<Firing<E>> {
   const done = await evaluate<E>(order.reading, session);
+  if (done.asked) await done.asked.drop();
   if (order.trigger.kind === "once") {
     state.spent.add(order.key);
     state.last.delete(order.key);
@@ -249,7 +253,7 @@ export async function checkStanding<E>(session: Session<E>, options: { given?: n
     const due = await dueOrders(session, state, round === 0, options.given);
     if (!due.length) break;
     for (const order of due) {
-      const pair = `${order.key} ${referentsOf(plan<E>(order.reading, session), ids)}`;
+      const pair = `${order.key} ${referentsOf(await plan<E>(order.reading, session), ids)}`;
       const first = fired.get(pair);
       if (first !== undefined) return stop("standingLoop", [...new Set(out.slice(first).map((f) => f.key))]);
       if (out.length >= MAX_FIRINGS) return stop("firingCap", []);

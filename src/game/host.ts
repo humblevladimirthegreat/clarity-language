@@ -6,7 +6,7 @@
  */
 import { assertNever } from "../assert.js";
 import type { LexWord, RolePart } from "../parse/types.js";
-import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
+import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type ReferCtx, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
 import { defaultVerdict, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
@@ -223,7 +223,8 @@ function asReferent(res: Resolution): Referent<EntityId> {
 const callFrames = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "call" && f.party);
 const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "place" && d.hosted && d.words[0]);
 
-export type GameHost = Host<EntityId>;
+/** The wizard's host. Its `refer` answers at once: the engine checks a scene line's roles with it (engine.ts). */
+export type GameHost = Omit<Host<EntityId>, "refer"> & { refer: (term: Term, ctx: ReferCtx<EntityId>) => Referent<EntityId> };
 
 /** The roles of a command step the evaluator already referred, and its first place detail's landmark when it gave one. */
 type Given = Partial<Record<ClaimRole, EntityId>> & { place?: EntityId };

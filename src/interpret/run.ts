@@ -19,9 +19,28 @@ import { invariant } from "../assert.js";
 import { SERIES } from "../parse/series-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
+import { parseWithTables } from "../parse/parse-core.js";
 import { ask, type Match } from "./ask.js";
-import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type ConditionResult, type Referred, type StepResult } from "./evaluate.js";
-import { blankSites, composes, composesDetail, isTimeHinge, passThrough, thenNotVerb, type Bound, type Effect, type FillAnswer, type Held, type Host, type Session, type Verdict } from "./host.js";
+import { evaluate, conditionHinges, eachRoles, joinMembers, joinReadings, stepVerb, type Asked, type ConditionResult, type Evaluation, type Referred, type StepResult } from "./evaluate.js";
+import {
+  blankSites,
+  composes,
+  composesDetail,
+  firstPlace,
+  isTimeHinge,
+  passThrough,
+  thenNotVerb,
+  type Answer,
+  type Bound,
+  type ClaimRole,
+  type Effect,
+  type FillAnswer,
+  type Held,
+  type Host,
+  type Question,
+  type Session,
+  type Verdict,
+} from "./host.js";
 import { appendTurn, emptyLog, readQuestion, ruleBroken, type RuleBroken } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
@@ -42,7 +61,7 @@ import {
 } from "./reply.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 export type Outcome = "parse" | "beyond" | "refused" | "ok";
 
@@ -103,6 +122,15 @@ export type TurnResult = RuleBroken & {
   steps: StepResult[];
   /** The standing orders that fired after the turn, in log order, each with its own steps (standing-orders.ts). */
   firings: Firing[];
+  /**
+   * The question a step asked the person, which ended the turn: the command waits on the next turn's reply (the
+   * session's `pending`), and its reading is `refused` with the question's `about` until then.
+   */
+  asked?: { reading: ReadingId; question: Question<unknown> };
+  /** The command this turn replied to: its result is among `readings`, with what ran from the step that asked. */
+  resumed?: ReadingId;
+  /** The command this turn did not reply to: it, and the rest of its turn, were dropped with no host call. */
+  dropped?: ReadingId;
 };
 
 /** A session with a host: its log starts empty, with the host's re-parse window. */
@@ -272,11 +300,16 @@ async function command<E>(
   session: Session<E>,
   turn: readonly Reading[],
   referred: Referred,
-): Promise<ReadingResult | BeyondPart[]> {
+): Promise<{ result: ReadingResult; asked?: Asked<E> } | BeyondPart[]> {
   const late = commandBeyond(reading, force, session.host).filter((p) => p.kind === "verb" || p.kind === "handler");
   if (late.length) return late;
-  if (isStanding(reading) || withdraws(reading)) return { reading, force, outcome: "ok", effects: [], replies: [], steps: [] };
+  if (isStanding(reading) || withdraws(reading)) return { result: { reading, force, outcome: "ok", effects: [], replies: [], steps: [] } };
   const done = await evaluate(reading, session, { turn, text, referred });
+  return { result: commandResult(reading, force, done), ...(done.asked ? { asked: done.asked } : {}) };
+}
+
+/** A command's result, from its evaluation (or what ran of it since it resumed). */
+function commandResult<E>(reading: Reading, force: Force, done: Evaluation<E>): ReadingResult {
   return {
     reading,
     force,
@@ -287,6 +320,101 @@ async function command<E>(
     steps: done.steps,
     conditions: done.conditions,
   };
+}
+
+/** A turn's dispatch state: its readings, its line (replies are checked after it), and the terms its steps referred. */
+type Turn = { readings: readonly Reading[]; text: string; referred: Referred };
+
+/**
+ * A command waiting on the person's reply to a step's question (interpreter-hosts.md#the-host): the turn it was given
+ * in, and its place there (`index`). The next turn that parses replies to it, and the walk goes on, then the rest of
+ * that turn; or it does not, and the command and the rest of its turn are dropped.
+ */
+export type Pending<E> = Turn & { sentence: Reading; index: number; asked: Asked<E> };
+
+/**
+ * Dispatch a turn's questions and commands from `from` on, in text order. A command whose step asks the person ends
+ * the turn there: it is kept as the session's `pending`, with the readings after it.
+ */
+async function dispatch<E>(turn: Turn, from: number, session: Session<E>, results: (ReadingResult | undefined)[], late: BeyondPart[]): Promise<void> {
+  for (let i = from; i < turn.readings.length; i++) {
+    const reading = turn.readings[i]!;
+    const force = forceOf(reading)!;
+    if (force === "statement" || force === "said") continue;
+    if (force === "question") {
+      results[i] = await question(reading, turn.text, session);
+      continue;
+    }
+    const out = await command(reading, force, turn.text, session, turn.readings, turn.referred);
+    if (Array.isArray(out)) {
+      late.push(...out);
+      continue;
+    }
+    results[i] = out.result;
+    if (out.asked) {
+      session.pending = { ...turn, sentence: reading, index: i, asked: out.asked };
+      return;
+    }
+  }
+}
+
+/**
+ * A short reply: a turn of one sentence with no verb of its own, which the reader reads as the sentence before with its
+ * words put in (fill-ask-jobs.md#short-replies). The reading holds the whole sentence, so the turn's own parse says:
+ * alone, it is rejected for having no sentence before it to answer.
+ */
+function isShortReply(text: string, reading: Reading, tables: ClassifyTables): boolean {
+  if (!reading.claim.verb) return false;
+  try {
+    parseWithTables(text, tables, { afterSentence: true });
+    return false;
+  } catch (error) {
+    if (!isParseRejection(error)) throw error;
+    return ruleBroken(error).rejection === "shortReplyNoSentence";
+  }
+}
+
+/**
+ * The term a short reply puts in the asked role: the reply says the command again, so the step's reading is found in
+ * it at the step's place in the command's clause join; the place (`/b/` with no role term) is its first place detail's landmark.
+ */
+function replyTerm(reply: Reading, asked: Asked<unknown>, role: ClaimRole): { reading: Reading; term: Term } | undefined {
+  const { step, sentence } = asked;
+  const members = (r: Reading): Reading[] => {
+    const group = r.claim.clauses ? joinMembers(r.claim.clauses) : undefined;
+    return group ? joinReadings(group) : [];
+  };
+  const at = step === sentence ? reply : members(reply)[members(sentence).indexOf(step)];
+  if (!at || stepVerb(at, reply)?.root !== stepVerb(step, sentence)?.root) return undefined;
+  const term = at.claim.roles[role] ?? (role === ROLE.extraNoun ? firstPlace(at.claim)?.hosted : undefined);
+  return term ? { reading: at, term } : undefined;
+}
+
+/**
+ * The person's answer, when the turn replies to the waiting question: *may I?* takes a polar word on the command's
+ * turn, `yaol` or `yuol`; *which?* a short reply whose term in the asked role (or what the host's `pick` finds) refers to
+ * one of the candidates. Undefined for any other turn, which drops the command.
+ */
+async function replyTo<E>(waiting: Pending<E>, read: readonly Reading[], text: string, session: Session<E>): Promise<Answer<E> | undefined> {
+  const reply = read.length === 1 ? read[0]! : undefined;
+  if (!reply) return undefined;
+  const { question } = waiting.asked;
+  if (question.kind === "may") {
+    // The polar word reaches the sentence right before it: the last of the waiting turn, which may come after the command.
+    const polar = reply.links.find((l) => l.kind === "polar" && waiting.readings.some((r) => r.id === l.to));
+    const word = polar?.values?.["gloss"];
+    return word === "yes" ? { kind: "may", yes: true } : word === "no" ? { kind: "may", yes: false } : undefined;
+  }
+  if (!isShortReply(text, reply, session.tables)) return undefined;
+  let entity: E | undefined;
+  if (question.pick) entity = await question.pick(reply, session);
+  else if (question.role && session.host.refer) {
+    const found = replyTerm(reply, waiting.asked as Asked<unknown>, question.role);
+    const referent = found ? await session.host.refer(found.term, { reading: found.reading, role: question.role, session }) : undefined;
+    const fits = referent?.kind === "one" ? [referent.entity] : referent?.kind === "several" ? referent.entities.filter((e) => question.candidates.includes(e)) : [];
+    if (fits.length === 1) entity = fits[0];
+  }
+  return entity !== undefined && question.candidates.includes(entity) ? { kind: "which", entity } : undefined;
 }
 
 /**
@@ -311,14 +439,14 @@ export function defaultVerdict(question: Reading, matches: readonly Match[], hel
   return { kind: "unknown", because: [] };
 }
 
-/** The referents of a question's roles that are not blanks. */
-function boundOf<E>(reading: Reading, session: Session<E>): Bound<E> {
+/** The referents of a question's roles that are not blanks, each `refer` awaited in role order. */
+async function boundOf<E>(reading: Reading, session: Session<E>): Promise<Bound<E>> {
   const out: Bound<E> = {};
   const refer = session.host.refer;
   if (!refer) return out;
   for (const role of CLAIM_ROLES) {
     const term = reading.claim.roles[role];
-    if (term && term.kind !== "blank") out[role] = refer(term, { reading, role, side: "query", session });
+    if (term && term.kind !== "blank") out[role] = await refer(term, { reading, role, side: "query", session });
   }
   return out;
 }
@@ -331,7 +459,7 @@ function boundOf<E>(reading: Reading, session: Session<E>): Bound<E> {
 export async function askVerdict<E>(reading: Reading, session: Session<E>): Promise<{ matches: Match[]; held: Held[]; verdict: Verdict }> {
   const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
-  const held = host.holds?.(reading.claim, boundOf(reading, session)) ?? [];
+  const held = host.holds ? host.holds(reading.claim, await boundOf(reading, session)) : [];
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   return { matches, held, verdict };
 }
@@ -389,11 +517,25 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     return { outcome: "parse", error: error.message, ...ruleBroken(error), ...empty };
   }
   if (!read.length) return { outcome: "parse", error: "the turn holds no sentence", ...empty };
+  // A command waiting on a step's question: this turn replies to it, or drops it (a turn that does not parse keeps it).
+  const waiting = session.pending;
+  delete session.pending;
+  let reply: { waiting: Pending<E>; answer: Answer<E> } | undefined;
+  let dropped: { dropped: ReadingId } | undefined;
+  const drop = async (): Promise<void> => {
+    if (!waiting) return;
+    await waiting.asked.drop();
+    dropped = { dropped: waiting.sentence.id };
+  };
   const grounded = groundedConditions(read);
   const beyond = [...read.flatMap((r) => beyondBefore(r, host)), ...grounded.beyond];
-  if (beyond.length) return { ...empty, outcome: "beyond", beyond };
-  // A sentence a command asks as its condition is not told (decision 3, bounded-evaluator plan).
-  const told = (r: Reading): boolean => isTold(forceOf(r)) && !grounded.ids.has(r.id);
+  if (beyond.length) {
+    await drop();
+    return { ...empty, outcome: "beyond", beyond, ...dropped };
+  }
+  // A sentence a command asks as its condition is not told (decision 3, bounded-evaluator plan); nor is a reply, which
+  // answers a step's question and claims nothing of its own.
+  const told = (r: Reading): boolean => !reply && isTold(forceOf(r)) && !grounded.ids.has(r.id);
 
   let readings = read;
   let logged: Session<E>["log"] | undefined;
@@ -401,6 +543,7 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   if (!grounded.ids.size) {
     const log = appendTurn(session.log, { speaker: session.speaker, at: session.at, text }, tables);
     if (log.rejected.length > session.log.rejected.length) {
+      if (waiting) session.pending = waiting;
       const last = log.rejected[log.rejected.length - 1]!;
       return { outcome: "parse", error: last.error, ...(last.rejection ? { rejection: last.rejection } : {}), ...(last.anchor ? { anchor: last.anchor } : {}), ...empty };
     }
@@ -409,6 +552,10 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     logged = log;
     readings = entry.readings;
   }
+  // The reply is read as logged: a polar word's link names the logged sentence it answers.
+  const answer = waiting && logged ? await replyTo(waiting, readings, text, session) : undefined;
+  if (waiting && answer) reply = { waiting, answer };
+  else await drop();
 
   // Statements (and turn words that make no claim) first: `told` runs before the turn is logged, and a refusal keeps the turn out of the log.
   const results: (ReadingResult | undefined)[] = readings.map((reading) => {
@@ -426,26 +573,42 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
   }
 
   const late: BeyondPart[] = [];
-  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
-  const referred: Referred = new Map();
-  for (const [i, reading] of readings.entries()) {
-    const force = forceOf(reading)!;
-    if (force === "statement" || force === "said") continue;
-    if (force === "question") results[i] = await question(reading, text, session);
-    else {
-      const out = await command(reading, force, text, session, readings, referred);
-      if (Array.isArray(out)) late.push(...out);
-      else results[i] = out;
-    }
+  if (reply) {
+    // The reply goes on with the command it answers, from the step that asked, then the rest of that command's turn.
+    const { waiting: was, answer } = reply;
+    const resumed: (ReadingResult | undefined)[] = [];
+    const done = await was.asked.resume(answer);
+    resumed[was.index] = commandResult(was.sentence, forceOf(was.sentence)!, done);
+    if (done.asked) session.pending = { ...was, asked: done.asked };
+    else await dispatch(was, was.index + 1, session, resumed, late);
+    return endTurn(resumed, late, session, given, { resumed: was.sentence.id });
   }
+  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
+  await dispatch({ readings, text, referred: new Map() }, 0, session, results, late);
+  return endTurn(results, late, session, given, dropped ?? {});
+}
+
+/**
+ * The end of a logged turn: its results put together, then the standing orders checked. A logged turn's orders are
+ * kept, and a trigger the log meets fires, whatever the turn's own outcome; a turn that returned before this was not
+ * logged, so it gave no order to keep. A question left waiting on the session is this turn's: every turn that parses
+ * takes the one before it.
+ */
+async function endTurn<E>(
+  results: readonly (ReadingResult | undefined)[],
+  late: BeyondPart[],
+  session: Session<E>,
+  given: number | undefined,
+  extra: Pick<TurnResult, "resumed" | "dropped">,
+): Promise<TurnResult> {
   const done = results.filter((r): r is ReadingResult => r !== undefined);
   const effects = done.flatMap((r) => r.effects);
   const replies = done.flatMap((r) => r.replies);
   const steps = done.flatMap((r) => r.steps ?? []);
-  // A logged turn's orders are kept, and a trigger the log meets fires, whatever the turn's own outcome; a turn that
-  // returned before this was not logged, so it gave no order to keep.
   const firings = (await checkStanding<E>(session, given !== undefined ? { given } : {})) as Firing[];
-  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings };
+  const pending = session.pending;
+  const asked = pending ? { asked: { reading: pending.sentence.id, question: pending.asked.question as Question<unknown> } } : {};
+  if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings, ...asked, ...extra };
   const outcome: Outcome = done.some((r) => r.outcome === "refused") ? "refused" : "ok";
-  return { outcome, beyond: [], readings: done, effects, replies, steps, firings };
+  return { outcome, beyond: [], readings: done, effects, replies, steps, firings, ...asked, ...extra };
 }

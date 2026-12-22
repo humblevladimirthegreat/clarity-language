@@ -19,6 +19,7 @@ import { detailNumber } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
 import type { Ending } from "../parse/types.js";
+import type { Pending } from "./run.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
 export type Referent<E> = { kind: "one"; entity: E } | { kind: "several"; entities: E[] } | { kind: "none" };
@@ -99,16 +100,42 @@ export type Action<E> = {
    * and-list there, or a referent the landmark points back to. Unset, the host resolves the landmark itself.
    */
   place?: E;
+  /** The person's answer to the question this handler asked of the same step, when the loop calls it again with it. */
+  answer?: Answer<E>;
   session: Session<E>;
 };
 
 /** The host said no: the reading is `refused`, with this reason. */
 export type Refusal = { ok: false; reason: string };
 
-export type HandlerResult = { ok: true; effects?: Effect[] } | Refusal;
+/**
+ * A step's question to the person, which ends the turn (interpreter-hosts.md#the-host). `which`: one of `candidates`
+ * (*which one?*, *which application?*); the reply names it in `role`, or the host's `pick` finds it in the reply's
+ * reading. `may`: yes or no, as the permission check's *may I?*. `about` is the turn's `refused` reason while the
+ * question waits; `gloss` and `english` are the line the loop shows, the English alone when the gloss does not spell.
+ */
+export type Question<E> =
+  | {
+      kind: "which";
+      about: string;
+      candidates: E[];
+      role?: ClaimRole;
+      pick?: (reply: Reading, session: Session<E>) => E | undefined | Promise<E | undefined>;
+      gloss?: string;
+      english: string;
+    }
+  | { kind: "may"; about: string; gloss?: string; english: string };
 
-/** What a verb does, for a host that acts. */
-export type Handler<E> = (action: Action<E>) => HandlerResult;
+/** The person's answer to a step's question: the candidate picked, or *yes* / *no*. */
+export type Answer<E> = { kind: "which"; entity: E } | { kind: "may"; yes: boolean };
+
+/** The step asks the person before it runs: the turn ends with `ask`, and the reply calls the handler again with its answer. */
+export type Asking<E> = { ok: false; ask: Question<E> };
+
+export type HandlerResult<E = unknown> = { ok: true; effects?: Effect[] } | Refusal | Asking<E>;
+
+/** What a verb does, for a host that acts. It may answer later (a promise); the loop awaits it before the next step. */
+export type Handler<E> = (action: Action<E>) => HandlerResult<E> | Promise<HandlerResult<E>>;
 
 /**
  * The host's ruling on a question. `because` lists the readings that decided, by id (and held state by `source`).
@@ -130,8 +157,11 @@ export type Host<E = string> = {
    * uses `refer`: one entity that is a string or number is its own referent.
    */
   referent?: (term: Term, side: "query" | "target", site: TermSite & { entry?: LogEntry }) => string | undefined;
-  /** What a term refers to: one, several, none. The loop resolves a command's roles with it. */
-  refer?: (term: Term, ctx: ReferCtx<E>) => Referent<E>;
+  /**
+   * What a term refers to: one, several, none. The loop resolves a command's roles with it. It may answer later (a
+   * promise), which the loop and `plan` await; `ask` then takes no referent from it, so such a host gives `referent`.
+   */
+  refer?: (term: Term, ctx: ReferCtx<E>) => Referent<E> | Promise<Referent<E>>;
   /** Live state, for a host with more than a log. */
   holds?: (claim: Claim, bound: Bound<E>) => Held[];
   /** What a verb does, by its root, for a host that acts. */
@@ -167,6 +197,8 @@ export type Session<E = string> = {
   at: number;
   /** The standing orders' last trigger answers and spent once-orders (standing-orders.ts); unset, nothing asked yet. */
   standing?: StandingState;
+  /** A command waiting on the person's reply to a step's question (run.ts): the next turn that parses answers it or drops it. */
+  pending?: Pending<E>;
 };
 
 /**
@@ -187,7 +219,7 @@ export function referentOf<E>(host: Host<E>): Host<E>["referent"] {
   if (!refer) return undefined;
   return (term, side, site) => {
     const r = refer(term, { ...site, side });
-    if (r.kind !== "one") return undefined;
+    if (r instanceof Promise || r.kind !== "one") return undefined;
     return typeof r.entity === "string" || typeof r.entity === "number" ? String(r.entity) : undefined;
   };
 }
