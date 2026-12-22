@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import type { CallResult } from "../models/adapters/claude-cli.js";
+import type { CompleteResult } from "../models/provider.js";
 import type { Cost, Terms } from "./cost.js";
 import { OverCapError } from "./spending.js";
 import { costliestFamilies, PROPOSALS_SCHEMA, proposalLine, readProposals, structuralProposals, type FamilyBrief, type StructuralCall } from "./structural.js";
 
-const recorded = JSON.parse(readFileSync(new URL("./structural-reply.json", import.meta.url), "utf8")) as CallResult;
+const recorded = JSON.parse(readFileSync(new URL("./structural-reply.json", import.meta.url), "utf8")) as CompleteResult;
 const terms = (t: Partial<Terms>): Terms => ({ exceptions: 0, rules: 0, inventory: 0, speaker: 0, listener: 0, singability: 0, ...t });
 const brief = (family: string, rows = "[]"): FamilyBrief => ({ family, terms: terms({ exceptions: 4 }), rows, exceptions: ["wordRule r.e: not on x"] });
 const cost = (name: string, t: Partial<Terms>): Cost => ({ name, searchable: true, terms: terms(t) }) as Cost;

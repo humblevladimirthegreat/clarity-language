@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { before, describe, it } from "node:test";
 
 import { call } from "../../../src/interpret/solve-clingo.js";
-import type { CallResult } from "../models/adapters/claude-cli.js";
+import type { CompleteResult } from "../models/provider.js";
 import { auditLines, compareSaved, exceptionRecommendations, rankRecommendations, readCandidates, recommendationId, runAudit, slotRecommendations, type AuditReport, type Recommendation } from "./audit.js";
 import { writeBuild, type BuildRecord } from "./build-record.js";
 import type { Cost, Terms } from "./cost.js";
@@ -114,7 +114,7 @@ describe("design-search audit", () => {
     assert.ok(first.some((l) => /^ {2}exceptions-[0-9a-f]{8} knowing: allow /.test(l)));
     assert.ok(!first.some((l) => l.startsWith("structural:")));
     assert.deepEqual(Object.keys(JSON.parse(readFileSync(savePath, "utf8")).scopes), ["knowing"]);
-    const recorded = JSON.parse(readFileSync(new URL("./structural-reply.json", import.meta.url), "utf8")) as CallResult;
+    const recorded = JSON.parse(readFileSync(new URL("./structural-reply.json", import.meta.url), "utf8")) as CompleteResult;
     let calls = 0;
     const paid = await runAudit({ families: ["knowing"], savePath, state, candidatesPath, buildsDir, structural: { call: async () => (calls++, recorded), overCap: false, log: () => {} } });
     assert.equal(calls, 1);

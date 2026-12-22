@@ -4,14 +4,14 @@ import { describe, it } from "node:test";
 
 import { drillContext } from "../../../src/forms/drill.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import type { CallResult } from "../models/adapters/claude-cli.js";
-import { FRESH_READER_SYSTEM, PREDICTIONS_SCHEMA, type Caller } from "../fresh-reader.js";
+import { FRESH_READER_SYSTEM, PREDICTIONS_SCHEMA } from "../fresh-reader.js";
+import type { CompleteResult } from "../models/provider.js";
 import type { BuildRecord } from "./build-record.js";
 import type { Design, Terms } from "./cost.js";
-import { candidateWitnesses, DRAFT_SCHEMA, estimateLearner, LearnerRefusal, readDraft, shareLine, simulatedLearner } from "./learner.js";
+import { candidateWitnesses, DRAFT_SCHEMA, type Caller, estimateLearner, LearnerRefusal, readDraft, shareLine, simulatedLearner } from "./learner.js";
 import { OverCapError } from "./spending.js";
 
-const recorded = JSON.parse(readFileSync(new URL("./learner-reply.json", import.meta.url), "utf8")) as { draft: CallResult; reader: CallResult };
+const recorded = JSON.parse(readFileSync(new URL("./learner-reply.json", import.meta.url), "utf8")) as { draft: CompleteResult; reader: CompleteResult };
 const terms: Terms = { exceptions: 0, rules: 0, inventory: 0, speaker: 0, listener: 0, singability: 0 };
 const row = { id: "turn.question", shape: "word", status: "allowed", accept: ["yal zazozon vowurol.", { text: "yal vowurol.", teach: true }, "yal zazozon vowurol."] } as unknown as ConstructionRow;
 const record = (move = "open a question with yal and a statement with yel"): BuildRecord => ({
@@ -31,7 +31,7 @@ const record = (move = "open a question with yal and a statement with yel"): Bui
 const witnesses = ["yal vowurol.", "yal zazozon vowurol.", "yel zazozon vowurol."];
 
 /** A stub caller answering with a recorded reply, counting its calls. */
-const stub = (reply: CallResult, seen: { system: string; prompt: string; schema: object }[] = []): Caller => async (system, prompt, schema) => (seen.push({ system, prompt, schema }), reply);
+const stub = (reply: CompleteResult, seen: { system: string; prompt: string; schema: object }[] = []): Caller => async (system, prompt, schema) => (seen.push({ system, prompt, schema }), reply);
 
 describe("design-search simulated learner", () => {
   it("drafts, has the fresh reader predict from the draft alone, and gives the share of witnesses predicted", async () => {
@@ -46,7 +46,7 @@ describe("design-search simulated learner", () => {
     assert.match(reads[0]!.prompt, /- `yal zazozon vowurol\.`: Is it a question\?/);
     assert.deepEqual(r.predicted, ["yal zazozon vowurol.", "yel zazozon vowurol."], "matched after collapsing whitespace; a reject is never counted");
     assert.equal(r.predictions.length, 4);
-    assert.equal(r.spentUsd, recorded.draft.cost + recorded.reader.cost);
+    assert.equal(r.spentUsd, recorded.draft.cost! + recorded.reader.cost!);
     assert.equal(shareLine(r), "simulated learner: the fresh reader predicted 2 of 3 witnesses (67%)");
     assert.match(shareLine({ ...r, witnesses: [], predicted: [] }), /no witnesses/);
     assert.ok(lines.findIndex((l) => /estimated \$/.test(l)) >= 0);
@@ -61,7 +61,7 @@ describe("design-search simulated learner", () => {
   });
 
   it("grows its estimate with the record, and refuses one over the cap before any call", async () => {
-    assert.ok(estimateLearner("sonnet", record("x".repeat(10_000))) > estimateLearner("sonnet", record()));
+    assert.ok(estimateLearner("standard", record("x".repeat(10_000))) > estimateLearner("standard", record()));
     const seen: { system: string; prompt: string; schema: object }[] = [];
     // 50,000 predictions of each verdict: their output allowance alone is over the cap.
     const opts = { draftCall: stub(recorded.draft, seen), readerCall: stub(recorded.reader, seen), overCap: false, env: {}, log: () => {}, count: 50_000 };

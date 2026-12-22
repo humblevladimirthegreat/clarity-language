@@ -10,22 +10,25 @@ import { mkdirSync } from "node:fs";
 import type { DrillContext } from "../../../src/forms/drill.js";
 import { DEFAULT_INVENTORY, respellText } from "../../../src/forms/respell.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
-import { claude, type CallResult } from "../models/adapters/claude-cli.js";
-import { withRetry } from "../models/provider.js";
-import { buildPrompt, FRESH_READER_SYSTEM, parseReply, PREDICTIONS_SCHEMA, refusal, type Caller } from "../fresh-reader.js";
+import { withRetry, type CompleteResult } from "../models/provider.js";
+import { modelCaller, resolveModelName } from "../models/registry.js";
+import { buildPrompt, FRESH_READER_SYSTEM, parseReply, PREDICTIONS_SCHEMA, refusal } from "../fresh-reader.js";
 import { buildCandidate } from "./build.js";
 import type { BuildRecord, LearnerDraft, LearnerResult } from "./build-record.js";
 import type { Candidate, Design } from "./cost.js";
 import { movedSets } from "./oracle.js";
-import { callTokens, estimateCallUsd, guardSpend, logCall, spentLine, type PlannedCall } from "./spending.js";
+import { callTokens, estimateCallUsd, guardSpend, logCall, replyCost, spentLine, type PlannedCall } from "./spending.js";
 import { sweepPlacements } from "./sweep.js";
 
-/** The model that drafts and reads, as the fresh-reader command's default (scripts/fresh-reader.ts). */
-export const LEARNER_MODEL = "sonnet";
+/** The model that drafts and reads, a tier, as the fresh-reader command's default (scripts/fresh-reader.ts). */
+export const LEARNER_MODEL = "standard";
 /** Sentences of each verdict the fresh reader is asked for, as the fresh-reader command's default. */
 export const LEARNER_COUNT = 4;
 
 const STEP = "simulated learner";
+
+/** One model call: a system prompt, a prompt and a schema in, the reply out. */
+export type Caller = (system: string, prompt: string, schema: object) => Promise<CompleteResult>;
 
 /** The simulated learner refused in this environment: inside a run or under verify, where no paid call is made. */
 export class LearnerRefusal extends Error {}
@@ -101,7 +104,7 @@ export function draftPrompt(record: BuildRecord): string {
 }
 
 /** The draft a reply gives (its structured output, or JSON in its text); a reply without the shape throws, saying what it lacks. */
-export function readDraft(reply: Pick<CallResult, "structured" | "text">): LearnerDraft {
+export function readDraft(reply: Pick<CompleteResult, "structured" | "text">): LearnerDraft {
   const bad = (why: string): never => {
     throw new Error(`${STEP} draft: malformed reply: ${why}`);
   };
@@ -172,8 +175,9 @@ export async function simulatedLearner(
   const model = opts.model ?? LEARNER_MODEL;
   const count = opts.count ?? LEARNER_COUNT;
   const log = opts.log ?? console.log;
+  const id = resolveModelName(model).id;
   const estimateUsd = estimateLearner(model, record, count);
-  log(`${STEP}: ${record.id}, a draft call and a fresh-reader call, model ${model}`);
+  log(`${STEP}: ${record.id}, a draft call and a fresh-reader call, model ${id}`);
   guardSpend(STEP, estimateUsd, opts.overCap, log);
   const draftReply = await opts.draftCall(DRAFT_SYSTEM, draftPrompt(record), DRAFT_SCHEMA);
   const draft = readDraft(draftReply);
@@ -181,22 +185,24 @@ export async function simulatedLearner(
   const predictions = parseReply(`${STEP} ${record.id}`, readerReply);
   const accepted = new Set(predictions.filter((p) => p.verdict === "accept").map((p) => norm(p.sentence)));
   const predicted = witnesses.filter((w) => accepted.has(norm(w)));
-  const spentUsd = draftReply.cost + readerReply.cost;
+  const spentUsd = replyCost(STEP, draftReply) + replyCost(STEP, readerReply);
   log(spentLine(STEP, estimateUsd, spentUsd));
   return { draft, predictions, witnesses: [...witnesses], predicted, estimateUsd, spentUsd };
 }
 
 /**
- * The real caller: an isolated `claude -p` call from an empty directory, retried on failure, each attempt logged
+ * The real caller: the model's one-shot call through the registry (a tier or an alias; the Claude CLI runs from an
+ * empty directory), retried on failure, each attempt logged
  * (`logCall`) with its estimate: the draft's output allowance for the draft call, the predictions' at `count` for the
  * fresh reader's.
  */
 export function claudeCaller(model: string = LEARNER_MODEL, count: number = LEARNER_COUNT): Caller {
   const empty = tmpPath("state", "design-search-learner", "empty");
   mkdirSync(empty, { recursive: true });
+  const caller = modelCaller(model, { cwd: empty });
   return (system, prompt, schema) =>
     withRetry(async (attempt) => {
-      const reply = await claude(empty, model, system, prompt, schema);
+      const reply = await caller.complete({ system, prompt, schema });
       const output = system === DRAFT_SYSTEM ? DRAFT_OUTPUT : OUTPUT_PER_PREDICTION * 2 * count;
       logCall(STEP, callTokens(system.length + prompt.length, output), reply, attempt);
       return reply;
