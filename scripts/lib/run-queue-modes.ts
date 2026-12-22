@@ -5,7 +5,7 @@
 import type { QueueRun } from "../run-queue.ts";
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
-import { rebaseBeforePhase, rebaseOntoMain, merge, cloudFinish, mainMoved } from "./run-queue-phases.ts";
+import { rebaseBeforePhase, rebaseOntoMain, merge, cloudFinish, mainMoved, optimizeMerged } from "./run-queue-phases.ts";
 import type { SpentStep } from "./story-stage.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
 import { narrow } from "./run-queue-life.ts";
@@ -88,11 +88,6 @@ export interface RunMode {
   readonly rebasesAtStart: boolean;
   /** Whether a story stop ends only its own slot (`StopScope`); false where the run is its one story, so every stop is the runner's. */
   readonly storyStops: boolean;
-  /**
-   * Whether the end steps run the optimize after the retro (`mergePrep`): the local runner's do; a cloud session's
-   * leave it to its watcher, which runs the plain launcher once the landing has pushed `main` (`optimizeLanded`).
-   */
-  readonly optimizes: boolean;
   /** The rebase onto main before phase `phase` starts, when it is a fresh phase and not a rest. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** The rebase onto main on taking up a parked story, measured as `step`, before its phase's rest reads the answers `decide` committed on main (`carryDecision`). */
@@ -109,7 +104,6 @@ export interface RunMode {
 export class LocalMode implements RunMode {
   readonly rebasesAtStart = true;
   readonly storyStops = true;
-  readonly optimizes = true;
   readonly idles = true;
   pick(tr: QueueRun, backlog: Backlog): string | null {
     return tr.pickNext(backlog);
@@ -142,8 +136,10 @@ export class LocalMode implements RunMode {
   push(): boolean {
     return true;
   }
-  finishEnd(tr: QueueRun, id: string): Promise<void> {
-    return merge(tr, id);
+  /** The merge, then the optimize on `main` (`optimizeMerged`); a cloud session's watcher runs its own after the landing. */
+  async finishEnd(tr: QueueRun, id: string): Promise<void> {
+    await merge(tr, id);
+    await optimizeMerged(tr, id);
   }
 }
 
@@ -156,7 +152,6 @@ export class LocalMode implements RunMode {
 export class CloudMode implements RunMode {
   readonly rebasesAtStart = false;
   readonly storyStops = false;
-  readonly optimizes = false;
   readonly idles = false;
   /** The story's id once `pick` took it up: each log line is copied into its log file on the branch. */
   private taken: string | null = null;

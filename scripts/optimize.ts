@@ -3,8 +3,10 @@
 //
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
 // gone is taken); finds the tips file; makes the worktree .claude/worktrees/opt-<name> on branch opt/<name> from
-// main; runs the optimization-applier agent there; lands the branch (up to five tries of: rebase onto main,
-// `npm run verify -- --since <old base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout);
+// main; runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and
+// the cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five
+// tries of: rebase onto main, `npm run verify -- --since <old base>` when main moved, `git merge --ff-only opt/<name>`
+// in the main checkout);
 // folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
 // a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
 // works on that checkout's branch, with no worktree of its own, landing or cleanup; the run's merge lands the
@@ -22,6 +24,7 @@ import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, t
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
 import { git, type GitResult } from "./lib/git-run.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
+import { withMergeLock } from "./lib/runner-lock.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
@@ -224,22 +227,27 @@ async function apply(arg: string, deps: Deps): Promise<number> {
 
   const head = deps.git(root, "symbolic-ref", "--short", "HEAD").out;
   if (head !== "main") return fail(`the main checkout is on ${head || "a detached HEAD"}, not main`);
-  let landed = false;
-  for (let attempt = 1; attempt <= LANDING_TRIES && !landed; attempt++) {
-    const base = deps.git(cwd, "merge-base", "main", "HEAD").out;
-    const tip = deps.git(root, "rev-parse", "main").out;
-    if (!deps.git(cwd, "rebase", "main").ok) {
-      // The abort only leaves the worktree clean for the next try; the stop below says what failed either way.
-      void deps.git(cwd, "rebase", "--abort");
-      return fail("the rebase onto main conflicts");
+  // The merge lock of the runner's merges and the cloud landings (`withMergeLock`), held from the rebase to the merge:
+  // no merge of theirs lands in between, and none of theirs has this landing land during its own rebase or verify.
+  // Only a commit made on main by hand can still move it, which the tries below take in.
+  const landing = await withMergeLock(deps.main ?? root, async () => {
+    for (let attempt = 1; attempt <= LANDING_TRIES; attempt++) {
+      const base = deps.git(cwd, "merge-base", "main", "HEAD").out;
+      const tip = deps.git(root, "rev-parse", "main").out;
+      if (!deps.git(cwd, "rebase", "main").ok) {
+        // The abort only leaves the worktree clean for the next try; the stop below says what failed either way.
+        void deps.git(cwd, "rebase", "--abort");
+        return "the rebase onto main conflicts";
+      }
+      if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return `npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`;
+      const merge = deps.git(root, "merge", "--ff-only", branch);
+      if (merge.ok) return null;
+      if (deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) return `git merge --ff-only ${branch} refused: ${merge.out}`;
+      log(`optimize: main moved after the rebase (try ${attempt} of ${LANDING_TRIES})`);
     }
-    if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return fail(`npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`);
-    const merge = deps.git(root, "merge", "--ff-only", branch);
-    if (merge.ok) landed = true;
-    else if (deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) return fail(`git merge --ff-only ${branch} refused: ${merge.out}`);
-    else log(`optimize: main moved after the rebase (try ${attempt} of ${LANDING_TRIES})`);
-  }
-  if (!landed) return fail(`main moved after each of ${LANDING_TRIES} rebases`);
+    return `main moved after each of ${LANDING_TRIES} rebases`;
+  }, { log: (line) => log(line.replace(/^run-queue: /, "optimize: ")), pid: deps.pid });
+  if (landing !== null) return fail(landing);
 
   let code = 0;
   if (!(await deps.npm(root, "fold-run-state", relative(root, cwd)))) code = fail("npm run fold-run-state failed");

@@ -143,15 +143,15 @@ function refillFile(root: Checkout, id: string): boolean {
  * What a view shows of the run copied from the branch; none until a watcher has copied a tip. Its stop is the stop
  * among the story's blockers; a park or a hold is not one. A stop older than the fire is the lost session's, which
  * `--again` resumes: it does not show. The end step counts the retro as owed whatever the local `skipRetro` says,
- * since a cloud run lands only with its retro recorded, and never the optimize, which the session leaves to its
- * watcher after the landing (`CloudMode.optimizes`).
+ * since a cloud run lands only with its retro recorded; the optimize is never one, since it follows the landing
+ * (the watcher's `optimizeLanded`).
  */
 function seenOf(record: CloudRecord, refill: () => boolean): CloudView["seen"] {
   const { cloud, life } = record;
   if (cloud.tip === undefined || cloud.copied === undefined) return undefined;
   const recorded = blockers(record, null).flatMap((b) => (b.kind === "stopped" ? [b.stop] : []))[0] ?? null;
   const stop = recorded && !(cloud.fired !== null && recorded.at < cloud.fired) ? recorded : null;
-  const step = life.status === "finishing" ? nextEndStep(refill(), life.spent ?? [], false, false) : null;
+  const step = life.status === "finishing" ? nextEndStep(refill(), life.spent ?? [], false) : null;
   return { tip: cloud.tip, status: life.status, step, phase: phaseOf(life) ?? null, stop: stop?.reason ?? null, at: cloud.copied };
 }
 

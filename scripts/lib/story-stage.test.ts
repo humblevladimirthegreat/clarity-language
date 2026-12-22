@@ -111,10 +111,10 @@ describe("nextEndStep", () => {
     const cases: [string, Parameters<typeof nextEndStep>, string][] = [
       ["a refill starts at its audit", [true, [], false], "audit"],
       ["goes on after the recorded steps", [true, [{ step: "audit" }], false], "retro"],
-      ["skipRetro skips the retro and the optimize", [false, [], true], "merge"],
-      ["every step spent", [true, [{ step: "audit" }, { step: "retro" }, { step: "optimize" }], false], "merge"],
-      ["a skipped retro spends the optimize too", [false, [{ step: "retro", skipped: "small: $3.10, no incident" }], false], "merge"],
-      ["a retro that ran leaves the optimize", [false, [{ step: "retro" }], false], "optimize"],
+      ["skipRetro skips the retro", [false, [], true], "merge"],
+      ["every step spent", [true, [{ step: "audit" }, { step: "retro" }], false], "merge"],
+      ["a skipped retro counts as spent", [false, [{ step: "retro", skipped: "small: $3.10, no incident" }], false], "merge"],
+      ["a retro that ran goes on at the merge: the optimize follows it", [false, [{ step: "retro" }], false], "merge"],
     ];
     assert.deepEqual(
       cases.map(([name, args]) => [name, nextEndStep(...args)]),

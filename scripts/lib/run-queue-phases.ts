@@ -15,7 +15,6 @@ import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
 
-import { assertNever } from "../../src/assert.ts";
 import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
 import { JOURNAL_STEPS, type JournalStep, type MergeChanges, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { mergeChanges } from "./git-line-stats.ts";
@@ -46,6 +45,7 @@ import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
 import { clearCut, type CutMark, type CutRest, readCut, writeCut } from "./story-cut.ts";
 import { carryOutAbort, cutNow, endStepEnded, endStepHold, holdsWork, phaseHolds, stopNowOf, watched } from "./run-queue-stop-now.ts";
+import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
 
@@ -635,16 +635,17 @@ function storiesLimitNote(tr: QueueRun, id: string): string {
 }
 
 /**
- * The steps of a merge before its rebase, in the run worktree: a refill's audit, the retro and the optimize. Each step the story's journal is past (`past`) is skipped, and the retro gate (`retro`) may
+ * The steps of a merge before its rebase, in the run worktree: a refill's audit and the retro. Each step the story's journal is past (`past`) is skipped, and the retro gate (`retro`) may
  * skip the retro and the optimize, recording the skip in `spent`, so a resume and the landing skip them too. Once they
- * end, the journal names the rebase, so neither a stop before the merge nor the landing runs them again.
+ * end, the journal names the rebase, so neither a stop before the merge nor the landing runs them again. The optimize
+ * follows the merge (`optimizeMerged`).
  */
 export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   liftHold(tr, id);
-  // The audit, the retro and the optimize run in the run worktree, so the merge below carries their commits to main.
+  // The audit and the retro run in the run worktree, so the merge below carries their commits to main.
   if (tr.get(id).spec.kind === REFILL_KIND) await audit(tr, id, cwd);
-  await optimize(tr, id, cwd, await retro(tr, id, cwd));
+  await retro(tr, id, cwd);
   beginEnd(tr, id, "rebase");
   // A pause now or an owed slot that came during the end steps holds the story here, past them: when it goes on, the
   // rebase and the merge run, and no end step again.
@@ -653,7 +654,7 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
 
 /**
  * The end of a cloud run at `finishing` (`cloud-runs.md#in-the-session`):
- * `mergePrep`, whose transcripts are only in the cloud, with no optimize (`CloudMode.optimizes`), then the log's last
+ * `mergePrep`, whose transcripts are only in the cloud, then the log's last
  * lines written and the branch pushed, retried. The rebase, the verify and the merge are the landing's, and the
  * optimize the watcher's, after the landing.
  */
@@ -674,7 +675,7 @@ export async function merge(tr: QueueRun, id: string, push = true): Promise<void
   const { root } = tr.deps;
   const cwd = tr.deps.worktree(id);
   const branch = runBranch(id);
-  // A merge resumed past its merge commit has its retro and optimize on main already, and may have no worktree left.
+  // A merge resumed past its merge commit has its retro on main already, and may have no worktree left.
   if (!mergeLanded(tr, id)) await mergePrep(tr, id);
   tr.deps.step(id, "merge");
   // One held section from the rebase to the story's end: no other slot writes anything on main in between, and a
@@ -1134,7 +1135,7 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
 /**
  * The retro, in the run worktree before the rebase and the merge, so its idea reaches main with the run and the
  * next phase owner reads it. A resumed story whose journal is past the step skips it, reading its outcome from its `spent`
- * entry: a recorded skip skips the optimize too. Else the retro gate (`retroGate`, `queues.md#the-retro-gate`) decides, on how many
+ * entry. Else the retro gate (`retroGate`, `queues.md#the-retro-gate`) decides, on how many
  * phases the story ran, its `spent`, stops and an older carryover, the run worktree's phase reports, whether it ran far from its
  * size (`retroSizes`, from the main checkout) and the settings read now: a
  * story done in one phase with nothing unusual, or every story while `skipRetro` is set, skips the retro and the optimize, and its
@@ -1143,15 +1144,11 @@ async function audit(tr: QueueRun, id: string, cwd: RunCheckout): Promise<void> 
  * (`skipped: "skipRetro on the story"`), and the log names the gate's reason when the gate would have run the retro. Before a retro that runs, `retroPack` writes the
  * story's measurement and ledger triage to one file, which the prompt names in place of the session list; a story that
  * ran far from its size has its `resize-candidates` lines and phase 1's *Resized* line in the prompt. A retro
- * that runs has its exit recorded in its `spent` entry; returns it, or the one recorded earlier (null when that entry
- * has none).
+ * that runs has its exit recorded in its `spent` entry, which decides whether the optimize after the merge runs
+ * (`optimizeMerged`).
  */
-async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
-  if (past(tr, id, "retro")) {
-    // The last entry: a retro begun again after a crash records a second one.
-    const recorded = (tr.get(id).life.spent ?? []).filter((e) => e.step === "retro").at(-1);
-    return recorded?.skipped !== undefined ? { kind: "skipped" } : { kind: "recorded", exit: recorded?.exit ?? null };
-  }
+async function retro(tr: QueueRun, id: string, cwd: string): Promise<void> {
+  if (past(tr, id, "retro")) return;
   beginEnd(tr, id, "retro");
   const reports = phaseReports(cwd, id);
   const { life, spec } = tr.get(id);
@@ -1164,15 +1161,15 @@ async function retro(tr: QueueRun, id: string, cwd: string): Promise<RetroRun> {
   if (spec.skipRetro === true) {
     tr.apply({ kind: "spend-recorded", id, spent: { step: "retro", points: 0, usd: 0, skipped: STORY_SKIP } });
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${STORY_SKIP}${verdict.kind === "run" ? `; the gate would have run it: ${verdict.why}` : ""})`);
-    return { kind: "skipped" };
+    return;
   }
   if (verdict.kind === "skip") {
     tr.apply({ kind: "spend-recorded", id, spent: { step: "retro", points: 0, usd: 0, skipped: verdict.reason } });
     tr.deps.log(`run-queue: retro and optimize for ${id} skipped (${verdict.log})`);
-    return { kind: "skipped" };
+    return;
   }
   await endStepHold(tr, id, "the retro");
-  return { kind: "ran", exit: await runRetro(tr, id, cwd, verdict.why, { reports, sizes }) };
+  await runRetro(tr, id, cwd, verdict.why, { reports, sizes });
 }
 
 /** Story `id`'s phase reports in its run worktree `cwd`: each file, its phase and its text. */
@@ -1219,52 +1216,27 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
 const STORY_SKIP = "skipRetro on the story";
 
 /**
- * What `retro` did: ran here with its exit, was recorded earlier with the exit its entry holds, or was skipped by
- * the retro gate, here or in an earlier pass (a `retro` entry with `skipped`); a skip skips the optimize too.
+ * After story `id`'s merge (`queues.md#retro-and-optimize`), its retro's tips applied by the plain launcher in the main
+ * checkout, waited for: `npm run -s optimize -- --model <model> <id>`, which makes a worktree of its own from `main`
+ * and lands there holding the merge lock (`withMergeLock`), so its ledger edits sit on `main` as it is and conflict
+ * with no run branch, and it lands during no other slot's rebase or verify. It runs in every slot, other slots busy or
+ * not: the launcher's own lock keeps two appliers from working at once. It follows only a retro recorded with exit 0
+ * (`noOptimize`, as the watcher's), and none while the settings' `skipRetro` is set, even after a retro that ran
+ * before it was set. Under the session transport it first waits for a driver session, and runs again when the
+ * driver's side gave it up. The story is done by now, so a failure, a mark that ends it at once, or a crash before it
+ * ends stops nothing: it is logged, and the tips file waits for `npm run optimize -- <id>`. Its spend goes to the
+ * story's `spent`, as the watcher's does. A cloud session never gets here: its watcher runs the launcher.
  */
-type RetroRun = { kind: "ran"; exit: number } | { kind: "recorded"; exit: number | null } | { kind: "skipped" };
-
-/** Whether the optimize may follow `retro`: only a retro that exited 0, here or in an earlier pass. */
-function retroSucceeded(retro: RetroRun): boolean {
-  switch (retro.kind) {
-    case "ran":
-    case "recorded":
-      return retro.exit === 0;
-    case "skipped":
-      return false;
-    default:
-      return assertNever(retro, "retro kind");
-  }
-}
-
-/**
- * After a retro that exited 0 (`retroSucceeded`), applies its tips in the run worktree (`npm run optimize -- --model <model> --in-place <id>`), waited for:
- * the applier's commits sit on the run's branch and the merge lands them. A failure is logged and does not stop the runner;
- * under the session transport it first waits for a driver session, and runs again when the driver's side gave it up.
- * Skipped, and logged, while another slot is busy, and skipped while the settings' `skipRetro` is set, even
- * after a retro that ran before it was set. A cloud session runs none (`RunMode.optimizes`): its watcher runs the
- * plain launcher once the landing has pushed `main`.
- */
-async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun): Promise<void> {
-  if (past(tr, id, "optimize") || !retroSucceeded(retro) || tr.refreshLimits().skipRetro) return;
-  if (!tr.mode.optimizes) {
-    tr.deps.log(`run-queue: ${id} runs no optimize in the cloud; its watcher runs it once the landing has pushed main`);
-    return;
-  }
-  // While another slot is busy no optimize runs here: the next optimize, after a later merge, takes the idea up.
-  const others = tr.otherSlots(id).map((s) => s.id);
-  if (others.length) {
-    tr.deps.log(`run-queue: ${id} optimize skipped: ${others.join(", ")} ${others.length > 1 ? "are" : "is"} under way; the retro's idea waits for the next optimize`);
-    return;
-  }
-  await endStepHold(tr, id, "the optimize");
+export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
+  if (tr.refreshLimits().skipRetro) return;
+  // A skipped or failed retro was logged at its own step.
+  if (noOptimize(tr.get(id).life.spent ?? []) !== null) return;
   const { root } = tr.deps;
   const logFile = optimizeLogPath(id, root);
   const log = relative(root, logFile);
-  beginEnd(tr, id, "optimize");
   tr.deps.step(id, "optimize");
-  tr.begin(id, cwd, "optimize");
-  tr.deps.log(`run-queue: optimize for ${id} started in ${relative(root, cwd)}, log ${log}`);
+  tr.begin(id, root, "optimize");
+  tr.deps.log(`run-queue: optimize for ${id} started in the main checkout, log ${log}`);
   const model = resolveModel("deep", tr.settings);
   const session = sessionTransport(tr).transport;
   const transport = session ? ["--transport", "session"] : [];
@@ -1275,14 +1247,13 @@ async function optimize(tr: QueueRun, id: string, cwd: string, retro: RetroRun):
     for (;;) {
       if (transport.length) await tr.driverFor(id, "the optimization applier", stopped);
       if (stopped()) return null;
-      const exit = await tr.deps.runLogged(cwd, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, "--in-place", id]);
+      const exit = await tr.deps.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, id]);
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
       if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
       await tr.waitInSlot(id, DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);
     }
   });
-  // An optimize a mark ended before it finished runs again from its start (its journal names it).
-  if (ended !== null && exit !== 0) return endStepEnded(tr, id, "its optimize", ended);
+  if (ended !== null && exit !== 0) tr.deps.log(`run-queue: ${id} its optimize ended partway; its tips file waits for \`npm run optimize -- ${id}\``);
   spend(tr, id);
   tr.deps.log(`run-queue: ${spentLine(tr, id)}`);
 }
