@@ -5519,7 +5519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that edit a grammar row: whether the golden and the row blocks are refreshed before the first scoped verify, whether the verify starts in a later call than the generators, and whether a scoped verify still fails on the golden or a stale stamp
 - **Harm:** a golden rewritten over a row change nobody meant, a section confirmed without a read, or a leaf that runs `--render --write` in its unit worktree
 - **Probe:** `edit src/grammar/**/*.ts` or `bash /UPDATE_GOLDEN/`
-- **Status:** trial
+- **Status:** superseded by OPT-138
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, both owners refreshed the golden (P1 calls 50 and 52, P2 calls 50 and 51) and the row blocks, ran the confirm line, and started the full `verify` in a later call (P1 call 56, P2 call 56), which passed first time
@@ -5567,4 +5567,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a script no run uses, or one that leaves a server running
 - **Probe:** `bash /from "playwright"/`
 - **Status:** deferred: a later retro finds browser probe reruns again, for probe or server faults, after OPT-136 is in place
+- **Runs:**
+
+### OPT-138 Put the grammar row check in front of the scoped verify, in one command
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `7d74fe93b`, `tips-from_rulings-binders-and-rank-glosses.md` #1
+- **Cause:** replaces OPT-134: in `rulings-binders-and-rank-glosses` P1 two scoped verifies of C1 (calls 37 and 39, about 3 minutes each) failed on the `grammar rows` job alone, first on a cite with no teaching witness, which no warning named a check for, then on a stale section stamp, since the owner ran the generators and the verify in one command although the warning said to start the verify in a later call
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: after each row edit, start the verify as `grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && verify -- --changed`, in a unit worktree without `--render`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 6 critical-path minutes and 60k to 80k weighted tokens per run that edits grammar rows
+- **Watch:** sessions that edit a grammar row: whether each scoped verify after a row edit starts behind the row check in the same command, and whether a scoped verify still fails on the `grammar rows` job or the golden
+- **Harm:** a row check piped so its failure is hidden, a golden rewritten over a row change nobody meant, a section confirmed without a read, or a leaf in a unit worktree whose verify never starts because the check fails on blocks left to the merge
+- **Probe:** `phase-owner: edit src/grammar/**/*.ts` or `phase-owner: bash /grammar-rows -- --check --render --prose/`
+- **Status:** trial
 - **Runs:**
