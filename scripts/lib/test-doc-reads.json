@@ -6168,7 +6168,7 @@
     "tracked": true
   },
   "src/interpret/solve-say.test.ts": {
-    "hash": "9ab7b7138268",
+    "hash": "d538c7597637",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

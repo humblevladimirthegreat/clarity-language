@@ -114,6 +114,14 @@ describe("sayStands: what fits", () => {
     const s = await sayStands(log, log.readings[0]!, { lexicon: tables });
     assert.deepEqual([s.verdict, s.refused, s.left.map((l) => l.construction)], ["beyond", undefined, ["slot:adj"]]);
   });
+  it("a set's say word reaches a payload's act that names more roles, as a say word on the payload does (permission-consent.md#say-reach)", async () => {
+    const send = readText("zazozon d<src/a.ts> vobohal balazun.", tables)[0]!;
+    const fact = "z<src/a.ts> gavonal.";
+    for (const text of ["zazozon dual gavonal vobohal hwovul.", "zazozon dual vobohal hwovul.", "zazozon d<src/a.ts> vobohal hwovul."]) assert.equal((await ranked([text, fact], send)).verdict, "forbidden", text);
+    // A payload no fact puts in the set, and an act that names less than the say word's.
+    assert.equal((await ranked(["zazozon dual gavonal vobohal hwovul.", "z<src/a.ts> govonal."], send)).verdict, "none");
+    assert.equal((await ranked(["zazozon dual gavonal vobohal balazun hwovul.", fact], readText("zazozon d<src/a.ts> vobohal.", tables)[0]!)).verdict, "none");
+  });
   it("a say word on another act does not fit", async () => {
     const r = await ranked(["p1"], readText("zalazun vowurol.", tables)[0]!);
     assert.deepEqual([r.verdict, r.fitting], ["none", 0]);
