@@ -253,7 +253,7 @@ A story that has started is removed or turned down only through `npm run backlog
 - **With a park,** the park's decisions are the ones answered, and the answer goes to the file and then the store ([lifting a park](queues.md#lifting-a-park)).
 - **With no park,** the file is the record. `decide` writes the answer into it as for a park: the **User decision (date):** line under the item, and for an epic a clause on its **Status:** line. Nothing is written to the store. `--accept-all` skips each decision the file has answered already, so `<n> "<answer>"` for each decision the user changed and then `--accept-all` settles the rest on their recommendations. When the target is an epic whose Status keyword is `REFINING` and the answer leaves no decision in its Open decisions open, `decide` sets the keyword to `READY` with the day's date in the same commit. A parked epic's keyword is left alone.
 
-Either way, the commit holds the file alone, on `main`.
+Either way, the commit holds the file alone, on `main`. When an answered **Scope** decision's answer names `npm run backlog -- cut <id>` (the [approach check](conducting.md#approach-check)'s option (b)), `decide` prints that command after the commit line as `next:`, the decision's title its reason, and writes no cut mark itself: `cut` keeps its own checks.
 
 ### The doctor
 <a id="the-doctor"></a>

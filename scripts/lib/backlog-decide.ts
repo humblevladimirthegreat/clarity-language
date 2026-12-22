@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { relative } from "node:path";
 
 import type { Command } from "./backlog-commands.ts";
-import { type DecisionInput, fileDecisions, hasAnswer, hasDecisionSection, optionAnswer, withAnswer, withReady } from "./backlog-decisions.ts";
+import { type DecisionInput, fileDecisions, hasAnswer, hasDecisionSection, keyOf, optionAnswer, withAnswer, withReady } from "./backlog-decisions.ts";
 import type { Who } from "./backlog-record.ts";
 import type { Decision, Park } from "./backlog-schemas.ts";
 import { storeFor } from "./backlog-store-for.ts";
@@ -89,10 +89,7 @@ function cutNext(d: Pick<DecisionInput, "text">, a: { text: string; accepted: bo
   const letter = a.accepted ? /^\(([a-z])\)/.exec(a.text)?.[1] : undefined;
   const id = CUT_COMMAND.exec(`${a.text}\n${letter ? (optionAnswer(d, letter) ?? "") : ""}`)?.[1];
   if (id === undefined) return null;
-  const first = d.text.split("\n")[0]!.trim();
-  const lead = /^\*\*(.+?)\*\*/.exec(first);
-  const title = (lead && lead[1]!.trim().replace(/[.:]$/, "").trim()) || first;
-  return `npm run backlog -- cut ${id} ${shellWord(title)}`;
+  return `npm run backlog -- cut ${id} ${shellWord(keyOf(d.text))}`;
 }
 
 /** The commands the answers leave to run, in their order (`cutNext`). */
