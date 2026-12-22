@@ -10,7 +10,7 @@
     "forms-drill-at-boundary"
   ],
   "effort": "xhigh",
-  "size": 4,
+  "size": 6,
   "defer_until": null,
   "cloud": true,
   "areas": [
