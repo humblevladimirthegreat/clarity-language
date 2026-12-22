@@ -46,6 +46,11 @@ export type SolveOptions = {
   closedWorld?: boolean;
   /** The program size the solver refuses past; `MAX_PROGRAM_BYTES` (`solve-clingo.ts`) by default. */
   maxBytes?: number;
+  /**
+   * Who asks, as the log names speakers: the question's *I* is that speaker's (`TranslateOptions.asker`), so *did I
+   * walk?* asks about the asker's own turns. Unset: the question's *I* is no turn's speaker.
+   */
+  asker?: string;
 };
 
 /**

@@ -12,6 +12,7 @@ import clingo from "clingo-wasm";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
 import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
+import { buildLog } from "./log.js";
 import { parseProbe } from "./probe.js";
 import { readText } from "./read.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -118,6 +119,12 @@ describe("reading CLI: log and ask", () => {
     assert.match(text, /^\[2\] Lee: /m);
     assert.match(text, /^ {2}gloss z-Alazun \| b-Azozon \| v-pay$/m);
     assert.match(text, /^ {4}claim verb /m);
+  });
+
+  it("log marks a gloss that fails on its line alone: a point-back whose landmark an earlier turn set", () => {
+    const log = buildLog([{ speaker: "A", at: 0, text: "zazozon el blohahal." }, { speaker: "A", at: 1, text: "zerxual vezuvel." }], tables);
+    assert.equal(log.rejected.length, 0);
+    assert.match(formatLog(log, tables).join("\n"), /^\[1\] A: zerxual vezuvel\.\n {2}gloss \(this line alone\) no gloss: zerxual: a hooked join on hook -r needs a landmark in play/m);
   });
 
   it("ask prints matches with bound blanks, path, and both glosses; the reversed roles do not match", () => {
@@ -262,6 +269,18 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.match(cases[2]!, /^clash t:0\.0 t:0\.1 t:0\.2 atom ewobo\(z\(alazu\)\)$/m);
       // --possible asks a plain `?` with couldBe.
       assert.match((await run("probe", "--possible", file)).stdout, /^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m);
+    });
+
+    it("a question is asked by the speaker a Name: line set before it, so its I is that speaker's, in a dependent too", async () => {
+      const askerFile = join(dir, "probe-asker.txt");
+      const dependent = "zalazun vowurol thovam blarl zuwen vehohel.";
+      const text = ["--- mine", "Bo: zuwen vowurol.", "? yel zuwen vowurol.", "--- another's", "Bo: zuwen vowurol.", "Cy: zazozon vowurol.", "? yel zuwen vowurol.", "--- dependent", `Bo: ${dependent}`, `? yel ${dependent}`].join("\n");
+      writeFileSync(askerFile, text);
+      assert.deepEqual(parseProbe(text).map((c) => c.questions[0]!.asker), ["Bo", "Cy", "Bo"]);
+      const [mine, another, nested] = (await run("probe", askerFile)).stdout.split(/^(?====)/m);
+      assert.match(mine!, /^\? yel zuwen vowurol\. -> yes because t:0\.0$/m);
+      assert.match(another!, /^\? yel zuwen vowurol\. -> unknown$/m);
+      assert.match(nested!, /^\? yel zalazun vowurol thovam blarl zuwen vehohel\. -> yes because t:0\.0$/m);
     });
 
     it("a fill question goes to the fill job: its fillers bracketed, ?~ brave", async () => {

@@ -11,8 +11,12 @@ import type { Reading } from "./types.js";
 /** A fill question (`ask:fillAsk`): `solve` and `probe` send it to the fill job, not to `follows` / `couldBe`. */
 export const isFillAsk = (question: Reading): boolean => question.frames.some((f) => f.family === "force" && f.values["ask"] === "fillAsk");
 
-/** A question in a case: asked with `follows`, or `couldBe` (`?~`, or `?` under `--possible`); a fill question with `fill`, `couldBe` brave. */
-export type ProbeQuestion = { text: string; job: "follows" | "couldBe"; line: number };
+/**
+ * A question in a case: asked with `follows`, or `couldBe` (`?~`, or `?` under `--possible`); a fill question with
+ * `fill`, `couldBe` brave. `asker`: who asks, the speaker a `Name:` line set before it (`speaker` by default), so its *I*
+ * is that speaker's; unset, no turn's speaker.
+ */
+export type ProbeQuestion = { text: string; job: "follows" | "couldBe"; line: number; asker?: string };
 
 /** A turn of a case, with its file line and the fixture label (`@ id`) before it, when there is one. */
 export type ProbeTurn = Turn & { line: number; tag?: string };
@@ -72,7 +76,8 @@ export function programView(program: string, view: ProgramView): string {
 
 /**
  * The cases of a probe file. A line starting `---` starts a case (the rest of the line is its label); `#` lines and
- * blanks are skipped; `Name:` sets the speaker for the case's later turns; `? text` and `?~ text` are questions.
+ * blanks are skipped; `Name:` sets the speaker for the case's later turns, and the asker of its later questions;
+ * `? text` and `?~ text` are questions.
  * A solve fixture's lines read too: `@ id` tags the next turn, `= English` is skipped, so a fixture file is one case,
  * one log, as `translate.test.ts` reads it. A `+` line gives the case's last turn its witnesses (`parseWitnesses`); a
  * malformed one, or one before the case's first turn, throws.
@@ -99,7 +104,7 @@ export function parseProbe(text: string, possible = false): ProbeCase[] {
     if (line.startsWith("?")) {
       const couldBeAsked = line.startsWith("?~");
       const q = line.slice(couldBeAsked ? 2 : 1).trim();
-      if (q) c.questions.push({ text: q, job: couldBeAsked || possible ? "couldBe" : "follows", line: i + 1 });
+      if (q) c.questions.push({ text: q, job: couldBeAsked || possible ? "couldBe" : "follows", line: i + 1, asker: speaker });
       return;
     }
     const named = SPEAKER.exec(line);
@@ -133,10 +138,11 @@ export async function runProbeCase(c: ProbeCase, tables: ClassifyTables, options
     result.clashes = await clashes(log, options);
     for (const q of c.questions) {
       try {
+        const asked = q.asker === undefined ? options : { ...options, asker: q.asker };
         const question = readQuestion(log, q.text, tables)[0];
         if (!question) result.questions.push({ ...q, error: "holds no sentence" });
-        else if (isFillAsk(question)) result.questions.push({ ...q, answer: await fill(log, question, { ...options, possible: q.job === "couldBe" }) });
-        else result.questions.push({ ...q, answer: await (q.job === "couldBe" ? couldBe : follows)(log, question, options) });
+        else if (isFillAsk(question)) result.questions.push({ ...q, answer: await fill(log, question, { ...asked, possible: q.job === "couldBe" }) });
+        else result.questions.push({ ...q, answer: await (q.job === "couldBe" ? couldBe : follows)(log, question, asked) });
       } catch (error) {
         if (!isParseRejection(error)) throw error;
         result.questions.push({ ...q, error: firstLine(error) });

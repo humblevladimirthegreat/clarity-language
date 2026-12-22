@@ -113,8 +113,9 @@ export type Frame = {
   /** Words that describe the frame's own word: a call's or a reaction's `gl-`, `/w/` and `/ɡ/` words (speech-moves.md#vocative, more-turn-words.md#describe-turn-word). */
   details?: Detail[];
   /**
-   * A `/h/` restrictor's occasions, in text order (restrictors.md#only-when-never-hal): the claim's details for the
-   * `/h/` words its list holds. The details stay on the claim; the frame points at them.
+   * A restrictor's occasions, in text order (restrictors.md#only-when-never-hal): an `/h/` one's are the claim's details
+   * for the `/h/` words its list holds; a `/w/` one's, the adjective's details for the plain `/w/` words right before it
+   * (restrictors.md#on-the-following-adjective-w). The details stay where they are; the frame points at them.
    */
   occasions?: Detail[];
   /** The resolve stage's member tag, where a pair row tells members apart. */
@@ -135,6 +136,12 @@ export type Detail = {
   anchor: string;
   /** The words that carry the detail, pointers into the parse. */
   words: LexWord[];
+  /**
+   * The label a date of the claim with no word of its own stands for: a channel's or PLAN's date, whose word the stance
+   * keeps as its hosted term (read.ts `channelDate`). `detailNumber` reads it, so the date is `h_#22,7`'s; it is no place
+   * of the word.
+   */
+  label?: LexWord;
   /** What the word says beyond its root, so a consumer never tests a spelling. */
   values: Record<string, string>;
   /** A nested reading: a scope island's chunk, an aside. */

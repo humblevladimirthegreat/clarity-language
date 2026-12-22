@@ -305,5 +305,16 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
     assert.match(program("zazozon vowurol uom thagom bl_#22,7."), line(`at("t:0.0",cd("22","7"))`));
     assert.match(program("zazozon vowurol thebamalazun blazozon."), line(`source("t:0.0",azozo)`));
     assert.equal(await ask(["zazozon vowurol thebamalazun blazozon."], "zazozon vowurol thebamalazun blazozon."), "yes");
+    // A channel's date dates the claim as `h_#22,7` does, so a question with `h_#22,7` asks the same claim: your own
+    // channel's, and a holder's asked inside the holder's view (dated-channel.md#counting-from-now).
+    assert.equal(await ask(["zazozon vowurol thevum bl_#22,7."], "zazozon vowurol h_#22,7."), "yes");
+    assert.equal(await ask(["zazozon vowurol thevumalazun bl_#22,7."], "zazozon vowurol thevumalazun h_#22,7."), "yes");
+    // PLAN's date or offset is row 93's too, yours or a holder's.
+    for (const [text, fact] of [
+      ["zuwen thagom bl_#22,7 vudurul.", `at("t:0.0",cd("22","7"))`],
+      ["zuwen thagom blazurom grabal vudurul.", `at("t:0.0",rel(azuro,v(1)))`],
+      ["zazozon thebamazozon thagom bl_#22,7 vowurol.", `at("t:0.0",cd("22","7"))`],
+    ] as const) assert.match(program(text), line(fact), text);
+    assert.equal(await ask(["zazozon thebamazozon thagom bl_#22,7 vowurol."], "zazozon vowurol thebamazozon thagom h_#22,7."), "yes");
   });
 });

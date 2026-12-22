@@ -43,13 +43,17 @@ describe("reader: a degree word before a /th/ feeling word", () => {
 });
 
 describe("reader: a degree word or a special number before a restrictor", () => {
-  /** Each occasion frame of the text's one reading, as its key, its word and its details; and its unread. */
+  /** Each occasion frame of the text's one reading, as its key, its word, its details and its occasions; and its unread. */
   function occasionFrames(text: string): { frames: string[]; unread: number } {
     const [reading, ...more] = readTurn(text, tables);
     assert.ok(reading && more.length === 0, `${text}: one reading`);
     const frames: string[] = [];
-    const visit = (f: { key: string; family?: string; words: { raw: string }[]; details?: { kind: string; key: string; words: { raw: string }[] }[] }) => {
-      if (f.family === "occasion") frames.push([f.key, f.words.map((w) => w.raw).join(" "), ...(f.details ?? []).map((d) => `${d.kind} ${d.key} ${d.words.map((w) => w.raw).join(" ")}`)].join(" | "));
+    type Words = { words: { raw: string }[] };
+    const raw = (d: Words) => d.words.map((w) => w.raw).join(" ");
+    const visit = (f: { key: string; family?: string; words: { raw: string }[]; details?: ({ kind: string; key: string } & Words)[]; occasions?: Words[] }) => {
+      if (f.family !== "occasion") return;
+      const occasions = f.occasions?.length ? [`occasions ${f.occasions.map(raw).join(" ")}`] : [];
+      frames.push([f.key, raw(f), ...(f.details ?? []).map((d) => `${d.kind} ${d.key} ${raw(d)}`), ...occasions].join(" | "));
     };
     reading.frames.forEach(visit);
     const pred = reading.claim.predicate[0];
@@ -62,9 +66,13 @@ describe("reader: a degree word or a special number before a restrictor", () => 
     assert.deepEqual(occasionFrames("zazozon vowurol wruwul hual."), { frames: ["lexReading:restrictor | hual | degree lexReading:number wruwul"], unread: 0 });
   });
 
-  it("grades a /w/ restrictor, not the adjective after it; a /w/ occasion word stays off the frame", () => {
+  it("grades a /w/ restrictor, not the adjective after it; /w/ occasion words before it are its occasions", () => {
     assert.deepEqual(occasionFrames("zazozon wamezem wal guzemel."), { frames: ["lexReading:restrictor:w | wal | degree slot:w wamezem"], unread: 0 });
-    assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:w | wal"], unread: 0 });
+    // restrictors.md#on-the-following-adjective-w: the unbroken run of plain `/w/` words right before it, which a degree word ends.
+    assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:w | wal | occasions werulal"], unread: 0 });
+    assert.deepEqual(occasionFrames("zazozon werulal wanurul wal guzemel."), { frames: ["lexReading:restrictor:w | wal | occasions werulal wanurul"], unread: 0 });
+    assert.deepEqual(occasionFrames("zazozon welazem werulal wal guzemel."), { frames: ["lexReading:restrictor:w | wal | occasions werulal"], unread: 0 });
+    assert.deepEqual(occasionFrames("zazozon werulal welazem wal guzemel."), { frames: ["lexReading:restrictor:w | wal | degree slot:w welazem"], unread: 0 });
   });
 });
 

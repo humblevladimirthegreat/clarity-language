@@ -120,10 +120,13 @@ export function checkedDenialOf(text: string, reading: Reading): string | undefi
 
 /**
  * One question after one turn, in a fresh log: the verdict (`SelfVerdict`; `want` is the right one), undefined when the
- * parser rejects the turn alone (an example the corpus reads only in its context).
+ * parser rejects the turn alone (an example the corpus reads only in its context). The question's *I* is the turn's
+ * speaker (`SolveOptions.asker`), but it reads as a turn of its own, so no frame the turn carries (a holder, a
+ * supposition) carries into it.
  */
 async function ask(turn: string, question: string, want: SolveVerdict, tables: ClassifyTables): Promise<SelfVerdict | undefined> {
-  const log = buildLog([{ speaker: "speaker", at: 0, text: turn }], tables);
+  const speaker = "speaker";
+  const log = buildLog([{ speaker, at: 0, text: turn }], tables);
   if (log.rejected.length || !log.readings.length) return undefined;
   let read: Reading | undefined;
   try {
@@ -134,7 +137,7 @@ async function ask(turn: string, question: string, want: SolveVerdict, tables: C
     return "error";
   }
   if (!read) return "error";
-  const answer = await follows(log, read, { lexicon: tables });
+  const answer = await follows(log, read, { lexicon: tables, asker: speaker });
   if (answer.verdict === want) return want;
   const turnIds = new Set(log.readings.map((r) => r.id));
   return answer.left.some((l) => turnIds.has(l.reading)) ? "left" : answer.verdict;

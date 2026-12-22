@@ -248,7 +248,7 @@ export function spanTerm(word: LexWord, here: Here): Term {
   if (family.kind !== "writingSpan") return thing(word);
   // An opaque span, an empty one, or a named span (a title, spans-as-words.md) is a literal term.
   if (family.bracket === "<" || !family.payload.trim() || family.marks.includes("@") || family.marks.includes("^@")) {
-    return { kind: "literal", word, payload: family.payload, values: wordValues(word, here.ctx.options.tables) };
+    return { kind: "literal", word, payload: family.payload, values: wordValues(word) };
   }
   const aside = asideDetail(word, here);
   if (aside) {
@@ -273,7 +273,7 @@ function mentionTerm(word: LexWord, here: Here): Term {
   const family = word.family;
   const payload = family.kind === "writingSpan" ? family.payload : "";
   const content = family.kind === "writingSpan" && family.bracket === "[" ? quoteReadings(word, here, true) : [];
-  return { kind: "literal", word, payload, values: wordValues(word, here.ctx.options.tables), ...(content.length ? { content } : {}) };
+  return { kind: "literal", word, payload, values: wordValues(word), ...(content.length ? { content } : {}) };
 }
 
 /** An aside (`th(…)`, `ɡ(…)`, `w(…)`, `h(…)`): a detail whose content is the aside's own readings (spans.md#asides-th). */
@@ -294,9 +294,9 @@ export function headTerm(word: LexWord, here: Here, clause: Clause): Term {
 export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   const family = word.family;
   const ctx = here.ctx;
-  if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word, here.ctx.options.tables) };
+  if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word) };
   // A number resume (`drager`, number-markers.md#number-endings) is a pronoun on the number it resumes.
-  if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word, here.ctx.options.tables), ...termValues(word) } };
+  if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word), ...termValues(word) } };
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);
   if (family.kind === "content" && word.ending === ENDING.named && family.roots.length === 1) {
@@ -399,6 +399,23 @@ export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
   return inventory ? gradesRestrictor(word, inventory) : word.pos === ROLE.nextDescriber && word.family.kind === "number";
 }
 
+/**
+ * A `/w/` restrictor's occasions (restrictors.md#on-the-following-adjective-w: `zazozon werulal wal guzemel.`, sleepy
+ * only when it rains): the unbroken run of plain `/w/` words that ends right before it (`before`, its position less one),
+ * in text order, as an `/h/` restrictor's are the `/h/` words before it (restrictors.md#listed-occasions-open: "one simple
+ * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's. The details
+ * stay on the adjective; the frame points at them, as an `/h/` restrictor's do at the claim's (`Frame.occasions`).
+ */
+function wOccasions(details: readonly Detail[], before: number, here: Here): Detail[] {
+  const occasions: Detail[] = [];
+  for (let at = before; ; at--) {
+    const d = details.find((one) => one.words.length === 1 && one.words[0]!.at === at);
+    const plain = d && d.kind === "degree" && d.key === "slot:w" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
+    if (!plain || gradesRestrictorHere(d.words[0]!, here)) return occasions;
+    occasions.unshift(d);
+  }
+}
+
 /** A `/w/` word: a degree detail, or a frame with adjective reach (rule 2). */
 export function modifier(word: LexWord, here: Here, into: Detail): void {
   const aside = asideDetail(word, here);
@@ -421,6 +438,9 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
       into.details = into.details!.filter((d) => d !== degree);
       if (!into.details.length) delete into.details;
       frame.details = [...(frame.details ?? []), degree];
+    } else if (frame.key === "lexReading:restrictor:w" && before !== undefined) {
+      const occasions = wOccasions(into.details ?? [], before, here);
+      if (occasions.length) frame.occasions = occasions;
     }
     into.frames = [...(into.frames ?? []), frame];
     return;
@@ -468,7 +488,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         join: hosted.boundJoin.join,
         members: [bound, ...hosted.boundJoin.members].map((w) => headTerm(w, here, clause)),
         shared: [],
-        values: wordValues(hosted.boundJoin.join, here.ctx.options.tables),
+        values: wordValues(hosted.boundJoin.join),
         parts: [],
       }
     : headTerm(bound, here, clause);
@@ -656,7 +676,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
     }
     return scale;
   });
-  const direction = wordValues(join, here.ctx.options.tables)["series"] === SERIES.rankLess ? "opposite" : "same";
+  const direction = wordValues(join)["series"] === SERIES.rankLess ? "opposite" : "same";
   here.reading.links.push(link("covarying", "reading:covarying", [], { values: { direction, scales: scales.join(",") } }));
 }
 
@@ -718,7 +738,7 @@ function boundOf(join: LexWord | undefined, landmark: LexWord | undefined, here:
  * the tag vowels in `values.tag` and the ending in `values.ending`, since they say which tag names what, and how.
  */
 function tagLink(word: LexWord, here: Here): Link {
-  const out = link("tag", "slot:tag", [word], { values: wordValues(word, here.ctx.options.tables) });
+  const out = link("tag", "slot:tag", [word], { values: wordValues(word) });
   here.reading.links.push(out);
   return out;
 }
@@ -729,9 +749,9 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   const join = [...joins].reverse().find((j) => j !== undefined);
   const members = parts.flatMap((p) => p.members);
   // A fill-ask join with no items is the blank itself (questions.md#fill-ask; `ask:fillAsk`).
-  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join, here.ctx.options.tables), details: [...(bound ? [bound] : []), ...shared] };
+  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
   // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
-  for (const part of parts) if (part.join) part.values = wordValues(part.join, here.ctx.options.tables);
+  for (const part of parts) if (part.join) part.values = wordValues(part.join);
   for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);
   const frames = listFrames(joins.filter((j) => !j || !noKind.has(j)), here);
   for (const j of noKind) noKindBinder(j, here);
@@ -743,7 +763,7 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
     ...(join ? { join } : {}),
     members,
     shared: sharedOf(joins, here, noKind),
-    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join, here.ctx.options.tables)), ...(title ? { title } : {}) } : {},
+    values: join ? { ...(parts.find((p) => p.join === join)?.values ?? wordValues(join)), ...(title ? { title } : {}) } : {},
     parts,
     ...(frames.length ? { frames } : {}),
     ...(bound ? { bound } : {}),
