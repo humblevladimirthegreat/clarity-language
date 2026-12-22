@@ -2945,7 +2945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `lookup-chain` hook fired for: how many weighted tokens their one-lookup chains of three or more turns cost after the fire
 - **Harm:** an owner that batches lookups that depend on each other and redoes them, or that a second nudge makes halt or hand off early
 - **Probe:** `hook lookup-chain`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - cli-spec-lint 2026-12-11: not exercised, no phase owner; the session build's 74k chain after its fire (calls 56 to 59) is the shape its trigger names
   - test-cost-tool-tests 2026-12-11: not exercised, no phase owner; the session build had no flagged chain after its fire
@@ -2998,7 +2998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cloud-push-probe 2026-12-21: not exercised, trigger not met: the chains after the fire cost about 20k, under 50k
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, the re-armed second fire (18:26, after call 37) was followed by the chain at calls 63-65 (40k)
   - forms-job-closed-sets 2026-12-21: no effect, each owner's second fire came early in its phase, and the same chains (about 370k over P1, P2, P4, P5) followed it
-  - forms-job-role-letters-rows 2026-12-22: no effect, the re-armed second fire for the owner (15:29) was followed by 4 chains (207k); C3 and C2 made 10 chains (392k) after their second fires
+  - forms-job-role-letters-rows 2026-12-22: no effect, the re-armed second fire for the owner (15:29) was followed by 4 chains (207k); C3 and C2 made 10 chains (392k) after their second fires; three exercised runs in a row with no effect, but its revert of `5b6317db4` conflicted in `scripts/hooks/context-threshold.mjs` and its test (that commit also holds the `decisions-agent-context` C1 threshold cap and `count-calls.mjs` changes), so it stays, for the user
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
