@@ -5186,3 +5186,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /leaf .*context threshold/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-133 verify --changed --lints runs the lint jobs alone
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `709bc2264`, `tips-from_generic-ui-host.md` #2
+- **Cause:** in `generic-ui-host` P1 three `verify --changed` runs (calls 34, 45, 46; 191 s, 126 s, 95 s) failed only on lint jobs and still ran their 35 to 43 test files, so the owner fixed the lint and paid for the whole check again, 6.9 minutes on the critical path (medium confidence: only three of the lint jobs were timed alone)
+- **Change:** `scripts/verify.ts` (`--lints`, with `--changed`: the lint jobs without the tests; its summary line ends `tests not run`), `scripts/verify.test.ts`, `.claude/agents/phase-owner.md` (*Check a cluster scoped*: `--lints` until it passes, then the scoped check once, when the cluster adds a file or edits docs)
+- **Expected:** about 5.5 critical-path minutes per run whose scoped checks fail on lint
+- **Watch:** phase owners that check a cluster which adds a file or edits docs: whether they run `verify -- --changed --lints` first, and how many full scoped checks then fail only on lint jobs
+- **Harm:** an owner that commits a cluster on a `--lints` pass alone, or a lint round added to clusters whose scoped check would have passed at once
+- **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
