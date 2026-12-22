@@ -2,7 +2,8 @@
 {
   "epic": "effect-v4.md",
   "after": [
-    "effect-foundation"
+    "effect-foundation",
+    "model-providers"
   ],
   "related": [],
   "effort": "high",
