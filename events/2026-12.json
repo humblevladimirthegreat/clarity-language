@@ -133020,5 +133020,429 @@
       "id": "fragment-tags-same-form-pass",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T20:02:52.836Z",
+    "by": "runner",
+    "command": {
+      "id": "fragment-tags-same-form-pass",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 6932,
+    "subject": {
+      "id": "fragment-tags-same-form-pass",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:02:54.882Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:02:54.864Z",
+      "id": "rulings-solver-terms",
+      "kind": "taken-up"
+    },
+    "seq": 6933,
+    "subject": {
+      "id": "rulings-solver-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:02:56.098Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-solver-terms",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6934,
+    "subject": {
+      "id": "rulings-solver-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:02:56.137Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-solver-terms",
+      "kind": "run-started"
+    },
+    "seq": 6935,
+    "subject": {
+      "id": "rulings-solver-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:25:03.356Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-spelling-code-types",
+      "kind": "phase-started",
+      "session": "df3b3a85-0433-433c-aed5-a7d67682c806"
+    },
+    "seq": 6936,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:25:05.518Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.37
+      },
+      "finished": "2",
+      "id": "forms-spelling-code-types",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "cells": {
+          "opus/process": 5.37
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.37
+      }
+    },
+    "seq": 6937,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:25:05.836Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-spelling-code-types",
+      "kind": "finishing"
+    },
+    "seq": 6938,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:25:05.894Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:25:05.875Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "e0753b5eb76d8f9b61492a24f0b688e00cd320a6",
+      "step": "retro",
+      "tip": "0de1d488b2881eb3cdd82920a6caba97822fa68a"
+    },
+    "seq": 6939,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:28:11.929Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-spelling-code-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "cells": {
+          "opus/process": 1.32
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.32
+      }
+    },
+    "seq": 6940,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:28:11.958Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:28:11.948Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "e0753b5eb76d8f9b61492a24f0b688e00cd320a6",
+      "step": "rebase",
+      "tip": "f7272b27b5bab14023851986cc215e901dcdc3aa"
+    },
+    "seq": 6941,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:28:12.050Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:28:12.040Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "e0753b5eb76d8f9b61492a24f0b688e00cd320a6",
+      "step": "rebase",
+      "tip": "b67c8d7860f32a477cb39669979c90f0cee128f0"
+    },
+    "seq": 6942,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:28:14.006Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:28:13.992Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "e0753b5eb76d8f9b61492a24f0b688e00cd320a6",
+      "step": "verify",
+      "tip": "5f2c92032cc6abb5f7e7e6f06a1b46cc9b03c521"
+    },
+    "seq": 6943,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:31:23.449Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-solver-terms",
+      "kind": "phase-started",
+      "session": "5485e41b-72a0-4714-ab0b-7dace70dfcd7"
+    },
+    "seq": 6944,
+    "subject": {
+      "id": "rulings-solver-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:31:45.583Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.18
+      },
+      "finished": "1",
+      "id": "rulings-solver-terms",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "cells": {
+          "opus/process": 4.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.18
+      }
+    },
+    "seq": 6945,
+    "subject": {
+      "id": "rulings-solver-terms",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:35:48.199Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-spelling-code-types",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6946,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:35:48.244Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:35:48.234Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "e0753b5eb76d8f9b61492a24f0b688e00cd320a6",
+      "step": "merge",
+      "tip": "5f2c92032cc6abb5f7e7e6f06a1b46cc9b03c521"
+    },
+    "seq": 6947,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:35:48.552Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:35:48.542Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "5eb4e88be7cfe3c287686560daa6026bfda546a2",
+      "step": "fold",
+      "tip": "5f2c92032cc6abb5f7e7e6f06a1b46cc9b03c521"
+    },
+    "seq": 6948,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:35:48.911Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T20:35:48.900Z",
+      "id": "forms-spelling-code-types",
+      "kind": "step-begun",
+      "main": "5eb4e88be7cfe3c287686560daa6026bfda546a2",
+      "step": "cleanup",
+      "tip": "5f2c92032cc6abb5f7e7e6f06a1b46cc9b03c521"
+    },
+    "seq": 6949,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T20:35:49.326Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 160,
+        "lines": {
+          "backlog": {
+            "added": 114,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 885,
+            "moved": 20,
+            "removed": 447
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 17,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 580,
+            "moved": 1,
+            "removed": 84
+          },
+          "test": {
+            "added": 410,
+            "moved": 0,
+            "removed": 133
+          }
+        },
+        "lines_added": 2006,
+        "lines_modified": 571,
+        "lines_removed": 668
+      },
+      "id": "forms-spelling-code-types",
+      "kind": "done"
+    },
+    "seq": 6950,
+    "subject": {
+      "id": "forms-spelling-code-types",
+      "kind": "story"
+    }
   }
 ]
