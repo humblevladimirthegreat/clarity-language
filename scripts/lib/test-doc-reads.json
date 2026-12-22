@@ -2147,7 +2147,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "4f74f1245d2b",
+    "hash": "e5c2a3e2249b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4830,7 +4830,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "3166bd07c53e",
+    "hash": "90bd9a43ed6e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4842,7 +4842,7 @@
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "8cb9e18a16c5",
+    "hash": "02c985172789",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4896,8 +4896,15 @@
     ],
     "tracked": true
   },
+  "src/forms/name-labels.test.ts": {
+    "hash": "752055ea4d7b",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/respell.test.ts": {
-    "hash": "ac95eabdc6e7",
+    "hash": "125288a7f9be",
     "reads": [
       "docs/grammar/",
       "package.json",
@@ -4905,8 +4912,16 @@
     ],
     "tracked": true
   },
+  "src/forms/retie-data.test.ts": {
+    "hash": "e1ca64599b81",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/retie.test.ts": {
-    "hash": "bf700bc2c45a",
+    "hash": "b74baf477bf2",
     "reads": [
       "package.json",
       "tsconfig.json"
