@@ -1,16 +1,16 @@
 # A spelling and a code as two types
 
-**Status:** `IN PROGRESS`, 2026-12-22, phase 1 (preflight).
+**Status:** `IN PROGRESS`, 2026-12-22, phase 1 done (C1 and C2).
 
-**Landable cut:** none (no cluster is committed yet).
+**Landable cut:** C2: D1, D2 and D5 hold through it.
 
 ## Work map
 
-- D1 (two distinct types, a type test in both directions): C2, open.
-- D2 (every exported function of `inventory.ts` and `word-codes.ts` typed; a code read by a function that takes a code): C2, open.
-- D3 (no `codeInventory()` call outside the code-typed functions; each `defaultFormInventory()` call marked; a build check): the calls C2, the markers and the check C3, open.
-- D4 (no cast to either type outside their module; a build check): C3, open.
-- D5 (the word parser gives a hook word its members; `hookShape` and the cast gone; a test under a trade of a hook set alone): C1, open.
+- D1 (two distinct types, a type test in both directions): C2, holds.
+- D2 (every exported function of `inventory.ts` and `word-codes.ts` typed; a code read by a function that takes a code): C2, holds.
+- D3 (no `codeInventory()` call outside the code-typed functions; each `defaultFormInventory()` call marked; a build check): the calls are gone (C2); the markers and the check are C3, open.
+- D4 (no cast to either type outside their module; a build check): no such cast is left by `grep`; the check is C3, open.
+- D5 (the word parser gives a hook word its members; `hookShape` and the cast gone; a test under a trade of a hook set alone): C1, holds.
 - D6 (the reproduction fails to compile at `joinOverlayShape`): C4, open.
 - D7 (the code table section states the types, their inventories and the boundary functions): C4, open.
 - D8 (`npm run forms -- --drill --compare` passes, the baseline unchanged): C4, open.
@@ -19,26 +19,38 @@
 Clusters:
 
 - C1 (D5): landable.
-- C2 (D1, D2, part of D3): landable. The types flip together, so it has no seam: about 110 call sites in 55 files, most a line each, converted from one `typecheck` list.
+- C2 (D1, D2, part of D3): landable.
 - C3 (D3, D4): landable.
 - C4 (D6, D7, D8, D9): landable.
 
-Forecast: two or three phases, so `size` 3 stands. C1 and C2 need one context, C3 and C4 the rest of it or a second.
-
 ## Done items that hold
 
-None yet.
+- D1: phase 1, `src/forms/spelling.test.ts`.
+- D2: phase 1, the type check.
+- D5: phase 1, `src/parse/word-grammar.test.ts` (*gives a hook word its members under a trade of a hook set alone, with no classify*).
 
 ## Closed files
 
-None yet.
+- `src/forms/spelling.ts`
+- `src/forms/spelling.test.ts`
+- `src/forms/inventory.ts`
+- `src/parse/word-codes.ts`
+- `src/parse/set-jobs.ts`
+- `src/parse/role-jobs.ts`
+- `src/parse/series-jobs.ts`
+- `src/parse/ending-jobs.ts`
+- `src/parse/hook-members.ts`
+- `src/parse/word-grammar.ts`
+- `src/parse/word-grammar.test.ts`
+- `src/parse/code-table.ts`
+- `src/realize/words.ts`
+- `src/realize/lists.ts`
+- `src/realize/meaning.test.ts`
 
 ## Clusters left
 
-- C1 (D5): `src/parse/word.ts`, `src/parse/word-grammar.ts`, `src/parse/word-blocks.ts`, `src/parse/hook-members.ts`, `src/parse/classify.ts` (`hookShape`, `defaultWordParserFor`), `src/parse/word-grammar.test.ts`; and the callers that parse with the default parser and then classify under tables they hold: `src/lint/ageben-docs.ts`, `src/lint/ageben-words.ts`, `src/lint/word-bank-tables.ts`, `src/grammar/check.ts`, `src/find/examples.ts`, `src/find/walk.ts`, `src/english-helper/browser.ts`. Comments that name `hookShape`: `src/interpret/read-terms.ts`, `src/interpret/read-context.ts`, `src/realize/details.ts`, `src/realize/words.ts`, `src/realize/lists.ts`, `src/parse/code-table.ts`.
-- C2 (D1, D2, D3): a new `src/forms/spelling.ts`, `src/forms/inventory.ts`, `src/parse/word-codes.ts`, `src/parse/set-jobs.ts`, `src/parse/role-jobs.ts`, `src/parse/series-jobs.ts`, `src/parse/ending-jobs.ts`, `src/parse/types.ts`, `src/lexicon-search.ts` (`OverlayRow.senseForm`), and each file one `npm run -s typecheck` then names.
-- C3 (D3, D4): a new lint under `scripts/`, run from `scripts/lint-typed.ts` or `scripts/lib/build-jobs.ts`, its test, and a marker at each `defaultFormInventory()` call left.
-- C4 (D6, D7, D8, D9): `docs/meta/grammar-tables.md`, then the reproduction in scratch, the full drill and the engine diff.
+- C3 (D3, D4): a new `scripts/lint-inventory-sides.ts` with its test, wired into the build as `lint fallbacks` is (`scripts/lint-typed.ts`, or a job in `scripts/lib/build-jobs.ts`), and a `lint:` script in `package.json`. It fails on a `defaultFormInventory()` call outside `src/forms/inventory.ts` with no `// default inventory: <reason>` on its line or the line above, on that name used without a call (an alias would hide one), on a bare marker, and on a type assertion whose type names `Spelling` or `Code` outside `src/forms/spelling.ts`. Test files are left out. Then a marker at each of the 81 calls left under `src/`, by script: list them with `grep -rnE "defaultFormInventory\(\)" src --include='*.ts' --exclude='*.test.ts'`. Most are in `src/parse/inspect.ts`, `src/forms/drill-sets.ts` and `src/forms/code-respell.ts`.
+- C4 (D6, D7, D8, D9): `docs/meta/grammar-tables.md` (the section `code-table`), then the reproduction, the full drill and the engine diff.
 
 ## Open files
 
@@ -46,12 +58,16 @@ None.
 
 ## Facts
 
-- Design of the types, tried in scratch: `Spelling` and `Code` are `string` with one shared `unique symbol` property of two different literal values. Each passes as a plain `string`; neither passes as the other, comparing one with the other does not compile, and a `Record`, `Set` or `Map` keyed by one refuses the other and a plain `string`.
-- `asSpelling` and `asCode` take text of no known side and refuse a value already typed, so neither can turn one type into the other.
-- The code inventory gets a type of its own, whose sets hold codes, so it does not pass as a `FormInventory`; it stays private to `src/forms/inventory.ts`.
-- `perInventory` tables read with `codeInventory()` (`rankSeries`, `barSeries`, `glossEndings`, `spanLabels`, …) go through one typed function that builds the table from the code inventory and types its spellings as codes.
-- An overlay sense form is a stem and its ending as a code, looked up among the tables' overlay rows, so it is a `Spelling` by the story's rule; one named function builds it from the two.
+- `src/forms/spelling.ts`: types `Spelling`, `Code`, `SetForms`, `SetCodes`, `Coded<T>`. `asSpelling(text)` and `asCode(text)` start a type on a plain `string` and refuse a typed value. `heldSpelling(stem, endingCode, plural?)` builds a `sense` or `rootEnding` member as its set holds it. `joinCodes(...codes)`, `defaultSpelling(code)`, `asSetForms(forms)` and `spellingMoves(entries)` (what `movedFormInventory` takes) are the rest. `coded` is for `inventory.ts` alone.
+- Its header names `scripts/lint-inventory-sides.ts`, which C3 writes; keep that name or change the header with it.
+- `src/forms/inventory.ts`: `codeOfJob(set, job)`, `jobOfCodeIn(set, code)`, `codesByJob(set)`, `holdsCodes(set)`, and `codesOf(table)`, which builds a `perInventory` table from the code inventory with its spellings typed as codes. `codeInventory` is private there, and its type does not pass as a `FormInventory`.
+- `src/parse/word-codes.ts`: `readCode` and `formJob` take a `Spelling`; `spellCode` and `codeMember` take a `Code` and give a `Spelling`; `overlayKey(role, senseForm)` takes a `Spelling`; `hostKey(stem, grade)` is the key of a holder's host row. `readCode` no longer spells a `seriesEnding` form from codes, which no caller asked for.
+- `MorphWord.raw`, `LexOverlay.senseForm` and `OverlayRow.senseForm` are `Spelling`. `overlaySenseForm` in `classify.ts` returns a `Spelling`.
+- `joinOverlayShape` now asks `jobOfCodeIn(set, code)`. The story's line cannot be typed as written, since `codeInventory` is private, so D6's scratch copy should show both `jobOfCodeIn(set, senseForm)` and the old call failing.
+- The story says a trade of a hook set alone changes no word block. That holds only for the hooks on **-n** (`an`, `en`): `HookedJoinHook` and `EXTRA_NOUN_HOOKS` spell the others.
+- Drilled after C2, each with 0 differences: `overlay.joinRelation`, `overlay.listVerb`, `overlay.evidential`, `closed.pronoun`, `closed.turn`, `closed.discourseHook`, `parser.HOOK_EXTRA_NOUN`, `parser.JOIN_SERIES_CONSTRUCTIONS`, `parser.WORD_ENDING_CONSTRUCTIONS`, `parser.JOIN_BY_POS`. The full drill and the engine diff have not run.
+- D8: `--compare` exits 1 on those sets because three text counts grew (`parser.WORD_ENDING_CONSTRUCTIONS` 8234 to 8264), with 0 differing. The baseline (`e95b24487`) is 21 grammar commits older than this branch's fork, and this branch adds no example, so the drift looks like `main`'s; running the compare at the fork would settle it.
 
 ## Decisions settled
 
-- Where a hook word's members are read (the story leaves it to the owner; autonomous): the word parser carries its inventory, and its memo is keyed by the word blocks and the hook sets' spellings. `parseWord` takes no inventory beside its parser, so a step after the memo would need one passed to every caller, and a caller that forgot it would bring the fault back. Inventories with the same key still share one parser and its memo, and a trade of a hook set alone reuses the compiled grammar.
+- Where a hook word's members are read (the story leaves it to the owner; autonomous): the word parser carries its inventory, and `wordParserOf(grammar, inventory)` shares a parser and its memo only between inventories that spell every hook set alike. `parseWord` takes no inventory beside its parser, so a step after the memo would need one from every caller, and a caller that forgot it would bring the fault back.
