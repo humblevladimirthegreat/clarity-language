@@ -1016,6 +1016,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/two",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/two.md\u0000work/two-1.md\u0000",
+          "tree": "dc5c4c609155c387"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",

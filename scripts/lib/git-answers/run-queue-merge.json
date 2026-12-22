@@ -7055,6 +7055,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000src/alpha.ts\u0000",
+          "tree": "0c9608ab6830a461"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",

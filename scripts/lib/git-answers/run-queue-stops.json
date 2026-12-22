@@ -2201,6 +2201,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -3101,6 +3114,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "1c9c2594887632f0"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -3269,6 +3295,19 @@
           ],
           "ok": true,
           "out": "e0bc8c67b307ea6ff7b3c62654641a37a439ed7f",
+          "tree": "1c9c2594887632f0"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "1c9c2594887632f0"
         },
         {
@@ -4265,6 +4304,19 @@
           ],
           "ok": true,
           "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -5276,6 +5328,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -6148,6 +6213,19 @@
           ],
           "ok": true,
           "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
