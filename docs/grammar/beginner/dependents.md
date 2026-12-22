@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 8b78b29c5267 | prose 447c69b6616e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #hinges | rows dc0f9cd8354f | prose 447c69b6616e | confirmed by agent 2026-12-22, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge

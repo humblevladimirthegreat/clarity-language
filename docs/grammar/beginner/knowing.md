@@ -51,7 +51,7 @@ Inbound links: npm run page-refs -- knowing.md
 
 # Knowing {#knowing}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #knowing | rows 5ace8edcea89 | prose f85e74ab28db | confirmed by agent 2026-12-21, prose unchanged
+stamp: #knowing | rows 9464d95fc45c | prose f85e74ab28db | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/knowing/core.ts)
 family stance | seat body | order text | forms overlay:evidential:stance/clause, overlay:evidential:nextDescriber/adjective, overlay:may:stance/clause, overlay:may:nextDescriber/adjective, joinSeries:and:standalone/clause, joinSeries:rankMore:standalone/clause, joinSeries:inOrder:standalone/clause, joinSeries:everythingBut:standalone/clause, joinSeries:rankLess:standalone/clause, joinSeries:orExactlyOne:standalone/clause, joinSeries:andOr:standalone/clause, joinSeries:equalRank:standalone/clause, joinSeries:anythingBut:standalone/clause, lexReading:number:stance/clause
   carries: carriedFrame channel
@@ -64,7 +64,7 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #may | rows 1d20ab1452e9 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #may | rows d5b33a516415 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -119,7 +119,7 @@ MAY goes only on a claim, a sentence that says how things are or could be. A [co
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}): you will find out; `thomam` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled (the question will be settled, not a firmer guess), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle and most common reading, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 127b16bd3dde | prose 131d5a5cc985 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #follow-up-endings-may | rows 7f9abdcc082c | prose 131d5a5cc985 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -190,7 +190,7 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} set: use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. On a scale such as settled-to-passing, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reading: put the unpicked marker `wohevem` (`w`{data-form=form.roleLetter.nextDescriber} + joker root `oheve` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a word on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} stays the form when simply unsure. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #when-unsure | rows d452b90131e6 | prose e1ccf0edd523 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #when-unsure | rows 6911691313d5 | prose e1ccf0edd523 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.unpicked.nextDescriber | word | allowed

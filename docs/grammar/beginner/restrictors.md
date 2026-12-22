@@ -47,7 +47,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h`{d
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a`{data-form=form.forceVowel.and} ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows a5c8fd8febcb | prose 95a0a9310930 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #only-when-never-hal | rows 680a5a09ac74 | prose 95a0a9310930 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:nextDescriber/adjective

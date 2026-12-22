@@ -49,7 +49,7 @@ In the other six roles, what the number means comes from two things together: th
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra`{data-form=form.numberMarker.plus} add N / increase by N (`vradol`), `ru`{data-form=form.numberMarker.minus} remove N / decrease by N (`vrudol`), `ro`{data-form=form.numberMarker.rank} take or assign rank N from the start (`vrogel`), `re`{data-form=form.numberMarker.label} enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re`{data-form=form.numberMarker.label} the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that amount / code / rank, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-verb-by-marker | rows 7153e2415edf | prose 4d5294edaaa5 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #number-as-verb-by-marker | rows 30479d452d36 | prose 4d5294edaaa5 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 form pos.verb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed
@@ -139,7 +139,7 @@ The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstrac
 ### A number as a shout {#number-as-interjection-by-marker}
 <!-- Agent summary: number on `/y/` = a shout; sits with the other opening `/y/` words (before the act word when a clause follows: `yrobal zahelan vrobal.` First! Ahelan comes in first; act word written → shout before it, `yrobal yel zahelan vrobal.`) or alone as a whole turn with no act word. Markers: `ra`{data-form=form.numberMarker.plus} (`y+N`) N more: add N to the count / tally / order (`yragel`); `ru`{data-form=form.numberMarker.minus} (`y-N`) N short / fewer / down by N, mirror of `y+` (`yrugel`); `ro`{data-form=form.numberMarker.rank} (`y#N`) place / rank cheer from the start (`yrobal` First!); `re`{data-form=form.numberMarker.label} (`y_…`) bare reading of the digits: score, bingo, code, ID (`y_3`). English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about three more, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named call, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume a prior shout's value (needs a digit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-interjection-by-marker | rows 1604957b39c4 | prose e42661f66b9d | confirmed by agent 2026-12-18, prose unchanged
+stamp: #number-as-interjection-by-marker | rows 1ff806200241 | prose e42661f66b9d | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
 form pos.act | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.act | word | allowed
@@ -180,7 +180,7 @@ The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstrac
 ### A number as a list label {#number-as-discourse-marker-by-marker}
 <!-- Agent summary: number on `/x/` = list label or cited label, outside the sentence's own roles. Marker = how the point stands toward the other points: `ro`{data-form=form.numberMarker.rank} (`x#N`) neutral point N from the start, ordinary firstly / secondly (`xrodol`), and the choice when unsure how a point stands toward the others (it numbers the point and claims nothing more); `ra`{data-form=form.numberMarker.plus} (`x+N`) corroborating item N: backs or restates an earlier item, not a new line of support (`xradol`); `ru`{data-form=form.numberMarker.minus} (`x-N`) independent item N: a new line of support that would still matter if the other items were gone (`xrudol`); `re`{data-form=form.numberMarker.label} (`x_…`) cite a label: agenda item, section code, slide, ticket id (`x_12`). Marker never says for or against: say that in ordinary words or with evidentiality on the claim. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} newly stated item, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as in (N) above (needs a digit; digitless `xror` = blank), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titled item name, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} around item N. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-discourse-marker-by-marker | rows c507f8348254 | prose 25845ae5a9e3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #number-as-discourse-marker-by-marker | rows 6c723bfd97f3 | prose 25845ae5a9e3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
 form pos.joiner | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.joiner | word | allowed
@@ -271,7 +271,7 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 <a id="likelihood"></a>
 <!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re`{data-form=form.numberMarker.label} (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro`{data-form=form.numberMarker.rank} (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-stance-by-marker | rows 4fd152ad3ab2 | prose 681c0e52350c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #number-as-stance-by-marker | rows 8a9fc8960209 | prose 681c0e52350c | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/numbers/roles.ts)
 form pos.stance | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.stance | word | allowed

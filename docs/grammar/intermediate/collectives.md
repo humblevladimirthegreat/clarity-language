@@ -120,7 +120,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 ### Verbs (`/v/`): collective {#verbs-v}
 <!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} on a verb, after its ending = collective: one shared act. No verb `-x`{data-form=form.roleLetter.joiner} → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x`{data-form=form.roleLetter.joiner} = who is in the group; verb `-x`{data-form=form.roleLetter.joiner} = they did it as one act. Named person + verb `-x`{data-form=form.roleLetter.joiner} = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x`{data-form=form.roleLetter.joiner} = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x`{data-form=form.roleLetter.joiner} → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x`{data-form=form.roleLetter.joiner} → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #verbs-v | rows 53dc77933d77 | prose 1ef5d2b0cb02 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #verbs-v | rows 9f8fd44a5b0c | prose 1ef5d2b0cb02 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.verb | word | allowed
@@ -214,7 +214,7 @@ To keep it collective, keep the `-x`{data-form=form.roleLetter.joiner} on the re
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reciprocal | rows ce0e9f9a4566 | prose 08f8cf5dd8ab | confirmed by agent 2026-12-22, prose unchanged
+stamp: #reciprocal | rows 432258404c37 | prose 08f8cf5dd8ab | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form ewu
 row reciprocal.each | word | allowed

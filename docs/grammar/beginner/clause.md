@@ -114,7 +114,7 @@ Each word keeps the ending of its citation. The dog still ends in `-l`{data-form
 ### Direct object (`/d/`)
 <!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z`{data-form=form.roleLetter.subject} and `d`{data-form=form.roleLetter.object} between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #direct-object-d | rows b3797072af3a | prose 7c5096d69ce3 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #direct-object-d | rows 571895a34e24 | prose 7c5096d69ce3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.objectCoord | placement | allowed
   template: [clause] object:d+
@@ -228,7 +228,7 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows 567f60976853 | prose 40341314b7f5 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adjective-detail-w | rows b61a7fa59228 | prose 40341314b7f5 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
@@ -267,7 +267,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 1f678da0c758 | prose bb14af30aea6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adverbs-h | rows 864850089a88 | prose bb14af30aea6 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -432,7 +432,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows b863cdf7b521 | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows 5df2bffa08e8 | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.extraNounCoord | placement | allowed
@@ -515,7 +515,7 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 25b33ba7d48b | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows 24420b6ceea8 | prose 3f527f5506b9 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.likeClosed.adverb | word | allowed

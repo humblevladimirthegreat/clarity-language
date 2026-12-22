@@ -168,7 +168,7 @@ A feeling word uses the scale twice. The sake word's ending, mid-word, is about 
 ### Whose stake {#feeling-whose-stake}
 <!-- Agent summary: after `a`{data-form=form.forceVowel.and}, `ae`{data-form=form.vowelSeries.openFront}, `ue`{data-form=form.vowelSeries.closeFront} (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`). A feeling word takes one `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon). Someone else's stake + an urge that points at someone → two sentences, their stake first on a plain sake word, then your own feeling: `thunathul blazozon.` then `thudathumoem blazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows 8822bef48c7d | prose 0a9d80066f77 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #feeling-whose-stake | rows 8822bef48c7d | prose 0a9d80066f77 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
   predicate: enforceLocks (kept as code)
@@ -180,7 +180,7 @@ row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
   reject: thudathumem blazozon blalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-whose-stake | rows e238908341f9 | prose 0a9d80066f77 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #feeling-whose-stake | rows e903c6c547d0 | prose 0a9d80066f77 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/feelings/more.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row reading.feelingStake | predicate | allowed
@@ -305,7 +305,7 @@ Read these whole words part by part. The parentheses give the reading of each pa
 ### Hopefully and other attitudes {#speaker-attitude}
 <!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speaker-attitude | rows d62c358d7667 | prose c757dbd89979 | confirmed by agent 2026-12-14, prose changed
+stamp: #speaker-attitude | rows 01a26930594d | prose c757dbd89979 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/feelings/more.ts)
 family attitude | seat body | order text | forms slot:stance/clause, edge:interjection/clause, edge:tone/clause
   in a short reply: dropped

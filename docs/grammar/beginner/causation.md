@@ -38,7 +38,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 ### If {#if}
 <!-- Agent summary: *if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (the condition), kept together; a pair with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows af5ff7c8890b | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #if | rows 2a869bee842f | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/hinge.ts)
 family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause, overlay:clause_hinge:adjective/noun, overlay:clause_hinge:adverb/clause, overlay:cause:stance/clause, overlay:cause:nextDescriber/adjective
   composes with: holder, stance.may
@@ -47,7 +47,7 @@ family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 7069e01f060b | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #if | rows 61438728e8d5 | prose 4b39a406bc2e | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.if.stance | word | allowed
@@ -156,7 +156,7 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 ### Only if, and if and only if {#only-if}
 <!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`). Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-if | rows da5c67c57ef8 | prose dfc0973d7781 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #only-if | rows f9501a53df92 | prose dfc0973d7781 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/causation/core.ts)
 form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
 form thewum = iff | job iff | set overlay.clauseHinge

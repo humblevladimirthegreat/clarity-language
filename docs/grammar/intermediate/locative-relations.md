@@ -73,7 +73,7 @@ row slot.boundJoin | word | allowed
   teach: zazozon vowurol hewem blal. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows baa464841118 | prose 6250754664ee | confirmed by agent 2026-12-22, prose unchanged
+stamp: #locative-relations | rows 6fb995ed3053 | prose 6250754664ee | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative
