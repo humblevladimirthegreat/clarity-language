@@ -220,7 +220,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "scripts/lib/push-main*",
     "scripts/lib/main-commit*",
     "scripts/lib/reload-command*",
-    "scripts/lib/claude-cli*",
+    "scripts/lib/models/adapters/claude-cli*",
     "scripts/lib/live-log*",
     "scripts/lib/full-runs*",
     "scripts/lib/procedure-sections*",

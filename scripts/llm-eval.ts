@@ -20,7 +20,9 @@ import { buildTestSet, docExamples, loadPromptContext } from "../src/parse/llm-e
 import { buildPrompt, featureWeights, normalizeGloss, type ExamplePair } from "../src/parse/llm-prompt.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { claude as claudeCall, rng, shuffle, withRetry } from "./lib/claude-cli.js";
+import { claude as claudeCall } from "./lib/models/adapters/claude-cli.js";
+import { withRetry } from "./lib/models/provider.js";
+import { rng, shuffle } from "./lib/seeded-random.js";
 import { tmpPath } from "../src/tmp-paths.js";
 
 // ---------------------------------------------------------------------------------------------

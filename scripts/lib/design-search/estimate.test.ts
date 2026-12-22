@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../../src/repo-paths.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
 import { estimateCost, estimateJob, keyBriefs, planCalls, readRates, runCalls, summarize, type EstimateCall, type KeyBrief } from "./estimate.js";
 
 const brief = (key: string): KeyBrief => ({ key, band: "beginner", title: key, summary: "", gloss: "" });

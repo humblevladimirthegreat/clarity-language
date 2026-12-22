@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { drillContext } from "../../../src/forms/drill.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
 import { FRESH_READER_SYSTEM, PREDICTIONS_SCHEMA, type Caller } from "../fresh-reader.js";
 import type { BuildRecord } from "./build-record.js";
 import type { Design, Terms } from "./cost.js";

@@ -1,4 +1,4 @@
-import type { ChatMessage } from "./llm-client.js";
+import type { ChatMessage } from "./models/adapters/openai-compatible.js";
 
 /** What a check is asked about. `pair` subjects come from `pairs.jsonl`. */
 export type SubjectKind = "row" | "compound" | "alias" | "role" | "pair";

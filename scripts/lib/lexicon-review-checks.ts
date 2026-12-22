@@ -1,4 +1,4 @@
-import type { ChatMessage } from "./llm-client.js";
+import type { ChatMessage } from "./models/adapters/openai-compatible.js";
 import type { Check, Subject, Verdict } from "./lexicon-review-types.js";
 
 const SYSTEM = `You are a careful English lexicographer reviewing entries of a constructed language's dictionary. Each entry pairs a CONCRETE sense (a picturable thing, action or expression, like an emoji) with an ABSTRACT sense (an intangible psychological or social concept reached by figurative extension), plus a MNEMONIC sentence that helps a learner see the link.

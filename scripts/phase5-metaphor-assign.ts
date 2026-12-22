@@ -32,7 +32,7 @@ import {
   loadLlmConfig,
   resolveLlmConfig,
   type LlmClientConfig,
-} from "./lib/llm-client.js";
+} from "./lib/models/adapters/openai-compatible.js";
 import {
   parsePass1Response,
   parsePass2Response,

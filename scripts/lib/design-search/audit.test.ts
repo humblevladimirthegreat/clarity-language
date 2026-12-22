@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { before, describe, it } from "node:test";
 
 import { call } from "../../../src/interpret/solve-clingo.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
 import { auditLines, compareSaved, exceptionRecommendations, rankRecommendations, readCandidates, recommendationId, runAudit, slotRecommendations, type AuditReport, type Recommendation } from "./audit.js";
 import { writeBuild, type BuildRecord } from "./build-record.js";
 import type { Cost, Terms } from "./cost.js";

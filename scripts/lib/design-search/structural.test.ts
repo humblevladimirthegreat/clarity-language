@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import type { CallResult } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
 import type { Cost, Terms } from "./cost.js";
 import { OverCapError } from "./spending.js";
 import { costliestFamilies, PROPOSALS_SCHEMA, proposalLine, readProposals, structuralProposals, type FamilyBrief, type StructuralCall } from "./structural.js";

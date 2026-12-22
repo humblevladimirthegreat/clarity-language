@@ -8,7 +8,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 import { tmpPath } from "../../../src/tmp-paths.js";
-import type { CallResult } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
 import { INPUT_USD_PER_TOKEN, modelFamily } from "../token-report-story.js";
 import { weight } from "../token-report-parse.js";
 

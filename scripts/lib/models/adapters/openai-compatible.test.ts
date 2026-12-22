@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   normalizeModelId,
   resolveLlmConfig,
-} from "./llm-client.js";
+} from "./openai-compatible.js";
 
 assert.equal(normalizeModelId("openai:qwen/qwen3.6-27b"), "qwen/qwen3.6-27b");
 assert.equal(normalizeModelId("qwen/qwen3.6-27b"), "qwen/qwen3.6-27b");

@@ -1,4 +1,4 @@
-import { chatCompletionJson, type ChatMessage, type ChatOptions, type LlmClientConfig } from "./llm-client.js";
+import { chatCompletionJson, type ChatMessage, type ChatOptions, type LlmClientConfig } from "./models/adapters/openai-compatible.js";
 import { parseVerdict } from "./lexicon-review-checks.js";
 import { cacheKeyFor, nearFlag, type ReviewStore } from "./lexicon-review-store.js";
 import type { Check, Subject, Verdict } from "./lexicon-review-types.js";

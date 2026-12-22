@@ -7,8 +7,8 @@
 import { loadSections, loadSectionSummaries } from "../../../src/english-helper/load.js";
 import { CLASSES } from "../../../src/interpret/classes.js";
 import { classNotes } from "../../../src/interpret/read-rows.js";
-import type { CallResult } from "../claude-cli.js";
-import { rng, shuffle } from "../claude-cli.js";
+import type { CallResult } from "../models/adapters/claude-cli.js";
+import { rng, shuffle } from "../seeded-random.js";
 import { keyBands, median, memberKeys, type FrequencyRow, type KeyBand } from "./frequency.js";
 import { estimateCallUsd, type PlannedCall } from "./spending.js";
 

@@ -19,7 +19,7 @@ import { parseWithTables } from "../../src/parse/parse-core.ts";
 import { isParseRejection } from "../../src/parse/try-parse.ts";
 import { LEAD_ID, pageSections } from "../../src/lint/sections.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.ts";
-import type { CallResult } from "./claude-cli.ts";
+import type { CallResult } from "./models/adapters/claude-cli.ts";
 import { VERIFY_JOB_ENV } from "./verify.ts";
 
 // ── Refusal ──

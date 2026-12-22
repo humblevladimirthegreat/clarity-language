@@ -13,7 +13,8 @@ import { slotString } from "../../../src/grammar/render.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { grammarExceptions } from "../../grammar-exceptions.js";
-import { claude, withRetry, type CallResult } from "../claude-cli.js";
+import { claude, type CallResult } from "../models/adapters/claude-cli.js";
+import { withRetry } from "../models/provider.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
 import { callTokens, estimateCallUsd, guardSpend, logCall, spentLine } from "./spending.js";
 

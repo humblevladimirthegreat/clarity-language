@@ -51,7 +51,9 @@ import { morphGlossLine, morphGlossWords } from "../src/parse/morph-gloss.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { claude, rng, shuffle, withRetry, type CallResult } from "./lib/claude-cli.js";
+import { claude, type CallResult } from "./lib/models/adapters/claude-cli.js";
+import { withRetry } from "./lib/models/provider.js";
+import { rng, shuffle } from "./lib/seeded-random.js";
 import { tmpPath } from "../src/tmp-paths.js";
 
 // ---------------------------------------------------------------------------------------------

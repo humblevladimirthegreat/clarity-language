@@ -14,7 +14,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { claude, withRetry } from "./lib/claude-cli.js";
+import { claude } from "./lib/models/adapters/claude-cli.js";
+import { withRetry } from "./lib/models/provider.js";
 import {
   askSection,
   buildPrompt,

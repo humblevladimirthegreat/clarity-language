@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { sectionRules } from "../../src/lint/section-rules.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import type { CallResult } from "./claude-cli.ts";
+import type { CallResult } from "./models/adapters/claude-cli.ts";
 import {
   askSection,
   buildPrompt,

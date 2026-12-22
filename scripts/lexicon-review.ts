@@ -18,7 +18,7 @@ import {
   embedTexts,
   resolveLlmConfig,
   type LlmClientConfig,
-} from "./lib/llm-client.js";
+} from "./lib/models/adapters/openai-compatible.js";
 import { loadProjectEnv } from "./lib/load-env.js";
 import { CHECKS, getCheck } from "./lib/lexicon-review-checks.js";
 import { goldPath, readGold, sampleForGold, scoreCalibration } from "./lib/lexicon-review-calibrate.js";
