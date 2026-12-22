@@ -2,17 +2,17 @@
 
 <!-- retie: skip -->
 
-**Status:** shipped in `src/agent/permissions/` and exported from the agent bundle ([ageben.ts](../../src/agent/ageben.ts)): the check, with exact payloads and grants over sets, the question an ask verdict carries, reading the state back, the canonical text and the CLI  
-**Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and which say word holds is the solver's [say precedence](solver.md#holders-and-say-words) ([say words](../grammar/intermediate/permission-consent.md#say-words)). This note says how a tool call becomes an act and how the check maps the solver's verdict; it teaches no form and decides no reading.
+**Status:** shipped in `src/agent/permissions/` and exported from the agent bundle ([ageben.ts](../../src/agent/ageben.ts)): the check of a tool call or of a command's own claim, with exact payloads and grants over sets, the question an ask verdict carries, reading the state back, the canonical text and the CLI  
+**Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and which say word holds is the solver's [say precedence](solver.md#holders-and-say-words) ([say words](../grammar/intermediate/permission-consent.md#say-words)). This note says how a tool call or a command becomes an act and how the check maps the solver's verdict; it teaches no form and decides no reading.
 
-The permissions check reads an Ageben log, a policy and a conversation, as an AI agent's permission state, and answers one tool call with allow, deny or ask, and the say records that decided it. Each say word in the log is one record: its answer vowel says allow, forbid, require or *their call*; its reach vowel says this act or standing; its ending says the rules, a person, or nobody. The same turns always give the same verdict. The check is no security boundary: the caller enforces what it is told.
+The permissions check reads an Ageben log, a policy and a conversation, as an AI agent's permission state, and answers one tool call, or one command, with allow, deny or ask, and the say records that decided it. Each say word in the log is one record: its answer vowel says allow, forbid, require or *their call*; its reach vowel says this act or standing; its ending says the rules, a person, or nobody. The same turns always give the same verdict. The check is no security boundary: the caller enforces what it is told.
 
 ## The call
 
 `checkPermission(turns, call, options)` in `src/agent/permissions/check.ts`; the agent bundle's `checkPermission(turns, call, options)` is the same with the bundle's lexicon.
 
 - **`turns`**: the log, in order, each `{ speaker, at, text }` as the interpreter's `Turn`. A policy is turns like any other, its sentences on the rule ending, said by a speaker the caller names.
-- **`call`**: `{ action, payload, agent, kind?, folders? }`. `action` is one of the action classes below. `payload` is the exact command or path. `agent` is the agent's name as a name word (`azozon`). `kind` is `file`, `folder` or `command`, and `folders` lists every folder the payload sits in, at any depth: the facts a grant over a set needs ([sets](#sets)). A policy names the agent in a role (`zazozon d<src/a.ts> varuyol hwuval.`), and a person names it, or calls it and says *you* (`yazozon zawan d<src/a.ts> varuyol hwuvam.`). A name that does not read as a name throws.
+- **`call`**: a tool call, `{ action, payload, agent, kind?, folders? }`, or a command by its own claim, `{ claim, agent, roles? }` ([the command](#the-command)). In a tool call, `action` is one of the action classes below. `payload` is the exact command or path. `agent` is the agent's name as a name word (`azozon`). `kind` is `file`, `folder` or `command`, and `folders` lists every folder the payload sits in, at any depth: the facts a grant over a set needs ([sets](#sets)). A policy names the agent in a role (`zazozon d<src/a.ts> varuyol hwuval.`), and a person names it, or calls it and says *you* (`yazozon zawan d<src/a.ts> varuyol hwuvam.`). A name that does not read as a name throws. The bundle takes the tool call alone, since it gives out no claim.
 - **`options`**: `silence`, `ask` or `deny` ([silence](#silence)); the library form also takes the parser's `tables`.
 
 The result:
@@ -20,7 +20,7 @@ The result:
 | Field | Holds |
 |-------|-------|
 | `verdict` | `allow`, `deny` or `ask` |
-| `basis` | why: `allowed`, `required`, `choice` (*their call*), `forbidden`, `silence`, `beyond` (the act cannot be asked), `refused` (the solver gave no standing), `payload` (the payload or a folder cannot be written as a span) |
+| `basis` | why: `allowed`, `required`, `choice` (*their call*), `forbidden`, `silence`, `beyond` (the act cannot be asked, or a role of the command names no one thing), `refused` (the solver gave no standing), `payload` (the payload or a folder cannot be written as a span) |
 | `act` | the act as Ageben, when it could be written |
 | `question` | on `ask` only, the question to put to the person, as `{ gloss, ageben }`, or the realizer's `{ gap }` ([the question](#the-question)) |
 | `say`, `test` | the solver's verdict and the last test that set a say word aside (a withdrawal, a ban, the rules over a person, stated over tacit) |
@@ -48,6 +48,21 @@ A call's `kind` is a noun by the same rule, the concrete sense of a published ro
 | file | `avona` | *file-box* |
 | folder | `ovona` | *folder* |
 | command | `ebuyo` | *program*: no root has *command* as its sense, so it takes the nearest |
+
+## The command
+<a id="the-command"></a>
+
+A command is checked by the claim the reader gave it (`src/agent/permissions/command.ts`), so a grant can name roles: `zazozon dual gavonal vobohal balazun hwoval.` (*Azozon may send any file to Alazun*) allows `yol davonar vobohal balazun.` (*send the file to Alazun*) and not the same command with `bahelan`. The verb is the command's own, one of the four classes or any other.
+
+- **`claim`** is `Reading.claim`: a host's step has it on `Action.reading`.
+- **`agent`** goes on `/z/`, in place of the listener or of nobody. A command whose `/z/` is someone else is `beyond`.
+- **`roles`** gives what `object` (`/d/`) and `extraNoun` (`/b/`) refer to, as the host resolved them: `{ name }`, a name word with no role letter (`alazun`), or `{ payload, kind?, folders? }`, as in a tool call. A role the command names itself, by a name or a span, needs none.
+
+The role's own noun is a fact of its value, beside those `kind` and `folders` give ([sets](#sets)): with `davonar` resolved to the payload of `d<src/a.ts>`, *that payload is a file*, and with `beyel` resolved to Alazun, *Alazun is a person*. So a grant over a kind needs no `kind`.
+
+A role that names no one thing and has no value (a common noun, a pronoun, a list) denies with the basis `beyond`, and `reason` names the role. It is not silence: whether a ban over a set holds on *some file* depends on which file.
+
+A grant or a ban fits an act that says at least what it says. One with fewer roles fits every recipient (`zazozon dual gavonal vobohal hwovul.`, no file to anyone), and one with a recipient does not fit a send that names none. The solver fits a set's say word to each member the same way ([how far the say reaches](../grammar/intermediate/permission-consent.md#say-reach)).
 
 ## Sets
 <a id="sets"></a>
@@ -90,6 +105,8 @@ The check asks `sayStands` which say words hold on the act and maps its verdict:
 | `open` (*their call*) | allow, basis `choice`, when a say word that holds is on the rule or the person ending; when every one is on the tacit ending, the silence setting, since the tacit ending is nobody's say |
 | `none`, `unsettled` | the silence setting |
 | `beyond` | deny, with what was not read |
+
+The table is the same for a tool call and for a command. A command also gives `beyond` before the solver is asked, when a role names no one thing ([the command](#the-command)). A host that runs a person's command unless the check forbids it reads `basis`, not `verdict`: silence and `beyond` deny too.
 
 A solver that gives no standing (a program too large, a Clingo failure) denies, basis `refused`. Nothing about a tool being installed enters the verdict: what an agent can do is not what it may do ([ability](../grammar/beginner/can-and-cant.md#ability)).
 
@@ -144,6 +161,11 @@ The check fails closed: a turn it cannot read changes no verdict and is reported
 
 - **`parse`**: the turn does not parse, or holds no sentence; the log rejects it, with the parser's error.
 - **`beyond`**: the reader leaves a part unread or unordered, and the check leaves the turn out of the log; or the solver leaves a reading out (a frame with no row), and the standing is from the rest.
+
+Two say sentences are read and can still miss an act they are about. The check reports each under `unread`, outcome `beyond`, and it changes no verdict:
+
+- **Two lists or sets in one clause** (`zazozon dual gavonal vobohal balazun bahelan bal hwovul.`): no member gets its own say. One sentence for each recipient is read.
+- ***Me* or *us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal buwen hwubum.`): a turn's speaker is kept apart from the name the command gives. The speaker's name in the role is read.
 
 ## In the agent bundle
 
