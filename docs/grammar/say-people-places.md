@@ -427,7 +427,7 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 ### Give, get, lend, earn, owe {#give-get}
 <!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
 
-**Needs:** [The extra `/b/` party (`o`{data-form=none})](/roles#role-compounds) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
+**Needs:** [The extra `/b/` party (`b`{data-form=form.roleLetter.extraNoun})](/roles#the-extra-b-party-b) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
 
 English *give*, *get*, *receive*, *provide*, *lend* and *borrow* are several views of one handing-over. Ageben has one giving verb, `vewal` (*present*), and the view comes from where you put the people. The thing goes in `/d/`, and the one who gets it goes in plain `/b/` after the verb ([recipient](/clause#extra-nouns)). That one sentence is both *give* and *get*.
 
@@ -1298,7 +1298,7 @@ Opaque `d<…>` closes on the first `>`. If the content *contains* `>`, write it
 d[code > 1]
 ```
 
-**For *ordinals*, use:** [number words](/numbers) with `#`. Inside a span, `#` is an editorial closer only when it sits immediately before `]` / `)` / `>` / `|`. `|` is close-all.
+**For *ordinals*, use:** [number words](/numbers) with `#`. Inside a span, `#` is an editorial closer only when it sits immediately before `]` / `)` / `>` / `|`. `|` is close-all. A `#` or `|` anywhere else among a span's words is not a sentence.
 
 ### Role, title, address {#role-title-address}
 <!-- Agent summary: *role* (the function someone plays) = a kind on `/ɡ/`; a practiced role = a role compound with reach `o`{data-form=form.vowelSeries.back} there (`zalazun gwozeduyol.` = Alazun is a teacher; `zwozeduyol` a teacher vs reach `u`{data-form=form.vowelSeries.close} `zwuzeduyol` someone who teaches, one act is enough). *title*: the name of a work = a cite with `@` (`d@[onuren alazun]`); a claim to own = `zegunum` *ownership* (`zanal gegunum blazozon.` = the book is Azozon's). *address*: speak to someone = `/y/` + their name (`yalazun.`); to a group = `/y/` + the kind as a title + `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} (`yeyenx.`); a speech = `vezuyol`, the telling. Street address = an ordinary named place on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, no separate form. -->

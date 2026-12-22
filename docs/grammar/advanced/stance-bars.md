@@ -173,6 +173,8 @@ To rank the book yourself against what Alazun wanted, write the holder word righ
 >
 > "The book is lighter than Alazun wanted, as far as I can tell."
 
+There the holder word is [not a second bar](/bars#bars). It covers only that pair, so the want is Alazun's and the ranking is still your claim. A PLAN bar takes a holder word the same way.
+
 A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):
 
 > `zanal thalom blugorum gragel zuol garolem.`
@@ -181,7 +183,7 @@ A time offset in a `/b/` after WANT is no person: it says when, not whose, so WA
 >
 > "The book is lighter than I'll want it three hours from now."
 
-There the holder word is [not a second bar](/bars#bars). It covers only that pair, so the want is Alazun's and the ranking is still your claim. A PLAN bar takes a holder word the same way.
+That `/b/` belongs to the bar: it dates the want, not the event, so it does without the channel word that an offset on the event needs.
 
 On PATTERN the `/b/` is whose cases set the pattern: the population you compare against. With no `/b/`, PATTERN is the ranked item's own usual level, or the usual case in the situation. Compare Azozon with Azozon's own usual singing, and then with learners:
 
