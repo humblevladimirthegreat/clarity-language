@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { tmpPath } from "../../src/tmp-paths.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHAIN_FIRES, CHAIN_GAP, CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, lookupChain, markerDir, markerPath, responseSize, SMALL_RESULT, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
+import { CHAIN_FIRES, CHAIN_GAP, CHAIN_TEXT, chainDue, commitDue, commitReport, DEFAULT_THRESHOLD, due, isCommit, LEAF_OPENING, lookupChain, markerDir, markerPath, responseSize, SMALL_RESULT, threshold, THRESHOLD_ENV, warning } from "./context-threshold.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "context-threshold.mjs");
 
@@ -232,7 +232,7 @@ describe("context-threshold", () => {
     }
   });
 
-  it("nudges a main session at the third small lookup in a row, interactive too, and never a leaf", () => {
+  it("nudges a main session at the third small lookup in a row, interactive too, and no subagent but a phase owner, worker or researcher", () => {
     const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
     try {
       const upTo = (n: number) => () => turns(replay.slice(0, n));
@@ -242,6 +242,24 @@ describe("context-threshold", () => {
       assert.equal(chainDue(input(), dir, upTo(4)), CHAIN_TEXT);
       assert.equal(chainDue(input(), dir, upTo(5)), null, "not again at once");
       assert.equal(chainDue(input({ session_id: "s2" }), dir, upTo(5)), CHAIN_TEXT);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("nudges a worker and a researcher once per agent id, not before their LEAF_OPENING-th call, and no other subagent type", () => {
+    const dir = mkdtempSync(join(tmpdir(), "lookup-chain-"));
+    try {
+      const chain = () => turns(replay.slice(0, 4));
+      const leaf = (agent_type: string, agent_id: string) => input({ agent_type, agent_id });
+      assert.equal(LEAF_OPENING, 10);
+      for (const [type, id] of [["worker", "w1"], ["worker", "w2"], ["researcher", "r1"]] as const) {
+        for (let call = 1; call < LEAF_OPENING; call++) assert.equal(chainDue(leaf(type, id), dir, chain), null, `${id}'s call ${call}, a chain of 4`);
+        assert.equal(chainDue(leaf(type, id), dir, chain), CHAIN_TEXT, `${id}'s ${LEAF_OPENING}th call`);
+        assert.equal(chainDue(leaf(type, id), dir, chain), null, `${id} not again at once`);
+      }
+      for (let call = 1; call <= 2 * LEAF_OPENING; call++) assert.equal(chainDue(leaf("style-editor", "e1"), dir, chain), null);
+      assert.equal(existsSync(markerPath(dir, "e1")), false, "a specialist keeps no marker");
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
