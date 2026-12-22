@@ -5212,3 +5212,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/grammar/**/*.ts` or `bash /UPDATE_GOLDEN/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-135 Run sweep beside engine-diff, not after it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `0e38421a6`, `tips-from_rulings-member-claims.md` #2
+- **Cause:** in `rulings-member-claims` P1 one foreground call (call 53) chained `sweep -- --diff` after `engine-diff -- --diff`: the engine diff waited 5.0 minutes for the heavy slot and ran 0.9, and the sweep, which takes no heavy slot, ran 4.0 minutes only after it, so the chain passed the 600 s Bash timeout; the `sweep` warning fires on the `sweep` call itself, too late
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff` warning: start a wanted `sweep -- --diff` first, in the background in its own call, and collect it with `sweep -- --wait`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 4 critical-path minutes per run that takes both diffs
+- **Watch:** sessions that run both `engine-diff -- --diff` and `sweep -- --diff`: whether the sweep starts first in the background and is collected with `sweep -- --wait`, or is still chained after the engine diff
+- **Harm:** a sweep started that the story did not need, an edit made while it reads the tree, or a turn ended before its result is collected
+- **Probe:** `bash /sweep -- --diff/`
+- **Status:** trial
+- **Runs:**
