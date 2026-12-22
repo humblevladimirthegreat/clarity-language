@@ -259,12 +259,17 @@ export function parseConversation(text: string): { turns: (Turn & { line: number
   return { turns };
 }
 
+/**
+ * A line's morph gloss. Each line here (a logged turn, a query) was read with the turns before it, but no gloss takes
+ * them, so a line that fails alone (a point-back whose landmark an earlier turn set) says so: `(this line alone) no
+ * gloss: …`.
+ */
 const glossOf = (text: string, tables: ClassifyTables): string => {
   try {
     return morphGlossLine(text, tables, { strict: true });
   } catch (error) {
     if (!isParseRejection(error)) throw error;
-    return `no gloss: ${error.message.split("\n")[0]}`;
+    return `(this line alone) no gloss: ${error.message.split("\n")[0]}`;
   }
 };
 

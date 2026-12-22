@@ -114,7 +114,7 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
     qReading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: normal, links: [], unread: [] };
   }
   const readings = qReading ? [...log.readings.filter((r) => r !== question && r !== normal), qReading] : log.readings;
-  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id });
+  const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id, asker: options.asker });
   const left = translation.left.filter((l) => l.reading !== qReading?.id);
   if (qReading && translation.left.length !== left.length) {
     return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left } };

@@ -22,6 +22,11 @@ export type TranslateOptions = {
    * kept in `Translation.asked`, and its `uom` pair stays the asker's, in the notes (contrary-to.md#contrary-to-stance).
    */
   asked?: ReadingId | undefined;
+  /**
+   * Who asks the reading `asked` names, as the log names speakers: its *I* is that speaker's `sp(…)`, so *did I walk?*
+   * asks about the asker's own turns. Unset: the constant `speaker`, which is no turn's speaker.
+   */
+  asker?: string | undefined;
 };
 
 /**

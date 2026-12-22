@@ -18,7 +18,7 @@
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
 import type { LexWord } from "../parse/types.js";
-import { turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
+import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
@@ -193,10 +193,16 @@ export class Translator {
 
   constructor(readonly options: TranslateOptions) {}
 
-  /** A reading's turn persons (`turnPersons`): the constants when the turn is not known (a question). */
+  /**
+   * A reading's turn persons (`turnPersons`): the constants when the turn is not known (a question), but for the asked
+   * reading's speaker, which is its asker's `sp(…)` when `TranslateOptions.asker` names one.
+   */
   persons(reading: Reading | ReadingId): TurnPersons {
-    const at = this.turnOf.get((typeof reading === "string" ? reading : reading.id).split("/")[0]!);
-    return turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
+    const id = (typeof reading === "string" ? reading : reading.id).split("/")[0]!;
+    const at = this.turnOf.get(id);
+    const persons = turnPersons(at?.entry, at?.turn ?? 0, (t) => this.consts.get(t));
+    const { asked, asker } = this.options;
+    return !at && asker !== undefined && id === asked ? { ...persons, speaker: speakerId(asker) } : persons;
   }
 
   /** The speaker of a reading's turn as a term (`sp("a")`), or the constant `speaker` when the turn is not known. */
