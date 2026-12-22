@@ -1,4 +1,5 @@
 /** Leaf family: names ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { ENDING, endingCode } from "./ending-jobs.js";
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
@@ -7,8 +8,9 @@ import { leafEntry } from "./gloss-leaf-entry.js";
 export function nameLeaf({ core, suffix }: Leaf): LeafForms {
   const named = core.match(/^((?:th|gl|[zdbvgwhxy])-)?([A-Z].*?)(\.instance)?$/);
   if (!named) return { forms: [] };
+  const ending = endingCode(named[3] ? ENDING.nameInstance : ENDING.named);
   return {
-    forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${named[3] ? "ln" : "n"}${suffix}`),
+    forms: nameRoots(named[2]!).map((root) => `${(named[1] ?? "").replace(/-$/, "")}${root}${ending}${suffix}`),
   };
 }
 

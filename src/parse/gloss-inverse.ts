@@ -18,6 +18,7 @@
 import { CLOSED } from "../closed-roots.js";
 import { codeTables, spellBuilt } from "../forms/code-respell.js";
 import { type FormInventory, formsOfJobs, membersByJob, perInventory } from "../forms/inventory.js";
+import { codeNameLabels, spelledNameLabels } from "../forms/name-labels.js";
 import type { ClassifyTables } from "./classify.js";
 import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
 import { hookedJoinHookLabel, hyphenEnglish, rootSense, sameRoleLabel } from "./morph-gloss-labels.js";
@@ -849,11 +850,21 @@ function builtFrontClashes(
 }
 
 /**
+ * A gloss built under the code tables of `tables` (`codeTables`), its names labelled as `tables` spells them: a name's
+ * label is the name as written (name-labels.ts), the one part of a gloss that follows a spelling, not a job.
+ */
+export function spelledGloss(gloss: string, tables: ClassifyTables): string {
+  return spelledNameLabels(gloss, tables.inventory);
+}
+
+/**
  * Rebuild Ageben from a morph gloss line. Throws when no form sequence
- * re-glosses to exactly this line (a non-invertible gloss).
+ * re-glosses to exactly this line (a non-invertible gloss). A name's label is the name as written (name-labels.ts):
+ * the line is read against the index with its names labelled as the code tables label them, and checked against the
+ * tables' gloss with them as the tables' inventory spells them, so a line built under the code tables spells too.
  */
 export function glossToAgeben(gloss: string, tables: ClassifyTables, index: GlossIndex): string {
-  const target = normalizeMorphLine(gloss);
-  const pieces = assemble(new GlossReader(target).seq(false), index, tables);
+  const target = spelledGloss(normalizeMorphLine(gloss), tables);
+  const pieces = assemble(new GlossReader(codeNameLabels(target, tables.inventory)).seq(false), index, tables);
   return resolve(pieces, tables, (w) => w, target)[0]!;
 }

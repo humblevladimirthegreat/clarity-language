@@ -20,6 +20,8 @@ import {
 
 import {
   derivedHookGloss,
+  hookCompoundCode,
+  hookCompoundEnding,
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
@@ -405,7 +407,7 @@ export function hookCompoundGloss(
   pos: MorphWord["pos"],
   tables: ClassifyTables,
 ): { concrete: string; abstract?: string } {
-  const listed = tables.compounds.get(parts.stem);
+  const listed = tables.compounds.get(hookCompoundCode(parts));
   if (listed) {
     const gloss = compoundLemmaGloss(listed);
     if (!gloss.concrete) throw new Error(`compound row ${parts.stem} has no concrete English`);
@@ -427,10 +429,11 @@ export function hookCompoundGloss(
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
   const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
-  const listed = tables.compounds.get(parts.stem);
+  const listed = tables.compounds.get(hookCompoundCode(parts));
   const gloss = hookCompoundGloss(parts, word.pos, tables);
   return {
     ...word,
+    ending: hookCompoundEnding(parts.hook),
     family: { kind: "content", roots: [parts.leftRoot] },
     rootGloss: gloss,
     reading: "ordinary",
@@ -742,7 +745,7 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
   const stem: MorphWord = { ...word, family: { kind: "content", roots: family.rightRoots } };
   const parts = readHookCompound(stem, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
-  return { ...word, family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
+  return { ...word, ending: hookCompoundEnding(parts.hook), family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
 }
 
 function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {

@@ -243,7 +243,10 @@ const TIME_SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
 
 /** A closed join with its open twin (`zexual` / `zexuam`), or the one form. */
 function withOpen(form: string): string {
-  return form.endsWith("l") ? `\`${form}\` (no exceptions) or \`${form.slice(0, -1)}m\` (as far as I know)` : `\`${form}\``;
+  const concrete = endingCode(ENDING.concrete);
+  return form.endsWith(concrete)
+    ? `\`${form}\` (no exceptions) or \`${form.slice(0, -concrete.length)}${endingCode(ENDING.abstract)}\` (as far as I know)`
+    : `\`${form}\``;
 }
 
 /** A hooked join spelled from its English: role letter, the hook before the seam, `x`, the join (`zexual`). */

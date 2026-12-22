@@ -5,7 +5,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { checkLine, spell } from "../interpret/reply.js";
-import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
+import { bareGlossIndex, glossToAgeben, spelledGloss } from "../parse/gloss-inverse.js";
 import { claimGloss, movedGlosses } from "./claim.js";
 import type { MeaningReading } from "./meaning.js";
 import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
@@ -95,8 +95,11 @@ function spelledWithBefore(view: MeaningReading, tables: ClassifyTables): string
 /**
  * A morph gloss spelled with `spell` (reply.ts), as a realized line; when it does not spell, a `noSpell` gap, and when the
  * spelling does not parse to one tree, a `noParse` gap, each filed under `key`. With `phrase`, the line has no end mark.
+ * The realizer's leaves are glossed under the code tables, so the line's names are labelled as `tables` spells them
+ * first (name-labels.ts).
  */
-export function spellGloss(gloss: string, key: string, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
+export function spellGloss(built: string, key: string, tables: ClassifyTables, options: RealizeOptions = {}): Realized {
+  const gloss = spelledGloss(built, tables);
   // A resumed `/x/` word after the turn's earlier lines first: spelled alone, with nothing before it to resume, it
   // parses only as one pinned to a sense (resume-sense.md#resume-sense: `xahorm` for `xahor`), which the line does not
   // mean. Any other line alone first: a plain resume's label is its antecedent's, which the line alone keeps.

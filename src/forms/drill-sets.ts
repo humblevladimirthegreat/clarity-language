@@ -9,6 +9,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
+import { isTreeRoot } from "../parse/default-tables.js";
 import { endingCode, isEnding } from "../parse/ending-jobs.js";
 import { memberCode, memberJob } from "../parse/set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -348,7 +349,7 @@ export function movedInventory(
   rolesOf: (sense: string) => Iterable<string>,
 ): Inventory | undefined {
   if (moves.size === 0 || madeOf.kind === "none") return undefined;
-  const base = { name, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {} };
+  const base = { name, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {}, isRoot: isTreeRoot };
   if (madeOf.kind === "words") return { ...base, words: new Map(moves) };
   if (madeOf.kind === "slot") return { ...base, slots: { [madeOf.slot!]: new Map(moves) } };
   const senses = new Map<string, string>();

@@ -4,7 +4,8 @@
  * give the same values up to the respelling; the forms map (`--map REV`), which `retie-docs --forms` applies; and the
  * fragment tagger (`--tag-fragments`, src/forms/tag-fragments.ts).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -19,6 +20,7 @@ import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
+import { DATA_FORMS_OUTPUT, IDS_OUTPUT, OUTPUT as SETS_OUTPUT, WORD_GRAMMAR } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.js";
 import { drillSets, throwLine } from "./lib/forms-drill-run.js";
 
@@ -27,6 +29,10 @@ const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
 const LOG = ["forms-drill.log"] as const;
 /** The map `--map` writes when no `--out` is given. */
 const MAP = ["forms-map.json"] as const;
+/** The word parser `npm run generate:word` compiles from the word grammar. */
+const WORD_PARSER = ["src/generated/word-parser.js", "src/generated/word-parser.d.ts"] as const;
+/** Every file `--map` may write again before it reads the tree: what `grammar-sets` writes, then the word parser. */
+const WORD_GRAMMAR_FILES = [DATA_FORMS_OUTPUT, SETS_OUTPUT, IDS_OUTPUT, WORD_GRAMMAR, ...WORD_PARSER] as const;
 /** The tagger's full list: each tag it writes, each `review` line, and each fragment it leaves. */
 const TAG_LOG = ["forms-tag-fragments.log"] as const;
 
@@ -50,7 +56,10 @@ const cli = defineCli({
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
     "                   form table, closed-word kind and overlay kind, by job): per changed set, each member moved\n" +
     "                   (job, old and new spelling), the jobs added or removed, and what the members are made of. One\n" +
-    "                   line per changed set; the map goes to tmp/state/forms-map.json, or --out PATH.\n" +
+    "                   line per changed set; the map goes to tmp/state/forms-map.json, or --out PATH. It first writes\n" +
+    "                   the files generated from the form tables again when they are stale (grammar-sets --write, then\n" +
+    "                   generate:word), since the corpus is read with the tree's word grammar, and names them: they are\n" +
+    "                   committed with the trade.\n" +
     "  --tag-fragments  a dry run of the fragment tagger on the grammar pages: each untagged fragment on a page a\n" +
     "                   family file judges takes the one member of its section's sets it spells, else the one form of\n" +
     "                   any set it spells, form.letter set aside as a candidate. Every tag but the section rule's is a\n" +
@@ -75,10 +84,36 @@ const cli = defineCli({
   exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
 });
 
-/** `--map REV`: writes the map between REV's inventory and the tree's, and prints one line per changed set. */
+/**
+ * The files generated from the form tables, written again from the tree's tables: `grammar-sets --write` (the set
+ * files and the word grammar's generated blocks), then `generate:word` when the word grammar is newer than its parser.
+ * Returns each file whose text changed.
+ */
+function regenerateWordGrammar(): string[] {
+  const read = (file: string): string => readRequired(join(REPO_ROOT, file));
+  const before = new Map(WORD_GRAMMAR_FILES.map((file) => [file, read(file)]));
+  execFileSync("npm", ["run", "--silent", "grammar-sets", "--", "--write"], { cwd: REPO_ROOT, stdio: ["ignore", "ignore", "inherit"] });
+  const mtime = (file: string): number => statSync(join(REPO_ROOT, file)).mtimeMs;
+  if (read(WORD_GRAMMAR) !== before.get(WORD_GRAMMAR) || mtime(WORD_PARSER[0]) < mtime(WORD_GRAMMAR)) {
+    execFileSync("npm", ["run", "--silent", "generate:word"], { cwd: REPO_ROOT, stdio: "inherit" });
+  }
+  return WORD_GRAMMAR_FILES.filter((file) => read(file) !== before.get(file));
+}
+
+/**
+ * `--map REV`: writes the map between REV's inventory and the tree's, and prints one line per changed set. The word
+ * grammar is regenerated first; when that wrote a file, the modules this process loaded are stale, so the map is
+ * written by a fresh run of the same command.
+ */
 function writeMap(rev: string, out: string | undefined): void {
   const commit = commitOf(rev);
   if (commit === undefined) return cli.refuse(`--map: ${rev} names no commit`);
+  const regenerated = regenerateWordGrammar();
+  if (regenerated.length > 0) {
+    console.log(`Wrote ${regenerated.join(", ")} from the tree's form tables: commit them with the trade.`);
+    execFileSync("npm", ["run", "--silent", "forms", "--", "--map", rev, ...(out === undefined ? [] : ["--out", out])], { cwd: REPO_ROOT, stdio: "inherit" });
+    return;
+  }
   const map = formsMap(rev, commit, readSpellingInventory(rev), readSpellingInventory(), () => partIndex(formsCorpus().map((item) => item.text)));
   const path = out ?? tmpPath("state", ...MAP);
   mkdirSync(dirname(path), { recursive: true });

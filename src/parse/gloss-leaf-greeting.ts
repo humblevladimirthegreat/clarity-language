@@ -1,4 +1,5 @@
 /** Leaf family: names with a greeting suffix ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
+import { ENDING, endingCode } from "./ending-jobs.js";
 import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
@@ -16,7 +17,7 @@ export function greetingCandidates(core: string, index: GlossIndex): string[] {
   const root = greeting ? nameRoot(greeting[2]!) : undefined;
   const vowel = greeting ? VOWEL_BY_STANCE.get(greeting[3]!) : undefined;
   if (!greeting || !root || !vowel) return [];
-  return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}n`];
+  return [`${(greeting[1] ?? "").replace(/-$/, "")}${root}x${vowel}${endingCode(ENDING.named)}`];
 }
 
 /** The family's leaf entry: tried at order 160 among the leaf families (gloss-leaf.ts). */

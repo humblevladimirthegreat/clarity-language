@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { isTreeRoot } from "../parse/default-tables.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
 import { formsCorpus, formsSource } from "./corpus.js";
 import { UnspelledWord, wordParts } from "./parts.js";
-import { DEFAULT_INVENTORY, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 
 /** A word's parts as `slot:letters`, a hook written short with its value in brackets. */
 function shown(raw: string): string {
@@ -95,6 +96,26 @@ describe("respell", () => {
     assert.equal(respellWord("zaxual", DEFAULT_INVENTORY, hooks), "zamxual");
     assert.equal(respellWord("humxal", DEFAULT_INVENTORY, hooks), "haexal");
     assert.equal(respellWord("al", DEFAULT_INVENTORY, hooks), "am");
+  });
+
+  it("spells a hook compound at its cited ending and its hook, each by its part", () => {
+    // `concrete` and `named` of the word endings trade places: `l` ↔ `n`.
+    const endings: Inventory = { name: "l:n n:l", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
+    // Read as a root on the hook's last letter (`owurolu` + `l`), a hook compound is laid out as its root, cited ending and hook.
+    assert.equal(respellerParts(parseWord("vowurolul")).map((part) => `${part.slot}:${part.letters}`).join(" "), "pos:v root:owuro leftEnding:l hook:ul");
+    assert.equal(respellWord("owurolul", DEFAULT_INVENTORY, endings), "owuronul");
+    assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, endings), "zazozol dezahon vowuronul.");
+    assert.equal(respellText("zazozon dabowum vowuroluel.", DEFAULT_INVENTORY, endings), "zazozol dabowum vowuronuel.");
+    assert.equal(respellText("zalazun guoxowurolul.", DEFAULT_INVENTORY, endings), "zalazul guoxowuronul.");
+    // With the tree's roots, only a stem whose left root is one splits: `theyomalel` (*CLUES-star*) has the shape of
+    // `eyoma` + `l` + `el`, but `eyoma` is no root, so its ending is traded as any word's is.
+    const withRoots: Inventory = { ...endings, isRoot: isTreeRoot };
+    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, withRoots), "vowuronul");
+    assert.equal(respellWord("theyomalel", DEFAULT_INVENTORY, withRoots), "theyomalen");
+    // A hook the hook map moves takes its new spelling, the cited ending its own.
+    const hooks: Inventory = { name: "ul:um", words: new Map(), senses: new Map(), slots: { hook: new Map([["ul", "um"], ["um", "ul"]]) } };
+    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, hooks), "vowurolum");
+    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, DEFAULT_INVENTORY), "vowurolul");
   });
 
   it("spells a holder's or a lateral's anchor as its noun is spelled", () => {

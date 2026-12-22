@@ -166,10 +166,29 @@ function respellFragment(page: string, span: string, letters: string, index: num
   return next;
 }
 
+/** Whether offset `index` of `page` lies in an ATX heading's line (`### …`), after its opening hashes. */
+function inHeading(page: string, index: number): boolean {
+  const lineStart = page.lastIndexOf("\n", index - 1) + 1;
+  return /^ {0,3}#{1,6}[ \t]/.test(page.slice(lineStart, index));
+}
+
+/**
+ * Whether a heading's code span is English though the body test reads it as Ageben: a span of more than one word that
+ * the body test reads as a sentence, phrase or template and that holds a common English word, as a source literal is
+ * checked (`rewritableClass`, retie/source.ts). A command reads as a template by its placeholder (`npm run run-story --
+ * <id> --cloud [--ceiling N]`), and its id moves with any word respelled in it. A one-word span takes the body test
+ * alone: a heading names a form by it (`### Only when / never (\`hal\`)`, whose id moves with it), and the English list
+ * holds many short Ageben spellings.
+ */
+function englishInHeading(text: string, ctx: FormsRetieContext): boolean {
+  const cls = classifyAgebenSpan(fillSelf(text));
+  return REWRITE_CLASSES.has(cls) && cls !== "word" && rewritableClass(text, false, ctx) === undefined;
+}
+
 /**
  * A Markdown page (or a fixture written as one) respelled: each code span and fence line that reads as Ageben by its
  * words, each fragment by its tag, agent summaries with the page; a span that does not read as Ageben and would change
- * is listed for review. `wordsSeen` collects every word a respelled span holds before the retie.
+ * is listed for review, as is a heading's span with English in it (`englishInHeading`). `wordsSeen` collects every word a respelled span holds before the retie.
  */
 export function respellMarkdownForms(input: string, ctx: FormsRetieContext, wordsSeen?: Set<string>): FormsRetieResult {
   const changes: FormsRetieChange[] = [];
@@ -197,6 +216,14 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
     if (meta.kind === "inline") {
       const letters = fragmentLetters(text);
       if (letters !== undefined) return respellFragment(input, text, letters, index, ctx, changes, lines);
+      if (inHeading(input, index) && englishInHeading(text, ctx)) {
+        const probe: FormsRetieChange[] = [];
+        respellWords(text, ctx, index, probe);
+        if (probe.length > 0) {
+          lines.push({ level: "review", index, text, detail: `a heading's span with English in it; not respelled (${probe.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+        }
+        return text;
+      }
       const out = line(text, index);
       // A bare old spelling that reads as a root (`owal`, a sense form named alone) is no fragment and no word to move.
       const refs = out === text ? ctx.movedBySpelling.get(text.trim().replace(/^-/, "").replace(/-$/, "")) : undefined;

@@ -45,6 +45,7 @@ import { parseWords } from "./word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
+import { nameLabel } from "../forms/name-labels.js";
 import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, spanHookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
@@ -529,8 +530,8 @@ function resumePieces(word: LexWord, tables: ClassifyTables, ctx: MorphGlossCont
   // `zuoxuvuvur` → `z-←against-x-fight`), so it never shares a gloss with **-l**.
   if (family.kind === "x" && family.xFamily === "hookPrefix" && !word.overlay) return [`←${xPieces(word, tables)[0]}`];
   if (family.kind === "content") {
-    const house = family.roots.map((root) => houseCast()[root]).find(Boolean);
-    if (house) return [`←${house}`];
+    const house = family.roots.find((root) => houseCast()[root]);
+    if (house) return [`←${nameLabel(house, tables.inventory)}`];
     // No antecedent: the stem's own sense, or the stem itself (glosses.md § Anaphors).
     // Overlay -r (map resolution, changeability, …) is an ending, not a resume.
     if (!word.overlay) {

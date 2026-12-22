@@ -9,7 +9,8 @@ import ts from "typescript";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { fillSelf } from "../learner-name.js";
-import { namedEnglish } from "../closed-roots.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { nameLabel } from "../forms/name-labels.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -141,7 +142,7 @@ function fixtureContext(literals: readonly SourceLiteral[], isTest: boolean, ctx
   );
   if (fixtures.size === 0) return ctx;
   // A fixture keeps its English name too (`root: "azawa"` and *Azawan* stay together).
-  const fixtureNames = new Set([...fixtures].map(namedEnglish));
+  const fixtureNames = new Set([...fixtures].map(englishName));
   return {
     ...ctx,
     map: new Map([...ctx.map].filter(([root]) => !fixtures.has(root))),
@@ -427,7 +428,7 @@ function keepFileConsistent(results: LiteralResult[], ctx: SourceRetieContext): 
     for (const [from, to] of wordPairs(result.changes)) {
       const a = nameRoot(from);
       const b = nameRoot(to);
-      if (a !== undefined && b !== undefined && a !== b && !isKept(namedEnglish(a), ctx)) names.set(namedEnglish(a), namedEnglish(b));
+      if (a !== undefined && b !== undefined && a !== b && !isKept(englishName(a), ctx)) names.set(englishName(a), englishName(b));
     }
   }
   // Each piece of an x-compound name (`z-Uzuhe-x-Agave-x-Edehen`), paired from the word's gloss before and after.
@@ -519,6 +520,11 @@ function staleRoot(word: string, ctx: SourceRetieContext): string | undefined {
   if (moved(word)) return word;
   const parsed = tryParseWord(word);
   return parsed ? contentStemRoots(parsed).find(moved) : undefined;
+}
+
+/** A root's name label as the tree spells a name (`egeva` → `Egevan`): the default inventory's `named` ending (name-labels.ts). */
+function englishName(root: string): string {
+  return nameLabel(root, defaultFormInventory());
 }
 
 /** The one content root a word is built on (`zegevan` → `egeva`), or the word itself when it is a bare root. */

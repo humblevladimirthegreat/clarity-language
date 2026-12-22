@@ -5,7 +5,8 @@ import { parseOverlayCsv } from "../lexicon-search.js";
 import { endingOfCode } from "../parse/ending-jobs.js";
 import { readData } from "../repo-paths.js";
 import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
-import { compareLines, drillContext, drillSet, resultLine, resultLines, verdictOf } from "./drill.js";
+import { compareLines, drillContext, drillSet, forward, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
+import type { Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
 
 describe("forms drill sets", () => {
@@ -83,6 +84,19 @@ describe("forms drill sets", () => {
 });
 
 describe("forms drill", () => {
+  it("carries a name's gloss label through a trade of concrete and named, as the name is spelled", () => {
+    const to: Inventory = { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
+    const text = "zazozon vowurol.";
+    const trade = wordTrade(text, to);
+    assert.equal(trade.get("zazozon"), "zazozol");
+    assert.equal(forward("accept z-Azozon | v-walk", text, trade, to), "accept z-Azozol | v-walk");
+    // Inside a span's gloss, on a name instance and a resume, each piece of a name compound; a quoted payload stays.
+    assert.equal(
+      forward('accept d-NAME.CITE.about[Onuren | Alazun] | z-←Azozon.instance | b-Azozo-x-Alazun | d-NAME.OPAQUE["Eden"]', text, trade, to),
+      'accept d-NAME.CITE.about[Onurel | Alazul] | z-←Azozol.instance | b-Azozo-x-Alazul | d-NAME.OPAQUE["Eden"]',
+    );
+  });
+
   it("counts the texts that use a set and those whose values differ", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 },

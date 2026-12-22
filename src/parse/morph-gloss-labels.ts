@@ -11,6 +11,7 @@ import { stripFlagSuffix } from "../flag-label.js";
 import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
 import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import { nameLabel } from "../forms/name-labels.js";
 import { markerJob, writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, joinJobStandalone, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, discourseHookGloss, hookInClause, hookExtraNoun, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish } from "./morph-gloss-tables.js";
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
@@ -765,9 +766,10 @@ export function writingSpanLabel(
   const family = word.family;
   invariant(family.kind === "writingSpan", () => `writingSpanLabel on a ${family.kind} word: ${word.raw}`);
   const payload = family.payload;
-  const stem = payload.endsWith(endingCode(ENDING.named)) ? payload.slice(0, -1) : payload;
-  if (houseCast()[stem] && payload.endsWith(endingCode(ENDING.named))) return houseCast()[stem]!;
-  if (houseCast()[payload]) return houseCast()[payload]!;
+  const named = endingSpelling(ENDING.named, tables.inventory);
+  const stem = payload.endsWith(named) ? payload.slice(0, -named.length) : payload;
+  if (houseCast()[stem] && payload.endsWith(named)) return nameLabel(stem, tables.inventory);
+  if (houseCast()[payload]) return nameLabel(payload, tables.inventory);
   return payload;
 }
 
@@ -891,7 +893,7 @@ export function rootSense(
   if (ending === ENDING.named && nounSlot && markedPronoun()[root]) return markedPronoun()[root]!;
 
   if (ending === ENDING.named || opts.named) {
-    if (houseCast()[root]) return houseCast()[root]!;
+    if (houseCast()[root]) return nameLabel(root, tables.inventory);
     if (specialPronoun()[root]) return specialPronoun()[root]!;
     if (opts.named) return titleAgebenName(root, opts.nameLast !== false, tables.inventory);
   }
@@ -918,8 +920,7 @@ function rowEnglish(root: string, tables: ClassifyTables, first: typeof ENDING.a
 }
 
 function titleAgebenName(root: string, withN: boolean, inventory: FormInventory): string {
-  const stem = withN ? `${root}${endingSpelling(ENDING.named, inventory)}` : root;
-  return stem.charAt(0).toUpperCase() + stem.slice(1);
+  return withN ? nameLabel(root, inventory) : root.charAt(0).toUpperCase() + root.slice(1);
 }
 
 /** A lexicon English label as a gloss writes it: lower case, words joined by `-`, no parentheses. */

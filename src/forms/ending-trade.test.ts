@@ -3,8 +3,10 @@
  * A trade of two word endings committed to the tree (grammar-tables.md#code-table): `concrete` and `named` of
  * `parser.WORD_ENDING_CONSTRUCTIONS` trade spellings in the form table itself, before anything reads it, so the default
  * inventory is the traded one, as after a committed trade, and the word parser is built from it, as
- * `npm run generate:word` would write it. Every reading, row key and gloss label stays as it was: a word's ending is its
- * job, and only its spelling moved. The file runs in a process of its own, since the trade is the process's default.
+ * `npm run generate:word` would write it. Every reading and row key stays as it was: a word's ending is its job, and
+ * only its spelling moved. A name's gloss label is the name as written, so it takes the traded ending (`zazozol` is
+ * `z-Azozol`), and the glosser reads it back to the traded word. The file runs in a process of its own, since the trade
+ * is the process's default.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -28,6 +30,8 @@ const { readText } = await import("../interpret/read.js");
 const { formatReadings } = await import("../interpret/cli.js");
 const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
+const { buildGlossIndex, glossToAgeben } = await import("../parse/gloss-inverse.js");
+const { nameLabel } = await import("./name-labels.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
@@ -51,7 +55,7 @@ const CASES = [
   {
     text: "zazozol vowuron.",
     endings: ["named", "concrete"],
-    gloss: "z-Azozon | v-walk",
+    gloss: "z-Azozol | v-walk",
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.reading.ordinary"],
     readings: ["t:0.0", "claim verb vowuron | z zazozol (named)"],
   },
@@ -65,7 +69,7 @@ const CASES = [
   {
     text: "zazozol vowuron hwuvan.",
     endings: ["named", "concrete", "concrete"],
-    gloss: "z-Azozon | v-walk | h-episode-event-ALLOW-rule",
+    gloss: "z-Azozol | v-walk | h-episode-event-ALLOW-rule",
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.say", "word.reading.ordinary"],
     readings: ["t:0.0", 'frame say wordFamily:say "hwuvan"', "claim verb vowuron | z zazozol (named)"],
   },
@@ -80,6 +84,30 @@ describe("a trade of -l and -n committed to the tree", () => {
   for (const { text, ...expected } of CASES) {
     it(`reads ${text} as its untraded spelling reads, each word with its traded spelling's job`, () => {
       assert.deepEqual(valuesOf(text), expected);
+    });
+  }
+
+  it("labels a name with the traded ending, a house-cast name too", () => {
+    assert.equal(nameLabel("onure", inventory), "Onurel");
+    assert.equal(nameLabel("azozo", inventory), "Azozol");
+  });
+
+  // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (**-ln**, untraded),
+  // a resumed name, a greeting, a name compound, and a name that is not house cast.
+  const ROUND_TRIPS = [
+    ["zazozol vowuron.", "z-Azozol | v-walk"],
+    ["zalazul dazozoln vayeben.", "z-Alazul | d-Azozol.instance | v-see"],
+    ["zalazul vowuron. zalazur vayeben.", "z-Alazul | v-walk . z-←Alazul | v-see"],
+    ["yazozoxol.", "y-Azozol-minutes"],
+    ["zazozoxalazul vowuron.", "z-Azozol-x-Alazul | v-walk"],
+    ["zonurel vowuron.", "z-Onurel | v-walk"],
+  ] as const;
+  const index = buildGlossIndex(tables);
+  for (const [text, gloss] of ROUND_TRIPS) {
+    it(`glosses ${text} as ${gloss} and reads the gloss back to it`, () => {
+      assert.equal(morphGlossLine(text, tables, { strict: true }), gloss);
+      // A one-sentence gloss reads back with no closing period.
+      assert.equal(glossToAgeben(gloss, tables, index).replace(/\.$/, ""), text.replace(/\.$/, ""));
     });
   }
 });
