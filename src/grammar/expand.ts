@@ -23,25 +23,11 @@ export const OTHER = "{other}";
 const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
- * The closed sets a row names by job (`src/parse/set-jobs.ts`): a member row's root, id and idKey, a `memberEntries`
- * key and a slot's `root` hold the member's job (`question`), never its letters.
+ * The closed sets a row names by job: every set of the job lookups (`JOB_SETS`, `src/parse/set-jobs.ts`), so a set
+ * that gains a lookup is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
+ * `root` hold the member's job (`question`), never its letters.
  */
-const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>([
-  "closed.turn",
-  "closed.stance",
-  "closed.polar",
-  "closed.pronoun",
-  ...JOB_SETS.filter((set) => set.startsWith("overlay.")),
-  "parser.LIVE_CHANNELS",
-  "parser.MEMORY_CHANNELS",
-  "closed.discourseHook",
-  "closed.pointBackHook",
-  "parser.HOOK_EXTRA_NOUN",
-  "parser.RANGE_MEMBER_CONSTRUCTIONS",
-  "parser.POINT_BACK_HOOKS",
-  "parser.TIME_HOOKS",
-  "parser.EXTRA_NOUN_HOOKS",
-]);
+const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>(JOB_SETS);
 
 /** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
 export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);
