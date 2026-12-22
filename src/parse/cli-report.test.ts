@@ -41,7 +41,7 @@ describe("reportInput", () => {
 
   it("adds a constructions line when asked", () => {
     const report = reportInput("zahelan howar voguvol.", tables, { ...plain, constructions: true });
-    assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.attemptTrial\.h/);
+    assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.attemptTrial\.adverb/);
   });
 });
 
