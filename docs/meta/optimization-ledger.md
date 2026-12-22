@@ -5373,3 +5373,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-138 Save the last full forms drill as the baseline without a rerun
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `9a7241d70`, `tips-from_forms-spelling-code-types.md` #3
+- **Cause:** in `forms-spelling-code-types` P2 call 70 ran the full forms drill again with `--save`, 6.2 minutes with nothing else running, only to write the results call 41 had already computed
+- **Change:** `scripts/forms.ts` (`--drill --save-last`), `scripts/lib/forms-drill-last.ts` (the last full drill's results in `tmp/state/forms-drill-last.json`, keyed by the committed `src/`, `data/` and `docs/grammar/` less the baseline), `scripts/lib/forms-drill-last.test.ts`, `docs/meta/grammar-tables.md` (*The baseline*)
+- **Expected:** about 6 critical-path minutes per run that saves a new drill baseline
+- **Watch:** sessions that save the drill baseline: whether they use `--save-last` after a full `--drill --compare`, or run a full `--drill --save` on inputs a full drill already ran on; whether `--save-last` refuses because the drill ran before the commit
+- **Harm:** a baseline saved by `--save-last` that the next full `--drill --compare` on the same inputs does not match
+- **Probe:** `bash /forms -- --drill --save/`
+- **Status:** trial
+- **Runs:**
