@@ -5347,3 +5347,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+
+### OPT-136 Typecheck a scripted edit before the scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `64f376e92`, `tips-from_forms-spelling-code-types.md` #1
+- **Cause:** in `forms-spelling-code-types` P2 a scripted edit left two names unimported and no typecheck ran before `verify -- --changed`, which reported the `tsc` errors only at the end of its run with 204 test files (221 s); fixing them and verifying again cost 79k weighted tokens at calls 36 to 38, about 50k of it avoidable
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: after a scripted edit of `.ts` files, `npm run -s typecheck` before `verify -- --changed`)
+- **Expected:** about 50k weighted tokens and 3 minutes per phase whose scripted edit leaves a type error
+- **Watch:** phase owners that edit `.ts` files with a script: whether they typecheck before `verify -- --changed`, and whether a scoped verify still ends on a `tsc` error the script caused
+- **Harm:** a typecheck (about 25 s) before every scoped verify, with no scripted edit before it, or one that takes the verify's place
+- **Probe:** `phase-owner: bash /npm run -s typecheck|tsc --noEmit/`
+- **Status:** trial
+- **Runs:**
