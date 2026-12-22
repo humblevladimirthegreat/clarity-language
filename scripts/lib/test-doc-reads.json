@@ -128,7 +128,7 @@
     "tracked": true
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "884d0360b558",
+    "hash": "40b93c86db92",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -335,7 +335,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "5882824b685a",
+    "hash": "a1b86af7ae0e",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -382,7 +382,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-generic-agent.test.ts": {
-    "hash": "58bad31efc88",
+    "hash": "adafc53b7155",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -390,7 +390,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-pattern-kill.test.ts": {
-    "hash": "3ffc80f822c9",
+    "hash": "d8c1700f28e0",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -424,7 +424,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
-    "hash": "33fc0fa1cded",
+    "hash": "eec4a75a4c7c",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -432,7 +432,7 @@
     "tracked": true
   },
   "scripts/hooks/diagnose-background.test.ts": {
-    "hash": "6c2d1f53a115",
+    "hash": "c79a3bdbc3e2",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -464,12 +464,82 @@
     "tracked": true
   },
   "scripts/hooks/guard-long-read.test.ts": {
-    "hash": "6ddbe260afdf",
+    "hash": "873522aee157",
     "reads": [
+      "docs/grammar/.vitepress/lib/reading-order.json",
+      "docs/grammar/.vitepress/lib/reading-order.ts",
       "docs/grammar/advanced/as-of.md",
       "docs/meta/design-decisions.md",
       "docs/meta/procedures/ideas.md",
       "package.json",
+      "scripts/lib/cluster-size.ts",
+      "scripts/lib/deps.ts",
+      "scripts/lib/git-run.ts",
+      "scripts/outline.ts",
+      "src/define-cli.mjs",
+      "src/english-in-code.ts",
+      "src/forms/form-tag.ts",
+      "src/forms/inventory.ts",
+      "src/forms/tables.ts",
+      "src/grammar/data-forms.generated.ts",
+      "src/grammar/forms/bar-series.ts",
+      "src/grammar/forms/binder-series.ts",
+      "src/grammar/forms/clearing-linkers.ts",
+      "src/grammar/forms/code-break.ts",
+      "src/grammar/forms/degree-words.ts",
+      "src/grammar/forms/digit.ts",
+      "src/grammar/forms/directive-acts.ts",
+      "src/grammar/forms/endings.ts",
+      "src/grammar/forms/extra-noun-hooks.ts",
+      "src/grammar/forms/force-vowel.ts",
+      "src/grammar/forms/hook-extra-noun.ts",
+      "src/grammar/forms/hook-form-constructions.ts",
+      "src/grammar/forms/hook-in-clause.ts",
+      "src/grammar/forms/join-by-pos.ts",
+      "src/grammar/forms/join-job-standalone.ts",
+      "src/grammar/forms/join-series-constructions.ts",
+      "src/grammar/forms/join-series.ts",
+      "src/grammar/forms/kind-series.ts",
+      "src/grammar/forms/letter-name.ts",
+      "src/grammar/forms/letter.ts",
+      "src/grammar/forms/linker-english.ts",
+      "src/grammar/forms/live-channels.ts",
+      "src/grammar/forms/memory-channels.ts",
+      "src/grammar/forms/number-ending-mark.ts",
+      "src/grammar/forms/number-marker.ts",
+      "src/grammar/forms/number-word.ts",
+      "src/grammar/forms/plural-mark.ts",
+      "src/grammar/forms/point-back-hooks.ts",
+      "src/grammar/forms/range-member-constructions.ts",
+      "src/grammar/forms/rank-series.ts",
+      "src/grammar/forms/reported-channels.ts",
+      "src/grammar/forms/respectively-endings.ts",
+      "src/grammar/forms/role-letter.ts",
+      "src/grammar/forms/scale-series.ts",
+      "src/grammar/forms/sequence-series.ts",
+      "src/grammar/forms/span-endpoint-kind.ts",
+      "src/grammar/forms/span-vowels.ts",
+      "src/grammar/forms/stacked-join-r-pos.ts",
+      "src/grammar/forms/stacked-r-exempt-vowels.ts",
+      "src/grammar/forms/stand-in-constructions.ts",
+      "src/grammar/forms/time-hooks.ts",
+      "src/grammar/forms/time-joins.ts",
+      "src/grammar/forms/vowel-series.ts",
+      "src/grammar/forms/word-ending-constructions.ts",
+      "src/grammar/forms/word-mark.ts",
+      "src/grammar/forms/word-plural-constructions.ts",
+      "src/grammar/forms/writing-mark.ts",
+      "src/grammar/forms/written-exponent.ts",
+      "src/grammar/forms/written-marker.ts",
+      "src/grammar/forms/written-percent.ts",
+      "src/lint/agent-summaries.ts",
+      "src/lint/grammar-anchors.ts",
+      "src/lint/section-rules.ts",
+      "src/page-contracts.ts",
+      "src/parse/peel.ts",
+      "src/parse/span-scan.ts",
+      "src/repo-paths.ts",
+      "src/retie/tokens.ts",
       "tsconfig.json"
     ],
     "tracked": true
@@ -598,7 +668,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "e3f2a95e4d1d",
+    "hash": "86c0e4d9a293",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -631,6 +701,7 @@
       "docs/meta/learning-levels.md",
       "docs/meta/meta-docs.md",
       "docs/meta/mind-map.md",
+      "docs/meta/model-providers.md",
       "docs/meta/orientation-style.md",
       "docs/meta/parser-pipeline.md",
       "docs/meta/procedures/backlog.md",
@@ -780,7 +851,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-decision-check.test.ts": {
-    "hash": "996d91b0513a",
+    "hash": "a419f41fb5c3",
     "reads": [
       "tsconfig.json"
     ],
@@ -1413,7 +1484,7 @@
     "tracked": true
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "556a722d8640",
+    "hash": "46af5c67b49e",
     "reads": [
       "tsconfig.json"
     ],
@@ -1916,7 +1987,7 @@
     "tracked": true
   },
   "scripts/lib/mem-guard.test.ts": {
-    "hash": "a39eea3820ce",
+    "hash": "042c78cc09be",
     "reads": [
       "tsconfig.json"
     ],
@@ -3945,7 +4016,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "7baf3afa06ec",
+    "hash": "71eb74dbb899",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
