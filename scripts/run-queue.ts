@@ -67,7 +67,6 @@ import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from ".
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState } from "./lib/backlog.ts";
 import { type PhaseName, runLogFile } from "./lib/plan-paths.ts";
 import { queueDeps } from "./lib/run-queue-deps.ts";
-import { annotateStep, stepMissingPrices } from "./lib/run-queue-lines.ts";
 import {
   agentLogPath,
   killActive,
@@ -85,16 +84,13 @@ import {
   defaultCeiling,
   duration,
   backlogSpentLine,
-  dollars,
-  stepCost,
   stepReading,
-  type NewStepCost,
   type SessionUsd,
   validCeiling,
 } from "./lib/run-queue-state.ts";
 import { passedOverLines } from "./lib/run-queue-slots.ts";
 import { parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-queue-life.ts";
-import type { NewPark, SpentStep } from "./lib/backlog-schemas.ts";
+import type { SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
 import { storeRaised } from "./lib/run-queue-reload.ts";
@@ -122,11 +118,10 @@ import { endOwedNow } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
 import { type QueueArgs, QUEUE_SPEC, queueArgs, logStamp } from "./lib/run-queue-args.ts";
 import { CliRefusal, defineCli } from "../src/define-cli.mjs";
-import { carryDecision, clearParkedStops, openPark, parkLine, moveRunState } from "./lib/run-queue-park.ts";
-import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT, type StopScope } from "./lib/run-queue-modes.ts";
-import { addUsd, loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
-import { notePending } from "./lib/missing-prices.ts";
-import { usageReport, seqOf, advance, stopped, halt } from "./lib/run-queue-taken-up.ts";
+import { carryDecision, clearParkedStops, openPark, parkLine } from "./lib/run-queue-park.ts";
+import { type RunMode, LocalMode, CloudMode, CLOUD_LOG_LINES, SlotEnd, RELOAD_EXIT } from "./lib/run-queue-modes.ts";
+import { loadTracking, startTracking, trackingPath } from "./lib/run-usage.ts";
+import { advance, resumable, seqOf, usageReport } from "./lib/run-queue-taken-up.ts";
 import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
 import { runnerLaunch } from "./lib/run-story-launch.ts";
 import { launchDeps } from "./run-story.ts";
@@ -226,10 +221,6 @@ const mergedWord = (n: number): string => `${n} ${n === 1 ? "story" : "stories"}
  * and a reload keeps too; and its `advance` settling to whether it merged or the error that ended it.
  */
 export type Slot = { id: string; seq: number; done: Promise<{ slot: Slot; ok: boolean; error: unknown }> };
-
-/** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
-export const INDEX_LOCK_RETRIES = 3;
-export const INDEX_LOCK_PAUSE_MS = 2000;
 
 /** How often the loop reads `parallel` again while every slot runs, so a raised value fills its new slots within this. */
 export const PARALLEL_POLL_MS = 15_000;
@@ -753,7 +744,7 @@ export class QueueRun {
       // `--resume` clears only the stop: a park goes with its last answer, and the take-up below.
       if (stop) {
         // `pickNext` passes over a stop this run may not clear, a stop beside a lifted park too.
-        if (!this.resumable(id)) throw new Error(`${id} is stopped (${stop.reason}), and --resume does not clear it in this run`);
+        if (!resumable(this, id)) throw new Error(`${id} is stopped (${stop.reason}), and --resume does not clear it in this run`);
         this.deps.log(`run-queue: resuming ${id} at status ${status} (was: ${stop.reason})`);
         this.apply({ kind: "stop-cleared", id });
         resumed = true;
@@ -989,7 +980,7 @@ export class QueueRun {
       forceNext: forceNextOf(this, backlog),
       focusEpic: focusEpicOf(this),
       cloudCap,
-      resumable: (s) => this.resumable(s.id),
+      resumable: (s) => resumable(this, s.id),
       resume: this.resume,
       aborted: (s) => readAbort(this.deps.root, s.id) !== null,
     };
@@ -1095,167 +1086,6 @@ export class QueueRun {
   stateOf(id: string): StoryState {
     return saveParts(this.get(id)).state;
   }
-
-  // ── Order taken up ──
-
-  /** Writes story `id`'s `seq` as its `takenUp`; a story with a `takenUp` keeps it. */
-  writeTakenUp(id: string): void {
-    const seq = this.seqs.get(id);
-    if (seq === undefined) return;
-    this.apply({ kind: "taken-up", id, at: new Date(seq).toISOString() });
-  }
-
-  /**
-   * Ends story `id`'s slot with no stop recorded, logging `line`: its step is measured and written, and the slot is
-   * free. The story stays where its record has it, so `pick` takes it up again (`yieldOverParallel`).
-   */
-  async giveUpSlot(id: string, line: string): Promise<never> {
-    if (this.open.has(id)) this.spend(id);
-    this.flush(id);
-    this.deps.log(line);
-    throw new SlotEnd("yielded");
-  }
-
-  /**
-   * Ends the story's step being measured: takes the `after` reading, writes the step's readings to the story's `spent`
-   * through the store (a failed reading left out) with its dollar cost, and logs the cost with the step's wall-clock time
-   * and the window's reading. The cost is what the story's sessions in the step's checkout recorded during the step
-   * (`stepCost`). A step during which another slot was busy, at its begin or now, is
-   * marked `shared`. With `write` false the entry is only handed back, as `entry`, to go inside a later command.
-   */
-  spend(id: string, write = true): { after: Reading | null; entry: NewStepCost | null } {
-    const o = this.open.get(id);
-    if (!o) return { after: null, entry: null };
-    this.open.delete(id);
-    const after = this.deps.usage(o.cwd, `after ${o.id}.md ${o.step}`);
-    try {
-      const takenUp = this.get(o.id).life.takenUp;
-      if (takenUp === undefined) throw new Error("its run id is missing (its record has no takenUp)");
-      const runId = `${o.id}@${takenUp}`;
-      annotateStep({ ...o, after, runId, otherCwds: [...this.open.values()].map((e) => e.cwd), mainRoot: this.deps.root, now: this.deps.now() });
-      for (const m of notePending(this.deps.root, stepMissingPrices(o.cwd, o.id, o.step, o.since))) {
-        this.deps.log(`run-queue: ${o.id} ${o.step}: \`${m.model}\` has no ${m.table}; the next take-up writes an urgent follow-up for it`);
-      }
-      // fallback: the annotation and the missing prices are report data; their failure is logged
-    } catch (e) {
-      this.deps.log(`run-queue: ${o.id} ${o.step}: its lines were not annotated: ${e instanceof Error ? e.message : String(e)}`);
-    }
-    const measured = !!o.before && !!after && after.resetsAt === o.before.resetsAt;
-    const cost = stepCost(o.costs, this.deps.costs(o.cwd, o.id));
-    const readings = { ...(o.before ? { before: stepReading(o.before) } : {}), ...(after ? { after: stepReading(after) } : {}) };
-    const entry = { step: o.step, ...readings, usd: cost.usd, ...(Object.keys(cost.cells).length ? { cells: cost.cells } : {}), ...(o.shared || this.otherSlots(o.id).length > 0 ? { shared: true as const } : {}) };
-    const took = duration(this.deps.now().getTime() - o.since.getTime());
-    const window = measured ? `7d ${after!.used}%` : `7d not measured: ${o.before && after ? "the window reset during it" : "a usage reading failed"}`;
-    this.deps.log(`run-queue: ${o.id} ${o.step} cost ${dollars(cost.usd)} in ${took}; ${window}`);
-    addUsd(this.deps.root, cost.usd, cost.cells);
-    if (write) this.apply({ kind: "spend-recorded", id, spent: entry });
-    return { after, entry };
-  }
-
-  /**
-   * A git command that writes in the main checkout, retried while another process holds its index.lock: the
-   * `npm run optimize` a retro started may be landing on main at the same moment. A merge refused for changes in the
-   * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
-   * and its `git commit`; changes that stay there still stop the merge after the retries.
-   */
-  gitMain(...args: string[]): GitResult {
-    for (let retry = 0; ; retry++) {
-      const r = this.deps.git(this.deps.root, ...args);
-      if (r.ok || r.reason !== "busy" || retry === INDEX_LOCK_RETRIES) return r;
-      this.deps.pause(INDEX_LOCK_PAUSE_MS);
-    }
-  }
-
-  /**
-   * Records a stop, moves a started run's state into git and ends the slot (docs/meta/procedures/queues.md#stops). A
-   * `story` stop ends only this slot, and the runner goes on with the others and the next story; a `runner` stop ends the
-   * loop, every other slot at its next boundary. The caller names the scope; `scopeOf` may widen a story stop. Either way
-   * the story waits for `npm run backlog -- resume` or `--resume`. Nothing is committed on main for it. A blocking
-   * decision parks instead (`park`).
-   */
-  async stop(id: string, reason: string, scope: StopScope): Promise<never> {
-    // The step the stop ends still used the window: record it.
-    if (this.open.has(id)) this.spend(id);
-    // A finishing story is already consolidated, so its run state would land on main: only a running one moves.
-    const unmoved = this.get(id).life.status === "running" ? moveRunState(this, id) : null;
-    // A run state left uncommitted on the run branch needs the user: the stop's reason says so.
-    if (unmoved !== null) reason = `${reason}; committing its run state on the run branch failed: ${unmoved}`;
-    const { status } = this.apply({ kind: "stopped", id, reason })!.life;
-    return stopped(this, id, status, reason, scope);
-  }
-
-  /** Whether `--resume` clears story `id`'s stop: it was given, and the stop was recorded before this launch. */
-  resumable(id: string): boolean {
-    return this.resume && !this.stoppedNow.has(id);
-  }
-
-  /**
-   * Parks story `id` on `park`'s decisions in the backlog's store and ends its slot: the loop goes on with the next
-   * story, which a pick takes up again once each decision is answered (`parkedNow` notes it). A started run's state moves into git first, as at a stop;
-   * when that fails, a stop is recorded beside the park, which stays, and the runner stops as at any stop. With `epic`
-   * (the epic's file name), the park goes on the epic's record instead, which keeps every story of the epic not ready
-   * until its last decision is answered; the decisions are answered on the epic (`decide <epic file> <n>`).
-   */
-  async park(id: string, park: NewPark, epic?: string): Promise<never> {
-    if (this.open.has(id)) this.spend(id);
-    const { status } = this.get(id).life;
-    const unmoved = status === "running" ? moveRunState(this, id) : null;
-    this.apply({ kind: "parked", subject: epic === undefined ? { kind: "story", id } : { kind: "epic", id: epic }, park });
-    this.parkedNow.add(id);
-    const by = `${park.phase === undefined ? `the ${park.by}` : `phase ${park.phase}`}${epic === undefined ? "" : `, on its epic ${epic}`}`;
-    if (unmoved !== null) {
-      const reason = `parked by ${by}; committing its run state on the run branch failed: ${unmoved}`;
-      this.apply({ kind: "stopped", id, reason });
-      return stopped(this, id, status, reason, "story");
-    }
-    this.mode.push(this, id, true);
-    this.deps.log(`run-queue: PARKED ${id} (${status}) by ${by}, on ${park.decisions.length === 1 ? "1 decision" : `${park.decisions.length} decisions`}:`);
-    for (const d of park.decisions) this.deps.log(`run-queue:   ${d.n}. ${d.text.split("\n")[0]}`);
-    this.deps.log(`run-queue: answer with npm run backlog -- decide ${epic ?? id} <n> "<answer>"; once each is answered, the next pick takes it up again (no --resume needed)`);
-    this.deps.log("run-queue: going on with the next story");
-    throw new SlotEnd("parked", `parked by ${by}`);
-  }
-
-  /**
-   * Ends story `id`'s slot with no stop and no park, when it turns out not ready to plan (`reason`): its step is
-   * measured and written, and `next` checks its readiness again at the next pick.
-   */
-  skip(id: string, reason: string): never {
-    if (this.open.has(id)) this.spend(id);
-    this.flush(id);
-    this.deps.log(`run-queue: skipped ${id}: ${reason}; the slot is free for another story`);
-    throw new SlotEnd("skipped", reason);
-  }
-
-  /**
-   * The graceful stop: between steps, never inside one.
-   * `stories` 0, whether the runner's count, the file or a signal (`refreshLimits`) set it, ends the slot at any step:
-   * its step is measured, its record saved with it at `next`, and no stop recorded, so the next launch carries it
-   * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
-   * of the loop, after the merge has counted it down. A reload waits for a phase (`phase` true): the story's state
-   * record already holds it at that phase, so the reloaded runner starts it, whoever set the reload (a person, or a
-   * merged story's flag); while `main` holds a raised store version none ends here, since the stories under way finish
-   * and merge first (`storeRaised`). Once a stop in another slot ends the run, any step ends this slot, with no stop
-   * recorded (`halt`).
-   */
-  async checkStop(id: string, next: string, phase = false): Promise<void> {
-    if (this.stopping) return halt(this, id, next);
-    const { stories, reload } = this.refreshLimits();
-    if (stories === 0) {
-      if (this.open.has(id)) this.spend(id);
-      this.flush(id);
-      const end = this.storiesEnd();
-      this.deps.log(`run-queue: ${end.why}; ${id} goes on at ${next}`);
-      throw new SlotEnd(end.kind);
-    }
-    if (reload && phase && !this.storeRaised()) {
-      this.flush(id);
-      this.deps.log(`run-queue: ${this.reloadWhy()}; starting again before ${id} ${next}`);
-      throw new SlotEnd("reload");
-    }
-  }
-
-
 }
 
 // ── Command line ──

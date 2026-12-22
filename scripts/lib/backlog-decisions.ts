@@ -97,7 +97,7 @@ function titleOf(line: string): string | null {
 }
 
 /** The key a decision is found by: its title, or its first line when it has none. */
-const keyOf = (text: string): string => {
+export const keyOf = (text: string): string => {
   const first = text.split("\n")[0]!.trim();
   return titleOf(first) ?? first;
 };

@@ -14,6 +14,7 @@ import { epicFile, findEpic, phaseName, planFile, runBranch } from "./plan-paths
 import { syncWorktree } from "./run-queue-phases.ts";
 import { finishedOf, heldOf, parkOf, storyOf, type StoryRun } from "./run-queue-life.ts";
 import type { RunCheckout } from "./checkouts.ts";
+import { checkStop, giveUpSlot, skip, stop, writeTakenUp } from "./run-queue-taken-up.ts";
 
 /** The story's handoff in a worktree (`docs/plans/active/<id>.md`, ready or active); null before preflight writes it, or once it was deleted. */
 export function planText(cwd: RunCheckout, id: string): string | null {
@@ -32,13 +33,13 @@ export function queueRunSession(tr: QueueRun, id: string, session: string | null
  */
 export async function plan(tr: QueueRun, id: string): Promise<void> {
   const { spec } = tr.get(id);
-  if (spec.kind === REFILL_KIND) tr.writeTakenUp(id);
-  await tr.checkStop(id, "the take-up");
+  if (spec.kind === REFILL_KIND) writeTakenUp(tr, id);
+  await checkStop(tr, id, "the take-up");
   checkReady(tr, id);
   // A park whose decisions are all answered goes once the story is taken up again.
   if (parkOf(tr.get(id).life)?.lifted !== undefined) tr.apply({ kind: "park-cleared", id });
   const made = await tr.onMain(() => tr.deps.makeWorktree(id));
-  if (!made.ok) return tr.stop(id, `could not make the run worktree: ${made.out}`, "story");
+  if (!made.ok) return stop(tr, id, `could not make the run worktree: ${made.out}`, "story");
   const cwd = tr.deps.worktree(id);
   // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
   // answers. One whose branch has commits of its own refuses the fast-forward and stays as it was, so the result is
@@ -64,7 +65,7 @@ function checkReady(tr: QueueRun, id: string): void {
   const spec = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
   const mode = tr.mode.readiness(backlog, spec);
   const r = tr.forced.has(id) ? withoutPriority(mode) : mode;
-  if (!r.ready) tr.skip(id, `the story is not ready: ${r.blocks.map((b) => b.text).join("; ")}`);
+  if (!r.ready) skip(tr, id, `the story is not ready: ${r.blocks.map((b) => b.text).join("; ")}`);
 }
 
 /**
@@ -81,12 +82,12 @@ async function pruneRefill(tr: QueueRun, id: string, cwd: RunCheckout): Promise<
     pruned = pruneRefillSource(cwd, standing);
     // fallback: a failed prune stops the story with its message
   } catch (e) {
-    return tr.stop(id, `could not prune the refill's source: ${(e as Error).message}`, "story");
+    return stop(tr, id, `could not prune the refill's source: ${(e as Error).message}`, "story");
   }
   if (!pruned?.removed || !existsSync(join(cwd, pruned.source))) return;
   const add = tr.deps.git(cwd, "add", "--", pruned.source);
   const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", `${id}: refill source pruned of ${pruned.removed} quoted item(s)`, "--", pruned.source) : add;
-  if (!commit.ok) return tr.stop(id, `committing the pruned refill source in the run worktree failed: ${commit.out.trim()}`, "story");
+  if (!commit.ok) return stop(tr, id, `committing the pruned refill source in the run worktree failed: ${commit.out.trim()}`, "story");
   tr.deps.log(`run-queue: ${id} refill: removed ${pruned.removed} follow-up item(s) a story already quotes`);
 }
 
@@ -111,7 +112,7 @@ async function writeMissingPrices(tr: QueueRun, id: string, cwd: RunCheckout): P
     const models = [...new Set(written.map((m) => m.model))].join(", ");
     const add = tr.deps.git(cwd, "add", "--", source);
     const commit = add.ok ? tr.deps.git(cwd, "commit", "-m", `${id} follow-up: urgent, no price for ${models}`, "--", source) : add;
-    if (!commit.ok) return tr.stop(id, `committing the missing-price follow-ups in the run worktree failed: ${commit.out.trim()}`, "story");
+    if (!commit.ok) return stop(tr, id, `committing the missing-price follow-ups in the run worktree failed: ${commit.out.trim()}`, "story");
     tr.deps.log(`run-queue: ${id}: wrote ${written.length} urgent follow-up(s) for missing prices (${models}) on its run branch`);
   }
   clearPending(tr.deps.root);
@@ -156,7 +157,7 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
   const why = tr.owedSlot();
   if (why === null) return;
   tr.leaving.add(id);
-  return tr.giveUpSlot(id, `run-queue: ${id} gives up its slot before ${next}: ${why}; it goes on before any new story once a slot frees`);
+  return giveUpSlot(tr, id, `run-queue: ${id} gives up its slot before ${next}: ${why}; it goes on before any new story once a slot frees`);
 }
 
 // ── The run's start ──
@@ -168,16 +169,16 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
  */
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
-  // A cloud run rebases only before a fresh phase (`CloudMode.rebaseBeforePhase`); the landing's rebase takes the rest in.
-  if (resumed && tr.mode.rebasesOnResume && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
+  // A cloud run leaves it to the rebase before its first phase, a fresh one (`CloudMode.rebaseBeforePhase`).
+  if (resumed && tr.mode.rebasesAtStart &&!tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok) {
     if (!tr.deps.git(cwd, "rebase", "main").ok) {
       // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
       void tr.deps.git(cwd, "rebase", "--abort");
-      return tr.stop(id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly", "story");
+      return stop(tr, id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly", "story");
     }
   }
   liftHold(tr, id);
-  await tr.checkStop(id, "the run", true);
+  await checkStop(tr, id, "the run", true);
   tr.apply({ kind: "run-started", id });
 }
 

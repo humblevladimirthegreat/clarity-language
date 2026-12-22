@@ -35,6 +35,7 @@ import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
 import { runBranch, storyId } from "./lib/plan-paths.ts";
+import { spend } from "./lib/run-queue-taken-up.ts";
 
 /** The flag that picks each mode. */
 const MODES = { cloud: "launch", "in-cloud": "in-cloud", watch: "watch", land: "land", cancel: "cancel", status: "status", session: "session" } as const;
@@ -320,7 +321,7 @@ function watchDeps(root: MainCheckout, push = true): WatchDeps {
       measure: (id, cwd) => {
         const tr = queueRun("watcher");
         tr.begin(id, cwd, "optimize");
-        return () => tr.spend(id, false).entry;
+        return () => spend(tr, id, false).entry;
       },
     },
   };

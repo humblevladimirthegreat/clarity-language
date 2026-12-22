@@ -5,7 +5,8 @@
 import type { QueueRun } from "../run-queue.ts";
 import { assertNever } from "../../src/assert.ts";
 import { type Backlog, type Story, type Readiness, readiness, cloudReadiness } from "./backlog.ts";
-import { rebaseBeforePhase, merge, cloudFinish, mainMoved } from "./run-queue-phases.ts";
+import { rebaseBeforePhase, rebaseOntoMain, merge, cloudFinish, mainMoved } from "./run-queue-phases.ts";
+import type { SpentStep } from "./story-stage.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
 import { narrow } from "./run-queue-life.ts";
 import { type PhaseName, runBranch } from "./plan-paths.ts";
@@ -80,8 +81,11 @@ export interface RunMode {
   mayWriteState(id: string): boolean;
   /** The story whose log file on the branch takes each log line (`QueueRun.copyLine`); null while none does. */
   logStory(): string | null;
-  /** Whether a resumed story's run branch is rebased onto main (`startRun`, `carryDecision`). */
-  readonly rebasesOnResume: boolean;
+  /**
+   * Whether a story taken up again before its run started rebases its run branch onto a main that moved (`startRun`):
+   * the local runner's does; a cloud session's leaves it to the rebase before its first phase (`rebaseBeforePhase`).
+   */
+  readonly rebasesAtStart: boolean;
   /** Whether a story stop ends only its own slot (`StopScope`); false where the run is its one story, so every stop is the runner's. */
   readonly storyStops: boolean;
   /**
@@ -91,6 +95,8 @@ export interface RunMode {
   readonly optimizes: boolean;
   /** The rebase onto main before phase `phase` starts, when it is a fresh phase and not a rest. */
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
+  /** The rebase onto main on taking up a parked story, measured as `step`, before its phase's rest reads the answers `decide` committed on main (`carryDecision`). */
+  rebaseOnResume(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<void>;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
   /** Commits the run's record and log on `run/<id>` and pushes it; a `final` push is the push at the end or a stop's. True when both went through. */
@@ -101,7 +107,7 @@ export interface RunMode {
 
 /** The local runner: the backlog's stories, each rebased onto main as it goes and merged at `finishing`; nothing is pushed. */
 export class LocalMode implements RunMode {
-  readonly rebasesOnResume = true;
+  readonly rebasesAtStart = true;
   readonly storyStops = true;
   readonly optimizes = true;
   readonly idles = true;
@@ -129,6 +135,9 @@ export class LocalMode implements RunMode {
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
     return rebaseBeforePhase(tr, id, cwd, phase);
   }
+  async rebaseOnResume(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<void> {
+    await rebaseOntoMain(tr, id, cwd, step);
+  }
   async phaseEnded(): Promise<void> {}
   push(): boolean {
     return true;
@@ -141,11 +150,11 @@ export class LocalMode implements RunMode {
 /**
  * The single-story mode of a cloud session (`cloud-runs.md#in-the-session`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
- * `finishing` ends in `cloudFinish` instead of a merge. Before each fresh phase it brings `origin/main` in by a rebase
- * (`rebaseBeforePhase`), and the push after one that rewrote the branch is `--force-with-lease`, never `--force`.
+ * `finishing` ends in `cloudFinish` instead of a merge. Before each fresh phase and a parked story's rest it brings
+ * `origin/main` in by a rebase (`rebaseOntoOriginMain`), and the push after one that rewrote the branch is `--force-with-lease`, never `--force`.
  */
 export class CloudMode implements RunMode {
-  readonly rebasesOnResume = false;
+  readonly rebasesAtStart = false;
   readonly storyStops = false;
   readonly optimizes = false;
   readonly idles = false;
@@ -236,39 +245,52 @@ export class CloudMode implements RunMode {
 
   /**
    * The rebase between phases in a cloud session (`cloud-runs.md#in-the-session`), before a fresh phase and never a
-   * rest. `git fetch origin main:main` first brings the clone's main to `origin/main` (the clone's HEAD is `run/<id>`,
-   * never main, and the fetch refuses a main that would not fast-forward), so the local runner's `rebaseBeforePhase`,
-   * its run merger and every later `--since main` read the main the story lands on; a failed fetch is logged and the
+   * rest, whose leaves' worktrees may still branch from the old commits (`rebaseOntoOriginMain`).
+   */
+  async rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
+    if (narrow(tr.get(id), "running").life.rest) return;
+    await this.rebaseOntoOriginMain(tr, id, cwd, `before phase ${phase}`, () => rebaseBeforePhase(tr, id, cwd, phase));
+  }
+
+  /** The rebase before a parked story's rest (`carryDecision`), as before a fresh phase (`rebaseOntoOriginMain`): `decide` committed the answers the rest reads on `origin/main`. */
+  async rebaseOnResume(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<void> {
+    await this.rebaseOntoOriginMain(tr, id, cwd, `for the ${step}`, () => rebaseOntoMain(tr, id, cwd, step));
+  }
+
+  /**
+   * Brings `origin/main` into the run branch by `rebase`, the local runner's (`cloud-runs.md#in-the-session`).
+   * `git fetch origin main:main` first brings the clone's main to `origin/main` (the clone's HEAD is `run/<id>`, never
+   * main, and the fetch refuses a main that would not fast-forward), so the rebase, its run merger and every later
+   * `--since main` read the main the story lands on; a failed fetch is logged, with `before` saying when, and the
    * rebase waits for a later phase, as for a dirty tree. When main moved, the record and the log are committed first,
    * since the store writes them in the tree and only the phase's own changes may hold the rebase off. From then on each
    * push takes a lease on the tip `origin` held before (`lease`), a stop's pushed from inside the rebase included; it is
    * kept once the rebase has moved the branch's tip, the first such rebase's until a push goes through, and dropped
    * again when the tip did not move (the rebase waited for a dirty tree).
    */
-  async rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void> {
-    if (narrow(tr.get(id), "running").life.rest) return;
+  private async rebaseOntoOriginMain(tr: QueueRun, id: string, cwd: string, before: string, rebase: () => Promise<unknown>): Promise<void> {
     const branch = runBranch(id);
     const git = (...args: string[]) => tr.deps.git(tr.deps.root, ...args);
     const fetched = git("fetch", "origin", "main:main");
     if (!fetched.ok) {
-      tr.deps.log(`run-queue: ${id} git fetch origin main:main failed before phase ${phase}; the rebase waits for a later phase: ${fetched.out.trim().split("\n")[0] ?? ""}`);
+      tr.deps.log(`run-queue: ${id} git fetch origin main:main failed ${before}; the rebase waits for a later phase: ${fetched.out.trim().split("\n")[0] ?? ""}`);
       return;
     }
     if (!mainMoved(tr, id)) return;
     const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
     if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${branch} before the rebase failed: ${uncommitted.split("\n")[0] ?? ""}`);
     const tip = (): string => git("rev-parse", "--verify", "--quiet", branch).out;
-    const before = tip();
+    const was = tip();
     const held = git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`);
     const leased = this.lease === null;
     this.lease ??= held.ok ? held.out : "";
     this.rebasing = cwd;
     try {
-      await rebaseBeforePhase(tr, id, cwd, phase);
+      await rebase();
     } finally {
       this.rebasing = null;
     }
-    if (tip() !== before) tr.deps.log(`run-queue: ${id} the rebase rewrote ${branch}; its next push is --force-with-lease on ${this.lease === "" ? "no branch on origin" : this.lease.slice(0, 12)}`);
+    if (tip() !== was) tr.deps.log(`run-queue: ${id} the rebase rewrote ${branch}; its next push is --force-with-lease on ${this.lease === "" ? "no branch on origin" : this.lease.slice(0, 12)}`);
     else if (leased) this.lease = null;
   }
 

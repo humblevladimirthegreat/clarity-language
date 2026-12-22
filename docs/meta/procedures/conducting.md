@@ -139,6 +139,7 @@ A **leaf** goes to a subagent so that its files stay out of the owner's context;
 
   - The **title** is a bold lead on the item's first line. `decide` finds the item by it.
   - The **options** are a list of lettered items, at least two. An item whose class is *Stated by an owner* writes **Settled by owner:** in place of options.
+  - An option that makes the story wait on new work says who writes the new story and the `after` on `main`: the user, or `npm run backlog -- new` run from the main checkout. A story the owner writes on the run branch reaches `main` only with this story's merge, so the runner would relaunch the phase at once.
   - **Class:** names the class and, for a blocking decision, the test that makes it blocking, by its bold name in [decision classes](#decision-classes) or [audited runs](#audited-runs).
   - **Recommendation (confidence):** is the one spelling. It names one option letter, or *none* with a reason.
   - **Settled by:** is required when the confidence is low, and optional otherwise.
@@ -218,7 +219,7 @@ Two rules break ties:
 
 ### Settling a decision
 <a id="settling-a-decision"></a>
-<!-- when: task=settle-decision, land-story -->
+<!-- when: task=settle-decision, land-story, cap-cut -->
 
 The phase owner settles autonomous and review-later decisions itself, and a blocking one with a high-confidence recommendation ([accepted at high confidence](#high-confidence-blocking)), so that one context keeps a phase's decisions consistent with each other, and the handoff carries them to the next phase.
 
@@ -421,7 +422,7 @@ A story that builds one recipe once per case can run phase after phase before an
 **When they are,** the owner starts no other case and raises a blocking decision, class **Scope** ([open decisions](#open-decisions)):
 
 - (a) carry on case by case;
-- (b) stop for the general change: the user answers with `decide` and cuts the story with `npm run backlog -- cut <id>`, so its next phase lands at a landable cut and a new story takes the cases left ([cutting a story](queues.md#cutting-a-story)); the general change is written as a story from the root-cause idea, and the new story's `after` names it.
+- (b) stop for the general change: the user answers with `decide`, which prints the `npm run backlog -- cut <id>` left to run, and the cut lands the story's next phase at a landable cut while a new story takes the cases left ([cutting a story](queues.md#cutting-a-story)); `npm run backlog -- new <id> --epic <epic> --kind K --audit review --areas A --effort E --cloud|--no-cloud --part TEXT` writes the general change as a story, its body from the root-cause idea, and the new story's `after` names it.
 
 The write-up names the recipe, the cases done and the cases left, and compares the cases left times the phases a case has taken with the general change's size. In a run the owner commits what is green and reports `PARKED` with it ([stop and alert](#stop-and-alert)); in a session it asks the user at once.
 

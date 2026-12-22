@@ -15,6 +15,7 @@ import { type PhaseName, runBranch, STORIES_DIR, storyId } from "./plan-paths.ts
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import type { Outcome } from "./run-queue-state.ts";
 import { type CutMark, readCut } from "./story-cut.ts";
+import { stop } from "./run-queue-taken-up.ts";
 
 /**
  * A phase report's `- Split:` field as the runner checks it: the phase, its outcome, whether it was the final phase
@@ -108,7 +109,7 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
   const splits = stories.filter((s) => s.capSplit === true && s.from === id).map((s) => s.id);
   if (!splits.length) return;
   const cause = splitCause(tr, id);
-  if (problems.length) return tr.stop(id, `${splits.join(", ")}, ${splitFrom(id, cause)}, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
+  if (problems.length) return stop(tr, id, `${splits.join(", ")}, ${splitFrom(id, cause)}, could not be added to the after of the stories that wait on ${id}: ${problems.join("; ")}`, "story");
   // Every story's `after`, done ones included, as the cycle check reads them (`validateFiles`), with each link added below.
   const after = new Map(files.stories.map((s) => [s.id, [...s.after]]));
   const changes: BranchChange[] = [];
@@ -133,7 +134,7 @@ export async function addSplitDependents(tr: QueueRun, id: string): Promise<void
   if (!changes.length) return;
   const message = `${id}: ${splits.join(", ")}, ${splitFrom("it", cause)}, added to the after of ${dependents.join(", ")}`;
   const failed = commitChanges((at, ...args) => tr.deps.git(at, ...args), cwd, changes, message);
-  if (failed !== null) return tr.stop(id, `committing the after of ${dependents.join(", ")} on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
+  if (failed !== null) return stop(tr, id, `committing the after of ${dependents.join(", ")} on ${runBranch(id)} failed, so nothing is merged: ${failed}`, "story");
   tr.deps.log(`run-queue: ${message}`);
 }
 

@@ -11,8 +11,8 @@ import { rebaseStep } from "./backlog-schemas.ts";
 import { type PhaseName, runStateDir } from "./plan-paths.ts";
 import { phaseDecisions, phaseDepartures } from "./run-queue-blocked.ts";
 import { type Life, parkOf, phaseOf, stopOf } from "./run-queue-life.ts";
-import { rebaseOntoMain } from "./run-queue-phases.ts";
 import type { RunCheckout } from "./checkouts.ts";
+import { park, resumable, spend, stop } from "./run-queue-taken-up.ts";
 
 /** Whether `life` has a park with a decision still unanswered. */
 export function openPark(life: Life): boolean {
@@ -37,7 +37,7 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
     if (s.status === "done" || tr.parkedNow.has(s.id)) continue;
     const { life } = tr.get(s.id);
     const stop = stopOf(life);
-    if (stop === undefined || !openPark(life) || !tr.resumable(s.id)) continue;
+    if (stop === undefined || !openPark(life) || !resumable(tr, s.id)) continue;
     tr.deps.log(`run-queue: --resume clears the stop of ${s.id} (was: ${stop.reason}); it stays parked until each decision is answered`);
     tr.apply({ kind: "stop-cleared", id: s.id });
   }
@@ -53,11 +53,11 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
 export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const parked = phaseOf(tr.get(id).life);
-  // A cloud run rebases only before a fresh phase (`CloudMode.rebaseBeforePhase`); the landing's rebase takes the rest
-  // in. A refused rebase records a stop, and the park stays.
-  if (tr.mode.rebasesOnResume && parked !== undefined) await rebaseOntoMain(tr, id, cwd, rebaseStep(parked, true));
+  // The mode's rebase: the local runner's onto main, a cloud session's onto `origin/main` once fetched
+  // (`CloudMode.rebaseOnResume`). A refused rebase records a stop, and the park stays.
+  if (parked !== undefined) await tr.mode.rebaseOnResume(tr, id, cwd, rebaseStep(parked, true));
   if (parkOf(tr.get(id).life) !== undefined) tr.apply({ kind: "park-cleared", id });
-  tr.spend(id);
+  spend(tr, id);
 }
 
 /**
@@ -106,7 +106,7 @@ export async function blocked(tr: QueueRun, id: string, cwd: RunCheckout, phase:
   const report = [join(cwd, "tmp", "state", "full-runs", name), join(runStateDir(cwd, id), name)].find((f) => existsSync(f));
   const text = report === undefined ? null : readFileSync(report, "utf8");
   const departures = phaseDepartures(text);
-  if (departures.length) return tr.stop(id, `the report of phase ${phase} parks on open decisions that fail the shape check: ${departures.join("; ")}`, "story");
+  if (departures.length) return stop(tr, id, `the report of phase ${phase} parks on open decisions that fail the shape check: ${departures.join("; ")}`, "story");
   const decisions = phaseDecisions(text);
-  return tr.park(id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions });
+  return park(tr, id, { at: tr.deps.now().toISOString(), by: "phase", phase, decisions });
 }
