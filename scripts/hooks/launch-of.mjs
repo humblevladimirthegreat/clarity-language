@@ -1,8 +1,8 @@
 /**
  * The launch request of a phase owner that runs as a subagent of the driver session (the run key `transport`
  * `session`, docs/meta/procedures/queues.md#the-driver-session): what stands in for the `PHASE_OWNER_CONTEXT` and
- * `FABLE_OVERRIDE` a `-p` owner has in its environment, since a subagent shares the driver's. Not a hook itself:
- * context-threshold.mjs and fable-override.mjs read it.
+ * `MODEL_OVERRIDES` a `-p` owner has in its environment, since a subagent shares the driver's. Not a hook itself:
+ * context-threshold.mjs and model-override.mjs read it.
  *
  * A hook input is a phase-owner subagent's when its `agent_type` is `phase-owner` and it has an `agent_id`. Its prompt,
  * the first user message of its own transcript, names its request (``Your launch request is `<id>`.``); the hook reads
