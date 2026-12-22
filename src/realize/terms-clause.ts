@@ -9,8 +9,9 @@ import { bracketInside } from "./brackets.js";
 import { termEntry } from "./entries.js";
 import type { ListStyle } from "./lists.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
-import { type RolePos, noRule, predicateTerm, roleTerm } from "./terms.js";
+import { noRule, predicateTerm, roleTerm } from "./terms.js";
 import type { Ending } from "./words.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A phrase under `SCOPE[…]`, the brackets of a phrase that is one bracketed unit dropped (`SCOPE[z-Alazun | z-and]`). */
 function scoped(gloss: string): string {
@@ -27,7 +28,7 @@ function plainIsland(reading: MeaningReading): MeaningReading["claim"] {
 }
 
 /** A clause term in a role: the island's one phrase under the same role letter, on the role's ending. */
-function clauseRoleWord(term: Extract<MeaningTerm, { kind: "clause" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+function clauseRoleWord(term: Extract<MeaningTerm, { kind: "clause" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
   // A clause a stand-in word hosts (a CLUES bar's grounds, stance-bars.md) is that word, its clause after the body.
   const standIn = style.clause?.(term);
   if (standIn !== undefined) return standIn;

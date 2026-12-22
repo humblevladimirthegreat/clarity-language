@@ -17,6 +17,7 @@ import { sakeTakesParty } from "./frames-sake.js";
 import type { Detail, Frame, Link, LinkKind, Reading, Term } from "../interpret/types.js";
 import { Projector, project, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 // test-shard-group: doc-example-index
 
@@ -175,7 +176,14 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // A closed word, overlay sense, pronoun or hook named by its set's job, and its code letters (grammar-tables.md#code-table).
   "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberCode", "memberOfCode"], typeNames: ["MemberJob"] },
   // A word's role named by its job, and its code letters for a gloss leaf built in codes (grammar-tables.md#code-table).
-  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "roleOfCodeIn"], typeNames: ["RoleJob"] },
+  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "isRole"], typeNames: ["RoleJob"] },
+  // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
+  "src/parse/leaf-front.ts": {
+    names: ["frontCode", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
+    typeNames: ["LeafFront"],
+  },
+  // The roles of a claim in their order, the meaning view's keys.
+  "src/interpret/claim-roles.ts": { names: ["CLAIM_ROLES"], typeNames: ["ClaimRole"] },
 };
 
 /** Files under `src/realize/` the allowlist does not cover: the door itself. Test files are exempt too. */
@@ -211,7 +219,7 @@ describe("meaning view", () => {
       const [head, ...rest] = path.split(".");
       const claim = view.claim;
       let term: MeaningTerm | undefined =
-        head === "verb" ? claim.verb : head === "clauses" ? claim.clauses : head === "predicate" ? claim.predicate[Number(rest.shift())] : claim.roles[head as "z" | "d" | "b"];
+        head === "verb" ? claim.verb : head === "clauses" ? claim.clauses : head === "predicate" ? claim.predicate[Number(rest.shift())] : claim.roles[head as ClaimRole];
       while (rest.length) {
         assert.equal(rest.shift(), "members", path);
         term = term?.kind === "list" ? term.members[Number(rest.shift())] : undefined;

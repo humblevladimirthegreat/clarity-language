@@ -26,7 +26,7 @@ export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
     // A loan word on `/h/` (spans.md#pos: `h<allegro>`) hosts no words; its payload is written in the position its row
     // names (`spanSlot.cite`'s `preferSlot`: right before the verb, with the claim's adverbs).
     if (frame.values["pos"] !== ROLE.adverb || frame.values["payload"] === undefined || frame.party || frame.inner?.length || frame.details?.length) throw missing("a span whose words the view does not hold");
-    wordsAt(slots, preferOf("spanSlot.cite").preferSlot).push(payloadGloss("h", frame.values));
+    wordsAt(slots, preferOf("spanSlot.cite").preferSlot).push(payloadGloss(ROLE.adverb, frame.values));
     return true;
   }
   if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;

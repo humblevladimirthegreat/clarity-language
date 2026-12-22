@@ -13,6 +13,8 @@ import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
@@ -35,6 +37,13 @@ export function viewEndingCode(value: string): string {
 export function viewSeriesCode(value: string): string {
   if (!isSeries(value)) throw new Error(`no series ${value} in the view`);
   return seriesCode(value);
+}
+
+/** A gloss whose first word is a `b-` leaf, in brackets or not, with that leaf hosted (`[b-dog-x | g-five]` → `[bl-dog-x | g-five]`); any other gloss as it is. */
+export function hostedUnit(gloss: string): string {
+  const open = gloss.startsWith("[") ? "[" : "";
+  const first = gloss.slice(open.length);
+  return splitLeaf(first).front === ROLE.extraNoun ? `${open}${refront(first, HOSTED)}` : gloss;
 }
 
 type Lexicon = {
@@ -67,13 +76,13 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
 }
 
 /**
- * The leaf gloss of `root` under role letter `pos` with `ending` (`z-dog`, `v-see`, `h-haste`), as the gloss index
+ * The leaf gloss of `root` under the front `pos` with `ending` (`z-dog`, `v-see`, `h-haste`), as the gloss index
  * glosses that form; undefined when the index has no such form. The form is only a key into the index, in codes: the
  * line the realizer writes is spelled from the gloss by `spell`. A pronoun's or an overlay word's root and ending are
  * its code, which the reader reads it as (`readCode`, src/parse/word-codes.ts), and the index holds it so.
  */
-export function leaf(pos: string, root: string, ending: WordEnding, tables: ClassifyTables): string | undefined {
-  return formsOf(root, tables).get(`${pos}${root}${endingCode(ending)}`);
+export function leaf(pos: LeafFront, root: string, ending: WordEnding, tables: ClassifyTables): string | undefined {
+  return formsOf(root, tables).get(`${frontCode(pos)}${root}${endingCode(ending)}`);
 }
 
 const wordLeaves = new WeakMap<ClassifyTables, Map<string, string | undefined>>();
@@ -94,8 +103,8 @@ export function wordLeaf(surface: string, tables: ClassifyTables): string | unde
  * The leaf gloss of a listed hook compound under `pos` (hook-compounds.md#hook-compounds: `vowurolul`, `v-leave`): its
  * stem already ends in its hook, so the form is the role letter and the stem.
  */
-export function listedLeaf(pos: string, stem: string, tables: ClassifyTables): string | undefined {
-  return formsOf(stem, tables).get(`${pos}${stem}`);
+export function listedLeaf(pos: LeafFront, stem: string, tables: ClassifyTables): string | undefined {
+  return formsOf(stem, tables).get(`${frontCode(pos)}${stem}`);
 }
 
 /** A root's glossed forms in codes, form → leaf gloss, from the gloss index. */
@@ -119,11 +128,11 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
  * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`). The
  * hook, series and ending are codes, as the reader read them (`hookShape`, `restrictorShape`, src/parse/classify.ts).
  */
-export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: string, listed: boolean, tables: ClassifyTables): string | undefined {
+export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;
   if (!series || !ending) return undefined;
   const concrete = endingCode(ENDING.concrete);
-  const front = hook === undefined ? pos : `${pos}${hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook}x`;
+  const front = hook === undefined ? frontCode(pos) : `${frontCode(pos)}${hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook}x`;
   const surface = `${front}${viewSeriesCode(series)}${viewEndingCode(ending)}`;
   return values["ask"] === undefined ? restrictorGloss(surface, tables, listed) : fillAskGloss(surface, tables);
 }

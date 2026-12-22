@@ -11,6 +11,7 @@ import { detailsAt, extraNoun, hostedOf, unit, type DetailContext, type PlacedDe
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -29,17 +30,17 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   if (!isRelation(detail)) return false;
   const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.hCoord");
   // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
-  const gloss = detail.values["job"] ? joinRelationGloss(detail.values["job"], "h") : detail.values["gloss"];
+  const gloss = detail.values["job"] ? joinRelationGloss(detail.values["job"], ROLE.adverb) : detail.values["gloss"];
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
   // its `/h/` word alone. So does a hosted relation after a joined subject, whose model is the other members
   // (relations.md#likeness: "Every hosted relation follows this rule."; the reader's role `distribute`).
   if ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length) {
-    place.push(`h-${gloss}`);
+    place.push(frontLeaf(ROLE.adverb, gloss));
     return true;
   }
-  place.push(unit([`h-${gloss}`, context.landmark(hostedOf(detail))]));
+  place.push(unit([frontLeaf(ROLE.adverb, gloss), context.landmark(hostedOf(detail))]));
   return true;
 }
 

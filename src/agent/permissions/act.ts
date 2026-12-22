@@ -42,13 +42,13 @@ export function senseLeaf(role: RoleJob, sense: string | undefined, what: string
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
-  const word = leaf(roleCode(role), root, ENDING.concrete, tables);
+  const word = leaf(role, root, ENDING.concrete, tables);
   invariant(word !== undefined, () => `the root ${root} has no ${roleCode(role)}- form`);
   return word;
 }
 
 /** An opaque span under `role`, as its leaf gloss. */
-export const span = (role: RoleJob, payload: string): string => payloadGloss(roleCode(role), { bracket: "<", payload });
+export const span = (role: RoleJob, payload: string): string => payloadGloss(role, { bracket: "<", payload });
 
 /** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
 function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {

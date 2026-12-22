@@ -12,7 +12,8 @@ import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
-import { roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { frontCode, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -32,9 +33,9 @@ export function isAsOfResume(detail: MeaningDetail): boolean {
 }
 
 /** A hinge word's label on `pos`; a resumed *as-of* word with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
-export function hingeLabel(detail: MeaningDetail, pos: string): string {
+export function hingeLabel(detail: MeaningDetail, pos: LeafFront): string {
   const { gloss = "" } = detail.values;
-  return `${pos}-${isAsOfResume(detail) ? "←" : ""}${gloss}`;
+  return frontLeaf(pos, `${isAsOfResume(detail) ? "←" : ""}${gloss}`);
 }
 
 /**
@@ -45,14 +46,14 @@ export function hingeLabel(detail: MeaningDetail, pos: string): string {
  */
 export function timeHingeGloss(
   detail: MeaningDetail,
-  letters: readonly string[],
+  fronts: readonly LeafFront[],
   landmark: (term: MeaningTerm) => string,
   degree?: (detail: MeaningDetail) => string,
 ): string {
   const { gloss, ending } = detail.values;
-  const pos = detail.values["pos"] === undefined ? undefined : roleCode(detail.values["pos"] as RoleJob);
+  const pos = detail.values["pos"] as RoleJob | undefined;
   if (!gloss || !pos) throw new Unrealized("missingValue", `a ${detail.key} detail with no gloss or letter`);
-  if (!letters.includes(pos)) throw noRule(`${detail.key} on /${pos}/ here`);
+  if (!fronts.includes(pos)) throw noRule(`${detail.key} on /${frontCode(pos)}/ here`);
   const degrees = detail.details ?? [];
   const plain = degrees.every((d) => d.key === "slot:nextDescriber" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
   if (detail.content || detail.frames?.length || (degrees.length && (!degree || !plain))) throw noRule(`${detail.key} with its own frame or detail`);
@@ -71,7 +72,7 @@ export function timeHingeGloss(
 export function timeHingeDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (isSameRole(detail)) return rangeDetail(detail, out, context);
   if (!isTimeHinge(detail)) return false;
-  out.hinges.push(timeHingeGloss(detail, ["h", "th"], context.landmark, context.degree));
+  out.hinges.push(timeHingeGloss(detail, [ROLE.adverb, ROLE.stance], context.landmark, context.degree));
   return true;
 }
 

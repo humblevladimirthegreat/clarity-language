@@ -11,9 +11,11 @@ import { termEntry } from "./entries.js";
 import { claimGloss } from "./claim.js";
 import { isSpellMiss } from "./gaps.js";
 import { citeGloss } from "./terms-quote.js";
-import { noRule, ownFrames, type RolePos } from "./terms.js";
+import { noRule, ownFrames } from "./terms.js";
 import type { Ending } from "./words.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { frontCode, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A span's package label by its bracket (spans.md#writing): `[…]` a cite, `<…>` opaque writing, `(…)` an aside. */
 const SPAN_TYPE: Record<string, string> = { "[": "CITE", "<": "OPAQUE", "(": "ASIDE" };
@@ -40,7 +42,7 @@ export function spanLabel(values: Readonly<Record<string, string>>): { label: st
  * The words of a span the view keeps as text: opaque writing quoted (`OPAQUE["kimchi"]`), a proper cite as its name
  * words (`NAME.CITE[Onuren | Alazun]`, spans.md#exact-approximate-proper), any other cite quoted (`CITE["odoze"]`).
  */
-export function payloadGloss(pos: string, values: Readonly<Record<string, string>>, tables?: ClassifyTables): string {
+export function payloadGloss(pos: LeafFront, values: Readonly<Record<string, string>>, tables?: ClassifyTables): string {
   const payload = values["payload"];
   if (payload === undefined) throw noRule("a span whose words the view does not hold");
   const { label, close } = spanLabel(values);
@@ -52,7 +54,7 @@ export function payloadGloss(pos: string, values: Readonly<Record<string, string
   // as; any other plain cite is quoted.
   const citedNames = !named && label === "CITE" && tables !== undefined && words.length > 0 && words.every((word) => /^[a-z]+$/.test(word) && spellsAs(capital(word), word, tables));
   const inner = named || citedNames ? words.map(capital).join(" | ") : `"${payload}"`;
-  return `${pos}-${label}[${inner}]${close}`;
+  return frontLeaf(pos, `${label}[${inner}]${close}`);
 }
 
 /**
@@ -83,15 +85,15 @@ export function spellsAs(gloss: string, word: string, tables: ClassifyTables): b
  * `glegol z[zazozon vozuyel] gamezem.`) is written from those readings, as a quote's are (terms-quote.ts
  * `citeGloss`: `z-CITE[z-Azozon | v-sing]`); one with no `content` keeps its payload.
  */
-export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: RolePos, _ending: Ending | undefined, tables: ClassifyTables): string {
+export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>, pos: ClaimRole, _ending: Ending | undefined, tables: ClassifyTables): string {
   const details = ("details" in term ? (term.details as readonly MeaningDetail[] | undefined) : undefined) ?? [];
   const [mention, ...more] = details;
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
-  const under = values["pos"] === undefined ? undefined : roleCode(values["pos"] as RoleJob);
-  if (under !== undefined && under !== pos) throw noRule(`a literal under /${under}/ in a /${pos}/ role`);
+  const under = values["pos"] as RoleJob | undefined;
+  if (under !== undefined && under !== pos) throw noRule(`a literal under /${frontCode(under)}/ in a /${frontCode(pos)}/ role`);
   const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
-  return mention ? `[gl-${mention.values["gloss"]} | ${span}]` : span;
+  return mention ? `[${frontLeaf(LEFT_BOUND, mention.values["gloss"]!)} | ${span}]` : span;
 }
 
 /** A name-mention adjective (spans-as-words.md), which the view keeps as its gloss. */
@@ -110,5 +112,5 @@ export function spanVerb(term: Extract<MeaningTerm, { kind: "thing" }>, tables: 
   if (frame?.key !== "unit:writingSpan" || frame.values["pos"] !== ROLE.verb || rest.length || term.details.length) return undefined;
   const plain = Object.entries(term.values).every(([key, value]) => key === "ending" && value === ENDING.concrete);
   if (!plain || (frame.values["ending"] ?? ENDING.concrete) !== ENDING.concrete) throw noRule("a loan verb with a word on it");
-  return payloadGloss("v", frame.values, tables);
+  return payloadGloss(ROLE.verb, frame.values, tables);
 }

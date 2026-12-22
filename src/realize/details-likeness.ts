@@ -10,6 +10,8 @@ import { Unrealized } from "./gaps.js";
 import { detailsAt, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -21,7 +23,7 @@ export type RelationWriters = { degree: (detail: MeaningDetail) => string; landm
  * one (relations.md: "the `bl-` word right after it"); with no landmark, the word alone (`[z-Azozon | z-Alazun | z-and]
  * | h-like`, relations.md#likeness).
  */
-export function relationWord(detail: MeaningDetail, pos: string, writers: RelationWriters): string {
+export function relationWord(detail: MeaningDetail, pos: LeafFront, writers: RelationWriters): string {
   const gloss = detail.values["gloss"];
   if (!gloss || detail.values["root"]) throw noRule(`${detail.key} that is not one relation word`);
   if (detail.content || detail.frames?.some((frame) => !isOwnHinge(frame, detail))) throw noRule(`${detail.key} with its own frame`);
@@ -30,7 +32,7 @@ export function relationWord(detail: MeaningDetail, pos: string, writers: Relati
     return writers.degree(d);
   });
   // A collective `-x` on the relation word (`gorelx`, collectives.md#adjectives-g) is written back after its gloss.
-  const word = unit([...degrees, `${pos}-${gloss}${detail.values["plural"] ? "-x" : ""}`]);
+  const word = unit([...degrees, frontLeaf(pos, `${gloss}${detail.values["plural"] ? "-x" : ""}`)]);
   return detail.hosted ? unit([word, writers.landmark(detail.hosted)]) : word;
 }
 
@@ -53,7 +55,7 @@ function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail:
 export function likenessDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (isSameRole(detail)) return rangeDetail(detail, out, context);
   if (detail.key !== "overlay:likeness:adverb") return false;
-  const word = relationWord(detail, "h", context);
+  const word = relationWord(detail, ROLE.adverb, context);
   (detail.hosted?.kind === "clause" ? out.hinges : detailsAt(out, "overlay.likeClosed.adverb")).push(word);
   return true;
 }

@@ -9,16 +9,17 @@ import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { citeGloss } from "./terms-quote.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 const reading = (id: string): MeaningReading => ({ id, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] }) as MeaningReading;
 const write = (r: MeaningReading): string => `z-${r.id} | v-sleep`;
 
 describe("citeGloss", () => {
   it("writes the quoted sentence in square brackets after the role letter (spans.md#writing)", () => {
-    assert.equal(citeGloss("d", [reading("Alazun")], write), "d-CITE[z-Alazun | v-sleep]");
+    assert.equal(citeGloss(ROLE.object, [reading("Alazun")], write), "d-CITE[z-Alazun | v-sleep]");
   });
   it("has no rule for a cite of several sentences", () => {
-    assert.throws(() => citeGloss("d", [reading("A"), reading("B")], write), Unrealized);
+    assert.throws(() => citeGloss(ROLE.object, [reading("A"), reading("B")], write), Unrealized);
   });
 });
 
@@ -37,7 +38,7 @@ describe("realizer: a cite read back", () => {
     assert.deepEqual(texts.flatMap(written), texts);
   });
   it("writes a sentence that is one bracketed unit as its inside, under the cite's bracket", () => {
-    assert.equal(citeGloss("d", [reading("x")], () => "[in | bl-bank]"), "d-CITE[in | bl-bank]");
+    assert.equal(citeGloss(ROLE.object, [reading("x")], () => "[in | bl-bank]"), "d-CITE[in | bl-bank]");
     assert.deepEqual(written("zazozon d[al blabahal] vezuyol."), ["zazozon d[al blabahal] vezuyol."]);
   });
 });

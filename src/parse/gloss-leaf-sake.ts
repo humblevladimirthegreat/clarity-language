@@ -2,6 +2,8 @@
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
+import { frontCode, splitLeaf } from "./leaf-front.js";
+import { ROLE } from "./role-jobs.js";
 import { endingCode } from "./ending-jobs.js";
 import type { Ending } from "./types.js";
 
@@ -26,20 +28,20 @@ const DURATION = byLabelOfEnding(EMOTION_DURATION);
  * (`w-relatedness-unmet-modifiable-AIMED-LINGERING` → `wawethumem`). In codes.
  */
 export function sakeCandidates(core: string, index: GlossIndex): string[] {
-  const parts = core.split("-");
-  const pos = parts[0]!;
-  if (!["th", "w", "g"].includes(pos)) return [];
+  const { front, label } = splitLeaf(core);
+  if (front !== ROLE.stance && front !== ROLE.nextDescriber && front !== ROLE.adjective) return [];
+  const parts = label.split("-");
   const out: string[] = [];
-  for (let k = 2; k < parts.length; k++) {
+  for (let k = 1; k < parts.length; k++) {
     const vowel = STANCE.get(parts[k]!);
-    const root = index.sakes?.get(parts.slice(1, k).join("-"));
+    const root = index.sakes?.get(parts.slice(0, k).join("-"));
     if (!vowel || !root) continue;
     const grains = Object.entries(SAKE_GRAIN[vowel] ?? {});
     const rest = parts.slice(k + 1);
     for (const [ending, grain] of grains) {
       const width = grain!.split("-").length;
       if (rest.slice(0, width).join("-") !== grain) continue;
-      const stem = `${pos}${root}th${vowel}${endingCode(ending as Ending)}`;
+      const stem = `${frontCode(front)}${root}th${vowel}${endingCode(ending as Ending)}`;
       const tail = rest.slice(width);
       if (tail.length === 0) out.push(stem);
       if (tail.length !== 2) continue;

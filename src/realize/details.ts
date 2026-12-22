@@ -14,7 +14,7 @@ import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
 import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
-import { viewEndingCode, type Ending, type WordEnding } from "./words.js";
+import { viewEndingCode, type Ending, type WordEnding, hostedUnit } from "./words.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
@@ -22,6 +22,8 @@ import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -40,7 +42,7 @@ export { extraNoun };
 /** What writes a detail's parts: a hosted phrase under its role letter, a hook's degree word, a landmark's ending. */
 export type DetailWriters = {
   /** A hosted phrase under `part` (`z`, `d`, `b`, `v`), on `ending` where it brings in a new member. */
-  phrase: (term: MeaningTerm, part: string, ending: Ending | undefined) => string;
+  phrase: (term: MeaningTerm, part: LeafFront, ending: Ending | undefined) => string;
   degree: (detail: MeaningDetail) => string;
   /** The ending a hosted term's new-member frame records. */
   endingOf: (term: MeaningTerm) => Ending | undefined;
@@ -57,7 +59,7 @@ export type DetailWriters = {
  * `clauseName`, the part a name over the whole verbless clause starts at (a span hook on -n, details-range.ts), which
  * the body writes as one name from that part's piece through the predicate (claim.ts).
  */
-export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<string, string[]>; hinges: string[]; named: Set<string>; clauseName?: string };
+export type PlacedDetails = { lead: string[]; before: string[]; after: string[]; attached: Map<LeafFront, string[]>; hinges: string[]; named: Set<LeafFront>; clauseName?: LeafFront };
 
 /**
  * What a detail family's realizer writes with: the detail writers, a hosted term as a `bl-` landmark, a plain adverb's
@@ -90,7 +92,7 @@ const DETAIL_LISTS: Readonly<Record<string, "lead" | "before" | "after" | "hinge
  * The list of `out` a detail goes into: the one that fills the body position its row's `preferSlot` names (row `id`),
  * or with `afterFirstPhrase` the words attached right after `part`.
  */
-export function detailsAt(out: PlacedDetails, id: string, part?: string): string[] {
+export function detailsAt(out: PlacedDetails, id: string, part?: LeafFront): string[] {
   const slot = preferOf(id).preferSlot;
   if (slot === "afterFirstPhrase" && part) return out.attached.get(part) ?? out.attached.set(part, []).get(part)!;
   const list = slot ? DETAIL_LISTS[slot] : undefined;
@@ -176,8 +178,8 @@ export function hostedOf(detail: MeaningDetail): MeaningTerm {
 /** A landmark as a `bl-` word, the letter of a word that completes the one before it (relations.md). */
 export function landmark(term: MeaningTerm, writers: DetailWriters): string {
   // A list landmark's members are each a `bl-` word, its join a `b-` word (locative-relations.md: `[bl-train | bl-station | b-and]`).
-  if (term.kind === "list") return writers.phrase(term, "bl", writers.endingOf(term));
-  return writers.phrase(term, "b", writers.endingOf(term)).replace(/^(\[?)b-/, "$1bl-");
+  if (term.kind === "list") return writers.phrase(term, HOSTED, writers.endingOf(term));
+  return hostedUnit(writers.phrase(term, ROLE.extraNoun, writers.endingOf(term)));
 }
 
 /**
@@ -233,7 +235,7 @@ function zoneStance(inner: MeaningFrame, tables: ClassifyTables, writers: Hosted
   if (inner.key === "slot:stance" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables, writers);
   if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values["gloss"]) throw noRule("a zone that is not one stance");
   // A channel with its source or grounds (`uom theyom blarl`) is the stance word with its `bl-` word.
-  return inner.hosted ? stanceWordGloss(inner, tables, writers) : `th-${inner.values["gloss"]}`;
+  return inner.hosted ? stanceWordGloss(inner, tables, writers) : frontLeaf(ROLE.stance, inner.values["gloss"]);
 }
 
 /**

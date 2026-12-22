@@ -20,7 +20,7 @@ import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { isClaimRole } from "./claim-roles.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
 
@@ -373,13 +373,13 @@ class Canon {
     // (ranges.md#ranges): the role's word and the range's other end compare as a multiset, the range without its end.
     const ends = new Map<string, MeaningDetail>();
     for (const d of claim.details) {
-      const letter = isEvenRange(d) && d.values["part"] ? roleCode(d.values["part"] as RoleJob) : undefined;
-      if (letter && claim.roles[letter as keyof typeof claim.roles] && !ends.has(letter)) ends.set(letter, d);
+      const role = isEvenRange(d) ? d.values["part"] : undefined;
+      if (isClaimRole(role) && claim.roles[role] && !ends.has(role)) ends.set(role, d);
     }
     const roles: Obj = {};
-    for (const [letter, term] of Object.entries(claim.roles)) {
-      const range = ends.get(letter);
-      if (term) roles[letter] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
+    for (const [role, term] of Object.entries(claim.roles)) {
+      const range = ends.get(role);
+      if (term) roles[role] = range ? { rangeEnds: multiset([this.term(term), this.term(range.hosted!)]) } : this.term(term);
     }
     const folded = new Set(ends.values());
     return {

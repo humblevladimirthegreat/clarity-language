@@ -11,6 +11,8 @@ import type { MeaningReading } from "./meaning.js";
 import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
 import { bracketInside } from "./brackets.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode } from "../parse/leaf-front.js";
 
 /**
  * Why the realizer wrote nothing: `noRule`, no rule for this key yet; `missingValue`, the view lacks what is needed to
@@ -103,7 +105,7 @@ export function spellGloss(built: string, key: string, tables: ClassifyTables, o
   // A resumed `/x/` word after the turn's earlier lines first: spelled alone, with nothing before it to resume, it
   // parses only as one pinned to a sense (resume-sense.md#resume-sense: `xahorm` for `xahor`), which the line does not
   // mean. Any other line alone first: a plain resume's label is its antecedent's, which the line alone keeps.
-  const ageben = /(^|[\s[|])x-←/.test(gloss)
+  const ageben = new RegExp(`(^|[\\s[|])${frontCode(ROLE.joiner)}-←`).test(gloss)
     ? (inContext(gloss, tables, options) ?? spell({ gloss, english: "" }, tables, options))
     : (spell({ gloss, english: "" }, tables, options) ?? inContext(gloss, tables, options));
   if (ageben) return { gloss, ageben };

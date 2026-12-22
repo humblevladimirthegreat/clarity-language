@@ -12,7 +12,8 @@ import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { frontCode, frontLeaf } from "../parse/leaf-front.js";
 
 /** The values a sake frame carries (read-context.ts `sakeValues`): which sake, its letter, stance, grain and feeling tail. */
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending", "horizon", "locus"]);
@@ -79,7 +80,7 @@ function takesDegrees(frame: MeaningFrame): boolean {
 function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
   return (frame.details ?? []).map((d) => {
     if (!takesDegrees(frame) || !plainDegree(d)) throw new Unrealized("noRule", `${d.key} on ${frame.key}`);
-    return plainWord(d, "w", d.values["root"], tables);
+    return plainWord(d, ROLE.nextDescriber, d.values["root"], tables);
   });
 }
 
@@ -90,11 +91,11 @@ function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
 export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): string {
   const { root, pos: job, stanceVowel, ending, horizon, locus } = frame.values;
   if (!root || !job || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
-  const pos = roleCode(job as RoleJob);
+  const pos = job as RoleJob;
   // The word in codes: the ending and a feeling word's horizon as the reader read them.
   const tail = horizon ? `${viewEndingCode(horizon)}${locus ?? ""}${viewEndingCode(ending)}` : viewEndingCode(ending);
-  const gloss = sakeGloss(`${pos}${root}th${stanceVowel}${tail}`, tables);
-  if (!gloss) throw new Unrealized("noSpell", `a sake word ${pos}-${root}-${stanceVowel}-${tail}`);
+  const gloss = sakeGloss(`${frontCode(pos)}${root}th${stanceVowel}${tail}`, tables);
+  if (!gloss) throw new Unrealized("noSpell", `a sake word ${frontCode(pos)}-${root}-${stanceVowel}-${tail}`);
   return gloss;
 }
 
@@ -132,8 +133,8 @@ export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables)
   });
   const degrees = (detail.details ?? []).map((d) => {
     if (d.key !== "slot:nextDescriber" || d.details?.length) throw new Unrealized("noRule", `${d.key} on ${detail.key}`);
-    return plainWord(d, "w", d.values["root"], tables);
+    return plainWord(d, ROLE.nextDescriber, d.values["root"], tables);
   });
-  const word = unit([...degrees, ...words, `g-${gloss}`]);
+  const word = unit([...degrees, ...words, frontLeaf(ROLE.adjective, gloss)]);
   return own.party ? unit([word, landmarkOf(own.party, tables)]) : word;
 }

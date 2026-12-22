@@ -66,7 +66,7 @@ type Asked = typeof ROLE.subject | typeof ROLE.object;
 
 /** A fill answer's leaf: a name for `zar`, a span for `dar`. */
 function fillLeaf(at: Asked, call: ToolCall, term: Term, tables: ClassifyTables): { leaf: string; english: string } {
-  if (at === ROLE.object) return { leaf: payloadGloss(roleCode(ROLE.object), { bracket: "<", payload: call.payload }), english: call.payload };
+  if (at === ROLE.object) return { leaf: payloadGloss(ROLE.object, { bracket: "<", payload: call.payload }), english: call.payload };
   const leaf = answerLeaf(term, roleCode(ROLE.subject), tables);
   if (!leaf) throw new Error(`the name ${call.agent} has no answer leaf`);
   return leaf;

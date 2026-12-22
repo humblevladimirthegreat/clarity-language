@@ -17,7 +17,6 @@ import { offsetGroundsDetails } from "./grounds-offset.js";
 import { placeHinges, type ClauseTerm } from "./frames-hinge.js";
 import { placeSays } from "./frames-say.js";
 import { earlyPieces } from "./frames-order.js";
-import { type Role, ROLES } from "./frames-binder.js";
 import { hostedWriters, writeFrame, type FrameSlots, type HostedWriters } from "./frames.js";
 import { BODY_POSITIONS, OPENING_ORDER, OPENING_POSITIONS, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyContext, type BodyPiece, type BodyPosition, type LinkKind, type LinkRealizer, type LinkWords, type OpeningPosition } from "./body-order.js";
 import { preferOf } from "./rows.js";
@@ -31,12 +30,14 @@ import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 import { movedBodies, type FilledPosition } from "./placement.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** True when a written piece ends in a `/ɡ/` word (`[d-cat-x | g-five]`), the word a same-role hook after it pairs with. */
-const endsInG = (piece: string | undefined): boolean => !!piece && /(^|[\s[|])g-[^\s|\]]*\]*$/.test(piece.trim());
+const endsInG = (piece: string | undefined): boolean => !!piece && new RegExp(`(^|[\\s[|])${frontCode(ROLE.adjective)}-[^\\s|\\]]*\\]*$`).test(piece.trim());
 
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
@@ -44,7 +45,7 @@ const endsInG = (piece: string | undefined): boolean => !!piece && /(^|[\s[|])g-
  * keeps its text order. Two first mentions by their nouns say the same in either order (`isNounFirstMention`), so an
  * entry between them ranks neither, and they keep the default order.
  */
-function ranks(view: MeaningReading, framed: Map<number, Role>): Map<Role, number> {
+function ranks(view: MeaningReading, framed: Map<number, ClaimRole>): Map<ClaimRole, number> {
   const over = new Map<number, Set<number>>();
   const cover = (a: number, b: number): void => {
     if (isNounFirstMention(view.frames[a]!) && isNounFirstMention(view.frames[b]!)) return;
@@ -62,7 +63,7 @@ function ranks(view: MeaningReading, framed: Map<number, Role>): Map<Role, numbe
 function respectivelyLists(view: MeaningReading): Set<MeaningTerm> {
   const out = new Set<MeaningTerm>();
   const claim = view.claim;
-  const lists = [...ROLES.map((r) => claim.roles[r]), claim.verb, ...claim.predicate].filter((t): t is MeaningTerm => t?.kind === "list");
+  const lists = [...CLAIM_ROLES.map((r) => claim.roles[r]), claim.verb, ...claim.predicate].filter((t): t is MeaningTerm => t?.kind === "list");
   for (const link of view.links) {
     if (link.kind !== "pairing") continue;
     // The reader names the list whose join the word sits before.
@@ -243,9 +244,9 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A CLUES bar's grounds (stance-bars.md: `theyom blarl`) is the turn's stand-in word on `bl-`, as a channel's is
   // (evidentiality.md#evidence-clause), its clause after the body.
   const hostsStandIn = (term: ClauseTerm): boolean => view.links.some((link) => link.kind === "standIn" && link.to === term.reading.id);
-  const style: ListStyle = { ...said.style, clause: (term) => (hostsStandIn(term) ? standIns.clause(term, "b") : undefined) };
+  const style: ListStyle = { ...said.style, clause: (term) => (hostsStandIn(term) ? standIns.clause(term, ROLE.extraNoun) : undefined) };
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
-  for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, "bl"), PLACEHOLDER));
+  for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, HOSTED), PLACEHOLDER));
   const hinges = placeHinges(slots);
   const says = placeSays(slots);
   const { first: early, afterFramed: framedEarly } = earlyPieces(view, slots.early, new Set(framed.keys()));
@@ -257,12 +258,12 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // `[v-tell | v-pay | v-and | b-Azozon | h-intensity]`.
   const verbShared = view.links.filter((link) => link.kind === "verbShared");
   const sharedPart = verbShared.find((link) => link.values?.["part"] !== ROLE.adverb)?.values?.["part"];
-  const shared = sharedPart === undefined ? undefined : (roleCode(sharedPart as RoleJob) as Role);
+  const shared = sharedPart as ClaimRole | undefined;
   const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.["part"] === ROLE.adverb).flatMap((link) => link.details ?? []));
   // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
   // as a short reply (`zazozon vayebel dorn.`).
-  const bare = claim.verb ? ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
-  const roles = ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !standIns.role(claim.roles[r]!, r));
+  const bare = claim.verb ? CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
+  const roles = CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !standIns.role(claim.roles[r]!, r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -271,13 +272,13 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     phrase: (term, part, ending) => {
       const standIn = standIns.phrase(term, part);
       if (standIn !== undefined) return standIn;
-      if (part === "z" || part === "d" || part === "b") return roleTerm(term, part, ending, tables, style);
-      if (part === "v") return verbTerm(term, tables, style);
-      if (part === "g") return predicateTerm(term, tables, style);
-      if (part === "bl") return landmarkOf(term, tables, style, ending);
-      throw noRule(`a hook hosting a /${part}/ phrase`);
+      if (part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun) return roleTerm(term, part, ending, tables, style);
+      if (part === ROLE.verb) return verbTerm(term, tables, style);
+      if (part === ROLE.adjective) return predicateTerm(term, tables, style);
+      if (part === HOSTED) return landmarkOf(term, tables, style, ending);
+      throw noRule(`a hook hosting a /${frontCode(part)}/ phrase`);
     },
-    degree: (detail) => plainWord(detail, "w", detail.values["root"], tables),
+    degree: (detail) => plainWord(detail, ROLE.nextDescriber, detail.values["root"], tables),
     endingOf: (term) => hostedEndings.get(term),
     restrictor: (frame) => restrictorOnHook(frame, tables),
     clause: (reading) => claimGloss(reading, tables),
@@ -292,7 +293,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
-    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, "h", tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
+    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, ROLE.adverb, tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers, tables.inventory);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
@@ -316,7 +317,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const asked = placeAll(unshared.filter(hostsBlank));
   const askedFirst = [...asked.lead, ...asked.before, ...[...asked.attached.values()].flat(), ...asked.after, ...asked.hinges];
   // A range or in-clause hook and its second phrase go right after the first (ranges.md#ranges).
-  const withAttached = (part: string, piece: string): string[] => {
+  const withAttached = (part: LeafFront, piece: string): string[] => {
     const attached = details.attached.get(part) ?? [];
     details.attached.delete(part);
     // A named hook makes A, the hook and B one name (in-clause-hooks.md#in-clause: `NAME[d-tea | instead | d-coffee]`).
@@ -337,7 +338,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // Whether the subject's phrase ends in a plain noun or count, which makes a minus number predicate right after it a
   // fraction (measures-and-percent.md#fractions: `zodozel grugel`), with a verb or with none.
   let fractionNext = false;
-  const piece = (r: Role): string[] => {
+  const piece = (r: ClaimRole): string[] => {
     const term = claim.roles[r]!;
     const standIn = standIns.phrase(term, r);
     // A range on the noun's count follows its phrase (terms-range.ts: `[z-dog | g-three] | through | g-five`).
@@ -347,21 +348,21 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     // blebayol`); when the subject is the whole body, its plain adjectives do (left-bound-adjectives.md#left-bound-adjectives:
     // `glonumul zodozel`). A list's join comes after each of its nouns, so its adjectives stay after them (joins.md#right-close:
     // `zodozel gerulol zogozel zal`).
-    const lone = r === "z" && !claim.verb && Object.keys(claim.roles).length === 1;
+    const lone = r === ROLE.subject && !claim.verb && Object.keys(claim.roles).length === 1;
     const whole = lone && term.kind !== "list" && !claim.predicate.length && !claim.details.length;
     const termStyle = lone && claim.predicate.length ? { ...style, beforeG: true } : whole ? { ...style, adjsBefore: true } : style;
     // Read before the term is written, which takes its tag.
-    if (r === "z" && claim.predicate.length && standIn === undefined) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
+    if (r === ROLE.subject && claim.predicate.length && standIn === undefined) fractionNext = endsBeforeFraction(term, endings.get(r), termStyle);
     return afterPhrase(withAttached(r, carrying(term, standIn ?? roleTerm(term, r, endings.get(r), tables, termStyle))), ranges);
   };
   // The roles written before the verb, and their pieces; `backRoles` below are the ones after it.
-  const frontRoles = placed.filter((_, i) => roles[i] !== "b");
+  const frontRoles = placed.filter((_, i) => roles[i] !== ROLE.extraNoun);
   const groups = frontRoles.map(piece);
   // A same-role hook between two `/ɡ/` words goes right after the first (hooks.md#rather): the predicate, or with none,
   // the last noun before the verb whose own `/ɡ/` word ends it, an adjective or a number (`[d-cat-x | g-five] |
   // including | g-plus-infinity`).
-  const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached("g", pieces.at(-1)!)];
-  if (details.attached.has("g") && !claim.predicate.length) {
+  const gAfter = (pieces: string[]): string[] => [...pieces.slice(0, -1), ...withAttached(ROLE.adjective, pieces.at(-1)!)];
+  if (details.attached.has(ROLE.adjective) && !claim.predicate.length) {
     const own = groups.map((pieces) => endsInG(pieces.at(-1))).lastIndexOf(true);
     if (own >= 0) groups[own] = gAfter(groups[own]!);
   }
@@ -369,7 +370,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // there (verb-and-stance-joins.md#vp-clause-forms: `dabedal zazozon vugudol vozedal val`); between the subject and the
   // join it would be the first verb's own.
   if (claim.verb?.kind === "list" && shared === undefined) {
-    const [d, z] = [frontRoles.indexOf("d"), frontRoles.indexOf("z")];
+    const [d, z] = [frontRoles.indexOf(ROLE.object), frontRoles.indexOf(ROLE.subject)];
     if (d > z && z >= 0) {
       groups.splice(z, 0, ...groups.splice(d, 1));
       frontRoles.splice(z, 0, ...frontRoles.splice(d, 1));
@@ -378,10 +379,10 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A span hook on -n names the whole verbless clause from the part it titles (details-range.ts): that part's first
   // written word starts the name, which the predicate ends.
   const clauseName = details.clauseName;
-  const nameStart = clauseName === undefined ? undefined : groups[frontRoles.indexOf(clauseName as Role)]?.[0];
-  if (clauseName !== undefined && (nameStart === undefined || claim.verb || !claim.predicate.length)) throw noRule(`a span hook on -n that names a whole clause from a /${clauseName}/ part`);
+  const nameStart = clauseName === undefined ? undefined : groups[frontRoles.indexOf(clauseName as ClaimRole)]?.[0];
+  if (clauseName !== undefined && (nameStart === undefined || claim.verb || !claim.predicate.length)) throw noRule(`a span hook on -n that names a whole clause from a /${frontCode(clauseName)}/ part`);
   const barePieces = bare.flatMap(piece);
-  const backRoles = placed.filter((_, i) => roles[i] === "b");
+  const backRoles = placed.filter((_, i) => roles[i] === ROLE.extraNoun);
   const backGroups = backRoles.map(piece);
   // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
   let holdsSentence = false;
@@ -394,18 +395,18 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A bare restrictor whose occasions are the list's shared words ends the list's bracket (frames-occasion.ts).
   const withShared = (words: string): string => {
     if (shared === undefined && !sharedAdverbs.size && !slots.listRestrictors.length) return words;
-    if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${shared ?? "h"}/ part the verb list does not take`);
+    if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${frontCode(shared ?? ROLE.adverb)}/ part the verb list does not take`);
     const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables), PLACEHOLDER));
     return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs, ...slots.listRestrictors].join(" | ")}]`;
   };
-  const verb = claim.verb ? withAttached("v", carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
+  const verb = claim.verb ? withAttached(ROLE.verb, carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
   // Each act's default order (speech-moves.md#act-word-order): a question puts its verb second, a command first, and
   // the receiver stays right after the verb; a statement or prohibition keeps the verb late.
   const actOrdered = verb.length ? actOrder(acts.filter((act) => acts.length > 1 || !isStatementAct(act, tables)), tables) : "statement";
   // A fill-ask puts its blank first and the rest in statement order (questions.md#fill-ask), whichever role it asks
   // for (`yel bar zazozon vezuyol`), and with a noun it is joined to (`yel dodozel dar zazozon vayebel`: the list's
   // join on -r is the blank, lists.ts); several blanks all come first (questions.md#fill-all), in role order.
-  const asksRole = (r: Role): boolean => {
+  const asksRole = (r: ClaimRole): boolean => {
     const term = claim.roles[r]!;
     return term.kind === "blank" || (!!style.fillAsk && term.kind === "list" && (term.values?.["ending"] === ENDING.resume || term.parts.some((part) => part.values?.["ending"] === ENDING.resume)));
   };
@@ -421,16 +422,16 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // The predicate follows the subject when no word is written between them: with no verb, nothing from `framedEarly` to
   // `verb` (body-order.ts); with one, the subject's group ends the roles before it and takes the predicate (below).
   const nextToSubject =
-    fractionNext && !blankFirst && (claim.verb ? order === "statement" && frontRoles.at(-1) === "z" : !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length);
+    fractionNext && !blankFirst && (claim.verb ? order === "statement" && frontRoles.at(-1) === ROLE.subject : !claim.details.length && !slots.detailsBefore.length && !framedEarly.length && !late.length);
   // A predicate after a plain count predicate is a fraction too (measures-and-percent.md#fractions: `grabal grugel`), as
   // the reader takes it (`isCountBefore`, morph-gloss.ts).
   const written = claim.predicate.map((term, at) => carrying(term, predicateTerm(term, tables, style, at === 0 ? nextToSubject : isCountPredicate(claim.predicate[at - 1]!))));
-  const predicate = written.length && details.attached.has("g") ? gAfter(written) : written;
+  const predicate = written.length && details.attached.has(ROLE.adjective) ? gAfter(written) : written;
   // With a verb, a fraction predicate stays right after the subject's phrase, before the verb, where the glosser reads it
   // (`endsBeforeFraction`); after the verb it would be a plain minus number.
   if (claim.verb && nextToSubject && isFractionPredicate(claim.predicate[0]!)) groups.at(-1)!.push(...predicate.splice(0));
   // The blank roles' pieces, taken out of the places their roles have in a statement.
-  const takeBlanks = (pieces: string[][], of: readonly Role[]): string[] => {
+  const takeBlanks = (pieces: string[][], of: readonly ClaimRole[]): string[] => {
     const taken = pieces.filter((_, i) => asksRole(of[i]!));
     pieces.splice(0, pieces.length, ...pieces.filter((_, i) => !asksRole(of[i]!)));
     return taken.flat();
@@ -443,8 +444,8 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // With no predicate and no noun that a `/ɡ/` word ends, the hook pairs with the number an extra noun's landmark ends
   // in, right after that extra noun (`[in | [bl-room | g-_3]] | including | g-_5`).
   for (const list of [details.lead, details.after]) {
-    const at = details.attached.has("g") ? list.map(endsInG).lastIndexOf(true) : -1;
-    if (at >= 0) list.splice(at, 1, ...withAttached("g", list[at]!));
+    const at = details.attached.has(ROLE.adjective) ? list.map(endsInG).lastIndexOf(true) : -1;
+    if (at >= 0) list.splice(at, 1, ...withAttached(ROLE.adjective, list[at]!));
   }
   if (details.attached.size) throw noRule(`a hook after a /${[...details.attached.keys()][0]}/ part the claim does not have`);
   if (tags.size) throw noRule("a tag on a term the claim does not write in a role");
@@ -453,7 +454,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // the join it would be the first verb's own (verb-and-stance-joins.md#vp-clause-forms: `h_15,30 zazozon vowurol veruvol val`).
   // A list of one verb (`vowurol vul`, a denied verb with its shared hinge) has no other verb to cover, so its adverbs keep
   // their place after the subject.
-  const verbListFront = order === "statement" && claim.verb?.kind === "list" && claim.verb.members.length > 1 && claim.roles.z && before.length ? details.before : [];
+  const verbListFront = order === "statement" && claim.verb?.kind === "list" && claim.verb.members.length > 1 && claim.roles.subject && before.length ? details.before : [];
   const front = [...coveringFront, ...verbListFront];
   const core: Partial<Record<BodyPosition, readonly string[]>> = { askedFirst, blankPredicate, standInClause: standIns.trailing };
   // A fill-ask's blank roles and blank verb go where the fill-ask row places them (`ask.fillAsk`); with none, the position is a

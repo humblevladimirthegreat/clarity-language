@@ -11,6 +11,8 @@ import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -19,11 +21,11 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * (causation.md#if, causation.md#only-if, because-and-iff.md#choosing-a-hinge) and their `/h/` form
  * (dependents.md#hinges), and CAUSE, written right before a hinge (cause.md#mechanism). A time hinge's key has a further part, so it is not among them.
  */
-const HINGE_LETTER: Readonly<Record<string, string>> = {
-  "overlay:clause_hinge:stance": "th",
-  "overlay:clause_hinge:adverb": "h",
+const HINGE_FRONT: Readonly<Record<string, LeafFront>> = {
+  "overlay:clause_hinge:stance": ROLE.stance,
+  "overlay:clause_hinge:adverb": ROLE.adverb,
   // CAUSE (cause.md#mechanism) stands right before a hinge, stacked on it like *only because*.
-  "overlay:cause:stance": "th",
+  "overlay:cause:stance": ROLE.stance,
 };
 
 /**
@@ -31,7 +33,7 @@ const HINGE_LETTER: Readonly<Record<string, string>> = {
  * no condition is a hinge word cited on its own (because-and-iff.md#choosing-a-hinge: `thebem thahum`), written bare.
  */
 export function isHinge(frame: MeaningFrame): boolean {
-  if (frame.family !== "hinge" || !HINGE_LETTER[frame.key]) return false;
+  if (frame.family !== "hinge" || !HINGE_FRONT[frame.key]) return false;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || frame.occasions || frame.holderHost) return false;
   return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending");
 }
@@ -40,7 +42,7 @@ export function isHinge(frame: MeaningFrame): boolean {
 export function hingeWord(frame: MeaningFrame): string {
   const gloss = frame.values["gloss"];
   if (!gloss) throw new Unrealized("missingValue", `a ${frame.key} frame with no gloss`);
-  return `${HINGE_LETTER[frame.key]}-${gloss}`;
+  return frontLeaf(HINGE_FRONT[frame.key]!, gloss);
 }
 
 /** A clause term: a hinge's condition written by its stand-in word. */

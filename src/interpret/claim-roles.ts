@@ -1,7 +1,8 @@
 /**
  * A claim's roles (`Claim.roles`): the noun roles' jobs in `form.roleLetter`, read through `src/parse/role-jobs.ts`.
- * A role's key into a solver atom, a match or blank id, a reading's text or the realizer's meaning view is its code
- * (`roleCode`); such a code becomes a role here. A reading's `values.part` and `values.pos` hold the role itself.
+ * A role's key into a solver atom, a match or blank id or a reading's text is its code (`roleCode`); such a code
+ * becomes a role here. The realizer's meaning view keys a claim's roles by the role itself, which a reading's
+ * `values.part` and `values.pos` hold too.
  */
 import { ROLE, roleOfCodeIn } from "../parse/role-jobs.js";
 import type { ClaimRole } from "./types.js";

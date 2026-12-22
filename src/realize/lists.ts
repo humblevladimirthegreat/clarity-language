@@ -10,14 +10,15 @@ import { codeInventory } from "../parse/word-codes.js";
 import { jobOfFormIn } from "../forms/inventory.js";
 import { isSeries, SERIES } from "../parse/series-jobs.js";
 import { fenceJoinLabel, hookedJoinHookLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
-import { roleOfCodeIn } from "../parse/role-jobs.js";
+import { ROLE, isRole } from "../parse/role-jobs.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { numberDetailLeaf } from "./numbers.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
-import type { Ending } from "./words.js";
+import { type Ending, hostedUnit } from "./words.js";
 import { preferOf } from "./rows.js";
+import { frontCode, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -71,18 +72,18 @@ export type ListStyle = {
  * writes what the glosser writes; `ctx` says which of its readings applies (`standaloneJoin`, `fillAsk`,
  * `kindReference`). A series no join has is a gap.
  */
-function joinLabel(values: Record<string, string>, pos: string, ctx: MorphGlossContext, tables: ClassifyTables): string {
+function joinLabel(values: Record<string, string>, pos: LeafFront, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
   if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
-  return fenceJoinLabel(series, ending as GlossEnding, roleOfCodeIn(pos), ctx, tables.inventory);
+  return fenceJoinLabel(series, ending as GlossEnding, isRole(pos) ? pos : undefined, ctx, tables.inventory);
 }
 
 /**
  * The join word's leaf under `pos`: its label (`joinLabel`), `.open` on **-m**; a hooked join's hook before the seam
  * (`z-at-x-everything`, hooked-joins.md#hooked-joins). `standalone` writes a join with no items by its standalone job.
  */
-export function joinLeaf(values: Record<string, string>, pos: string, standalone: boolean, tables: ClassifyTables, fillAsk = false): string {
+export function joinLeaf(values: Record<string, string>, pos: LeafFront, standalone: boolean, tables: ClassifyTables, fillAsk = false): string {
   const { ending, hook } = values;
   if (ending === ENDING.resume) return unspecifiedLeaf(values, pos, tables, fillAsk);
   if (ending !== ENDING.concrete && ending !== ENDING.abstract) throw noRule(`a join on -${ending ?? "?"}`);
@@ -93,7 +94,7 @@ export function joinLeaf(values: Record<string, string>, pos: string, standalone
  * A join on **-n** right inside the `NAME[…]` its fence makes (proper-names.md#titled-phrases): its label with the
  * package's `.named` dropped (`namedInPackage`), or the kind itself (universals-domains.md#kind-reference: `the-kind`).
  */
-function namedJoinLeaf(values: Record<string, string>, pos: string, standalone: boolean, kind: boolean, tables: ClassifyTables): string {
+function namedJoinLeaf(values: Record<string, string>, pos: LeafFront, standalone: boolean, kind: boolean, tables: ClassifyTables): string {
   const ctx: MorphGlossContext = kind ? { kindReference: true } : standalone ? { standaloneJoin: true } : {};
   const label = joinLabel({ ...values, ending: ENDING.named }, pos, ctx, tables);
   return `${hookFront(pos, values["hook"], tables)}-${kind ? label : namedInPackage(label)}`;
@@ -104,7 +105,7 @@ function namedJoinLeaf(values: Record<string, string>, pos: string, standalone: 
  * member asked for, `-x` after it for a group of members (`zarx`, *some of them*), behind a hooked join's hook
  * (`z-at-x-something`).
  */
-function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: ClassifyTables, fillAsk: boolean): string {
+function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables: ClassifyTables, fillAsk: boolean): string {
   const { hook, plural } = values;
   const label = joinLabel(values, pos, fillAsk ? { fillAsk: true } : {}, tables);
   if (plural !== undefined && plural !== "x") throw noRule(`a join on -r with the plural ${plural}`);
@@ -116,11 +117,11 @@ function unspecifiedLeaf(values: Record<string, string>, pos: string, tables: Cl
  * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`hookShape`, src/parse/classify.ts),
  * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
-export function hookFront(pos: string, hook: string | undefined, tables: ClassifyTables): string {
-  if (hook === undefined) return pos;
+export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {
+  if (hook === undefined) return frontCode(pos);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
   if (jobOfFormIn(codeInventory(), "parser.HOOK_EXTRA_NOUN", hook) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
-  return `${pos}-${hookedJoinHookLabel(hook, roleOfCodeIn(pos), codeInventory())}-x`;
+  return frontLeaf(pos, `${hookedJoinHookLabel(hook, isRole(pos) ? pos : undefined, codeInventory())}-x`);
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */
@@ -211,7 +212,7 @@ function sharedSide(detail: MeaningDetail): "beforeHost" | "afterHost" {
  * A list term's gloss unit: `[members | join | shared words]`. `ending` is the first member's, from the list's
  * new-member frame; a later unnamed member has no ending in the view, a `missingValue` gap.
  */
-export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: string, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
+export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: LeafFront, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
   const { member, tables } = writers;
   if (linkerDenial(term)) return member(term.members[0]!, ending);
   const parts = term.parts.length ? term.parts : [{ members: term.members }];
@@ -266,7 +267,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
       const own = needs && first ? ending : undefined;
       if (needs) first = false;
       const written = member(m, own);
-      return style.landmark ? written.replace(/^(\[?)b-/, "$1bl-") : written;
+      return style.landmark ? hostedUnit(written) : written;
     });
     const values = joins[i];
     if (!values) return members;
@@ -283,11 +284,11 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: str
     const plainJoin = values["ending"] !== ENDING.named ? joinLeaf(values, pos, standalone, tables, style.fillAsk) : namedJoinLeaf(values, pos, standalone, isKind(part, i), tables);
     // On a landmark, the `u` join keeps the items' `bl-` (hooks.md#extra-noun: `zazozon el blohahal blezahol blul.`,
     // `blur`); the pages write the other joins after `bl-` items plain (`blodahal blozedel bal`).
-    const hostedJoin = style.landmark && values["series"] === SERIES.not ? plainJoin.replace(/^b-/, "bl-") : plainJoin;
+    const hostedJoin = style.landmark && values["series"] === SERIES.not ? hostedUnit(plainJoin) : plainJoin;
     const join = `${tones[0]?.values["mark"] ?? ""}${hostedJoin}`;
     const landmark = term.bound && (i === hooked || (hooked < 0 && i === parts.length - 1)) ? attempt(term.bound.key, () => boundLandmark(term.bound!, writers), [PLACEHOLDER]) : [];
     // *Respectively* sits right before the join word of the later list (list-structure.md#respectively).
-    const respectively = style.respectively?.has(term) && i === parts.length - 1 ? ["w-respectively"] : [];
+    const respectively = style.respectively?.has(term) && i === parts.length - 1 ? [frontLeaf(ROLE.nextDescriber, "respectively")] : [];
     // The SHARED words beside the join word (`sharedSide`): before it, then the marker; after it, past the landmark.
     return [...members, ...respectively, ...sharedOn("beforeHost"), ...(marked[i]?.marker ?? []), join, ...landmark, ...sharedOn("afterHost")];
   }

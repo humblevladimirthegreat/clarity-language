@@ -10,5 +10,5 @@ const own = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined 
 /** A discourse hook job's gloss line (`add` → `additionally`): what the realizer writes for the job. */
 export const hookJobGloss = (job: string): string | undefined => own<string>(HOOK_JOB_GLOSSES, job);
 
-/** A join-relation job's gloss on `/ɡ/` or `/h/`, as its overlay row has it (`against` on `h` → `refusing`). */
-export const joinRelationGloss = (job: string, pos: "g" | "h"): string | undefined => own<Readonly<Record<string, string>>>(JOIN_RELATION_GLOSSES, job)?.[pos];
+/** A join-relation job's gloss on `/ɡ/` or `/h/`, as its overlay row has it (`against` on the adverb → `refusing`). */
+export const joinRelationGloss = (job: string, role: "adjective" | "adverb"): string | undefined => own<Readonly<Record<string, string>>>(JOIN_RELATION_GLOSSES, job)?.[role];

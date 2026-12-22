@@ -69,7 +69,7 @@ function nounOf(term: Term): { root: string; ending: string | undefined } | unde
 
 /** *VALUE is a K*, K the noun the role was said with; undefined when that noun has no gloss to write the fact from. */
 function kindFact(value: Term, word: string, noun: { root: string; ending: string | undefined }, tables: ClassifyTables): Fact | undefined {
-  const kind = leaf(roleCode(ROLE.adjective), noun.root, isPlainEnding(noun.ending, [ENDING.concrete, ENDING.abstract]) ? noun.ending : ENDING.concrete, tables);
+  const kind = leaf(ROLE.adjective, noun.root, isPlainEnding(noun.ending, [ENDING.concrete, ENDING.abstract]) ? noun.ending : ENDING.concrete, tables);
   if (kind === undefined) return undefined;
   const same = (t: Term | undefined): boolean => (value.kind === "literal" ? literal(t, value.payload) : t?.kind === "thing" && value.kind === "thing" && t.named && t.root === value.root);
   return { gloss: `${word} | ${kind}`, reads: (c) => same(c.roles.subject) };

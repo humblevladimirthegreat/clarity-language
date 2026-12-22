@@ -9,6 +9,8 @@
  */
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 const isMarker = (detail: MeaningDetail): boolean => detail.kind === "unpicked";
 
@@ -45,7 +47,7 @@ function markerWords(details: MeaningDetail[] | undefined, key: string): string[
   if (markers.length > 1 || !gloss || markers[0]!.content || markers[0]!.details?.length || markers[0]!.frames?.length) {
     throw new Unrealized("noRule", `an unpicked marker on ${key} that is not one plain word`);
   }
-  return [`w-${gloss}`];
+  return [frontLeaf(ROLE.nextDescriber, gloss)];
 }
 
 /**

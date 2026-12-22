@@ -10,6 +10,7 @@ import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
+import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -17,10 +18,10 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * A plain new member (joins.md#new-member-in-a-statement): the frame a first-mention noun in a role brings, hosting
  * that role's term, which carries the noun's ending.
  */
-export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>): Role | undefined {
+export function newMemberOf(frame: MeaningFrame, roles: Partial<Record<ClaimRole, MeaningTerm>>): ClaimRole | undefined {
   if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.inner?.length || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
-  const role = ROLES.find((r) => roles[r] === frame.hosted);
+  const role = CLAIM_ROLES.find((r) => roles[r] === frame.hosted);
   const term = role && roles[role]!;
   // A new one (pronouns.md#a-new-one) brings in a new member, as the noun it copies does; so does an and-list of
   // such nouns, as one phrase where the list stands, and a one-vowel join's `-r` list with items (`dur`,
@@ -63,8 +64,8 @@ export function stanceHostedDetails(frames: readonly MeaningFrame[]): MeaningDet
  * hook `ul` and its landmark after the join): the list writes a shared hook's landmark (terms-list.ts), so a new member
  * that landmark brings in is written there too (`hostedNewMember`).
  */
-function listSharedDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[] {
-  return ROLES.flatMap((r) => {
+function listSharedDetails(roles: Partial<Record<ClaimRole, MeaningTerm>>): MeaningDetail[] {
+  return CLAIM_ROLES.flatMap((r) => {
     const term = roles[r];
     return term?.kind === "list" ? [...(term.sharedDetails ?? []), ...term.parts.flatMap((part) => part.shared ?? [])] : [];
   });
@@ -79,7 +80,7 @@ function ownTone(inner: MeaningFrame, list: MeaningTerm & { kind: "list" }): boo
  * A join's own binder frame (joins.md#everything-ua: `zual godozel`, *every dog*), hosting the list it closes in a role:
  * the list's join writes it.
  */
-export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly Pick<MeaningDetail, "hosted">[] = []): Role | "landmark" | undefined {
+export function binderListOf(frame: MeaningFrame, roles: Partial<Record<ClaimRole, MeaningTerm>>, details: readonly Pick<MeaningDetail, "hosted">[] = []): ClaimRole | "landmark" | undefined {
   if (frame.family !== "binder" || !frame.key.startsWith("joinSeries:") || frame.hosted?.kind !== "list") return undefined;
   if (frame.party || frame.content || frame.details?.length || frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   // *No K* (`zul godozel`, universals-domains.md#universals-domains-generics) holds its join's own denial, which the
@@ -91,7 +92,7 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
   // join word writes too.
   if (!(frame.inner ?? []).every((inner) => ownTone(inner, list) || (frame.key === "joinSeries:not:kind" && ownDenial(inner)))) return undefined;
   if (details.some((d) => d.hosted === frame.hosted)) return "landmark";
-  return ROLES.find((r) => roles[r] === frame.hosted);
+  return CLAIM_ROLES.find((r) => roles[r] === frame.hosted);
 }
 
 /**
@@ -99,7 +100,7 @@ export function binderListOf(frame: MeaningFrame, roles: Partial<Record<Role, Me
  * (joins.md#everything-ua: "a join in `-r`"): its new-member frame carries the join's own values, and the join word
  * writes it, in a role or as a hook's landmark (`el bar`).
  */
-export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<Role, MeaningTerm>>, details: readonly MeaningDetail[] = []): Role | "landmark" | undefined {
+export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<ClaimRole, MeaningTerm>>, details: readonly MeaningDetail[] = []): ClaimRole | "landmark" | undefined {
   if (frame.key !== "slot:newMember" || frame.party || frame.content || frame.details?.length) return undefined;
   if (frame.member !== undefined || frame.holderHost || frame.occasions) return undefined;
   const list = frame.hosted;
@@ -112,11 +113,11 @@ export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<R
   // A hook's landmark, on the clause or on a role's noun (`zodozel om blar vowurol.`, *someone's dog walks*), which
   // the hook writes with the noun.
   if (details.some((d) => d.hosted === list) || nounDetails(roles).some((d) => d.hosted === list)) return "landmark";
-  return ROLES.find((r) => roles[r] === list);
+  return CLAIM_ROLES.find((r) => roles[r] === list);
 }
 
 /** The details on each role's noun, and on the nouns those details host, each written with the noun it hangs on. */
-function nounDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[] {
+function nounDetails(roles: Partial<Record<ClaimRole, MeaningTerm>>): MeaningDetail[] {
   const out: MeaningDetail[] = [];
   const walk = (term: MeaningTerm | undefined): void => {
     if (term?.kind !== "thing") return;
@@ -125,7 +126,7 @@ function nounDetails(roles: Partial<Record<Role, MeaningTerm>>): MeaningDetail[]
       walk(detail.hosted);
     }
   };
-  for (const role of ROLES) walk(roles[role]);
+  for (const role of CLAIM_ROLES) walk(roles[role]);
   return out;
 }
 
@@ -141,9 +142,7 @@ function hostDetails(frame: MeaningFrame, slots: FrameSlots): Pick<MeaningDetail
 }
 
 /** The noun roles in the default order Subject – Direct Object – Verb – Extra noun (clause.md#extra-nouns). */
-export const ROLES = ["z", "d", "b"] as const;
 
-export type Role = (typeof ROLES)[number];
 
 /**
  * The `binder` family's frame realizer (frames.ts): a join's binder frame is written by the list it closes, in a role

@@ -5,7 +5,7 @@
 
 import { ENDING } from "../parse/ending-jobs.js";
 import { isSeries } from "../parse/series-jobs.js";
-import { isPlainEnding, viewEndingCode } from "./words.js";
+import { isPlainEnding, viewEndingCode, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
@@ -26,6 +26,7 @@ import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 import { degreeSpan } from "./details-g-span.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
+import { frontLeaf, HOSTED, splitLeaf } from "../parse/leaf-front.js";
 
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word
@@ -63,24 +64,24 @@ function positionWords(slots: FrameSlots, id: string): string[] {
  * want-and-decide.md, try.md) and the hostless ability word on the clause (can-and-cant.md#intention-adverbs: "You may
  * put an intention adverb anywhere in the sentence").
  */
-const STANCE_WORDS: Readonly<Record<string, readonly [family: string, letter: "th" | "h"]>> = {
-  "overlay:may:stance": ["stance", "th"],
-  "overlay:evidential:stance": ["stance", "th"],
-  "overlay:phasal:adverb": ["phase", "h"],
-  "overlay:phasal:stance": ["phase", "th"],
-  "overlay:residue:adverb": ["residue", "h"],
-  "overlay:former_climate:adverb": ["residue", "h"],
-  "overlay:notional:stance": ["notional", "th"],
-  "overlay:mirative:stance": ["mirative", "th"],
-  "lexReading:sake": ["sake", "th"],
-  "slot:stance": ["attitude", "th"],
-  "overlay:plan:stance": ["intention", "th"],
-  "overlay:want:stance": ["intention", "th"],
-  "overlay:decision:stance": ["intention", "th"],
-  "overlay:attempt:adverb": ["intention", "h"],
-  "lexReading:ability": ["ability", "h"],
-  "overlay:ability:adverb": ["ability", "h"],
-  "lexReading:number:stance": ["stance", "th"],
+const STANCE_WORDS: Readonly<Record<string, readonly [family: string, front: typeof ROLE.stance | typeof ROLE.adverb]>> = {
+  "overlay:may:stance": ["stance", ROLE.stance],
+  "overlay:evidential:stance": ["stance", ROLE.stance],
+  "overlay:phasal:adverb": ["phase", ROLE.adverb],
+  "overlay:phasal:stance": ["phase", ROLE.stance],
+  "overlay:residue:adverb": ["residue", ROLE.adverb],
+  "overlay:former_climate:adverb": ["residue", ROLE.adverb],
+  "overlay:notional:stance": ["notional", ROLE.stance],
+  "overlay:mirative:stance": ["mirative", ROLE.stance],
+  "lexReading:sake": ["sake", ROLE.stance],
+  "slot:stance": ["attitude", ROLE.stance],
+  "overlay:plan:stance": ["intention", ROLE.stance],
+  "overlay:want:stance": ["intention", ROLE.stance],
+  "overlay:decision:stance": ["intention", ROLE.stance],
+  "overlay:attempt:adverb": ["intention", ROLE.adverb],
+  "lexReading:ability": ["ability", ROLE.adverb],
+  "overlay:ability:adverb": ["ability", ROLE.adverb],
+  "lexReading:number:stance": ["stance", ROLE.stance],
 };
 
 /**
@@ -123,10 +124,10 @@ export function holderHosts(view: MeaningReading): Map<number, number> {
  */
 export function holderLabel(holder: MeaningFrame, tables: ClassifyTables): string {
   if (!holder.party) throw new Unrealized("missingValue", "a holder frame with no party");
-  const word = roleTerm(holder.party, "z", undefined, tables);
-  if (!word.startsWith("z-") || /[\s|[\]]/.test(word)) throw new Unrealized("noRule", "a holder that is more than one word");
-  // The word is a gloss, whose role letter is its code whatever the inventory spells it as, so its `z-` is cut by letters.
-  return word.slice(2);
+  const word = roleTerm(holder.party, ROLE.subject, undefined, tables);
+  const { front, label } = splitLeaf(word);
+  if (front !== ROLE.subject || /[\s|[\]]/.test(word)) throw new Unrealized("noRule", "a holder that is more than one word");
+  return label;
 }
 
 /**
@@ -172,12 +173,12 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
     if (ending === ENDING.resume && !frame.values["built"]) {
       const sense = tables.published.get(root)?.concrete;
       if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
-      return `th-←${sense}`;
+      return frontLeaf(ROLE.stance, `←${sense}`);
     }
     if (!isPlainEnding(ending)) throw new Unrealized("noRule", `a stance word on -${ending}`);
     // A numeric prefix on `/th/` (numeric-derivation.md: `thragexezuyol`) is its number body, then its stem.
-    if (frame.values["built"]) return builtLeaf(frame.values, "th", stemLabel(root.split("x"), frame.values["built"], "th", ending, tables), tables.inventory);
-    return leafOf("th", root, ending, tables);
+    if (frame.values["built"]) return builtLeaf(frame.values, ROLE.stance, stemLabel(root.split("x"), frame.values["built"], ROLE.stance, ending, tables), tables.inventory);
+    return leafOf(ROLE.stance, root, ending, tables);
   }
   if (isStanceNumber(frame)) {
     if (holder) throw new Unrealized("noRule", "a holder on a stance number");
@@ -196,8 +197,8 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   // overlay, NOTIONAL among them, is a rejected form, so it has no spelling to write.
   if ((holder || frame.holderHost) && frame.family !== "stance") throw new Unrealized("noRule", `a holder on a ${frame.family} seam`);
   if (frame.holderHost && !holder) throw new Unrealized("missingValue", "a holder seam with no holder frame");
-  const letter = STANCE_WORDS[frame.key]?.[1] ?? "th";
-  const word = holder ? `${letter}-${gloss}-${holderLabel(holder, tables)}` : `${letter}-${gloss}`;
+  const front = STANCE_WORDS[frame.key]?.[1] ?? ROLE.stance;
+  const word = holder ? frontLeaf(front, `${gloss}-${holderLabel(holder, tables)}`) : frontLeaf(front, gloss);
   if (!frame.hosted) return word;
   const source = sourceOf(frame.hosted, tables, writers);
   // A forecast's grounds follow its offset (evidentiality.md#evidence-clause: "keep the offset `blral` and put `blarl` after it").
@@ -207,7 +208,7 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
 
 /** A stance word's grounds as its stand-in word on `bl-` (evidentiality.md#evidence-clause: `blarl`), its clause after the body. */
 function groundsWord(grounds: ClauseTerm, writers: HostedWriters): string {
-  const word = writers.clause(grounds, "bl");
+  const word = writers.clause(grounds, HOSTED);
   if (word === undefined) throw new Unrealized("noRule", "an evidence clause where no stand-in word can host it");
   return word;
 }
@@ -226,7 +227,7 @@ export function sourceOf(hosted: NonNullable<MeaningFrame["hosted"]>, tables: Cl
   // Grounds (evidentiality.md#evidence-clause: "Each one takes `blarl` as its `/b/`") are the clause's stand-in word.
   if (hosted.kind === "clause") return groundsWord(hosted, writers);
   const source = hostedLandmark(hosted, writers, tables);
-  return hosted.kind === "list" && hosted.values?.["ending"] === ENDING.resume ? source.replace(/\| b-([^|[\]]*)\]$/, "| bl-$1]") : source;
+  return hosted.kind === "list" && hosted.values?.["ending"] === ENDING.resume ? source.replace(/\| ([^|[\]]*)\]$/, (_, join: string) => `| ${hostedUnit(join)}]`) : source;
 }
 
 /** Where a stance word goes: `early`, first in the body, or `late`, after the roles and right before the verb. */
@@ -304,7 +305,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
   const own = new Set(members);
   if (coverPairs(view).some(([a, b]) => own.has(a) !== own.has(b))) throw new Unrealized("noRule", "a stance list ordered against another frame");
   clauses?.push(...held);
-  return unit([...words, joinLeaf(list.values, "th", false, tables)]);
+  return unit([...words, joinLeaf(list.values, ROLE.stance, false, tables)]);
 }
 
 /**
@@ -323,7 +324,7 @@ export function isStandaloneJoin(frame: MeaningFrame): boolean {
  * **-r** is the member asked for (`yel thur zazozon vowurol.`, `th-why-else`), as the force frame says.
  */
 export function standaloneJoinGloss(view: MeaningReading, index: number, tables: ClassifyTables): string {
-  return joinLeaf(view.frames[index]!.values, "th", false, tables, isFillAskView(view));
+  return joinLeaf(view.frames[index]!.values, ROLE.stance, false, tables, isFillAskView(view));
 }
 
 /** True when the reading's force frame asks a fill-ask question (questions.md#fill-ask). */

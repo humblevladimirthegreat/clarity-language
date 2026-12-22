@@ -8,7 +8,7 @@ import type { DetailContext, PlacedDetails } from "./details.js";
 const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
 const context = (): DetailContext => ({
-  phrase: (_term, part) => `${part}-x`,
+  phrase: (_term, part) => frontLeaf(part, "x"),
   degree: () => "w-very",
   endingOf: () => undefined,
   landmark: () => "bl-x",
@@ -18,6 +18,8 @@ const context = (): DetailContext => ({
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { placeDetail } from "./details-place.js";
+import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf } from "../parse/leaf-front.js";
 
 describe("placeDetail", () => {
   it("writes a locative relation before the verb", () => {
@@ -36,7 +38,7 @@ describe("placeDetail", () => {
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
-    assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["using", "bl-x"]]], ["d"]]);
+    assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.object, ["using", "bl-x"]]], [ROLE.object]]);
   });
   it("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", () => {
     const placed = out();

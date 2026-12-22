@@ -39,8 +39,8 @@ describe("renderInventoryJobs", () => {
       '  "un": "against",',
       "} as const;",
       "export const JOIN_RELATION_GLOSSES = {",
-      '  "against": { g: "against", h: "refusing" },',
-      '  "include": { g: "including" },',
+      '  "against": { adjective: "against", adverb: "refusing" },',
+      '  "include": { adjective: "including" },',
       "} as const;",
     ]);
   });
