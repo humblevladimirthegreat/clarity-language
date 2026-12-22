@@ -223,7 +223,7 @@ Same English label for `zuwem` and `zuwen` is fine: both are the *speaker* sense
 ### Ordinary lexicon plus packed role English
 <a id="no-lexicon-pos-specials"></a>
 
-Morph uses the published **concrete** or **abstract** for that ending, unless `english_by_pos` lists a lemma for this role letter and sense ([role English](#role-english)). Do **not** invent a new English root just because the word is under `/v/`. Closed overlays, joins, hooks, speech-act vowels, and house names stay specials.
+Morph uses the published **concrete** or **abstract** for that ending, unless `english_by_pos` lists a lemma for this role letter and sense ([role English](#role-english)). Do **not** invent a new English root just because the word is under `/v/`. Closed overlays, joins, hooks, speech-act vowels, and house names stay specials. So do the six degree words ([grading a quality](/very-and-slightly#grading-a-quality)): each glosses by its job in `parser.DEGREE_WORDS`, never by the root it is spelled on (`wohalal` → `w-extremely`, not `w-ocean`; `waburom` → `w-sort-of`), and a resume of one takes that label (`w-←very`).
 
 | Ageben | Morph | Free English |
 |--------|--------|------------------------------|
@@ -231,7 +231,6 @@ Morph uses the published **concrete** or **abstract** for that ending, unless `e
 | `vehohel` | `v-sit` | *sits* |
 | `vezuyol` | `v-tell` | *tells* |
 | `al blohahal` | `in | b-house` | *in a house* |
-| `welazem` | `w-very` | *very* |
 | `zayebel` | `z-eye` | *the eye* (no packing on `/z/`) |
 
 The checkpoint **English** column and the quoted line may say *see* / *sit* / *tell*. Packed **role English** makes the morph line match that lemma when `english_by_pos` lists it for this role and sense (`vayebel` → `v-see`). Do not invent a lemma that is not in that cell.
