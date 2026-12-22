@@ -9,7 +9,7 @@
   "parallel": 2,
   "parallelNow": false,
   "phaseCap": 8,
-  "prioritize": "blocking",
+  "prioritize": null,
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,

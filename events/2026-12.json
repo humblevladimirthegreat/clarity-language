@@ -125330,5 +125330,450 @@
       "id": "follow-ups-refill-2026-12-22",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T04:48:48.902Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T04:48:48.893Z",
+      "id": "model-tiers",
+      "kind": "taken-up"
+    },
+    "seq": 6567,
+    "subject": {
+      "id": "model-tiers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:48:51.055Z",
+    "by": "runner",
+    "command": {
+      "id": "model-tiers",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 6568,
+    "subject": {
+      "id": "model-tiers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:48:51.103Z",
+    "by": "runner",
+    "command": {
+      "id": "model-tiers",
+      "kind": "run-started"
+    },
+    "seq": 6569,
+    "subject": {
+      "id": "model-tiers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:50:48.861Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-follow-ups-2026-12-22",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 6570,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:50:55.707Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-follow-ups-2026-12-22",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 6571,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:50:59.089Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-22",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 6572,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:51:01.073Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-follow-ups-2026-12-22",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 6573,
+    "subject": {
+      "id": "grammar-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:51:02.667Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "realizer-follow-ups-2026-12-22",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 6574,
+    "subject": {
+      "id": "realizer-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T04:51:22.524Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "prioritize": null
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6575,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T05:04:38.354Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "phase-started"
+    },
+    "seq": 6576,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:04:39.867Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.28
+      },
+      "finished": "2",
+      "id": "forms-trade-retie-gaps",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "cells": {
+          "opus/session": 4.28
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.28
+      }
+    },
+    "seq": 6577,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:04:40.027Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "finishing"
+    },
+    "seq": 6578,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:04:40.061Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:04:40.049Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "c90fb4b430f8a6e8633c9e6c2882f29096aa3bb5",
+      "step": "retro",
+      "tip": "9453818ce602b795c388dff91ca00e77b8c65756"
+    },
+    "seq": 6579,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:10:55.916Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "cells": {
+          "opus/session": 1.65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.65
+      }
+    },
+    "seq": 6580,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:10:55.944Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:10:55.935Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "c90fb4b430f8a6e8633c9e6c2882f29096aa3bb5",
+      "step": "rebase",
+      "tip": "29b2768fc2a67008c9ca27d312eb635f88dfcec5"
+    },
+    "seq": 6581,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:10:56.024Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:10:56.014Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "c90fb4b430f8a6e8633c9e6c2882f29096aa3bb5",
+      "step": "rebase",
+      "tip": "3dfa8a151c85af05f8d5794ea15bb26527239b3e"
+    },
+    "seq": 6582,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:10:57.673Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:10:57.659Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "c90fb4b430f8a6e8633c9e6c2882f29096aa3bb5",
+      "step": "verify",
+      "tip": "01842dce2903f0f36b488b7bd695f166599c833b"
+    },
+    "seq": 6583,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:13:36.863Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6584,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:13:36.917Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:13:36.904Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "c90fb4b430f8a6e8633c9e6c2882f29096aa3bb5",
+      "step": "merge",
+      "tip": "01842dce2903f0f36b488b7bd695f166599c833b"
+    },
+    "seq": 6585,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:13:37.121Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:13:37.107Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "47fa4f17531ff12bb3e67b0668c9cd1c72880b0c",
+      "step": "fold",
+      "tip": "01842dce2903f0f36b488b7bd695f166599c833b"
+    },
+    "seq": 6586,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:13:37.577Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T05:13:37.562Z",
+      "id": "forms-trade-retie-gaps",
+      "kind": "step-begun",
+      "main": "47fa4f17531ff12bb3e67b0668c9cd1c72880b0c",
+      "step": "cleanup",
+      "tip": "01842dce2903f0f36b488b7bd695f166599c833b"
+    },
+    "seq": 6587,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T05:13:38.144Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 15,
+        "files_changed": 38,
+        "lines": {
+          "backlog": {
+            "added": 84,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 506,
+            "moved": 1,
+            "removed": 86
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 35,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 385,
+            "moved": 0,
+            "removed": 7
+          }
+        },
+        "lines_added": 1013,
+        "lines_modified": 93,
+        "lines_removed": 100
+      },
+      "id": "forms-trade-retie-gaps",
+      "kind": "done"
+    },
+    "seq": 6588,
+    "subject": {
+      "id": "forms-trade-retie-gaps",
+      "kind": "story"
+    }
   }
 ]

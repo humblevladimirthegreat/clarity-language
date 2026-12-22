@@ -1,23 +1,78 @@
 {
   "created": "2026-12-21T21:47:37.316Z",
   "life": {
+    "changes": {
+      "commits": 15,
+      "files_changed": 38,
+      "lines": {
+        "backlog": {
+          "added": 84,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 506,
+          "moved": 1,
+          "removed": 86
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 3,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 35,
+          "moved": 0,
+          "removed": 5
+        },
+        "test": {
+          "added": 385,
+          "moved": 0,
+          "removed": 7
+        }
+      },
+      "lines_added": 1013,
+      "lines_modified": 93,
+      "lines_removed": 100
+    },
     "costs": [
       {
         "model": "opus",
         "phase": "1",
         "units": 0,
         "usd": 12.37
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.28
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
     "spent": [
       {
         "after": {
@@ -64,9 +119,59 @@
         "shared": true,
         "step": "rebase before phase 2",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "cells": {
+          "opus/session": 4.28
+        },
+        "id": "runner-4",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.28
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "cells": {
+          "opus/session": 1.65
+        },
+        "exit": 0,
+        "id": "runner-5",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.65
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 1
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-22T03:14:06.152Z"
   },
   "priority": {
