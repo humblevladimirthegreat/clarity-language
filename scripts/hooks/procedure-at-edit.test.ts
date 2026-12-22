@@ -191,6 +191,17 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`confirm \(N\):` line/);
   });
 
+  it("warns an edit of a site component or module, not its tests, how to probe the site in a browser", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "site-probe");
+    assert.ok(warning.applies("docs/grammar/.vitepress/components/PassageSearch.vue"));
+    assert.ok(warning.applies("docs/grammar/.vitepress/config.ts"));
+    assert.ok(!warning.applies("docs/grammar/.vitepress/lib/build-stamp.test.ts"));
+    assert.ok(!warning.applies("docs/grammar/.vitepress/theme/custom.css"));
+    assert.ok(!warning.applies("docs/grammar/beginner/index.md"));
+    assert.match(warning.text, /`node node_modules\/\.bin\/vitepress preview docs\/grammar --port N`/);
+    assert.match(warning.text, /stop the preview server and start it again/);
+  });
+
   it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /`npm run sweep -- --diff`, start it first, in its own call with `run_in_background`/);

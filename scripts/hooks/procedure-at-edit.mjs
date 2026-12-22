@@ -101,6 +101,16 @@ export const WARNINGS = [
       "`confirm (N):` line, read those sections, then run that line, and start `npm run verify -- --changed` only in a later call.",
   },
   {
+    id: "site-probe",
+    applies: (path) => /^docs\/grammar\/\.vitepress\/.*(?<!\.test)\.(?:vue|ts)$/.test(path),
+    text:
+      "site-probe: to check the site with a Playwright script, start each server as `node node_modules/.bin/vitepress preview docs/grammar --port N` " +
+      "(`dev` for the dev site), not through `npx`, so the pid you save is the server's. After every build, stop the preview server and start it " +
+      "again, and read its log before you probe: an old one returns 404 for the new assets. Pass `page.evaluate` a string when its code names a " +
+      "function (`tsx` adds a helper the page lacks), and scope locators to the component, since the site's header has a *Search* button too. Load " +
+      "the page on the dev server once before you measure, since Vite reloads it when it finds new dependencies.",
+  },
+  {
     id: "forward-links",
     applies: (path) => /^docs\/grammar\/(?:beginner|intermediate|advanced)\//.test(path),
     text:
