@@ -47,6 +47,7 @@ import { plain } from "./standing.js";
 import { checkStanding, emptyStanding, isStanding, withdraws, type Firing } from "./standing-orders.js";
 import {
   answerLeaf,
+  askReply,
   cannotSayDraft,
   fillClauseDraft,
   fillFragmentDrafts,
@@ -332,9 +333,10 @@ type Turn = { readings: readonly Reading[]; text: string; referred: Referred };
 /**
  * A command waiting on the person's reply to a step's question (interpreter-hosts.md#the-host): the turn it was given
  * in, and its place there (`index`). The next turn that parses replies to it, and the walk goes on, then the rest of
- * that turn; or it does not, and the command and the rest of its turn are dropped.
+ * that turn; or it does not, and the command and the rest of its turn are dropped. `reply` is the turn that answered the
+ * question before this one, which the next reply comes right after.
  */
-export type Pending<E> = Turn & { sentence: Reading; index: number; asked: Asked<E> };
+export type Pending<E> = Turn & { sentence: Reading; index: number; asked: Asked<E>; reply?: readonly Reading[] };
 
 /**
  * Dispatch a turn's questions and commands from `from` on, in text order. A command whose step asks the person ends
@@ -404,8 +406,8 @@ async function replyTo<E>(waiting: Pending<E>, read: readonly Reading[], text: s
   if (!reply) return undefined;
   const { question } = waiting.asked;
   if (question.kind === "may") {
-    // The polar word reaches the sentence right before it: the last of the waiting turn, which may come after the command.
-    const polar = reply.links.find((l) => l.kind === "polar" && waiting.readings.some((r) => r.id === l.to));
+    // The polar word reaches the sentence right before it: the last of the waiting turn, which may come after the command, or the reply that led to this question.
+    const polar = reply.links.find((l) => l.kind === "polar" && (waiting.reply ?? waiting.readings).some((r) => r.id === l.to));
     const word = polar?.values?.["gloss"];
     return word === "yes" ? { kind: "may", yes: true } : word === "no" ? { kind: "may", yes: false } : undefined;
   }
@@ -465,7 +467,7 @@ export async function askVerdict<E>(reading: Reading, session: Session<E>): Prom
   const { host } = session;
   const matches = ask(reading, session.log, host, { asker: session.speaker });
   const held = host.holds ? await host.holds(reading.claim, await boundOf(reading, session), reading, session) : [];
-  if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}) } };
+  if (!Array.isArray(held)) return { matches, held: [], verdict: { kind: "refused", reason: held.reason, ...(held.which ? { which: held.which } : {}), ...(held.ask ? { ask: held.ask } : {}) } };
   const verdict = host.verdict ? await host.verdict(reading, matches, held) : defaultVerdict(reading, matches, held);
   return { matches, held, verdict };
 }
@@ -479,6 +481,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
   const push = (reply: Reply | undefined) => reply && replies.push(reply);
   if (verdict.kind === "refused") {
     if (verdict.which) push(firstReply("whichOne", [whichOneDraft(verdict.which)], tables, { before: text }));
+    if (verdict.ask) push(askReply(verdict.ask, tables, text));
     return { ...base, outcome: "refused", refused: verdict.reason, replies };
   }
   if (verdict.kind === "yes") push(firstReply("yes", [yesDraft()], tables));
@@ -592,7 +595,7 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     const resumed: (ReadingResult | undefined)[] = [];
     const done = await was.asked.resume(answer);
     resumed[was.index] = commandResult(was.sentence, forceOf(was.sentence)!, done);
-    if (done.asked) session.pending = { ...was, asked: done.asked };
+    if (done.asked) session.pending = { ...was, asked: done.asked, reply: readings };
     else await dispatch(was, was.index + 1, session, resumed, late);
     return endTurn(resumed, late, session, given, { resumed: was.sentence.id });
   }

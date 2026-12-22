@@ -38,7 +38,7 @@ import {
   type Verdict,
 } from "./host.js";
 import { invariant } from "../assert.js";
-import { cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, type Reply } from "./reply.js";
+import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -498,7 +498,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     const draft = question.gloss ? [{ gloss: question.gloss, english: question.english }] : [];
     // The loop's own *which one?* shows only a line that spells, as every reply; a host's question shows its English when its gloss does not.
     if (own) push(firstReply("whichOne", draft, tables, before));
-    else push((draft.length ? firstReply("ask", draft, tables, before) : undefined) ?? { shape: "ask", english: question.english });
+    else push(askReply(question, tables, options.text));
     const here = out;
     const goOn = (answer: Answer<E> | undefined): void => {
       out = fresh();

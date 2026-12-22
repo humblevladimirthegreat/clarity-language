@@ -167,7 +167,7 @@ const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused",
  * A question *not P?* (one item denied on one term, joins.md#negation-u) as P, `negated`: the claim the fill job
  * matches its blanks in (R3-1 row 2 asks *Alazun didn't leave?*). A yes/no answer reads the goal's `neg(T)` instead.
  */
-function positive(claim: Claim): { claim: Claim; negated: boolean } {
+export function positive(claim: Claim): { claim: Claim; negated: boolean } {
   // Row 75: a verbless place claim's landmark too (*Azozon isn't at the house?*).
   for (const t of deniableTerms(claim)) {
     if (t.kind !== "list" || !t.frames?.some((f) => f.key === "joinSeries:not") || t.members.length !== 1 || t.parts.length !== 1) continue;
