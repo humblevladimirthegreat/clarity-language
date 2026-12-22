@@ -23,7 +23,8 @@ import { awaitClean } from "./run-queue-dirty.ts";
 import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
-import { type RunnerSettings, checkerAgent, contextTokens, countedMerge, ownerModel, resolveModel, type Transport } from "./run-queue-settings.ts";
+import { type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
+import { checkerAgent, ownerModel, resolveModel } from "./runner-models.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
 import { type NewStepCost, type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
 import type { Command } from "./backlog-commands.ts";
@@ -215,7 +216,7 @@ function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, c
   const cutFields = cutHere ? { cut: cut!.reason, ...(cut!.rest === "story" ? {} : { cutRest: cut!.rest }) } : {};
   // The rest of a phase that ended partway says so in its prompt, and names the unit worktrees its leaves left.
   const partway = rest && endedPartway(story, phase) ? { ended: true } : {};
-  return { rest, ...partway, final, ...cutFields, model: story.spec.model ?? ownerModel(s), effort, fableOverride: s.fableOverride, contextThreshold: contextTokens(s.contextThreshold), ...transport };
+  return { rest, ...partway, final, ...cutFields, model: story.spec.model ?? ownerModel(s), effort, fableOverride: s.fableOverride ?? false, contextThreshold: contextTokens(s.contextThreshold), ...transport };
 }
 
 /** A phase's `phase-ended` but for how it ended (`PhaseEndAt`): the owner's spend, and its cost when it has one. */
@@ -1150,7 +1151,7 @@ export async function runRetro(tr: QueueRun, id: string, cwd: string, why: strin
   tr.deps.step(id, "retro");
   tr.begin(id, cwd, "retro");
   const pack = await retroPack(tr, id, cwd, tr.get(id).life.takenUp ?? null);
-  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride, resize);
+  const prompt = retroPrompt(id, tr.get(id).life.sessions ?? [], inefficient, sameFix, spentLine(tr, id), pack, s.fableOverride ?? false, resize);
   const transport = sessionTransport(tr);
   // An abort's retro is never ended: its mark comes first (`stopNowOf`), and an abort is no pause now (`holdsWork`).
   const { value: run, ended } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its retro", ends: holdsWork }, (stopped) => tr.deps.agent({ role: "retro", id, model: checkerAgent(s).model, effort: "medium", cwd, prompt, ...transport, ended: stopped }));

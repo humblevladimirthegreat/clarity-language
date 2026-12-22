@@ -13,12 +13,12 @@ import {
   limitsLine,
   NO_RUN_KEYS,
   NO_STANDING,
-  checkerAgent,
+  editedOverrides,
   isModelWord,
-  ownerModel,
+  modelOverridesEnv,
+  parseModelOverride,
   parseSettings,
   parseSettingsValue,
-  resolveModel,
   settingsSchema,
   standingLine,
   standingOf,
@@ -28,7 +28,10 @@ import {
   type RunnerSettings,
   type StoryStanding,
 } from "./run-queue-settings.ts";
+import { checkerAgent, ownerModel, resolveModel, storyOwnerModel } from "./runner-models.ts";
 import { logStamp, parseArgs } from "./run-queue-args.ts";
+import { ALIASES, TIERS } from "./models/names.ts";
+import { resolveAlias } from "./models/registry.ts";
 import { CliRefusal } from "../../src/define-cli.mjs";
 
 /** Settings with every standing key unset and the given run keys. */
@@ -97,14 +100,15 @@ describe("run-queue settings", () => {
 
   it("reads the standing keys, each null or missing one its default, and parallel 0 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
-    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
+    assert.deepEqual(standingOf(s), { parallel: 2, fableOverride: false, modelOverrides: {}, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, fableOverride: false, modelOverrides: {}, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
     assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 300 (default)");
     assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)");
     const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;
     assert.deepEqual(old, parseSettings('{"stories": 1}'), "an owner or checker an older runner stored is dropped");
-    assert.ok(isModelWord("fable"));
+    assert.ok([...TIERS, ...ALIASES].every(isModelWord), "every tier and alias of the registry");
     assert.equal(isModelWord("fable/high"), false, "a story's own `effort` sets its phase owners'");
+    assert.equal(isModelWord("claude-opus-5-5"), false, "a concrete id is no model word: the registry does not know it");
     for (const v of [0, 1, 2, 3, 4, 5] as const) assert.equal((parseSettings(`{"stories": 1, "parallel": ${v}}`) as RunnerSettings).parallel, v);
     const unset = parseSettings('{"stories": 1, "parallel": null}') as RunnerSettings;
     assert.equal(standingOf(unset).parallel, 1);
@@ -250,6 +254,35 @@ describe("run-queue settings", () => {
     assert.deepEqual([ownerModel({ fableOverride: false }), ownerModel({ fableOverride: true })], ["opus", "fable"]);
     assert.deepEqual([checkerAgent({ fableOverride: false }), checkerAgent({ fableOverride: true })], [{ model: "opus", effort: "high" }, { model: "fable", effort: "high" }], "the effort is kept");
     assert.equal(standingLine({ ...NO_STANDING, fableOverride: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), fableOverride on");
+  });
+
+  it("resolveModel resolves a tier to its alias, then moves an alias the map names, and leaves the rest; a story's own model takes no override", () => {
+    const deep = resolveAlias("deep");
+    const [other] = ALIASES.filter((a) => a !== deep);
+    const map = { [deep]: other! };
+    assert.deepEqual([resolveModel("deep", { modelOverrides: {} }), resolveModel(deep, {}), resolveModel(other!, { modelOverrides: map })], [deep, deep, other], "with no override, and an alias the map does not name");
+    assert.deepEqual([resolveModel("deep", { modelOverrides: map }), resolveModel(deep, { modelOverrides: map })], [other, other], "after a tier resolves, and on the alias itself");
+    assert.deepEqual([ownerModel({ modelOverrides: {} }), ownerModel({ modelOverrides: map }), checkerAgent({ modelOverrides: map })], [deep, other, { model: other, effort: "high" }]);
+    assert.deepEqual([storyOwnerModel("deep", { modelOverrides: map }), storyOwnerModel(other, { modelOverrides: { [other!]: deep } }), storyOwnerModel(null, { modelOverrides: map })], [deep, other, other], "a story's own model over the overrides; none takes the default through them");
+    assert.throws(() => resolveModel("gpt-9", { modelOverrides: {} }), /unknown model "gpt-9"; the known tiers and aliases are frontier, deep/);
+  });
+
+  it("modelOverrides round-trips through the settings, refuses a tier, an unknown alias or a self-map, shows on the standing line, and a launch's edits change it in order", () => {
+    const [a, b, c] = ALIASES as [string, string, string];
+    const s = settingsOf({ stories: 1, modelOverrides: { [a]: b } });
+    assert.deepEqual(parseSettingsValue(s), s);
+    assert.match(parseSettingsValue({ stories: 1, modelOverrides: { deep: a } }) as string, /^modelOverrides must be null or a map from alias to alias: a model override maps an alias to an alias, and "deep" is none; the aliases are /);
+    assert.match(parseSettingsValue({ stories: 1, modelOverrides: { [a]: a } }) as string, /an alias to another, not .* to itself$/);
+    assert.match(parseSettingsValue({ stories: 1, modelOverrides: [a] }) as string, /^modelOverrides must be null or a map from alias to alias, such as \{"/);
+    assert.equal(standingLine({ ...NO_STANDING, modelOverrides: { [a]: b, [c]: b } }), `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), modelOverrides ${a}=${b} ${c}=${b}`);
+    assert.deepEqual(launchSettings(s, { stories: 2 })!.modelOverrides, { [a]: b }, "no edit keeps the stored map");
+    assert.deepEqual(launchSettings(s, { modelOverrides: [{ from: c, to: b }, { from: a, to: null }, { from: c, to: a }] })!.modelOverrides, { [c]: a }, "the edits apply in order");
+    assert.equal(launchSettings(s, { modelOverrides: [{ from: a, to: null }] })!.modelOverrides, null, "an empty map is stored as none");
+    assert.deepEqual([parseModelOverride(`${a}=${b}`), parseModelOverride(` ${a}=${b} `)], [{ from: a, to: b }, { from: a, to: b }]);
+    assert.match(parseModelOverride(`${a}`) as string, /^a model override is FROM=TO, two aliases/);
+    assert.match(parseModelOverride(`fast=${b}`) as string, /"fast" is none/);
+    assert.deepEqual([modelOverridesEnv({ [a]: b, [c]: b }), modelOverridesEnv({})], [{ MODEL_OVERRIDES: `${a}=${b},${c}=${b}` }, {}], "the -p owner's environment, unset for none");
+    assert.deepEqual(editedOverrides({ [a]: b }, [{ from: b, to: c }]), { [a]: b, [b]: c }, "a map's values are not followed: one step only");
   });
 
   it("fableOverride and haltOnPark round-trip through the settings, refuse a string, and survive a launch unless a flag replaces them", () => {

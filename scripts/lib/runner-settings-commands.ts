@@ -47,6 +47,7 @@ const launchFlagsSchema = z.strictObject({
   transport: z.enum(TRANSPORTS).optional(),
   parallel: z.number().optional(),
   fableOverride: z.boolean().optional(),
+  modelOverrides: z.array(z.strictObject({ from: z.string(), to: z.string().nullable() })).optional(),
 });
 
 /** The settings commands, which `commandSchema` takes in; each is about `SETTINGS_SUBJECT`. */

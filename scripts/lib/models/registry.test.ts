@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { modelLines } from "../../models.ts";
+import { FABLE_OVERRIDE_MAP, isAlias, MODEL_NAMES, UNRECORDED_MODEL } from "./names.js";
 import type { CompleteResult, ModelProvider } from "./provider.js";
-import { costFrom, costKnown, knownModelNames, loadModels, modelCaller, ModelIdUnsetError, openAiConfigOf, resolveModelName, TIERS, UnknownModelError, type ModelsFile } from "./registry.js";
+import { costFrom, costKnown, knownModelNames, loadModels, modelCaller, ModelIdUnsetError, openAiConfigOf, resolveAlias, resolveModelName, TIERS, UnknownModelError, type ModelsFile } from "./registry.js";
 
 /** A registry file of its own, so the tests do not move with `models.json`'s prices. */
 const file: ModelsFile = loadModels(
@@ -65,6 +66,21 @@ describe("the model registry", () => {
 
   it("names every tier, then every alias", () => {
     assert.deepEqual(knownModelNames(file), [...TIERS, "big", "small", "free", "envy"]);
+  });
+
+  it("resolveAlias gives a tier's alias, through MODEL_TIER_<TIER>, and an alias itself, with no id needed", () => {
+    assert.deepEqual(
+      [resolveAlias("deep", none), resolveAlias("fast", { file, env: { MODEL_TIER_FAST: "big" }, dotenv: {} }), resolveAlias("envy", none)],
+      ["big", "big", "envy"],
+    );
+    assert.throws(() => resolveAlias("huge", none), (e: Error) => e instanceof UnknownModelError && /frontier, deep, standard, fast, big, small, free, envy/.test(e.message));
+    assert.throws(() => resolveAlias("deep", { file, env: { MODEL_TIER_DEEP: "nope" }, dotenv: {} }), (e: Error) => e instanceof UnknownModelError && /MODEL_TIER_DEEP=nope names no alias/.test(e.message));
+  });
+
+  it("names.ts lists the tiers and the aliases of models.json, which the runner's model words are", () => {
+    assert.deepEqual(MODEL_NAMES, knownModelNames());
+    assert.ok(MODEL_NAMES.every((n) => /^[^/\s]+$/.test(n)), "each is one word with no `/`");
+    assert.ok(Object.entries(FABLE_OVERRIDE_MAP).every(([from, to]) => isAlias(from) && isAlias(to)) && isAlias(UNRECORDED_MODEL), "the legacy names are aliases");
   });
 
   it("builds an OpenAI-compatible config from the provider's entry and env", () => {

@@ -11,11 +11,10 @@ import { readEnvFile } from "../load-env.js";
 import { mainEnvFile } from "../unit-cap.js";
 import { claudeCliProvider } from "./adapters/claude-cli.js";
 import { normalizeModelId, openAiCompatibleProvider, resolveLlmConfig, type ChatOptions, type LlmClientConfig } from "./adapters/openai-compatible.js";
+import { isTier, TIERS, type Tier } from "./names.js";
 import type { CompleteRequest, CompleteResult, ModelProvider, Tokens } from "./provider.js";
 
-/** The tiers, strongest first; each resolves to an alias. */
-export const TIERS = ["frontier", "deep", "standard", "fast"] as const;
-export type Tier = (typeof TIERS)[number];
+export { TIERS, type Tier };
 
 const priceSchema = z.object({ input: z.number().min(0), cacheRead: z.number().min(0), cacheWrite: z.number().min(0), output: z.number().min(0) }).strict();
 const envNames = z.array(z.string().regex(/^[A-Z][A-Z0-9_]*$/));
@@ -128,6 +127,22 @@ export function resolveModelName(name: string, opts: RegistryEnv = {}): Resolved
     id = normalizeModelId(set[1]);
   }
   return { name, tier, override, alias: aliasName, provider: alias.provider, entry, id, price: alias.price };
+}
+
+/**
+ * The alias a tier or an alias names: a tier's through `MODEL_TIER_<TIER>` or `models.json`, an alias itself. Refuses an
+ * unknown name, and an override naming one, as `resolveModelName` does, but needs no id: the runner launches by alias.
+ */
+export function resolveAlias(name: string, opts: RegistryEnv = {}): string {
+  const file = opts.file ?? loadModels();
+  if (!isTier(name)) {
+    if (!Object.hasOwn(file.aliases, name)) throw new UnknownModelError(`unknown model ${JSON.stringify(name)}; the known tiers and aliases are ${knownModelNames(file).join(", ")}`);
+    return name;
+  }
+  const overrideValue = registryEnv(opts)[tierEnvKey(name)]?.trim();
+  const aliasName = overrideValue || file.tiers[name];
+  if (!Object.hasOwn(file.aliases, aliasName)) throw new UnknownModelError(`${tierEnvKey(name)}=${aliasName} names no alias; the aliases are ${Object.keys(file.aliases).join(", ")}`);
+  return aliasName;
 }
 
 /** USD for `tokens` at `price`: the uncached input, the cache reads and writes, and the output, each at its rate. */
