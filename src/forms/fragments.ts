@@ -35,6 +35,7 @@
  */
 import { resolve } from "node:path";
 
+import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
@@ -165,6 +166,80 @@ export function sameFormMembers(letters: string, ref: MemberRef): MemberRef[] {
   const { byForm, root } = spellingIndex();
   const form = root(ref);
   return [ref, ...(byForm.get(letters) ?? []).filter((other) => other !== ref && root(other) === form)];
+}
+
+/** The set of the alphabet's letters, which a one-letter fragment always spells. */
+export const LETTER_SET = "form.letter";
+
+export const isLetterRef = (ref: MemberRef): boolean => refSet(ref) === LETTER_SET;
+
+/** The page whose bare letters are root tails, which spell the plain letter and no role letter, ending or digit. */
+export const ROOT_TAIL_PAGE = "root-tails.md";
+
+/** The marks that stand before another form in a word, so that the two together may spell a third (`the`, `mx`). */
+const LEADING_MARKS: readonly MemberRef[] = ["form.wordMark.reachSeam", "form.wordMark.compoundSeam", "form.wordMark.roleMarker"];
+const PLURAL: MemberRef = "form.pluralMark.plural";
+const HOSTED: MemberRef = "form.wordMark.hosted";
+
+/** The spelling of a member the inventory holds. */
+function spellingOf(ref: MemberRef): string {
+  const spelling = memberSpelling(ref);
+  invariant(spelling !== undefined, `fragments: ${ref} names no member of a spelling set`);
+  return spelling;
+}
+
+/** Two forms in a row that spell `letters`: a leading mark and a member, or a member and the plural. */
+function markSequences(letters: string): MemberRef[] {
+  const out: MemberRef[] = [];
+  /** The member a part names: a mark or a series vowel hidden behind its letter, else the first that is no letter. */
+  const part = (piece: string): MemberRef | undefined => {
+    const members = membersSpelled(piece);
+    return hiddenMembers(piece)[0] ?? members.find((ref) => !isLetterRef(ref)) ?? members[0];
+  };
+  for (const mark of LEADING_MARKS) {
+    const spelling = spellingOf(mark);
+    if (!letters.startsWith(spelling)) continue;
+    const rest = part(letters.slice(spelling.length));
+    if (rest !== undefined) out.push(`${mark}+${rest}`);
+  }
+  const plural = spellingOf(PLURAL);
+  if (letters.endsWith(plural)) {
+    const head = part(letters.slice(0, -plural.length));
+    if (head !== undefined) out.push(`${head}+${PLURAL}`);
+  }
+  return out;
+}
+
+/**
+ * The members one form with a letter `letters` spells, the letter left out: a seam, the plural, the role marker, the
+ * hosted `l`, or a single series vowel. `membersSpelled` keeps the letter for them all, so a rule that sets the letter
+ * aside never weighs them.
+ */
+export function hiddenMembers(letters: string): MemberRef[] {
+  return membersSpelled(letters)
+    .filter(isLetterRef)
+    .flatMap((ref) => sameFormMembers(letters, ref))
+    .filter((ref) => !isLetterRef(ref));
+}
+
+/**
+ * What a fragment on `page` may spell that no rule weighs, so that only its sentence says which it is: a member hidden
+ * behind the letter ({@link hiddenMembers}), two forms in a row that spell a third (`the`, the reach seam and a series
+ * vowel, beside the group separator), or on {@link ROOT_TAIL_PAGE} the plain letters of a root's tail. Empty for a
+ * fragment with no such reading, and for `-l`, since a hosted `l` stands after its letter and never ends a word.
+ */
+export function secondReadings(fragment: Pick<Fragment, "span" | "letters">, page: string): string[] {
+  const { span, letters } = fragment;
+  const hidden = span.startsWith("-") && letters === spellingOf(HOSTED) ? [] : hiddenMembers(letters);
+  if (hidden.length > 0) return hidden;
+  if (letters.length > 1) {
+    const sequences = markSequences(letters);
+    if (sequences.length > 0) return sequences;
+  }
+  if (page !== ROOT_TAIL_PAGE || span.startsWith("-")) return [];
+  const plain = [...letters.matchAll(/th|./g)].map(([letter]) => membersSpelled(letter).find(isLetterRef));
+  invariant(plain.every((ref) => ref !== undefined), `fragments: ${letters} holds a letter ${LETTER_SET} does not spell`);
+  return [plain.join("+")];
 }
 
 /** Every set name a value names in a `set` or `notSet` field, at any depth. */
