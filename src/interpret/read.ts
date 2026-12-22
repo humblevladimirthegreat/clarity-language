@@ -763,7 +763,7 @@ function linkerLink(word: LexWord, here: Here): Link {
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   const antecedent = word.ending === ENDING.resume ? here.ctx.anaphors.get(word)?.antecedent : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory());
+  const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
   if (gloss && out.values) {
     delete out.values["root"];
     out.values["gloss"] = gloss;
@@ -1113,7 +1113,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   }
   carriedLinks(out, info?.carried ?? []);
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  if (info) carryEnds(result, info, firstOf, options.tables?.inventory ?? defaultFormInventory());
+  if (info) carryEnds(result, info, firstOf, options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
   pointBackLinks(out, ctx, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.

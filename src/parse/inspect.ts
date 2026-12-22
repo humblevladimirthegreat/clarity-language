@@ -18,6 +18,7 @@ import type {
   LexWord,
   MorphWordFamily,
   ParseResult,
+  Pos,
   PunctKind,
   SharedRecord,
   SharedRole,
@@ -35,7 +36,10 @@ import { roleSpelling } from "./role-jobs.js";
 import { frontOf, frontSpelling } from "./leaf-front.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
-const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory());
+const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+/** A role and an ending as a word card shows them. */
+const shownRole = (role: Pos): string => roleSpelling(role, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+const shownEnding = (ending: Ending): string => endingSpelling(ending, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -181,7 +185,7 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
   if (word?.reading === "standIn") {
     if (ending === ENDING.standInLocked) return "stand-in locked";
     if (ending === ENDING.standInOpen) return "stand-in open";
-    return endingSpelling(ending, defaultFormInventory());
+    return shownEnding(ending);
   }
   if (word?.reading === "join") return JOIN_ENDING_SENSE[endingJob(ending)];
   if (word?.reading === "number") {
@@ -297,7 +301,7 @@ function familyChips(family: MorphWordFamily): string[] {
       if (family.leftRoots.length) chips.push(`host ${family.leftRoots.join("+")}`);
       if (family.rightRoots?.length) chips.push(`right ${family.rightRoots.join("+")}`);
       if (family.reachVowel) chips.push(`reach ${family.reachVowel}`);
-      if (family.part) chips.push(`part ${roleSpelling(family.part, defaultFormInventory())}`);
+      if (family.part) chips.push(`part ${shownRole(family.part)}`);
       if (family.hook) chips.push(`hook ${extraNounCode(family.hook)}`);
       if (family.stanceVowel) chips.push(`stance ${family.stanceVowel}`);
       if (family.numberStem) chips.push(`num ${family.numberStem.marker}${family.approx ? " mx" : ""}`);
@@ -325,6 +329,7 @@ function familyChips(family: MorphWordFamily): string[] {
 
 /** A bound word's front as the tree spells it (`gl-`, `bl-`), or undefined for any other word. */
 function boundFront(word: LexWord): string | undefined {
+  // default inventory: the tree's spelling, as the word card shows it
   return word.gl || word.bl ? `${frontSpelling(frontOf(word)!, defaultFormInventory())}-` : undefined;
 }
 
@@ -333,8 +338,8 @@ function boundFront(word: LexWord): string | undefined {
  */
 export function chipsFor(word: LexWord): string[] {
   const chips: string[] = [];
-  if (word.pos) chips.push(`/${roleSpelling(word.pos, defaultFormInventory())}/`);
-  if (word.ending) chips.push(`-${endingSpelling(word.ending, defaultFormInventory())} ${endingSense(word.ending, word)}`);
+  if (word.pos) chips.push(`/${shownRole(word.pos)}/`);
+  if (word.ending) chips.push(`-${shownEnding(word.ending)} ${endingSense(word.ending, word)}`);
   const bound = boundFront(word);
   if (bound) chips.push(bound);
   if (word.plural) chips.push("-x");
@@ -357,9 +362,9 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     { label: "surface", value: word.raw },
     { label: "reading", value: word.reading },
   ];
-  if (word.pos) rows.push({ label: "PoS", value: roleSpelling(word.pos, defaultFormInventory()) });
+  if (word.pos) rows.push({ label: "PoS", value: shownRole(word.pos) });
   if (word.ending) {
-    rows.push({ label: "ending", value: `-${endingSpelling(word.ending, defaultFormInventory())} (${endingSense(word.ending, word)})` });
+    rows.push({ label: "ending", value: `-${shownEnding(word.ending)} (${endingSense(word.ending, word)})` });
   }
   const bound = boundFront(word);
   if (bound) rows.push({ label: "bound", value: bound });
@@ -387,7 +392,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
       rows.push({ label: "right", value: family.rightRoots.join(" · ") });
     }
     if (family.reachVowel) rows.push({ label: "reach", value: family.reachVowel });
-    if (family.part) rows.push({ label: "part", value: roleSpelling(family.part, defaultFormInventory()) });
+    if (family.part) rows.push({ label: "part", value: shownRole(family.part) });
     if (family.hook) rows.push({ label: "hook", value: extraNounCode(family.hook) });
     if (family.stanceVowel) rows.push({ label: "stance", value: family.stanceVowel });
   } else if (family.kind === "number") {

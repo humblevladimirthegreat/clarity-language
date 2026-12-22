@@ -264,7 +264,7 @@ class Builder {
     this.frameBadges.set(node, frames);
     frames.push(frame);
     // fallback: a map given no tables reads the default spellings, as every engine does
-    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory()));
+    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory())); // default inventory: no tables given, so the words are the tree's
   }
 
   /** A top-level frame's index in the node's badges, or -1 (a frame nested in another has no index of its own). */
@@ -340,7 +340,7 @@ class Builder {
   private list(sink: Sink, list: ListTerm, role: RoleJob | undefined, frames: Frame[]): MapNode[] {
     const members = list.members.flatMap((m) => this.term(sink, m, role));
     // fallback: a map given no tables reads the default spellings, as the engines do
-    const inventory = this.tables?.inventory ?? defaultFormInventory();
+    const inventory = this.tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
     const bracket: Bracket = {
       from: 0,
       to: 0,

@@ -61,6 +61,7 @@ export const DEFAULT_WORD_GRAMMAR: WordGrammar = { parse: peggyParse, SyntaxErro
 export const DEFAULT_WORD_PARSER: WordParser = {
   grammar: DEFAULT_WORD_GRAMMAR,
   get inventory() {
+    // default inventory: the generated parser is built for the default
     return defaultFormInventory();
   },
   words: new Map(),
@@ -77,6 +78,7 @@ const PARSERS = new WeakMap<WordGrammar, Map<string, WordParser>>();
  */
 export function wordParserOf(grammar: WordGrammar, inventory: FormInventory): WordParser {
   const key = hookSetsText(inventory);
+  // default inventory: the generated parser is built for the default
   if (grammar === DEFAULT_WORD_GRAMMAR && key === hookSetsText(defaultFormInventory())) return DEFAULT_WORD_PARSER;
   let parsers = PARSERS.get(grammar);
   if (!parsers) PARSERS.set(grammar, (parsers = new Map()));
@@ -171,7 +173,7 @@ export function parseWordStream(tokens: string[], parser: WordParser = DEFAULT_W
 }
 
 /** Parse words in an utterance (writing spans may contain spaces, found as `inventory` spells them), under `parser`. */
-export function parseWords(input: string, parser: WordParser = DEFAULT_WORD_PARSER, inventory: FormInventory = defaultFormInventory()): MorphWord[] {
+export function parseWords(input: string, parser: WordParser = DEFAULT_WORD_PARSER, inventory: FormInventory = defaultFormInventory()): MorphWord[] { // default inventory: a caller that names none reads the tree's words
   return parseWordStream(scanWordTokens(input, inventory), parser);
 }
 

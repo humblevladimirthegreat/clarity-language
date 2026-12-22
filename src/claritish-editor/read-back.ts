@@ -143,6 +143,7 @@ function closest(word: string, forms: FormIndex): string[] {
 
 /** The endings a suffix is mistakenly given (`sing-xol`), as the tree spells them: concrete, abstract, resume. */
 function suffixEndings(): string[] {
+  // default inventory: the tree's spelling, as the writer types it
   return [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => endingSpelling(ending, defaultFormInventory()));
 }
 

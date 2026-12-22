@@ -213,7 +213,7 @@ export function isAsOfOverlay(word: { overlay?: { kind: string; gloss: string } 
 }
 
 /** A restrictor (restrictors.md): an `/h/` or `/w/` join word of a join series on `-l` or `-m`, or of a one-vowel series on `-r`. */
-function isRestrictor(word: MorphWord, inventory: FormInventory = defaultFormInventory()): boolean {
+function isRestrictor(word: MorphWord): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== ROLE.adverb && pos !== ROLE.nextDescriber) return false;
@@ -254,7 +254,7 @@ export const STAND_IN_SERIES: ReadonlySet<Series> = new Set([SERIES.and, SERIES.
  * back (`darth` / `durth` / …, that same content already said), or a lexicalized name
  * (`-rn`: one vowel on any role letter, `varn` / `darn`, or two vowels on `/v/` or a noun letter, `vaorn` / `daorn`).
  */
-export function standInKind(word: MorphWord, inventory: FormInventory = defaultFormInventory()): StandInKind | undefined {
+export function standInKind(word: MorphWord): StandInKind | undefined {
   if (word.family.kind !== "joinMarker") return undefined;
   if (word.pos === ROLE.joiner || word.pos === ROLE.act || !word.pos) return undefined;
   const { series } = word.family;
@@ -519,7 +519,7 @@ export function createClassifyTables(
   publishedCsv: string,
   overlayCsv: string,
   compoundCsv: string,
-  inventory: FormInventory = defaultFormInventory(),
+  inventory: FormInventory = defaultFormInventory(), // default inventory: tables built for the default, unless the caller names another
   wordParser?: WordParser,
 ): ClassifyTables {
   const publishedRows = parsePublishedCsv(publishedCsv);
@@ -544,7 +544,7 @@ export function createClassifyTablesFromRows(
   publishedRows: PublishedRow[],
   overlayRows: OverlayRow[],
   compoundRows: CompoundRow[],
-  inventory: FormInventory = defaultFormInventory(),
+  inventory: FormInventory = defaultFormInventory(), // default inventory: tables built for the default, unless the caller names another
   wordParser?: WordParser,
 ): ClassifyTables {
   const published = new Map<string, PublishedRow>();
@@ -920,7 +920,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
       return { ...word, ...hostOverlay(word, tables), reading: "ability" };
     },
   },
-  { source: "restrictor", match: (word, tables) => (isRestrictor(word, tables.inventory) ? { ...word, reading: "restrictor" } : undefined) },
+  { source: "restrictor", match: (word) => (isRestrictor(word) ? { ...word, reading: "restrictor" } : undefined) },
   { source: "standIn", match: (word) => (isStandIn(word) ? { ...word, reading: "standIn" } : undefined) },
   {
     source: "standInNamed",

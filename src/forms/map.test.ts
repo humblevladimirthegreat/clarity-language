@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { OverlayRow } from "../lexicon-search.js";
+import { asSpelling } from "./spelling.js";
 import { partIndex } from "./drill-sets.js";
 import { formTableOfSource, formsMap, mapChanges, mapInventory, parseFormsMap, serializeFormsMap, spellingInventory, type SpellingInventory } from "./map.js";
 
@@ -31,7 +32,7 @@ describe("forms map", () => {
     assert.throws(() => formTableOfSource('export const G = { name: "form.g", written: false, members: [] };', "g.ts"), /g\.ts:1 is no form table/);
   });
 
-  const overlay = (senseForm: string, pos: string): OverlayRow => ({ senseForm, pos, kind: "want" }) as OverlayRow;
+  const overlay = (senseForm: string, pos: string): OverlayRow => ({ senseForm: asSpelling(senseForm), pos, kind: "want" }) as OverlayRow;
   const from: SpellingInventory = {
     sets: {
       "closed.turn": { a: "yal", b: "yel", c: "yol" },

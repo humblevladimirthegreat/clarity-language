@@ -239,6 +239,7 @@ export function shortRootGuards(
   const isRoot = (root: string) => staticRoots.has(root) || (root.length === 3 && poolSet.has(root));
   const itemOf = new Map(items.flatMap((item, i) => (item.row.root ? [[item.row.root, i] as const] : [])));
   for (const c of context.compounds) {
+    // default inventory: the compound list spells its hooks as the tree does
     if (isExtraNounHook(asSpelling(c.right), defaultFormInventory())) continue;
     const sides = [c.left, c.right].map((root) => itemOf.get(root) ?? (staticRoots.has(root) ? "static" : null));
     // A member being re-placed as a five-letter root: the five-letter placer checks it.

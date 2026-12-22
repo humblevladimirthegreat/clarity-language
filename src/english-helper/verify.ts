@@ -225,7 +225,7 @@ export function readsOrNoParse(draft: string, tables: ClassifyTables, context: P
 }
 
 /** A side's ending as a learner reads it: `-l` on the concrete sense, `-m` on the abstract one. */
-const sideEnding = (side: Side): string => `-${endingSpelling(side === "concrete" ? ENDING.concrete : ENDING.abstract, defaultFormInventory())}`;
+const sideEnding = (side: Side): string => `-${endingSpelling(side === "concrete" ? ENDING.concrete : ENDING.abstract, defaultFormInventory())}`; // default inventory: the tree's spelling, as a learner reads it
 
 /** An alias draft: `-l` on the concrete sense ← *lucky*: a search word for this root; check the sense */
 function wordLine(w: WordSense, width: number): string {

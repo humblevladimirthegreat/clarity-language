@@ -78,6 +78,7 @@ export function renderSpec(records: SpecRecord[], findings: Finding[], title = "
   const counts = LEVELS.map((level) => `${findings.filter((f) => f.level === level).length} ${level}`).join(", ");
   const body = groups(records).map((g) => {
     const heading = g.topic
+      // default inventory: the tree's spelling, as the report shows it
       ? `<h2>Topic <code lang="x-ageben">${escapeHtml(g.topic.root)}</code> (${escapeHtml(g.topic.gloss)}), ending <code>${escapeHtml(isEnding(g.topic.ending) ? endingSpelling(g.topic.ending, defaultFormInventory()) : g.topic.ending)}</code></h2>`
       : `<h2>No topic</h2>`;
     return `<section class="topic">\n${heading}\n${g.records.map((r) => sentence(r, about(r.id))).join("\n")}\n</section>`;

@@ -354,6 +354,7 @@ export function placeTailRoots(input: TailPlaceInput): TailPlacement {
 export function tailCompounds(compounds: readonly CompoundRow[], rowOfRoot: ReadonlyMap<string, number>, shortRoots: ReadonlySet<string>): TailCompound[] {
   const side = (root: string) => rowOfRoot.get(root) ?? (shortRoots.has(root) ? root : null);
   return compounds.flatMap((c) => {
+    // default inventory: the compound list spells its hooks as the tree does
     if (isExtraNounHook(asSpelling(c.right), defaultFormInventory())) return [];
     const left = side(c.left);
     const right = side(c.right);

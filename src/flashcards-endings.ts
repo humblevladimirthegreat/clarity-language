@@ -38,6 +38,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 /** One cloze blank per ending, each followed by its reading: `{{c1::<code>-l</code>}} <i>settled</i> · …`. */
 export function endingCloze(readings: Readonly<Record<string, string>>): string {
+  // default inventory: the tree's spelling, as the card shows it
   return ENDINGS.map((e, i) => `{{c${i + 1}::<code>-${endingSpelling(e, defaultFormInventory())}</code>}} <i>${escapeHtml(readings[e]!)}</i>`).join(" · ");
 }
 

@@ -88,6 +88,7 @@ export function rewriteParsedWord(
   // A hook prefix on a hook-compound citation (`guexowurelul`) parses its stem as one long root: move the left root.
   if (family.xFamily === "hookPrefix" && family.rightRoots?.length === 1 && !map.has(family.rightRoots[0]!)) {
     const stem = family.rightRoots[0]!;
+    // default inventory: a citation of the tree, spelled as the tree spells it
     const parts = parseHookCompoundCite(`${stem}${word.ending ? endingCode(word.ending) : ""}`, defaultFormInventory());
     const next = parts && map.get(parts.leftRoot);
     if (next) return spliceRoots(word, [stem], [`${next}${stem.slice(parts.leftRoot.length)}`]);
@@ -108,6 +109,7 @@ export function rewriteParsedWord(
  * mapped without its last letter as a root is: `owurolao` → `owurolae`). `undefined` when the word is not one.
  */
 function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>): string | null | undefined {
+  // default inventory: a word of the tree, spelled as the tree spells it
   const parts = hookCompoundFromMorph(word, defaultFormInventory());
   if (!parts) {
     return undefined;
@@ -137,6 +139,7 @@ function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>):
 /** A hook-compound resume spells the whole stem (`vowogalar` of *enter*): its left root moves. */
 function hookResumeStem(word: MorphWord, stem: string, map: ReadonlyMap<string, string>): string | undefined {
   if (word.ending !== ENDING.resume) return undefined;
+  // default inventory: a citation of the tree, spelled as the tree spells it
   const parts = parseHookCompoundCite(`${stem}${endingCode(ENDING.concrete)}`, defaultFormInventory());
   const next = parts && map.get(parts.leftRoot);
   return next ? `${next}${stem.slice(parts.leftRoot.length)}` : undefined;

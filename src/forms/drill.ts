@@ -291,6 +291,7 @@ const contentWordSets = new Map<string, boolean>();
 function contentWordSet(set: string): boolean {
   let known = contentWordSets.get(set);
   if (known === undefined) {
+    // default inventory: the set as the tree spells it, before any trade
     const inventory = defaultFormInventory();
     const byJob = set.startsWith("parser.") ? membersByJob(inventory, set) : {};
     const jobs = Object.keys(byJob);
@@ -418,6 +419,7 @@ export function hasUnreadWord(text: string): boolean {
  * no reading tells apart; the drill leaves the text out.
  */
 export function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
+  // default inventory: the text is the tree's, read before the trade respells it
   return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(asSpelling(next), inventory) !== undefined && actWordJob(asSpelling(word), defaultFormInventory()) === undefined);
 }
 

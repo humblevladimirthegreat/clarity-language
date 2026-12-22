@@ -194,7 +194,7 @@ function onScale(kind: string): boolean {
 export type WordContext = { overlayKind?: string; pointBack?: true };
 
 /** An ending as a learner sees it. */
-const shown = (ending: Ending): string => endingSpelling(ending, defaultFormInventory());
+const shown = (ending: Ending): string => endingSpelling(ending, defaultFormInventory()); // default inventory: the tree's spelling, as the card shows it
 
 /** The ending's line, or none when no rule covers it. */
 function endingLine(ending: Ending, pos: string | undefined, host: Pick<PublishedRow, "abstract"> | undefined, context: WordContext): LetterLine | undefined {

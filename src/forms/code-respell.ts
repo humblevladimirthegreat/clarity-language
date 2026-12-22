@@ -99,6 +99,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   };
   // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
   // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.
+  // default inventory: the words in codes are built for the default, which spells each as its code
   for (const set of Object.keys(defaultFormInventory().sets)) {
     if (!(set.startsWith("closed.") || WHOLE_WORD_PARSER_SETS.has(set)) || rowSets.has(set)) continue;
     for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
@@ -143,6 +144,7 @@ function sameCodeRows(a: CodeRows, b: CodeRows): boolean {
  * fills, gloss-inverse.ts) is built once for them all.
  */
 export function codeTables(tables: ClassifyTables): ClassifyTables {
+  // default inventory: tables built for the default hold codes already
   if (tables.inventory === defaultFormInventory()) return tables;
   let codes = codeTablesOf.get(tables);
   if (codes) return codes;
@@ -173,6 +175,7 @@ const spellersOf = new WeakMap<ClassifyTables, Speller | null>();
 function spellerOf(tables: ClassifyTables): Speller | null {
   let speller = spellersOf.get(tables);
   if (speller !== undefined) return speller;
+  // default inventory: tables built for the default hold codes already
   const to = tables.inventory === defaultFormInventory() ? DEFAULT_INVENTORY : respellerInventory(tables.inventory, codeTables(tables).overlays.values());
   speller = isDefaultInventory(to) ? null : { to, spelled: new Map() };
   spellersOf.set(tables, speller);

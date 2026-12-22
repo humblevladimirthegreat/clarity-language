@@ -211,7 +211,7 @@ const MARKER_IDENTITY: Readonly<Record<NumberMarkerJob, string>> = {
 };
 
 /** Writing / speech number markers that share referential identity. */
-export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string {
+export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory = defaultFormInventory()): string { // default inventory: a caller that names none reads the tree's words
   const job = markerJob(marker, inventory);
   return job ? MARKER_IDENTITY[job] : "label";
 }
@@ -1034,7 +1034,7 @@ function buildResolve(
   // An aside's words start from what passes in where the aside sits (spans.md#asides-th); a text or a cite from nothing.
   const ctx: Ctx = {
     // fallback: a resolve given no tables reads the default spellings, as every engine does
-    inventory: tables?.inventory ?? defaultFormInventory(),
+    inventory: tables?.inventory ?? defaultFormInventory(), // default inventory: no tables given, so the words are the tree's
     ...(cite ? { cite } : {}),
     antecedents: [...(seed?.antecedents ?? [])],
     landmarks: [...(seed?.landmarks ?? [])],

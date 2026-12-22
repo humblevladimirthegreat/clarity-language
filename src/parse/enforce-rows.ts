@@ -576,7 +576,7 @@ export function unitRole(unit: Unit): Pos | undefined {
 }
 
 /** The roles a count's error names, as the page spells them (`z + d`). */
-const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => roleSpelling(role, defaultFormInventory())).join(" + ");
+const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => roleSpelling(role, defaultFormInventory())).join(" + "); // default inventory: the tree's spelling, as the error shows it
 
 /**
  * What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more

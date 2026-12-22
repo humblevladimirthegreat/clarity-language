@@ -260,7 +260,9 @@ const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they",
  * common noun's root on **-l**. Undefined when none applies, so the row keeps its pattern.
  */
 function holderNoun(data: HelperData, owner: TaggedTerm, earlier: readonly TaggedTerm[]): string | undefined {
+  // default inventory: the tree's spelling, as the suggestion shows it
   if (LISTENER_WORDS.has(owner.normal)) return memberSpelling("closed.pronoun", "listener", defaultFormInventory());
+  // default inventory: the tree's spelling, as the suggestion shows it
   if (stanceOwner(owner) === "we") return memberSpelling("closed.pronoun", "youAndMe", defaultFormInventory());
   if (RESUMED_WORDS.has(owner.normal)) {
     const name = [...earlier].reverse().map((t) => (t.proper ? nameRoot(data, t) : undefined)).find(Boolean);
@@ -374,6 +376,7 @@ function spellJoinVowel(data: HelperData, job: JobSuggestion, terms: readonly Ta
   if (!job.link.startsWith(JOINS_PAGE) || !/^[aeiou]{1,2}$/.test(job.form)) return;
   const vowel = job.form;
   const ending = M_JOIN_VOWELS.has(vowel) ? ENDING.abstract : ENDING.concrete;
+  // default inventory: the tree's spelling, as the suggestion shows it
   job.form = `role letter + ${vowel} + -${endingSpelling(ending, defaultFormInventory())}`;
   let k = end;
   while (k < terms.length && (ARTICLES.has(terms[k]!.normal) || BEFORE_ITEM.has(terms[k]!.cls))) k++;

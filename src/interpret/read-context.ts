@@ -537,7 +537,7 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const values = wordValues(word);
   const family = word.family;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  const inventory = tables?.inventory ?? defaultFormInventory();
+  const inventory = tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
   if (family.kind === "hook") gloss = hookLabel(word.raw, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);

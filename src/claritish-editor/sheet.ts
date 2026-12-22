@@ -74,6 +74,7 @@ function headerEnglish(header: string): string {
 
 /** A filled ref value as the sheet writes it: an ending's job (`concrete`) as its tag, the tree's spelling (`-l`); any other value as it is. */
 function sheetText(value: string): string {
+  // default inventory: the tree's spelling, as the cheat sheet shows it
   return isEnding(value) ? `-${endingSpelling(value, defaultFormInventory())}` : value;
 }
 

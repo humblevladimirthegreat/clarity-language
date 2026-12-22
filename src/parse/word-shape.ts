@@ -10,6 +10,7 @@
 import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
+import { asSpelling } from "../forms/spelling.js";
 import { type DataForms, FORM_TABLES, formsByJob } from "../forms/tables.js";
 import { bodyMatches } from "./number-body.js";
 import type { LexWord } from "./types.js";
@@ -107,7 +108,7 @@ function bodyEnds(text: string, from: number, body: NumberBody): number[] {
   const ends: number[] = [];
   for (let end = from + 1; end <= text.length; end++) {
     const stem = parseNumberStem(text.slice(from, end));
-    if (stem && bodyMatches(body, { raw: text, family: { kind: "number", stem } } as LexWord)) ends.push(end);
+    if (stem && bodyMatches(body, { raw: asSpelling(text), family: { kind: "number", stem } } as LexWord)) ends.push(end);
   }
   return ends;
 }

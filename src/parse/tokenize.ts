@@ -51,7 +51,7 @@ const loneRoleLetters = perInventory((inventory): ReadonlySet<string> => {
 });
 
 /** Split utterance text into Peggy words and peeled surface atoms, its role letters and spans as `inventory` spells them. */
-export function segmentUtterance(text: string, inventory: FormInventory = defaultFormInventory()): TokenizeSegment[] {
+export function segmentUtterance(text: string, inventory: FormInventory = defaultFormInventory()): TokenizeSegment[] { // default inventory: a caller that names none reads the tree's words
   const roleLetter = loneRoleLetters(inventory);
   const trimmed = lowerNative(text.trim());
   if (!trimmed) return [];

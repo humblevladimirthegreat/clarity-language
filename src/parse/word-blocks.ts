@@ -173,6 +173,7 @@ let defaultBlocksText: string | undefined;
 
 /** True when `inventory` writes every generated block as the default inventory does, so the generated parser reads its words. */
 export function spellsWordsAsDefault(inventory: FormInventory): boolean {
+  // default inventory: the generated parser is built for the default
   const base = defaultFormInventory();
   if (inventory === base) return true;
   defaultBlocksText ??= wordBlocksText(base);

@@ -76,6 +76,7 @@ function hookPart(set: string, word: LexWord, tables?: SlotTables): string | und
   const job = hookMembersOf(word)?.[key];
   if (job === undefined) return undefined;
   const source = HOOK_MEMBER_SETS[key];
+  // default inventory: an inventory without the set trades none of its members, so each keeps the tree's spelling
   const inventory = tables?.inventory && Object.hasOwn(tables.inventory.sets, source) ? tables.inventory : defaultFormInventory();
   return formOfJob(inventory, source, job);
 }
@@ -97,6 +98,7 @@ function codePartReader(row: CodeSetRow): (word: LexWord, tables?: SlotTables) =
     // which no member's spelling matches.
     case "rootEnding":
       return (word, tables) => {
+        // default inventory: an inventory without the set trades none of its members, so each keeps the tree's spelling
         const inventory = tables?.inventory && Object.hasOwn(tables.inventory.sets, row.set) ? tables.inventory : defaultFormInventory();
         if (word.pronoun !== undefined) return formOfJob(inventory, "closed.pronoun", word.pronoun);
         if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
@@ -176,6 +178,7 @@ function memberRoot(slot: Slot, tables?: SlotTables): string {
   const inventory = tables?.inventory;
   const set = slot.set!;
   // A set keyed by job (expand.ts `isKeyedByJob`): the root is the member's job, spelled as the inventory spells it.
+  // default inventory: an inventory without the set trades none of its members, so each keeps the tree's spelling
   if (isKeyedByJob(set)) return formOfJob(inventory && Object.hasOwn(inventory.sets, set) ? inventory : defaultFormInventory(), set, slot.root!);
   if (!inventory || !Object.hasOwn(inventory.sets, set)) return slot.root!;
   const job = jobOfCodeIn(set, asCode(slot.root!));

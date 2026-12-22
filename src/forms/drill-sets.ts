@@ -87,6 +87,7 @@ const SLOT_ORDER: readonly PartSlot[] = [
  * names the hooks' members, and a hooked join's hook is no sense.
  */
 export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
+  // default inventory: the drill plans its trades from the tree's spellings
   const inventory = defaultFormInventory();
   if (!set.startsWith("parser.") || !Object.hasOwn(inventory.sets, set)) return undefined;
   if (Object.keys(membersByJob(inventory, set)).some((job) => spellingRoot(inventory, set, job).set !== set)) return undefined;
@@ -125,6 +126,7 @@ function measureOne(set: string, members: readonly string[], index: PartIndex): 
 
 /** Whether every member of an inventory set is spelled by the set itself (no `same`). */
 function spellsOwn(set: string): boolean {
+  // default inventory: the drill plans its trades from the tree's spellings
   const inventory = defaultFormInventory();
   return Object.hasOwn(inventory.sets, set) && Object.keys(membersByJob(inventory, set)).every((job) => spellingRoot(inventory, set, job).set === set);
 }
@@ -210,6 +212,7 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
  * that reads it (`reads.classKey` `ending:<member>`), else the first whose slot gives it alone, else the set.
  */
 export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
+  // default inventory: the drill plans its trades from the tree's spellings
   const inventory = defaultFormInventory();
   // A slot's ending as the default inventory spells it, the spelling the set's members are compared in.
   const codeOf = (ending: string): string => {
@@ -241,7 +244,7 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
  * moves the joiner's letter while every linker still starts with it. Held back in each set whose member has that
  * spelling root whole, named with the tables that cut it.
  */
-export function cutStartMembers(inventory: FormInventory = defaultFormInventory()): HeldBack[] {
+export function cutStartMembers(inventory: FormInventory = defaultFormInventory()): HeldBack[] { // default inventory: the drill plans its trades from the tree's spellings
   const rootRef = (root: SpellingRoot) => `${root.set}.${root.job}`;
   const cutBy = new Map<string, Set<string>>();
   for (const table of FORM_TABLES) {
@@ -277,7 +280,7 @@ const SAME_WORD_QUOTE = "Both writings name the same word, so the choice changes
  * so an inventory, which spells what is said, holds no written glyph, and a cycle through one would spell a spoken form
  * as a symbol. The spoken members trade among themselves. Named with the row that cites the shorthand's sameness.
  */
-export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] {
+export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] { // default inventory: the drill plans its trades from the tree's spellings
   const letters = Object.values(membersByJob(inventory, "form.letter"));
   const writtenSets = new Set<string>(FORM_TABLES.filter((table) => table.written).map((table) => table.name));
   const lettered = (member: string) => letters.some((letter) => member.includes(letter));
@@ -316,6 +319,7 @@ export function cycleOf(members: readonly string[]): Map<string, string> {
  * cut off its start and none off its end; undefined when the members' roots differ so.
  */
 function rootSetOf(set: string): { set: string; start: string } | undefined {
+  // default inventory: the drill plans its trades from the tree's spellings
   const inventory = defaultFormInventory();
   if (!Object.hasOwn(inventory.sets, set)) return undefined;
   const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
@@ -386,7 +390,7 @@ const ROLE_LETTERS = "form.roleLetter";
  * first letters, so no spelling is new, and a table that cuts the letter off such a word (`parser.LINKER_ENGLISH`)
  * still finds it there. Empty for a trade of anything but role letters.
  */
-export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> {
+export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> { // default inventory: the drill plans its trades from the tree's spellings
   const out = new Map<string, Map<Spelling, Spelling>>();
   if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
   const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
