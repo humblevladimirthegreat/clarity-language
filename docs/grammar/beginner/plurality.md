@@ -32,51 +32,51 @@ English *they* and *the Smiths* often mean a named person plus people around the
 ### Associative group (`-x`{data-form=form.roleLetter.joiner}) {#associative}
 <!-- Agent summary: no `-x`{data-form=form.roleLetter.joiner} → one person or thing; `-x`{data-form=form.roleLetter.joiner} after the ending = the set built on the word. On a referent (name, resume, role pointer) = the anchor + its associates; on a kind (first mention `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam}) = some of the kind. Name `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = the anchor + nearby associates (family, coworkers, unit, household), unlisted, set by the conversation and situation: `zazozon vowurol.` = Azozon walks; `zazozonx vowurol.` = Azozon and associates walk. A group with its own name (*Team Alpha*) = one named thing → plain `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = that group as anchor + the people around it. Resume `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = the earlier one as anchor: a prior group, or a prior person + associates (`zazozor` Azozon alone, `zazozorx` Azozon and associates); role pointer `-x`{data-form=form.roleLetter.joiner} the same (`zazozon vowurol. zwuzerx vehohel.`). Exception: a pointer `-x`{data-form=form.roleLetter.joiner} over a part that held a joined list = the whole list as one group. Kind `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=form.wordMark.approximateSeam} = indefinite group: a set of that kind in this situation, no anchor, no associates (`zogozel vehohel.` = a cat sits; `zogozelx vehohel.` = some cats sit; `zazozon dobevamx vayebel.` = sees some problems); never the kind in general. `-x`{data-form=form.roleLetter.joiner} goes on the word whose group it is, in any role (`balazunx`). Cue: `-x`{data-form=form.roleLetter.joiner} ≈ the set built on the word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associative | rows 9db11e7fdaa4 | prose 8a7ba0b16892 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #associative | rows f00a839e563d | prose 8a7ba0b16892 | confirmed by agent 2026-12-22, prose unchanged
 rows: 9 (src/grammar/plurality.ts)
-row word.plural.z | word | allowed
+row word.plural.subject | word | allowed
   slot: z
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol. ; zanalx gerulol. ; zogozelx gragel
-row word.plural.d | word | allowed
+row word.plural.object | word | allowed
   slot: d
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#person-role-x
   accept: zazozon dodozelx vayebel.
   teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel. ; zazozon duwenx vayebel. ; zazozon dawanx vayebel.
-row word.plural.b | word | allowed
+row word.plural.extraNoun | word | allowed
   slot: b
   reads: label | key word:plural
   also cites: plurality.md#associative, plurality.md#associative
   accept: zazozon vezuyol balazunx.
   teach: zazozon vezuyol balazunx.
-row word.plural.v | word | allowed
+row word.plural.verb | word | allowed
   slot: v
   reads: label | key word:plural
   also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, universals-domains.md#universals-domains-generics
   accept: zazozonx vozuyelx.
   teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx. ; zahelan vozuyelx. ; zazozon zalazun zal dogozelx gragel vayebel. ; zazozon zalazun zal dogozelx gragel vayebelx. ; zual gogozel vehohelx.
-row word.plural.g | word | allowed
+row word.plural.adjective | word | allowed
   slot: g
   reads: label | key word:plural
   also cites: collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonalx garolemx.
   teach: zavonalx garolemx.
-row word.plural.y | word | allowed
+row word.plural.act | word | allowed
   slot: y
   reads: label | key word:plural
   also cites: collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yazozonx.
   teach: yazozonx. ; yogozenx. ; yawanx. ; yazozon. yazozorx.
-row word.plural.x | word | allowed
+row word.plural.joiner | word | allowed
   slot: x
   reads: label | key word:plural
   also cites: topic.md#topic-groups, topic.md#topic-groups
   accept: xazozonx zazozon vowurol.
   teach: xodozelx zazozon dalen vayebel.
-row word.plural.th | word | allowed
+row word.plural.stance | word | allowed
   slot: th
   reads: label | key word:plural
   also cites: holder.md#naming-a-holder

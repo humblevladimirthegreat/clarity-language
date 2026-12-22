@@ -293,9 +293,9 @@ describe("sameReadings: the default tables", () => {
   it("a speaker attitude and a first-mention noun: the earlier covers the later (feelings.md#speaker-attitude)", () => {
     const order = (text: string): string[] => readText(text, tables)[0]!.order.map((o) => `${o.over.key}>${o.under.key}`);
     // *There is a jar, and I doubt it was found*: the new member comes first and covers the attitude.
-    assert.deepEqual(order("dadal thevemem vumewel."), ["slot:newMember>slot:th"]);
+    assert.deepEqual(order("dadal thevemem vumewel."), ["slot:newMember>slot:stance"]);
     // *I doubt that a jar was found*: the attitude comes first and covers the new member.
-    assert.deepEqual(order("thevemem dadal vumewel."), ["slot:th>slot:newMember"]);
+    assert.deepEqual(order("thevemem dadal vumewel."), ["slot:stance>slot:newMember"]);
   });
 });
 

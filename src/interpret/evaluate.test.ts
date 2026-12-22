@@ -88,7 +88,7 @@ describe("evaluate: a condition (causation.md#if)", () => {
   it("a conditional prohibition stays beyond (bounded-evaluator: non-goals)", async () => {
     const t = toy();
     const r = await turns(t, "yul vowurol thohem blarl zalazun vehohel.");
-    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:th"]]]);
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:stance"]]]);
     assert.equal(t.calls.length, 0);
   });
 
@@ -134,7 +134,7 @@ describe("evaluate: clause joins (clause-sequence.md)", () => {
   it("xen does not catch beyond: a hosted-noun condition is found before anything runs", async () => {
     const t = toy();
     const r = await turns(t, "yol vowurol thohem blerulal xen vehohel.");
-    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:th"]]]);
+    assert.deepEqual([r.outcome, r.beyond.map((p) => [p.kind, p.name])], ["beyond", [["frame", "hinge:overlay:clause_hinge:stance"]]]);
     assert.equal(t.calls.length, 0);
   });
 

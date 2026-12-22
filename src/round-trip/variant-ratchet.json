@@ -69,7 +69,7 @@
 
   "lexReading:number": 1,
 
-  "lexReading:number:th": 0,
+  "lexReading:number:stance": 0,
 
   "lexReading:restrictor": 20,
 
@@ -79,9 +79,9 @@
 
   "lexReading:standInBack": 1,
 
-  "overlay:attempt:h": 1,
+  "overlay:attempt:adverb": 1,
 
-  "overlay:cause:th": 0,
+  "overlay:cause:stance": 0,
 
   "overlay:clause_hinge:*:after": 1,
 
@@ -93,33 +93,33 @@
 
   "overlay:clause_hinge:*:while": 1,
 
-  "overlay:clause_hinge:th": 7,
+  "overlay:clause_hinge:stance": 7,
 
-  "overlay:evidential:th": 10,
+  "overlay:evidential:stance": 10,
 
-  "overlay:exchange:h": 1,
+  "overlay:exchange:adverb": 1,
 
-  "overlay:former_climate:h": 7,
+  "overlay:former_climate:adverb": 7,
 
-  "overlay:likeness:h": 0,
+  "overlay:likeness:adverb": 0,
 
-  "overlay:locative:h": 1,
+  "overlay:locative:adverb": 1,
 
-  "overlay:may:th": 4,
+  "overlay:may:stance": 4,
 
-  "overlay:mirative:th": 2,
+  "overlay:mirative:stance": 2,
 
-  "overlay:notional:th": 2,
+  "overlay:notional:stance": 2,
 
-  "overlay:of_relation:h": 0,
+  "overlay:of_relation:adverb": 0,
 
-  "overlay:phasal:h": 3,
+  "overlay:phasal:adverb": 3,
 
-  "overlay:plan:th": 0,
+  "overlay:plan:stance": 0,
 
-  "overlay:residue:h": 4,
+  "overlay:residue:adverb": 4,
 
-  "overlay:want:th": 0,
+  "overlay:want:stance": 0,
 
   "reading:greeting": 0,
 
@@ -147,9 +147,9 @@
 
   "slot:tag": 2,
 
-  "slot:th": 4,
+  "slot:stance": 4,
 
-  "unit:h": 4,
+  "unit:adverb": 4,
 
   "unit:linker": 0,
 

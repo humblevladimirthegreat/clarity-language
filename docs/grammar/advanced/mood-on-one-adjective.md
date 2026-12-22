@@ -31,7 +31,7 @@ Inbound links: npm run page-refs -- mood-on-one-adjective.md
 <a id="mood-on-adjective"></a>
 <!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree. The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mood-on-one-adjective | rows e489885d8f5d | prose e2a5401e0ef6 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #mood-on-one-adjective | rows 85bd2693d957 | prose e2a5401e0ef6 | confirmed by agent 2026-12-22, prose unchanged
 rows: 5 (src/grammar/knowing/moods.ts)
 form wevum = MEMORY | job memory | set overlay.evidential
 form wevul = MEMORY.strong | job memoryStrong | set overlay.evidential
@@ -62,34 +62,34 @@ form womar = MAY-who-knows | job mayWhoKnows | set overlay.may
 form weyum = NOTIONAL | job notional | set overlay.notional
 form weyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
 form weyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
-row overlay.evidential.w | word | allowed | each member of overlay.evidential
+row overlay.evidential.nextDescriber | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
-  reads: frame:stance | family stance | reach adjective | key overlay:evidential:w
+  reads: frame:stance | family stance | reach adjective | key overlay:evidential:nextDescriber
   also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon wevum guzemel vezuvel. ; zazozon dahobal wevum gerulol vayebel.
-row overlay.residue.w | word | allowed
+row overlay.residue.nextDescriber | word | allowed
   slot: w root residue {overlay.residue}
-  reads: frame:residue | family residue | reach adjective | key overlay:residue:w
+  reads: frame:residue | family residue | reach adjective | key overlay:residue:nextDescriber
   also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon waram gadamul vowurol.
   teach: zazozon waram gadamul vowurol.
-row overlay.former.w | word | allowed
+row overlay.former.nextDescriber | word | allowed
   slot: w root former {overlay.formerClimate}
-  reads: frame:residue | family residue | reach adjective | key overlay:former_climate:w
+  reads: frame:residue | family residue | reach adjective | key overlay:former_climate:nextDescriber
   also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal welam gerulol vayebel.
   teach: zazozon dahobal welam gerulol vayebel.
-row overlay.may.w | word | allowed | each member of overlay.may
+row overlay.may.nextDescriber | word | allowed | each member of overlay.may
   slot: w {overlay.may}
-  reads: frame:stance | family stance | reach adjective | key overlay:may:w
+  reads: frame:stance | family stance | reach adjective | key overlay:may:nextDescriber
   also cites: mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon dahobal wohevem womam gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
-row overlay.notional.w | word | allowed | each member of overlay.notional
+row overlay.notional.nextDescriber | word | allowed | each member of overlay.notional
   slot: w {overlay.notional}
-  reads: frame:notional | family notional | reach adjective | key overlay:notional:w
+  reads: frame:notional | family notional | reach adjective | key overlay:notional:nextDescriber
   also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon dahobal weyum gerulol vayebel.

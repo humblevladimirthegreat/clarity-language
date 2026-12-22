@@ -288,9 +288,9 @@ export type Term =
 /**
  * A word of a cite whose words are no sentence (spans.md#writing: "Ahelan sang the words “Onuren Alazun.”"), in
  * written order: its spelling, the quoted words being exact, or an aside among them (`th(hugowul)`), the quoted
- * speaker's remark, with its letter and its own readings (span-nesting.md#nesting).
+ * speaker's remark, with its role and its own readings (span-nesting.md#nesting).
  */
-export type FragmentPart = { spelling: string } | { aside: string; readings: Reading[] };
+export type FragmentPart = { spelling: string } | { aside: Pos; readings: Reading[] };
 
 /** What a link points by: a pronoun's antecedent, a linker's earlier sentence, an answer's blank, and the rest (interpreter.md#links). */
 export type LinkKind =

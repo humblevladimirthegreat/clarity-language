@@ -165,7 +165,7 @@ export type MeaningTerm =
   | { kind: "quote"; readings: MeaningReading[]; fragment?: MeaningFragmentPart[]; frames?: MeaningFrame[] };
 
 /** A word of a cite whose words are no sentence (interpret/types.ts `FragmentPart`): its spelling, or an aside with its letter. */
-export type MeaningFragmentPart = { spelling: string } | { aside: string; readings: MeaningReading[] };
+export type MeaningFragmentPart = { spelling: string } | { aside: RoleJob; readings: MeaningReading[] };
 
 /** A link from the reading to something outside its claim (an anaphor, an answer, a tag, a discourse hook …): its kind, key and what it names. */
 export type MeaningLink = {
@@ -483,6 +483,6 @@ export function qualityCan(predicate: readonly MeaningTerm[]): MeaningTerm | und
   const able = detail!.frames?.length === 1 && detail!.frames[0]!.family === "ability" ? detail!.frames[0]! : undefined;
   const plain = (detail!.key === "slot:adj" || detail!.key === "xFamily:ability") && !detail!.hosted && !detail!.details?.length && !detail!.content?.length;
   if (!able || !plain || !able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return undefined;
-  const values = { ending: term.values["ending"]!, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  const values = { ending: term.values["ending"]!, pos: ROLE.verb, stanceVowel: able.values["stanceVowel"] };
   return { ...term, details: [], frames: [{ family: "ability", key: "xFamily:ability", values }] };
 }

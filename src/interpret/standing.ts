@@ -126,7 +126,7 @@ const sourced = (frame: Frame): boolean => glossBase(frame) === "REPORTED" && !!
  * so no order pairs them (evidentiality.md#hand-depth).
  */
 const afterSource = (frame: Frame, reading: Reading): boolean =>
-  reading.frames.includes(frame) && reading.frames.some((f) => f.key === "overlay:evidential:th" && sourced(f));
+  reading.frames.includes(frame) && reading.frames.some((f) => f.key === "overlay:evidential:stance" && sourced(f));
 
 /** The reasoned channels, which take grounds after `blarl`: CLUES, PATTERN, DEDUCED (evidentiality.md#evidence-clause). */
 const reasoned = (frame: Frame): boolean => ["CLUES", "PATTERN", "DEDUCED"].includes(glossBase(frame));
@@ -160,47 +160,47 @@ export const STANDING: readonly StandingRow[] = [
   // say
   { name: "say", family: "say", key: "wordFamily:say", does: "ruled", anchors: ["permission-consent.md#say-words"], why: "A say word tells who has a say over an act and what they say, not that the act happens." },
   // stance
-  { name: "stance.may", family: "stance", key: "overlay:may:th", does: "possible", anchors: ["knowing.md#may"], why: "MAY says the claim could be so, not that it is." },
-  { name: "stance.may.content", family: "stance", key: "overlay:may:th", place: "content", does: "possible", anchors: [BOXES, "knowing.md#may"], why: "A telling that may have happened says nothing about its `darl` content as so." },
-  { name: "stance.sourced", family: "stance", key: "overlay:evidential:th", when: sourced, does: "told", anchors: ["evidentiality.md#source"], why: "REPORTED with a `bl-` source passes the claim on from that source: it is the source's." },
-  { name: "stance.channel", family: "stance", key: "overlay:evidential:th", when: (f) => !sourced(f), does: "transparent", anchors: ["evidentiality.md#evidentiality"], why: "A channel says how you know the claim, which you still make." },
-  { name: "stance.grounds", family: "stance", key: "overlay:evidential:th", place: "content", when: reasoned, does: "transparent", anchors: ["evidentiality.md#evidence-clause"], why: "The grounds after a reasoned channel's `blarl` are asserted." },
-  { name: "stance.hand-depth", family: "stance", key: "lexReading:number:th", when: afterSource, does: "transparent", anchors: ["evidentiality.md#hand-depth"], why: "A hand count after a source says how many hands the report passed through, not whether it holds." },
+  { name: "stance.may", family: "stance", key: "overlay:may:stance", does: "possible", anchors: ["knowing.md#may"], why: "MAY says the claim could be so, not that it is." },
+  { name: "stance.may.content", family: "stance", key: "overlay:may:stance", place: "content", does: "possible", anchors: [BOXES, "knowing.md#may"], why: "A telling that may have happened says nothing about its `darl` content as so." },
+  { name: "stance.sourced", family: "stance", key: "overlay:evidential:stance", when: sourced, does: "told", anchors: ["evidentiality.md#source"], why: "REPORTED with a `bl-` source passes the claim on from that source: it is the source's." },
+  { name: "stance.channel", family: "stance", key: "overlay:evidential:stance", when: (f) => !sourced(f), does: "transparent", anchors: ["evidentiality.md#evidentiality"], why: "A channel says how you know the claim, which you still make." },
+  { name: "stance.grounds", family: "stance", key: "overlay:evidential:stance", place: "content", when: reasoned, does: "transparent", anchors: ["evidentiality.md#evidence-clause"], why: "The grounds after a reasoned channel's `blarl` are asserted." },
+  { name: "stance.hand-depth", family: "stance", key: "lexReading:number:stance", when: afterSource, does: "transparent", anchors: ["evidentiality.md#hand-depth"], why: "A hand count after a source says how many hands the report passed through, not whether it holds." },
   // holder
   { name: "holder", family: "holder", key: "xFamily:holder", does: "view", anchors: ["holder.md#naming-a-holder", "holder.md#what-the-holder-covers"], why: "A named holder makes what it covers the holder's view." },
   // hinge: the outcome (own) and the condition (content), per gloss
-  { name: "hinge.if.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: hinge("if"), does: "conditional", anchors: ["causation.md#if"], why: "Whenever the condition holds, the outcome holds too; neither is claimed." },
-  { name: "hinge.if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("if"), does: "supposed", anchors: ["causation.md#if"], why: "*If* does not claim that the condition is a fact." },
-  { name: "hinge.only-if-iff.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: hinge("only-if", "iff"), does: "conditional", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "*Only if* and *iff* tie the outcome to the condition; neither is claimed." },
-  { name: "hinge.only-if-iff.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: hinge("only-if", "iff"), does: "supposed", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "None of *if*, *only if* and *iff* claims that the condition is a fact." },
-  { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
-  { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
-  { name: "hinge.only-because.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* narrows the reason, not the outcome: the outcome is stated." },
-  { name: "hinge.only-because.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* says the outcome needs the condition, and the condition is a fact." },
-  { name: "hinge.although.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "*Although* states the outcome against the obstacle." },
-  { name: "hinge.although.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "`thezem blarl` alone takes the obstacle as a fact." },
-  { name: "hinge.even-if.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: evenIf, does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With *even if* the outcome holds either way." },
-  { name: "hinge.even-if.condition", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: evenIf, does: "supposed", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With `thohem` after `thezem`, you don't claim the condition." },
-  { name: "hinge.so-that.outcome", family: "hinge", key: "overlay:clause_hinge:th", when: (f) => f.values["gloss"] === "so-that", does: "transparent", anchors: ["dependents.md#hinges"], why: "*So that* states the act and names what it aims at." },
-  { name: "hinge.so-that.aim", family: "hinge", key: "overlay:clause_hinge:th", place: "content", when: (f) => f.values["gloss"] === "so-that", does: "aimed", anchors: ["dependents.md#hinges"], why: "Unlike *because*, *so that* doesn't claim the aimed outcome happened." },
+  { name: "hinge.if.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: hinge("if"), does: "conditional", anchors: ["causation.md#if"], why: "Whenever the condition holds, the outcome holds too; neither is claimed." },
+  { name: "hinge.if.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: hinge("if"), does: "supposed", anchors: ["causation.md#if"], why: "*If* does not claim that the condition is a fact." },
+  { name: "hinge.only-if-iff.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: hinge("only-if", "iff"), does: "conditional", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "*Only if* and *iff* tie the outcome to the condition; neither is claimed." },
+  { name: "hinge.only-if-iff.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: hinge("only-if", "iff"), does: "supposed", anchors: ["causation.md#only-if", "because-and-iff.md#closed-hinges"], why: "None of *if*, *only if* and *iff* claims that the condition is a fact." },
+  { name: "hinge.because.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Because* states the outcome and gives its reason." },
+  { name: "hinge.because.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: (f, r) => f.values["gloss"] === "because" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "`thahum` claims the condition as the reason, a fact." },
+  { name: "hinge.only-because.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* narrows the reason, not the outcome: the outcome is stated." },
+  { name: "hinge.only-because.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: onlyBecause, does: "transparent", anchors: ["because-and-iff.md#choosing-a-hinge"], why: "*Only because* says the outcome needs the condition, and the condition is a fact." },
+  { name: "hinge.although.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "*Although* states the outcome against the obstacle." },
+  { name: "hinge.although.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: (f, r) => glossBase(f) === "although" && lone(f, r), does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "`thezem blarl` alone takes the obstacle as a fact." },
+  { name: "hinge.even-if.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: evenIf, does: "transparent", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With *even if* the outcome holds either way." },
+  { name: "hinge.even-if.condition", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: evenIf, does: "supposed", anchors: ["because-and-iff.md#unless-and-even-if"], why: "With `thohem` after `thezem`, you don't claim the condition." },
+  { name: "hinge.so-that.outcome", family: "hinge", key: "overlay:clause_hinge:stance", when: (f) => f.values["gloss"] === "so-that", does: "transparent", anchors: ["dependents.md#hinges"], why: "*So that* states the act and names what it aims at." },
+  { name: "hinge.so-that.aim", family: "hinge", key: "overlay:clause_hinge:stance", place: "content", when: (f) => f.values["gloss"] === "so-that", does: "aimed", anchors: ["dependents.md#hinges"], why: "Unlike *because*, *so that* doesn't claim the aimed outcome happened." },
   // intention
-  { name: "intention.want", family: "intention", key: "overlay:want:th", does: "aimed", anchors: ["want-and-decide.md#want"], why: "WANT says the act is wanted, not that it happens." },
-  { name: "intention.plan", family: "intention", key: "overlay:plan:th", does: "aimed", anchors: ["intention.md#plan"], why: "PLAN says what you intend and doesn't claim that the act happens." },
-  { name: "intention.decision", family: "intention", key: "overlay:decision:th", does: "aimed", anchors: ["want-and-decide.md#decision-revisability"], why: "A decision says a choice is made, not that the act happens." },
-  { name: "intention.attempt", family: "intention", key: "overlay:attempt:h", does: "aimed", anchors: ["try.md#trying"], why: "An attempt does not claim the act succeeds." },
+  { name: "intention.want", family: "intention", key: "overlay:want:stance", does: "aimed", anchors: ["want-and-decide.md#want"], why: "WANT says the act is wanted, not that it happens." },
+  { name: "intention.plan", family: "intention", key: "overlay:plan:stance", does: "aimed", anchors: ["intention.md#plan"], why: "PLAN says what you intend and doesn't claim that the act happens." },
+  { name: "intention.decision", family: "intention", key: "overlay:decision:stance", does: "aimed", anchors: ["want-and-decide.md#decision-revisability"], why: "A decision says a choice is made, not that the act happens." },
+  { name: "intention.attempt", family: "intention", key: "overlay:attempt:adverb", does: "aimed", anchors: ["try.md#trying"], why: "An attempt does not claim the act succeeds." },
   // ability
   { name: "ability.verb", family: "ability", key: "xFamily:ability", does: "possible", anchors: ["can-and-cant.md#ability"], why: "An ability on the verb, or on a verbless claim's one quality or role word, built in or with `oda` before the word, says what can be, not that it is." },
-  { name: "ability.fallback", family: "ability", key: "overlay:ability:h", does: "possible", anchors: ["can-and-cant.md#ability-fallback"], why: "The ability fallback word says the same as an ability word." },
+  { name: "ability.fallback", family: "ability", key: "overlay:ability:adverb", does: "possible", anchors: ["can-and-cant.md#ability-fallback"], why: "The ability fallback word says the same as an ability word." },
   // phase
-  { name: "phase.already-still", family: "phase", key: "overlay:phasal:h", when: (f) => glossBase(f) === "already" || glossBase(f) === "still", does: "transparent", anchors: [PHASE], why: "*Already* and *still* place a state that holds on its stage of change." },
-  { name: "phase.no-longer", family: "phase", key: "overlay:phasal:h", when: (f) => glossBase(f) === "no-longer", does: "former", anchors: [PHASE], why: "*No longer*: the state has stopped." },
-  { name: "phase.not-yet", family: "phase", key: "overlay:phasal:th", when: (f) => glossBase(f) === "not-yet", does: "denied", anchors: [PHASE], why: "*Not yet*: the change is expected but has not come." },
+  { name: "phase.already-still", family: "phase", key: "overlay:phasal:adverb", when: (f) => glossBase(f) === "already" || glossBase(f) === "still", does: "transparent", anchors: [PHASE], why: "*Already* and *still* place a state that holds on its stage of change." },
+  { name: "phase.no-longer", family: "phase", key: "overlay:phasal:adverb", when: (f) => glossBase(f) === "no-longer", does: "former", anchors: [PHASE], why: "*No longer*: the state has stopped." },
+  { name: "phase.not-yet", family: "phase", key: "overlay:phasal:stance", when: (f) => glossBase(f) === "not-yet", does: "denied", anchors: [PHASE], why: "*Not yet*: the change is expected but has not come." },
   // residue
-  { name: "residue.former", family: "residue", key: "overlay:former_climate:h", does: "former", anchors: ["residue-and-former.md#former-climate"], why: "FORMER: you are not claiming the pattern holds now." },
-  { name: "residue.residue", family: "residue", key: "overlay:residue:h", does: "transparent", anchors: ["residue-and-former.md#residue"], why: "RESIDUE says what is still in effect." },
+  { name: "residue.former", family: "residue", key: "overlay:former_climate:adverb", does: "former", anchors: ["residue-and-former.md#former-climate"], why: "FORMER: you are not claiming the pattern holds now." },
+  { name: "residue.residue", family: "residue", key: "overlay:residue:adverb", does: "transparent", anchors: ["residue-and-former.md#residue"], why: "RESIDUE says what is still in effect." },
   // notional, mirative, contrary
-  { name: "notional", family: "notional", key: "overlay:notional:th", does: "supposed", anchors: ["notional.md#notional-as-if-framing"], why: "NOTIONAL frames the act as if, and makes no claim that it happens." },
-  { name: "mirative", family: "mirative", key: "overlay:mirative:th", does: "transparent", anchors: ["mirative.md#mirative"], why: "MIRATIVE says the claim surprises you; you still make it." },
+  { name: "notional", family: "notional", key: "overlay:notional:stance", does: "supposed", anchors: ["notional.md#notional-as-if-framing"], why: "NOTIONAL frames the act as if, and makes no claim that it happens." },
+  { name: "mirative", family: "mirative", key: "overlay:mirative:stance", does: "transparent", anchors: ["mirative.md#mirative"], why: "MIRATIVE says the claim surprises you; you still make it." },
   { name: "contrary.stance", family: "contrary", key: "hookJob:zone", when: contraryToStance, does: "transparent", anchors: ["contrary-to.md#contrary-to-stance"], why: "`uom` and a stance: the event goes against the stance, and the claim is unchanged." },
   // occasion
   { name: "occasion.never", family: "occasion", key: "lexReading:restrictor", when: restrictor(SERIES.and, ENDING.concrete), does: "denied", anchors: ["restrictors.md#only-when-never-hal"], why: "No occasion: an empty closed list, *never*." },

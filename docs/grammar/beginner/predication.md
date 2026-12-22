@@ -168,7 +168,7 @@ Only a sense that is an event has this meaning. A thing root stays a kind (`godo
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #existence | rows f9fa50600181 | prose 1e08cfa6ee3b | confirmed by agent 2026-12-21, prose unchanged
+stamp: #existence | rows e1397e6ac29e | prose 1e08cfa6ee3b | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/predication/core.ts)
 form uzuve
 row reading.existence | word | allowed
@@ -227,7 +227,7 @@ With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resume
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 532f54f54774 | prose a2ca4446ed67 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #identity | rows 7c19eac3be9f | prose a2ca4446ed67 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed
@@ -237,9 +237,9 @@ row sentence.unit.predicate | placement | allowed
   also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
-row overlay.identity.g | word | allowed
+row overlay.identity.adjective | word | allowed
   slot: g {overlay.identity}
-  reads: structure | key overlay:identity:g
+  reads: structure | key overlay:identity:adjective
   prefer: slot afterHost | realizer beforeNounRelations
   also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every
   accept: zalazun gorel blazozon.

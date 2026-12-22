@@ -11,6 +11,7 @@ import { extraNoun, hookWord, hostedOf, landmark, titledHookWord, unit, type Det
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
 import { afterPhrase, liftRanges } from "./terms-range.js";
+import { roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -46,11 +47,11 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   if (detail.key !== "hookJob:extraNoun") return false;
   // A hook on -n names the unit before it and its landmark together (proper-names.md#titled-phrases: `vozuyel aon
   // bedudal`, `NAME[v-sing | using | bl-tea]`): the hook's plain label and the landmark go right after that unit (the
-  // reader's `titleLeft`: a role letter, `v` the verb, `g` the predicate), which the claim writes as one name with them;
+  // reader's `titleLeft`: a role, `verb` the verb, `adjective` the predicate), which the claim writes as one name with them;
   // a hook bracketed with its degree words keeps its `.named` (`NAME[v-sleep | [w-never | using.named] | bl-house]`).
   // With nothing before it, it titles nothing and is written as the glosser writes it, its own label (`[using.named |
   // bl-house]`), as any extra noun: first in the body, since after a unit it would title that unit (placement.ts).
-  const left = detail.values["titleLeft"];
+  const left = detail.values["titleLeft"] === undefined ? undefined : roleCode(detail.values["titleLeft"] as RoleJob);
   if (detail.values["ending"] === ENDING.named && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
     const pieces = [titledHookWord(detail, hookCodeKeyed(extraNoun(context.inventory), context.inventory), context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);

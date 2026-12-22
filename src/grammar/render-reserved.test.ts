@@ -15,7 +15,7 @@ const file: GrammarFile = {
       status: "closed",
       decision: "D-58",
       noWord: true,
-      exceptions: [{ id: "fixture.rule.x", status: "open", slot: { letters: ["z"], endings: ["concrete"] }, note: "No job yet" }],
+      exceptions: [{ id: "fixture.rule.x", status: "open", slot: { roles: ["subject"], endings: ["concrete"] }, note: "No job yet" }],
       accept: [],
       reject: ["zolamalrawal vayebel."],
     },

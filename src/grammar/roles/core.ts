@@ -61,7 +61,7 @@ export const grammar = {
     // ---- the part consonant and the reach vowel (trace only: `role.part.${part}`, `role.scope.${reachVowel}`) ----
     // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
     {
-      id: "role.part.z",
+      id: "role.part.subject",
       idKey: "xFamily:role",
       shape: "word",
       summary: "agent z",
@@ -72,7 +72,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.d",
+      id: "role.part.object",
       idKey: "xFamily:role",
       shape: "word",
       summary: "patient d",
@@ -89,7 +89,7 @@ export const grammar = {
       differ: [["zazozon dogozel vayebel. zwudayeber veruvol.", "zazozon dogozel vayebel. zwuzayeber veruvol."]],
     },
     {
-      id: "role.part.b",
+      id: "role.part.extraNoun",
       idKey: "xFamily:role",
       shape: "word",
       summary: "recipient b",
@@ -213,7 +213,7 @@ export const grammar = {
       id: "roleCompoundSlot",
       shape: "word",
       rejection: "roleCompoundSlot",
-      slots: [{ letters: ["z", "d", "b", "g", "x"] }, { letters: ["y"], endings: ["named", "resume"] }, { letters: ["h"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun", "adjective", "joiner"] }, { roles: ["act"], endings: ["named", "resume"] }, { roles: ["adverb"] }],
       slotsList: "allowed",
       status: "allowed",
       message: "a role compound goes on /z/, /d/, /b/, /ɡ/, as a topic under /x/, as a call under /y/ (-n / -r), or under /h/ with a slot part (acting as); not on /v/, /w/, or /th/, and not a content part on /h/",
@@ -281,7 +281,7 @@ export const grammar = {
       shape: "predicate",
       complementOf: "roleCompoundSlot",
       predicate: "enforceWord",
-      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", letters: ["h"] }],
+      slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role", roles: ["adverb"] }],
       status: "open",
       note: "The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part.",
       advice: "Use the ordinary `/h/` word (`howurol`).",

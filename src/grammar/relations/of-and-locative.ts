@@ -6,15 +6,15 @@ export const grammar = {
   file: "src/grammar/relations/of-and-locative.ts",
   constructions: [
     // ---- the of-relations (`lexicon-overlays.csv`, kind `of_relation`): every member on `/ɡ/`, five on `/h/` ----
-    // `overlay.about.h` is anchored on `topic.md#topic-dependents`, so no `/h/` set row: that family writes its row,
-    // with the same `reads` as the five here (`hehugom` reads as `overlay:of_relation:h`).
+    // `overlay.about.adverb` is anchored on `topic.md#topic-dependents`, so no `/h/` set row: that family writes its row,
+    // with the same `reads` as the five here (`hehugom` reads as `overlay:of_relation:adverb`).
     {
-      id: "overlay.ofRelation.g",
+      id: "overlay.ofRelation.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.ofRelation" }],
+      slots: [{ roles: ["adjective"], set: "overlay.ofRelation" }],
       eachMember: true,
-      memberId: "overlay.{member}.g",
-      reads: { class: "detail:relation", classKey: "overlay:of_relation:g" },
+      memberId: "overlay.{member}.adjective",
+      reads: { class: "detail:relation", classKey: "overlay:of_relation:adjective" },
       // The realizer writes it as one of the term's adjectives, `g-GLOSS` with its landmark as a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
@@ -44,10 +44,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.partOf.h",
+      id: "overlay.partOf.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "partOf" }],
-      reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
+      slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "partOf" }],
+      reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
       status: "allowed",
@@ -61,11 +61,11 @@ export const grammar = {
       same: [["zazozon hobom bleguval vudurol.", "zazozon vudurol hobom bleguval."]],
     },
     {
-      id: "overlay.ofRelation.h",
-      memberId: "overlay.{member}.h",
+      id: "overlay.ofRelation.adverb",
+      memberId: "overlay.{member}.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation" }],
-      reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
+      slots: [{ roles: ["adverb"], set: "overlay.ofRelation" }],
+      reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       status: "allowed",
       cite: { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
       accept: [],
@@ -83,12 +83,12 @@ export const grammar = {
 
     // ---- the locatives (`lexicon-overlays.csv`, kind `locative`): every member on `/h/` and on `/ɡ/` ----
     {
-      id: "overlay.locative.h",
+      id: "overlay.locative.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.locative" }],
+      slots: [{ roles: ["adverb"], set: "overlay.locative" }],
       eachMember: true,
-      memberId: "overlay.{member}.h",
-      reads: { class: "detail:place", classKey: "overlay:locative:h" },
+      memberId: "overlay.{member}.adverb",
+      reads: { class: "detail:place", classKey: "overlay:locative:adverb" },
       // The realizer writes a list landmark's members each as a `bl-` word and its join as a `b-` word, and the relation
       // right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore", realize: "landmark" },
@@ -125,12 +125,12 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.locative.g",
+      id: "overlay.locative.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.locative" }],
+      slots: [{ roles: ["adjective"], set: "overlay.locative" }],
       eachMember: true,
-      memberId: "overlay.{member}.g",
-      reads: { class: "detail:place", classKey: "overlay:locative:g" },
+      memberId: "overlay.{member}.adjective",
+      reads: { class: "detail:place", classKey: "overlay:locative:adjective" },
       // As the of-relations: one of the term's adjectives, its landmark a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",

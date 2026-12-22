@@ -398,7 +398,7 @@ const NO_LONGER: ReadonlySet<string> = new Set(["no-longer", "no-longer.lasting"
 export const COMPOSES: readonly ComposeRow[] = [
   {
     family: "hinge",
-    key: "overlay:clause_hinge:th",
+    key: "overlay:clause_hinge:stance",
     when: (frame, all, reading) => hingeGloss(frame) === "if" && frame.hosted?.kind === "clause" && !!underRestrictor(frame, all, reading) && restrictorIs(underRestrictor(frame, all, reading)!, SERIES.everythingBut, [ENDING.concrete]),
     standing: "hinge",
     anchors: ["more-occasions.md#occasions-vs-a-dependent-when"],
@@ -406,7 +406,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "hinge",
-    key: "overlay:clause_hinge:th",
+    key: "overlay:clause_hinge:stance",
     when: (frame, all, reading) => CONDITION_HINGES.has(hingeGloss(frame) ?? "") && conditionOf(frame, reading) !== undefined && !underRestrictor(frame, all, reading),
     anchors: ["causation.md#if", "causation.md#only-if"],
     why: "A command under *if* or *only if* with a `blarl` condition asks for the act when the condition holds: the condition is asked as a yes / no question, and the act runs only on *yes*. A hosted noun (`[th-if | bl-rain]`) gives no claim to ask and stays beyond.",
@@ -459,7 +459,7 @@ export const COMPOSES: readonly ComposeRow[] = [
   },
   {
     family: "phase",
-    key: "overlay:phasal:h",
+    key: "overlay:phasal:adverb",
     when: (frame, _all, reading) =>
       NO_LONGER.has(frame.values["gloss"] ?? "") && !reading?.claim.clauses && !!reading?.order.some((o) => o.under === frame && o.over.key === "edge:force"),
     withdraws: true,

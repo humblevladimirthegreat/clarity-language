@@ -522,21 +522,21 @@ function coordParts(cst: CstNode, coordRule: string, partRule: string): CstNode[
   return isCoordRule(cst.name, coordRule) ? childNodes(cst, partRule) : [cst];
 }
 
-/** A list rule in any of its forms (`zCoord`, `zCoordOpen`, `gCoordLead`, …). */
+/** A list rule in any of its forms (`subjectCoord`, `subjectCoordOpen`, `gCoordLead`, …). */
 function isCoordRule(name: string, coordRule: string): boolean {
   return new RegExp(`^${coordRule}(Open|Closed|Shared|Bare|Grounds|Lead|PlainLead|JoinLead)?$`).test(name);
 }
 
 function npCoordCst(parent: CstNode): CstNode | undefined {
-  return childNodes(parent, "zCoord")[0] ?? childNodes(parent, "dCoord")[0] ?? childNodes(parent, "bCoord")[0];
+  return childNodes(parent, "subjectCoord")[0] ?? childNodes(parent, "objectCoord")[0] ?? childNodes(parent, "extraNounCoord")[0];
 }
 
-/** A noun list rule, or the rest of a list (`zCoordClosed`, `zCoordRestBare`, …). */
-const NP_LIST_RULE = /^[zdb]Coord(Rest|Free)?(Grounds)?(Bare|Open|Shared|Closed)$/;
+/** A noun list rule, or the rest of a list (`subjectCoordClosed`, `subjectCoordRestBare`, …). */
+const NP_LIST_RULE = /^(subject|object|extraNoun)Coord(Rest|Free)?(Grounds)?(Bare|Open|Shared|Closed)$/;
 
 /** A noun list's parts, in order, with its right-recursive rest ({@link AgebenSentenceParser.npRules}) flattened. */
 function npPartNodes(parent: CstNode): CstNode[] {
-  return childNodes(parent, `${parent.name[0]}CoordPart`).flatMap((node) => (NP_LIST_RULE.test(node.name) ? npPartNodes(node) : [node]));
+  return childNodes(parent, `${parent.name.match(/^(subject|object|extraNoun)/)![1]}CoordPart`).flatMap((node) => (NP_LIST_RULE.test(node.name) ? npPartNodes(node) : [node]));
 }
 
 function npCoordParts(cst: CstNode): CstNode[] {

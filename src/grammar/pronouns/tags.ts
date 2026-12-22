@@ -35,7 +35,7 @@ export const grammar = {
       id: "token.tagAssign",
       shape: "placement",
       summary: "tag -l or -n: names the phrase before it; a bare -l, a new referent",
-      slots: [{ letters: ["z", "d", "b"], endings: ["concrete", "named"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], endings: ["concrete", "named"] }],
       reads: { class: "link", classKey: "wordFamily:tag" },
       status: "allowed",
       cite: [
@@ -57,8 +57,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "phrase", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
-          { name: "tag", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
+          { name: "phrase", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1, max: 1 },
+          { name: "tag", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "link", classKey: "slot:tag", classNote: "After a `zual` / `zuam` / `zul` fence it binds (`universals-domains.md#bound-tags`)" },
@@ -105,9 +105,9 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["z", "d", "b"] }, min: 1 },
+          { name: "items", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1 },
           { name: "join", slot: { set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
-          { name: "tag", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
+          { name: "tag", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "link", classKey: "slot:tag" },
@@ -210,7 +210,7 @@ export const grammar = {
       id: "tagSlot",
       shape: "word",
       rejection: "tagSlot",
-      seats: ["z", "d", "b"],
+      seats: ["subject", "object", "extraNoun"],
       status: "allowed",
       message: "a tag pronoun fills /z/, /d/, or /b/; to call someone or return to them as the topic, use their name",
       cite: [{ anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tags fill `/z/`, `/d/`, and `/b/` only." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "tag = role letter + `w` + tag vowel + ending, in `/z/`, `/d/`, `/b/` only, the role-pointer reason (pronouns#role-pointers: it points at a participant, and only those slots hold one)." }],
@@ -240,7 +240,7 @@ export const grammar = {
       id: "reserved.tagSlot.yx",
       shape: "word",
       complementOf: "tagSlot",
-      slots: [{ letters: ["y", "x"] }],
+      slots: [{ roles: ["act", "joiner"] }],
       slotsList: "rejected",
       status: "closed",
       decision: "D-24",
@@ -317,7 +317,7 @@ export const grammar = {
       id: "tagPronoun",
       shape: "partner",
       rejection: "tagPronoun",
-      slots: [{ letters: ["z", "d", "b"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun"] }],
       predicate: "enforceTagHost",
       partner: { side: "before", need: "forbidden", adjacent: false, slot: { set: "closed.pronoun" } },
       status: "open",

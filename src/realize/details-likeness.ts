@@ -26,7 +26,7 @@ export function relationWord(detail: MeaningDetail, pos: string, writers: Relati
   if (!gloss || detail.values["root"]) throw noRule(`${detail.key} that is not one relation word`);
   if (detail.content || detail.frames?.some((frame) => !isOwnHinge(frame, detail))) throw noRule(`${detail.key} with its own frame`);
   const degrees = (detail.details ?? []).map((d) => {
-    if (d.key !== "slot:w" || d.details?.length) throw noRule(`${d.key} on ${detail.key}`);
+    if (d.key !== "slot:nextDescriber" || d.details?.length) throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
   // A collective `-x` on the relation word (`gorelx`, collectives.md#adjectives-g) is written back after its gloss.
@@ -45,16 +45,16 @@ function isOwnHinge(frame: NonNullable<MeaningDetail["frames"]>[number], detail:
 }
 
 /**
- * The `likeness` detail realizer (details.ts): `h-like` and its landmark, where its row (`overlay.likeClosed.h`) places it,
+ * The `likeness` detail realizer (details.ts): `h-like` and its landmark, where its row (`overlay.likeClosed.adverb`) places it,
  * before the verb (relations.md#likeness). The same-role word `ewem` is written between its two phrases, as an
  * in-clause hook is (same-role-words.md#same-role-like). A likeness whose model is an event (`hewem blarl`) goes after
  * the outcome with the hinges instead: relations.md#likeness, "Keep the pair last, as with *because*."
  */
 export function likenessDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (isSameRole(detail)) return rangeDetail(detail, out, context);
-  if (detail.key !== "overlay:likeness:h") return false;
+  if (detail.key !== "overlay:likeness:adverb") return false;
   const word = relationWord(detail, "h", context);
-  (detail.hosted?.kind === "clause" ? out.hinges : detailsAt(out, "overlay.likeClosed.h")).push(word);
+  (detail.hosted?.kind === "clause" ? out.hinges : detailsAt(out, "overlay.likeClosed.adverb")).push(word);
   return true;
 }
 

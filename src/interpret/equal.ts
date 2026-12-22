@@ -20,6 +20,7 @@ import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
 
@@ -371,7 +372,10 @@ class Canon {
     // "With `oel`, `uol` and `ual` the two ends are treated alike, so either order names the same members"
     // (ranges.md#ranges): the role's word and the range's other end compare as a multiset, the range without its end.
     const ends = new Map<string, MeaningDetail>();
-    for (const d of claim.details) if (isEvenRange(d) && d.values["part"] && claim.roles[d.values["part"] as keyof typeof claim.roles] && !ends.has(d.values["part"])) ends.set(d.values["part"], d);
+    for (const d of claim.details) {
+      const letter = isEvenRange(d) && d.values["part"] ? roleCode(d.values["part"] as RoleJob) : undefined;
+      if (letter && claim.roles[letter as keyof typeof claim.roles] && !ends.has(letter)) ends.set(letter, d);
+    }
     const roles: Obj = {};
     for (const [letter, term] of Object.entries(claim.roles)) {
       const range = ends.get(letter);

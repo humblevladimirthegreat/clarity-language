@@ -4,7 +4,7 @@
 // rows, its optional `bl-` partner, what the reader writes, where the detail attaches and how the matcher and the
 // solver take it. The four placement rows are the phrase join that may fill the one hosted `/b/` slot (any hosting
 // `/ɡ/`, `/h/` or `/th/` word uses the same rule, not only a join-relation). The two overlay set rows are the inventory:
-// one per letter, giving one row per sense form and letter (`overlay.include.g`, as the parser names them), each with its
+// one per letter, giving one row per sense form and letter (`overlay.include.adjective`, as the parser names them), each with its
 // member's job. The reservation rows hold the shapes the page reserves with no reading yet.
 import type { GrammarFile } from "../types.js";
 
@@ -16,8 +16,8 @@ export const grammar = {
       id: "token.joinRelationG",
       shape: "word",
       summary: "join-relation on /ɡ/",
-      slots: [{ letters: ["g"], endings: ["named"], set: "overlay.joinRelation" }],
-      partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
+      slots: [{ roles: ["adjective"], endings: ["named"], set: "overlay.joinRelation" }],
+      partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { roles: ["extraNoun"] } },
       reads: {
         class: "detail:relation",
         edge: "lexReading:joinRelation",
@@ -76,8 +76,8 @@ export const grammar = {
       id: "token.joinRelationH",
       shape: "word",
       summary: "join-relation on /h/ or /th/",
-      slots: [{ letters: ["h"], endings: ["named"], set: "overlay.joinRelation" }],
-      partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
+      slots: [{ roles: ["adverb"], endings: ["named"], set: "overlay.joinRelation" }],
+      partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { roles: ["extraNoun"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "lexReading:joinRelation", attaches: "clause", named: false },
       compare: "bySpelling",
       prefer: { preferSlot: "detailsBefore" },
@@ -129,14 +129,14 @@ export const grammar = {
       summary: "hosted /b/ slot filled by a join",
       taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
-      slots: [{ letters: ["h", "th"] }],
+      slots: [{ roles: ["adverb", "stance"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "host", slot: { letters: ["h", "th"] }, min: 1, max: 1 },
-          { name: "first", slot: { letters: ["b"] }, min: 1, max: 1 },
-          { name: "members", slot: { letters: ["b"] }, min: 0 },
-          { name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "host", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 },
+          { name: "first", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "members", slot: { roles: ["extraNoun"] }, min: 0 },
+          { name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
       status: "allowed",
@@ -159,14 +159,14 @@ export const grammar = {
       summary: "hosted /b/ slot on /ɡ/ filled by a join",
       taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "host", slot: { letters: ["g"] }, min: 1, max: 1 },
-          { name: "first", slot: { letters: ["b"] }, min: 1, max: 1 },
-          { name: "members", slot: { letters: ["b"] }, min: 0 },
-          { name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "host", slot: { roles: ["adjective"] }, min: 1, max: 1 },
+          { name: "first", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "members", slot: { roles: ["extraNoun"] }, min: 0 },
+          { name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
       status: "allowed",
@@ -184,7 +184,7 @@ export const grammar = {
       summary: "later member of a hosted /b/ join",
       taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
-      placement: { scope: "list", positions: [{ name: "members", slot: { letters: ["b"] }, min: 0 }] },
+      placement: { scope: "list", positions: [{ name: "members", slot: { roles: ["extraNoun"] }, min: 0 }] },
       status: "allowed",
       cite: [{ anchor: "locative-relations.md#locative-relations", quote: "each item takes `bl-`" }, { anchor: "locative-relations.md#locative-relations", quote: "both landmarks as one join, each item in `bl-`" }],
       accept: ["zugedal gan bluwedal blugedam bal.", "zugedal gan bluwedal blugedam blumudel bal.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
@@ -197,7 +197,7 @@ export const grammar = {
       summary: "join word closing a hosted /b/ slot",
       taughtAt: "join-relations.md#join-relations",
       at: ["hosted"],
-      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["b"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       status: "allowed",
       cite: { anchor: "locative-relations.md#locative-relations", quote: "the join word needs none (`bl-` on it is also correct)" },
       accept: ["zugedal gan bluwedal bal.", "zugedal gan bluwedal blugedam bam.", "zazozon han blalazun blahelan bar vowurol.", { text: "zalazun vehohel hedam bledavol blezahol bal.", teach: true }],
@@ -211,12 +211,12 @@ export const grammar = {
     // Each set row gives ten member rows `overlay.<member>.<letter>`, each with its member's job. Each member against a
     // other is on the set row; a second witness for each is on the token rows above.
     {
-      id: "overlay.joinRelation.g",
+      id: "overlay.joinRelation.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.joinRelation" }],
+      slots: [{ roles: ["adjective"], set: "overlay.joinRelation" }],
       eachMember: true,
-      memberId: "overlay.{member}.g",
-      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:g", attaches: "noun", named: false },
+      memberId: "overlay.{member}.adjective",
+      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:adjective", attaches: "noun", named: false },
       status: "allowed",
       cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }, { anchor: "join-relations.md#join-relations", quote: "Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing." }, { anchor: "join-relations.md#join-relations", quote: "Close pairs: `zugedal gun blumudel` / `zugedal guan blumudel`; `zugedal guan bluwedal` / `zugedal guen bluwedal`; `zuhunam gen blazozon` / `zuhunam gaen blazozon`; `zobeval gon blurewem` / `zobeval gaon blurewem`." }],
       accept: ["zugedal g{member} bluwedal.", { text: "zugedal gan bluwedal", teach: true }],
@@ -225,12 +225,12 @@ export const grammar = {
       differ: [["zugedal g{member} bluwedal.", "zugedal g{other} bluwedal."]],
     },
     {
-      id: "overlay.joinRelation.h",
+      id: "overlay.joinRelation.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.joinRelation" }],
+      slots: [{ roles: ["adverb"], set: "overlay.joinRelation" }],
       eachMember: true,
-      memberId: "overlay.{member}.h",
-      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:h", attaches: "clause", named: false },
+      memberId: "overlay.{member}.adverb",
+      reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:adverb", attaches: "clause", named: false },
       status: "allowed",
       cite: [{ anchor: "join-relations.md#join-relations", quote: "The ten vowels are the ones the list verbs have, and each gives one adjective and one adverb" }, { anchor: "join-relations.md#join-relations", quote: "Ten pairs: `gan` / `han` including, with; `gen` / `hen` exclusive for; `gaen` / `haen` open to, among options; `gun` / `hun` against, refusing; `guan` / `huan` without; `guen` / `huen` anything but; `gon` / `hon` prioritizing; `gaon` / `haon` starting with; `goen` / `hoen` on a par with, tying; `guon` / `huon` deprioritizing." }],
       accept: ["zazozon h{member} blalazun vowurol.", { text: "zazozon han blalazun vowurol.", teach: true }],
@@ -246,7 +246,7 @@ export const grammar = {
       shape: "word",
       rejection: "wJoinRelation",
       // A join-relation's form on `/w/`: one of the ten list-verb vowels, then `-n` (`wan`).
-      slots: [{ letters: ["w"], set: "parser.JOIN_SERIES", endings: ["named"] }],
+      slots: [{ roles: ["nextDescriber"], set: "parser.JOIN_SERIES", endings: ["named"] }],
       slotsList: "rejected",
       status: "open",
       note: "`/w/` is never a phrase-list item, so there is no package to name.",

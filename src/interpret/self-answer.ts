@@ -86,9 +86,9 @@ function denialUndecided(reading: Reading): boolean {
   return reading.frames.some(
     (f) =>
       f.key.startsWith("overlay:may:") ||
-      (f.key === "overlay:clause_hinge:th" && !ASSERTING_HINGES.has(String(f.values["gloss"]))) ||
+      (f.key === "overlay:clause_hinge:stance" && !ASSERTING_HINGES.has(String(f.values["gloss"]))) ||
       (f.key === "joinSeries:everythingBut" && roles.some(memberless)) ||
-      f.key === "lexReading:number:th",
+      f.key === "lexReading:number:stance",
   );
 }
 

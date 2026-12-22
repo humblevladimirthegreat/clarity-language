@@ -122,8 +122,8 @@ holds(ehohe(z(azozo))) :- not holds(neg(ehohe(z(azozo)))), switch(defaults), on(
 fired("t:0.4",ehohe(z(azozo))) :- not holds(neg(ehohe(z(azozo)))), switch(defaults), on("t:0.4").
 % t:0.5
 on("t:0.5").
-always(owuro(z(azozo),w(dt("unit:h","herulal")))) :- on("t:0.5").
-fired("t:0.5",always(owuro(z(azozo),w(dt("unit:h","herulal"))))) :- on("t:0.5").
+always(owuro(z(azozo),w(dt("unit:adverb","herulal")))) :- on("t:0.5").
+fired("t:0.5",always(owuro(z(azozo),w(dt("unit:adverb","herulal"))))) :- on("t:0.5").
 % t:0.6
 on("t:0.6").
 holds(neg(owuro(z(azozo)))) :- on("t:0.6").
@@ -132,15 +132,15 @@ holds(neg(ehohe(z(azozo)))) :- on("t:0.6").
 fired("t:0.6",neg(ehohe(z(azozo)))) :- on("t:0.6").
 % t:0.7
 on("t:0.7").
-holds(owuro(z(azozo),w(dt("unit:h","hahunom")))) :- on("t:0.7").
-fired("t:0.7",owuro(z(azozo),w(dt("unit:h","hahunom")))) :- on("t:0.7").
-always(owuro(z(azozo),w(dt("unit:h","hahunom")))) :- on("t:0.7").
-fired("t:0.7",always(owuro(z(azozo),w(dt("unit:h","hahunom"))))) :- on("t:0.7").
+holds(owuro(z(azozo),w(dt("unit:adverb","hahunom")))) :- on("t:0.7").
+fired("t:0.7",owuro(z(azozo),w(dt("unit:adverb","hahunom")))) :- on("t:0.7").
+always(owuro(z(azozo),w(dt("unit:adverb","hahunom")))) :- on("t:0.7").
+fired("t:0.7",always(owuro(z(azozo),w(dt("unit:adverb","hahunom"))))) :- on("t:0.7").
 % t:0.8
 on("t:0.8").
-always(owuro(z(azozo),w(dt("unit:h","hahunom")))) :- on("t:0.8").
-fired("t:0.8",always(owuro(z(azozo),w(dt("unit:h","hahunom"))))) :- on("t:0.8").
+always(owuro(z(azozo),w(dt("unit:adverb","hahunom")))) :- on("t:0.8").
+fired("t:0.8",always(owuro(z(azozo),w(dt("unit:adverb","hahunom"))))) :- on("t:0.8").
 
 % Fits, from match().
-fits(owuro(z(azozo)),owuro(z(azozo),w(dt("unit:h","herulal")))).
-fits(owuro(z(azozo)),owuro(z(azozo),w(dt("unit:h","hahunom")))).
+fits(owuro(z(azozo)),owuro(z(azozo),w(dt("unit:adverb","herulal")))).
+fits(owuro(z(azozo)),owuro(z(azozo),w(dt("unit:adverb","hahunom")))).

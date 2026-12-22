@@ -44,7 +44,7 @@ export const grammar = {
         { anchor: "feelings.md#feeling-duration", quote: "The word uses the scale twice: the sake word's ending, mid-word = the situation (cost can be changed, is for good, or has passed); the last ending = the feeling; the two need not match: `thawethulual`, `thawethuluar`, `thawethurual`, `thawethumuar`." },
         // A degree word right before a feeling word grades that feeling word, on `/w/` as on `/th/`: the reader puts it on
         // the feeling word's sake frame (`modifier`, read-terms.ts; `frameDetails`, read.ts), not on the stimulus `goyom`
-        // (the `slot:w` note on `sentence.gPackage.W`, clause/modifiers.ts), so two feeling words each keep their own.
+        // (the `slot:nextDescriber` note on `sentence.gPackage.W`, clause/modifiers.ts), so two feeling words each keep their own.
         { anchor: "feelings.md#feeling-strength", quote: "strength = a `/w/` degree word right before the feeling word (`wamezem` slightly, `wohalal` overwhelmingly); before a `/w/` feeling word it grades the feeling, not the stimulus" },
         { anchor: "feelings.md#feeling-strength", quote: "A `/th/` feeling word takes the degree word the same way (`wohalal thawethumoem.`)." },
         { anchor: "feelings.md#feeling-strength", quote: "Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.`" },

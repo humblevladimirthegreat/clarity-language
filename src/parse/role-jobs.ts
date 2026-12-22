@@ -49,7 +49,7 @@ export function roleCode(pos: Pos): string {
   return formOfJob(defaultFormInventory(), ROLE_SET, roleJob(pos));
 }
 
-/** The role a code's letters spell (a row slot's letter, a word's first letters); throws on a non-member. */
+/** The role a code's letters spell (a word's first letters); throws on a non-member. */
 export function roleOfCode(code: string): Pos {
   const job = jobOfFormIn(defaultFormInventory(), ROLE_SET, code);
   if (job === undefined || !Object.hasOwn(ROLE, job)) throw new Error(`${code} spells no role of ${ROLE_SET}`);

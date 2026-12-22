@@ -60,21 +60,21 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 ### Mention {#mention}
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mention | rows f399e2caa0ce | prose 4f19ad6678ba | confirmed by agent 2026-12-21, prose unchanged
+stamp: #mention | rows cd8089fe5b02 | prose 4f19ad6678ba | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/spans/words.ts)
 form gegol = MENTION | job mention | set overlay.mention
 form gegon = NAME.MENTION | job nameMention | set overlay.mention
-row overlay.mention.g | word | allowed
+row overlay.mention.adjective | word | allowed
   slot: g root mention {overlay.mention}
-  reads: structure | edge lexReading:mention | key overlay:mention:g
+  reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
-row overlay.nameMention.g | word | allowed
+row overlay.nameMention.adjective | word | allowed
   slot: g root nameMention {overlay.mention}
-  reads: structure | edge lexReading:mention | key overlay:mention:g
+  reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
   also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.

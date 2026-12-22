@@ -23,12 +23,12 @@ import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 import { extraNounMembers, hookMemberName, type HookMembers } from "./hook-members.js";
 import { invariant } from "../assert.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 import type { Pos } from "./types.js";
 
-/** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
-export function overlayConstructionId(overlay: { job: string; pos: string }): string {
-  return `overlay.${overlay.job}.${overlay.pos}`;
+/** `overlay.<job>.<role>` for one lexicon-overlays.csv row: its job and its role's, so a trade of the forms moves no id. */
+export function overlayConstructionId(overlay: { job: string; role: string }): string {
+  return `overlay.${overlay.job}.${overlay.role}`;
 }
 
 function isCstNode(element: CstElement): element is CstNode {
@@ -54,7 +54,7 @@ export function wordConstructions(word: LexWord): string[] {
   ];
   if (spelledX) ids.push(`word.xFamily.${seam}`);
   if (word.ending) ids.push(`word.ending.${word.ending}`);
-  if (word.plural && word.pos) ids.push(`word.plural.${roleCode(word.pos)}`);
+  if (word.plural && word.pos) ids.push(`word.plural.${word.pos}`);
   if (word.gl) ids.push("word.gl");
   if (word.bl) ids.push("word.bl");
   if (word.family.kind === "joinMarker" && word.family.hook) ids.push("word.hookedJoin");
@@ -111,8 +111,7 @@ function sakeFeatures(word: LexWord, family: XFamily, ids: string[]): void {
 /** A role compound's reach, part, ability, instance and acting-as. */
 function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel) ids.push(`role.scope.${family.reachVowel}`);
-  // A construction id keeps the part's letters (forms-job-role-letters-rows removes this).
-  if (family.part) ids.push(`role.part.${roleCode(family.part)}`);
+  if (family.part) ids.push(`role.part.${family.part}`);
   if (family.stanceVowel) ids.push("role.ability");
   if (word.ending === ENDING.resume) ids.push("role.instance");
   if (word.pos === ROLE.adverb) ids.push("role.actingAs");
@@ -121,7 +120,7 @@ function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
 /** A role pointer's reach, part, vowel and ending. */
 function pointerFeatures(word: LexWord, family: XFamily, ids: string[]): void {
   if (family.reachVowel === "u") ids.push("pointer.scope.u");
-  if (family.part) ids.push(`pointer.part.${roleCode(family.part)}`); // the id's letters (forms-job-role-letters-rows removes this)
+  if (family.part) ids.push(`pointer.part.${family.part}`);
   if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
   if (word.ending === ENDING.concrete) ids.push("pointer.new");
   if (word.ending === ENDING.abstract) ids.push("pointer.share");
@@ -172,7 +171,7 @@ function featureConstructions(word: LexWord): string[] {
   if (family.kind === "number") {
     const ids = numberFeatures(family.stem);
     if (family.writingEndingMark) ids.push(`number.writingMark.${family.writingEndingMark}`);
-    if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${roleCode(word.pos)}`);
+    if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${word.pos}`);
     return ids;
   }
   if (family.kind === "x") return xFeatures(word, family);
@@ -197,11 +196,11 @@ function addToken(token: IToken, out: Set<string>, inventory: FormInventory): vo
 }
 
 /**
- * Noun-phrase rules come one per slot. Lists and their parts keep the slot in their trace names (`zCoord.zCoordPart`),
+ * Noun-phrase rules come one per slot. Lists and their parts keep the slot in their trace names (`subjectCoord.subjectCoordPart`),
  * because each slot is taught in its own section; a noun package and a join close are one lesson at every slot.
  */
 function traceRuleOf(name: string): string {
-  if (/^[zdb](Package|Noun|NounTagged|StandIn|StandInTagged|Tag)$/.test(name) || name === "citation") return "npPackage";
+  if (/^(subject|object|extraNoun)(Package|Noun|NounTagged|StandIn|StandInTagged|Tag)$/.test(name) || name === "citation") return "npPackage";
   if (/^unit(After[A-Z](Free)?)?(Open|Shared|Bare)?$/.test(name) || /^(hookChain|unitAfterCross|unitNoGlue|unitAfterTurn)$/.test(name)) return "unit";
   if (/^clause(AfterCross|NoGlue|AfterTurn)$/.test(name)) return "clause";
   if (/^hookUnit(Plain|Open|Closed)$/.test(name)) return "hookUnit";
@@ -220,8 +219,8 @@ function traceRuleOf(name: string): string {
   if (/^hSingle(Open|Closed)?$/.test(name) || name === "hGrounds") return "hCoordPart";
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";
   if (/^(sharedAdj(Open|Closed)|sharedScale(Open)?)$/.test(name)) return "sharedAfterJoin";
-  if (/^[zdb]Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
-  if (/^[zdb]JoinClose(Open|Closed|Shared|Bare)$/.test(name)) return "npJoinClose";
+  if (/^(subject|object|extraNoun)Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
+  if (/^(subject|object|extraNoun)JoinClose(Open|Closed|Shared|Bare)$/.test(name)) return "npJoinClose";
   return name;
 }
 
@@ -249,7 +248,7 @@ const SLOTLESS_PART_KEYS = new Set(["itemHook", "itemHookBound", "groupTag"]);
 /** The registry id of a CST child key under a rule. */
 function traceId(rule: string, key: string): string {
   const name = traceRule(rule);
-  return `sentence.${/^[zdb]CoordPart$/.test(name) && SLOTLESS_PART_KEYS.has(key) ? "npCoordPart" : name}.${key}`;
+  return `sentence.${/^(subject|object|extraNoun)CoordPart$/.test(name) && SLOTLESS_PART_KEYS.has(key) ? "npCoordPart" : name}.${key}`;
 }
 
 /** A leading act word is one grammar label for several lessons; its trace name carries the stack (`ForceEcho`, `ForceAnswer`, …). */
@@ -447,7 +446,7 @@ export function addResolveConstructions(info: ResolveInfo | undefined, out: Set<
   if (!first) return;
   const asked = new Set((info?.asks ?? []).filter((ask) => ask.kind !== "none").map((ask) => ask.utteranceIndex));
   const notionalQuestion = (info?.scope ?? []).some(
-    (scope) => scope.utteranceIndex > first.utteranceIndex && asked.has(scope.utteranceIndex) && scope.frames.some((frame) => frame.key === "overlay:notional:th"),
+    (scope) => scope.utteranceIndex > first.utteranceIndex && asked.has(scope.utteranceIndex) && scope.frames.some((frame) => frame.key === "overlay:notional:stance"),
   );
   if (notionalQuestion) out.add("resolve.supposition");
 }

@@ -19,7 +19,6 @@ import { Projector } from "../realize/meaning.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { spokenMarker } from "../parse/number-marker.js";
 import { extraNounCode } from "../parse/hook-members.js";
-import { roleCode } from "../parse/role-jobs.js";
 
 /**
  * One (part key, field) row: uncarried count, carried count, how many uncarried values the key holds (`inKey`), how many
@@ -60,7 +59,7 @@ const FLAGS = new Set(["plural", "gl", "bl", "landmark", "approx"]);
 /**
  * The word's typed fields as strings: the `rewrite.ts` letter slots (`MAP_FIELDS`, read with the same `query.ts`
  * helpers), the ending, plural and the rest of its morph structure. A boolean is `x` when set; an unset field is left out.
- * `pos` is left out on a term, whose role letter is its slot in the claim. A calendar ordinal's marker is its spoken
+ * `pos` is left out on a term, whose role is its slot in the claim. A calendar ordinal's marker is its spoken
  * `labelRank` marker in `inventory`.
  */
 export function wordFields(word: LexWord, inventory: FormInventory, onTerm = false): Record<string, string> {
@@ -79,13 +78,12 @@ export function wordFields(word: LexWord, inventory: FormInventory, onTerm = fal
     ending: word.ending,
     plural: word.plural ? "x" : undefined,
     resumeSense: word.resumeSense,
-    pos: onTerm || word.pos === undefined ? undefined : roleCode(word.pos),
+    pos: onTerm ? undefined : word.pos,
     gl: word.gl ? "x" : undefined,
     bl: word.bl ? "x" : undefined,
     root: family.kind === "content" ? family.roots.join("") : undefined,
     xFamily: x?.xFamily,
-    // The record keeps the part's letters (forms-job-role-letters-rows removes this).
-    part: x?.part ? roleCode(x.part) : family.kind === "say" ? roleCode(family.part) : undefined,
+    part: x?.part ?? (family.kind === "say" ? family.part : undefined),
     horizon: x?.horizon,
     landmark: x?.landmark ? "x" : undefined,
     approx: x?.approx ? "x" : undefined,

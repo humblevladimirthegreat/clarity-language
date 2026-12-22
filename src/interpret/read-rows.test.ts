@@ -52,6 +52,6 @@ describe("read-rows class fields", () => {
 
   it("marks the join-relation keys of the grammar rows as naming nothing", () => {
     const keys = unnamedKeys();
-    assert.deepEqual(["lexReading:joinRelation", "overlay:join_relation:g", "overlay:join_relation:h", "lexReading:ordinary"].map((key) => keys.has(key)), [true, true, true, false]);
+    assert.deepEqual(["lexReading:joinRelation", "overlay:join_relation:adjective", "overlay:join_relation:adverb", "lexReading:ordinary"].map((key) => keys.has(key)), [true, true, true, false]);
   });
 });

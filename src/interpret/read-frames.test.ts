@@ -16,7 +16,7 @@ describe("reader: a w(…) aside before a /th/ frame word", () => {
   it("is an aside detail of the frame, and nothing is left unread", () => {
     const [reading, ...more] = readTurn("zazozon vowurol w(zalazun vezuyol) thomam.", tables);
     assert.ok(reading && more.length === 0, "one reading");
-    const may = reading.frames.find((f) => f.key === "overlay:may:th");
+    const may = reading.frames.find((f) => f.key === "overlay:may:stance");
     assert.ok(may, "a MAY frame");
     assert.deepEqual((may.details ?? []).map((d) => `${d.kind} ${d.key} ${d.words.map((w) => w.raw).join(" ")}`), ["aside unit:writingSpan w(zalazun vezuyol)"]);
     assert.equal(reading.unread.length, 0);

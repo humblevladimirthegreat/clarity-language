@@ -25,7 +25,7 @@ import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUni
 import type { BodyClause, Clause, Ending, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -68,45 +68,45 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "unit:writingSpan": FROM_ROWS,
   "hookJob:zone": FROM_ROWS,
   "lexReading:sake": FROM_ROWS,
-  "lexReading:sake:g": FROM_ROWS,
+  "lexReading:sake:adjective": FROM_ROWS,
   "lexReading:ability": FROM_ROWS,
   "lexReading:greeting": FROM_ROWS,
   "lexReading:restrictor": FROM_ROWS,
-  "lexReading:restrictor:w": FROM_ROWS,
-  "lexReading:number:th": FROM_ROWS,
+  "lexReading:restrictor:nextDescriber": FROM_ROWS,
+  "lexReading:number:stance": FROM_ROWS,
   "lexReading:unknown": FROM_ROWS,
   "wordFamily:say": FROM_ROWS,
   "xFamily:sake": FROM_ROWS,
   "xFamily:holder": FROM_ROWS,
   "xFamily:ability": FROM_ROWS,
-  "overlay:sake:th": FROM_ROWS,
-  "overlay:sake:w": FROM_ROWS,
-  "overlay:evidential:th": FROM_ROWS,
-  "overlay:evidential:w": FROM_ROWS,
-  "overlay:mirative:th": FROM_ROWS,
-  "overlay:residue:h": FROM_ROWS,
-  "overlay:residue:w": FROM_ROWS,
-  "overlay:former_climate:h": FROM_ROWS,
-  "overlay:former_climate:w": FROM_ROWS,
-  "overlay:plan:th": FROM_ROWS,
-  "overlay:decision:th": FROM_ROWS,
-  "overlay:may:th": FROM_ROWS,
-  "overlay:may:w": FROM_ROWS,
-  "overlay:notional:th": FROM_ROWS,
-  "overlay:notional:w": FROM_ROWS,
-  "overlay:ability:h": FROM_ROWS,
-  "overlay:ability:w": FROM_ROWS,
-  "overlay:clause_hinge:th": FROM_ROWS,
-  "overlay:clause_hinge:g": FROM_ROWS,
-  "overlay:clause_hinge:h": FROM_ROWS,
-  "overlay:cause:th": FROM_ROWS,
-  "overlay:cause:w": FROM_ROWS,
-  "overlay:stimulus:g": FROM_ROWS,
-  "overlay:phasal:h": FROM_ROWS,
-  "overlay:phasal:w": FROM_ROWS,
-  "overlay:phasal:th": FROM_ROWS,
-  "overlay:attempt:h": FROM_ROWS,
-  "overlay:want:th": FROM_ROWS,
+  "overlay:sake:stance": FROM_ROWS,
+  "overlay:sake:nextDescriber": FROM_ROWS,
+  "overlay:evidential:stance": FROM_ROWS,
+  "overlay:evidential:nextDescriber": FROM_ROWS,
+  "overlay:mirative:stance": FROM_ROWS,
+  "overlay:residue:adverb": FROM_ROWS,
+  "overlay:residue:nextDescriber": FROM_ROWS,
+  "overlay:former_climate:adverb": FROM_ROWS,
+  "overlay:former_climate:nextDescriber": FROM_ROWS,
+  "overlay:plan:stance": FROM_ROWS,
+  "overlay:decision:stance": FROM_ROWS,
+  "overlay:may:stance": FROM_ROWS,
+  "overlay:may:nextDescriber": FROM_ROWS,
+  "overlay:notional:stance": FROM_ROWS,
+  "overlay:notional:nextDescriber": FROM_ROWS,
+  "overlay:ability:adverb": FROM_ROWS,
+  "overlay:ability:nextDescriber": FROM_ROWS,
+  "overlay:clause_hinge:stance": FROM_ROWS,
+  "overlay:clause_hinge:adjective": FROM_ROWS,
+  "overlay:clause_hinge:adverb": FROM_ROWS,
+  "overlay:cause:stance": FROM_ROWS,
+  "overlay:cause:nextDescriber": FROM_ROWS,
+  "overlay:stimulus:adjective": FROM_ROWS,
+  "overlay:phasal:adverb": FROM_ROWS,
+  "overlay:phasal:nextDescriber": FROM_ROWS,
+  "overlay:phasal:stance": FROM_ROWS,
+  "overlay:attempt:adverb": FROM_ROWS,
+  "overlay:want:stance": FROM_ROWS,
   "joinSeries:not": FROM_ROWS,
   "joinSeries:not:standalone": FROM_ROWS,
   "joinSeries:and:standalone": FROM_ROWS,
@@ -127,7 +127,7 @@ const FRAME_KEY_TABLE: Record<string, FrameKeyRow | FromRows> = {
   "ask:fillAsk": FROM_ROWS,
   "ask:rhetorical": FROM_ROWS,
   "slot:bar": FROM_ROWS,
-  "slot:th": FROM_ROWS,
+  "slot:stance": FROM_ROWS,
   "edge:vocative": FROM_ROWS,
   "edge:interjection": FROM_ROWS,
   "edge:force": FROM_ROWS,
@@ -286,10 +286,10 @@ function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | u
 /** The member an overlay kind's frames are; a kind not here has none. The trait badges read it too (trait-badge.ts). */
 export const OVERLAY_MEMBER: Readonly<Record<string, FrameMember>> = { may: "may", evidential: "channel", residue: "residue", former_climate: "former" };
 
-function overlayFrame(word: LexWord, kind: string, pos: string): ScopeFrame | undefined {
+function overlayFrame(word: LexWord, kind: string, role: string): ScopeFrame | undefined {
   if ((kind === "clause_hinge" || kind === "cause") && word.overlay && SCOPE_TIME_HINGES.has(hingeSense(word.overlay.gloss))) return undefined;
   const member: FrameMember | undefined = Object.hasOwn(OVERLAY_MEMBER, kind) ? OVERLAY_MEMBER[kind] : undefined;
-  return frame(`overlay:${kind}:${pos}`, word, member);
+  return frame(`overlay:${kind}:${role}`, word, member);
 }
 
 /** The holder seam's host row: an evidential, MAY or NOTIONAL `/th/` overlay (holder.md#naming-a-holder). */
@@ -298,8 +298,8 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   if (!holder) return [];
   const family = word.family;
   if (family.kind !== "x" || !tables) return [holder];
-  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade ?? ""}`));
-  const host = row ? overlayFrame(word, row.kind, roleCode(ROLE.stance)) : undefined;
+  const row = tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade ?? ""}`));
+  const host = row ? overlayFrame(word, row.kind, ROLE.stance) : undefined;
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }
 
@@ -340,14 +340,14 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
   let found: ScopeFrame | undefined;
   switch (word.reading) {
     case "overlay":
-      found = word.overlay ? overlayFrame(word, word.overlay.kind, word.pos === undefined ? "" : roleCode(word.pos)) : undefined;
+      found = word.overlay ? overlayFrame(word, word.overlay.kind, word.pos ?? "") : undefined;
       break;
     case "sake":
       found = pos === ROLE.stance ? frame("lexReading:sake", word) : undefined;
       break;
     case "ability":
       // The `overlay.ability` set's word on `/h/` (`hodaxol`) is keyed by its overlay; any other ability word keeps the lexicon key.
-      if (pos === ROLE.adverb) found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:h" : "lexReading:ability", word);
+      if (pos === ROLE.adverb) found = frame(word.hostOverlay?.kind === "ability" ? "overlay:ability:adverb" : "lexReading:ability", word);
       break;
     case "restrictor":
       // Under a question a bare `har` asks *when?*: the blank, no frame (fill-ask-jobs.md#when, more-occasions.md).
@@ -356,10 +356,10 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
     case "number":
       // A numeric prefix on `/th/` is a stance word built on its root (tone-marks.md#speech-manner), not a number.
       // A rank marker on it counts the hands a claim passed through (evidentiality.md#hand-depth).
-      if (pos === ROLE.stance) found = family.kind === "x" ? frame("slot:th", word) : frame("lexReading:number:th", word, isHandCount(word, tables) ? "handCount" : "number");
+      if (pos === ROLE.stance) found = family.kind === "x" ? frame("slot:stance", word) : frame("lexReading:number:stance", word, isHandCount(word, tables) ? "handCount" : "number");
       break;
     case "ordinary":
-      found = pos === ROLE.stance && family.kind === "content" ? frame("slot:th", word) : undefined;
+      found = pos === ROLE.stance && family.kind === "content" ? frame("slot:stance", word) : undefined;
       break;
   }
   return found ? [found] : [];
@@ -444,8 +444,8 @@ export function titledPhrases(units: readonly Unit[]): Set<NpCoord> {
 /** The frame row of a `/w/` word on a hook (a restrictor or a mood on one word), if it has one. */
 function hookModifierFrame(word: LexWord): FrameKeyRow | undefined {
   const pos = word.pos ?? "";
-  if (word.reading === "restrictor") return FRAME_KEYS[pos === ROLE.nextDescriber ? "lexReading:restrictor:w" : "lexReading:restrictor"];
-  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${word.pos === undefined ? "" : roleCode(word.pos)}`];
+  if (word.reading === "restrictor") return FRAME_KEYS[pos === ROLE.nextDescriber ? "lexReading:restrictor:nextDescriber" : "lexReading:restrictor"];
+  if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${word.pos ?? ""}`];
   return undefined;
 }
 
@@ -606,7 +606,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
     if (unit.kind === "vp") {
       frames.push(...sharedRestrictorFrames(unit.coord, tables, blanks));
       const verb = hostlessAbilityVerb(unit.coord);
-      const ability = verb ? frame("overlay:ability:h", verb) : undefined;
+      const ability = verb ? frame("overlay:ability:adverb", verb) : undefined;
       if (ability) frames.push(ability);
     }
     if (unit.kind === "hook" && unit.job === "zone") {

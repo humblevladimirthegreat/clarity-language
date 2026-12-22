@@ -6,6 +6,7 @@
 import type { OverlayKind } from "../lexicon-search.js";
 
 import { ENDING, endingCode } from "./ending-jobs.js";
+import { ROLE } from "./role-jobs.js";
 import type { Ending } from "./types.js";
 
 /** Where a graded `/th/` stance sits on the settled-to-passing scale. */
@@ -34,8 +35,8 @@ export const GRADED_STANCE_KINDS: ReadonlySet<OverlayKind> = new Set<OverlayKind
 ]);
 
 /** The grade of an overlay row, or undefined when the row is not a graded `/th/` stance. */
-export function stanceGrade(row: { pos: string; kind: OverlayKind; senseForm: string }): StanceGrade | undefined {
-  if (row.pos !== "th" || !GRADED_STANCE_KINDS.has(row.kind)) return undefined;
+export function stanceGrade(row: { role: string; kind: OverlayKind; senseForm: string }): StanceGrade | undefined {
+  if (row.role !== ROLE.stance || !GRADED_STANCE_KINDS.has(row.kind)) return undefined;
   const code = row.senseForm.slice(-1);
   const ending = SCALE_ENDINGS.find((scale) => endingCode(scale) === code);
   return ending === undefined ? undefined : STANCE_GRADE_BY_ENDING[ending];

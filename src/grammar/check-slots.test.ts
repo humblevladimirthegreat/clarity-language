@@ -13,7 +13,7 @@ const miss = (r: ConstructionRow, text: string, shared = false) => slotMiss(r, t
 
 describe("check-slots: slotMiss", () => {
   it("holds a witness to a word one of the row's slots picks out", () => {
-    const channel = row([{ letters: ["th"], set: "overlay.evidential" }]);
+    const channel = row([{ roles: ["stance"], set: "overlay.evidential" }]);
     assert.equal(miss(channel, "zazozon thugem vowurol."), undefined);
     assert.match(miss(channel, "zazozon vowurol.") ?? "", /holds no word/);
   });
@@ -25,17 +25,17 @@ describe("check-slots: slotMiss", () => {
   });
 
   it("reads the act kind on the turn's act word", () => {
-    const soft = row([{ letters: ["y"], kind: "act", endings: ["abstract"] }]);
+    const soft = row([{ roles: ["act"], kind: "act", endings: ["abstract"] }]);
     assert.equal(miss(soft, "yem zazozon vowurol."), undefined);
     assert.match(miss(soft, "yol vowurol.") ?? "", /holds no word/);
   });
 
   it("leaves a rule's near misses alone: a row with a rejection", () => {
-    assert.equal(miss(row([{ letters: ["th"], set: "overlay.evidential" }], { rejection: "standInSeries" }), "zazozon vowurol."), undefined);
+    assert.equal(miss(row([{ roles: ["stance"], set: "overlay.evidential" }], { rejection: "standInSeries" }), "zazozon vowurol."), undefined);
   });
 
   it("reads a witness a member row shares with its set row as any member", () => {
-    const member = row([{ letters: ["th"], set: "overlay.evidential", root: "intuitionStrong" }]);
+    const member = row([{ roles: ["stance"], set: "overlay.evidential", root: "intuitionStrong" }]);
     assert.match(miss(member, "zazozon thugem vowurol.") ?? "", /holds no word/);
     assert.equal(miss(member, "zazozon thugem vowurol.", true), undefined);
   });

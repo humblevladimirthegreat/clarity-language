@@ -93,7 +93,7 @@ describe("in force", () => {
 describe("in force, with riders", () => {
   /** The test's riders: the restrictor frame (its occasions ride with it), the `/th/` hinge frame, and the time-hinge detail. */
   const riders: Riders = {
-    frame: (f) => f.key === "lexReading:restrictor" || f.key === "overlay:clause_hinge:th",
+    frame: (f) => f.key === "lexReading:restrictor" || f.key === "overlay:clause_hinge:stance",
     detail: (d) => d.key === "overlay:clause_hinge:*:while",
   };
 

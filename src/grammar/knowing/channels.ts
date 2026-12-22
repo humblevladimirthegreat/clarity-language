@@ -9,22 +9,22 @@ export const grammar = {
     // ---- the channels (evidentiality.md#evidentiality, #evidence-strength; knowing.md#live-vs-memory) ----
     {
       // All 21 members of `overlay.evidential`: the seven channels and their `-l` / `-r` strengths, LIVE and MEMORY
-      // (`overlay.live.th`, `overlay.memory.th`, anchored on knowing.md) included.
-      id: "overlay.evidential.th",
+      // (`overlay.live.stance`, `overlay.memory.stance`, anchored on knowing.md) included.
+      id: "overlay.evidential.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      slots: [{ roles: ["stance"], set: "overlay.evidential" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:stance", reach: "clause" },
       solve: [
         {
-          takes: ["overlay:evidential:th", "lexReading:number:th", "carry:channel"],
+          takes: ["overlay:evidential:stance", "lexReading:number:stance", "carry:channel"],
           rules: [],
           noRule: true,
           table: {
             row: 30,
             title: "A channel on your own claim (R4c-8, D8)",
-            keys: "`overlay:evidential:th` (frame:stance), `lexReading:number:th`; the `carriedFrame` link `carry:channel`",
+            keys: "`overlay:evidential:stance` (frame:stance), `lexReading:number:stance`; the `carriedFrame` link `carry:channel`",
             anchors: "`evidentiality.md#evidentiality`, `evidentiality.md#carry-forward`",
             program: "Row 1, with the channel, its `bl-` source and any stance number (`th_N`, `th#N`, `th@+95`, `th-e-`) in `Translation.notes`, when they are the reading's only frames (`zalazun thebam throgel vudurul.`). A later sentence the channel carries to keeps its own rows, its link used: a bare one is row 1 too, one with a restrictor row 1 under the restrictor's row (`zalazun thevum vudurul. zazozon hual vozuyel.`). Not row 19's likelihood: these name sources",
           },
@@ -34,7 +34,7 @@ export const grammar = {
           table: {
             row: 31,
             title: "Evidence clause: the grounds after `blarl` (R4c decision 6)",
-            keys: "`overlay:evidential:th` with a hosted clause, `lexReading:standIn`",
+            keys: "`overlay:evidential:stance` with a hosted clause, `lexReading:standIn`",
             anchors: "`evidentiality.md#evidence-clause`",
             program: "Row 30 on the claim, row 1 on the grounds, and the data `holds(grounds(E, C)) :- on(Id).` (`zalazun vabuvul theyom blarl zazozon vozumul.`: `grounds(ozumu(z(azozo)), abuvu(z(alazu)))`), kept apart from `cause`. Grounds with a frame, a list or a clause join, a list in the claim, and a channel with no claim stay left",
           },
@@ -48,19 +48,19 @@ export const grammar = {
           table: {
             row: 93,
             title: "A channel's source and the event's date",
-            keys: "`overlay:evidential:th` or `overlay:plan:th` hosting a `bl-` word that is no grounds clause: a source, an offset or a date",
+            keys: "`overlay:evidential:stance` or `overlay:plan:stance` hosting a `bl-` word that is no grounds clause: a source, an offset or a date",
             anchors: "`evidentiality.md#source`, `dated-channel.md#counting-from-now`, `contrary-to.md#channel-zone`",
             program: "Data on the reading beside its claim, which no rule reads: `source(Id, S) :- on(Id).` for whom or what the claim came from (`zazozon vowurol thebam blalazur.`: `source(\"t:0.0\",alazu)`), `at(Id, When) :- on(Id).` for a date or a digitless label, its value (`zazozon vowurol thevum bl_#22,7.`, `zalazun thebam blral vudurul.`), or an offset, `rel(Unit, N)` (`zazozon vowurol thevum blazurom grubal.`: `at(\"t:0.0\",rel(azuro,v(-1)))`), which dates the event. Written for your own channel (row 30), a holder's seam word (row 57), PLAN's date or offset, yours or a holder's (row 56: `zuwen thagom bl_#22,7 vudurul.`, `planFacts`), and the stance after `uom` (row 63), where the channel names what the event goes against and the date still dates the event (`zazozon vowurol uom thevum bl_#22,7.`). A question asks inside the view whatever its own facts say. A hosted list and an offset noun with more than its count stay left",
           },
         },
         {
-          takes: ["overlay:evidential:th"],
+          takes: ["overlay:evidential:stance"],
           rules: [],
           noRule: true,
           table: {
             row: 53,
             title: "Another channel inside a holder's view",
-            keys: "`overlay:evidential:th` (frame:stance) that is not the seam word, under `xFamily:holder` whose seam word is a channel",
+            keys: "`overlay:evidential:stance` (frame:stance) that is not the seam word, under `xFamily:holder` whose seam word is a channel",
             anchors: "`holder.md#what-the-holder-covers`",
             program: "*Holders* row 1, `holds(view(H, T)) :- on(Id).` with the seam word's `via(Id, Channel)`; the other channel, with its `bl-` source, goes to `Translation.notes`, as row 30's does (`zalazun theyomazozon thugem vudurul.`). The holder's `composesWith` lists `stance.channel` and the seam channel over it is data (`src/grammar/holder.ts`; the slot is `translate-holder.ts`'s). MAY as the seam word, a stance number, grounds after the other channel's `blarl`, and a second such channel stay left",
           },
@@ -173,8 +173,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
-        { letters: ["th"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
+        { roles: ["stance"], family: ["number"], body: { markers: ["ro"], value: { max: 1 } } },
+        { roles: ["stance"], family: ["number"], body: { markers: ["ro"], digits: { min: 1 }, plain: false } },
       ],
       status: "closed",
       decision: "D-38",
@@ -204,8 +204,8 @@ export const grammar = {
       rejection: "handDepth",
       slotsList: "rejected",
       slots: [
-        { letters: ["th"], notEndings: ["resume"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
-        { letters: ["th"], endings: ["resume"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
+        { roles: ["stance"], notEndings: ["resume"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 } } },
+        { roles: ["stance"], endings: ["resume"], family: ["number"], body: { markers: ["ro"], digits: { min: 0, max: 0 }, special: true } },
       ],
       status: "open",
       note: "Digitless `th#` would say only *passed on to me*, with no depth, and no job has asked for that.",
@@ -222,8 +222,8 @@ export const grammar = {
       id: "handDepthChannel",
       shape: "partner",
       rejection: "handDepthChannel",
-      slots: [{ letters: ["th"], set: "parser.MEMORY_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], family: ["number"], body: { markers: ["ro"] } } },
+      slots: [{ roles: ["stance"], set: "parser.MEMORY_CHANNELS" }],
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
@@ -248,8 +248,8 @@ export const grammar = {
       id: "handDepthChannel.live",
       shape: "partner",
       rejection: "handDepthChannel",
-      slots: [{ letters: ["th"], set: "parser.LIVE_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { letters: ["th"], family: ["number"], body: { markers: ["ro"] } } },
+      slots: [{ roles: ["stance"], set: "parser.LIVE_CHANNELS" }],
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
@@ -269,10 +269,10 @@ export const grammar = {
       // stand-in rule of dependents.md); a stand-in after any other channel is the row `groundsChannel` below.
       id: "stance.channel.grounds",
       shape: "predicate",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
+      slots: [{ roles: ["stance"], set: "overlay.evidential" }, { roles: ["extraNoun"], kind: "standIn" }],
       predicate: "hostedTerm",
       reads: { class: "link", classKey: "slot:grounds", classNote: "`blarl`: the next sentence is the content of the frame it hosts on (see [links](#links))" },
-      // The grounds on your own channel are row 31's, on overlay.evidential.th above. On a holder's seam word they are
+      // The grounds on your own channel are row 31's, on overlay.evidential.stance above. On a holder's seam word they are
       // yours too (holder.md#what-the-holder-covers): `claimReading` (translate.ts) reads them through `groundsOf` when the
       // holder and its seam channel are the reading's only frames; grounds after another channel under the holder stay left.
       solve: {
@@ -280,7 +280,7 @@ export const grammar = {
         table: {
           row: 87,
           title: "Grounds on a holder's seam word",
-          keys: "`overlay:evidential:th` as the seam word of `xFamily:holder`, with a hosted clause, `lexReading:standIn`",
+          keys: "`overlay:evidential:stance` as the seam word of `xFamily:holder`, with a hosted clause, `lexReading:standIn`",
           anchors: "`holder.md#what-the-holder-covers`",
           program: "*Holders* row 1 with the seam word's `via(Id, Channel)`, row 1 on the grounds, and the data `holds(grounds(E, view(H, T))) :- on(Id).` (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`: `grounds(ozumu(z(ahela)), view(azozo, abuvu(z(alazu))))`): the grounds are yours and asserted, as row 31's are. Grounds after another channel under the holder, the seam word with any other frame, and MAY as the seam word stay left",
         },
@@ -322,7 +322,7 @@ export const grammar = {
       id: "groundsChannel",
       shape: "predicate",
       rejection: "groundsChannel",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["b"], kind: "standIn" }],
+      slots: [{ roles: ["stance"], set: "overlay.evidential" }, { roles: ["extraNoun"], kind: "standIn" }],
       predicate: "enforceHostedStandIn",
       status: "allowed",
       message: "only the three reasoned channels take `blarl`, with your grounds in the next sentence: CLUES (`theyom`), PATTERN (`thubom`) and DEDUCED (`thanam`); a `bl-` noun after any other channel is its source",
@@ -348,7 +348,7 @@ export const grammar = {
       shape: "binding",
       summary: "a channel carried to a later bare statement",
       dependsOn: "priorSentence",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }, { letters: ["th"], holderKind: ["evidential"], seam: "x" }],
+      slots: [{ roles: ["stance"], set: "overlay.evidential" }, { roles: ["stance"], holderKind: ["evidential"], seam: "x" }],
       reads: { class: "link", classKey: "carry:channel", classNote: "A later bare statement keeps an earlier channel: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
       cite: [{ anchor: "evidentiality.md#carry-forward", quote: "Once you put a channel on a claim, your later claims with no channel keep it." }, { anchor: "evidentiality.md#carry-forward", quote: "frame = a channel on your claim that your later claims with no channel keep; a channel's frame is a ground frame (later statements keep it, a question skips it): `zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel.` (all three are what you heard)." }, { anchor: "evidentiality.md#carry-forward", quote: "Takes it: your statements with no channel, also after a call, an interjection or an answer word (`yaol zalazun veruvol`); it covers everything the statement claims (every member of a clause join, inner sentences, scope islands)." }, { anchor: "evidentiality.md#carry-forward", quote: "Neither takes nor ends it: a question (its channel asks about the listener's grounds), a command / request / prohibition (not a claim), a sentence that only plans, wants or decides, a greeting." }, { anchor: "evidentiality.md#carry-forward", quote: "which neither starts nor ends a frame" }, { anchor: "evidentiality.md#carry-forward", quote: "Attitude or feeling about a claim: the claim stays under the frame, the feeling is yours (`zalazun thebam vudurul. zalazun thonumum veruvol.`)." }, { anchor: "evidentiality.md#carry-forward", quote: "Not ended by a new topic or a return to one, sentence linkers, clause joins, asides, MAY." }, { anchor: "evidentiality.md#carry-forward", quote: "A channel starts or ends a frame only on the main clause; inside a dependent or on one join member it is about that part alone." }, { anchor: "evidentiality.md#carry-forward", quote: "Four enders: any new channel (`zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel.`); written `yal` / `yam` / `yar` before a body = your own voice (`zalazun thebam vudurul. yal zalazun vezuvel.`), in stacked acts only as the first word (`yal yel` ends it, `yel yal` does not), never inside an aside; `xavedam` *by the way* (name the channel again to go back); a goodbye (your own name again, or a departure bid such as `azozoxun.` after `azozon.`), which ends every speaker's frame (`azozon. zalazun thebam vudurul. azozoxun. zalazun veruvol.`: the running is not under the report)." }, { anchor: "evidentiality.md#carry-forward", quote: "A quote keeps its speaker's frame; yours resumes after it." }, { anchor: "evidentiality.md#deduction", quote: "a linker is not a channel, so the conclusion keeps your frame" }],
@@ -416,7 +416,7 @@ export const grammar = {
       id: "directiveChannel",
       shape: "predicate",
       rejection: "directiveChannel",
-      slots: [{ letters: ["th"], set: "overlay.evidential" }],
+      slots: [{ roles: ["stance"], set: "overlay.evidential" }],
       predicate: "enforceDirectiveRemarks",
       status: "closed",
       decision: "D-77",

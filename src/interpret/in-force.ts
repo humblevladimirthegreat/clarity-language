@@ -60,14 +60,14 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
   },
   {
     role: "noLonger",
-    key: "overlay:phasal:h",
+    key: "overlay:phasal:adverb",
     values: { gloss: "no-longer" },
     anchors: ["already-still-yet.md#stage-of-change", "permission-consent.md#say-precedence"],
     why: "`huvum` says the state has stopped: the say repeated under it withdraws the earlier one.",
   },
   {
     role: "noLonger",
-    key: "overlay:phasal:h",
+    key: "overlay:phasal:adverb",
     values: { gloss: "no-longer.lasting" },
     anchors: ["already-still-yet.md#stage-of-change", "permission-consent.md#say-precedence"],
     why: "`huvul` says the state has stopped and will not come back: the say repeated under it withdraws the earlier one.",

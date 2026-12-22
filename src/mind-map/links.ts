@@ -9,7 +9,8 @@ import { classOf } from "../interpret/classes.js";
 import { readingTree } from "../interpret/match.js";
 import type { Link, LinkKind, Reading, Term } from "../interpret/types.js";
 import type { Source } from "./types.js";
-import { claimRoleOfCodeIn } from "../interpret/claim-roles.js";
+import { isClaimRole } from "../interpret/claim-roles.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** What a link names: a reading id, a term or a word (`LexWord`). */
 export type { Source } from "./types.js";
@@ -108,16 +109,16 @@ function bindLinks(link: Link, add: (kind: LinkKind, from: Source, to: Source) =
 
 /**
  * Joined verbs that share an argument: the noun of the role `values.part` names, or the `/h/` adverbs the link holds
- * (`part` `h`), on the join of the claim's verb list. No badge: the reading states no role for it.
+ * (`part` `adverb`), on the join of the claim's verb list. No badge: the reading states no role for it.
  */
 function verbShared(link: Link, reading: Reading): LinkLayer["shared"][number] | undefined {
   const verb = reading.claim.verb;
   if (!verb) return undefined;
   const join = (verb.kind === "list" ? verb.join : undefined) ?? verb;
   const part = link.values?.["part"];
-  const role = claimRoleOfCodeIn(part);
+  const role = isClaimRole(part) ? part : undefined;
   const items: Source[] =
-    part === "h"
+    part === ROLE.adverb
       ? (link.details ?? []).map((d) => d.words[0] ?? d)
       : role
         ? [reading.claim.roles[role]].filter((t): t is Term => t !== undefined)

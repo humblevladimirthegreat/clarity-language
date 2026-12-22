@@ -10,7 +10,7 @@ export const grammar = {
     {
       id: "shared.kind",
       shape: "partner",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       sharedAfter: { series: "parser.KIND_SERIES" },
       reads: { class: "link", classKey: "shared:kind", classNote: "The kind after a `ua` / `uo` fence, or after a *no K* `zul` fence (`joinSeries:not:kind`)" },
       // Row 89 reads the shared word's shape: a role compound in the kind's place names the set by its event.
@@ -59,7 +59,7 @@ export const grammar = {
       id: "pluralKindAfterUniversal",
       shape: "partner",
       rejection: "pluralKindAfterUniversal",
-      slots: [{ letters: ["g"], plural: true }],
+      slots: [{ roles: ["adjective"], plural: true }],
       at: ["afterListJoin"],
       partner: { side: "before", need: "forbidden", adjacent: true, slot: { set: "parser.KIND_SERIES" } },
       status: "allowed",
@@ -78,7 +78,7 @@ export const grammar = {
       id: "scope.joinSeries.not.kind",
       shape: "partner",
       slots: [{ root: "not", endings: ["concrete"] }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { roles: ["adjective"] } },
       reads: { class: "frame:binder", family: "binder", reach: "clause", classKey: "joinSeries:not:kind" },
       solve: {
         fn: "Translator.body",
@@ -112,7 +112,7 @@ export const grammar = {
       shape: "partner",
       summary: "zuan + kind: the kind itself, not its members",
       slots: [{ root: "everythingBut", endings: ["named"] }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { letters: ["g"] } },
+      partner: { side: "after", need: "required", adjacent: true, slot: { roles: ["adjective"] } },
       reads: {
         class: "structure",
         classKey: "reading:kind",
@@ -290,7 +290,7 @@ export const grammar = {
       id: "stanceJoinNamed",
       shape: "word",
       rejection: "stanceJoinNamed",
-      slots: [{ letters: ["th"], set: "parser.JOIN_SERIES", endings: ["named"] }],
+      slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES", endings: ["named"] }],
       slotsList: "rejected",
       status: "open",
       note: "Join-relations frame a noun or an event, and a stance is neither, so no reading composes.",

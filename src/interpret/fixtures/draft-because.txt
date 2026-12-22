@@ -5,7 +5,7 @@
 # should give, and the verdict now (one probe run, 2026-11-19, commit 0184a2d8).
 
 # R4b-16 with a tag: bc32 + bc33 + bc34 (solve-hinges.txt) with bc36 in place of bc32, ? zazozon vezuvel. -> yes once
-# the reader resolves zwar (now: unknown, bc36 left noRow overlay:clause_hinge:th).
+# the reader resolves zwar (now: unknown, bc36 left noRow overlay:clause_hinge:stance).
 @ bc36
 zual gogozel zwal vezuvel thohem blarl zwar guzemel.
 = Every cat sleeps if it is sleepy.

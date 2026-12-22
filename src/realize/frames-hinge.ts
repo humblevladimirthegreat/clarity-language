@@ -20,10 +20,10 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
  * (dependents.md#hinges), and CAUSE, written right before a hinge (cause.md#mechanism). A time hinge's key has a further part, so it is not among them.
  */
 const HINGE_LETTER: Readonly<Record<string, string>> = {
-  "overlay:clause_hinge:th": "th",
-  "overlay:clause_hinge:h": "h",
+  "overlay:clause_hinge:stance": "th",
+  "overlay:clause_hinge:adverb": "h",
   // CAUSE (cause.md#mechanism) stands right before a hinge, stacked on it like *only because*.
-  "overlay:cause:th": "th",
+  "overlay:cause:stance": "th",
 };
 
 /**
@@ -139,12 +139,12 @@ function indexesAt(slots: FrameSlots, position: string | undefined): number[] {
 
 /**
  * The `hinge` family's frame realizer (frames.ts): a hinge, kept by index until the hinges it stacks with are known, in
- * the position its row names. Every hinge key reads one row, `overlay.if.th`'s `preferSlot` (causation.md#if: the
+ * the position its row names. Every hinge key reads one row, `overlay.if.stance`'s `preferSlot` (causation.md#if: the
  * hinges, after the outcome), since the hinges that stack are written together.
  */
 export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (!isHinge(frame)) return false;
-  indexesAt(slots, preferOf("overlay.if.th").preferSlot).push(index);
+  indexesAt(slots, preferOf("overlay.if.stance").preferSlot).push(index);
   return true;
 }
 

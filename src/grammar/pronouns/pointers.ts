@@ -6,7 +6,7 @@ export const grammar = {
   file: "src/grammar/pronouns/pointers.ts",
   constructions: [
     // ---- the pointer word (`classify.ts` reads it `xFamily:pointer`, and its binding `anaphor:pointer`) ----
-    // The parts past `z`, `d` and `b` (`pointer.part.h` … `.v`) are role-parts.md's.
+    // The parts past `z`, `d` and `b` (`pointer.part.adverb` … `.v`) are role-parts.md's.
     {
       id: "word.xFamily.pointer",
       shape: "word",
@@ -15,7 +15,7 @@ export const grammar = {
       placement: {
         scope: "word",
         positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b"] }, min: 1, max: 1 },
+          { name: "PoS", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1, max: 1 },
           { name: "scope", spell: ["wu"], min: 1, max: 1 },
           { name: "part", spell: ["z", "d", "b", "h", "g", "th", "w", "y", "x", "v"], min: 1, max: 1 },
           { name: "vowel", spell: ["e", "a", "o", "u"], min: 1, max: 1 },
@@ -67,7 +67,7 @@ export const grammar = {
     },
     // ---- the part consonant: the role the person had in the earlier event ----
     {
-      id: "pointer.part.z",
+      id: "pointer.part.subject",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the doer",
@@ -81,7 +81,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.part.d",
+      id: "pointer.part.object",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the undergoer",
@@ -95,7 +95,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.part.b",
+      id: "pointer.part.extraNoun",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the extra party",
@@ -291,7 +291,7 @@ export const grammar = {
       id: "pointerSlot",
       shape: "word",
       rejection: "pointerSlot",
-      seats: ["z", "d", "b"],
+      seats: ["subject", "object", "extraNoun"],
       status: "allowed",
       message: "a role pointer fills /z/, /d/, or /b/: a pointer picks a participant, and other slots take none; in a holder seam or a viewpoint lateral, resume the person instead",
       cite: { anchor: "pronouns.md#role-pointers", quote: "A **role pointer** does this in Ageben by naming the part the person played in an earlier event: the doer, the one it happened to, or the one told." },
@@ -362,7 +362,7 @@ export const grammar = {
       id: "reserved.pointerSlot",
       shape: "word",
       complementOf: "pointerSlot",
-      slots: [{ letters: ["v", "g", "w", "th"] }],
+      slots: [{ roles: ["verb", "adjective", "nextDescriber", "stance"] }],
       slotsList: "rejected",
       status: "open",
       note: "No participant in these slots; *does so* and *such* are whole-stem **-r**.",
@@ -381,7 +381,7 @@ export const grammar = {
       id: "reserved.pointerSlot.turn",
       shape: "word",
       complementOf: "pointerSlot",
-      slots: [{ letters: ["y", "x"] }],
+      slots: [{ roles: ["act", "joiner"] }],
       slotsList: "rejected",
       status: "closed",
       decision: "D-24",

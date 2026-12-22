@@ -13,7 +13,7 @@ export const grammar = {
       shape: "placement",
       summary: "/ɡ/ join closing the adjective on the noun before it",
       taughtAt: "fill-ask-jobs.md#what-kind",
-      placement: { scope: "list", positions: [{ name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
+      placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["adjective"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker" },
       status: "allowed",
       cite: [

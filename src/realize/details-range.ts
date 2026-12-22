@@ -10,6 +10,7 @@ import { codeInventory, hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, hookWord, hostedOf, inClauseLabels, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 /**
  * A same-role word's detail (same-role-words.md#same-role-words): *before*, *after* and *while* under the same-role
@@ -35,14 +36,15 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
       const left = detail.values["titleLeft"];
       if (!left) throw new Unrealized("noRule", "a span hook on -n that names a whole clause with no titled part before it");
       if (out.clauseName !== undefined) throw new Unrealized("noRule", "two span hooks on -n that each name the whole clause");
-      out.clauseName = left;
+      out.clauseName = roleCode(left as RoleJob);
     }
     out.before.push((titled ? titledHookWord : hookWord)(detail, spanLabels(codeInventory()), context));
     return true;
   }
-  const part = detail.values["part"];
+  const job = detail.values["part"];
   const hosted = hostedOf(detail);
-  if (!part) throw new Unrealized("missingValue", `${detail.key} with no part letter in the view`);
+  if (!job) throw new Unrealized("missingValue", `${detail.key} with no part in the view`);
+  const part = roleCode(job as RoleJob);
   // Right after the first phrase (`afterFirstPhrase`), as the row of its job places it.
   const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
   // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n;

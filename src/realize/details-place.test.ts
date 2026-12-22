@@ -22,7 +22,7 @@ import { placeDetail } from "./details-place.js";
 describe("placeDetail", () => {
   it("writes a locative relation before the verb", () => {
     const placed = out();
-    assert.equal(placeDetail(detail("place", "overlay:locative:h", { gloss: "in" }, HOSTED), placed, context()), true);
+    assert.equal(placeDetail(detail("place", "overlay:locative:adverb", { gloss: "in" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-in | bl-x]"]);
   });
   it("buffers an extra-noun hook, keeping a from-to pair in one bracket", () => {
@@ -35,7 +35,7 @@ describe("placeDetail", () => {
   });
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "d" }, HOSTED), placed, context()), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[["d", ["using", "bl-x"]]], ["d"]]);
   });
   it("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", () => {

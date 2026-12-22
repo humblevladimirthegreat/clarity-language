@@ -10,6 +10,7 @@
  * family row moves a box or slot cell only by what the family derives (its `carries`).
  */
 import { rowSite, writeTraitRows } from "../../src/grammar/expand.js";
+import { roleSpellings } from "../../src/grammar/render.js";
 import {
   deriveFamilyRow,
   shortReplyOfLayer,
@@ -115,7 +116,7 @@ function familyCells(source: FamilyRow, families: readonly FamilyRow[]): Cell[] 
 /** A row's shared-table and word-kind traits, as the report names them. */
 function traitsOf(row: ConstructionRow): string[] {
   const out: string[] = [];
-  if (row.seats) out.push(`seats ${row.seats.join(" ")}`);
+  if (row.seats) out.push(`seats ${roleSpellings(row.seats).join(" ")}`);
   if (row.endings) out.push("endings");
   if (row.complementOf) out.push(`complementOf ${row.complementOf}`);
   if (row.retired) out.push("retired (RETIRED_ROOTS)");

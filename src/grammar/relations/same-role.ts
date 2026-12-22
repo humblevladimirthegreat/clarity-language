@@ -69,7 +69,7 @@ export const grammar = {
         table: {
           row: 76,
           title: "Member claims: a same-role word's B, and each pair of members under a relation with no model",
-          keys: "`lexReading:sameRole`, `overlay:likeness:cite` (role `member`); `overlay:likeness:h`, `overlay:exchange:h`, `overlay:proxy:h`, and `shared:distribute` with `overlay:likeness:g` (role `distribute`)",
+          keys: "`lexReading:sameRole`, `overlay:likeness:cite` (role `member`); `overlay:likeness:adverb`, `overlay:exchange:adverb`, `overlay:proxy:adverb`, and `shared:distribute` with `overlay:likeness:adjective` (role `distribute`)",
           anchors: "`same-role-words.md#same-role-words`, `relations.md#likeness`",
           program: "A derived claim M holds wherever the claim's own term T does, so it is never read from a denied T and under MAY it holds in the worlds that hold T. A same-role word's B (`zazozon abam zahelan vowurol.`, `zazozon vowurol abam vazuvol.`): M is the clause with B in the role `values.part` names, or as its verb, without the same-role details (`zahelan vowurol.`, `zazozon vazuvol.`); in a chain each B has its own M. B is written as a hosted phrase is, its name or its kind, never a first mention. A hosted relation on `/h/` with no `bl-` word after a joined subject of names (`zazozon zalazun zal hewem vowurol.`): for each ordered pair A ≠ B, M is the clause with A as its subject and B as the word's model (`zazozon hewem blalazun vowurol.`). A SHARED `/ɡ/` likeness there (`zazozon zalazun zal gewem vowurol.`): M is row 28's term of `A gewem blB.`. Not written under a denial, a universal, a holder's view or a say word, for a rank list or a verb join, for same-role words on two roles, or for a B that is a list or a clause",
         },
@@ -245,11 +245,11 @@ export const grammar = {
       reject: ["zazozon vowurol abam bahelan.", "bazozon abam bahelan.", "zazozon vowurol ewem bahelan."],
     },
     {
-      id: "reserved.sameRoleExtraNoun.b",
+      id: "reserved.sameRoleExtraNoun.extraNoun",
       shape: "partner",
       rejection: "sameRoleExtraNoun",
       slots: [{ kind: "hook", reading: ["sameRole"] }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"] } },
       status: "closed",
       decision: "D-66",
       site: "same-role-words.md#before-and-after",

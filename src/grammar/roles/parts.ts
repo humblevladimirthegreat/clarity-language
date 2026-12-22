@@ -11,7 +11,7 @@ export const grammar = {
       idKey: "xFamily:role",
       shape: "word",
       summary: "slot-part role compound on /h/: the role the act is done in",
-      slots: [{ letters: ["h"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
+      slots: [{ roles: ["adverb"], set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#acting-as", quote: "Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`." },
@@ -25,7 +25,7 @@ export const grammar = {
     },
     // ---- the content parts on a role compound (`v` has none: the event noun is the stem) ----
     {
-      id: "role.part.h",
+      id: "role.part.adverb",
       idKey: "xFamily:role",
       shape: "word",
       summary: "manner h",
@@ -42,7 +42,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.g",
+      id: "role.part.adjective",
       idKey: "xFamily:role",
       shape: "word",
       summary: "state g",
@@ -56,7 +56,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.th",
+      id: "role.part.stance",
       idKey: "xFamily:role",
       shape: "word",
       summary: "stance th",
@@ -70,7 +70,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.w",
+      id: "role.part.nextDescriber",
       idKey: "xFamily:role",
       shape: "word",
       summary: "extent w",
@@ -84,7 +84,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.y",
+      id: "role.part.act",
       idKey: "xFamily:role",
       shape: "word",
       summary: "speech move y",
@@ -98,7 +98,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.part.x",
+      id: "role.part.joiner",
       idKey: "xFamily:role",
       shape: "word",
       summary: "outcome x",
@@ -113,7 +113,7 @@ export const grammar = {
     },
     // ---- the content parts on a role pointer: the latest matching event (what each reads is `bindContentPointer`, resolve.ts) ----
     {
-      id: "pointer.part.h",
+      id: "pointer.part.adverb",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the manner",
@@ -130,7 +130,7 @@ export const grammar = {
       differ: [["zazozon vowurol. zahelan dwuher vayebel.", "zazozon vowurol. zahelan dwuver vayebel."]],
     },
     {
-      id: "pointer.part.g",
+      id: "pointer.part.adjective",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the resulting state",
@@ -147,7 +147,7 @@ export const grammar = {
       differ: [["zazozon veruvol. zahelan dwuger vayebel.", "zazozon veruvol. zahelan dwuzer vayebel."]],
     },
     {
-      id: "pointer.part.th",
+      id: "pointer.part.stance",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the stance",
@@ -163,7 +163,7 @@ export const grammar = {
       differ: [["zazozon vowurol. zahelan dwuther vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
     {
-      id: "pointer.part.w",
+      id: "pointer.part.nextDescriber",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the extent",
@@ -179,7 +179,7 @@ export const grammar = {
       differ: [["zazozon vowurol. zahelan dwuwer vayebel.", "zazozon vowurol. zahelan dwuher vayebel."]],
     },
     {
-      id: "pointer.part.y",
+      id: "pointer.part.act",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the speech move",
@@ -203,7 +203,7 @@ export const grammar = {
       differ: [["zazozon vowurol. zahelan dwuyer vayebel.", "zazozon vowurol. zahelan dwuver vayebel."]],
     },
     {
-      id: "pointer.part.x",
+      id: "pointer.part.joiner",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the outcome",
@@ -218,7 +218,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.part.v",
+      id: "pointer.part.verb",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "pointer to the event",
@@ -239,7 +239,7 @@ export const grammar = {
       id: "pointerOtherState",
       shape: "word",
       rejection: "pointerOtherState",
-      slots: [{ part: ["g"], pointerVowel: ["a"] }],
+      slots: [{ part: ["adjective"], pointerVowel: ["a"] }],
       slotsList: "rejected",
       status: "allowed",
       message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
@@ -251,7 +251,7 @@ export const grammar = {
       id: "pointerOtherExtent",
       shape: "word",
       rejection: "pointerOtherExtent",
-      slots: [{ part: ["w"], pointerVowel: ["a"] }],
+      slots: [{ part: ["nextDescriber"], pointerVowel: ["a"] }],
       slotsList: "rejected",
       status: "allowed",
       message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from",
@@ -290,7 +290,7 @@ export const grammar = {
       { anchor: "role-parts.md#places-tools-times", quote: "A role compound names a participant only: the doer, what the event acts on or makes, or the extra `/b/` party.", why: "says what the three participant parts name; the hooked parts are retired on roles/core.ts's rows" },
       { anchor: "role-parts.md#places-tools-times", quote: "A place, tool, or time is a landmark, brought in with an [extra-noun hook](/hooks#extra-noun) (`al blohahal` *in a house*, `aol blanewul` *using a knife*), and it has no role compound.", why: "says a landmark goes on a hook; the hooked parts are retired on roles/core.ts's rows" },
       { anchor: "role-parts.md#places-tools-times", quote: "The pointer is the hook with `-r` and no `/b/` word, and it points back to the landmark already in play:", why: "restates the hook pointer, whose rule (`hookResumeNoun`) is in-clause-hooks.md's" },
-      { anchor: "role-parts.md#content-of-the-event", quote: "With no `/d/` participant, the same pointer is Azozon's state:", why: "a condition of the `g` sentence before it, which `pointer.part.g` cites" },
+      { anchor: "role-parts.md#content-of-the-event", quote: "With no `/d/` participant, the same pointer is Azozon's state:", why: "a condition of the `g` sentence before it, which `pointer.part.adjective` cites" },
     ],
     pending: [],
   },

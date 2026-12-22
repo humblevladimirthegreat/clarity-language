@@ -16,7 +16,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "turnWords", slot: { letters: ["y"] }, min: 1 },
+          { name: "turnWords", slot: { roles: ["act"] }, min: 1 },
           { name: "body", rest: true, min: 0 },
         ],
       },
@@ -41,7 +41,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "turnWords", slot: { letters: ["y"] }, min: 1 },
+          { name: "turnWords", slot: { roles: ["act"] }, min: 1 },
           { name: "body", rest: true, min: 1 },
         ],
       },
@@ -65,7 +65,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "turnMidSentence",
       onFailure: { at: ["Force", "Polar", "Vocative", "Interjection"], before: [{ tokens: ["Force", "Polar", "Vocative", "Interjection"], not: true }] },
-      slots: [{ letters: ["y"] }],
+      slots: [{ roles: ["act"] }],
       status: "allowed",
       message: "a /y/ word starts a turn, before its body; end the sentence before it with a period",
       cite: [
@@ -104,7 +104,7 @@ export const grammar = {
       shape: "placement",
       summary: "call or greeting at the left edge",
       at: ["turn"],
-      placement: { scope: "sentence", positions: [{ name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 }] },
+      placement: { scope: "sentence", positions: [{ name: "turnWord", slot: { roles: ["act"] }, min: 1, max: 1 }] },
       reads: { class: "frame:call", classKey: "edge:vocative" },
       status: "allowed",
       cite: [
@@ -121,7 +121,7 @@ export const grammar = {
       shape: "placement",
       summary: "the call or greeting name",
       at: ["turn"],
-      placement: { scope: "sentence", positions: [{ name: "call", slot: { letters: ["y"], endings: ["named"] }, min: 1, max: 1 }] },
+      placement: { scope: "sentence", positions: [{ name: "call", slot: { roles: ["act"], endings: ["named"] }, min: 1, max: 1 }] },
       reads: { class: "frame:call", classKey: "edge:vocative" },
       status: "allowed",
       cite: [
@@ -139,7 +139,7 @@ export const grammar = {
       id: "token.yVocative",
       shape: "word",
       summary: "/y/ name (-n), named span, or resume (-r): a vocative",
-      slots: [{ letters: ["y"], endings: ["named"] }],
+      slots: [{ roles: ["act"], endings: ["named"] }],
       reads: { class: "frame:call", classKey: "edge:vocative" },
       status: "allowed",
       cite: [
@@ -160,8 +160,8 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "turnWord", slot: { letters: ["y"] }, min: 1, max: 1 },
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "turnWord", slot: { roles: ["act"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
       reads: { class: "frame:call", classKey: "edge:vocative" },
@@ -181,7 +181,7 @@ export const grammar = {
       id: "turnSeriesCall",
       shape: "word",
       rejection: "turnSeriesCall",
-      slots: [{ letters: ["y"], endings: ["named"], set: "parser.JOIN_SERIES" }],
+      slots: [{ roles: ["act"], endings: ["named"], set: "parser.JOIN_SERIES" }],
       slotsList: "rejected",
       status: "closed",
       decision: "design-decisions.md#closed-root-endings",
@@ -228,7 +228,7 @@ export const grammar = {
       shape: "placement",
       summary: "reaction at the left edge",
       at: ["turn"],
-      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { letters: ["y"] }, min: 1, max: 1 }] },
+      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { roles: ["act"] }, min: 1, max: 1 }] },
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
       status: "allowed",
       cite: [
@@ -245,7 +245,7 @@ export const grammar = {
       shape: "placement",
       summary: "interjection at the left edge",
       at: ["turn"],
-      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { letters: ["y"], endings: ["concrete", "abstract"] }, min: 1, max: 1 }] },
+      placement: { scope: "sentence", positions: [{ name: "reaction", slot: { roles: ["act"], endings: ["concrete", "abstract"] }, min: 1, max: 1 }] },
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
       status: "allowed",
       cite: [
@@ -265,8 +265,8 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "reaction", slot: { letters: ["y"] }, min: 1, max: 1 },
-          { name: "adjectives", slot: { letters: ["g"] }, min: 1 },
+          { name: "reaction", slot: { roles: ["act"] }, min: 1, max: 1 },
+          { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
@@ -285,7 +285,7 @@ export const grammar = {
       id: "token.yInterjection",
       shape: "word",
       summary: "/y/ word in -l / -m, or an unnamed span: an interjection",
-      slots: [{ letters: ["y"], endings: ["concrete", "abstract"] }],
+      slots: [{ roles: ["act"], endings: ["concrete", "abstract"] }],
       reads: { class: "frame:attitude", classKey: "edge:interjection" },
       status: "allowed",
       cite: [
@@ -307,7 +307,7 @@ export const grammar = {
       placement: {
         scope: "sentence",
         positions: [
-          { name: "calls", slot: { letters: ["y"], endings: ["named"] }, min: 0 },
+          { name: "calls", slot: { roles: ["act"], endings: ["named"] }, min: 0 },
           { name: "act", slot: { kind: "act" }, min: 1, max: 1 },
           { name: "body", rest: true, min: 0 },
         ],

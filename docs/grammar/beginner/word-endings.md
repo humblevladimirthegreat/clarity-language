@@ -138,7 +138,7 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. In a text, a name's first greeting = its hello, the same name's greeting again = its goodbye, and what follows starts a new conversation. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #greeting | rows 214b1394aed3 | prose c25c9e068822 | confirmed by agent 2026-12-21, prose changed
+stamp: #greeting | rows 20c3c90da724 | prose c25c9e068822 | confirmed by agent 2026-12-22, prose unchanged
 rows: 12 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
@@ -170,7 +170,7 @@ row sentence.clause.clauseItem | placement | allowed
 row sentence.clauseItem.unit | placement | allowed
   template: [clause] unit:…+
   accept: zazozon vowurol.
-row sentence.unit.zCoord | placement | allowed
+row sentence.unit.subjectCoord | placement | allowed
   slot: z
   template: [clause] subject:z+
   prefer: slot before

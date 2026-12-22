@@ -60,7 +60,7 @@ import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } f
 import { ENDING } from "../parse/ending-jobs.js";
 import { asSeries, SERIES, seriesCode, type Series } from "../parse/series-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -316,7 +316,7 @@ export class Translator {
         // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
         // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
         // said of the person. With no event in the log it is the pronoun's own constant, below.
-        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${t.values["part"]})`;
+        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${roleCode(t.values["part"] as RoleJob)})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked reading's claim, nested and not
         // claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
@@ -579,10 +579,10 @@ export class Translator {
       if (takeNoteSlot(out, f, holder)) continue;
       // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
       if (f.key === "xFamily:holder" && !out.holder) out.holder = f;
-      else if (holder && f.holderHost && f.key === "overlay:evidential:th" && !out.channel) out.channel = f;
-      else if (holder && f.holderHost && f.key === "overlay:may:th" && !out.mayHost) out.mayHost = f;
-      else if (f.key === "overlay:may:th" && !f.holderHost && !out.may) out.may = f;
-      else if (f.key === "lexReading:number:th" && !out.likely) out.likely = f;
+      else if (holder && f.holderHost && f.key === "overlay:evidential:stance" && !out.channel) out.channel = f;
+      else if (holder && f.holderHost && f.key === "overlay:may:stance" && !out.mayHost) out.mayHost = f;
+      else if (f.key === "overlay:may:stance" && !f.holderHost && !out.may) out.may = f;
+      else if (f.key === "lexReading:number:stance" && !out.likely) out.likely = f;
       else if (f.key === "wordFamily:say" && !out.say) out.say = f;
       // Rules 6 and 7 (permission-consent.md#say-reach): a further say word is a say on the same act.
       else if (f.key === "wordFamily:say") (out.says ??= []).push(f);
@@ -591,14 +591,14 @@ export class Translator {
       // Row 59: *although* (dependents.md#hinges).
       else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
       // Rows 84 and 85: CAUSE on `/th/` (cause.md#mechanism, #make; translate-cause.ts).
-      else if (f.key === "overlay:cause:th" && !out.cause) out.cause = f;
+      else if (f.key === "overlay:cause:stance" && !out.cause) out.cause = f;
       // Row 79: the result hinge `hahom` (more-hinges.md#result-hinge).
       else if (resultHinge(f) && !out.result) out.result = f;
       else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
       // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
-      else if (f.key === "overlay:notional:th" && !out.notional) out.notional = f;
+      else if (f.key === "overlay:notional:stance" && !out.notional) out.notional = f;
       // Row 61: `oda` on `/h/` (can-and-cant.md#ability-fallback).
-      else if (f.key === "overlay:ability:h" && !out.ability) out.ability = f;
+      else if (f.key === "overlay:ability:adverb" && !out.ability) out.ability = f;
       // Rows 67 and 68: RESIDUE and FORMER on `/h/` (residue-and-former.md#residue, #former-climate).
       else if (CLIMATES[f.key] && !out.climate) out.climate = f;
       // Row 72: a phase word on `/h/` or `/th/` (already-still-yet.md#stage-of-change); beside a say word it stays
@@ -611,7 +611,7 @@ export class Translator {
       // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
       else if (standaloneJoin(f)) out.standalone.push(f);
       // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
-      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === "th" && !out.motive) out.motive = f;
+      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance && !out.motive) out.motive = f;
       else out.other ??= f;
     }
     settleNoteSlots(reading, out, withNotes);
@@ -1135,7 +1135,7 @@ export class Translator {
     if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, ctx)) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
-    if (!shared.every((d) => d.key === "unit:h" && d.values["role"] === "distribute")) return undefined;
+    if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;
     const others = claimTerms(claim, false).filter((t) => t !== v && t.kind === "list");
     const each: Claim = { ...claim, details: [...claim.details, ...shared] };
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
@@ -1217,7 +1217,7 @@ export class Translator {
     if (d.values["role"] === "collective" && d.key === "slot:adj") {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
       heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, "z", ctx), K: this.kind(one.predicate[0]!, "g", ctx) } })[0]!.term, claim: one });
-    } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:g" && z.members.every((m) => m.kind === "thing" && m.named)) {
+    } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:adjective" && z.members.every((m) => m.kind === "thing" && m.named)) {
       // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.
       for (const pair of likenessPairs(z, d)) heads.push({ text: this.claim(pair, ctx), claim: pair });
     } else return undefined;
@@ -1249,7 +1249,7 @@ export class Translator {
   sharedDetails(list: ListTerm, ctx: Ctx): Detail[] | undefined {
     // R4c-5 (list-structure.md#a-word-for-the-whole-list): a hosting `/ɡ/` word, a SHARED hook, or a likeness with its model, too.
     const all = list.sharedDetails ?? [];
-    const each = (d: Detail): boolean => d.values["role"] === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:g" && !!d.hosted));
+    const each = (d: Detail): boolean => d.values["role"] === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:adjective" && !!d.hosted));
     const shared = all.length && all.every(each) ? all : undefined;
     return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
   }

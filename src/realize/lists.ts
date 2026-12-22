@@ -181,7 +181,7 @@ function sharedWord(detail: MeaningDetail, writers: ListWriters): string {
   // list-structure.md#a-word-for-the-whole-list's second rule, written after the join as the others are.
   const roles = ["kind", "distribute", "scale", "equative", "collective", "ordinary"];
   if (!roles.includes(role ?? "")) throw noRule(`a shared ${role ?? detail.key}`);
-  if ((detail.key === "slot:adj" || detail.key === "unit:h") && !detail.values["root"]) {
+  if ((detail.key === "slot:adj" || detail.key === "unit:adverb") && !detail.values["root"]) {
     throw new Unrealized("missingValue", `a shared ${detail.key} that is a built word: the view has no root for it`);
   }
   // A number with no scale that hosts a word (`zal gral blragel`, *more than one: three*) brackets the hosted word with

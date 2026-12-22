@@ -13,17 +13,17 @@ export const grammar = {
   constructions: [
     // ---- respectively (`wubam`) ----
     {
-      id: "overlay.respectively.w",
+      id: "overlay.respectively.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.pairing", root: "respectively" }],
-      reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
+      slots: [{ roles: ["nextDescriber"], set: "overlay.pairing", root: "respectively" }],
+      reads: { class: "link", classKey: "overlay:pairing:nextDescriber", classNote: "*Respectively*: pairs two lists' members by position" },
       solve: {
         fn: "Translator.verbJoin",
         heads: [{ term: "T[v]", over: "verb", body: ["member(ls(Id, P), X, k)"] }],
         table: {
           row: 44,
           title: "*Respectively* pairs a verb list with the subject list (R4d-10)",
-          keys: "`overlay:pairing:w` (link) on a verb list",
+          keys: "`overlay:pairing:nextDescriber` (link) on a verb list",
           anchors: "`list-structure.md#respectively`",
           program: "Row 11 paired by index, the verb as the second list: per verb k, `holds(V_k(z(X), …)) :- member(ls(Id, z), X, k), on(Id).` and no list-term claim (`zazozon zalazun zal vowurol veruvol wubam val.`); the pool keeps each verb's claim on its member. An adjective list is row 11's paired `isa(X, K_k)` (`zazozon zalazun zal gelazem gamezem wubam gal.`). An exception skips its member, as row 42",
         },
@@ -57,13 +57,13 @@ export const grammar = {
       idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before a verb join word",
-      slots: [{ letters: ["w"], set: "overlay.pairing" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.pairing" }],
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["v"] }, min: 1 },
-          { name: "pairing", slot: { letters: ["w"], set: "overlay.pairing" }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["v"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "items", slot: { roles: ["verb"] }, min: 1 },
+          { name: "pairing", slot: { roles: ["nextDescriber"], set: "overlay.pairing" }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["verb"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
       at: ["listLast"],
@@ -77,13 +77,13 @@ export const grammar = {
       idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before an adjective join word",
-      slots: [{ letters: ["w"], set: "overlay.pairing" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.pairing" }],
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["g"] }, min: 1 },
-          { name: "pairing", slot: { letters: ["w"], set: "overlay.pairing" }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["g"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
+          { name: "items", slot: { roles: ["adjective"] }, min: 1 },
+          { name: "pairing", slot: { roles: ["nextDescriber"], set: "overlay.pairing" }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["adjective"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
       at: ["listLast"],
@@ -107,7 +107,7 @@ export const grammar = {
       id: "joinDetail",
       shape: "partner",
       rejection: "joinDetail",
-      slots: [{ letters: ["w"], set: "overlay.pairing" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.pairing" }],
       partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and", endings: ["concrete", "abstract"] } },
       at: ["listLast"],
       predicate: "enforceRespectively",
@@ -138,7 +138,7 @@ export const grammar = {
       id: "unpickedJoin",
       shape: "partner",
       rejection: "unpickedJoin",
-      slots: [{ letters: ["w"], set: "overlay.unpicked" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.unpicked" }],
       partner: { side: "after", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "equalRank" } },
       at: ["listLast"],
       predicate: "isUnpickedJoinHost",
@@ -157,7 +157,7 @@ export const grammar = {
       id: "respectivePartner",
       shape: "partner",
       rejection: "respectivePartner",
-      slots: [{ letters: ["w"], set: "overlay.pairing" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.pairing" }],
       count: { slot: { set: "parser.JOIN_SERIES", root: "and" }, min: 2, scope: "unitList" },
       at: ["listLast"],
       predicate: "enforceRespectively",
@@ -185,9 +185,9 @@ export const grammar = {
       placement: {
         scope: "list",
         positions: [
-          { name: "items", slot: { letters: ["z", "d", "b"] }, min: 1 },
+          { name: "items", slot: { roles: ["subject", "object", "extraNoun"] }, min: 1 },
           { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
           { name: "join", slot: { set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
@@ -209,12 +209,12 @@ export const grammar = {
       idKey: "unit:hook",
       shape: "placement",
       summary: "/b/ of a hook on the last join item",
-      slots: [{ letters: ["b"] }],
+      slots: [{ roles: ["extraNoun"] }],
       placement: {
         scope: "list",
         positions: [
           { name: "hook", slot: { kind: "hook" }, min: 1, max: 1 },
-          { name: "landmark", slot: { letters: ["b"] }, min: 1, max: 1 },
+          { name: "landmark", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
         ],
       },
       at: ["hosted"],
@@ -230,7 +230,7 @@ export const grammar = {
     {
       id: "shared.distribute",
       shape: "partner",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       sharedAfter: { series: "parser.JOIN_SERIES", root: "and" },
       predicate: "classifySharedRole",
       reads: {
@@ -255,7 +255,7 @@ export const grammar = {
           table: {
             row: 28,
             title: "Likeness among the members (R4c-6)",
-            keys: "`shared:distribute` with `overlay:likeness:g`",
+            keys: "`shared:distribute` with `overlay:likeness:adjective`",
             anchors: "`relations.md` (likeness)",
             program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule. The verbless case of row 76, which derives the same terms from a claim with a verb",
           },
@@ -275,7 +275,7 @@ export const grammar = {
     {
       id: "shared.scale",
       shape: "partner",
-      slots: [{ letters: ["g", "h"] }],
+      slots: [{ roles: ["adjective", "adverb"] }],
       sharedAfter: { series: "parser.SCALE_SERIES" },
       predicate: "classifySharedRole",
       reads: {
@@ -316,7 +316,7 @@ export const grammar = {
     {
       id: "shared.equative",
       shape: "partner",
-      slots: [{ letters: ["g", "h"] }],
+      slots: [{ roles: ["adjective", "adverb"] }],
       sharedAfter: { series: "parser.JOIN_SERIES", root: "equalRank" },
       predicate: "classifySharedRole",
       reads: {
@@ -332,7 +332,7 @@ export const grammar = {
     {
       id: "shared.ordinary",
       shape: "partner",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       sharedAfter: { series: "parser.JOIN_SERIES" },
       predicate: "classifySharedRole",
       reads: { class: "link", classKey: "shared:ordinary" },
@@ -469,7 +469,7 @@ export const grammar = {
     {
       id: "reading.namedList",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], set: "parser.JOIN_SERIES", endings: ["named"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES", endings: ["named"] }],
       reads: {
         class: "structure",
         classKey: "reading:namedList",

@@ -23,7 +23,7 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * The reason in a trip's detail line, for grouping: a detail reads `HEAD: REASON`, where HEAD is the trip's key
- * (`edge:force: frame slot:th` gives `frame slot:th`) or a gloss; after a gloss, every word of it in the reason (the
+ * (`edge:force: frame slot:stance` gives `frame slot:stance`) or a gloss; after a gloss, every word of it in the reason (the
  * gloss, its spelling) is replaced by `…`, so `z-dog | v-see: gloss does not round-trip: z-dog | v-see` gives
  * `gloss does not round-trip: …`. A detail with no `: ` is its own reason; a trip with no detail is `(VERDICT)`.
  */

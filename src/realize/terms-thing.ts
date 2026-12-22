@@ -2,6 +2,7 @@
  * Things as role terms (clause.md): the `TERM_REALIZERS` entry for the `thing` kind.
  */
 import { ENDING } from "../parse/ending-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
@@ -14,7 +15,7 @@ import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
 import { fractionLeaf, isPlainCount, isPlainCountEnd } from "./numbers.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */
-const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(":g") && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
+const isHostingRelation = (d: MeaningDetail): boolean => d.key.startsWith("overlay:") && d.key.endsWith(`:${ROLE.adjective}`) && !!d.values["gloss"] && !d.values["root"] && !!d.hosted;
 
 /**
  * The hosting relation words that go before the noun as `gl-` (longer-chains.md#complex-chaining: "you cannot put

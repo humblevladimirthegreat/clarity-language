@@ -32,7 +32,7 @@ import { walkAgebenSpans, classifyAgebenSpan } from "./ageben-docs.js";
 import { ERROR_MARKER, practiceItems } from "./practice-items.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import type { BodyClause, Clause, ParseResult, Unit, Utterance } from "../parse/types.js";
+import type { BodyClause, Clause, ParseResult, Pos, Unit, Utterance } from "../parse/types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 
@@ -63,7 +63,7 @@ export function utteranceAct(utterance: Utterance): ActKind | undefined {
   return word ? ACTS[word.raw] : "statement";
 }
 
-type Slot = { role: string; units: Unit[] };
+type Slot = { role: Pos; units: Unit[] };
 
 /** Every word position (`at`) inside a unit. */
 function positions(value: unknown, out = new Set<number>()): Set<number> {
@@ -93,11 +93,10 @@ function isMeasure(unit: Unit): boolean {
   );
 }
 
-function role(unit: Unit | undefined): string | undefined {
+function role(unit: Unit | undefined): Pos | undefined {
   if (!unit) return undefined;
-  if (unit.kind === "vp") return "v";
-  // The lint's order keys name a role by its letters (forms-job-role-letters-rows removes this).
-  if (unit.kind === "np" && !isStandIn(unit) && !isMeasure(unit)) return roleCode(unit.coord.level);
+  if (unit.kind === "vp") return ROLE.verb;
+  if (unit.kind === "np" && !isStandIn(unit) && !isMeasure(unit)) return unit.coord.level;
   return undefined;
 }
 
@@ -125,13 +124,13 @@ export function orderSlots(clause: Clause): Slot[] {
         // A range whose far end is a bare number (`dorelx gragel oer grazal`): one slot.
         merged.units.push(unit, units[++i]!);
       } else if (next?.kind === "np" && next.coord.level === ROLE.extraNoun) {
-        out.push({ role: "h", units: [unit, units[++i]!] });
+        out.push({ role: ROLE.adverb, units: [unit, units[++i]!] });
       } else {
-        out.push({ role: "h", units: [unit] });
+        out.push({ role: ROLE.adverb, units: [unit] });
       }
       continue;
     }
-    out.push({ role: role(unit) ?? "h", units: [unit] });
+    out.push({ role: role(unit) ?? ROLE.adverb, units: [unit] });
   }
   return out;
 }
@@ -150,7 +149,7 @@ function clauseFindings(clause: Clause, act: ActKind, blanks: Set<number>): stri
   // A fill-ask's blanks come first; the rest is read in statement order.
   const lastBlank = fillAsk ? Math.max(...slots.map((s, i) => (isBlank(s, i) ? i : -1))) : -1;
   const rest = slots.slice(lastBlank + 1);
-  const verb = rest.findIndex((s) => s.role === "v");
+  const verb = rest.findIndex((s) => s.role === ROLE.verb);
   if (verb < 0) return [];
   const rules: string[] = [];
   const before = rest.slice(0, verb).map((s) => s.role);
@@ -158,21 +157,21 @@ function clauseFindings(clause: Clause, act: ActKind, blanks: Set<number>): stri
 
   if (fillAsk) {
     if (!slots.slice(0, lastBlank).every(isBlank)) rules.push("fill-ask: every blank first");
-    if (after.some((r) => r === "z" || r === "d")) rules.push("fill-ask: statement order after the blank");
+    if (after.some((r) => r === ROLE.subject || r === ROLE.object)) rules.push("fill-ask: statement order after the blank");
   } else if (act === "question") {
     if (before.length !== 1) rules.push("question: verb second");
   } else if (act === "command") {
-    if (before.some((r) => r === "z" || r === "d" || r === "b")) rules.push("command: verb first");
-  } else if (after.some((r) => r === "z" || r === "d")) {
+    if (before.some((r) => r === ROLE.subject || r === ROLE.object || r === ROLE.extraNoun)) rules.push("command: verb first");
+  } else if (after.some((r) => r === ROLE.subject || r === ROLE.object)) {
     rules.push(`${act}: verb late`);
   }
 
   const roles = rest.map((s) => s.role);
-  const z = roles.indexOf("z");
-  const d = roles.indexOf("d");
+  const z = roles.indexOf(ROLE.subject);
+  const d = roles.indexOf(ROLE.object);
   // A command names its listener after the verb (`yol guyulom zawan`, more-turn-words.md#command-property).
   if (act !== "command" && z >= 0 && d >= 0 && d < z) rules.push("subject before object");
-  if (act !== "command" && before.includes("b")) rules.push("/b/ right after the verb");
+  if (act !== "command" && before.includes(ROLE.extraNoun)) rules.push("/b/ right after the verb");
   return rules;
 }
 
@@ -203,7 +202,7 @@ export function orderFindings(result: ParseResult): OrderFinding[] {
     for (const body of utterance.bodies) {
       sentence += 1;
       for (const clause of bodyClauses(body)) {
-        const order = orderSlots(clause).map((s) => s.role).join(" ");
+        const order = orderSlots(clause).map((s) => roleCode(s.role)).join(" ");
         for (const rule of clauseFindings(clause, act, blanks)) out.push({ act, order, rule, sentence });
       }
     }

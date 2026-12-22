@@ -49,7 +49,7 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     for (const head of ["owuro(z(azozo))", "although(alazu,owuro(z(azozo)))"]) assert.match(t.program, rule(head));
     assert.doesNotMatch(t.program, rule("alazu"));
     // One of a name is a new mention, which the row does not write.
-    assert.deepEqual(translate(logOf("zazozon vowurol thezem blalazuln."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+    assert.deepEqual(translate(logOf("zazozon vowurol thezem blalazuln."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 
   it("MAY right before `thezem` hedges only the marker; the event and the obstacle stay claimed", async () => {
@@ -64,12 +64,12 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
 
   it("MAY elsewhere in the clause beside `thezem` stays left", () => {
     const t = translate(logOf("thomam zazozon vowurol thezem blerulal."), { lexicon: tables });
-    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 
   it("MAY right before `thezem` with *even if* stays left", () => {
     const t = translate(logOf("zazozon vowurol thomam thezem thohem blarl zalazun vezuvel."), { lexicon: tables });
-    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 });
 
@@ -88,6 +88,6 @@ describe("translate: *even if*, `thezem` over `thohem` (because-and-iff.md#unles
     const t = translate(logOf("zazozon vowurol thezem thohem blerulal."), { lexicon: tables });
     assert.deepEqual(t.left, []);
     assert.doesNotMatch(t.program, rule("erula"));
-    assert.deepEqual(translate(logOf("zazozon theyomalazun vowurol thezem thohem blerulal."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:th"]);
+    assert.deepEqual(translate(logOf("zazozon theyomalazun vowurol thezem thohem blerulal."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 });

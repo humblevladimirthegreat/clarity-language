@@ -50,7 +50,7 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua`{data-form=parser.JOIN_SERIES.everything-but} join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua`{data-form=parser.JOIN_SERIES.everything-but} join takes no `-x`{data-form=form.roleLetter.joiner}. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x`{data-form=form.roleLetter.joiner} on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #universals-domains-generics | rows 0be627ab8c4e | prose 2e42ffad60cf | confirmed by agent 2026-12-21, prose unchanged
+stamp: #universals-domains-generics | rows e13f2296eb9f | prose 2e42ffad60cf | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/joins/universals.ts)
 form u
 row shared.kind | partner | allowed
@@ -221,7 +221,7 @@ Two English forms close to *every* are said another way. Free-choice *any cat wi
 ### The kind itself (`zuan`) {#kind-reference}
 <!-- Agent summary: the kind itself = `zuan` + the kind after it on `/ɡ/` (`zuan gedozel gedozem.` = the dodo is extinct; `zar duan gamowol vebuyom.`): neither one member nor every member, one individual (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as on a person's name). Verb and adjectives stay singular; kind word takes no `-x`{data-form=form.roleLetter.joiner}; a further `/ɡ/` = property claim, never *there is …*. Test: could one member have the property? No (rare, extinct, invented) → `zuan` (`zuan guwozul guyazum.`); yes (sleepy) → `zual` / `zuam` (`zuam guwozul guzemel.`). Table: `zual gogozel` every cat, no exceptions; `zuam gogozel` cats in general; `zuan gogozel` the cat as a species; `zual gogozel` + collective `-x`{data-form=form.roleLetter.joiner} on the verb = all the cats together; `zual gogozel zul` = not every cat. A cause or condition on a `zuan` clause is about the kind, not each member. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #kind-reference | rows 42aafc569b23 | prose d47c3a0c6c0d | confirmed by agent 2026-12-21, prose unchanged
+stamp: #kind-reference | rows 229b5042b2ee | prose d47c3a0c6c0d | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/joins/universals.ts)
 form ua
 row reading.kind | partner | allowed

@@ -34,7 +34,7 @@ describe("translate: the climate rows (rows 67 to 69, residue-and-former.md#resi
   it("a channel of your own over RESIDUE goes to the notes", async () => {
     const t = tr("zalazun thevum haram vudurul.");
     assert.deepEqual(t.left, []);
-    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:th"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:stance"]);
     assert.equal(await ask(["zalazun thevum haram vudurul."], "yel zalazun vudurul."), "yes");
     assert.equal(await ask(["zalazun thevum haram vudurul."], "yel zalazun haram vudurul."), "yes");
   });
@@ -81,11 +81,11 @@ describe("translate: the climate rows (rows 67 to 69, residue-and-former.md#resi
 
   it("anything else beside the word stays left", () => {
     const left = (text: string) => tr(text).left.map((l) => l.key);
-    assert.deepEqual(left("zalazun thomam haram vudurul."), ["overlay:residue:h"]);
-    assert.deepEqual(left("zalazun haram thevum vudurul."), ["overlay:residue:h"]);
-    assert.deepEqual(left("zalazun theyomazozon haram vudurul."), ["overlay:residue:h"]);
-    assert.deepEqual(left("zazozon vozuyexal helam."), ["overlay:former_climate:h"]);
-    assert.deepEqual(left("zazozon hal vozuyel helam."), ["overlay:former_climate:h"]);
+    assert.deepEqual(left("zalazun thomam haram vudurul."), ["overlay:residue:adverb"]);
+    assert.deepEqual(left("zalazun haram thevum vudurul."), ["overlay:residue:adverb"]);
+    assert.deepEqual(left("zalazun theyomazozon haram vudurul."), ["overlay:residue:adverb"]);
+    assert.deepEqual(left("zazozon vozuyexal helam."), ["overlay:former_climate:adverb"]);
+    assert.deepEqual(left("zazozon hal vozuyel helam."), ["overlay:former_climate:adverb"]);
     assert.deepEqual(left("zalazun helam zuol gohedam."), ["slot:bar"]);
     assert.deepEqual(left("zazozon thubom zol guzemel."), ["slot:bar"]);
   });

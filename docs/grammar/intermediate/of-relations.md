@@ -30,7 +30,7 @@ Inbound links: npm run page-refs -- of-relations.md
 <a id="noun-relations"></a>
 <!-- Agent summary: six of-ties, relation word on `/ɡ/` right after the noun (or `/h/` on the event) + the extra noun in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the hosted pair of *like*: `gobom` part of, `gadam` contents of, `gulom` made of, `gaham` from (origin), `guvam` depiction, `gehugom` about (`zazozon danal gehugom blalazun vayebel.`). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = what follows English *of* / *about*, not a recipient; a recipient (plain `/b/`, hooks#landmark-test linked, not restated) can follow the complete pair (`zazozon vezuyol hehugom blalazun bahelan.`). On an event, the `/h/` pair goes anywhere an adverb may, usually right before the verb (`zazozon hobom bleguval vudurol`); `hadam` = what the act puts in as the filling, `huvam` = what the act makes a picture of, `hehugom` = what the clause concerns → *about* with a say, know or make act (`zazozon vezuyol hehugom blalazun`), *as for* with any other act (`hehugom blalazun zodozel veruvol.`); two `hehugom` in one clause can't say which sets the scene → `/x/`. *A piece of* = substance + `gozowum`, no `/b/` → the whole is left open; `gozowum` is the seventh root of the table and the only one listed on `/ɡ/` alone, with no form on an event; `gobom` = a part that belongs to the thing's structure, `gozowum` = a piece taken off it. `gadam`: the noun before it = the vessel, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the filling; *tea of the teapot* = hook `al`, not `gadam`. `guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`. Both on one work → one before the noun with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`zazozon glehugom blezahem dugewel guvam blodozel vayebel.`). *Her photo*: kept = `om`, shows her = `guvam`; the person shown or written about is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word in the work's phrase → their yes = `hwevam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. After a join, `gobom` / `gaham` as SHARED words limit the set (`zual gobom bluvayal vezuvel.`, `zual gaham blanaham vowurol.`); a hook after the join = an extra noun of the clause, set unchanged (`zual ul blanaham vowurol.`). Plain *Azozon's*, no particular tie = hook `om`. Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #of-relations | rows 372c8c975437 | prose b3b7c861a93a | confirmed by agent 2026-12-21, prose unchanged
+stamp: #of-relations | rows 454e834292ce | prose b3b7c861a93a | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/relations/of-and-locative.ts)
 form gobom / hobom = part-of | job partOf | set overlay.ofRelation
 form gadam / hadam = contents | job contents | set overlay.ofRelation
@@ -39,49 +39,49 @@ form gaham / haham = origin | job origin | set overlay.ofRelation
 form guvam / huvam = depiction | job depiction | set overlay.ofRelation
 form gehugom = about | job about | set overlay.ofRelation
 form gozowum = piece-of | job pieceOf | set overlay.ofRelation
-row overlay.ofRelation.g | word | allowed | each member of overlay.ofRelation
+row overlay.ofRelation.adjective | word | allowed | each member of overlay.ofRelation
   slot: g {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:g
+  reads: detail:relation | key overlay:of_relation:adjective
   prefer: slot afterHost | realizer relationWord
   also cites: of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations, of-relations.md#of-relations
   accept: zazozon dahebal gobom blalazun vayebel.
   teach: zazozon dahebal gobom blalazun vayebel. ; zazozon dedodal gadam bledudal vayebel. ; zazozon dohahal gulom blulol vayebel. ; zalazun gaham blazahol vowurol. ; zazozon dugewel guvam blayan vayebel. ; zazozon danal gehugom blalazun vayebel. ; zual gobom bluvayal vezuvel. ; zual gaham blanaham vowurol. ; zazozon dobodel gozowum vayebel.
-row overlay.partOf.h | word | allowed
+row overlay.partOf.adverb | word | allowed
   slot: h root partOf {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   prefer: slot detailsBefore
   also cites: of-relations.md#of-relations
   accept: zazozon hobom bleguval vudurol.
   teach: zazozon hobom bleguval vudurol.
-row overlay.contents.h | word | allowed
+row overlay.contents.adverb | word | allowed
   slot: h root contents {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zazozon hadam bledudal vobuvul.
   teach: zazozon hadam bledudal vobuvul.
-row overlay.material.h | word | allowed
+row overlay.material.adverb | word | allowed
   slot: h root material {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   also cites: of-relations.md#of-relations
   accept: zazozon hulom blulol vaguyel.
   teach: zazozon hulom blulol vaguyel.
-row overlay.origin.h | word | allowed
+row overlay.origin.adverb | word | allowed
   slot: h root origin {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zalazun haham blazahol vowurol.
   teach: zalazun haham blazahol vowurol.
-row overlay.depiction.h | word | allowed
+row overlay.depiction.adverb | word | allowed
   slot: h root depiction {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   accept: zazozon huvam blalazun vubewol.
   teach: zazozon huvam blalazun vubewol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #of-relations | rows 4feee62ececd | prose b3b7c861a93a | confirmed by agent 2026-12-21, prose unchanged
+stamp: #of-relations | rows 5799ca67d389 | prose b3b7c861a93a | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/topic.ts)
 form hehugom = about | job about | set overlay.ofRelation
-row overlay.about.h | word | allowed
+row overlay.about.adverb | word | allowed
   slot: h root about {overlay.ofRelation}
-  reads: detail:relation | key overlay:of_relation:h
+  reads: detail:relation | key overlay:of_relation:adverb
   also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-question, of-relations.md#of-relations, of-relations.md#of-relations
   accept: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.
   teach: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel. ; zazozon vezuyol. yel hehugom blar. ; zazozon vezuyol hehugom blalazun bahelan.

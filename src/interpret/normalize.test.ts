@@ -45,7 +45,7 @@ describe("normalize", () => {
       const { claim } = normal(text)[0]!;
       assert.deepEqual(claim.predicate, [], text);
       const verb = thing(claim.verb);
-      assert.deepEqual([verb.root, verb.details, verb.frames?.map((f) => [f.key, f.values])], ["ozuye", [], [["xFamily:ability", { ending: "concrete", pos: "v", stanceVowel: "a" }]]], text);
+      assert.deepEqual([verb.root, verb.details, verb.frames?.map((f) => [f.key, f.values])], ["ozuye", [], [["xFamily:ability", { ending: "concrete", pos: "verb", stanceVowel: "a" }]]], text);
     }
     assert.equal(normal("zalazun gwuzaruyoxam.")[0]!.claim.verb, undefined);
   });

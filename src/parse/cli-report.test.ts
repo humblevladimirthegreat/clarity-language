@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { Letter, WordShape } from "../grammar/types.js";
+import type { WordShape } from "../grammar/types.js";
 import { describeError, reportInput } from "./cli-report.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
@@ -41,12 +41,12 @@ describe("reportInput", () => {
 
   it("adds a constructions line when asked", () => {
     const report = reportInput("zahelan howar voguvol.", tables, { ...plain, constructions: true });
-    assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.attemptTrial\.h/);
+    assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.attemptTrial\.adverb/);
   });
 });
 
 /** Any word with PoS `letter` (fixture rows: no grammar row has a shape yet). */
-function anyWord(letter: Letter): WordShape {
+function anyWord(letter: string): WordShape {
   return { parts: [{ name: "PoS", glyph: [letter] }, { name: "rest", rest: true }] };
 }
 

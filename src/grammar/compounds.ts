@@ -55,7 +55,7 @@ export const grammar = {
       placement: {
         scope: "word",
         positions: [
-          { name: "PoS", slot: { letters: ["z", "d", "b", "v", "g", "w", "h", "th", "y", "x"] }, min: 0, max: 1 },
+          { name: "PoS", slot: { roles: ["subject", "object", "extraNoun", "verb", "adjective", "nextDescriber", "adverb", "stance", "act", "joiner"] }, min: 0, max: 1 },
           { name: "ROOT", root: true, min: 1, max: 1 },
           { name: "x", spell: ["x"], min: 1, max: 1 },
           { name: "ROOT", root: true, min: 1, max: 1 },

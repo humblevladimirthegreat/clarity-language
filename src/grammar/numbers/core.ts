@@ -177,11 +177,11 @@ export const grammar = {
       reject: ["h_#22,7,2,026 zazozon vowurol.", "zubuval g_#22,7,2,026 vuzuvem."],
     },
     {
-      id: "number.pos.h",
+      id: "number.pos.adverb",
       idKey: "wordFamily:number",
       shape: "word",
       summary: "number as adverb",
-      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.h" }],
+      slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "pos.adverb" }],
       status: "allowed",
       cite: [{
         anchor: "digit-strings.md#time",
@@ -197,7 +197,7 @@ export const grammar = {
       shape: "word",
       rejection: "numberPlural",
       slotsList: "allowed",
-      slots: [{ letters: ["z", "d", "b"], family: ["number"], body: { markers: ["re"], groupCount: { min: 1 } } }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], family: ["number"], body: { markers: ["re"], groupCount: { min: 1 } } }],
       status: "allowed",
       message: "a number takes -x only as a plural label (z_90x)",
       cite: [{ anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." }, { anchor: "digit-strings.md#digit-strings", quote: "Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`." }],
@@ -246,7 +246,7 @@ export const grammar = {
       {
         anchor: "digit-strings.md#digit-strings-and-time",
         quote: "A clock time or a date is the same kind of digit string with no relation word before it, and its numbers are read by position, so the word already says which one is the hour or the month.",
-        why: "the page overview; number.pos.h cites the rule in #time",
+        why: "the page overview; number.pos.adverb cites the rule in #time",
       },
       { anchor: "digit-strings.md#digit-strings", quote: "Every code so far ends in `-l`.", why: "describes the lesson's examples so far" },
     ],
@@ -265,7 +265,7 @@ export const grammar = {
       { anchor: "digit-strings.md#time", quote: "No past or future ending.", why: "names an ending that does not exist; no form is ruled out" },
       { anchor: "digit-strings.md#time", quote: "Timezone, era, calendar system = lexicon `/h/` beside the number word.", why: "a lexical recipe: an ordinary `/h/` word beside the number; no form rule of its own" },
       { anchor: "digit-strings.md#time", quote: "Decade → plural label.", why: "a pointer to plural labels, which #plural-labels teaches and numberPlural states" },
-      { anchor: "digit-strings.md#time", quote: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", why: "glosses near misses against a clock time; each form's rule is its own row's (number.marker.scalarPos, number.pos.h)" },
+      { anchor: "digit-strings.md#time", quote: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", why: "glosses near misses against a clock time; each form's rule is its own row's (number.marker.scalarPos, number.pos.adverb)" },
     ],
     pending: [
       { anchor: "numbers.md#counts", quote: "Digits 1–0: `ba` `do` `ge` `hu` `za` `vo` `re` `lu` `na` `mo`.", why: "the digit syllables are the form table `form.digit`, which no row names, and the word grammar spells them itself; no row field states which syllable is which digit" },

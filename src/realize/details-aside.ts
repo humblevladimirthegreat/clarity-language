@@ -8,10 +8,11 @@ import { bracketInside } from "./brackets.js";
 import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 
 /** Where an aside on `pos` goes among the placed details: on `/th/` or `/h/`, where its row (`spanSlot.aside`) places it. */
 function placeOf(pos: string, out: PlacedDetails): string[] | undefined {
-  return pos === "th" || pos === "h" ? detailsAt(out, "spanSlot.aside") : undefined;
+  return pos === ROLE.stance || pos === ROLE.adverb ? detailsAt(out, "spanSlot.aside") : undefined;
 }
 
 /**
@@ -32,8 +33,9 @@ export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   const place = placeOf(pos, out);
   if (!place) return false;
   const [content, ...rest] = detail.content ?? [];
-  if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${pos}/ with no one sentence`);
-  place.push(`${pos}-ASIDE[${labeled(context.clause(content))}]`);
+  const code = roleCode(pos as RoleJob);
+  if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${code}/ with no one sentence`);
+  place.push(`${code}-ASIDE[${labeled(context.clause(content))}]`);
   return true;
 }
 

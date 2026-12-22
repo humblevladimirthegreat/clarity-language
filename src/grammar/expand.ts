@@ -8,8 +8,9 @@ import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../parse/code-table.js";
 import { seriesOfCode } from "../parse/series-jobs.js";
+import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { JOB_SETS, type JobSet, memberCode, memberJob, memberOfCode } from "../parse/set-jobs.js";
-import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
+import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
 export type MemberJobs = Readonly<Partial<Record<SetName, Readonly<Record<string, string>>>>>;
@@ -81,8 +82,8 @@ function memberRow(row: ConstructionRow, at: number, member: string, key: string
 /** The retired roots by id, as a lookup that may miss. */
 const RETIRED: Readonly<Record<string, RetiredRoot | undefined>> = RETIRED_ROOTS;
 
-/** The ten role letters, in the order a complement's letters are written. */
-const LETTERS: readonly Letter[] = ["z", "d", "b", "v", "g", "h", "w", "th", "x", "y"];
+/** The ten roles, in the order a complement's roles are written. */
+const ROLES: readonly RoleJob[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance, ROLE.joiner, ROLE.act];
 
 /** Whether a row's partner, or one of its `except` entries, is an offset (`Partner.offset`). */
 const hasOffset = (partner: Partner | undefined): boolean => partner !== undefined && (partner.offset !== undefined || (partner.except ?? []).some((pair) => pair.offset !== undefined));
@@ -196,18 +197,18 @@ function writeShared(row: ConstructionRow, fail: (row: ConstructionRow, what: st
   return out;
 }
 
-/** The letters a row's slots name, each slot's letters. */
-const slotLetters = (row: ConstructionRow): Letter[] => (row.slots ?? []).flatMap((slot) => slot.letters ?? []);
+/** The roles a row's slots name, each slot's roles. */
+const slotRoles = (row: ConstructionRow): RoleJob[] => (row.slots ?? []).flatMap((slot) => slot.roles ?? []);
 
 /**
  * The rows with the word-kind traits written out (grammar-tables.md#rows), each in its row's place: `seats`
  * and `endings` as the row's `slots` and `slotsList: "allowed"`; a `complementOf` row's rejection id from its twin, and
- * its slots, where it states none, as the letters left over (a twin whose slots list what is allowed) or the twin's own;
+ * its slots, where it states none, as the roles left over (a twin whose slots list what is allowed) or the twin's own;
  * a `retired` row's rejection id, slots and message from `RETIRED_ROOTS`. Before those, the shared tables' traits: a
  * `members` row as its member rows, an `anaphor` row's fields from `ANAPHORS`, a `sharedAfter` row's partner and
  * position, and an `offset` partner's amount. A list with no trait comes back unchanged.
  * Throws on a twin that is not in the list, a complement that states its rejection, two complements of one twin that
- * leave out their slots, no letter left over, a retired row with no entry, and a row that states a field its shared
+ * leave out their slots, no role left over, a retired row with no entry, and a row that states a field its shared
  * trait writes.
  */
 export function writeTraitRows(source: readonly ConstructionRow[]): ConstructionRow[] {
@@ -220,7 +221,7 @@ export function writeTraitRows(source: readonly ConstructionRow[]): Construction
     const out: ConstructionRow = { ...row };
     if (row.seats || row.endings) {
       if (row.slots || row.slotsList) fail(row, "seats or endings with slots of its own");
-      out.slots = [row.seats ? { letters: row.seats } : { endings: row.endings! }];
+      out.slots = [row.seats ? { roles: row.seats } : { endings: row.endings! }];
       out.slotsList = "allowed";
     }
     delete out.seats;
@@ -243,14 +244,14 @@ export function writeTraitRows(source: readonly ConstructionRow[]): Construction
       if (twin.rejection) out.rejection = twin.rejection;
       if (!row.slots) {
         if (twin.slotsList === "allowed") {
-          const seats = slotLetters(twin);
-          if (!seats.length) fail(row, `its twin ${row.complementOf} names no letters to leave over`);
+          const seats = slotRoles(twin);
+          if (!seats.length) fail(row, `its twin ${row.complementOf} names no roles to leave over`);
           const siblings = rows.filter((other) => other.complementOf === row.complementOf && other !== row);
           if (siblings.some((other) => !other.slots)) fail(row, `two complements of ${row.complementOf} leave out their slots`);
-          const taken = new Set([...seats, ...siblings.flatMap(slotLetters)]);
-          const rest = LETTERS.filter((letter) => !taken.has(letter));
-          if (!rest.length) fail(row, `no letter is left over from ${row.complementOf}`);
-          out.slots = [{ letters: rest }];
+          const taken = new Set([...seats, ...siblings.flatMap(slotRoles)]);
+          const rest = ROLES.filter((role) => !taken.has(role));
+          if (!rest.length) fail(row, `no role is left over from ${row.complementOf}`);
+          out.slots = [{ roles: rest }];
           out.slotsList = "rejected";
         } else {
           if (twin.slots) out.slots = twin.slots;
@@ -273,7 +274,7 @@ export function writeTraitRows(source: readonly ConstructionRow[]): Construction
 export function expandRows(source: readonly ConstructionRow[], jobs: MemberJobs = {}): ConstructionRow[] {
   const rows = writeTraitRows(source);
   if (!rows.some((row) => row.eachMember)) return rows;
-  // A set row's own id is no written row: a member may take it (`overlay.mirative.th`, the member whose job is its set's).
+  // A set row's own id is no written row: a member may take it (`overlay.mirative.stance`, the member whose job is its set's).
   const written = new Set(rows.filter((row) => !row.eachMember).map((row) => row.id));
   return rows.flatMap((row) => {
     if (!row.eachMember) return [row];

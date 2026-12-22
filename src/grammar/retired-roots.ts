@@ -13,27 +13,27 @@ export const RETIRED_ROOTS = {
   },
   // src/grammar/knowing/say.ts
   retiredDeonticRoot: {
-    slots: [{ letters: ["th"], roots: ["olo", "egu", "ona"], notEndings: ["named"] }],
+    slots: [{ roles: ["stance"], roots: ["olo", "egu", "ona"], notEndings: ["named"] }],
     message: "/th/ on the green, no-entry, or memo root is no stance: permission, a ban, and a requirement are say words on /h/ (`hwuvam`, `hwuvul`, `hwuvom`)",
   },
   // src/grammar/knowing/channels.ts
   retiredChannelRoot: {
-    slots: [{ letters: ["th"], notEndings: ["named"] }],
+    slots: [{ roles: ["stance"], notEndings: ["named"] }],
     message: "/th/ on the record or scroll root is not a channel: a record or document is REPORTED with the source in /b/, footage is LIVE or MEMORY with the device in /b/, a schedule is PLAN, and a tale is NOTIONAL",
   },
   // src/grammar/residue/phase.ts
   retiredNotYet: {
-    slots: [{ letters: ["h"], root: "elo", notEndings: ["named"] }],
+    slots: [{ roles: ["adverb"], root: "elo", notEndings: ["named"] }],
     message: "/h/ on the seedling root is not NOT YET: it waits on an expectation, which is in a mind, so NOT YET is a /th/ stance (`thelom`); someone else's expectation goes through a holder",
   },
   // src/grammar/dependents/hinges.ts
   retiredPurposeHinge: {
-    slots: [{ letters: ["h"], root: "ova", endings: ["abstract"] }],
+    slots: [{ roles: ["adverb"], root: "ova", endings: ["abstract"] }],
     message: "/h/ on the goal root is not the purpose hinge: an aim is in a mind, so so-that is `thovam`, the speaker's aim; someone else's aim goes through a holder",
   },
   // src/grammar/intention/core.ts
   retiredIntentionRoot: {
-    slots: [{ letters: ["h"], root: "ago", notEndings: ["named"] }, { letters: ["h"], root: "oge", notEndings: ["named"] }],
+    slots: [{ roles: ["adverb"], root: "ago", notEndings: ["named"] }, { roles: ["adverb"], root: "oge", notEndings: ["named"] }],
     message: "/h/ on the map or check root is not an intention: PLAN and DECISION are /th/ stances (`thagom`, `thogem`), someone else's through a holder",
   },
 } satisfies Readonly<Record<string, RetiredRoot>>;

@@ -7,7 +7,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE, roleCode, roleOfCodeIn, type RoleJob } from "../parse/role-jobs.js";
 import { hookCodeKeyed } from "../parse/word-codes.js";
 import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
@@ -201,13 +201,13 @@ export function stemLabel(roots: string[], built: string, pos: string, ending: W
 }
 
 /** A feeling's stimulus word `goyom` (how-you-feel.md#feeling-word), the `/ɡ/` word its `/w/` feeling words carry. */
-const STIMULUS = "overlay:stimulus:g";
+const STIMULUS = "overlay:stimulus:adjective";
 
-/** A relation overlay's word on `pos` (`overlay:of_relation:g`, `overlay:likeness:g`): a gloss and no root of its own. */
+/** A relation overlay's word on the letters `pos` (`overlay:of_relation:adjective`, `overlay:likeness:adjective`): a gloss and no root of its own. */
 const isRelationWord = (detail: MeaningDetail, pos: string): boolean =>
-  detail.key.startsWith("overlay:") && detail.key.endsWith(`:${pos}`) && !!detail.values["gloss"] && !detail.values["root"];
+  detail.key.startsWith("overlay:") && detail.key.endsWith(`:${roleOfCodeIn(pos) ?? pos}`) && !!detail.values["gloss"] && !detail.values["root"];
 
-/** A plain content word's detail (`slot:adj`, `unit:h`, `slot:w`) as one leaf under `pos`, its degree words before it. */
+/** A plain content word's detail (`slot:adj`, `unit:adverb`, `slot:nextDescriber`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: string, root: string | undefined, tables: ClassifyTables): string {
   // A degree word is its job's leaf (very-and-slightly.md#grading-a-quality: `w-extremely`), which the gloss index
   // spells as the inventory does, a tone mark on it written in front of it.
@@ -227,7 +227,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
     const frames = detail.frames.filter((frame) => frame.key !== "xFamily:ability");
     return plainWord({ ...detail, frames: frames.length ? frames : undefined }, pos, root, tables);
   }
-  if (detail.key === "lexReading:sake:g" && pos === "g") return sakeAdjective(detail, tables);
+  if (detail.key === "lexReading:sake:adjective" && pos === "g") return sakeAdjective(detail, tables);
   // A relation word (relations.md, of-relations.md, predication.md): its gloss, then its landmark (details-likeness.ts).
   // A hook shared by a list's members (list-structure.md: `zodozel zogozel zal om bahelan`), after its join.
   if (detail.key === "hookJob:genitive" && pos === "g" && detail.values["role"]) return termHook(detail, tables);
@@ -254,7 +254,7 @@ export function plainWord(detail: MeaningDetail, pos: string, root: string | und
   if (!root || !isPlainEnding(ending) || ending === ENDING.named) throw noRule(`${detail.key} that is not a plain content word`);
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
-  const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:w");
+  const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:nextDescriber");
   // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
   const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame) && !tones.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
@@ -326,7 +326,7 @@ export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables)
   if (d.key === "xFamily:numeric") return plainWord(d, "w", d.values["root"], tables);
   const span = degreeSpan(d, tables);
   if (span) return span;
-  if (d.key !== "slot:w") throw noRule(`${d.key} on ${on}`);
+  if (d.key !== "slot:nextDescriber") throw noRule(`${d.key} on ${on}`);
   if (d.details?.length) throw noRule(`a degree word with its own detail`);
   return plainWord(d, "w", d.values["root"], tables);
 }
@@ -369,12 +369,12 @@ export function restrictorOnHook(frame: MeaningFrame, tables: ClassifyTables): s
 function moodWord(frame: MeaningFrame, tables: ClassifyTables): string {
   // A sake word on `/w/` (sakes.md#personal-possession): about the property the next adjective names.
   if (frame.family === "sake") {
-    if (frame.values["pos"] !== "w" || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
+    if (frame.values["pos"] !== ROLE.nextDescriber || !isSakeWord(frame)) throw noRule(`a ${frame.key} frame on an adjective`);
     return sakeWordGloss(frame, tables);
   }
   // The hostless ability word on `/w/` (can-and-cant.md#ability-fallback: `wodaxam guzemel`, *can be sleepy*).
   if (frame.family === "ability") {
-    if (!isHostlessAbility(frame, "w")) throw noRule(`a ${frame.key} frame on an adjective`);
+    if (!isHostlessAbility(frame, ROLE.nextDescriber)) throw noRule(`a ${frame.key} frame on an adjective`);
     return hostlessAbilityGloss(frame, tables);
   }
   const gloss = frame.values["gloss"];
@@ -393,21 +393,21 @@ export function landmarkOf(term: MeaningTerm, tables: ClassifyTables, style: Lis
   return roleTerm(term, "b", ending, tables, { ...style, landmark: true }).replace(/^(\[?)b-/, "$1bl-");
 }
 
-/** A plain adverb (`unit:h`) with its degree words. */
+/** A plain adverb (`unit:adverb`) with its degree words. */
 export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // A number adverb (number-roles.md#number-as-adverb-by-marker: `hragel`, *three times*).
   if (detail.key === "lexReading:number") return hNumberLeaf(detail);
   // A numeric prefix on `/h/` (numeric-derivation.md: `hrumoxuzubam`) is a built word, written from its stem.
   if (detail.key === "xFamily:numeric") return plainWord(detail, "h", detail.values["root"], tables);
   // An asked adverb (verb-and-stance-joins.md#standalone-stance-joins: `yel thar zazozon vowurol`, `th-why`): its
-  // letter, series and ending, by their fill-ask gloss.
+  // role, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${pos}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
+    const gloss = pos && isSeries(series) && ending ? fillAskGloss(`${roleCode(pos as RoleJob)}${seriesCode(series)}${viewEndingCode(ending)}`, tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
-  if (detail.key !== "unit:h") throw noRule(`claim detail ${detail.key}`);
+  if (detail.key !== "unit:adverb") throw noRule(`claim detail ${detail.key}`);
   return plainWord(detail, "h", detail.values["root"], tables);
 }
 
@@ -425,8 +425,8 @@ export function adjectives(details: readonly MeaningDetail[] | undefined, tables
 
 /** The grammar row that places a time hinge on a noun, by the hinge's key (dependents.md#time-hinges, as-of.md#as-of). */
 const TIME_HINGE_ROWS: Readonly<Record<string, string>> = {
-  "overlay:clause_hinge:*:as-of.ledger": "overlay.asOfLedger.g",
-  "overlay:clause_hinge:*:after": "overlay.after.g",
+  "overlay:clause_hinge:*:as-of.ledger": "overlay.asOfLedger.adjective",
+  "overlay:clause_hinge:*:after": "overlay.after.adjective",
 };
 
 /**
@@ -454,7 +454,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   if (detail.key === "slot:hosted" && detail.kind === "amount") return measureLeaf(detail);
   // A time hinge on a noun (dependents.md#time-hinges, as-of.md#as-of: `dohahal genam bl_#22,7`) sits with its adjectives.
   if (isTimeHinge(detail)) {
-    // After its noun, the side `overlay.asOfLedger.g` (`genam`) and `overlay.after.g` (`galam`) name; the other time hinges' literal.
+    // After its noun, the side `overlay.asOfLedger.adjective` (`genam`) and `overlay.after.adjective` (`galam`) name; the other time hinges' literal.
     const row = TIME_HINGE_ROWS[detail.key];
     if (row) onlyOnSide(row, "after", `a time hinge ${detail.key} on a noun`);
     return timeHingeGloss(detail, ["g"], (term) => landmarkOf(term, tables));
@@ -479,7 +479,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   }
   // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).
   if (detail.key === "lexReading:joinRelation") return joinRelationWord(detail, tables);
-  if (detail.key !== "slot:adj" &&detail.key !== "lexReading:sake:g" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
+  if (detail.key !== "slot:adj" &&detail.key !== "lexReading:sake:adjective" && !isRelationWord(detail, "g")) throw noRule(`term detail ${detail.key}`);
   return plainWord(detail, "g", detail.values["root"], tables);
 }
 
@@ -502,7 +502,8 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
   if (frame?.key !== "slot:bar" || rest.length) return undefined;
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
   // seam, from the frame's gloss and party: the bar thing's own stem names both roots.
-  const { built, gloss, pos } = frame.values;
+  const { built, gloss } = frame.values;
+  const pos = frame.values["pos"] && roleCode(frame.values["pos"] as RoleJob);
   if (built === "holder" && gloss && frame.party && !frame.hosted && !frame.content && !frame.inner?.length && !frame.details?.length && !term.details.length) {
     return `${pos ?? "th"}-${gloss}-${holderLabel(frame, tables)}`;
   }
@@ -528,7 +529,10 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
  * the reader records, or whichever of `/th/` and `/h/` has a form of its gloss.
  */
 function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
-  const { gloss, ending, pos, reach, part, answer, stanceVowel, built } = frame.values;
+  const { gloss, ending, reach, answer, stanceVowel, built } = frame.values;
+  // The role and the say part go into the word's form in codes.
+  const pos = frame.values["pos"] && roleCode(frame.values["pos"] as RoleJob);
+  const part = frame.values["part"] && roleCode(frame.values["part"] as RoleJob);
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && part && answer) {
     const say = seamGloss(`hw${reach}${part}${answer}${ending === undefined ? "" : viewEndingCode(ending)}`, tables);
@@ -633,7 +637,7 @@ export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListS
   const party = hosted?.key === "slot:hosted" && hosted.hosted && term.values["built"] && !rest.length ? hosted.hosted : undefined;
   // An ability vowel built into the verb (can-and-cant.md#ability) glosses after the verb's own label (`v-sing-able`).
   const frames = ownFrames(term.frames);
-  const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values["pos"] === "v" ? frames[0] : undefined;
+  const ability = frames.length === 1 && frames[0]!.family === "ability" && frames[0]!.values["pos"] === ROLE.verb ? frames[0] : undefined;
   for (const part of [...(ability ? [] : frames), ...(party ? [] : term.details)]) skip(part.key, noRule("a verb with its own frame or detail"));
   const own = term.values["ending"];
   // A list verb, a join on **-n** under `/v/` (list-verbs.md#list-verbs: `zazozon daledel van.`), is its series' verb.
@@ -688,7 +692,7 @@ function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
   const gloss = detail.values["gloss"];
   if (!gloss || detail.values["ending"] !== ENDING.concrete || detail.content || detail.frames?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
   const degrees = (detail.details ?? []).map((d) => {
-    if (d.key !== "slot:w" || d.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
+    if (d.key !== "slot:nextDescriber" || d.details?.length) throw noRule(`${detail.key} that is not one plain overlay word`);
     return plainWord(d, "w", d.values["root"], tables);
   });
   // A collective `-x` on it (`gorelx`, collectives.md#adjectives-g) is written back after its gloss, as `relationWord` does.
@@ -698,7 +702,7 @@ function identityWord(detail: MeaningDetail, tables: ClassifyTables): string {
 
 /** Two `/ɡ/` condition hinges on **-m** that share one hosted `bl-` word: one hinge (because-and-iff.md, `gebem gahum`). */
 function stacksHinge(first: MeaningDetail, second: MeaningDetail): boolean {
-  const hinge = (d: MeaningDetail) => d.key === "overlay:clause_hinge:g" && d.values["ending"] === ENDING.abstract && isRelationWord(d, "g") && !!d.hosted;
+  const hinge = (d: MeaningDetail) => d.key === "overlay:clause_hinge:adjective" && d.values["ending"] === ENDING.abstract && isRelationWord(d, "g") && !!d.hosted;
   return hinge(first) && hinge(second) && JSON.stringify(first.hosted) === JSON.stringify(second.hosted);
 }
 
@@ -712,7 +716,7 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   // a minus number is a fraction (measures-and-percent.md#fractions: `zodozel grugel`, `[z-dog | g-third-of]`).
   if (self?.key === "lexReading:number" && !rest.length) return (fractionNext ? fractionLeaf(self) : undefined) ?? numberDetailLeaf(self, (party) => landmarkOf(party, tables));
   // A sake or feeling word as the predicate (sakes.md#word-shape, how-you-feel.md#feeling-word): the word itself.
-  if (self?.key === "lexReading:sake:g" && !rest.length && !term.named) return sakeAdjective(self, tables);
+  if (self?.key === "lexReading:sake:adjective" && !rest.length && !term.named) return sakeAdjective(self, tables);
   if (self?.key === STIMULUS && !rest.length && !term.named) return stimulusAdjective(self, tables);
   // A join relation as the predicate (join-relations.md#join-relations: `zugedal gan bluwedal`): its gloss, then its `bl-` word.
   if (self?.key === "lexReading:joinRelation" && !rest.length) return joinRelationWord(self, tables);
@@ -720,7 +724,7 @@ function predicateWord(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Cl
   if (term.named && self?.key === "slot:adj" && !rest.length && self.values["root"] === term.name && self.values["ending"] === ENDING.named && isBare(self)) return thingLeaf(term, "g", undefined, tables);
   if (term.named) throw noRule("a thing predicate");
   // An identity predicate (predication.md#identity: `zalazun gorel blazozon.`): the overlay word, then its `bl-` word.
-  if (self?.key === "overlay:identity:g" && !rest.length) return identityWord(self, tables);
+  if (self?.key === "overlay:identity:adjective" && !rest.length) return identityWord(self, tables);
   // A relation or hinge word as the predicate (relations.md#likeness: `zazozon gewem bladozal.`, because-and-iff.md:
   // "with no verb, the pair is what the sentence says about the noun, as a single hinge is"): its gloss, then its `bl-` word.
   if (self && !rest.length && isRelationWord(self, "g")) return plainWord(self, "g", undefined, tables);

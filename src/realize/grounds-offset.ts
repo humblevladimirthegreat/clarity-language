@@ -50,7 +50,7 @@ function datedFrames(view: MeaningReading): MeaningFrame[] {
  * one detail for each label, so two dated words (`thebam bl_#22,7 thagom bl_#23,7`) each write their own.
  */
 function channelDateDetails(view: MeaningReading): MeaningDetail[] {
-  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:evidential:th" || frame.key === "overlay:plan:th";
+  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:evidential:stance" || frame.key === "overlay:plan:stance";
   const labels = datedFrames(view).flatMap((frame) => (dated(frame) && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
   const dates = view.claim.details.filter((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length);
   return labels.flatMap((label) => {

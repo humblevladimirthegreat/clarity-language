@@ -1,9 +1,9 @@
 // The rows of causation.md and cause.md (the causation family): if, only if, iff and CAUSE; what the engines do today
 // (filled in P2 of grammar-tables-spans-causation).
 //
-// The hinge family row, with its forms `overlay:clause_hinge:th`, `:g` and `overlay:cause:th`, `:w`, and the solver
+// The hinge family row, with its forms `overlay:clause_hinge:stance`, `:adjective` and `overlay:cause:stance`, `:nextDescriber`, and the solver
 // pairs over MAY, are in hinge.ts. Here: one word row per hinge overlay these pages anchor, reading the family row's
-// form keys. `overlay.iff.g` is anchored on because-and-iff.md, so its row is not here.
+// form keys. `overlay.iff.adjective` is anchored on because-and-iff.md, so its row is not here.
 import type { GrammarFile } from "../types.js";
 
 export const grammar = {
@@ -11,10 +11,10 @@ export const grammar = {
   constructions: [
     // ---- if (causation.md#if) ----
     {
-      id: "overlay.if.th",
+      id: "overlay.if.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "if" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "if" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       // The realizer writes a hinge and its condition after the outcome (`placeHinges`, frames-hinge.ts); a hinge cited with
       // no condition (a table cell) is written bare (`hingeGloss`).
       prefer: { preferSlot: "hinges", realize: "hingeGloss" },
@@ -29,7 +29,7 @@ export const grammar = {
           table: {
             row: 5,
             title: "If: the outcome holds whenever the condition does; the condition is not claimed. The conditional is a claim term (R4e-1)",
-            keys: "`overlay:clause_hinge:th`, `overlay:clause_hinge:g` (frame:hinge)",
+            keys: "`overlay:clause_hinge:stance`, `overlay:clause_hinge:adjective` (frame:hinge)",
             anchors: "`causation.md#if`, `stand-in-vowels.md#stand-in`",
             program: "`holds(if(c(Id), o(Id))) :- on(Id).` (`neg(o(Id))` for a denied outcome), then `holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id).` and back, `holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).` Each rule's twins add `used(Id, Out, if(c(Id), o(Id)))`, so *why* walks through the conditional. *Unless* (`thohem blurl`, the hinge's stand-in on `u`): the sentence after `blurl` is the condition that must not hold, so the term is `if(neg(c(Id)), o(Id))`, the outcome's rule takes the condition's pair swapped, `holds(Out) :- holds(if(neg(c(Id)), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id).`, and the back rule gives the condition, `holds(Cond) :- …, fits(P, o(Id)), holds(neg(P)), on(Id).` An *unless* meets only another *unless* (R4e-2), and MAY inside its condition has no row",
           },
@@ -98,16 +98,16 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.if.g",
+      id: "overlay.if.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "if" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "if" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       solve: {
         fn: "nounHinge",
         table: {
           row: 20,
           title: "A noun outcome under a `/ɡ/` hinge: *there is X if there is Y*",
-          keys: "`overlay:clause_hinge:g` (frame:hinge, on a noun)",
+          keys: "`overlay:clause_hinge:adjective` (frame:hinge, on a noun)",
           anchors: "`causation.md#if`",
           program: "The outcome is the existence claim `isa(nm(Id, z), K)`, the condition `isa(nm(Id, bl), K2)`, each matched as `zerulal.` is. *If*: row 5's term and forward rule, no back rule (the encoding has no denied existence term); *only if*: the term and the back rule only; *iff*: both. *Because* (`gahum`): row 10 with both `isa` claims and `cause(..)`. A name as the outcome (`zazozon gohem blerulal.`) stays left",
         },
@@ -120,10 +120,10 @@ export const grammar = {
     },
     // ---- only if, and if and only if (causation.md#only-if) ----
     {
-      id: "overlay.onlyIf.th",
+      id: "overlay.onlyIf.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "onlyIf" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "onlyIf" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "hinge",
         rules: [
@@ -146,10 +146,10 @@ export const grammar = {
       differ: [["zazozon vowurol thebem blerulal.", "zazozon vowurol thohem blerulal."]],
     },
     {
-      id: "overlay.onlyIf.g",
+      id: "overlay.onlyIf.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "onlyIf" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:g", reach: "noun" },
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "onlyIf" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adjective", reach: "noun" },
       status: "allowed",
       cite: [
         { anchor: "causation.md#only-if", quote: "After a noun with no verb, the hinge is `gebem`:" },
@@ -161,10 +161,10 @@ export const grammar = {
       differ: [["zerulal gebem blugalal.", "zerulal gohem blugalal."]],
     },
     {
-      id: "overlay.iff.th",
+      id: "overlay.iff.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "iff" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:th", reach: "clause" },
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iff" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "hinge",
         rules: [
@@ -190,17 +190,17 @@ export const grammar = {
     },
     // ---- CAUSE (cause.md#mechanism, #make) ----
     {
-      id: "overlay.cause.th",
+      id: "overlay.cause.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.cause", root: "cause" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:th", reach: "clause" },
+      slots: [{ roles: ["stance"], set: "overlay.cause", root: "cause" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:stance", reach: "clause" },
       solve: [
         {
           fn: "causeOf",
           table: {
             row: 84,
             title: "CAUSE right before a hinge: the hinge's own reading",
-            keys: "`overlay:cause:th` (frame:hinge) right before a `/th/` hinge on the same `/b/` (`overlay:clause_hinge:th` with gloss `if`, `only-if`, `iff` or `because`)",
+            keys: "`overlay:cause:stance` (frame:hinge) right before a `/th/` hinge on the same `/b/` (`overlay:clause_hinge:stance` with gloss `if`, `only-if`, `iff` or `because`)",
             anchors: "`cause.md#mechanism`, `cause.md#make`",
             program: "The hinge's own rows on its condition and outcome, 5 to 7, 10 and 21, as with no CAUSE: `zazozon vowurol thewom thahum blerulal.` claims `holds(owuro(z(azozo)))`, `holds(erula)` and `holds(cause(erula, owuro(z(azozo))))`, and `zalazun vezuyol thewom thohem blarl zazozon vezuyol.` claims only row 5's conditional. No term says the condition is the mechanism. CAUSE after a hinge, before *although*, a fault or share ending or a time hinge, and beside any other frame stays left",
           },
@@ -210,7 +210,7 @@ export const grammar = {
           table: {
             row: 85,
             title: "*Make*: CAUSE with its own `bl-` word claims the outcome",
-            keys: "`overlay:cause:th` (frame:hinge) hosting a `bl-` noun or name, with no hinge",
+            keys: "`overlay:cause:stance` (frame:hinge) hosting a `bl-` noun or name, with no hinge",
             anchors: "`cause.md#make`",
             program: "The clause is the plain claim, as row 1 writes it (`zalazun vezuyol thewom blazozon.`: `holds(ezuyo(z(alazu)))`), and no term names the causer. CAUSE hosting a clause with no hinge, or beside any other frame, stays left",
           },
@@ -251,10 +251,10 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.cause.w",
+      id: "overlay.cause.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.cause", root: "cause" }],
-      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:w", reach: "adjective" },
+      slots: [{ roles: ["nextDescriber"], set: "overlay.cause", root: "cause" }],
+      reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [
         { anchor: "cause.md#mechanism", quote: "CAUSE also has a `/w/` form, `wewom`, which goes right before an adjective." },
@@ -273,8 +273,8 @@ export const grammar = {
       { anchor: "causation.md#causation", quote: "English *if*, *only if*, and *if and only if* each tie a condition to an outcome.", why: "names the English words the page covers; no form is ruled out" },
       { anchor: "causation.md#if", quote: "That sentence sets no condition on the seeing.", why: "a reading claim about English *if* as *whether*, which `derl` (dependents.md) covers; no hinge form is ruled out" },
       { anchor: "causation.md#if", quote: "It says what Alazun sees, a yes-or-no question left open, and that's", why: "points to `derl`, which dependents.md owns; no hinge form is ruled out" },
-      { anchor: "causation.md#only-if", quote: "English *only if* (or *needs*) says the outcome can't hold without the condition.", why: "describes the English words; the hinge's shape is the next sentence, which `overlay.onlyIf.th` quotes" },
-      { anchor: "causation.md#only-if", quote: "English *if and only if* says both at once: the condition is enough, and the outcome needs it.", why: "describes the English words; the hinge is the next sentence, which `overlay.iff.th` quotes" },
+      { anchor: "causation.md#only-if", quote: "English *only if* (or *needs*) says the outcome can't hold without the condition.", why: "describes the English words; the hinge's shape is the next sentence, which `overlay.onlyIf.stance` quotes" },
+      { anchor: "causation.md#only-if", quote: "English *if and only if* says both at once: the condition is enough, and the outcome needs it.", why: "describes the English words; the hinge is the next sentence, which `overlay.iff.stance` quotes" },
       { anchor: "causation.md#only-if", quote: "(cue: same root as `ewul` *lock-and-key*: each works only with the other)", why: "a memory cue for the root; no form is ruled out" },
       { anchor: "causation.md#beginner-english-to-ageben", quote: "*Ahelan sees a flower only if there is sun.*", why: "a practice prompt" },
       { anchor: "causation.md#beginner-english-to-ageben", quote: "z-Ahelan | d-flower | v-see | [th-only-if | bl-sun]", why: "a practice answer's gloss" },
@@ -290,13 +290,13 @@ export const grammar = {
       { anchor: "causation.md#beginner-fix-it", quote: "*Ahelan sings only if there is sun.*", why: "a practice prompt" },
       { anchor: "causation.md#beginner-fix-it", quote: "z-Ahelan | v-sing | [th-only-if | bl-sun]", why: "a practice answer's gloss" },
       { anchor: "causation.md#beginner-fix-it", quote: "*Whether* leaves a yes-or-no open as what Alazun sees, so it is **`derl`**.", why: "a practice answer pointing to `derl`, which dependents.md owns" },
-      { anchor: "causation.md#beginner-fix-it", quote: "The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohem`** hangs it on an event, and this sentence has no verb.", why: "a practice answer; `overlay.if.g` states the `/ɡ/` hinge after a noun, and the engine rejects `zevelal thohem blerulal.` with the short-reply message (fill-ask-jobs.md#short-replies), no hinge id" },
+      { anchor: "causation.md#beginner-fix-it", quote: "The outcome is a noun (there is a flower), so the hinge is **`gohem`**; **`thohem`** hangs it on an event, and this sentence has no verb.", why: "a practice answer; `overlay.if.adjective` states the `/ɡ/` hinge after a noun, and the engine rejects `zevelal thohem blerulal.` with the short-reply message (fill-ask-jobs.md#short-replies), no hinge id" },
       // cause.md
       { anchor: "cause.md#mechanism", quote: "The fire could be what produces it, or only the reason Alazun chooses to pour.", why: "a reading claim about plain `thahum`; no form is ruled out" },
       { anchor: "cause.md#mechanism", quote: "**Compare with:** *always* (`hual`) says the act holds at every time, with no trigger:", why: "a contrast with `hual`, which other pages own; no form is ruled out" },
       { anchor: "cause.md#mechanism", quote: "*Only when it rains* (`herulal hal`) says when the walking counts, not that rain produces it:", why: "a contrast with `herulal hal`, which other pages own; no form is ruled out" },
       { anchor: "cause.md#make", quote: "This reports the instruction only.", why: "a reading claim about the `dorl` stand-in, which stand-in-vowels.md owns; no form is ruled out" },
-      { anchor: "cause.md#intermediate-fix-it", quote: "For *make*, the causer comes right after **`thewom`** with no hinge.", why: "a practice answer; `overlay.cause.th` quotes the rule in #make, and the wrong form parses, an `accept` witness of that row" },
+      { anchor: "cause.md#intermediate-fix-it", quote: "For *make*, the causer comes right after **`thewom`** with no hinge.", why: "a practice answer; `overlay.cause.stance` quotes the rule in #make, and the wrong form parses, an `accept` witness of that row" },
     ],
     pending: [
       { anchor: "causation.md#if", quote: "*If* doesn't say the condition is the only case where the outcome holds, so Azozon may walk on dry days too.", why: "a reading the solver gives (row 5: other routes stay open); no word row states a reading" },

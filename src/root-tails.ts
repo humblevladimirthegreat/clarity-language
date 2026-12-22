@@ -10,6 +10,7 @@ import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { isFlagLabel } from "./flag-label.ts";
 import { isPlaceRootShape } from "./root-shape.ts";
 import type { OverlayRow, PublishedRow } from "./lexicon-search.ts";
+import { ROLE, roleOfCodeIn } from "./parse/role-jobs.ts";
 
 /** Kind → second consonant. */
 export const KIND_LETTERS = {
@@ -192,7 +193,7 @@ export function sizeFieldError(kind: Kind, size: string): string | null {
  */
 export function holderHostForms(overlays: Iterable<OverlayRow>): Set<string> {
   const forms = new Set<string>();
-  for (const row of overlays) if (row.pos === "th") forms.add(row.senseForm);
+  for (const row of overlays) if (roleOfCodeIn(row.pos) === ROLE.stance) forms.add(row.senseForm);
   return forms;
 }
 

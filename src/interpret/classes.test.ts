@@ -65,15 +65,15 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
       ["hook.replace", "edge:hook"],
       ["hook.add", "edge:hook"],
       ["hook.byWayOf", "wordFamily:hook"],
-      ["overlay.unpicked.w", "overlay:unpicked:w"],
-      ["overlay.unpicked.g", "overlay:unpicked:g"],
+      ["overlay.unpicked.nextDescriber", "overlay:unpicked:nextDescriber"],
+      ["overlay.unpicked.adjective", "overlay:unpicked:adjective"],
     ];
     assert.deepEqual(
       ids.map(([id]) => [id, constructionKey(id, overlays)]),
       ids,
     );
     assert.deepEqual(
-      [CLASSES["overlay:unpicked:w"]?.cls, CLASSES["overlay:unpicked:g"]?.cls],
+      [CLASSES["overlay:unpicked:nextDescriber"]?.cls, CLASSES["overlay:unpicked:adjective"]?.cls],
       ["detail:unpicked", "detail:unpicked"],
     );
   });
@@ -96,7 +96,7 @@ describe("pair table coverage (interpreter.md#pair-table)", () => {
 
 describe("rowOf", () => {
   it("returns the row for a key the table has", () => {
-    assert.equal(rowOf("unit:h"), CLASSES["unit:h"]);
+    assert.equal(rowOf("unit:adverb"), CLASSES["unit:adverb"]);
   });
 
   it("throws naming a key the table lacks, where classOf gives undefined", () => {

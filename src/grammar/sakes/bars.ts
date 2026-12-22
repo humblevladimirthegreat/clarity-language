@@ -13,17 +13,17 @@ export const grammar = {
   constructions: [
     // ---- the bar: a stance word right before a rank join ----
     {
-      id: "sentence.zCoordPart.bar",
+      id: "sentence.subjectCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
-      slots: [{ letters: ["th", "h"] }],
+      slots: [{ roles: ["stance", "adverb"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "item", slot: { letters: ["z"] }, min: 1, max: 1 },
-          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["z"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
+          { name: "item", slot: { roles: ["subject"] }, min: 1, max: 1 },
+          { name: "bar", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["subject"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],
@@ -84,17 +84,17 @@ export const grammar = {
       ],
     },
     {
-      id: "sentence.dCoordPart.bar",
+      id: "sentence.objectCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
-      slots: [{ letters: ["th", "h"] }],
+      slots: [{ roles: ["stance", "adverb"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "item", slot: { letters: ["d"] }, min: 1, max: 1 },
-          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["d"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
+          { name: "item", slot: { roles: ["object"] }, min: 1, max: 1 },
+          { name: "bar", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["object"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],
@@ -116,17 +116,17 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.bCoordPart.bar",
+      id: "sentence.extraNounCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
       reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
-      slots: [{ letters: ["th", "h"] }],
+      slots: [{ roles: ["stance", "adverb"] }],
       placement: {
         scope: "list",
         positions: [
-          { name: "item", slot: { letters: ["b"] }, min: 1, max: 1 },
-          { name: "bar", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
-          { name: "join", slot: { letters: ["b"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
+          { name: "item", slot: { roles: ["extraNoun"] }, min: 1, max: 1 },
+          { name: "bar", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
+          { name: "join", slot: { roles: ["extraNoun"], set: "parser.BAR_SERIES", endings: ["concrete", "abstract"] }, min: 1, max: 1 },
         ],
       },
       at: ["beforeJoin"],

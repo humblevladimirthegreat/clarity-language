@@ -25,7 +25,7 @@ function realized(text: string): string[] {
 
 describe("residue: hinges, handed-on binders, scale words, stance numbers", () => {
   it("writes a hinge cited with no condition bare", () => {
-    const hinge = (gloss: string): MeaningFrame => ({ family: "hinge", key: "overlay:clause_hinge:th", values: { gloss, ending: "m" } });
+    const hinge = (gloss: string): MeaningFrame => ({ family: "hinge", key: "overlay:clause_hinge:stance", values: { gloss, ending: "m" } });
     assert.equal(isHinge(hinge("if")), true);
     assert.equal(hingeGloss(hinge("if"), tables, hostedWriters(() => undefined, tables)), "th-if");
   });

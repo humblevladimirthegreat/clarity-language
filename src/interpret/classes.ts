@@ -13,6 +13,7 @@ import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js
 import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
 import { rowClasses, rowIdKeys } from "./read-rows.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";
@@ -33,7 +34,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "unit:np": FROM_ROWS,
   "unit:vp": FROM_ROWS,
   "unit:predicate": FROM_ROWS,
-  "unit:h": FROM_ROWS,
+  "unit:adverb": FROM_ROWS,
   "unit:linker": FROM_ROWS,
   "unit:hook": FROM_ROWS,
   "unit:island": FROM_ROWS,
@@ -73,7 +74,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "xFamily:lateral": FROM_ROWS,
   "xFamily:numeric": FROM_ROWS,
   "xFamily:compound": FROM_ROWS,
-  "overlay:identity:g": FROM_ROWS,
+  "overlay:identity:adjective": FROM_ROWS,
   "overlay:clause_hinge:*:while": FROM_ROWS,
   "overlay:clause_hinge:*:while.only": FROM_ROWS,
   "overlay:clause_hinge:*:until": FROM_ROWS,
@@ -82,24 +83,24 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "overlay:clause_hinge:*:after": FROM_ROWS,
   "overlay:clause_hinge:*:as-of.ledger": FROM_ROWS,
   "overlay:clause_hinge:*:as-of.bookmark": FROM_ROWS,
-  "overlay:list_verb:v": FROM_ROWS,
-  "overlay:join_relation:g": FROM_ROWS,
-  "overlay:join_relation:h": FROM_ROWS,
-  "overlay:locative:h": FROM_ROWS,
-  "overlay:locative:g": FROM_ROWS,
-  "overlay:likeness:h": FROM_ROWS,
-  "overlay:likeness:g": FROM_ROWS,
-  "overlay:likeness:w": FROM_ROWS,
-  "overlay:exchange:h": FROM_ROWS,
-  "overlay:exchange:g": FROM_ROWS,
-  "overlay:proxy:h": FROM_ROWS,
-  "overlay:proxy:g": FROM_ROWS,
-  "overlay:of_relation:h": FROM_ROWS,
-  "overlay:of_relation:g": FROM_ROWS,
-  "overlay:pairing:w": FROM_ROWS,
-  "overlay:unpicked:w": FROM_ROWS,
-  "overlay:unpicked:g": FROM_ROWS,
-  "overlay:mention:g": FROM_ROWS,
+  "overlay:list_verb:verb": FROM_ROWS,
+  "overlay:join_relation:adjective": FROM_ROWS,
+  "overlay:join_relation:adverb": FROM_ROWS,
+  "overlay:locative:adverb": FROM_ROWS,
+  "overlay:locative:adjective": FROM_ROWS,
+  "overlay:likeness:adverb": FROM_ROWS,
+  "overlay:likeness:adjective": FROM_ROWS,
+  "overlay:likeness:nextDescriber": FROM_ROWS,
+  "overlay:exchange:adverb": FROM_ROWS,
+  "overlay:exchange:adjective": FROM_ROWS,
+  "overlay:proxy:adverb": FROM_ROWS,
+  "overlay:proxy:adjective": FROM_ROWS,
+  "overlay:of_relation:adverb": FROM_ROWS,
+  "overlay:of_relation:adjective": FROM_ROWS,
+  "overlay:pairing:nextDescriber": FROM_ROWS,
+  "overlay:unpicked:nextDescriber": FROM_ROWS,
+  "overlay:unpicked:adjective": FROM_ROWS,
+  "overlay:mention:adjective": FROM_ROWS,
   "overlay:likeness:cite": FROM_ROWS,
   "joinSeries:and": FROM_ROWS,
   "joinSeries:rankMore": FROM_ROWS,
@@ -138,7 +139,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "ending:standInNamed": FROM_ROWS,
   "ending:standInBack": FROM_ROWS,
   "slot:adj": FROM_ROWS,
-  "slot:w": FROM_ROWS,
+  "slot:nextDescriber": FROM_ROWS,
   "slot:hosted": FROM_ROWS,
   "slot:asOf": FROM_ROWS,
   "slot:likeness": FROM_ROWS,
@@ -197,17 +198,17 @@ export function rowOf(key: string): ClassRow {
 
 // ── Construction ids → table keys (interpreter.md#classification-table) ─────
 
-/** Overlay rows a construction id names: `overlay.<job>.<pos>` → its kind, PoS and gloss. */
-export type OverlayRef = { job: string; pos: string; kind: string; gloss: string };
+/** Overlay rows a construction id names: `overlay.<job>.<role>` → its kind, role (by job) and gloss. */
+export type OverlayRef = { job: string; role: string; kind: string; gloss: string };
 
-/** The overlay key: a gloss override (`clause_hinge:*:while`) where the table has one, else `kind:pos`. */
-export function overlayClassKey(overlay: { kind: string; pos: string; gloss: string }): string {
+/** The overlay key: a gloss override (`clause_hinge:*:while`) where the table has one, else `kind:role`. */
+export function overlayClassKey(overlay: { kind: string; role: string; gloss: string }): string {
   const override = `overlay:${overlay.kind}:*:${overlay.gloss}`;
   if (CLASSES[override]) return override;
   // `oda` on `/v/` says what it says on `/h/`, the ability over the whole clause (can-and-cant.md#ability-fallback): the
   // scope stage files it under that key (scope.ts `hostlessAbilityVerb`).
-  if (overlay.kind === "ability" && overlay.pos === "v") return "overlay:ability:h";
-  return `overlay:${overlay.kind}:${overlay.pos}`;
+  if (overlay.kind === "ability" && overlay.role === ROLE.verb) return "overlay:ability:adverb";
+  return `overlay:${overlay.kind}:${overlay.role}`;
 }
 
 /** Each construction row's key by id: its `reads.classKey`, else its `idKey`. */

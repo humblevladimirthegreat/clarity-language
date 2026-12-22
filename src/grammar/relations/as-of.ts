@@ -16,8 +16,8 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "asOf", slot: { letters: ["w"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
-          { name: "snapshot", slot: { letters: ["b"] }, min: 0, max: 1 },
+          { name: "asOf", slot: { roles: ["nextDescriber"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
+          { name: "snapshot", slot: { roles: ["extraNoun"] }, min: 0, max: 1 },
         ],
       },
       reads: { class: "detail:time", classKey: "slot:asOf" },
@@ -34,7 +34,7 @@ export const grammar = {
       summary: "as-of /b/ bound",
       placement: {
         scope: "clause",
-        positions: [{ name: "snapshot", slot: { letters: ["b"] }, min: 1, max: 1 }],
+        positions: [{ name: "snapshot", slot: { roles: ["extraNoun"] }, min: 1, max: 1 }],
       },
       reads: { class: "detail:time", classKey: "slot:asOf" },
       status: "allowed",
@@ -49,9 +49,9 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "pair", slot: { letters: ["w"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
-          { name: "snapshot", slot: { letters: ["b"] }, min: 0, max: 1 },
-          { name: "adjective", slot: { letters: ["g"] }, min: 1, max: 1 },
+          { name: "pair", slot: { roles: ["nextDescriber"], set: "overlay.clauseHinge" }, min: 1, max: 1 },
+          { name: "snapshot", slot: { roles: ["extraNoun"] }, min: 0, max: 1 },
+          { name: "adjective", slot: { roles: ["adjective"] }, min: 1, max: 1 },
         ],
       },
       reads: { class: "detail:time", classKey: "slot:asOf" },
@@ -69,9 +69,9 @@ export const grammar = {
     // `overlay.clauseHinge` holds the other hinges too, so plain rows, one per id. The key's `*` keeps the word's own
     // letter (read-context.ts): `/h/` the clause, `/ɡ/` one noun, `/th/` the stances.
     {
-      id: "overlay.asOfLedger.h",
+      id: "overlay.asOfLedger.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
@@ -92,9 +92,9 @@ export const grammar = {
       differ: [["zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon hunom bl_#22,7 vehohel al blohahal."]],
     },
     {
-      id: "overlay.asOfLedger.g",
+      id: "overlay.asOfLedger.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       // The realizer writes a time hinge on a noun among its adjectives, after the noun.
       prefer: { preferSlot: "afterHost" },
@@ -109,9 +109,9 @@ export const grammar = {
     },
     {
       // On `/w/` the word reads this key; inside an as-of pair the reader gives the pair's `slot:asOf` instead.
-      id: "overlay.asOfLedger.w",
+      id: "overlay.asOfLedger.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -122,9 +122,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedger.th",
+      id: "overlay.asOfLedger.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedger" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -149,9 +149,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.h",
+      id: "overlay.asOfLedgerResume.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
@@ -159,9 +159,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.g",
+      id: "overlay.asOfLedgerResume.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -172,9 +172,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.w",
+      id: "overlay.asOfLedgerResume.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -185,9 +185,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfLedgerResume.th",
+      id: "overlay.asOfLedgerResume.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -201,9 +201,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.h",
+      id: "overlay.asOfBookmark.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
@@ -216,9 +216,9 @@ export const grammar = {
       differ: [["zazozon hunom bl_#22,7 vehohel al blohahal.", "zazozon henam bl_#22,7 vehohel al blohahal."]],
     },
     {
-      id: "overlay.asOfBookmark.g",
+      id: "overlay.asOfBookmark.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -229,9 +229,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.w",
+      id: "overlay.asOfBookmark.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -242,9 +242,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmark.th",
+      id: "overlay.asOfBookmark.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -260,9 +260,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.h",
+      id: "overlay.asOfBookmarkResume.adverb",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
@@ -270,9 +270,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.g",
+      id: "overlay.asOfBookmarkResume.adjective",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      slots: [{ roles: ["adjective"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -283,9 +283,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.w",
+      id: "overlay.asOfBookmarkResume.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -296,9 +296,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.asOfBookmarkResume.th",
+      id: "overlay.asOfBookmarkResume.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -320,7 +320,7 @@ export const grammar = {
       id: "asOfIntroduceBound",
       shape: "partner",
       rejection: "asOfIntroduceBound",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfBookmark"] }],
+      slots: [{ roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfBookmark"] }],
       partner: { side: "after", need: "required", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of word introduces its bound with a /b/ word",
@@ -348,7 +348,7 @@ export const grammar = {
       id: "asOfResumeBound",
       shape: "partner",
       rejection: "asOfResumeBound",
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
+      slots: [{ roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: {} },
       status: "allowed",
       message: "an as-of resume (-r) takes no /b/",
@@ -406,7 +406,7 @@ export const grammar = {
       shape: "binding",
       summary: "an as-of resume binds the snapshot of the latest as-of pair of its letter",
       anaphor: { kind: "asOf", side: "bound" },
-      slots: [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
+      slots: [{ roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
       // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
       // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.
       reads: { class: "link", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
@@ -432,7 +432,7 @@ export const grammar = {
       shape: "predicate",
       rejection: "asOfPerHost",
       predicate: "enforceUnitList",
-      slots: [{ letters: ["h", "th"], set: "overlay.clauseHinge" }, { letters: ["g"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume", "asOfBookmark", "asOfBookmarkResume"] }],
+      slots: [{ roles: ["adverb", "stance"], set: "overlay.clauseHinge" }, { roles: ["adjective"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume", "asOfBookmark", "asOfBookmarkResume"] }],
       status: "allowed",
       message: "a clause takes at most one /h/ and one /th/ as-of pair, and a noun at most one /ɡ/ as-of pair",
       cite: [
@@ -472,7 +472,7 @@ export const grammar = {
       id: "asOfOffset",
       shape: "partner",
       rejection: "asOfOffset",
-      slots: [{ letters: ["h", "g", "w"], roots: ["ena", "uno"], endings: ["abstract", "resume"] }],
+      slots: [{ roles: ["adverb", "adjective", "nextDescriber"], roots: ["ena", "uno"], endings: ["abstract", "resume"] }],
       partner: {
         side: "after",
         need: "forbidden",

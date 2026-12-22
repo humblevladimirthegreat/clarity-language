@@ -22,11 +22,11 @@ describe("reader fields", () => {
   });
 
   it("takes an overlay word's values.gloss as carrying its root, and its ending as carried by name", () => {
-    assert.equal(row("overlay:evidential:th", "root"), undefined);
-    assert.equal(row("overlay:evidential:th", "ending"), undefined);
+    assert.equal(row("overlay:evidential:stance", "root"), undefined);
+    assert.equal(row("overlay:evidential:stance", "ending"), undefined);
   });
 
   it("marks a value the part key holds", () => {
-    assert.deepEqual(row("lexReading:sake:g", "xFamily"), { key: "lexReading:sake:g", field: "xFamily", count: 2, carried: 0, inKey: 2, elsewhere: 0, values: ["sake"], sample: "zobewom guwathamam." });
+    assert.deepEqual(row("lexReading:sake:adjective", "xFamily"), { key: "lexReading:sake:adjective", field: "xFamily", count: 2, carried: 0, inKey: 2, elsewhere: 0, values: ["sake"], sample: "zobewom guwathamam." });
   });
 });

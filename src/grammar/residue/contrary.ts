@@ -24,7 +24,7 @@ export const grammar = {
         scope: "clause",
         positions: [
           { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
-          { name: "stance", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
+          { name: "stance", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
         ],
       },
       predicate: "isZoneStance",
@@ -147,13 +147,13 @@ export const grammar = {
       idKey: "hookJob:zone",
       shape: "placement",
       summary: "WANT, PLAN, or DECISION after a holder zone of uom: the holder's intention the event goes against",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       placement: {
         scope: "clause",
         positions: [
           { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
-          { name: "holder", slot: { letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
-          { name: "intention", slot: { letters: ["th"] }, min: 1, max: 1 },
+          { name: "holder", slot: { roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
+          { name: "intention", slot: { roles: ["stance"] }, min: 1, max: 1 },
         ],
       },
       status: "allowed",
@@ -173,23 +173,23 @@ export const grammar = {
         ["zazozon vowurol uom thebamalazun.", "zazozon vowurol uom thebam."],
       ],
     },
-    // MIRATIVE, one row per ending (`overlay.mirative.th`, …). The reader gives it a frame, which solver row 71 writes to the
+    // MIRATIVE, one row per ending (`overlay.mirative.stance`, …). The reader gives it a frame, which solver row 71 writes to the
     // notes as row 54 does an attitude: the surprise is a remark of yours on the claim, and the claim is still yours.
     {
-      id: "overlay.mirative.th",
+      id: "overlay.mirative.stance",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.mirative" }],
+      slots: [{ roles: ["stance"], set: "overlay.mirative" }],
       eachMember: true,
-      memberId: "overlay.{member}.th",
-      reads: { class: "frame:mirative", family: "mirative", classKey: "overlay:mirative:th", reach: "clause" },
+      memberId: "overlay.{member}.stance",
+      reads: { class: "frame:mirative", family: "mirative", classKey: "overlay:mirative:stance", reach: "clause" },
       solve: {
-        takes: ["overlay:mirative:th", "carry:channel"],
+        takes: ["overlay:mirative:stance", "carry:channel"],
         rules: [],
         noRule: true,
         table: {
           row: 71,
           title: "MIRATIVE: the news surprised you, and the claim is still yours",
-          keys: "`overlay:mirative:th` (frame:mirative)",
+          keys: "`overlay:mirative:stance` (frame:mirative)",
           anchors: "`mirative.md#mirative`",
           program:
             "The row the claim takes without the word, with MIRATIVE in `Translation.notes`: row 1 alone (`zalazun themem vudurul.`), row 30 beside your own channel, stated or carried (`zalazun thugem themel vowurol.`), row 54 beside an attitude (`zazozon theguyom themem vowurol.`), row 58 beside your own motive word (`zazozon themem vowurol thudathum blalazun.`), row 63 beside `uom` and its stance (`zazozon vowurol uom thagom themem.`). A question with it asks only about the claim (`yel themem vowurol zazozon.`), since the surprise stays the asker's. With a holder, stated or carried, the surprise is the holder's, which has no row; beside any other frame it stays left",
@@ -281,7 +281,7 @@ export const grammar = {
       traits: { reach: "clause", order: "text", layer: "remark", owner: "view", doubling: "free" },
       layerCite: { anchor: "mirative.md#mirative", quote: "In a question, the surprise is still yours." },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["say", "intention", "ability", "phase", "residue", "occasion"] }],
-      forms: [{ key: "overlay:mirative:th", reach: "clause", anchor: "mirative.md#mirative" }],
+      forms: [{ key: "overlay:mirative:stance", reach: "clause", anchor: "mirative.md#mirative" }],
       boundaryColumn: "outerFrames",
       // No wrap: solver row 71 writes the surprise to the notes, so the claim, your channel beside it, an attitude or a
       // motive word are read as they are without it, and a question with it asks only about the claim.

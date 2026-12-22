@@ -40,7 +40,7 @@ describe("scope-rows", () => {
     const holder = PROFILES.find((p) => p.family === "holder");
     assert.deepEqual(holder, { family: "holder", seat: "body", order: "covers", orderAnchor: "holder.md#what-the-holder-covers", underForce: "holder.md#what-the-holder-covers" });
     assert.equal(PROFILES[PROFILES.findIndex((p) => p.family === "say") + 1], holder);
-    assert.deepEqual(CLASSES["overlay:join_relation:h"], { cls: "detail:relation", anchor: "join-relations.md#join-relations" });
+    assert.deepEqual(CLASSES["overlay:join_relation:adverb"], { cls: "detail:relation", anchor: "join-relations.md#join-relations" });
   });
 
   it("gives a profile's text cites from the row", () => {

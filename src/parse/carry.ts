@@ -41,8 +41,8 @@ import { ROLE } from "./role-jobs.js";
 
 /** The scope-frame keys that start a carry, and the kind each starts. */
 const CARRY_KEYS: Readonly<Record<string, CarryKind>> = {
-  "overlay:evidential:th": "channel",
-  "overlay:notional:th": "notional",
+  "overlay:evidential:stance": "channel",
+  "overlay:notional:stance": "notional",
   "xFamily:holder": "holder",
 };
 

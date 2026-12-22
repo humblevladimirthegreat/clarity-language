@@ -14,10 +14,10 @@ export const grammar = {
   constructions: [
     // ---- the associative `-x` on each letter that takes it (parser.WORD_PLURAL_CONSTRUCTIONS) ----
     {
-      id: "word.plural.z",
+      id: "word.plural.subject",
       shape: "word",
       summary: "-x on /z/",
-      slots: [{ letters: ["z"] }],
+      slots: [{ roles: ["subject"] }],
       reads: {
         class: "label",
         classKey: "word:plural",
@@ -72,7 +72,7 @@ export const grammar = {
       shape: "word",
       summary: "name -x binds its associates to a joined list already named that holds the name",
       anaphor: { kind: "group", side: "bound" },
-      slots: [{ letters: ["z", "d", "b"], endings: ["named"], plural: true }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], endings: ["named"], plural: true }],
       reads: {
         class: "link",
         classNote: "A name's `-x` whose associates are a group already named in the conversation: the latest earlier `a`-joined list that holds the name, as one group with the name in it, `values.group` `list`. With no such list the associates stay open",
@@ -86,10 +86,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.plural.d",
+      id: "word.plural.object",
       shape: "word",
       summary: "-x on /d/",
-      slots: [{ letters: ["d"] }],
+      slots: [{ roles: ["object"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#person-role-x", quote: "Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`." }],
@@ -102,10 +102,10 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.plural.b",
+      id: "word.plural.extraNoun",
       shape: "word",
       summary: "-x on /b/",
-      slots: [{ letters: ["b"] }],
+      slots: [{ roles: ["extraNoun"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#associative", quote: "`-x` goes on the word whose group it is, in any role (`balazunx`)." }],
@@ -113,11 +113,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.plural.v",
+      id: "word.plural.verb",
       shape: "word",
       summary: "collective -x on /v/",
       taughtAt: "collectives.md#verbs-v",
-      slots: [{ letters: ["v"] }],
+      slots: [{ roles: ["verb"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -158,11 +158,11 @@ export const grammar = {
       ],
     },
     {
-      id: "word.plural.g",
+      id: "word.plural.adjective",
       shape: "word",
       summary: "collective -x on /ɡ/",
       taughtAt: "collectives.md#adjectives-g",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -184,11 +184,11 @@ export const grammar = {
       ],
     },
     {
-      id: "word.plural.y",
+      id: "word.plural.act",
       shape: "word",
       summary: "-x on a vocative",
       taughtAt: "collectives.md#vocatives-y",
-      slots: [{ letters: ["y"] }],
+      slots: [{ roles: ["act"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -206,11 +206,11 @@ export const grammar = {
       differ: [["yazozon.", "yazozonx."]],
     },
     {
-      id: "word.plural.x",
+      id: "word.plural.joiner",
       shape: "word",
       summary: "-x on a topic word",
       taughtAt: "topic.md#topic-groups",
-      slots: [{ letters: ["x"] }],
+      slots: [{ roles: ["joiner"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -225,11 +225,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "word.plural.th",
+      id: "word.plural.stance",
       shape: "word",
       summary: "-x on a holder",
       taughtAt: "holder.md#naming-a-holder",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
       cite: [
@@ -249,7 +249,7 @@ export const grammar = {
     {
       id: "shared.collective",
       shape: "partner",
-      slots: [{ letters: ["g"] }],
+      slots: [{ roles: ["adjective"] }],
       sharedAfter: { series: "parser.JOIN_SERIES", root: "and" },
       predicate: "classifySharedRole",
       reads: {
@@ -282,16 +282,16 @@ export const grammar = {
     },
 
     // ---- *each other*: root `ewu` on `/h/` after a joined subject (`eachOtherRelations`, read.ts; row 78) ----
-    // The detail stays a `unit:h` adverb of the claim; the reader marks it `values.role` `reciprocal`.
+    // The detail stays a `unit:adverb` adverb of the claim; the reader marks it `values.role` `reciprocal`.
     {
       id: "reciprocal.each",
       shape: "word",
-      slots: [{ letters: ["h"], root: "ewu", endings: ["abstract", "concrete"], plural: false, notBl: true }],
+      slots: [{ roles: ["adverb"], root: "ewu", endings: ["abstract", "concrete"], plural: false, notBl: true }],
       reads: {
         class: "detail:adverb",
         classKey: "reading:reciprocal",
         classNote:
-          "After a subject joined with `a`, with no `bl-` word: the act runs between the members, `values.role` `reciprocal` on the `unit:h` detail. `-l` every ordered pair of distinct members; `-m` both ways in general, which for two members is each to the other",
+          "After a subject joined with `a`, with no `bl-` word: the act runs between the members, `values.role` `reciprocal` on the `unit:adverb` detail. `-l` every ordered pair of distinct members; `-m` both ways in general, which for two members is each to the other",
       },
       solve: {
         fn: "reciprocalOf",
@@ -299,7 +299,7 @@ export const grammar = {
         table: {
           row: 78,
           title: "Each other: each ordered pair of a joined subject's members",
-          keys: "`reading:reciprocal` (`unit:h`, role `reciprocal`)",
+          keys: "`reading:reciprocal` (`unit:adverb`, role `reciprocal`)",
           anchors: "`collectives.md#reciprocal`",
           program:
             "A derived claim M holds wherever the claim's own term T does, as row 76's do. After a joined subject of names, with a verb and no object: `hewul` (`zazozon zalazun zahelan zal vayebel hewul.`) gives, for each ordered pair A ≠ B, M the clause with A as its subject and B as its object, without the word (`zazozon dalazun vayebel.`); `hewum` gives the same for two members (`zazozon zalazun zal vayebel hewum.`) and no pair for three or more, whose claim keeps the word in its term. Not written under a denial, a universal, a holder's view or a say word, or for a rank list or a verb join",
@@ -356,7 +356,7 @@ export const grammar = {
     {
       id: "word.softWe",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], set: "closed.pronoun", root: "softWe" }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], set: "closed.pronoun", root: "softWe" }],
       reads: {
         class: "label",
         classKey: "word:softWe",
@@ -382,7 +382,7 @@ export const grammar = {
       id: "pluralOnPos",
       shape: "word",
       rejection: "pluralOnPos",
-      seats: ["z", "d", "b", "v", "g", "y"],
+      seats: ["subject", "object", "extraNoun", "verb", "adjective", "act"],
       status: "allowed",
       message: "-x is unused on /w/, /h/, /th/, and the published /x/ linkers",
       messageAt: "plurality.md#associative",
@@ -402,7 +402,7 @@ export const grammar = {
       shape: "word",
       complementOf: "pluralOnPos",
       slotsList: "rejected",
-      slots: [{ letters: ["h", "w"] }, { letters: ["x"], set: "parser.LINKER_ENGLISH" }],
+      slots: [{ roles: ["adverb", "nextDescriber"] }, { roles: ["joiner"], set: "parser.LINKER_ENGLISH" }],
       status: "open",
       note: "An adverb, a degree word, or a linker names no group.",
       advice: "Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.",
@@ -416,7 +416,7 @@ export const grammar = {
       shape: "word",
       complementOf: "pluralOnPos",
       predicate: "enforceWord",
-      slots: [{ letters: ["th"] }],
+      slots: [{ roles: ["stance"] }],
       status: "closed",
       decision: "D-37",
       advice: "Put the group on the holder (`theyomazozonx`), or on the subject.",
@@ -430,7 +430,7 @@ export const grammar = {
       id: "pluralInterjection",
       shape: "word",
       rejection: "pluralInterjection",
-      slots: [{ letters: ["y"], endings: ["concrete", "abstract"], plural: true }],
+      slots: [{ roles: ["act"], endings: ["concrete", "abstract"], plural: true }],
       slotsList: "rejected",
       status: "open",
       note: "An interjection addresses no one.",
@@ -464,7 +464,7 @@ export const grammar = {
       { anchor: "collectives.md#reciprocal", quote: "`thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*.", why: "a compare-with pointer to causation.md#only-if; the `/h/` reading is this section's first sentence" },
       { anchor: "collectives.md#adjectives-g", quote: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`.", why: "the plain predicate rule (`sentence.unit.predicate`) on a noun that names one group; it rules out no form" },
       { anchor: "collectives.md#adjectives-g", quote: "*Red books* = `-x` on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x` (`zazozon gugowul hual.` = Azozon is always quiet).", why: "advice on rendering *red books* and a character trait with the plain noun `-x` and adjective forms; it rules out no form" },
-      { anchor: "collectives.md#addressing-several-people", quote: "*You and I* = `aya`; *Azozon and associates* = name + `-x`.", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.z` backs" },
+      { anchor: "collectives.md#addressing-several-people", quote: "*You and I* = `aya`; *Azozon and associates* = name + `-x`.", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.subject` backs" },
     ],
     pending: [
       { anchor: "collectives.md#associate-set-resolution", quote: "→ the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it.", why: "a name's `-x` binds to an earlier joined list that holds the name (`resolve.group.bound`); with none its associates stay unbound, and no input the engine models names *the obvious group in the scene*, so no row states the scene step before the open one" },

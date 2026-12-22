@@ -868,11 +868,11 @@ export type ParserNumberFeatureConstructionsMember =
   | "marker.scalarNeg"
   | "marker.scalarPos"
   | "percent"
-  | "pos.h"
-  | "pos.th"
-  | "pos.v"
-  | "pos.x"
-  | "pos.y"
+  | "pos.act"
+  | "pos.adverb"
+  | "pos.joiner"
+  | "pos.stance"
+  | "pos.verb"
   | "writingMark.="
   | "writingMark.@"
   | "writingMark.~";
@@ -1745,8 +1745,8 @@ export const GRAMMAR_SETS = {
     members: [
       "calendar", "code", "decimal", "digitless", "exp.bareOom", "exp.hyperbole", "exp.landmark", "exp.shortfall",
       "exp.zero", "exponent", "groups", "marker.errorBound", "marker.label", "marker.negativeLabel",
-      "marker.ordinalEnd", "marker.ordinalFwd", "marker.scalarNeg", "marker.scalarPos", "percent", "pos.h", "pos.th",
-      "pos.v", "pos.x", "pos.y", "writingMark.=", "writingMark.@", "writingMark.~",
+      "marker.ordinalEnd", "marker.ordinalFwd", "marker.scalarNeg", "marker.scalarPos", "percent", "pos.act",
+      "pos.adverb", "pos.joiner", "pos.stance", "pos.verb", "writingMark.=", "writingMark.@", "writingMark.~",
     ],
   },
   "parser.PAIRING_JOINS": {

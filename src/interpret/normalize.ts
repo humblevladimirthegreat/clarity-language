@@ -16,6 +16,7 @@ import { carriedOf, setCarried } from "./reply-clause.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, endingOfCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** Each object the pass made, so a normal object passes through. */
 const NORMAL = new WeakSet<object>();
@@ -123,7 +124,7 @@ const iffValues = (values: Record<string, string>): Record<string, string> =>
 
 /** A `/ɡ/` hinge read as its own term (`zerulal gohel blugalal.`): the word is the hinge its one detail carries. */
 function hingePredicate(term: Extract<Term, { kind: "thing" }>): void {
-  if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:g" && d.words[0] === term.head)) return;
+  if (!IFF_CLOSED.has(term.head.overlay?.gloss ?? "") || !term.details.some((d) => d.key === "overlay:clause_hinge:adjective" && d.words[0] === term.head)) return;
   term.root = PLAIN_IFF.root;
   term.values = { ...term.values, ending: PLAIN_IFF.ending };
 }
@@ -203,7 +204,7 @@ function rewriteClaim(claim: Claim): void {
   if (!able.values["stanceVowel"] || able.hosted || able.inner?.length || able.content?.length) return;
   const ending = term.values?.["ending"];
   invariant(ending !== undefined, `a quality with can has no ending: ${term.head.raw}`);
-  able.values = { ending, pos: "v", stanceVowel: able.values["stanceVowel"] };
+  able.values = { ending, pos: ROLE.verb, stanceVowel: able.values["stanceVowel"] };
   term.details = [];
   term.frames = [able];
   claim.verb = term;

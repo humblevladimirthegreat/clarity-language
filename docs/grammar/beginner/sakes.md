@@ -96,7 +96,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 ### Met (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}): serves the sake {#met}
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.roleLetter.stance} + `a`{data-form=form.forceVowel.and} + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #met | rows 266c3cd0bacf | prose 54119a759dc5 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #met | rows 9c6e5b76e7ce | prose 54119a759dc5 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form stance.a / ending.a.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
@@ -258,7 +258,7 @@ One noun can take both a `tha`{data-form=form.wordMark.reachSeam+form.vowelSerie
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th`{data-form=form.roleLetter.stance} + stance vowel + ending. Stance vowel: `a`{data-form=form.forceVowel.and} serves (met), `u`{data-form=form.forceVowel.not} detracts from (unmet); memory aid: how much of the sake is in (`a`{data-form=form.forceVowel.and} the payoff, `u`{data-form=form.forceVowel.not} none). The stance is one vowel: two vowels in a row after `th`{data-form=form.roleLetter.stance} make no sake word. Ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the one *how long the effect lasts* scale, never `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th`{data-form=form.roleLetter.stance} the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows 0ec8a0c719b5 | prose 6ac2e4a05abd | confirmed by agent 2026-12-21, prose unchanged
+stamp: #word-shape | rows 38be7a0fa931 | prose 6ac2e4a05abd | confirmed by agent 2026-12-22, prose unchanged
 rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | job autonomy | set overlay.sake
@@ -270,7 +270,7 @@ form thodem = pleasure | job pleasure | set overlay.sake
 form thobam = physical | job physical | set overlay.sake
 form thowem = understanding | job understanding | set overlay.sake
 form thudam = sake | job anySake | set overlay.sake
-family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:g/noun, xFamily:sake/clause, overlay:sake:th/clause, overlay:sake:w/adjective, overlay:stimulus:g/noun
+family sake | seat body | order text | forms lexReading:sake/clause, lexReading:sake:adjective/noun, xFamily:sake/clause, overlay:sake:stance/clause, overlay:sake:nextDescriber/adjective, overlay:stimulus:adjective/noun
   in a short reply: carried
   boundary: outerFrames
 row sakeSlot | word | allowed | rejects sakeSlot
@@ -306,9 +306,9 @@ row word.reading.sake | word | allowed
   also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar. ; zanal guwatham. ; zohahal guwatham. ; zuwen vezuyol thuwathal thawethom. ; yel zazozon vowurol thobatham.
-row overlay.sake.th | word | allowed | each member of overlay.sake
+row overlay.sake.stance | word | allowed | each member of overlay.sake
   slot: th {overlay.sake}
-  reads: frame:sake | family sake | reach clause | key overlay:sake:th
+  reads: frame:sake | family sake | reach clause | key overlay:sake:stance
   also cites: sakes.md#word-shape
   accept: zuwen vudurol thunatham thodethar.
   teach: zuwen vudurol thunatham thodethar. ; zuwen varuyol thurotham. ; zazozon vahuyal buwen thawetham. ; zuwen veduyol balazun thewatham. ; zuwen vazuvol thobathal. ; zuwen veluyol thowetham. ; zazozon vozuyel thudatham. ; zazozon vezuyol thuwatham.
@@ -383,7 +383,7 @@ Without mid-word `th`{data-form=form.roleLetter.stance}, the root keeps its ever
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #personal-possession | rows d0988b88e905 | prose 49a6410aa346 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #personal-possession | rows 4e632c431c04 | prose 49a6410aa346 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form wunam = autonomy | job autonomy | set overlay.sake
 form wuwam = competence | job competence | set overlay.sake
@@ -395,15 +395,15 @@ form wobam = physical | job physical | set overlay.sake
 form wowem = understanding | job understanding | set overlay.sake
 form wudam = sake | job anySake | set overlay.sake
 form goyom = stimulus | job stimulus | set overlay.stimulus
-row overlay.sake.w | word | allowed | each member of overlay.sake
+row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
-  reads: frame:sake | family sake | reach adjective | key overlay:sake:w
+  reads: frame:sake | family sake | reach adjective | key overlay:sake:nextDescriber
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
   accept: zobeval wuwatham goyom.
   teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom. ; zedudal wodetham gohamul.
-row overlay.stimulus.g | word | allowed
+row overlay.stimulus.adjective | word | allowed
   slot: g root stimulus {overlay.stimulus}
-  reads: frame:sake | family sake | reach noun | key overlay:stimulus:g
+  reads: frame:sake | family sake | reach noun | key overlay:stimulus:adjective
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, sakes.md#personal-possession
   accept: zewal goyom.
   teach: zanal wuwatham goyom.

@@ -22,29 +22,29 @@ const detail = (key: string, values: Record<string, string>, hosted?: MeaningTer
 describe("likenessDetail", () => {
   it("writes the likeness word and its landmark before the verb", () => {
     const placed = out();
-    assert.equal(likenessDetail(detail("overlay:likeness:h", { gloss: "like" }, HOSTED), placed, context()), true);
+    assert.equal(likenessDetail(detail("overlay:likeness:adverb", { gloss: "like" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-like | bl-x]"]);
   });
   it("writes a likeness with no landmark alone, its degree words before it", () => {
     const placed = out();
-    likenessDetail(detail("overlay:likeness:h", { gloss: "like" }, undefined, [{ kind: "degree", key: "slot:w", values: {} }]), placed, context());
+    likenessDetail(detail("overlay:likeness:adverb", { gloss: "like" }, undefined, [{ kind: "degree", key: "slot:nextDescriber", values: {} }]), placed, context());
     assert.deepEqual(placed.before, ["[w-very | h-like]"]);
   });
   it("writes a likeness whose model is an event last, with the hinges", () => {
     const placed = out();
-    likenessDetail(detail("overlay:likeness:h", { gloss: "like" }, { kind: "clause" } as MeaningTerm), placed, context());
+    likenessDetail(detail("overlay:likeness:adverb", { gloss: "like" }, { kind: "clause" } as MeaningTerm), placed, context());
     assert.deepEqual([placed.before, placed.hinges], [[], ["[h-like | bl-x]"]]);
   });
   it("has no rule for another key", () => {
-    assert.equal(likenessDetail(detail("overlay:likeness:g", { gloss: "like" }, HOSTED), out(), context()), false);
+    assert.equal(likenessDetail(detail("overlay:likeness:adjective", { gloss: "like" }, HOSTED), out(), context()), false);
   });
 });
 
 describe("relationWord", () => {
   it("writes a /ɡ/ relation and its landmark", () => {
-    assert.equal(relationWord(detail("overlay:of_relation:g", { gloss: "part-of" }, HOSTED), "g", context()), "[g-part-of | bl-x]");
+    assert.equal(relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of" }, HOSTED), "g", context()), "[g-part-of | bl-x]");
   });
   it("throws on a word with a root of its own", () => {
-    assert.throws(() => relationWord(detail("overlay:of_relation:g", { gloss: "part-of", root: "obo" }), "g", context()));
+    assert.throws(() => relationWord(detail("overlay:of_relation:adjective", { gloss: "part-of", root: "obo" }), "g", context()));
   });
 });

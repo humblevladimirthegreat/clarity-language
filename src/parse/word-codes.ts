@@ -12,7 +12,6 @@ import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./
 import type { Series } from "./series-jobs.js";
 import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
 import type { Ending, Pos } from "./types.js";
-import { roleCode } from "./role-jobs.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -92,7 +91,7 @@ export function codeMember(sets: CodeSets, code: string, inventory: FormInventor
     if (job === undefined) continue;
     const member = formOfJob(inventory, set, job);
     if (row.part !== "sense" || !at?.overlays) return { set, member };
-    if (at.pos === undefined || !at.overlays.has(overlayKey(roleCode(at.pos), member))) continue;
+    if (at.pos === undefined || !at.overlays.has(overlayKey(at.pos, member))) continue;
     if (member !== code) return { set, member };
     same ??= { set, member };
   }
@@ -185,8 +184,14 @@ export function overlaySetOf(kind: string): SetName {
   return `overlay.${kind.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}` as SetName;
 }
 
-/** The key of an overlay row in `ClassifyTables.overlays`: its role letter and sense form. */
-export function overlayKey(pos: string, senseForm: string): string {
+/** An overlay row's `pos` that names no role: a same-role row (`cite`), a `gl-` or a `bl-` word. */
+export type NonRolePos = "cite" | "gl" | "bl";
+
+/** What an overlay row sits on: a role by job, or a `NonRolePos`. */
+export type OverlayRole = Pos | NonRolePos;
+
+/** The key of an overlay row in `ClassifyTables.overlays`: its role (by job, or its `NonRolePos`) and sense form. */
+export function overlayKey(pos: OverlayRole, senseForm: string): string {
   return `${pos}\0${senseForm}`;
 }
 

@@ -14,13 +14,13 @@ export const grammar = {
       ownerCite: { anchor: "holder.md#what-the-holder-covers" },
       textCites: [{ cites: [{ anchor: "clause.md#which-covers-which", quote: "When one sentence has two such words, the earlier one covers the later one: it's about the later word and the claim together." }], with: ["notional"] }],
       members: [
-        { id: "speaker-attitude", keys: ["slot:th"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },
+        { id: "speaker-attitude", keys: ["slot:stance"], escapes: ["carried"], anchor: "evidentiality.md#carry-forward" },
         // A tone mark doubled is stronger (`tone-marks.md#showing-your-tone`: "Doubling a mark makes it stronger").
         { id: "tone", keys: ["edge:tone"], traits: { doubling: "intensify" }, anchor: "tone-marks.md#showing-your-tone" },
       ],
       // The three forms of `FRAME_KEY_TABLE` (scope.ts), each with its reach and anchor there.
       forms: [
-        { key: "slot:th", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`tone-marks.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id (see [construction ids](#construction-ids)): the scope stage gives the key from the word's letter and root" },
+        { key: "slot:stance", reach: "clause", anchor: "feelings.md#speaker-attitude", note: "**Added.** A plain `/th/` word on an ordinary root: speaker attitude (*hopefully*; a feeling root such as *angry*, \"Any feeling root works the same way\", `feelings.md#speaker-attitude`) and speech manner (`tone-marks.md#speech-manner`). Whole clause; solver rows 54 (on your claim) and 55 (over a holder whose seam word is a channel) put the frame in the notes. No construction id (see [construction ids](#construction-ids)): the scope stage gives the key from the word's letter and root" },
         { key: "edge:interjection", reach: "clause", anchor: "speech-moves.md#interjections-reactions", note: "A reaction" },
         { key: "edge:tone", reach: "clause", anchor: "tone-marks.md#showing-your-tone", note: "Voice only, never the act. Reach by `tone.scope.*` (the resolve stage's `ToneRecord`): a word or span tone is a frame on that word's term, detail or frame (its `inner`), or on the link a polar word, a linker or an opening hook carries (`Link.frames`); an island tone, on the island's reading; a free-standing tone that colors its whole sentence (`ToneRecord.initial`: it opens the sentence or follows only its `/y/` turn words, no later free-standing mark cuts it short, and no word after it has a mark of its own), a whole-clause frame of the clause its first colored body word sits in, placed just before that word; any other free-standing tone, a frame on each word it colors (up to the period or the next free-standing mark, less each word with a mark of its own), with no clause reach. No word carries a tone: its frame's `words` is empty, and `values` hold `mark`, `names` and `scope`" },
       ],
@@ -85,25 +85,25 @@ export const grammar = {
       },
       solve: [
         {
-          takes: ["slot:th"],
+          takes: ["slot:stance"],
           rules: [],
           noRule: true,
           table: {
             row: 54,
             title: "An attitude or speech manner on your claim",
-            keys: "`slot:th` (frame:attitude)",
+            keys: "`slot:stance` (frame:attitude)",
             anchors: "`feelings.md#speaker-attitude`, `tone-marks.md#speech-manner`",
             program: "Row 1, with the attitude word in `Translation.notes`, when no frame carries to it and it is the reading's only frame (`zazozon theguyom vowurol.`, `thagebem zazozon vowurol.`) or has only MIRATIVE (row 71), your own motive word (row 58, `zazozon theguyom vowurol thudathum blalazun.`) or `uom` and its stance (row 63, `zazozon theguyom vowurol uom thagom.`) beside it. Beside any other frame it stays left",
           },
         },
         {
-          takes: ["slot:th", "xFamily:holder"],
+          takes: ["slot:stance", "xFamily:holder"],
           rules: [],
           noRule: true,
           table: {
             row: 55,
             title: "An attitude over a holder",
-            keys: "`slot:th` (frame:attitude) over `xFamily:holder` whose seam word is a channel",
+            keys: "`slot:stance` (frame:attitude) over `xFamily:holder` whose seam word is a channel",
             anchors: "`holder.md#what-the-holder-covers`",
             program: "*Holders* row 1 with `via`; the attitude is yours, outside the view, in `Translation.notes`, in either word order (`zalazun theguyom theyomazozon vudurul.`). The holder's `composesWith` lists `attitude`. Beside any other frame it stays left",
           },
@@ -148,7 +148,7 @@ export const grammar = {
     pending: [
       { anchor: "feelings.md#emotion-compose", quote: "Six more name pulls the four have no vowel for: turning to someone, pushing back, letting go, keeping the peace, holding still, and not knowing yet.", why: "the ten urge vowels come from the word grammar (`family.locus`); no field names a sake word's urge" },
       { anchor: "feelings.md#emotion-compose", quote: "Prescription `the` is advice, not a feeling, so it takes no urge.", why: "the `emotionTail` row (feelings/core.ts) backs it once it cites this sentence" },
-      { anchor: "feelings.md#speaker-attitude", quote: "The `/th/` word is always the speaker's attitude, never the subject's.", why: "states `slot:th`'s reading; the word traces `word.reading.ordinary`, and a family row's `forms` entry carries no quote" },
+      { anchor: "feelings.md#speaker-attitude", quote: "The `/th/` word is always the speaker's attitude, never the subject's.", why: "states `slot:stance`'s reading; the word traces `word.reading.ordinary`, and a family row's `forms` entry carries no quote" },
       { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, though `PROFILE_TABLE` now reads the profile from that row" },
     ],
   },
@@ -171,7 +171,7 @@ export const grammar = {
       { anchor: "feelings.md#speaker-attitude", quote: "Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge.", why: "glosses a label, an attitude and a feeling word beside one another, each backed where it is taught; no form is ruled out" },
     ],
     pending: [
-      { anchor: "feelings.md#speaker-attitude", quote: "So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim", why: "the `attitude` family row's `remark` states it and the reader puts the attitude over the force (`slot:th > edge:force`), but a family row's cite backs no sentence and no construction row states it" },
+      { anchor: "feelings.md#speaker-attitude", quote: "So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim", why: "the `attitude` family row's `remark` states it and the reader puts the attitude over the force (`slot:stance > edge:force`), but a family row's cite backs no sentence and no construction row states it" },
       { anchor: "feelings.md#speaker-attitude", quote: "Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`.", why: "the attitude is the speaker's by the `attitude` family's `owner: speaker` trait, a family row field whose cite backs no sentence; no construction row states whose it is" },
     ],
   },

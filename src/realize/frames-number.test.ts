@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { MeaningFrame } from "./meaning.js";
 import { numberStanceGloss } from "./frames-number.js";
 
-const frame = (values: Record<string, string>): MeaningFrame => ({ family: "stance", key: "lexReading:number:th", values, member: "number" });
+const frame = (values: Record<string, string>): MeaningFrame => ({ family: "stance", key: "lexReading:number:stance", values, member: "number" });
 
 describe("numberStanceGloss", () => {
   it("writes a digitless number by what it says on its ending's suffix, a marked one with an exponent as the glosser does, a rank as a hand, a count as a likelihood and a negative label by its digits, as the glosser labels them", () => {

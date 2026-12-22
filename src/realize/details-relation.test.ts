@@ -22,7 +22,7 @@ import { relationDetail } from "./details-relation.js";
 describe("relationDetail", () => {
   it("writes the relation word and its landmark before the verb", () => {
     const placed = out();
-    assert.equal(relationDetail(detail("relation", "overlay:of_relation:h", { gloss: "of" }, HOSTED), placed, context()), true);
+    assert.equal(relationDetail(detail("relation", "overlay:of_relation:adverb", { gloss: "of" }, HOSTED), placed, context()), true);
     assert.deepEqual(placed.before, ["[h-of | bl-x]"]);
   });
   it("writes a join-relation with no partner as its /h/ word alone (join-relations.md)", () => {
@@ -36,6 +36,6 @@ describe("relationDetail", () => {
     assert.deepEqual(placed.after, ["[used-by | bl-x]"]);
   });
   it("has no rule for a /g/ relation", () => {
-    assert.equal(relationDetail(detail("relation", "overlay:of_relation:g", { gloss: "of" }, HOSTED), out(), context()), false);
+    assert.equal(relationDetail(detail("relation", "overlay:of_relation:adjective", { gloss: "of" }, HOSTED), out(), context()), false);
   });
 });

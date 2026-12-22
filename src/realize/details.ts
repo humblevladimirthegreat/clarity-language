@@ -130,7 +130,7 @@ export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, s
   const label = gloss ? sameRoleLabel(gloss, ending) : table[`${series ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`];
   if (!label) throw noRule(`${detail.key} on the hook ${series ?? "?"}${ending ?? "?"}`);
   const degrees = (detail.details ?? []).map((d) => {
-    if (d.key !== "slot:w") throw noRule(`${d.key} on ${detail.key}`);
+    if (d.key !== "slot:nextDescriber") throw noRule(`${d.key} on ${detail.key}`);
     return writers.degree(d);
   });
   // A restrictor on the hook (in-clause-hooks.md: `zuvayal wal ul zazozon`) after its degree words, on the side of the
@@ -153,13 +153,13 @@ export function titledHookWord(detail: MeaningDetail, table: Readonly<Record<str
 }
 
 /**
- * A hook's own restrictor frames (`lexReading:restrictor:w`), each plain or covering only the hosted phrase's new-member
+ * A hook's own restrictor frames (`lexReading:restrictor:nextDescriber`), each plain or covering only the hosted phrase's new-member
  * frame, which the phrase writes; any other frame is a gap.
  */
 function hookRestrictors(detail: MeaningDetail): MeaningFrame[] {
   const frames = detail.frames ?? [];
   const plain = (frame: MeaningFrame): boolean =>
-    frame.key === "lexReading:restrictor:w" && !frame.party && !frame.content && !frame.hosted && !frame.details?.length && !frame.occasions?.length &&
+    frame.key === "lexReading:restrictor:nextDescriber" && !frame.party && !frame.content && !frame.hosted && !frame.details?.length && !frame.occasions?.length &&
     (frame.inner ?? []).every((inner) => inner.key === "slot:newMember" && inner.hosted === detail.hosted && !inner.inner?.length);
   if (frames.length > 1 || !frames.every(plain)) throw noRule(`${detail.key} with its own frame`);
   return [...frames];
@@ -230,7 +230,7 @@ function zoneStance(inner: MeaningFrame, tables: ClassifyTables, writers: Hosted
     return stanceWordGloss(stance, tables, writers, inner);
   }
   // Hope, the one speaker attitude a zone holds (`[contrary-to | th-hope]`), is its root on its ending.
-  if (inner.key === "slot:th" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables, writers);
+  if (inner.key === "slot:stance" && !inner.party && !inner.inner?.length && !inner.content && !inner.details?.length) return stanceWordGloss(inner, tables, writers);
   if (inner.party || inner.inner?.length || inner.content || inner.details?.length || !inner.values["gloss"]) throw noRule("a zone that is not one stance");
   // A channel with its source or grounds (`uom theyom blarl`) is the stance word with its `bl-` word.
   return inner.hosted ? stanceWordGloss(inner, tables, writers) : `th-${inner.values["gloss"]}`;

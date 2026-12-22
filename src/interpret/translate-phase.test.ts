@@ -84,15 +84,15 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
   it("a channel of your own over the word goes to the notes", async () => {
     const t = tr("zalazun thugem hawum vehohel.");
     assert.deepEqual(t.left, []);
-    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:th"]);
+    assert.deepEqual(t.notes.map((n) => n.frame.key), ["overlay:evidential:stance"]);
     assert.match(t.program, /^holds\(still\(ehohe\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
   });
 
   it("beside any other frame the word has no row, but *no longer* over a say word (row 6)", () => {
-    assert.deepEqual(leftKeys("zalazun thomam thelom vudurul."), ["noRow overlay:phasal:th"]);
-    assert.deepEqual(leftKeys("zazozon theyomalazun hawum vowurol."), ["noRow overlay:phasal:h"]);
-    assert.deepEqual(leftKeys("zazozon havem vazuvol har."), ["noRow overlay:phasal:h"]);
-    assert.deepEqual(leftKeys("zazozon havem vazuvol hal."), ["noRow overlay:phasal:h"]);
+    assert.deepEqual(leftKeys("zalazun thomam thelom vudurul."), ["noRow overlay:phasal:stance"]);
+    assert.deepEqual(leftKeys("zazozon theyomalazun hawum vowurol."), ["noRow overlay:phasal:adverb"]);
+    assert.deepEqual(leftKeys("zazozon havem vazuvol har."), ["noRow overlay:phasal:adverb"]);
+    assert.deepEqual(leftKeys("zazozon havem vazuvol hal."), ["noRow overlay:phasal:adverb"]);
     // On `/w/` before a verbless claim's predicate the word would cover the claim, which the `/h/` word says.
     assert.deepEqual(leftKeys("zazozon wuvum guzemel."), ["noRow slot:adj"]);
     assert.deepEqual(leftKeys("zazozon huvum guzemel."), []);

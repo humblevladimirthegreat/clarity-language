@@ -13,7 +13,7 @@ import {
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import type { NpLevel } from "../types.js";
-import { ROLE, roleCode } from "../role-jobs.js";
+import { ROLE } from "../role-jobs.js";
 
 /**
  * Defines the verb-phrase rules on the sentence parser: verb lists and their parts, items and join closes.
@@ -217,8 +217,7 @@ function vpItemsRule(p: GrammarParser, name: string, state: "start" | Extract<Np
 function vpItemNpRule(p: GrammarParser, name: string, level: Extract<NpLevel, "object" | "extraNoun">) {
   return p.RULE(name, () => {
     const r = npSet(p, level);
-    // The CST label keeps the slot's letters (forms-job-role-letters-rows removes this).
-    const label = { LABEL: `${roleCode(level)}Coord` };
+    const label = { LABEL: `${level}Coord` };
     p.OR(
       [r.coordClosed, r.coordShared, r.coordOpen, r.coordBare, r.noun].map((rule, i) => ({ ALT: () => p.subrule(i + 1, rule, label) })),
     );

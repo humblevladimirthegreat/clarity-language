@@ -45,7 +45,7 @@ describe("translate: rows 84 and 85, CAUSE (cause.md#mechanism, cause.md#make)",
   });
 
   it("CAUSE beside another frame or before *although* stays left", () => {
-    assert.deepEqual(own("thomam zazozon vowurol thewom thahum blerulal.").left, ["overlay:cause:th"]);
+    assert.deepEqual(own("thomam zazozon vowurol thewom thahum blerulal.").left, ["overlay:cause:stance"]);
     assert.deepEqual(own("zazozon vowurol thewom thezem blerulal.").left.length, 1);
   });
 });

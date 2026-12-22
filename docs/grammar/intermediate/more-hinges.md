@@ -37,12 +37,12 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 ### Result (*so … that*) {#result-hinge}
 <!-- Agent summary: *so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, same pair shape as *because*, last because the result follows (dependents.md#dependent-clauses); the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs. The result really happened. No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.` = Azozon walks, so that Alazun runs; the running is claimed). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows). `hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence. Near misses: `thovam` *so that* = only your aim, outcome not claimed (`zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`); `xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`). Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #result-hinge | rows 1d8a08e1c19f | prose cab8c92ba175 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #result-hinge | rows 74bd653bc598 | prose cab8c92ba175 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/dependents/hinges.ts)
 form hahom = so-result | job soResult | set overlay.clauseHinge
-row overlay.soResult.h | word | allowed
+row overlay.soResult.adverb | word | allowed
   slot: h root soResult {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
+  reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:adverb
   solve: fn soResult
   also cites: more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge, more-hinges.md#result-hinge
   accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
@@ -113,19 +113,19 @@ The two differ in more than length. With `hahom` the result is part of one claim
 ### Time hinges on a noun {#time-hinge-on-noun}
 <!-- Agent summary: a time hinge with `g`{data-form=form.roleLetter.adjective} in place of `h`{data-form=form.roleLetter.adverb}, right after a noun, + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner). `zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when). Same shape with `g`{data-form=form.roleLetter.adjective} in place of `th`{data-form=form.roleLetter.stance}: `gezem` despite (obstacle in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word), `govam` for (goal in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`. `gabam` has the root of `abal` backpack; `zabal` still = a backpack. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time-hinge-on-noun | rows f8016914c663 | prose 7002b4289685 | confirmed by agent 2026-12-21, prose changed
+stamp: #time-hinge-on-noun | rows 32548625c1cd | prose 7002b4289685 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/dependents/hinges.ts)
 form gezem = although | job although | set overlay.clauseHinge
 form govam = so-that | job soThat | set overlay.clauseHinge
-row overlay.although.g | word | allowed
+row overlay.although.adjective | word | allowed
   slot: g root although {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gezem blozulul vayebel.
   teach: zalazun dowurol gezem blozulul vayebel.
-row overlay.soThat.g | word | allowed
+row overlay.soThat.adjective | word | allowed
   slot: g root soThat {overlay.clauseHinge}
-  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:g
+  reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol govam bluvodal vayebel.
   teach: zalazun dowurol govam bluvodal vayebel.

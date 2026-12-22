@@ -11,21 +11,22 @@ import { extraNoun } from "./details.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { numericLabel } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** A role word's part consonant, as the glosser labels it (roles.md#role-compounds, role-parts.md#content-of-the-event). */
 export const ROLE_PART: Record<string, string> = {
-  z: "agent",
-  d: "patient",
-  b: "recipient",
-  h: "manner",
-  g: "state",
-  th: "stance",
-  w: "extent",
-  y: "move",
-  x: "outcome",
-  v: "event",
+  [ROLE.subject]: "agent",
+  [ROLE.object]: "patient",
+  [ROLE.extraNoun]: "recipient",
+  [ROLE.adverb]: "manner",
+  [ROLE.adjective]: "state",
+  [ROLE.stance]: "stance",
+  [ROLE.nextDescriber]: "extent",
+  [ROLE.act]: "move",
+  [ROLE.joiner]: "outcome",
+  [ROLE.verb]: "event",
 };
 
 /** A role word's or label seam's reach vowel, as the glosser labels it (role-parts.md#reach). */

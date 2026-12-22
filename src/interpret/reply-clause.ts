@@ -21,7 +21,7 @@
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds, as `/w/` words said before
  *   that word. A degree word replaces the host's degree word, and a restrictor its restrictor.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask) stands in the blank's place at the
- *   blank's letter.
+ *   blank's role.
  * - A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose) goes to the one `om` + `bl-` the sentence before holds.
  *
  * The rebuilt clause holds the words of two sentences, so while it is read each word's position (`at`) is its place in
@@ -31,14 +31,14 @@
 import { invariant } from "../assert.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
-import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
+import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Pos, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
 import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ROLE } from "../parse/role-jobs.js";
 
 /** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
 export type Carried = { from: ReadingId; parts: ReadonlySet<object> };
@@ -205,21 +205,19 @@ function edit<T>(value: T, puts: ReadonlyMap<object, unknown>): T {
   return (out ?? value) as T;
 }
 
-/** A reply's units by what they fill: a hook with its `bl-` phrase is one group, on the phrase's letter. */
-function groupsOf(units: readonly Unit[]): { units: Unit[]; letter?: string }[] {
-  const out: { units: Unit[]; letter?: string }[] = [];
+/** A reply's units by what they fill: a hook with its `bl-` phrase is one group, on the phrase's role. */
+function groupsOf(units: readonly Unit[]): { units: Unit[]; role?: Pos }[] {
+  const out: { units: Unit[]; role?: Pos }[] = [];
   for (let i = 0; i < units.length; i++) {
     const unit = units[i]!;
     const next = units[i + 1];
     if (unit.kind === "hook" && next?.kind === "np" && spoken(next)[0]?.bl) {
-      out.push({ units: [unit, next], letter: roleCode(next.coord.level) });
+      out.push({ units: [unit, next], role: next.coord.level });
       i++;
       continue;
     }
-    // A group's letter is its role's code, which a blank's role is matched by (forms-job-role-letters-rows removes this).
-    const role = unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
-    const letter = unit.kind === "np" ? roleCode(unit.coord.level) : role === undefined ? undefined : roleCode(role);
-    out.push({ units: [unit], ...(letter ? { letter } : {}) });
+    const role = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
+    out.push({ units: [unit], ...(role ? { role } : {}) });
   }
   return out;
 }
@@ -402,14 +400,14 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (body.wReply && !host) return undefined;
       const hostWord = host?.kind === "word" ? host.word : undefined;
       if (blanks[0] && unitOf(src, blanks[0])) {
-        const letters = new Set(blanks.map((blank) => blank.pos));
+        const roles = new Set(blanks.map((blank) => blank.pos));
         const fillers = new Map<LexWord, Unit[]>();
         let last: LexWord | undefined;
         let between: Unit[] = [];
         for (const group of groupsOf(units)) {
-          const blank = cited ? blanks[0] : blanks.find((b) => group.letter !== undefined && b.pos !== undefined && roleCode(b.pos) === group.letter && letters.has(b.pos));
-          // A word with no letter between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
-          if (!blank && last && group.letter === undefined) {
+          const blank = cited ? blanks[0] : blanks.find((b) => group.role !== undefined && b.pos === group.role && roles.has(b.pos));
+          // A word with no role between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
+          if (!blank && last && group.role === undefined) {
             between.push(...group.units);
             continue;
           }

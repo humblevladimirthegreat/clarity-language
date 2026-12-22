@@ -109,7 +109,7 @@ function genitiveReplaced(view: MeaningReading, before: MeaningReading): { term:
 }
 
 /** A restrictor on an adjective (restrictors.md#on-the-following-adjective-w), as the reader keys it. */
-const RESTRICTOR_W = "lexReading:restrictor:w";
+const RESTRICTOR_W = "lexReading:restrictor:nextDescriber";
 
 /** The `/w/` restrictors on a term's adjectives. */
 function restrictorsOf(term: Extract<MeaningTerm, { kind: "thing" }>): MeaningFrame[] {

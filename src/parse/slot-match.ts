@@ -3,7 +3,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
-import { type Slot, UNIT_KINDS, type UnitKind, type WordKind } from "../grammar/types.js";
+import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeInventory, codeMember, codeRow, codeSets, spellCode } from "./word-codes.js";
@@ -17,20 +17,7 @@ import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, LexWord, PointerVowel, Pos, RolePart, Unit } from "./types.js";
 import { HOOK_MEMBER_SETS, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
-import { ROLE, roleCode, roleOfCode } from "./role-jobs.js";
-
-const SLOT_ROLES = new WeakMap<readonly string[], readonly Pos[]>();
-
-/**
- * The roles a row slot's letters spell: the one place a word is matched to a row's slot by its role (`formMatches`, and
- * the word rules of enforce-rows.ts). The rows' slots keep their letters until forms-job-role-letters-rows, which
- * removes this conversion.
- */
-export function slotRoles(letters: readonly string[]): readonly Pos[] {
-  let roles = SLOT_ROLES.get(letters);
-  if (roles === undefined) SLOT_ROLES.set(letters, (roles = letters.map(roleOfCode)));
-  return roles;
-}
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a set's members and a member root, and the overlays,
@@ -40,7 +27,7 @@ export function slotRoles(letters: readonly string[]): readonly Pos[] {
 export type SlotTables = Pick<ClassifyTables, "inventory"> & Partial<Pick<ClassifyTables, "overlays">>;
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["letters", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
+const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -266,16 +253,16 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
 function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): string | undefined {
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "holder") return undefined;
-  return tables.overlays.get(overlayKey(roleCode(ROLE.stance), `${family.leftRoots[0]}${family.grade}`))?.kind;
+  return tables.overlays.get(overlayKey(ROLE.stance, `${family.leftRoots[0]}${family.grade}`))?.kind;
 }
 
 /** Whether the word has the slot's `root`: its set's member (`rootIsMember`), else its root as `slotRoot` reads it. */
 const rootMatches = (slot: Slot, word: LexWord, tables?: SlotTables): boolean =>
   rootIsMember(slot) ? setPart(slot.set!, word, tables) === memberRoot(slot, tables) : slotRoot(word) === slot.root;
 
-/** A slot's form fields: part letter, ending, root, bracket, set, hook vowels, seam and `bl`. */
+/** A slot's form fields: role, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
-  if (slot.letters && (word.pos === undefined || !slotRoles(slot.letters).includes(word.pos))) return false;
+  if (slot.roles && (word.pos === undefined || !slot.roles.includes(word.pos))) return false;
   if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
   if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
   // A stand-in's root is its series job (`blarl` is the `and` stand-in).
@@ -312,7 +299,7 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
   // A role pointer's event vowel and a part consonant (pronouns.md#role-pointers, roles.md#role-compounds): a word with none never matches.
   if (slot.pointerVowel && !listed(slot.pointerVowel, pointerVowelOf(word, bind))) return false;
-  if (slot.part && !listed(slotRoles(slot.part), partOf(word, bind))) return false;
+  if (slot.part && !listed(slot.part, partOf(word, bind))) return false;
   // How many tags a tag pronoun names (`zwaol`, a pair, names two; tag-pronouns.md#tag-pairs).
   if (slot.tagVowels !== undefined && !(word.family.kind === "tag" && word.family.vowels.length === slot.tagVowels)) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
@@ -366,11 +353,6 @@ export function unitWord(unit: Unit): LexWord | undefined {
   return undefined;
 }
 
-/** The parser's unit kind a row's unit kind names: a row names the `adverb` unit by its letters (forms-job-role-letters-rows removes this). */
-function rowUnitKind(kind: UnitKind): Unit["kind"] {
-  return kind === roleCode(ROLE.adverb) ? ROLE.adverb : (kind as Exclude<UnitKind, "h">);
-}
-
 /**
  * Whether a unit is one a slot picks out, where the site hands over a unit: its kind is one of `unit`, it hosts a `/b/`
  * as `hosts` says (a predicate's or an `/h/` word's package; any other unit never matches `hosts`), and the slot's
@@ -379,7 +361,7 @@ function rowUnitKind(kind: UnitKind): Unit["kind"] {
  */
 export function unitMatches(slot: Slot, unit: Unit, tables?: SlotTables): boolean {
   const { unit: kinds, hosts, ...rest } = slot;
-  if (kinds && !kinds.some((kind) => rowUnitKind(kind) === unit.kind)) return false;
+  if (kinds && !kinds.includes(unit.kind)) return false;
   if (hosts !== undefined) {
     const hosted = unit.kind === "predicate" ? unit.adj.hosted : unit.kind === ROLE.adverb ? unit.unit.hosted : undefined;
     if ((unit.kind !== "predicate" && unit.kind !== ROLE.adverb) || Boolean(hosted) !== hosts) return false;

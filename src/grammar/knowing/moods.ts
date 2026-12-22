@@ -9,14 +9,14 @@ export const grammar = {
   file: "src/grammar/knowing/moods.ts",
   constructions: [
     // ---- the channels on `/w/` (mood-on-one-adjective.md#mood-on-one-adjective) ----
-    // One set row over `overlay.evidential`: `overlay.memory.w` … `overlay.intuitionWeak.w`, 21 member rows.
+    // One set row over `overlay.evidential`: `overlay.memory.nextDescriber` … `overlay.intuitionWeak.nextDescriber`, 21 member rows.
     {
-      id: "overlay.evidential.w",
+      id: "overlay.evidential.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.evidential" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.evidential" }],
       eachMember: true,
-      memberId: "overlay.{member}.w",
-      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:w", reach: "adjective" },
+      memberId: "overlay.{member}.nextDescriber",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:evidential:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [
         {
@@ -40,10 +40,10 @@ export const grammar = {
     },
     // ---- RESIDUE and FORMER on `/w/` ----
     {
-      id: "overlay.residue.w",
+      id: "overlay.residue.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.residue", root: "residue" }],
-      reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
+      slots: [{ roles: ["nextDescriber"], set: "overlay.residue", root: "residue" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`zazozon waram gadamul vowurol.` = walks, still tired." }],
       accept: [{ text: "zazozon waram gadamul vowurol.", teach: true }, "zazozon dahobal waram gerulol vayebel."],
@@ -54,10 +54,10 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.former.w",
+      id: "overlay.former.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "former" }],
-      reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
+      slots: [{ roles: ["nextDescriber"], set: "overlay.formerClimate", root: "former" }],
+      reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "FORMER `welam`" }],
       accept: [{ text: "zazozon dahobal welam gerulol vayebel.", teach: true }, "zazozon welam gadamul vowurol."],
@@ -68,14 +68,14 @@ export const grammar = {
       ],
     },
     // ---- MAY on `/w/` ----
-    // One set row over `overlay.may`: `overlay.may.w`, `overlay.mayFindOut.w`, `overlay.mayWhoKnows.w`.
+    // One set row over `overlay.may`: `overlay.may.nextDescriber`, `overlay.mayFindOut.nextDescriber`, `overlay.mayWhoKnows.nextDescriber`.
     {
-      id: "overlay.may.w",
+      id: "overlay.may.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.may" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.may" }],
       eachMember: true,
-      memberId: "overlay.{member}.w",
-      reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:w", reach: "adjective" },
+      memberId: "overlay.{member}.nextDescriber",
+      reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
@@ -92,14 +92,14 @@ export const grammar = {
       ],
     },
     // ---- NOTIONAL on `/w/` ----
-    // One set row over `overlay.notional`: `overlay.notional.w`, `overlay.notionalSuppose.w`, `overlay.notionalRehearse.w`.
+    // One set row over `overlay.notional`: `overlay.notional.nextDescriber`, `overlay.notionalSuppose.nextDescriber`, `overlay.notionalRehearse.nextDescriber`.
     {
-      id: "overlay.notional.w",
+      id: "overlay.notional.nextDescriber",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.notional" }],
+      slots: [{ roles: ["nextDescriber"], set: "overlay.notional" }],
       eachMember: true,
-      memberId: "overlay.{member}.w",
-      reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:w", reach: "adjective" },
+      memberId: "overlay.{member}.nextDescriber",
+      reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:nextDescriber", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "NOTIONAL `weyum` / `weyur` / `weyul`." }],
       accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon dahobal weyum gerulol vayebel.", teach: true }],

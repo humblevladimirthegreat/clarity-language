@@ -8,7 +8,7 @@ import type { ConstructionRow, GrammarFile } from "./types.js";
 const row: ConstructionRow = {
   id: "placement.fixture",
   shape: "placement",
-  placement: { scope: "clause", positions: [{ name: "host", slot: { letters: ["h"] }, min: 1, max: 1 }, { name: "body", rest: true, min: 0 }] },
+  placement: { scope: "clause", positions: [{ name: "host", slot: { roles: ["adverb"] }, min: 1, max: 1 }, { name: "body", rest: true, min: 0 }] },
   dependsOn: "clause",
   reads: { class: "detail:relation", edge: "edge:hook" },
   status: "allowed",

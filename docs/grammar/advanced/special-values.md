@@ -398,7 +398,7 @@ The marker vowel tells the last two apart, `ru`{data-form=form.numberMarker.minu
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-number-as-discourse | rows 0823149dc817 | prose 18cfdec5ccde | confirmed by agent 2026-12-17, prose unchanged
+stamp: #special-number-as-discourse | rows 5883188ea005 | prose 18cfdec5ccde | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x family number body(markers ruo, digits 0, special)
@@ -555,7 +555,7 @@ With `ru`{data-form=form.numberMarker.minus}, `yrumowal` is *Residue stands!* In
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinal-rank-annihilated-0e | rows 275c80fdb13a | prose 8e206bc7126e | confirmed by agent 2026-12-17, prose unchanged
+stamp: #ordinal-rank-annihilated-0e | rows 78f5f44b2a80 | prose 8e206bc7126e | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
   slot: x family number body(markers ra|ru, tails mowa|mowu)

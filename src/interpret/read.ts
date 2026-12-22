@@ -30,6 +30,7 @@ import type {
   NpCoord,
   NpLevel,
   ParseResult,
+  Pos,
   TurnWordMods,
   Unit,
 } from "../parse/types.js";
@@ -50,8 +51,7 @@ import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-c
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES, type Series } from "../parse/series-jobs.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
-import { claimRoleOfCode } from "./claim-roles.js";
+import { ROLE } from "../parse/role-jobs.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -71,14 +71,14 @@ function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
 
 /**
  * The details a `/w/` word before a frame word leaves (read-terms.ts `modifier`): a plain degree word before a sake word
- * is a `slot:w` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
+ * is a `slot:nextDescriber` degree detail of its frame, as it is of a `/w/` feeling word's own sake frame (feelings.md#feeling-strength:
  * "right before the feeling word"); a `w(…)` aside is an aside detail of the frame whose word it comes before, as it is of
  * an `/h/` word (spans.md#asides-th: "the next `/ɡ/`, `/h/`, or `/th/` word"); any other detail no frame holds is unread,
  * not dropped.
  */
 function frameDetails(frame: Frame, details: Detail[], here: Here): void {
   for (const d of details) {
-    const sakeDegree = frame.family === "sake" && d.key === "slot:w" && d.kind === "degree";
+    const sakeDegree = frame.family === "sake" && d.key === "slot:nextDescriber" && d.kind === "degree";
     const restrictorDegree = frame.key === "lexReading:restrictor" && d.kind === "degree" && gradesRestrictorHere(d.words[0]!, here);
     const aside = d.key === "unit:writingSpan" && d.kind === "aside";
     if (sakeDegree || restrictorDegree || aside) frame.details = [...(frame.details ?? []), d];
@@ -150,14 +150,14 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   // the frame the scope stage filed (scope.ts `clauseFrames`).
   const filed = here.ctx.scopes.get(clause)?.frames.some((f) => f.word === word);
   if (word.pos === ROLE.adverb && word.reading === "restrictor" && here.ctx.blanks.has(word) && !filed) {
-    here.reading.claim.details.push({ ...detailOf("unit:h", word, "adverb", here.ctx.options.tables), hosted: buildHeadTerm(word, here, clause) });
+    here.reading.claim.details.push({ ...detailOf("unit:adverb", word, "adverb", here.ctx.options.tables), hosted: buildHeadTerm(word, here, clause) });
     return;
   }
   const restrictor = occasionOf(word, here, clause);
   if (restrictor) {
     // An occasion is an `/h/` word on its restrictor's list (restrictors.md#only-when-never-hal): a detail of the claim the
     // restrictor points at. A frame word or an as-of word is never on the list (scope.ts `restrictorOccasions`).
-    const detail = detailOf("unit:h", word, "adverb", here.ctx.options.tables);
+    const detail = detailOf("unit:adverb", word, "adverb", here.ctx.options.tables);
     for (const w of unit.modifiers) modifier(w, here, detail);
     const hosted = hostedTerm(unit.hosted, here, clause);
     if (hosted) detail.hosted = hosted;
@@ -214,7 +214,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
   if (hosted) detail.hosted = hosted;
   // A `/h/` resume (`hazuror`, *on that day*) names the earlier thing it resumes (resume-sense.md#resuming-in-a-different-role):
   // its pronoun, with the resolver's antecedent, is the detail's hosted term.
-  else if (key === "unit:h" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
+  else if (key === "unit:adverb" && word.family.kind === "content" && here.ctx.anaphors.has(word)) detail.hosted = pronoun(word, here);
   // An as-of resume (`henar`, `thenar`) hosts the snapshot it takes.
   else resumedSnapshot(word, here, detail);
   here.reading.claim.details.push(detail);
@@ -254,7 +254,7 @@ const DATED_CHANNEL = "dated-channel.md#counting-from-now";
  * The frame keys outside the channels whose hosted date dates the event (design-decisions D-10): PLAN, the one stance
  * outside the channels that takes an offset, and MAY and NOTIONAL, whose act is still placed in time.
  */
-const DATED_STANCE_KEYS = new Set(["overlay:plan:th", "overlay:may:th", "overlay:notional:th"]);
+const DATED_STANCE_KEYS = new Set(["overlay:plan:stance", "overlay:may:stance", "overlay:notional:stance"]);
 
 /**
  * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
@@ -268,7 +268,7 @@ const DATED_STANCE_KEYS = new Set(["overlay:plan:th", "overlay:may:th", "overlay
 function channelDate(frame: Frame, here: Here): void {
   const label = frame.hosted;
   // A channel after `uom` is a stance word in the zone's `inner`, with no member of its own (contrary-to.md#channel-zone).
-  const channel = frame.member === "channel" || frame.key === "overlay:evidential:th";
+  const channel = frame.member === "channel" || frame.key === "overlay:evidential:stance";
   if ((!channel && !DATED_STANCE_KEYS.has(frame.key)) || label?.kind !== "number" || label.stem.marker !== "_") return;
   const values = { ...(label.values ?? {}) };
   here.reading.claim.details.push({ kind: "adverb", construction: "word.reading.number", key: "lexReading:number", anchor: DATED_CHANNEL, words: [], label: label.word, values });
@@ -280,7 +280,7 @@ function channelDate(frame: Frame, here: Here): void {
  * is said to, and stays `hosted`.
  */
 function sayParty(frame: Frame, word: LexWord): void {
-  if (frame.key !== "wordFamily:say" || frame.values["part"] !== "v") return;
+  if (frame.key !== "wordFamily:say" || frame.values["part"] !== ROLE.verb) return;
   if (frame.hosted) {
     frame.party = frame.hosted;
     delete frame.hosted;
@@ -304,9 +304,9 @@ export function holderFrame(word: LexWord, here: Here): Frame {
   if (family.kind !== "x" || !tables) return holder;
   // Only the channels and MAY take a holder (holder.md#naming-a-holder), so the host is always an overlay row.
   const hostForm = `${family.leftRoots[0]}${family.grade ?? ""}`;
-  const row = tables.overlays.get(overlayKey(roleCode(ROLE.stance), hostForm));
+  const row = tables.overlays.get(overlayKey(ROLE.stance, hostForm));
   invariant(row, () => `holder word on \`${hostForm}\` has no host overlay row`);
-  const host = frameOf(`overlay:${row.kind}:th`, word, here);
+  const host = frameOf(`overlay:${row.kind}:${ROLE.stance}`, word, here);
   host.values = { ...holderHostValues(word, tables), ...host.values };
   const member = row.kind === "evidential" ? "channel" : row.kind === "may" ? "may" : undefined;
   holder.inner = [{ ...host, ...(member ? { member } : {}), holderHost: true }];
@@ -365,21 +365,21 @@ function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: 
 
 /**
  * What a hook on `-n` titles together with its landmark (proper-names.md#titled-phrases: "Put `-n` on the hook … that
- * holds those words together, and that ending names the whole phrase"): the unit right before it, by its role letter
- * (`z`, `d`, `b`), `v` a verb, `g` a predicate, `h` a stance or adverb.
+ * holds those words together, and that ending names the whole phrase"): the unit right before it, by its role
+ * (`subject`, `object`, `extraNoun`), `verb` a verb, `adjective` a predicate, `adverb` a stance or adverb.
  */
-function titleLeft(unit: Unit, clause: Clause): string | undefined {
+function titleLeft(unit: Unit, clause: Clause): Pos | undefined {
   const before = clause.units[clause.units.indexOf(unit) - 1];
   switch (before?.kind) {
     case "vp":
-      return "v";
+      return ROLE.verb;
     case "predicate":
-      return "g";
+      return ROLE.adjective;
     case ROLE.adverb:
-      return "h";
+      return ROLE.adverb;
     case "np": {
-      let pos: string | undefined;
-      visitUnit(before, { word: (w) => void (pos ??= w.pos === ROLE.subject || w.pos === ROLE.object || w.pos === ROLE.extraNoun ? roleCode(w.pos) : undefined) });
+      let pos: Pos | undefined;
+      visitUnit(before, { word: (w) => void (pos ??= w.pos === ROLE.subject || w.pos === ROLE.object || w.pos === ROLE.extraNoun ? w.pos : undefined) });
       return pos;
     }
     // fallback: no unit before the hook, or one with no role letter (a hook, a join): nothing is titled
@@ -412,7 +412,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
         } else {
           stance = frameOf(wordKey(zone, unit.zone.closes), zone, here);
           // Hope (`theguyom`, contrary-to.md#contrary-to-stance) is a stance word on an ordinary root: it keeps its root, as `fromScope` writes one.
-          if (stance.key === "slot:th" && zone.family.kind === "content") stance.values["root"] = zone.family.roots.join("");
+          if (stance.key === "slot:stance" && zone.family.kind === "content") stance.values["root"] = zone.family.roots.join("");
           inner.push(stance);
         }
         // Every hosted word of the stance reads as it does in the unit list (`readH`'s frame branch): a grounds channel's
@@ -465,7 +465,7 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
  * after, while).
  */
 function sameRoleKey(word: LexWord): string {
-  const own = word.overlay ? `overlay:${word.overlay.kind}:${word.overlay.pos}` : undefined;
+  const own = word.overlay ? `overlay:${word.overlay.kind}:${word.overlay.role}` : undefined;
   return own && classOf(own) ? own : wordKey(word);
 }
 
@@ -492,14 +492,14 @@ function sharedHookList(word: LexWord, here: Here): Extract<Term, { kind: "list"
 }
 
 /** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
-export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:h", "overlay:exchange:h", "overlay:proxy:h"]);
+export const H_RELATION_KEYS: ReadonlySet<string> = new Set(["overlay:likeness:adverb", "overlay:exchange:adverb", "overlay:proxy:adverb"]);
 
 /**
  * A hosted relation on `/h/` with no `bl-` word, in a clause whose subject is a joined list (relations.md#likeness):
  * "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles
  * the others." The detail stays the claim's, an adverb, and takes the role a SHARED `/ɡ/` relation word after an `a`
  * join has (`distribute`, resolve.ts `sharedRole`): each member to each other member. A `-r` word is a resume
- * (`unit:h`), with the model of the pair it resumes. Root `ewu` on `/h/` (`hewum`, `hewul`) there is *each other*
+ * (`unit:adverb`), with the model of the pair it resumes. Root `ewu` on `/h/` (`hewum`, `hewul`) there is *each other*
  * (collectives.md#reciprocal): the act runs between the members, `reciprocal`.
  */
 function eachOtherRelations(reading: Reading): void {
@@ -514,12 +514,12 @@ function eachOtherRelations(reading: Reading): void {
 /** `hewum` / `hewul`, root `ewu` on `/h/` in `-m` or `-l` with no `bl-` word (collectives.md#reciprocal). */
 function isReciprocal(detail: Detail): boolean {
   const word = detail.words.length === 1 ? detail.words[0]! : undefined;
-  if (detail.key !== "unit:h" || detail.hosted || !word || word.pos !== ROLE.adverb || word.plural) return false;
+  if (detail.key !== "unit:adverb" || detail.hosted || !word || word.pos !== ROLE.adverb || word.plural) return false;
   return word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.lockAndKey && (word.ending === ENDING.abstract || word.ending === ENDING.concrete);
 }
 
 function setRole(level: NpLevel, term: Term, here: Here, word?: LexWord): void {
-  const role = claimRoleOfCode(roleCode(level));
+  const role = level;
   if (here.reading.claim.roles[role]) {
     unread(here, "unplaced", "unit:np", word);
     return;
@@ -556,7 +556,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const end = units[i + 1];
   const counted = countedNumber(units[i - 1]);
   if (hook?.kind !== "hook" || hook.job !== "span" || end?.kind !== "predicate" || !isNumberAdj(end.adj) || !counted) return false;
-  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[claimRoleOfCode(roleCode(counted.level))];
+  const noun = landmark(units[i - 2], here) ?? here.reading.claim.roles[counted.level];
   const number = noun?.kind === "thing" ? noun.details.find((d) => d.key === "lexReading:number" && d.words[0] === counted.number.word) : undefined;
   if (!number) return false;
   const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
@@ -591,9 +591,8 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     hook.hosted = npTerm(unit.coord, here, clause);
     // The landmark's head words, as the resolve stage notes them: a point-back hook that resumes one resumes this detail.
     if (hook.key === "hookJob:extraNoun") for (const head of landmarkWords(unit.coord)) here.ctx.hookHosts.set(head, hook);
-    // The role letter of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
-    // A reading's part keeps the slot's letters (forms-job-role-letters-rows removes this).
-    hook.values["part"] = roleCode(unit.coord.level);
+    // The role of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
+    hook.values["part"] = unit.coord.level;
     sameRoleMember(hook);
     const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
@@ -602,7 +601,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   }
   if (hook && unit.kind === "vp") {
     hook.hosted = vpTerm(unit.coord, here, clause);
-    hook.values["part"] = "v";
+    hook.values["part"] = ROLE.verb;
     sameRoleMember(hook);
     return;
   }
@@ -610,7 +609,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
   if (hook && hook.key === "hookJob:clause" && unit.kind === "predicate") {
     hook.hosted = thing(unit.adj.word);
     addDetails(hook.hosted, [adjDetail(unit.adj, here, clause)]);
-    hook.values["part"] = "g";
+    hook.values["part"] = ROLE.adjective;
     return;
   }
   switch (unit.kind) {
@@ -785,9 +784,9 @@ function linkerLink(word: LexWord, here: Here): Link {
 }
 
 /** The `/th/` hinge-family keys a stack may join (`scope.ts`): the clause hinges and CAUSE. */
-const STACK_TH = new Set(["overlay:clause_hinge:th", "overlay:cause:th"]);
+const STACK_TH = new Set(["overlay:clause_hinge:stance", "overlay:cause:stance"]);
 /** The `/ɡ/` hinge-family keys a stack may join among a noun's details. */
-const STACK_G = new Set(["overlay:clause_hinge:g"]);
+const STACK_G = new Set(["overlay:clause_hinge:adjective"]);
 
 /**
  * A stacked hinge, one word-shape rule: a `/th/` hinge-family word with no `/b/` of its own, right before a `/th/` hinge
@@ -1003,7 +1002,7 @@ function edgeLinks(left: LeftEdge, here: Here): void {
  */
 function readWReply(words: LexWord[], here: Here): void {
   for (const word of words) {
-    const holder: Detail = detailOf("slot:w", word, "degree", here.ctx.options.tables);
+    const holder: Detail = detailOf("slot:nextDescriber", word, "degree", here.ctx.options.tables);
     modifier(word, here, holder);
     here.reading.frames.push(...(holder.frames ?? []));
     here.reading.claim.details.push(...(holder.details ?? []));
@@ -1163,9 +1162,9 @@ function markAsked(value: unknown, gaps: ReadonlyMap<LexWord, string>, seen = ne
   const kind = frame.words?.[0] && gaps.get(frame.words[0]);
   if (kind && frame.values && frame.family && frame.key?.startsWith("lexReading:restrictor")) frame.values["ask"] = kind;
   // An asked join word standing as an adverb (`yel thar …`, *why?*, verb-and-stance-joins.md) is the blank too, and
-  // keeps its role letter, since the letter says what is asked: `/th/` the reason.
+  // keeps its role, since the role says what is asked: `/th/` the reason.
   const word = frame.words?.[0];
-  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: roleCode(word.pos) } : {}) });
+  if (kind && word && frame.values && !frame.family && frame.key?.startsWith("joinSeries:")) Object.assign(frame.values, { ask: kind, ...(word.pos ? { pos: word.pos } : {}) });
   for (const [key, child] of Object.entries(value)) if (!["source", "links", "order", "unordered", "people"].includes(key)) markAsked(child, gaps, seen);
 }
 

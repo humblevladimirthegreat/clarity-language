@@ -9,7 +9,7 @@ import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
@@ -168,7 +168,7 @@ function pinPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePar
   // state of the participant it is bound to; `v` names the event itself (role-parts.md#content-of-the-event).
   if (part === ROLE.adjective || (!filler && part !== ROLE.verb)) bind.namesPart = true;
   if (pronoun.ending !== ENDING.resume) ctx.referents.set(pronoun, `${pronoun.ending}:${pronoun.at ?? -1}`);
-  else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${roleCode(part)}@${host.at ?? -1}`); // the key keeps the part's letters (forms-job-role-letters-rows removes this)
+  else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${part}@${host.at ?? -1}`);
 }
 
 function resultingState(anchor: Anchor): Filler | undefined {

@@ -14,8 +14,8 @@ import { stanceNumberLeaf } from "./numbers.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
-/** True when the frame is a number on `/th/` (`lexReading:number:th`). */
-export const isStanceNumber = (frame: MeaningFrame): boolean => frame.key === "lexReading:number:th";
+/** True when the frame is a number on `/th/` (`lexReading:number:stance`). */
+export const isStanceNumber = (frame: MeaningFrame): boolean => frame.key === "lexReading:number:stance";
 
 /**
  * A number on `/th/`: `th-` and its stance label on its ending's suffix (`th-virtually`, `th-virtually.about`). One

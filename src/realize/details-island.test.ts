@@ -19,7 +19,7 @@ const context = (): DetailContext => ({
   extraNouns: [],
   inventory: defaultFormInventory(),
 });
-const ADVERB: MeaningDetail = { kind: "adverb", key: "unit:h", values: { ending: "m", root: "possibility" } };
+const ADVERB: MeaningDetail = { kind: "adverb", key: "unit:adverb", values: { ending: "m", root: "possibility" } };
 const island = (claim: Partial<MeaningReading["claim"]>, frames: MeaningReading["frames"] = []): MeaningDetail => ({
   kind: "island",
   key: "unit:island",
@@ -39,6 +39,6 @@ describe("islandDetail", () => {
     assert.throws(() => islandDetail(island({ roles: { z: DOG, b: DOG }, details: [ADVERB] }), out(), context()), Unrealized);
   });
   it("leaves any other detail to its own entry", () => {
-    assert.equal(islandDetail({ kind: "island", key: "unit:h", values: {} }, out(), context()), false);
+    assert.equal(islandDetail({ kind: "island", key: "unit:adverb", values: {} }, out(), context()), false);
   });
 });

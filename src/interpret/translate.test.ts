@@ -61,9 +61,9 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
   it("the unpicked marker keeps MAY and leaves its ending unclaimed (knowing.md#when-unsure)", () => {
     const text = "zahelan wohevem thomam vagamul.";
     const reading = logOf([text]).readings[0]!;
-    const may = reading.frames.find((f) => f.key === "overlay:may:th")!;
+    const may = reading.frames.find((f) => f.key === "overlay:may:stance")!;
     assert.deepEqual(may.values, { gloss: "MAY", unpicked: "abstract" }, "no `ending`: the follow-up member is not claimed");
-    assert.deepEqual(may.details?.map((d) => `${d.kind} ${d.key}`), ["unpicked overlay:unpicked:w"]);
+    assert.deepEqual(may.details?.map((d) => `${d.kind} ${d.key}`), ["unpicked overlay:unpicked:nextDescriber"]);
     assert.deepEqual(reading.unread, []);
     const marked = program(text);
     assert.deepEqual(marked.left, []);
@@ -81,7 +81,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
       if (list?.kind !== "list") continue;
       assert.deepEqual(list.values, values, `${text}: no \`ending\`, the -m member is not claimed`);
       assert.deepEqual(list.parts[0]!.values, values, text);
-      assert.deepEqual(list.parts[0]!.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), ["unpicked overlay:unpicked:w wohevem"], text);
+      assert.deepEqual(list.parts[0]!.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), ["unpicked overlay:unpicked:nextDescriber wohevem"], text);
       assert.deepEqual(reading.unread, [], text);
     }
   });
@@ -102,7 +102,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
       const standIn = reading.links.find((l) => l.kind === "standIn")!;
       assert.equal(standIn.values?.["unpicked"], "standInOpen", text);
       assert.equal(standIn.values?.["ending"], undefined, `${text}: the -rm member is not claimed`);
-      assert.deepEqual(standIn.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), [`unpicked overlay:unpicked:g ${marker}`], text);
+      assert.deepEqual(standIn.details?.map((d) => `${d.kind} ${d.key} ${d.words[0]!.raw}`), [`unpicked overlay:unpicked:adjective ${marker}`], text);
       assert.deepEqual(reading.unread, [], text);
       assert.deepEqual(program(text).left, [], text);
     }
@@ -117,7 +117,7 @@ describe("translate: MAY and or (R3-1, R3-5, R3-7)", () => {
     // MAY over `huam` or `hal` over MAY (R4b-22, R4b-23 build only `hual` / `hal` under MAY and `hual` over it), and other stance numbers.
     assert.deepEqual(key("thomam zazozon vowurol huam."), ["lexReading:restrictor"]);
     assert.deepEqual(key("hal zazozon vowurol thomam."), ["lexReading:restrictor"]);
-    assert.deepEqual(key("zalazun vudurul th_3."), ["lexReading:number:th"]);
+    assert.deepEqual(key("zalazun vudurul th_3."), ["lexReading:number:stance"]);
   });
 
   it("an or list's items are pooled as terms, with their slots", () => {
@@ -292,9 +292,9 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
     const cases: [string[], string[]][] = [
       [["zazozon dodozel vayebel hwoval thebem blarl zalazun vowurol."], []],
       // A new member in the condition (`zul gazozon`) has no row there.
-      [["zazozon dodozel vayebel hwoval thebem blarl zul gazozon dalazun vowurol."], ["t:0.0 noRow overlay:clause_hinge:th"]],
+      [["zazozon dodozel vayebel hwoval thebem blarl zul gazozon dalazun vowurol."], ["t:0.0 noRow overlay:clause_hinge:stance"]],
       // `thezem` before the hinge is left unused.
-      [["zazozon dodozel vayebel hwovol thezem thohem blarl zazozor dodozel vowurol."], ['t:0.0 unused frame overlay:clause_hinge:th "thezem"']],
+      [["zazozon dodozel vayebel hwovol thezem thohem blarl zazozor dodozel vowurol."], ['t:0.0 unused frame overlay:clause_hinge:stance "thezem"']],
       // A channel and its holder carried over from the turn before.
       [["zazozon thebamalazun vowurol.", "zazozon dodozel vayebel hwovol thezem thohem blarl zazozor dodozel vowurol."], ["t:0.1 noRow frameCombination"]],
     ];

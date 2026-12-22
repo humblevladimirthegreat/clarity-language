@@ -41,7 +41,7 @@ export const WORD_READING_CONSTRUCTIONS = [
 /** The word endings: the members of the `word.ending.*` construction ids. */
 export const WORD_ENDING_CONSTRUCTIONS = formsOf(WORD_ENDING_CONSTRUCTIONS_FORMS) as readonly ParserWordEndingConstructionsMember[];
 
-/** The PoS letters that take the plural: the members of the `word.plural.*` construction ids. */
+/** The role letters that take the plural, spelled; the `word.plural.*` construction ids name each by its job. */
 export const WORD_PLURAL_CONSTRUCTIONS = formsOf(WORD_PLURAL_CONSTRUCTIONS_FORMS) as readonly ParserWordPluralConstructionsMember[];
 
 /**
@@ -51,7 +51,7 @@ export const NUMBER_FEATURE_CONSTRUCTIONS = [
   "marker.scalarPos", "marker.scalarNeg", "marker.ordinalFwd", "marker.ordinalEnd", "marker.label",
   "marker.negativeLabel", "marker.errorBound", "digitless", "exponent", "exp.landmark", "exp.bareOom", "exp.zero",
   "exp.hyperbole", "exp.shortfall", "percent", "decimal", "groups", "code", "calendar", "writingMark.~",
-  "writingMark.@", "writingMark.=", "pos.v", "pos.h", "pos.th", "pos.y", "pos.x",
+  "writingMark.@", "writingMark.=", "pos.verb", "pos.adverb", "pos.stance", "pos.act", "pos.joiner",
 ] as const;
 
 /** The sake stances, each stance's endings, and the emotion reading: the `sake.*` ids. */

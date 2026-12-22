@@ -17,9 +17,9 @@ import type { Translator } from "./translate.js";
 
 /** What each of these hinges claims of its second clause, by key and gloss. */
 const SIDE_HINGES: Readonly<Record<string, "result" | "aim" | "whereas">> = {
-  "overlay:clause_hinge:h so-result": "result",
-  "overlay:clause_hinge:th so-that": "aim",
-  "overlay:clause_hinge:h whereas": "whereas",
+  "overlay:clause_hinge:adverb so-result": "result",
+  "overlay:clause_hinge:stance so-that": "aim",
+  "overlay:clause_hinge:adverb whereas": "whereas",
 };
 
 const sideOf = (f: Frame): "result" | "aim" | "whereas" | undefined => SIDE_HINGES[`${f.key} ${f.values["gloss"] ?? ""}`];
