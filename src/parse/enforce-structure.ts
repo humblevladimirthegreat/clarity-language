@@ -230,12 +230,14 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"], tables: Clas
  * An offset from now, zero included, goes only on a channel word, PLAN, a stance as-of or a time hinge (and on WANT and
  * exchange, whose `/b/` says when or what it costs), and a date only on those that place an event in time
  * (dated-channel.md#counting-from-now, D-10): the rows `offsetHost` and `dateHost`, on every clause's `/h/` units and on
- * a bar.
+ * a bar. A counted noun goes on none of the words whose `/b/` has no job for one: the row `countHost`, after `offsetHost`,
+ * so a time measure keeps that row's reason.
  */
 function enforceOffsetHost(word: LexWord, hosted: HUnit["hosted"], tables: ClassifyTables): void {
   if (!hosted) return;
   enforceAfterRow("offsetHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);
   enforceAfterRow("dateHost", hostedPlaced(word, hosted), tables);
+  enforceAfterRow("countHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);
 }
 
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */

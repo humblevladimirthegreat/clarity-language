@@ -25,7 +25,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #try-sitting: 1 grammar row cite (src/grammar/)
-- #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
+- #trying: 3 overlay rows, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
 - #fallback: 7 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- try.md
@@ -36,7 +36,7 @@ Inbound links: npm run page-refs -- try.md
 English *try to* says that someone attempts an act, and *failing that* says what comes next if the attempt fails. In Ageben, an `/h/` word before the verb marks the attempt and how committed it is. A clause join then adds a backup that is used only if the attempt fails.
 
 ### Saying someone tries {#trying}
-<!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} kept up until the question is settled, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. -->
+<!-- Agent summary: attempt = `howa` + ending, an `/h/` word before the ordinary verb: `zazozon howam varuyol.` = Azozon tries to write. Says the attempt happens, not whether it works; without it the act itself is reported (`zazozon varuyol.`). Intention adverb: about the whole clause; next to another such word, the earlier covers the later (`zazozon thomam howam varuyol.` = Azozon may be trying to write). Not a stance, no holder, since others can watch an attempt: `zazozon howam vowurol.` = Azozon tries to walk, where PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk). The root never goes on `/v/` in front of the verb: two verbs in one clause is not a sentence. As a plain noun the root keeps its meaning (`zowal` a tube). Endings = commitment, on the settled-to-passing scale (knowing.md#settled-to-passing; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} kept up until the question is settled, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} made right now, as a sample): `howal` committed (keeps trying until it works or is ruled out); `howam` a real go (proper effort, dropped if a fair try fails; the middle, the form when unsure, knowing.md#when-unsure); `howar` trial run (low-stakes probe, failing is useful to know; use it to lower the stakes); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. A counted noun (*five dogs*) in `/b/` right after `howam` = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #trying | rows 7078a64282fb | prose bdf2e4a586be | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
@@ -94,6 +94,8 @@ English *tries to write* looks like one verb in front of another. In Ageben the 
 > z-Azozon | h-ATTEMPT-real-go | v-walk
 >
 > "Azozon tries to walk."
+
+A counted noun such as *five dogs* has no job in `/b/` right after `howam`, so it isn't a sentence there.
 
 #### Endings: commitment
 <a id="attempt-commitment"></a>

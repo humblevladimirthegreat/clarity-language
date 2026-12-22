@@ -23,7 +23,7 @@ Sections named by data:
 - #can-xa: 3 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)
-- #ability-fallback: 1 construction home, 2 rejections, 3 overlay rows, 2 interpreter classes, 2 frame keys, 20 grammar row cites (src/grammar/)
+- #ability-fallback: 1 construction home, 2 rejections, 3 overlay rows, 2 interpreter classes, 2 frame keys, 22 grammar row cites (src/grammar/)
 - #intention-adverbs: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
@@ -205,7 +205,7 @@ Two more, with other people and another verb:
 **Compare with:** a [sake](sakes.md) word puts `th`{data-form=form.roleLetter.stance} and a vowel after a sake root: `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} is met / unmet (`thuwathum` *competence unmet*). `x`{data-form=form.roleLetter.joiner} and a vowel after a verb or adjective root is *can* / *can't*.
 
 ### When there is no single verb (`oda`) {#ability-fallback}
-<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.roleLetter.joiner} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. -->
+<!-- Agent summary: no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.roleLetter.joiner} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`). Only these three letters take `oda`. Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun). Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none. Prefer the verb itself whenever one root is enough. A counted noun (*five dogs*) in `/b/` right after the word on `/h/` = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ability-fallback | rows ce3255eb43f6 | prose ae795605986d | confirmed by agent 2026-12-22, prose unchanged
 rows: 8 (src/grammar/intention/ability.ts)
@@ -308,6 +308,8 @@ On `/v/`, in the verb's place, `oda` says the same as on `/h/`:
 > "Azozon can't right now."
 
 The special word takes only these three letters, `/h/`, `/w/` and `/v/`.
+
+A counted noun such as *five dogs* has no job in `/b/` right after the special word on `/h/`, so it isn't a sentence there.
 
 Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and works as a verb's does. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named.
 

@@ -15,7 +15,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
-- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 17 grammar row cites (src/grammar/)
+- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 19 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
@@ -28,7 +28,7 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 ### Imagining a scene (*as if*) {#notional-as-if-framing}
 <a id="notional"></a>
 <a id="notional-mood"></a>
-<!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward as a world frame (vs the ground frame of a channel or holder, evidentiality#carry-forward, which a question skips): later claims stay in the scene, a question enters it by repeating `theyum`; so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). -->
+<!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward as a world frame (vs the ground frame of a channel or holder, evidentiality#carry-forward, which a question skips): later claims stay in the scene, a question enters it by repeating `theyum`; so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). A counted noun (*five dogs*) in `/b/` right after NOTIONAL = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #notional-as-if-framing | rows 3385428484e3 | prose f76074f14e3b | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/residue/core.ts)
@@ -71,6 +71,8 @@ English *imagine …*, *as if …*, and *for the sake of argument* introduce a s
 Without `theyum`, `zazozon vowurol.` claims that Azozon is walking.
 
 **For *could be*, use:** [MAY](/knowing#may). `zazozon thomam vowurol.` is the guess *Azozon may be walking*. `zazozon theyum vowurol.` is no guess: the walk is only imagined.
+
+A counted noun such as *five dogs* has no job in `/b/` right after NOTIONAL, so it isn't a sentence there.
 
 NOTIONAL carries forward like a channel or a holder, but not as a [ground frame](evidentiality.md#carry-forward), which a question skips. It is a **world frame**: your later claims with no channel stay in the imagined scene, and a question enters the scene when it repeats `theyum`. So a story you make up, or a supposition you reason through, runs over several sentences. *Once upon a time* is NOTIONAL on the first sentence.
 

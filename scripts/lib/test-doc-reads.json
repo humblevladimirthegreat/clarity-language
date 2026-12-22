@@ -5507,7 +5507,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "1eded6de4193",
+    "hash": "e420e5e7511d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7145,7 +7145,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "8f37566a5941",
+    "hash": "314b929126f2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -197,7 +197,8 @@ export const grammar = {
     // ---- reservation (§ Role-letter structure) ----
     {
       // WANT, PLAN or DECISION hosting a `/b/`, but a number offset on WANT or PLAN: the hosted `/b/`, or the amount after
-      // a `/b/` that is no number. The offset is a number word (`family`): a noun with a numeric prefix is a noun.
+      // a time unit (`amountOn`, the units of measures-and-percent.md#stock-units): a counted noun (`blodozel grazal`) names
+      // whose it is, as the noun alone does. The offset is a number word (`family`): a noun with a numeric prefix is a noun.
       // Its site, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), runs this row.
       id: "intentionHost",
       shape: "partner",
@@ -213,8 +214,8 @@ export const grammar = {
         adjacent: true,
         slot: {},
         except: [
-          { host: { roles: ["stance"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true },
-          { host: { roles: ["stance"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true },
+          { host: { roles: ["stance"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true, amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] } },
+          { host: { roles: ["stance"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true, amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] } },
         ],
       },
       status: "closed",
@@ -234,6 +235,8 @@ export const grammar = {
         { anchor: "want-and-decide.md#whose-intention", quote: "*We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`)" },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` person" },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in WANT's `/b/` says when, not whose, and is allowed: it dates the bar" },
+        { anchor: "want-and-decide.md#whose-intention", quote: "A count changes nothing: *five dogs* in `/b/` right after WANT or PLAN would still say whose it is, so it isn't a sentence there." },
+        { anchor: "want-and-decide.md#whose-intention", quote: "A counted noun (*five dogs*) in `/b/` right after WANT or PLAN = whose it is, so not a sentence." },
       ],
       accept: [
         "zazozon thalom blugorum grugel vowurol.",
@@ -248,6 +251,8 @@ export const grammar = {
       ],
       reject: [
         { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thalom blodozel grazal vowurol.", rejection: "intentionHost" },
+        { text: "zazozon thagom blodozel grazal vowurol.", rejection: "intentionHost" },
         { text: "zazozon thagom blalazun vowurol.", rejection: "intentionHost" },
         { text: "zazozon thogem blalazun vowurol.", rejection: "intentionHost" },
         { text: "zazozon thogem blral vowurol.", rejection: "intentionHost" },

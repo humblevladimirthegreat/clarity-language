@@ -149,10 +149,10 @@ function enforceSpanInside(text: string, tables: ClassifyTables): void {
     else if (/[#|]/.test(segment.text)) throw new ConstructionError("closeMarkStray", `"${text}"`);
     else refused.push(segment.text);
   }
-  // A `>` outside an opaque payload is wording `<…>` cannot hold, so a cite quotes it as written
-  // (say-people-places.md#literal-content: `d[code > 1]`).
-  if (family.bracket !== "[" || close.includes("#") || refused.some((spelling) => spelling.includes(">"))) return;
-  const foreign = refused.find((spelling) => !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
+  if (family.bracket !== "[" || close.includes("#")) return;
+  // A bare `>` is wording `<…>` cannot hold, so a cite takes it as written; the foreign words beside it keep their own
+  // `<…>` (say-people-places.md#literal-content: `d[ d<count> > d<1> ]`).
+  const foreign = refused.find((spelling) => spelling !== ">" && !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
   if (foreign !== undefined) throw new ConstructionError("citeNotAgeben", `"${foreign}" in "${text}"`);
 }
 

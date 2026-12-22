@@ -31,7 +31,7 @@ const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
-const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "offsetHost", "dateHost", "intentionHost", "asOfOffset", "standInHostUndo"];
+const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "offsetHost", "dateHost", "countHost", "intentionHost", "asOfOffset", "standInHostUndo"];
 /** The placement rows with no position, run by id where their site raised them (`enforcePlacementRow`). */
 const SITE_ROWS = ["genitiveHost"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
@@ -938,5 +938,12 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blral") }, tables)), undefined);
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "intentionHost");
     assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "intentionHost");
+    // With the pair's amountOn, the amount counts only after a /b/ that slot picks out: a counted noun is refused.
+    const count = { word: word("thagom"), after: word("blodozel"), amount: word("grazal") };
+    assert.equal(raised(() => readAfterRow(row, count, tables)), undefined);
+    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
+    const narrowed = { ...row, partner: { ...row.partner!, except: row.partner!.except!.map((pair) => ({ ...pair, amountOn: unit })) } };
+    assert.equal(raised(() => readAfterRow(narrowed, count, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(narrowed, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
   });
 });

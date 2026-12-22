@@ -32,6 +32,7 @@ export type RejectionId =
   | "closeMarkOrder"
   | "closeMarkStray"
   | "closedSpanBracket"
+  | "countHost"
   | "dateExponent"
   | "dateFields"
   | "dateHost"
@@ -212,22 +213,22 @@ export const REJECTION_IDS = [
   "asOfResumeUnbound", "asideTopic", "barCount", "barKind", "bareRestrictor", "blListItem", "blNoHost", "boundOnG",
   "boundPointsHost", "channelOffsetSign", "channelRankOffset", "checkBackBody", "choiceJoinOpens",
   "citationFragmentOnePhrase", "citationInClause", "citationTurn", "citeNotAgeben", "clauseJoinSeries",
-  "clauseSingleItem", "closeMarkOrder", "closeMarkStray", "closedSpanBracket", "dateExponent", "dateFields", "dateHost",
-  "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay", "directiveMirative",
-  "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount", "emotionTail", "emptyIsland",
-  "feelingNounNoVerb", "finalPeriod", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth",
-  "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
-  "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
-  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
-  "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
-  "intentionHost", "islandBinder", "islandClauseNested", "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter",
-  "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail",
-  "joinNameInstance", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot", "labelReachStem",
-  "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone",
-  "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot", "numberPlural",
-  "numberResumeUnbound", "odaEnding", "odaSlot", "offsetHost", "percentExponent", "percentGroups", "percentMarker",
-  "percentNotLast", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos",
-  "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
+  "clauseSingleItem", "closeMarkOrder", "closeMarkStray", "closedSpanBracket", "countHost", "dateExponent",
+  "dateFields", "dateHost", "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel",
+  "directiveMay", "directiveMirative", "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount",
+  "emotionTail", "emptyIsland", "feelingNounNoVerb", "finalPeriod", "genericPlural", "genitiveHost", "glNoNoun",
+  "groundsChannel", "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost",
+  "holderSeamSpeaker", "holderSeamW", "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark",
+  "hookPrefixSlot", "hookResumeNoun", "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause",
+  "hookedJoinLandmark", "hookedJoinPointBack", "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot",
+  "hookedJoinTime", "hookedJoinUnbound", "intentionHost", "islandBinder", "islandClauseNested", "islandClauseStandIn",
+  "islandClauseWhole", "islandEdgeLetter", "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose",
+  "islandUnclosed", "joinDetail", "joinNameInstance", "joinPlural", "joinlessRun", "labelReachArrow", "labelReachSlot",
+  "labelReachStem", "landmarkLateralBound", "leftFence", "likenessDegreeClosed", "likenessIntroduceModel",
+  "linkerAlone", "linkerMidSentence", "linkerNoSentence", "listHookNotLast", "liveWithMemory", "nameInstanceSlot",
+  "numberPlural", "numberResumeUnbound", "odaEnding", "odaSlot", "offsetHost", "percentExponent", "percentGroups",
+  "percentMarker", "percentNotLast", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference",
+  "pluralOnPos", "pointerNewSpecial", "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot",
   "pointerSharePlural", "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb",
   "predicateBeforeNoun", "prescriptionSlot", "rangeEndpointKind", "rankJoinNumberManner", "recastPlaceOnH",
   "replyHookMismatch", "replyLetterMismatch", "respectivePartner", "resumeSenseName", "retiredChannelRoot",

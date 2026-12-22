@@ -29,7 +29,7 @@ Page shape read by code:
 Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
 - #residue: 1 overlay row, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
-- #former-climate: 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 22 grammar row cites (src/grammar/)
+- #former-climate: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 24 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)
@@ -101,7 +101,46 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 **Compare with:** after an act that broke a norm, `haram` says only that the outcome is still in effect: the money is still owed, the window still broken. That the act still counts against the person is [fault](/fault#fault) plus [a feeling](/how-you-feel#feeling-word), and both are yours to say.
 
 ### A pattern that used to hold {#former-climate}
-<!-- Agent summary: FORMER = `helam` (`h`{data-form=form.roleLetter.adverb} + root `ela` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). `helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Neither follows `uom`. -->
+<!-- Agent summary: FORMER = `helam` (`h`{data-form=form.roleLetter.adverb} + root `ela` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). `helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Neither follows `uom`. A counted noun (*five dogs*) in `/b/` right after RESIDUE or FORMER = not a sentence. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #former-climate | rows b4bdaba86f01 | prose 128918496b0d | first stamp by agent 2026-12-22
+rows: 1 (src/grammar/knowing/core.ts)
+form haram = RESIDUE | job residue | set overlay.residue
+form helam = FORMER | job former | set overlay.formerClimate
+form thomam = MAY | job may | set overlay.may
+form thomal = MAY-find-out | job mayFindOut | set overlay.may
+form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
+form theyum = NOTIONAL | job notional | set overlay.notional
+form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
+form theyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
+form themem = MIRATIVE | job mirative | set overlay.mirative
+form themel = MIRATIVE.firm | job mirativeFirm | set overlay.mirative
+form themer = MIRATIVE.mild | job mirativeMild | set overlay.mirative
+form havel = already.lasting | job alreadyLasting | set overlay.phasal
+form havem = already | job already | set overlay.phasal
+form haver = already.for-now | job alreadyForNow | set overlay.phasal
+form hawul = still.lasting | job stillLasting | set overlay.phasal
+form hawum = still | job still | set overlay.phasal
+form hawur = still.for-now | job stillForNow | set overlay.phasal
+form huvul = no-longer.lasting | job noLongerLasting | set overlay.phasal
+form huvum = no-longer | job noLonger | set overlay.phasal
+form huvur = no-longer.for-now | job noLongerForNow | set overlay.phasal
+form thelol = not-yet.sure | job notYetSure | set overlay.phasal
+form thelom = not-yet | job notYet | set overlay.phasal
+form thelor = not-yet.maybe-never | job notYetMaybeNever | set overlay.phasal
+form howal = ATTEMPT-committed | job attemptCommitted | set overlay.attempt
+form howam = ATTEMPT-real-go | job attemptRealGo | set overlay.attempt
+form howar = ATTEMPT-trial | job attemptTrial | set overlay.attempt
+form hodam = ABIL | job ability | set overlay.ability
+row countHost | partner | open | rejects countHost
+  slot: h {overlay.residue} ; h {overlay.formerClimate} ; th {overlay.may} ; th holder on may ; th {overlay.notional} ; th {overlay.mirative} ; th family content reading ordinary ; th family number ; h {overlay.phasal} ; th {overlay.phasal} ; h {overlay.attempt} ; h {overlay.ability}
+  partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru)]
+  note: The count has no job in this word's `/b/`: no page gives it one, and no reading is guessable (*formerly five grams' worth* would be a guess).
+  advice: Give the counted noun a role of its own (`zazozon helam dodozel grazal vayebel.`).
+  also cites: residue-and-former.md#former-climate, knowing.md#may, knowing.md#may, notional.md#notional-as-if-framing, notional.md#notional-as-if-framing, mirative.md#mirative, mirative.md#mirative, feelings.md#speaker-attitude, feelings.md#speaker-attitude, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, try.md#trying, try.md#trying, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
+  accept: zazozon helam dodozel grazal vayebel.
+  reject: zazozon danal helam bluberem grazal veham.
+-->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #former-climate | rows d16250ca5d7d | prose 1bec8dcdb152 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/residue/core.ts)
@@ -177,6 +216,8 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 | `helam` | usual pattern not claimed for now | *former climate* | `elal` *empty-nest* | 🪹: the nesting season is over |
 
 Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule, so it covers the restrictor (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
+
+A counted noun such as *five dogs* has no job in `/b/` right after either word, so it isn't a sentence there.
 
 > `zalazun vudurul haram.`
 >

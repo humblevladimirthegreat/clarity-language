@@ -1276,7 +1276,7 @@ Directions from a body are a different recipe. *Ahead*, *back*, *left* and *righ
 ### Literal content (fence words / fence marks)
 <a id="literal-content"></a>
 <a id="escape"></a>
-<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled; so a cite of a word then a literal `]` wraps the `]` alone in its own opaque span inside the cite, and so does a cite of a single `|`. The wrapper is packaging, not cited words. Inside a span `#` is an editorial closer only right before `]` `)` `>` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]`. `|` = close-all. Ordinals = number words with `#`. -->
+<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled; so a cite of a word then a literal `]` wraps the `]` alone in its own opaque span inside the cite, and so does a cite of a single `|`. The wrapper is packaging, not cited words. Inside a span `#` is an editorial closer only right before `]` `)` `>` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]`: the `>` stands bare, and each foreign word or digit beside it keeps its own opaque span. `|` = close-all. Ordinals = number words with `#`. -->
 
 **Needs:** [Opaque and loan words](/spans#loans)
 
@@ -1292,10 +1292,10 @@ The first line cites the word `varuyol` and then a literal `]`. Without the wrap
 
 `d[ vezuyol d<#> ]` is a whole cite whose last content character is `#` (a bare `#]` would be an editorial closer). A hyphen before a closer is ordinary content.
 
-Opaque `d<…>` closes on the first `>`. If the content *contains* `>`, write it as a cite instead, which closes on the first `]`:
+Opaque `d<…>` closes on the first `>`. If the content *contains* `>`, write it as a cite instead, which closes on the first `]`. Only the `>` stands bare there. A foreign word or a digit beside it keeps its own `d<…>`, as in any cite:
 
 ```ageben
-d[code > 1]
+zahelan d[ d<count> > d<1> ] vezuyol.
 ```
 
 **For *ordinals*, use:** [number words](/numbers) with `#`. Inside a span, `#` is an editorial closer only when it sits immediately before `]` / `)` / `>` / `|`. `|` is close-all. A `#` or `|` anywhere else among a span's words is not a sentence.
@@ -1566,14 +1566,14 @@ Short drills for these recipes. Try each item before opening **Show answer**.
 z-Azozon | d-CITE[v-write | d-OPAQUE["]"]] | v-tell
 :::
 
-**2.** *Ahelan said “code > 1.”* (the quote holds a greater-than sign)
+**2.** *Ahelan said “count > 1.”* (the quote holds a greater-than sign)
 
 ::: details Show answer
-`zahelan d[code > 1] vezuyol.`
+<code>zahelan d[ d&lt;count&gt; &gt; d&lt;1&gt; ] vezuyol.</code>
 
-z-Ahelan | d-CITE["code > 1"] | v-tell
+z-Ahelan | d-CITE[d-OPAQUE["count"] > d-OPAQUE["1"]] | v-tell
 
-A cite, because an angle-bracket fence would close on the first `>`.
+A cite, because an angle-bracket fence would close on the first `>`. The `>` stands bare, and the two foreign pieces beside it keep their own fences.
 :::
 
 #### Ageben → English {#people-literal-ageben-to-english}
