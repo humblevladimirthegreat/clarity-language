@@ -31,9 +31,11 @@ export function stubApplications(options: { refuse?: string } = {}): { files: Ap
   const files = inProcessAdapter(
     {
       delete_file: (args) => (calls.push(["delete_file", args]), { ok: true }),
-      list_gifts: async (args) => (calls.push(["list_gifts", args]), { ok: true, // fallback: a person who gave nothing lists nothing
-        values: GIFTS.get(String(args["from"])) ?? [],
-      }),
+      list_gifts: async (args) => {
+        calls.push(["list_gifts", args]);
+        // fallback: a person who gave nothing lists nothing
+        return { ok: true, values: GIFTS.get(String(args["from"])) ?? [] };
+      },
     },
     (look: Look) => ("noun" in look && look.noun === "avona" && !look.traits.length ? [{ value: "f1", label: "notes", own: true }] : []),
   );
@@ -44,7 +46,11 @@ export function stubApplications(options: { refuse?: string } = {}): { files: Ap
         return args["to"] === options.refuse ? { ok: false, reason: "no such box" } : { ok: true };
       },
     },
-    async (look: Look) => ("name" in look ? (PEOPLE.has(look.name) ? [{ value: look.name, name: look.name }] : []) : look.traits.length ? [] : (THINGS.get(look.noun) ?? [])), // fallback: a noun the post does not know finds nothing
+    async (look: Look) => {
+      if ("name" in look) return PEOPLE.has(look.name) ? [{ value: look.name, name: look.name }] : [];
+      // fallback: a noun the post does not know finds nothing
+      return look.traits.length ? [] : (THINGS.get(look.noun) ?? []);
+    },
   );
   return { files: { manifest: manifests.files, adapters: { stub: files } }, post: { manifest: manifests.post, adapters: { stub: post } }, calls };
 }
