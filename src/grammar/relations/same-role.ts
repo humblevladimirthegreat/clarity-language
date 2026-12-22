@@ -65,13 +65,16 @@ export const grammar = {
       },
       solve: {
         fn: "memberClaimsOf",
-        rules: [{ head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" }],
+        rules: [
+          { when: "plain", head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" },
+          { when: "view", head: "holds(view(H, M))", body: ["holds(view(H, T))", "on(Id)"], kind: "holds" },
+        ],
         table: {
           row: 76,
           title: "Member claims: a same-role word's B, and each pair of members under a relation with no model",
           keys: "`lexReading:sameRole`, `overlay:likeness:cite` (role `member`); `overlay:likeness:adverb`, `overlay:exchange:adverb`, `overlay:proxy:adverb`, and `shared:distribute` with `overlay:likeness:adjective` (role `distribute`)",
-          anchors: "`same-role-words.md#same-role-words`, `relations.md#likeness`",
-          program: "A derived claim M holds wherever the claim's own term T does, so it is never read from a denied T and under MAY it holds in the worlds that hold T. A same-role word's B (`zazozon abam zahelan vowurol.`, `zazozon vowurol abam vazuvol.`): M is the clause with B in the role `values.part` names, or as its verb, without the same-role details (`zahelan vowurol.`, `zazozon vazuvol.`); in a chain each B has its own M. B is written as a hosted phrase is, its name or its kind, never a first mention. A hosted relation on `/h/` with no `bl-` word after a joined subject of names (`zazozon zalazun zal hewem vowurol.`): for each ordered pair A ≠ B, M is the clause with A as its subject and B as the word's model (`zazozon hewem blalazun vowurol.`). A SHARED `/ɡ/` likeness there (`zazozon zalazun zal gewem vowurol.`): M is row 28's term of `A gewem blB.`. Not written under a denial, a universal, a holder's view or a say word, for a rank list or a verb join, for same-role words on two roles, or for a B that is a list or a clause",
+          anchors: "`same-role-words.md#same-role-words`, `relations.md#likeness`, `holder.md#what-the-holder-covers`, `predication.md#existence`",
+          program: "A derived claim M holds wherever the claim's own term T does, so it is never read from a denied T and under MAY it holds in the worlds that hold T. A same-role word's B (`zazozon abam zahelan vowurol.`, `zazozon vowurol abam vazuvol.`): M is the clause with B in the role `values.part` names, or as its verb, without the same-role details (`zahelan vowurol.`, `zazozon vazuvol.`); in a chain each B has its own M. A name as B is written as a hosted phrase is; a new noun is a first mention of its own, at the role's letter and its number after A, `isa(nm(Id, z2), ogoze)` (`zodozel abam zogozel vowurol.`), and inside a holder's view its kind, as A is there. A hosted relation on `/h/` with no `bl-` word after a joined subject of names (`zazozon zalazun zal hewem vowurol.`): for each ordered pair A ≠ B, M is the clause with A as its subject and B as the word's model (`zazozon hewem blalazun vowurol.`). A SHARED `/ɡ/` likeness there (`zazozon zalazun zal gewem vowurol.`): M is row 28's term of `A gewem blB.`. Inside a holder's view M is the holder's, as T is (`zazozon abam zahelan theyomalazun vowurol.`). Not written under a denial, a universal or a say word, for a rank list or a verb join, for same-role words on two roles, or for a B that is a list or a clause",
         },
       },
       status: "allowed",
@@ -79,6 +82,10 @@ export const grammar = {
         { anchor: "same-role-words.md#before-and-after", quote: "B fills the same role, so in a line of walkers both walk." },
         { anchor: "same-role-words.md#same-role-words", quote: "The word itself has no role letter, like a hook." },
         { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
+        { anchor: "same-role-words.md#before-and-after", quote: "When B is a new noun, it brings its own thing in" },
+        { anchor: "same-role-words.md#before-and-after", quote: "When the sentence gives someone else's view, B's part is [in that view](/holder#what-the-holder-covers) too" },
+        { anchor: "same-role-words.md#before-and-after", quote: "A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat)." },
+        { anchor: "same-role-words.md#before-and-after", quote: "Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too)." },
         // The one A rule of a word between two phrases, a hook or a same-role word (`hookSameRole`, hooks/core.ts, cites the same sentence).
         { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
         { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks" },
@@ -97,7 +104,7 @@ export const grammar = {
         "hooks.md#closed-open": "hooks.md#closed-open and same-role-words.md#same-role-words come before the first same-role word is taught (same-role-words.md#before-and-after, which shows it); they state the A rule it shares with hooks",
         "same-role-words.md#same-role-words": "hooks.md#closed-open and same-role-words.md#same-role-words come before the first same-role word is taught (same-role-words.md#before-and-after, which shows it); they state the A rule it shares with hooks",
       },
-      accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }, "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol.", "zazozon abam zahelan abam zalazun vowurol.", "zazozon abam zahelan dodozel vayebel.", "yel zar abam zazozon vowurol."],
+      accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }, "zazozon ewel zahelan vowurol.", "zazozon ewem zalazun vowurol.", "zazozon abam zahelan abam zalazun vowurol.", { text: "zazozon abam zahelan theyomalazun vowurol.", teach: true }, "zodozel abam zogozel vowurol.", "zazozon abam zahelan dodozel vayebel.", "yel zar abam zazozon vowurol."],
       reject: [],
     },
 

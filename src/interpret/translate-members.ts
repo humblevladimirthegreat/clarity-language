@@ -14,8 +14,10 @@
  *
  * A derived claim M holds wherever the claim's own term T does, `holds(M) :- holds(T), on(Id).`: under MAY in the
  * worlds that hold T, as a hinge's outcome when its condition holds, and never from a denied T. So the step runs
- * under any frame, and writes nothing where T itself is not the reading's term: under a denial, a universal, a holder's
- * view or a say word, and for the heads of a rank list or a verb join.
+ * under any frame, and writes nothing where T itself is not the reading's term: under a denial, a universal or a say
+ * word, and for the heads of a rank list or a verb join. Inside a holder's view both terms are the holder's,
+ * `holds(view(H, M)) :- holds(view(H, T)), on(Id).` (holder.md#what-the-holder-covers: "The rest of the clause …
+ * is the holder's"), written by `memberRules` (translate-body.ts).
  */
 import { H_RELATION_KEYS } from "./read.js";
 import { memberList, type ListTerm } from "./steps.js";
@@ -108,18 +110,30 @@ export function memberClaimsOf(claim: Claim): MemberClaims | undefined {
   return claims && { claims, used: [] };
 }
 
+/** A same-role word's B in its role: a new noun as a first mention at the i-th place after A's, any other phrase as a detail's. */
+function memberText(tr: Translator, member: { term: Term; part: string }, i: number, ctx: Ctx): string {
+  const b = member.term;
+  if (b.kind === "thing" && !b.named && ctx.asserted === true && tr.newMembers.has(b)) return tr.firstMention(b, `${member.part}${i + 2}`, ctx);
+  return tr.term(b, member.part, { ...ctx, asserted: false });
+}
+
 /**
  * Row 76's rules: each derived claim M from the claim's own term `source`, `holds(M) :- holds(T), on(Id).`, and M in
- * the pool, so a question is matched against it. A B in a role is written as the phrase a detail hosts is (its name,
- * or its kind), never as a first mention: A's place is the role's.
+ * the pool, so a question is matched against it. A name or a pronoun as B is written as the phrase a detail hosts is. A
+ * new noun is a first mention at a place of its own, the role's letter and its number after A (`z2`, `z3`), since a new
+ * `-l` noun brings its thing in (predication.md#existence); inside a view it stays its kind, as A does there.
  */
 export function memberClaimRows(tr: Translator, reading: Reading, found: MemberClaims, source: string, ctx: Ctx): void {
+  // A B with a constant changes how the claim is written from here on, so later rules on the claim take its term from here.
+  ctx.own = source;
   const plain: Ctx = { ...ctx, choice: false, gate: undefined };
-  for (const { claim, member } of found.claims) {
-    const subst = member ? new Map(ctx.subst).set(member.term, { text: tr.term(member.term, member.part, { ...ctx, asserted: false }) }) : ctx.subst;
+  const view = ctx.wrap?.kind === "view" ? ctx.wrap : undefined;
+  const held = (t: string): string => (view?.may ? `may(${t})` : t);
+  for (const [i, { claim, member }] of found.claims.entries()) {
+    const subst = member ? new Map(ctx.subst).set(member.term, { text: memberText(tr, member, i, ctx) }) : ctx.subst;
     const text = tr.claim(claim, { ...ctx, subst });
     if (text === source) continue;
-    tr.fromRow(plain, 76, { values: { M: text, T: source } });
+    tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source } });
     poolClaim(tr, reading, text, claim, 1);
   }
   tr.use(...found.used);

@@ -177,7 +177,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; deny?: boolean; every?: { list: Term; kind: string } };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: { list: Term; kind: string } };
 /** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. */
 export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };

@@ -19,7 +19,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #same-role-words: 14 grammar row cites (src/grammar/)
-- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 24 grammar row cites (src/grammar/)
+- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 28 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 13 grammar row cites (src/grammar/)
 - #same-role-like: 2 overlay rows, 1 interpreter class, 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -81,9 +81,9 @@ The two find A the same way, even when you add a second word after B. In a chain
 <!-- Examples of the four words start in the next section: the learning-order check homes each word in its own section, so none can appear here first. -->
 
 ### Before and after (`abam` / `alam`) {#before-and-after}
-<!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
+<!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat). Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 48c1679edd68 | prose 17c89aeee10c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #before-and-after | rows 48c1679edd68 | prose 5b30fba0372f | confirmed by agent 2026-12-22, prose changed
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -95,7 +95,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows b53867305138 | prose 17c89aeee10c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #before-and-after | rows d146557b181c | prose 5b30fba0372f | confirmed by agent 2026-12-22, prose changed
 rows: 11 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
 form citeabal = before | job sameRoleBefore | set overlay.clauseHinge
@@ -119,10 +119,10 @@ row sentence.sameRolePair.Blank | placement | allowed
   teach: yel abam zar zazozon vowurol.
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
-  solve: fn memberClaimsOf | holds(M) :- holds(T), on(Id).
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, hooks.md#closed-open, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after
+  solve: fn memberClaimsOf | [plain] holds(M) :- holds(T), on(Id). [view] holds(view(H, M)) :- holds(view(H, T)), on(Id).
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, hooks.md#closed-open, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after
   accept: zazozon abam zahelan vowurol.
-  teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol.
+  teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol. ; zazozon abam zahelan theyomalazun vowurol.
 row overlay.before.cite | word | allowed
   slot: root before {overlay.clauseHinge}
   reads: detail:time
@@ -172,6 +172,14 @@ English *before* and *ahead of* put A first; *after* and *behind* put A second. 
 > z-Azozon | before.open | z-Ahelan | v-walk
 >
 > "Azozon walks ahead of Ahelan." (Ahelan walks too)
+
+When B is a new noun, it brings its own thing in, as [any new noun](/predication#existence) does. After `zodozel abam zogozel vowurol.` *a dog walks ahead of a cat*, there is a cat as well as a dog, and you can go on about the cat with `zogozer`. When the sentence gives someone else's view, B's part is [in that view](/holder#what-the-holder-covers) too:
+
+> `zazozon abam zahelan theyomalazun vowurol.`
+>
+> z-Azozon | before.open | z-Ahelan | th-CLUES-Alazun | v-walk
+>
+> "I gather Alazun thinks Azozon walks ahead of Ahelan." (Alazun thinks Ahelan walks too)
 
 > `zazozon alam zahelan vowurol.`
 >

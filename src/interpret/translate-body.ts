@@ -1,10 +1,11 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalBound, type UniversalDomain, claimMemberLists, collective, throughAntecedent, universalBound, universalDomain, universalInstance, universalRange } from "./steps.js";
+import { type ListTerm, type UniversalBound, type UniversalDomain, claimMemberLists, collective, throughAntecedent, universalBound, universalDomain, universalInstance, universalRange, verbPlaceList } from "./steps.js";
 import { orList, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, name, over, placeOf } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
+import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
@@ -56,8 +57,8 @@ export function orGate(tr: Translator, reading: Reading, claim: Claim, frames: F
   // R3-1 row 5: MAY over an or list gates it, as over a hinge.
   if (ors.length && frames.may) [ctx.choice, mayOver] = [false, "gate"];
   // R4b-18, R4b-19: plain MAY over members or over a whole-list denial gates them, as over an *or* list. Any other
-  // choice or gate over them has no row.
-  const listed = whole || claimMemberLists(claim, reading).size > 0;
+  // choice or gate over them has no row. A verb's place list needs no gate: its members hold from the claim (`memberRules`).
+  const listed = whole || (claimMemberLists(claim, reading).size > 0 && !verbPlaceList(claim));
   const plainMay = !!frames.may && !ctx.wrap && !frames.mayHost && !frames.likely && !frames.universal && !frames.restrictor && !frames.zone && !frames.because;
   if (listed && ctx.choice && !mayOver && plainMay) [ctx.choice, mayOver] = [false, "gate"];
   else if (listed && (ctx.choice || mayOver)) return { construction: "frameCombination", reason: "noRow" };
@@ -281,15 +282,20 @@ export function headAgainst(tr: Translator, reading: Reading, ctx: Ctx, h: Head,
 /**
  * Membership (row 10): the claim keeps its list term, and each member (or each paired place) holds; R2-5, inside a
  * view too. R4a-11: under a plain say word the content stays one wrapped term, and the say word, whatever its
- * answer, reaches each member.
+ * answer, reaches each member. Beside a verb, a place list's members hold from the claim's own term, as row 76's claims
+ * do, so MAY needs no gate over them and a question about the whole list has the whole as its goal.
  */
 export function memberRules(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, ranked: Ranked | undefined, denial: ListTerm | undefined): void {
+  // Row 76 inside a holder's view: the derived claims are the holder's too (holder.md#what-the-holder-covers).
+  const view = ctx.wrap?.kind === "view" && !ctx.wrap.say && !ctx.wrap.scene ? ctx.wrap : undefined;
+  const more = view && !denial && !ranked && !frames.universal && !ctx.deny ? memberClaimsOf(claim) : undefined;
+  if (more) memberClaimRows(tr, reading, more, tr.claim(claim, ctx), ctx);
   // R4c-2 (D17), R4c decision 2: a rank or tie with a verb gives each member's act, as row 11 does.
   const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
   // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
   if (ranked?.verbs) {
     if (!ranked.paired) for (const h of ranked.heads) tr.members(reading, h.claim, ctx);
-  } else if (!denial && !frames.universal && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, ctx, lists);
+  } else if (!denial && !frames.universal && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
 }
 
 /**
