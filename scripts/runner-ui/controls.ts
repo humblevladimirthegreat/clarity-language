@@ -18,7 +18,7 @@ const cloudCapInput = byId<HTMLInputElement>("cloud-cap");
 const prioritizeSelect = byId<HTMLSelectElement>("prioritize");
 const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const transportSelect = byId<HTMLSelectElement>("transport");
-const fableOverrideInput = byId<HTMLInputElement>("fable-override");
+const modelOverridesInput = byId<HTMLInputElement>("model-overrides");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
 const phaseCapInput = byId<HTMLInputElement>("phase-cap");
@@ -44,7 +44,7 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   prioritize: prioritizeSelect,
   skipRetro: skipRetroInput,
   transport: transportSelect,
-  fableOverride: fableOverrideInput,
+  modelOverrides: modelOverridesInput,
   haltOnPark: haltOnParkInput,
   stopAt: stopAtInput,
   phaseCap: phaseCapInput,

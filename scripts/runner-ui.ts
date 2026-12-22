@@ -18,8 +18,8 @@
 // files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
 // writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,pause-all-now,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
-// `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`, `phaseCap` and
-// `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
+// `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `modelOverrides`
+// (`FROM=TO` pairs separated by spaces, each parsed as `--model-override` parses one), `haltOnPark`, `phaseCap` and `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
 // `stories` as `run-queue --stop` does; `pause-all-now` (`{}`) sets `parallel` to 0 as `run-queue --parallel 0 --now` does, with `now` while the runner runs
 // (scripts/lib/runner-settings-store.ts's `askParallel`); `pause` (`{ id, on, now? }`), `cut` (`{ id, reason, now?, rest?, clear? }`) and `abort` (`{ id, reason, then?, force?, retro? }`) run
 // `npm run backlog -- pause | unpause | cut | abort` as the writer `ui` (scripts/lib/runner-ui-stops.ts), 404 for a missing story and 409 with the command's refusal, and `/api/status` gives each
@@ -96,7 +96,7 @@ import { backlogView } from "./lib/run-queue-status.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyRetro } from "./lib/story-retro.ts";
-import { contextTokens, DEFAULT_PARALLEL, limitsLine, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
+import { contextTokens, DEFAULT_PARALLEL, limitsLine, type ModelOverrides, modelOverridesText, parseModelOverride, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
 import { askParallel, sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, processStartTicks, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
@@ -337,19 +337,25 @@ function edited(r: StoryEditResult): Answer {
 
 /**
  * Sets only the keys the body gives, with one settings command as the writer `ui` (`settings-set`): the run keys
- * `ceiling`, `stories`, `skipRetro` and `transport` (`process` or `session`), the standing keys `parallel`, `prioritize`, `fableOverride`, `haltOnPark`,
+ * `ceiling`, `stories`, `skipRetro` and `transport` (`process` or `session`), the standing keys `parallel`, `prioritize`, `modelOverrides` (the
+ * page's field of `FROM=TO` pairs separated by spaces, blank or null for none, which replaces the stored map), `haltOnPark`,
  * `phaseCap` and `contextThreshold`, each blank for the default, `cloudCap` (blank for 0), and `stopAt`, an ISO timestamp the page resolved from its time picker. An absent key keeps the stored value and a
  * `null` one clears it, so the page can send the one field the user changed, and a `stories` a merge counted down
- * since the page last read it is never written back. A value the settings' schema refuses (a bad `parallel` or
- * `prioritize`, a non-boolean `fableOverride`, `haltOnPark` or `skipRetro`, a `transport` other than `process` or
+ * since the page last read it is never written back. A pair `parseModelOverride` refuses changes nothing and answers
+ * its refusal; so does a value the settings' schema refuses (a bad `parallel` or `prioritize`, a non-boolean `haltOnPark` or `skipRetro`, a `transport` other than `process` or
  * `session`, a `cloudCap` that is no whole number from 0 to `MAX_CLOUD_CAP`) changes nothing and answers its message.
  */
 function settings(root: Checkout, body: ActionBody<"settings">): Answer {
   const runKeys = (["ceiling", "stories", "skipRetro", "transport", "stopAt"] as const).filter((k) => k in body);
-  const standingKeys = (["parallel", "prioritize", "fableOverride", "haltOnPark", "phaseCap", "contextThreshold", "cloudCap"] as const).filter((k) => k in body);
+  const standingKeys = (["parallel", "prioritize", "modelOverrides", "haltOnPark", "phaseCap", "contextThreshold", "cloudCap"] as const).filter((k) => k in body);
   // A value of the wrong type goes to the store as given, whose schema names it; an absent key is left out, so it keeps the stored value.
   const given = (k: string): unknown => (body as Record<string, unknown>)[k] ?? null;
   const keys: Record<string, unknown> = Object.fromEntries([...runKeys, ...standingKeys].map((k) => [k, given(k)]));
+  if ("modelOverrides" in body) {
+    const overrides = fieldOverrides(body.modelOverrides ?? null);
+    if (typeof overrides === "string") return replied({ ok: false, message: `runner-ui: ${overrides}` });
+    keys["modelOverrides"] = overrides;
+  }
   const sent = sendSettings(root, { kind: "settings-set", keys }, "ui");
   if (!sent.ok) return replied({ ok: false, message: sent.refusal });
   const set = sent.settings;
@@ -359,11 +365,27 @@ function settings(root: Checkout, body: ActionBody<"settings">): Answer {
     if (k === "parallel") return `parallel ${set.parallel ?? `${DEFAULT_PARALLEL} (default)`}`;
     if (k === "prioritize") return `prioritize ${set.prioritize ?? "priority (default)"}`;
     if (k === "cloudCap") return `cloudCap ${set.cloudCap ?? 0}`;
+    if (k === "modelOverrides") return `modelOverrides ${set.modelOverrides && Object.keys(set.modelOverrides).length ? modelOverridesText(set.modelOverrides) : "none"}`;
     if (k === "phaseCap" || k === "contextThreshold") return `${k} ${set[k] ?? standingOf(set)[k]}${set[k] === null ? " (default)" : ""}`;
     return `${k} ${set[k] ? "on" : "off"}`;
   });
   const names = standingKeys.join(" and ");
   return replied({ ok: true, message: `runner-ui: set ${limits ? `the run keys and ${names}` : names}: ${[...(limits ? [limits] : []), ...shown].join(", ")}` });
+}
+
+/**
+ * The page's model overrides field as the map it stores: each `FROM=TO` pair, separated by spaces, as `--model-override`
+ * parses one (`parseModelOverride`), a later pair for the same alias replacing an earlier one as later flags do; null
+ * for a blank or null field, which clears the map; or the first bad pair's refusal.
+ */
+function fieldOverrides(text: string | null): ModelOverrides | null | string {
+  const map: Record<string, string> = {};
+  for (const pair of (text ?? "").split(/\s+/).filter((p) => p !== "")) {
+    const parsed = parseModelOverride(pair);
+    if (typeof parsed === "string") return parsed;
+    map[parsed.from] = parsed.to;
+  }
+  return Object.keys(map).length ? map : null;
 }
 
 /**
