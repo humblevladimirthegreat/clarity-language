@@ -112,7 +112,7 @@ export const grammar = {
 
     // ---- identity: `gorel` and its hosted `/b/` label ----
     {
-      id: "overlay.orel.g",
+      id: "overlay.identity.g",
       shape: "word",
       slots: [{ letters: ["g"], set: "overlay.identity" }],
       reads: { class: "structure", classKey: "overlay:identity:g", classNote: "fills `claim.predicate`" },
@@ -195,7 +195,7 @@ export const grammar = {
 
     {
       // A hostless `gorem` after a noun: the ordinary root `ore` on `-m` with no `bl-` word, read as any `/ɡ/`
-      // adjective (`slot:adj`), the open twin of the hostless `gorel` (`overlay.orel.g`); a trace mark
+      // adjective (`slot:adj`), the open twin of the hostless `gorel` (`overlay.identity.g`); a trace mark
       // (`addReadingConstructions`, construction-trace.ts). Like `gorel` it needs no earlier noun of that kind to parse.
       id: "reading.looseIdentityHostless",
       idKey: "slot:adj",
@@ -235,7 +235,7 @@ export const grammar = {
       ],
     },
     // The collective `-x` on `gorel` (once `reserved.identityPlural`) is `allowed`: its witnesses and its cite are on
-    // `overlay.orel.g` above.
+    // `overlay.identity.g` above.
     // A `/z/` or `/d/` word as the second label is rejected by the rows that raise it: `joinlessRun` (joins/lists.ts)
     // for a second `/z/`, `shortReplyNoSentence` (fill-ask.ts) for a `/d/`, each with its witness and a cite on
     // predication.md#identity.

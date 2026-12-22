@@ -9,6 +9,7 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
+import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
 /** Every root and closed form, plus the grammar docs' own words (numbers, sake words, holders). */
@@ -347,7 +348,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
 describe("act and hook words are named by job in the given inventory (forms-from-rows.md#by-id)", () => {
   const inventory = tables.inventory;
-  const word = (raw: string): LexWord => ({ raw, family: { kind: "hook", form: raw } }) as unknown as LexWord;
+  const word = (raw: string): LexWord => ({ raw, family: { kind: "hook", members: hookMembersOfCode(raw) } }) as unknown as LexWord;
   const question = formOfJob(inventory, "closed.turn", "question");
   const statement = formOfJob(inventory, "closed.turn", "statement");
   const reword = formOfJob(inventory, "closed.discourseHook", "rewordOpen");

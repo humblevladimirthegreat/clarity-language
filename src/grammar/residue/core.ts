@@ -8,9 +8,9 @@ export const grammar = {
   constructions: [
     // ---- RESIDUE (`haram`) ----
     {
-      id: "overlay.aram.h",
+      id: "overlay.residue.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.residue", root: "aram" }],
+      slots: [{ letters: ["h"], set: "overlay.residue", root: "residue" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:h", reach: "clause" },
       // Row 67 writes `residue(T)` beside row 1's `holds(T)`: the event is claimed, and the word adds that its outcome is
       // still in effect (the agent's ruling of 2026-12-16, rulings-knowing-frames item 11).
@@ -48,9 +48,9 @@ export const grammar = {
     },
     // ---- FORMER (`helam`) ----
     {
-      id: "overlay.elam.h",
+      id: "overlay.former.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.formerClimate", root: "elam" }],
+      slots: [{ letters: ["h"], set: "overlay.formerClimate", root: "former" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:h", reach: "clause" },
       // Rows 68 and 69: `former(T)` with no `holds(T)`, and the bar `more(S, A, former(A))` (the agent's ruling of
       // 2026-12-16, rulings-knowing-frames item 13).
@@ -105,7 +105,7 @@ export const grammar = {
       same: [["zazozon helam hual vozuyel.", "zazozon hual vozuyel helam."]],
     },
     // ---- NOTIONAL (`theyul`, `theyum`, `theyur`) ----
-    // One set row over `overlay.notional`: `overlay.eyul.th`, `overlay.eyum.th`, `overlay.eyur.th`.
+    // One set row over `overlay.notional`: `overlay.notionalRehearse.th`, `overlay.notional.th`, `overlay.notionalSuppose.th`.
     {
       id: "overlay.notional.th",
       shape: "word",

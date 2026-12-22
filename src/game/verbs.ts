@@ -4,7 +4,7 @@
  * A verb with no handler gets the *beyond your power yet* message, never silence.
  */
 import { capitalize, clause, listEnglish, nameOf, narrate, refuse, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
-import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts } from "./generate.js";
+import { describeDrafts, greetingDrafts, listDrafts, placeHook, reportDrafts, whereDrafts } from "./generate.js";
 import { traitsOf as rootTraits } from "./objects.js";
 import {
   addEntity,
@@ -84,7 +84,7 @@ export function lookAround(d: Doing, viewer: EntityId): "ok" {
   const room = roomOf(ctx.world, viewer);
   if (room) {
     const english = `${capitalize(who(d))} ${who(d) === "you" ? "are" : "is"} in ${the(d, room)}.`;
-    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, viewer, "al", room, view(ctx), english));
+    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, viewer, placeHook("in"), room, view(ctx), english));
   }
   if (!things.length) return report(d, clause(who(d), ["see", "sees"], "nothing else"));
   const english = clause(who(d), ["see", "sees"], listEnglish(things.map((e) => the(d, e.id))));
@@ -99,7 +99,7 @@ function showContents(d: Doing, container: EntityId): void {
   const { ctx } = d;
   for (const inside of contents(ctx.world, container)) {
     const english = `${capitalize(the(d, inside.id))} is ${inside.place.rel === "in" ? "in" : "at"} ${the(d, container)}.`;
-    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, inside.id, inside.place.rel === "in" ? "al" : "ol", container, view(ctx), english));
+    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, inside.id, placeHook(inside.place.rel === "in" ? "in" : "for"), container, view(ctx), english));
   }
 }
 
@@ -177,7 +177,7 @@ export const HANDLERS: Record<string, Handler> = {
     creature: true,
     run(d) {
       setState(d.ctx.world, d.actor!, "sitting");
-      return report(d, clause(who(d), ["sit", "sits"], d.place ? `${d.place.hook === "ol" ? "at" : "in"} ${the(d, d.place.landmark)}` : "down"));
+      return report(d, clause(who(d), ["sit", "sits"], d.place ? `${d.place.hook === placeHook("for") ? "at" : "in"} ${the(d, d.place.landmark)}` : "down"));
     },
   },
   speech: {

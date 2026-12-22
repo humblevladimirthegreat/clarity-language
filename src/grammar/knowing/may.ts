@@ -40,9 +40,9 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.omam.th",
+      id: "overlay.may.th",
       shape: "word",
-      slots: [{ letters: ["th"], set: "overlay.may", root: "omam" }],
+      slots: [{ letters: ["th"], set: "overlay.may", root: "may" }],
       reads: { class: "frame:stance", family: "stance", classKey: "overlay:may:th", reach: "clause" },
       status: "allowed",
       cite: [{ anchor: "knowing.md#may", quote: "It says the leaving is possible, and it gives no reason for thinking so." }, { anchor: "knowing.md#may", quote: "MAY = `oma` + ending as a `/th/` stance word: \"could be so\"; claims neither that it happens nor why you think so." }, { anchor: "knowing.md#may", quote: "Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening)." }],

@@ -23,7 +23,11 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
-import type { Ending, LexOverlay, LexReading, LexWord, MorphWord } from "./types.js";
+import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet } from "./types.js";
+import { memberJob, memberOfCode } from "./set-jobs.js";
+import { hookMembersOfSpelling, hookParts, sameHookMembers } from "./hook-members.js";
+import { type PronounParts, pronounParts } from "./pronoun-parts.js";
+import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, type FormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { stanceGrade } from "./overlay-grade.js";
@@ -93,7 +97,9 @@ export { overlayKey } from "./word-codes.js";
 
 function overlayFromRow(row: OverlayRow): LexOverlay {
   const grade = stanceGrade(row);
+  invariant(row.job, () => `overlay row ${row.pos}${row.senseForm} has no job`);
   return {
+    job: memberJob(overlaySetOf(row.kind) as OverlaySet, row.job),
     senseForm: row.senseForm,
     pos: row.pos,
     kind: row.kind,
@@ -255,11 +261,10 @@ export const isNamedNounStandIn = (word: LexWord): boolean => word.reading === "
 export const fillsStandIn = (word: LexWord): boolean => word.reading === "standIn" || isNamedNounStandIn(word);
 
 /**
- * Soft *we*, `ayam` in a noun role (collectives.md#addressing-several-people): the handshake root on `-m` with no `-x`,
+ * Soft *we*, the `softWe` pronoun in a noun role (collectives.md#addressing-several-people),
  * the *we* term with a hedge on whether you really share the act, never a first mention of a kind.
  */
-export const isSoftWe = (word: LexWord): boolean =>
-  isNounLetter(word.pos) && word.ending === ENDING.abstract && !word.plural && word.family.kind === "content" && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.handshake;
+export const isSoftWe = (word: LexWord): boolean => isNounLetter(word.pos) && word.pronoun === "softWe";
 
 function isFenceJoin(word: MorphWord): boolean {
   if (word.family.kind !== "joinMarker") return false;
@@ -416,7 +421,7 @@ export function hookCompoundGloss(
       ? published.abstract || published.concrete
       : published.concrete || published.abstract);
   if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
-  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook, tables.inventory)}` };
+  return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
 }
 
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
@@ -756,65 +761,68 @@ function classifiedShapeIn(word: MorphWord, tables: ClassifyTables): MorphWord {
 }
 
 /**
- * A pronoun (a `rootEnding` set of the code table, `closed.pronoun`) takes the root, ending and plural `-x` of its
- * job's code (`readCode`), so the gloss, the rows and the reader read its job, and a trade that gives the job a
- * spelling with or without `-x` reads no plural. `raw` keeps the word as written; undefined for any other word, or one
- * already written as its code.
+ * A pronoun (a `rootEnding` set of the code table, `closed.pronoun`) holds its job (`pronoun`), found by its spelling,
+ * and takes the root, ending and plural `-x` that job names (pronoun-parts.ts), so the gloss, the rows and the reader
+ * read its job, and a trade that gives the job a spelling with or without `-x` reads no plural. `raw` keeps the word as
+ * written; undefined for any other word.
  */
 function pronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "content" || family.roots.length !== 1) return undefined;
-  const code = pronounCodeOf(word, family.roots[0]!, tables);
-  return code && withPronounCode(word, code, { kind: "content", roots: [code.root] });
+  const job = pronounJobOf(word, family.roots[0]!, tables);
+  if (job === undefined) return undefined;
+  const parts = pronounParts(job);
+  return { ...withPronounParts(word, parts, { kind: "content", roots: [parts.root] }), pronoun: job };
 }
 
 /**
  * A holder or a viewpoint lateral whose anchor, written as its noun would be (`theyom` + `ayan`, `hewuhoth` + `awan`;
- * holder.md#naming-a-holder, viewpoint.md#a-side-of-a-facing-person), is a pronoun takes the pronoun's code as
- * `pronounShape` does: the anchor's root, and the word's ending and plural `-x`, which are the anchor's.
+ * holder.md#naming-a-holder, viewpoint.md#a-side-of-a-facing-person), is a pronoun takes the parts of the pronoun's job
+ * as `pronounShape` does: the anchor's root, and the word's ending and plural `-x`, which are the anchor's. The word is
+ * no pronoun, so it holds no `pronoun`; undefined when it is already written as those parts.
  */
 function anchorPronounShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "x" || (family.xFamily !== "holder" && family.xFamily !== "lateral") || family.rightRoots?.length !== 1) return undefined;
-  const code = pronounCodeOf(word, family.rightRoots[0]!, tables);
-  return code && withPronounCode(word, code, { ...family, rightRoots: [code.root] });
+  const job = pronounJobOf(word, family.rightRoots[0]!, tables);
+  if (job === undefined) return undefined;
+  const parts = pronounParts(job);
+  if (parts.root === family.rightRoots[0] && parts.ending === word.ending && parts.plural === Boolean(word.plural)) return undefined;
+  return withPronounParts(word, parts, { ...family, rightRoots: [parts.root] });
 }
 
-/** A pronoun's code: the root, ending and plural `-x` of its job's default spelling (`uwenx` is `uwe`, `n`, plural). */
-type PronounCode = { root: string; ending: typeof ENDING.abstract | typeof ENDING.named; plural: boolean };
-
-/** The code of a pronoun on `root` with the word's ending and plural, where the code is not how the word is written. */
-function pronounCodeOf(word: MorphWord, root: string, tables: ClassifyTables): PronounCode | undefined {
+/** The job of the pronoun on `root` with the word's ending and plural, as the tables' inventory spells it. */
+function pronounJobOf(word: MorphWord, root: string, tables: ClassifyTables): ClosedPronounJob | undefined {
   if (word.resumeSense) return undefined;
   const found = readCode(codeSets("rootEnding"), `${root}${word.ending ? endingCode(word.ending) : ""}${word.plural ? "x" : ""}`, tables.inventory);
-  if (found === undefined) return undefined;
-  const split = /^(.*[aeiou])([mn])(x?)$/.exec(found);
-  invariant(split, () => `a pronoun's default spelling is a root, -m or -n, and an optional -x: ${found}`);
-  const code: PronounCode = { root: split[1]!, ending: endingOfCode(split[2]!) as PronounCode["ending"], plural: split[3] === "x" };
-  return code.root !== root || code.ending !== word.ending || code.plural !== Boolean(word.plural) ? code : undefined;
+  return found === undefined ? undefined : memberOfCode("closed.pronoun", found);
 }
 
-/** The word with a pronoun code's ending and plural, and `family` built on the code's root. */
-function withPronounCode(word: MorphWord, code: PronounCode, family: MorphWord["family"]): MorphWord {
+/** The word with a pronoun's ending and plural, and `family` built on its root. */
+function withPronounParts(word: MorphWord, parts: PronounParts, family: MorphWord["family"]): MorphWord {
   const { plural: _, ...rest } = word;
-  return { ...rest, ...(code.plural ? { plural: true } : {}), family, ending: code.ending };
+  return { ...rest, ...(parts.plural ? { plural: true } : {}), family, ending: parts.ending };
 }
 
 /**
- * A hook word of a `hook` set of the code table takes its job's code (`readCode`), its form and its ending. Every
- * rule, gloss and reader that reads a hook's letters (its vowels, its `-r`, a range's vowels) reads its job so, against
- * the default inventory, and a trade that respells it changes no reading. The hook sets spell a hook word whole, so its
- * code is read from the word as written (`raw`), not from the form the word parser gives: that form is the row
- * `HookForm.1`'s code, whose ending the parser of an inventory that trades the endings already reads as its code (`al`
- * as `ar` when **-r** is written **-l**), which read again as written would name another hook. A hooked join's hook
- * needs no shape: the word parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps
- * the word as written; undefined for any other word, or one already written as its code.
+ * A hook word holds its member in each `hook` set of the code table its spelling is in (hook-members.ts), found by
+ * the word as written in the tables' inventory, and its first member's ending (`hookParts`). Every rule, gloss and reader
+ * of a hook reads the member of the set its position reads, so a trade of one set changes no reading of another. The
+ * hook sets spell a hook word whole, so its members are read from the word as written (`raw`), not from the letters the
+ * word parser gives (the row `HookForm.1`'s codes, whose ending the parser of an inventory that trades the endings
+ * already reads as its code: `al` as `ar` when **-r** is written **-l**). A hooked join's hook needs no shape: the word
+ * parser of the inventory gives it as its code (`HookedJoinHook`, word.peggy). `raw` keeps the word as written;
+ * undefined for any other word, or one whose members are already those.
  */
 function hookShape(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const family = word.family;
   if (family.kind !== "hook") return undefined;
-  const code = readCode(codeSets("hook"), word.raw, tables.inventory);
-  return code === undefined || code === family.form ? undefined : { ...word, family: { kind: "hook", form: code }, ending: endingOfCode(code.slice(-1)) };
+  const members = hookMembersOfSpelling(word.raw, tables.inventory);
+  if (Object.keys(members).length === 0) return undefined;
+  // The ending is the member's (hook-members.ts `hookParts`), not the letters': a trade within a set may move it.
+  const { ending } = hookParts(members);
+  if (sameHookMembers(members, family.members) && ending === word.ending) return undefined;
+  return { ...word, family: { kind: "hook", members }, ending };
 }
 
 /**

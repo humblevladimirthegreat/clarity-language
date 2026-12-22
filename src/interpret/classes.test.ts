@@ -62,11 +62,11 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
     const ids: [string, string][] = [
       ["sentence.hookUnit.Hook", "hookJob:discourse"],
       ["sentence.hookUnit.W", "unit:hook"],
-      ["hook.el", "edge:hook"],
-      ["hook.al", "edge:hook"],
-      ["hook.uem", "wordFamily:hook"],
-      ["overlay.ohevem.w", "overlay:unpicked:w"],
-      ["overlay.ohevem.g", "overlay:unpicked:g"],
+      ["hook.replace", "edge:hook"],
+      ["hook.add", "edge:hook"],
+      ["hook.byWayOf", "wordFamily:hook"],
+      ["overlay.unpicked.w", "overlay:unpicked:w"],
+      ["overlay.unpicked.g", "overlay:unpicked:g"],
     ];
     assert.deepEqual(
       ids.map(([id]) => [id, constructionKey(id, overlays)]),

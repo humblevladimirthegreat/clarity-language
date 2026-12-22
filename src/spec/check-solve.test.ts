@@ -61,7 +61,7 @@ describe("tension", () => {
 describe("left", () => {
   it("notes each sentence the solver leaves (it cannot tell), never one it reads", async () => {
     assert.deepEqual(brief(await run(left, fixture("left"))), [
-      ["note", ["l2"], "Cannot tell what l2 adds: the solver has no row for `overlay.anam.th` (`overlay:evidential:th`)."],
+      ["note", ["l2"], "Cannot tell what l2 adds: the solver has no row for `overlay.deduced.th` (`overlay:evidential:th`)."],
     ]);
   });
 

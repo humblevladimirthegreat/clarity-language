@@ -199,7 +199,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). *Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 9faa3d573142 | prose 7723166ab877 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #hinges | rows 9faa3d573142 | prose 447c69b6616e | confirmed by agent 2026-12-21, prose changed
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 37ddd26692c9 | prose 7723166ab877 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #hinges | rows 1b91f058b10d | prose 447c69b6616e | confirmed by agent 2026-12-21, prose changed
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -224,91 +224,91 @@ form huvahum / guvahum = by | job by | set overlay.clauseHinge
 form habam / gabam = before | job before | set overlay.clauseHinge
 form halam / galam = after | job after | set overlay.clauseHinge
 form eze
-row overlay.ahum.th | word | allowed
-  slot: th root ahum {overlay.clauseHinge}
+row overlay.because.th | word | allowed
+  slot: th root because {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn nounCondition
   also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge, fill-ask-jobs.md#why, dependents.md#hinges, dependents.md#hinges, dependents.md#hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuvel. ; yel thahum blar zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuyol. ; zazozon vowurol thahum blarl zalazun thomam vezuvel.
-row overlay.ezem.th | word | allowed
-  slot: th root ezem {overlay.clauseHinge}
+row overlay.although.th | word | allowed
+  slot: th root although {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn although
   also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
   teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal.
-row overlay.ovam.th | word | allowed
-  slot: th root ovam {overlay.clauseHinge}
+row overlay.soThat.th | word | allowed
+  slot: th root soThat {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   solve: fn soResult
   also cites: dependents.md#so-that, fill-ask-jobs.md#why, fill-ask-jobs.md#why, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that
   accept: zuwen vowurol thovam blarl zalazun vehohel.
   teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel. ; thovam blarl ; yel thovam blar zawan vowurol. ; yel thovam blar zazozon vowurol.
-row overlay.ezem.h | word | allowed
-  slot: h root ezem {overlay.clauseHinge}
+row overlay.although.h | word | allowed
+  slot: h root although {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:h
   solve: fn soResult
   also cites: dependents.md#hinges
   accept: zalazun vehohel hezem blarl zagayul veruvol.
   teach: zalazun vehohel hezem blarl zagayul veruvol.
-row overlay.erom.h | word | allowed
-  slot: h root erom {overlay.clauseHinge}
+row overlay.while.h | word | allowed
+  slot: h root while {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
   solve: fn duringRules
   also cites: dependents.md#time-hinges, dependents.md#hinges, dependents.md#time-hinges
   accept: zazozon vozuyel herom blarl zalazun vowurol.
   teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon vowurol herom blozulul.
-row overlay.arum.h | word | allowed
-  slot: h root arum {overlay.clauseHinge}
+row overlay.until.h | word | allowed
+  slot: h root until {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: dependents.md#time-hinges, dependents.md#time-hinges
   accept: zazozon vowurol harum blozulul.
   teach: zazozon vowurol harum blozulul. ; harum blarl
-row overlay.uvahum.h | word | allowed
-  slot: h root uvahum {overlay.clauseHinge}
+row overlay.by.h | word | allowed
+  slot: h root by {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: dependents.md#time-hinges, dependents.md#time-hinges
   accept: zazozon vowurol huvahum blozulul.
   teach: zazozon vowurol huvahum blozulul. ; huvahum blarl
-row overlay.abam.h | word | allowed
-  slot: h root abam {overlay.clauseHinge}
+row overlay.before.h | word | allowed
+  slot: h root before {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel habam blozulul.
   teach: zazozon vehohel habam blozulul. ; habam blarl
-row overlay.alam.h | word | allowed
-  slot: h root alam {overlay.clauseHinge}
+row overlay.after.h | word | allowed
+  slot: h root after {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   also cites: dependents.md#time-hinges, dependents.md#time-hinges, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vehohel halam blozulul.
   teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel. ; halam blarl
-row overlay.erom.g | word | allowed
-  slot: g root erom {overlay.clauseHinge}
+row overlay.while.g | word | allowed
+  slot: g root while {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:while
   also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gerom blozulul vayebel.
   teach: zalazun dowurol gerom blozulul vayebel.
-row overlay.arum.g | word | allowed
-  slot: g root arum {overlay.clauseHinge}
+row overlay.until.g | word | allowed
+  slot: g root until {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol garum blozulul vayebel.
   teach: zalazun dowurol garum blozulul vayebel.
-row overlay.uvahum.g | word | allowed
-  slot: g root uvahum {overlay.clauseHinge}
+row overlay.by.g | word | allowed
+  slot: g root by {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol guvahum blozulul vayebel.
   teach: zalazun dowurol guvahum blozulul vayebel.
-row overlay.abam.g | word | allowed
-  slot: g root abam {overlay.clauseHinge}
+row overlay.before.g | word | allowed
+  slot: g root before {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gabam blozulul vayebel.
   teach: zalazun dowurol gabam blozulul vayebel.
-row overlay.alam.g | word | allowed
-  slot: g root alam {overlay.clauseHinge}
+row overlay.after.g | word | allowed
+  slot: g root after {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
   prefer: slot afterHost
   also cites: more-hinges.md#time-hinge-on-noun, more-hinges.md#time-hinge-on-noun

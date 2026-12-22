@@ -61,7 +61,8 @@ export function slotPicks(row: string, slot: Slot, witness: Witness, tables: Cla
   const prefix = slot.set === undefined ? undefined : constructionPrefix(slot.set);
   if (prefix !== undefined) {
     const { set, root, ...rest } = slot;
-    const ids = (root !== undefined ? [root] : membersOf(set!)).map((member) => `${prefix}.${member}`);
+    // A group's ids name each member by its key (`memberKey`: `rangeMember.towardThere` for `oer`), as a member row's root does.
+    const ids = (root !== undefined ? [root] : membersOf(set!).map((member) => memberKey(set!, member))).map((key) => `${prefix}.${key}`);
     if (!ids.some((id) => witness.constructions.has(id))) return false;
     return Object.keys(rest).length === 0 || slotPicks(row, rest, witness, tables);
   }

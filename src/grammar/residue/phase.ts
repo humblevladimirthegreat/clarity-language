@@ -22,7 +22,7 @@ export const grammar = {
         { id: "no-longer.for-now", anchor: "already-still-yet.md#stage-of-change" },
         { id: "no-longer", anchor: "already-still-yet.md#stage-of-change" },
       ],
-      // No wrap and no composesWith: solver row 72 (`overlay.avem.h`) reads the phase word alone on its claim, and
+      // No wrap and no composesWith: solver row 72 (`overlay.already.h`) reads the phase word alone on its claim, and
       // beside another frame it has no row but *no longer* over a say word (below); the holder's and the seam's
       // pairs over it are `noRow` in holder.ts.
     },
@@ -50,11 +50,11 @@ export const grammar = {
     // The `/h/` and `/th/` rows are no `eachMember` set rows: one over `overlay.phasal` would also write `overlay.elo*.h`
     // (rejected, `retiredNotYet`) and `overlay.ave*.th` and the like (plain `/th/` lexicon roots: `thavem` is
     // *th-emergence*). They are folded groups (`members`, grammar-tables.md#rows), each naming its own members, beside
-    // the rows that differ (`overlay.avem.h`, with its `solve`, and `overlay.avel.h` before it, kept in place).
+    // the rows that differ (`overlay.already.h`, with its `solve`, and `overlay.alreadyLasting.h` before it, kept in place).
     {
-      id: "overlay.avel.h",
+      id: "overlay.alreadyLasting.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal", root: "avel" }],
+      slots: [{ letters: ["h"], set: "overlay.phasal", root: "alreadyLasting" }],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       status: "allowed",
       cite: [
@@ -66,9 +66,9 @@ export const grammar = {
       differ: [["zazozon havel vowurol.", "zazozon havem vowurol."], ["zazozon havel vowurol.", "zazozon hawul vowurol."]],
     },
     {
-      id: "overlay.avem.h",
+      id: "overlay.already.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.phasal", root: "avem" }],
+      slots: [{ letters: ["h"], set: "overlay.phasal", root: "already" }],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:h", reach: "clause" },
       // Row 72 serves every phase word: the nine `/h/` rows, the three `/th/` rows and the word on `/w/`
       // (`overlay.phasal.w`), whose adjective detail takes the stage's term.
@@ -105,7 +105,7 @@ export const grammar = {
       differ: [["zazozon havem vowurol.", "zazozon haver vowurol."], ["zazozon havem vowurol.", "zazozon hawum vowurol."], ["zazozon havem vowurol.", "zazozon huvum vowurol."]],
     },
     {
-      // The `/h/` rows after `overlay.avem.h` (which has the phase solve), in the page's order; `overlay.avel.h` stays
+      // The `/h/` rows after `overlay.already.h` (which has the phase solve), in the page's order; `overlay.alreadyLasting.h` stays
       // by hand above it, so the rows keep their order.
       id: "overlay.phasal.h",
       shape: "word",
@@ -117,37 +117,37 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        aver: {
+        alreadyForNow: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`-r` holds only for now: it is likely to change back soon" }],
           accept: ["zazozon haver vowurol.", { text: "zalazun haver vudurul.", teach: true }],
           differ: [["zazozon haver vowurol.", "zazozon havel vowurol."], ["zazozon haver vowurol.", "zazozon hawur vowurol."]],
         },
-        awul: {
+        stillLasting: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }],
           accept: [{ text: "zazozon hawul vowurol.", teach: true }],
           differ: [["zazozon hawul vowurol.", "zazozon hawum vowurol."], ["zazozon hawul vowurol.", "zazozon huvul vowurol."]],
         },
-        awum: {
+        still: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`hawum` *still* (the state goes on)" }],
           accept: [{ text: "zazozon hawum vowurol.", teach: true }, { text: "zazozon hawum dogozel guzemel vayebel.", teach: true }],
           differ: [["zazozon hawum vowurol.", "zazozon hawur vowurol."], ["zazozon hawum vowurol.", "zazozon huvum vowurol."]],
         },
-        awur: {
+        stillForNow: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }],
           accept: [{ text: "zazozon hawur vowurol.", teach: true }],
           differ: [["zazozon hawur vowurol.", "zazozon hawul vowurol."], ["zazozon hawur vowurol.", "zazozon huvur vowurol."]],
         },
-        uvul: {
+        noLongerLasting: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }],
           accept: [{ text: "zazozon huvul vowurol.", teach: true }],
           differ: [["zazozon huvul vowurol.", "zazozon huvum vowurol."], ["zazozon huvul vowurol.", "zazozon huvur vowurol."]],
         },
-        uvum: {
+        noLonger: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`huvum` *no longer* (the state has stopped)" }],
           accept: ["zazozon huvum vowurol.", { text: "zazozon huvum vowurol el blohahal.", teach: true }],
           differ: [["zazozon huvum vowurol.", "zazozon huvur vowurol."]],
         },
-        uvur: {
+        noLongerForNow: {
           cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }],
           accept: [{ text: "zazozon huvur vowurol.", teach: true }],
           differ: [["zazozon huvur vowurol.", "zazozon havem vowurol."]],
@@ -165,7 +165,7 @@ export const grammar = {
       accept: [],
       reject: [],
       members: {
-        elol: {
+        notYetSure: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is sure to come" },
             { anchor: "already-still-yet.md#stage-of-change", quote: "`thelol` sure to come" },
@@ -173,7 +173,7 @@ export const grammar = {
           accept: ["zazozon thelol vowurol.", { text: "zalazun thelol vudurul.", teach: true }],
           differ: [["zazozon thelol vowurol.", "zazozon thelom vowurol."], ["zazozon thelol vowurol.", "zazozon thelor vowurol."]],
         },
-        elom: {
+        notYet: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` is expected" },
             { anchor: "already-still-yet.md#stage-of-change", quote: "`/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come)" },
@@ -183,7 +183,7 @@ export const grammar = {
           accept: [{ text: "zazozon thelom vowurol.", teach: true }, { text: "zalazun thomam thelom vudurul.", teach: true }],
           differ: [["zazozon thelom vowurol.", "zazozon thelor vowurol."], ["zazozon thelom vowurol.", "zazozon havem vowurol."]],
         },
-        elor: {
+        notYetMaybeNever: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-r` may never come" },
             { anchor: "already-still-yet.md#stage-of-change", quote: "`thelor` may never come" },
@@ -194,7 +194,7 @@ export const grammar = {
       },
     },
     {
-      // One row per member (`overlay.avel.w` … `overlay.uvur.w`): the same word under `/w/`, right before its adjective.
+      // One row per member (`overlay.alreadyLasting.w` … `overlay.noLongerForNow.w`): the same word under `/w/`, right before its adjective.
       // The placement is the general `/w/` rule of clause.md#adjective-detail-w, not a rule of this page.
       id: "overlay.phasal.w",
       shape: "word",
@@ -234,9 +234,9 @@ export const grammar = {
     noise: [
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*.", why: "names the four words; no form is ruled out" },
       { anchor: "already-still-yet.md#stage-of-change", quote: "English *already*, *still*, *not yet*, and *no longer* don't place an event in time", why: "a reading claim about English; no form is ruled out" },
-      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
+      { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "English *has ever* and *has never* are about whether something happened at least once, at no particular time.", why: "a reading claim about English; no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, `hal` (*never*) alone is the plain form.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, `hal` (*never*) alone is the plain form.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "**Compare with:** [`huvul`](#stage-of-change) *never again*.", why: "a pointer to the `huvul` row; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "`zazozon huvul vowurol.` says Azozon walked until a change and won't again; `zazozon vowurol hal.` (*never*) says there's no time Azozon walks, before or after.", why: "two readings compared; no form is ruled out" },
       { anchor: "already-still-yet.md#beginner-english-to-ageben", quote: "z-Azozon | h-no-longer | v-walk | [at | bl-school]", why: "a practice answer's gloss line; *no longer* is a gloss" },
@@ -248,7 +248,7 @@ export const grammar = {
     noise: [
       { anchor: "already-still-yet.md#stage-of-change", quote: "four words compare now with a change; no tense.", why: "what the four words mean (now against a change, not a time); no form is ruled out" },
       { anchor: "already-still-yet.md#stage-of-change", quote: "Cue: each root pictures the stage the change is at.", why: "a memory cue for the roots; no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", quote: "*Has never* = bare `hal` *never* alone, the plain form", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.avem.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", quote: "*Has never* = bare `hal` *never* alone, the plain form", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.h` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "Without `havem`, `har` = plain *sometimes*", why: "the plain reading of `har` (restrictors.md) and two readings compared (`huvul` against `hal`); no form is ruled out" },
     ],
     pending: [

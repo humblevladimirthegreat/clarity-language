@@ -19,6 +19,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, Unit } from "./types.js";
+import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
 
@@ -128,7 +129,7 @@ function raised(run: () => void): string | undefined {
 }
 
 describe("enforce-rows: the dispatcher", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
 
   it("every parser row that is no word row says where it runs, at a position or over a scope the parser has a site for", () => {
     const unsited = PARSER_ROWS.map((id) => rows.find((r) => r.id === id)!).filter(
@@ -193,9 +194,9 @@ describe("enforce-rows: the dispatcher", () => {
   });
 
   it("reads a hook's job only when the site gives one", () => {
-    assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "discourse"), true);
-    assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an"), "clause"), false);
-    assert.equal(slotMatches({ root: "a", job: ["discourse"] }, hook("an")), false);
+    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an"), "discourse"), true);
+    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an"), "clause"), false);
+    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an")), false);
   });
 
   it("runs a row at a sited position only where its atOnly when holds on the word before", () => {
@@ -390,7 +391,7 @@ describe("enforce-rows: the opening of a later clause", () => {
 
 describe("enforce-rows: the both-sides rows", () => {
   const word = (raw: string, pos: string | undefined) => ({ raw, pos, ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
-  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", form: "oer" } } as never;
+  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode("oer") } } as never;
 
   // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
   it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
@@ -421,7 +422,7 @@ describe("enforce-rows: the both-sides rows", () => {
       id: "stackedHookResume",
       shape: "partner",
       rejection: "stackedHookResume",
-      slots: [{ kind: "hook", vowels: ["oe"], endings: ["resume"] }],
+      slots: [{ kind: "hook", vowels: ["toward"], endings: ["resume"] }],
       partner: { side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "a test row",
@@ -440,7 +441,7 @@ describe("enforce-rows: the both-sides rows", () => {
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
-    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", form: "al" } } as never;
+    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode("al") } } as never;
     const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides, tables)), "hookSameRole");
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true }, tables)), undefined);
@@ -450,7 +451,7 @@ describe("enforce-rows: the both-sides rows", () => {
 });
 
 describe("enforce-rows: the unit-list hook rows", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
 
   it("rejects a clause-job ae hook, and a resume hook with a noun phrase right after it", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "clause" })), "hookSameRoleStack");
@@ -480,14 +481,14 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("holds no rule for a host and partner pair its except names", () => {
-    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", form } }) as never;
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(form.at(-1)!), family: { kind: "hook", members: hookMembersOfCode(form) } }) as never;
     const standIn = (raw: string, series: string) => ({ raw, pos: "b", ending: "standInLocked", bl: true, family: { kind: "joinMarker", series } }) as never;
     const row = {
       id: "hookStandIn",
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", root: "u", endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }] },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["from"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }] },
       status: "open",
       note: "a test row",
       accept: [],
@@ -529,7 +530,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos, ending: endingOfCode(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
-    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings: ["abstract"] } satisfies Slot as Slot;
+    const asOf = { letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
     assert.equal(picks(asOf, hinge("henam", "h", "ena", "enam")), true);
     assert.equal(picks(asOf, hinge("henar", "h", "ena", "enar")), false);
     assert.equal(picks(asOf, hinge("hohem", "h", "ohe", "ohem")), false);
@@ -546,7 +547,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("raises an as-of row as restated on the host's ending, and still refuses an ending condition on the partner", () => {
-    const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", root: "ena", endings }] satisfies Slot[] as Slot[];
+    const slots = (endings: Ending[]) => [{ letters: ["h", "g", "w", "th"], set: "overlay.clauseHinge", roots: ["asOfLedger", "asOfLedgerResume"], endings }] satisfies Slot[] as Slot[];
     const resume = { ...slotRow({}, { need: "forbidden" }), id: "asOfResumeBound", rejection: "asOfResumeBound", slots: slots(["resume"]) } satisfies ConstructionRow as ConstructionRow;
     const bound = { raw: "blohel", pos: "b", ending: "concrete", family: { kind: "content", roots: ["ohe"] } } as never;
     assert.equal(raised(() => readAfterRow(resume, { word: hinge("henar", "h", "ena", "enar"), after: bound }, tables)), "asOfResumeBound");

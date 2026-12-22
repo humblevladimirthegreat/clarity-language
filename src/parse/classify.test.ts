@@ -14,6 +14,7 @@ import {
   unknownLexiconContentRoots,
 } from "./classify.js";
 import { parseWord } from "./word.js";
+import { extraNounCode } from "./hook-members.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -40,7 +41,7 @@ function view(text: string): string {
 /** A word's reading, its root gloss, and its hook compound (stem + hook) and whether the dictionary lists it, where it is one. */
 function glossView(text: string): string {
   const word = classifyText(text);
-  const hook = word.hookCompound ? [`hook ${word.hookCompound.stem}+${word.hookCompound.hook}`, word.dictionaryCompound ? "listed" : "unlisted"] : [];
+  const hook = word.hookCompound ? [`hook ${word.hookCompound.stem}+${extraNounCode(word.hookCompound.hook)}`, word.dictionaryCompound ? "listed" : "unlisted"] : [];
   return [word.reading, ...(word.rootGloss?.concrete ? [`"${word.rootGloss.concrete}"`] : []), ...hook].join(" ");
 }
 

@@ -9,7 +9,7 @@ export const grammar = {
   file: "src/grammar/knowing/moods.ts",
   constructions: [
     // ---- the channels on `/w/` (mood-on-one-adjective.md#mood-on-one-adjective) ----
-    // One set row over `overlay.evidential`: `overlay.evum.w` … `overlay.aber.w`, 21 member rows.
+    // One set row over `overlay.evidential`: `overlay.memory.w` … `overlay.intuitionWeak.w`, 21 member rows.
     {
       id: "overlay.evidential.w",
       shape: "word",
@@ -40,9 +40,9 @@ export const grammar = {
     },
     // ---- RESIDUE and FORMER on `/w/` ----
     {
-      id: "overlay.aram.w",
+      id: "overlay.residue.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.residue", root: "aram" }],
+      slots: [{ letters: ["w"], set: "overlay.residue", root: "residue" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`zazozon waram gadamul vowurol.` = walks, still tired." }],
@@ -54,9 +54,9 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.elam.w",
+      id: "overlay.former.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "elam" }],
+      slots: [{ letters: ["w"], set: "overlay.formerClimate", root: "former" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:w", reach: "adjective" },
       status: "allowed",
       cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "FORMER `welam`" }],
@@ -68,7 +68,7 @@ export const grammar = {
       ],
     },
     // ---- MAY on `/w/` ----
-    // One set row over `overlay.may`: `overlay.omam.w`, `overlay.omal.w`, `overlay.omar.w`.
+    // One set row over `overlay.may`: `overlay.may.w`, `overlay.mayFindOut.w`, `overlay.mayWhoKnows.w`.
     {
       id: "overlay.may.w",
       shape: "word",
@@ -92,7 +92,7 @@ export const grammar = {
       ],
     },
     // ---- NOTIONAL on `/w/` ----
-    // One set row over `overlay.notional`: `overlay.eyum.w`, `overlay.eyur.w`, `overlay.eyul.w`.
+    // One set row over `overlay.notional`: `overlay.notional.w`, `overlay.notionalSuppose.w`, `overlay.notionalRehearse.w`.
     {
       id: "overlay.notional.w",
       shape: "word",

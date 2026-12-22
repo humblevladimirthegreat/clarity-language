@@ -9,7 +9,7 @@
  * two stops of a standing-order cascade, *I stop the loop* and *I stop at the limit* (the orders by key).
  * `checkLine` is the one-tree check every shown line passes, a host's own lines too.
  */
-import { CLOSED, namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
+import { namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { heldCorpusParse } from "../parse/corpus-parse.js";
@@ -17,6 +17,7 @@ import { GlossSpellError } from "../parse/gloss-assemble.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { memberSpelling } from "../parse/set-jobs.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
@@ -122,7 +123,7 @@ export const noDraft = (): Draft => ({ gloss: "y-no", english: "No." });
 
 /** *I don't know* (evidentiality.md#source): the speaker pronoun, knowledge, denied. */
 export function cannotSayDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${CLOSED.microphone}n`, tables)} | [v-knowledge | v-not]`, english: "I can't say." };
+  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | [v-knowledge | v-not]`, english: "I can't say." };
 }
 
 /**
@@ -145,7 +146,7 @@ export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b"
   });
   const english = [verbLeaf.replace(/^v-/, ""), ...leaves.map((l) => l.english)].join(" ");
   return {
-    gloss: [leafOf(`z${CLOSED.microphone}n`, tables), `[${verbLeaf} | v-not]`, ...leaves.map((l) => l.leaf)].join(" | "),
+    gloss: [leafOf(`z${speakerSpelling(tables)}`, tables), `[${verbLeaf} | v-not]`, ...leaves.map((l) => l.leaf)].join(" | "),
     english: `I didn't ${english}.`,
   };
 }
@@ -156,12 +157,12 @@ export function stepRefusedDraft(step: Reading, roles: readonly ("z" | "d" | "b"
  * the orders in the cycle by key, in `because`.
  */
 export function standingLoopDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${CLOSED.microphone}n`, tables)} | d-recurrence | v-stop`, english: "I stop the loop." };
+  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | d-recurrence | v-stop`, english: "I stop the loop." };
 }
 
 /** *I stop at the limit*: the turn's standing orders fired as often as one turn allows (`MAX_FIRINGS`), a cutoff, not a loop. */
 export function firingCapDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${leafOf(`z${CLOSED.microphone}n`, tables)} | b-boundary | v-stop`, english: "I stop at the limit." };
+  return { gloss: `${leafOf(`z${speakerSpelling(tables)}`, tables)} | b-boundary | v-stop`, english: "I stop at the limit." };
 }
 
 /** A cascade's stop as a reply, naming `orders` by key; when its draft does not spell, the English alone, with no line. */
@@ -207,6 +208,9 @@ export function giveUpReply(readings: readonly string[]): Reply {
 }
 
 /** The morph gloss of one surface word. */
+/** The speaker pronoun as the tables spell it (`uwen`), for a reply's own *I*. */
+const speakerSpelling = (tables: ClassifyTables): string => memberSpelling("closed.pronoun", "speaker", tables.inventory);
+
 function leafOf(surface: string, tables: ClassifyTables): string {
   return morphGlossLine(surface, tables).replace(/\.$/, "").trim();
 }

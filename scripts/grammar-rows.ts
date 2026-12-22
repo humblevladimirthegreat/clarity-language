@@ -889,6 +889,8 @@ function runRender(args: string[], write: boolean): boolean {
     const shown = stampProblems.slice(0, MAX_PRINTED * 2);
     for (const p of shown) console.error(p);
     if (shown.length < stampProblems.length) console.error(`… ${stampProblems.length - shown.length} more line(s) in the list`);
+    const all = confirmAll(stampProblems);
+    if (all) console.error(all);
   }
   if (write || problems.length === 0) {
     console.log(`grammar-rows --render: ${blocks} block(s) and ${badges} badge(s) on ${targets.length} page(s), ${write ? `${written} page(s) written` : "up to date"}, ${missing} missing${offNote}`);
@@ -925,8 +927,19 @@ function stampedBlock(rel: string, stampLine: string, run: GitRun = gitRaw): str
 /** A page's stamp findings: each stamp line that does not parse, and each block whose rows no longer match its stamp, with its comparison. */
 function stampFindings(rel: string, markdown: string, blocks: readonly Block[], run: GitRun = gitRaw): string[] {
   const out = badStampLines(markdown).map((l) => `${rel}: not a stamp line, which only the tool writes: ${l}`);
-  for (const stale of staleStamps(markdown, blocks)) out.push(...stampReport(rel, markdown, stale, stampedBlock(rel, stale.stampLine, run)), `  confirm: npm run grammar-rows -- --confirm ${basename(rel)}#${blockSite(stale.block.anchor).id}`);
+  for (const stale of staleStamps(markdown, blocks)) out.push(...stampReport(rel, markdown, stale, stampedBlock(rel, stale.stampLine, run)), `${CONFIRM_LINE}${basename(rel)}#${blockSite(stale.block.anchor).id}`);
   return out;
+}
+
+const CONFIRM_LINE = "  confirm: npm run grammar-rows -- --confirm ";
+
+/**
+ * One line naming every stale section of {@link stampFindings}' lines, ready to paste, since the printed detail is
+ * capped; empty when none is stale. It is not a stale stamp's line (`STAMP_KEY` in scripts/lib/changed-scope.ts).
+ */
+export function confirmAll(stampLines: readonly string[]): string {
+  const ids = [...new Set(stampLines.filter((l) => l.startsWith(CONFIRM_LINE)).map((l) => l.slice(CONFIRM_LINE.length)))];
+  return ids.length ? `confirm (${ids.length}): npm run grammar-rows -- --confirm ${ids.join(" ")}` : "";
 }
 
 /**

@@ -211,8 +211,8 @@ describe("lintAgebenSpans", () => {
       return used;
     };
     const hook = trace("`A am B`");
-    assert.ok(hook.has("hook.am"));
-    assert.ok(![...hook].some((id) => id.startsWith("hook.") && id !== "hook.am"));
+    assert.ok(hook.has("hook.addOpen"));
+    assert.ok(![...hook].some((id) => id.startsWith("hook.") && id !== "hook.addOpen"));
     assert.ok(trace("`#Nx…`").has("word.xFamily.numeric"));
     assert.ok(trace("`+e-mx…`").has("word.xFamily.numeric"));
     assert.equal(lintAgebenSpans("`d[…`", tables)[0]?.kind, "template");

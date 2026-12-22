@@ -139,12 +139,12 @@ function indexesAt(slots: FrameSlots, position: string | undefined): number[] {
 
 /**
  * The `hinge` family's frame realizer (frames.ts): a hinge, kept by index until the hinges it stacks with are known, in
- * the position its row names. Every hinge key reads one row, `overlay.ohem.th`'s `preferSlot` (causation.md#if: the
+ * the position its row names. Every hinge key reads one row, `overlay.if.th`'s `preferSlot` (causation.md#if: the
  * hinges, after the outcome), since the hinges that stack are written together.
  */
 export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (!isHinge(frame)) return false;
-  indexesAt(slots, preferOf("overlay.ohem.th").preferSlot).push(index);
+  indexesAt(slots, preferOf("overlay.if.th").preferSlot).push(index);
   return true;
 }
 

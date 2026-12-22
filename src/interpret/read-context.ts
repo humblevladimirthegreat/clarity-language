@@ -21,11 +21,12 @@ import type {
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { defaultFormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory, jobOfFormIn } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { extraNounCode, hookCode } from "../parse/hook-members.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -179,8 +180,8 @@ function spanValues(word: LexWord): Record<string, string> {
 }
 
 /**
- * A word's values. A join-relation's job comes from the inventory of `tables`; with no tables it has no job and gives
- * its overlay's gloss, as any other overlay does.
+ * A word's values. A join-relation gives its overlay's job (`LexOverlay.job`), any other overlay its gloss. `tables`
+ * is read by no value now; its callers still pass it.
  */
 export function wordValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
@@ -189,7 +190,7 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   if (family.kind === "joinMarker") {
     values["series"] = family.series;
     // A hooked join's or restrictor's hook: which relation to the landmark bounds it (hooked-joins.md#hooked-joins).
-    if (family.hook) values["hook"] = family.hook;
+    if (family.hook) values["hook"] = hookCode(family.hook);
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
@@ -200,13 +201,11 @@ export function wordValues(word: LexWord, tables: ClassifyTables | undefined): R
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
-  // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values["series"] = family.form.slice(0, -endingCode(word.ending).length);
+  // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges), from its code (hook-members.ts); its ending is `ending`.
+  if (family.kind === "hook" && word.ending) values["series"] = hookCode(family.members).slice(0, -endingCode(word.ending).length);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
-  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a join-relation's job by
-  const job = word.overlay?.kind === "join_relation" && tables ? jobOfForm(tables.inventory, "overlay.joinRelation", word.overlay.senseForm) : undefined;
-  if (job) values["job"] = job;
+  if (word.overlay?.kind === "join_relation") values["job"] = word.overlay.job;
   else if (word.overlay) values["gloss"] = word.overlay.gloss;
   if (word.ending && family.kind !== "say") values["ending"] = word.ending;
   // A plural `-x` on the word (plurality.md#associative).
@@ -468,15 +467,15 @@ const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "
  */
 export function builtValues(word: LexWord): Record<string, string> {
   const fused = word.hookCompound ?? (word.family.kind === "hookCompound" ? word.family : undefined);
-  if (fused) return { built: "hookCompound", hook: fused.hook };
+  if (fused) return { built: "hookCompound", hook: extraNounCode(fused.hook) };
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
   if (family.part) values["part"] = family.part;
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
-  if (family.hook) values["hook"] = family.hook;
-  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${family.stemHook.hook}`;
+  if (family.hook) values["hook"] = extraNounCode(family.hook);
+  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${extraNounCode(family.stemHook.hook)}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");

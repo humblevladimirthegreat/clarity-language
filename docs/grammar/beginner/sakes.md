@@ -383,7 +383,7 @@ Without mid-word `th`{data-form=form.roleLetter.stance}, the root keeps its ever
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #personal-possession | rows 6f87d5769026 | prose 49a6410aa346 | confirmed by agent 2026-12-17, prose changed
+stamp: #personal-possession | rows d0988b88e905 | prose 49a6410aa346 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form wunam = autonomy | job autonomy | set overlay.sake
 form wuwam = competence | job competence | set overlay.sake
@@ -401,8 +401,8 @@ row overlay.sake.w | word | allowed | each member of overlay.sake
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
   accept: zobeval wuwatham goyom.
   teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom. ; zedudal wodetham gohamul.
-row overlay.oyom.g | word | allowed
-  slot: g root oyom {overlay.stimulus}
+row overlay.stimulus.g | word | allowed
+  slot: g root stimulus {overlay.stimulus}
   reads: frame:sake | family sake | reach noun | key overlay:stimulus:g
   also cites: sakes.md#personal-possession, sakes.md#personal-possession, sakes.md#personal-possession
   accept: zewal goyom.

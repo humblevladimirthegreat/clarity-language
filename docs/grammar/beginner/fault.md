@@ -28,18 +28,18 @@ Inbound links: npm run page-refs -- fault.md
 ### Fault {#fault}
 <!-- Agent summary: the ending on the *because* hinge says how much you claim about the reason. `thahum` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): plain cause, no fault claimed, the ordinary case. `thahul` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}): fault = the reason broke a rule and whoever acted could have done otherwise (both needed). `thahur` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): one share among others (*partly because*). Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.` The endings keep their traits (knowing#ending-traits), graded on this hinge: pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the firmest claim (fault), open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} plain cause, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} one share (an unnamed member among other reasons). Thing or circumstance → a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`zazozon vudurul thahur blerulal.`), no person to blame; after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. Cause is something a person did → the act goes in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*). Could not have done otherwise (slipped, never told the rule) → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. Hindsight makes an outcome look avoidable → ask whether it was before `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, for your own acts too. Unsure whether there was fault → `thahum` (#when-unsure). Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fault | rows afd88e43386e | prose fc87eeadbe74 | confirmed by agent 2026-12-16, prose changed
+stamp: #fault | rows eb005f52a0f0 | prose 2a8f8449766e | confirmed by agent 2026-12-21, prose changed
 rows: 2 (src/grammar/causation/because.ts)
 form thahul = because.fault | job becauseFault | set overlay.clauseHinge
 form thahur = because.share | job becauseShare | set overlay.clauseHinge
-row overlay.ahul.th | word | allowed
-  slot: th root ahul {overlay.clauseHinge}
+row overlay.becauseFault.th | word | allowed
+  slot: th root becauseFault {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one, fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault, because-and-iff.md#closed-hinges
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
   teach: zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thomam thahul blarl zalazun vezuyol. ; zazozon vudurul thahul blalazun. ; zazozon vudurul thahul blerulal.
-row overlay.ahur.th | word | allowed
-  slot: th root ahur {overlay.clauseHinge}
+row overlay.becauseShare.th | word | allowed
+  slot: th root becauseShare {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:th
   also cites: fault.md#fault, fault.md#fault, fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahur blarl zalazun vezuyol.

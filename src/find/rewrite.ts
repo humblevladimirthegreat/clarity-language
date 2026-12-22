@@ -21,6 +21,7 @@ import {
 } from "./query.js";
 import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
 import { endingCode } from "../parse/ending-jobs.js";
+import { extraNounCode, hookCode } from "../parse/hook-members.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
 export type MapField = (typeof MAP_FIELDS)[number];
@@ -165,16 +166,17 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
     let at = prefix.length;
     const series = seriesLetters(family.series);
     if (family.hook) {
-      const written = writtenHookForm(family.hook);
+      const hook = hookCode(family.hook);
+      const written = writtenHookForm(hook);
       if (raw.slice(at, at + written.length) !== written || raw[at + written.length] !== "x") {
         if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
           failed = true;
         }
-        if (mapped(maps, "form", family.hook) && mapped(maps, "form", family.hook) !== family.hook) {
+        if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
           failed = true;
         }
       } else {
-        need("form", family.hook, at, written);
+        need("form", hook, at, written);
         at += written.length + 1;
       }
     }
@@ -186,31 +188,34 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
   }
 
   if (family.kind === "hook") {
-    const at = raw.indexOf(family.form);
-    need("form", family.form, at, family.form);
+    const form = hookCode(family.members);
+    const at = raw.indexOf(form);
+    need("form", form, at, form);
   }
 
   if (family.kind === "hookCompound") {
     const at = prefix.length + family.leftRoot.length + endingCode(family.leftEnding).length;
-    if (raw.slice(at, at + family.hook.length) === family.hook) {
-      need("form", family.hook, at, family.hook);
-    } else if (mapped(maps, "form", family.hook) && mapped(maps, "form", family.hook) !== family.hook) {
+    const hook = extraNounCode(family.hook);
+    if (raw.slice(at, at + hook.length) === hook) {
+      need("form", hook, at, hook);
+    } else if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
       failed = true;
     }
   }
 
   if (family.kind === "x" && family.hook) {
-    const written = writtenHookForm(family.hook);
+    const hook = extraNounCode(family.hook);
+    const written = writtenHookForm(hook);
     const at = prefix.length;
     if (raw.slice(at, at + written.length) === written) {
-      need("form", family.hook, at, written);
-    } else if (mapped(maps, "form", family.hook) && mapped(maps, "form", family.hook) !== family.hook) {
+      need("form", hook, at, written);
+    } else if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
       failed = true;
     }
   }
 
   if (word.hookCompound && family.kind !== "hookCompound") {
-    const hook = word.hookCompound.hook;
+    const hook = extraNounCode(word.hookCompound.hook);
     const at = raw.lastIndexOf(hook);
     if (at >= 0) need("form", hook, at, hook);
   }

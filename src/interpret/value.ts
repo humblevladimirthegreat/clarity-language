@@ -20,6 +20,7 @@ import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
+import { memberCode, type MemberJob } from "../parse/set-jobs.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
@@ -245,17 +246,45 @@ export function against(value: NumberValue, end: End): number | undefined {
  * has no value or the kinds do not order. A question's fit to a `within` fact is decided here too.
  */
 export function inRange(value: NumberValue, range: Range): boolean | undefined {
-  const hook = range.hook.replace(/[lmr]$/, "");
-  if (!["oe", "ao", "ue", "uo", "ua"].includes(hook)) return undefined;
+  const keeps = RANGE_KEEPS.get(range.hook);
+  if (keeps === undefined) return undefined;
   const { first, second } = range;
   // An end with no value (`growal`, open-ranges.md) does not order.
   const ends = first.infinite ? first.infinite : second.infinite ? -second.infinite : first.value && second.value ? compareValues(first.value, second.value) : undefined;
   const a = against(value, first);
   const b = against(value, second);
   if (ends === undefined || a === undefined || b === undefined) return undefined;
-  const firstIn = hook !== "uo";
-  const secondIn = hook === "oe" || hook === "ao" || hook === "ua";
+  const firstIn = keeps !== "neither";
+  const secondIn = keeps === "both" || keeps === "outside";
   const [lo, loIn, hi, hiIn] = ends <= 0 ? [a, firstIn, b, secondIn] : [b, secondIn, a, firstIn];
   const between = (lo > 0 || (lo === 0 && loIn)) && (hi < 0 || (hi === 0 && hiIn));
-  return hook === "ua" ? !between : between;
+  return keeps === "outside" ? !between : between;
 }
+
+/** Which ends a range hook keeps: both, the end said first only, neither, or only what lies outside. */
+type RangeKeeps = "both" | "first" | "neither" | "outside";
+
+/** The range hooks by member, each with a concrete, fuzzy and point-back form (ranges.md#ranges). */
+const RANGE_EXTRA_NOUN: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] = [
+  ["toward", "both"],
+  ["inTheDirectionOf", "both"],
+  ["using", "both"],
+  ["by", "both"],
+  ["through", "first"],
+  ["byWayOf", "first"],
+  ["against", "neither"],
+  ["contraryTo", "neither"],
+  ["outOf", "outside"],
+  ["outFromAmong", "outside"],
+];
+const RANGE_POINT_BACK: readonly [MemberJob<"parser.RANGE_MEMBER_CONSTRUCTIONS">, RangeKeeps][] = [
+  ["towardThere", "both"],
+  ["withIt", "both"],
+  ["throughThere", "first"],
+  ["againstThere", "neither"],
+  ["outOfThere", "outside"],
+];
+const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map([
+  ...RANGE_EXTRA_NOUN.map(([job, keeps]) => [memberCode("parser.HOOK_EXTRA_NOUN", job), keeps] as const),
+  ...RANGE_POINT_BACK.map(([job, keeps]) => [memberCode("parser.RANGE_MEMBER_CONSTRUCTIONS", job), keeps] as const),
+]);

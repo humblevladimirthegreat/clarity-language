@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { BADGE_END, BADGE_START } from "../src/grammar/trait-badge.js";
 import { NO_CITE } from "../src/grammar/render.js";
-import { ArgError, badgeDrift, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run } from "./grammar-rows.ts";
+import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, run } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -83,6 +83,18 @@ describe("grammar-rows --render", () => {
     const isMeta = (page: string) => page === "solver.md";
     const off = [{ anchor: NO_CITE }, { anchor: "solver.md#rows" }, { anchor: "gone.md#lost" }];
     assert.deepEqual(lostBlocks(off, ["clause.md#no-such-heading"], isMeta), ["gone.md#lost", "clause.md#no-such-heading"]);
+  });
+
+  it("names every stale section in one confirm line, once each", () => {
+    const lines = [
+      "docs/grammar/intermediate/as-of.md#as-of (src/grammar/as-of.ts): the rows changed since the stamp",
+      "  confirm: npm run grammar-rows -- --confirm as-of.md#as-of",
+      "docs/grammar/beginner/causation.md#if (src/grammar/if.ts): the rows changed since the stamp",
+      "  confirm: npm run grammar-rows -- --confirm causation.md#if",
+      "  confirm: npm run grammar-rows -- --confirm as-of.md#as-of",
+    ];
+    assert.equal(confirmAll(lines), "confirm (2): npm run grammar-rows -- --confirm as-of.md#as-of causation.md#if");
+    assert.equal(confirmAll(["docs/grammar/p.md: not a stamp line, which only the tool writes: x"]), "");
   });
 
   it("refuses to write a grammar file", () => {

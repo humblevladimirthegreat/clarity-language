@@ -216,7 +216,7 @@ A hooked join goes wherever a join with its role letter goes. A plain `/b/` one 
 ### Point back (hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) {#hooked-joins-point-back}
 <!-- Agent summary: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before `x`{data-form=form.roleLetter.joiner} and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`). The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it. `oe`{data-form=parser.JOIN_SERIES.equal-rank}, `ua`{data-form=parser.JOIN_SERIES.everything-but}, `uo`{data-form=parser.JOIN_SERIES.rank/less} take no `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} here: on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set. Carry: the one rule of in-clause-hooks#hook-resume (the latest landmark of the hook's kind), linked; every landmark is of a hooked join's kind, as of a free hook's = a free hook's landmark, any other hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, or an earlier hooked join's landmark, which a later free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes too (after `zexual blohahal vezuvel.`, the `er` of `zalazun vehohel er.` = the house); the latest one counts (`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zerxual vezuvel.` → there = the school). A hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark already in play; every other hooked join needs its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. A goodbye takes the landmarks out of play, for a hooked join's `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as for a free hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: after one, a hooked join with `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} needs a landmark named since, and until then it is not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hooked-joins-point-back | rows ab64af250759 | prose cfa984d93ca5 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #hooked-joins-point-back | rows 5ca79961f761 | prose cfa984d93ca5 | confirmed by agent 2026-12-22, prose unchanged
 rows: 5 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
@@ -226,7 +226,7 @@ row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.
 row hookedJoinPointBack | word | open | rejects hookedJoinPointBack
-  slot: vowels a|ao|e|u|ue|o|ae +rx
+  slot: vowels in|using|at|from|through|for|on +rx
   note: Those hooks' **-r** is a range.
   also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.

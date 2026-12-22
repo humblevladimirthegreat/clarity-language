@@ -9,7 +9,7 @@ export const grammar = {
     // ---- the channels (evidentiality.md#evidentiality, #evidence-strength; knowing.md#live-vs-memory) ----
     {
       // All 21 members of `overlay.evidential`: the seven channels and their `-l` / `-r` strengths, LIVE and MEMORY
-      // (`overlay.ugem.th`, `overlay.evum.th`, anchored on knowing.md) included.
+      // (`overlay.live.th`, `overlay.memory.th`, anchored on knowing.md) included.
       id: "overlay.evidential.th",
       shape: "word",
       slots: [{ letters: ["th"], set: "overlay.evidential" }],

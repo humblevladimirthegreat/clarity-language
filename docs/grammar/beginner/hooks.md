@@ -253,7 +253,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 98146a6f81b9 | prose 8c753f797cd4 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #discourse-hooks | rows 19022ded8d40 | prose 8c753f797cd4 | confirmed by agent 2026-12-22, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -273,7 +273,7 @@ form ael = for example | job instance | set closed.discourseHook
 form aem = for example, among others | job instanceOpen | set closed.discourseHook
 row sentence.leftEdge.Hook | placement | allowed
   slot: {closed.discourseHook}
-  template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root yem {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
+  template: [sentence] (((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* (polar:{closed.polar} - root wonder {closed.polar}) (((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))*) | ((((call:y - act - {closed.polar}) | (detail:w* hook:{closed.discourseHook})))* ((act:act)){0,2} ((detailAfterAct:w* hookAfterAct:{closed.discourseHook}))*)) body:…*
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
@@ -302,14 +302,14 @@ row sentence.hookUnit.SecondHook | placement | allowed
 row hook | word | allowed | each member of closed.discourseHook
   slot: {closed.discourseHook}
   depends on: none
-  reads: link | edge edge:hook | job from the word's row | to by member ar:sentenceBefore, or:sentenceBefore, er:sentenceBefore
+  reads: link | edge edge:hook | job from the word's row | to by member addToEarlier:sentenceBefore, restate:sentenceBefore, backToMain:sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own
   also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, hooks.md#discourse-hooks, hooks.md#discourse-hooks, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse
   accept: zahelan veruvol. {member} zalazun vowurol.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
-row hook.el | word | allowed
-  slot: root el {closed.discourseHook}
+row hook.replace | word | allowed
+  slot: root replace {closed.discourseHook}
   depends on: priorSentence
   reads: link | edge edge:hook | job:replace | to sentenceBefore
   compare: bySpelling
@@ -317,8 +317,8 @@ row hook.el | word | allowed
   also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: zalazun vezuvel. el zazozon vowurol.
   teach: zalazun vezuvel. el zazozon vowurol. ; zazozon vowurol. el zalazun vezuvel.
-row hook.em | word | allowed
-  slot: root em {closed.discourseHook}
+row hook.replaceOpen | word | allowed
+  slot: root replaceOpen {closed.discourseHook}
   depends on: priorSentence
   reads: link | edge edge:hook | job:replaceOpen | to sentenceBefore
   compare: bySpelling
@@ -326,8 +326,8 @@ row hook.em | word | allowed
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. em zazozon vowurol.
   teach: zalazun vezuvel. em zazozon vowurol.
-row hook.ul | word | allowed
-  slot: root ul {closed.discourseHook}
+row hook.except | word | allowed
+  slot: root except {closed.discourseHook}
   depends on: priorSentence
   reads: link | edge edge:hook | job:except | to sentenceBefore
   compare: bySpelling
@@ -335,8 +335,8 @@ row hook.ul | word | allowed
   also cites: discourse-hooks.md#discourse, hooks.md#discourse-hooks
   accept: zahelan veruvol. ul zazozon vowurol.
   teach: zuvayal vowurol. ul zalazun vowurol vul.
-row hook.um | word | allowed
-  slot: root um {closed.discourseHook}
+row hook.exceptOpen | word | allowed
+  slot: root exceptOpen {closed.discourseHook}
   depends on: priorSentence
   reads: link | edge edge:hook | job:exceptOpen | to sentenceBefore
   compare: bySpelling
@@ -344,8 +344,8 @@ row hook.um | word | allowed
   also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. um zazozon vowurol.
   teach: zuvayal vowurol. um zalazun vowurol vul.
-row hook.ur | word | allowed
-  slot: root ur {closed.discourseHook}
+row hook.dropLast | word | allowed
+  slot: root dropLast {closed.discourseHook}
   depends on: priorSentence
   reads: link | edge edge:hook | job:dropLast | to sentenceBefore
   compare: bySpelling
@@ -355,7 +355,7 @@ row hook.ur | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #discourse-hooks | rows fac461366c4a | prose 8c753f797cd4 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
@@ -547,11 +547,11 @@ With two landmarks before `blul`, you deny both, as with any `u`{data-form=parse
 ### Since, while, at the moment when (a hook on a time) {#since}
 <!-- Agent summary: *since* (from a starting point, and still true now) = `ul` *from* with a time in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon vehohel ul blozulul.` = has been sitting since the thunderstorm). `halam` *after* only places the event later (`zazozon vehohel halam blozulul.`). One rule when the time is an event: a hook that has a time reading takes the stand-in `blarl`, and the sentence after it names the time: `ul blarl` since, `el blarl` at the moment when, `al blarl` while / during (`zazozon vowurol ul blarl zalazun vezuvel.`, `zazozon vehohel al blarl zalazun vowurol.`). The pair goes after the main clause, because the sentence after `blarl` runs to the period; as a short answer, the pair and the event can stand alone. `ol` has no time reading and takes no `blarl`; without `blarl`, a hook takes a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun, or `blar` to ask, never a sentence. *Since* meaning *because* = `thahum blarl`. Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo: leave the starting point behind. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #since | rows a12e7e8ab06b | prose 8dc64c7a53a3 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #since | rows ea001dc32c60 | prose 8dc64c7a53a3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root and, except hook vowels a|e|oe -m + standIn root and]
+  partner: after standIn [forbidden, adjacent, except hook vowels in|through|at|from|toward -l + standIn root and, except hook vowels in|at|toward -m + standIn root and]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time

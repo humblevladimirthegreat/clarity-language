@@ -329,7 +329,7 @@ export const grammar = {
     {
       id: "link.addressees",
       shape: "predicate",
-      slots: [{ set: "closed.pronoun", root: "awanx" }],
+      slots: [{ set: "closed.pronoun", root: "youAll" }],
       predicate: "buildHeadTerm",
       reads: {
         class: "link",
@@ -356,7 +356,7 @@ export const grammar = {
     {
       id: "word.softWe",
       shape: "word",
-      slots: [{ letters: ["z", "d", "b"], root: "aya", endings: ["abstract"], plural: false }],
+      slots: [{ letters: ["z", "d", "b"], set: "closed.pronoun", root: "softWe" }],
       reads: {
         class: "label",
         classKey: "word:softWe",

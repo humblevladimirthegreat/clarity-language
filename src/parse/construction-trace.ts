@@ -21,10 +21,12 @@ import { gradesRestrictor } from "./mark-context.js";
 import { ENDING } from "./ending-jobs.js";
 import { jobsBySeries, SERIES } from "./series-jobs.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
+import { extraNounMembers, hookMemberName, type HookMembers } from "./hook-members.js";
+import { invariant } from "../assert.js";
 
-/** `overlay.<sense_form>.<pos>` for one lexicon-overlays.csv row. */
-export function overlayConstructionId(overlay: { senseForm: string; pos: string }): string {
-  return `overlay.${overlay.senseForm}.${overlay.pos}`;
+/** `overlay.<job>.<pos>` for one lexicon-overlays.csv row: its job, so a trade of the sense forms moves no id. */
+export function overlayConstructionId(overlay: { job: string; pos: string }): string {
+  return `overlay.${overlay.job}.${overlay.pos}`;
 }
 
 function isCstNode(element: CstElement): element is CstNode {
@@ -131,7 +133,7 @@ function xFeatures(word: LexWord, family: XFamily): string[] {
   if (family.xFamily === "role") roleFeatures(word, family, ids);
   // A hook prefix teaches its hook, and any label reach after the stem (hook-compounds.md#hook-prefixes).
   if (family.xFamily === "hookPrefix") {
-    if (family.hook) ids.push(`hook.${family.hook}`);
+    if (family.hook) ids.push(`hook.${hookMemberName(extraNounMembers(family.hook))}`);
     if (family.reachVowel) ids.push(`scope.vowel.${family.reachVowel}`);
   }
   if (family.xFamily === "pointer") pointerFeatures(word, family, ids);
@@ -163,7 +165,7 @@ function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "join
 /** Per-form features of a family whose forms are taught in different sections. */
 function featureConstructions(word: LexWord): string[] {
   const { family } = word;
-  if (word.hookCompound) return [`hook.${word.hookCompound.hook}`];
+  if (word.hookCompound) return [`hook.${hookMemberName(extraNounMembers(word.hookCompound.hook))}`];
   if (family.kind === "number") {
     const ids = numberFeatures(family.stem);
     if (family.writingEndingMark) ids.push(`number.writingMark.${family.writingEndingMark}`);
@@ -177,8 +179,9 @@ function featureConstructions(word: LexWord): string[] {
     if (family.bracket === "<") ids.push("word.family.foreign");
     return ids;
   }
-  if (family.kind === "hook") return [`hook.${family.form}`];
-  if (family.kind === "hookCompound") return [`hook.${family.hook}`];
+  // A hook's id names its member's job (`hook.add` for `al`, hook-members.ts `hookMemberName`), never its letters.
+  if (family.kind === "hook") return [`hook.${hookMemberName(family.members)}`];
+  if (family.kind === "hookCompound") return [`hook.${hookMemberName(extraNounMembers(family.hook))}`];
   if (family.kind === "joinMarker" && !word.overlay) return joinMarkerFeatures(word, family);
   return [];
 }
@@ -549,7 +552,7 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
  * `tables` name the act words.
  */
 export function addReadingConstructions(result: ParseResult, tables: ClassifyTables, out: Set<string>, cite = false): void {
-  const rangeMembers = new Set<string>();
+  const rangeMembers = new Map<string, HookMembers["range"]>();
   const otherHookForms = new Set<string>();
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
@@ -603,9 +606,9 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
         for (const units of lists) {
           for (const u of units) {
             if (u.kind !== "hook" || u.word.family.kind !== "hook") continue;
-            const form = u.word.family.form;
-            if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.add(form);
-            else otherHookForms.add(form);
+            const { members } = u.word.family;
+            if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.set(hookMemberName(members), members.range);
+            else otherHookForms.add(hookMemberName(members));
           }
         }
       }
@@ -624,8 +627,10 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
   });
   // A range hook on -r between same-role words is a range member (ranges.md#ranges), not the point-back the
   // same spelling makes with nothing on its right; keep the form's own `hook.*` only when the sentence also uses it that way.
-  for (const form of rangeMembers) {
-    out.add(`rangeMember.${form}`);
-    if (!otherHookForms.has(form)) out.delete(`hook.${form}`);
+  // Both ids name the hook's member by job: `rangeMember.<range job>` (`towardThere` for `oer`) and `hook.<name>`.
+  for (const [name, range] of rangeMembers) {
+    invariant(range !== undefined, `a range hook on -r in no range set: hook.${name}`);
+    out.add(`rangeMember.${range}`);
+    if (!otherHookForms.has(name)) out.delete(`hook.${name}`);
   }
 }

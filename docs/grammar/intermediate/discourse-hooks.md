@@ -145,26 +145,20 @@ Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleep
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao`{data-form=form.vowelSeries.openBack} ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae`{data-form=form.vowelSeries.openFront} ≈ add one sample). With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. Inside a clause, *such as* = `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-discourse | rows e51ddcc6ea66 | prose 88a59f124efe | confirmed by agent 2026-12-21, prose unchanged
+stamp: #stacked-discourse | rows 118d879e6162 | prose 88a59f124efe | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/hooks/discourse.ts)
-form oe
-form ua
-form uo
-form ue
-form ao
-form ae
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
-  slot: root oe job discourse ; root ua job discourse ; root uo job discourse ; root ue job discourse ; root ao -r job discourse ; root ae -r job discourse
+  slot: vowels toward job discourse ; vowels outOf job discourse ; vowels against job discourse ; vowels through job discourse ; vowels using -r job discourse ; vowels on -r job discourse
   at: leftEdge, afterJoin, afterLinker
   accept: zazozon vezuvel. aol zalazun vezuvel.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zuvayal vowurol. ael zalazun vowurol. ; aem zalazun vowurol
   reject: oel zalazun vezuvel.
 row reserved.discourseStackedR | placement | open | rejects hookDiscourseStack
-  slot: root ao -r ; root ae -r ; root oe -r ; root ua -r ; root uo -r
+  slot: vowels using -r ; vowels on -r ; vowels toward -r ; vowels outOf -r ; vowels against -r
   note: Extra-noun point-back is assigned; as sentence glue they have no guess (*For example, anyway?* *In fact, as I said?*).
   reject: aor zazozon vowurol.
 row reserved.discourseZoneHooks | placement | open | rejects hookDiscourseStack
-  slot: root oe -l|m|n ; root ua -l|m|n ; root ue -l|m|n ; root uo -l|m|n
+  slot: vowels toward -l|m|n ; vowels outOf -l|m|n ; vowels through -l|m|n ; vowels against -l|m|n
   note: *Toward*, *out of*, *through* and *against* give no guessable sentence-to-sentence glue.
   reject: oel zalazun vezuvel.
 -->

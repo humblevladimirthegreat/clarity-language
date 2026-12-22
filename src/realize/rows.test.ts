@@ -6,6 +6,8 @@ import { describe, it } from "node:test";
 import { grammar as hooksDiscourse } from "../grammar/hooks/discourse.js";
 import { grammar as joinsRelations } from "../grammar/joins/relations.js";
 import { grammar as knowingHolder } from "../grammar/knowing/holder.js";
+import { membersOf } from "../grammar/sets.generated.js";
+import { memberOfCode } from "../parse/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
 import { type PreferRow, preferOf, preferRows, preferRowsOf, withPreferRows } from "./rows.js";
 
@@ -68,7 +70,8 @@ describe("realizer rows: rows given whole", () => {
     const setRow = rowIn(joinsRelations, "overlay.joinRelation.h");
     const prefer = rowIn(joinsRelations, "token.joinRelationH").prefer!;
     const file: GrammarFile = { file: "test.ts", constructions: [{ ...setRow, prefer }] };
-    const members = ["aen", "an", "aon", "en", "oen", "on", "uan", "uen", "un", "uon"];
+    // Each member row's id names its job (`overlay.include.h`), in the set's order.
+    const members = membersOf("overlay.joinRelation").map((code) => memberOfCode("overlay.joinRelation", code));
     assert.deepEqual(
       preferRowsOf([file]),
       members.map((member) => ({ id: `overlay.${member}.h`, prefer })),

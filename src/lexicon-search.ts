@@ -107,8 +107,8 @@ export type OverlayRow = {
   mnemonic: string;
   /** Home section (`page.md#heading-id`) that teaches this overlay. */
   anchor: string;
-  /** The job id the reader gives this sense, where its row has one (join-relations: one per series, shared by `g` and `h`). */
-  job?: string;
+  /** The sense's job in its overlay set (`clues`; a join relation's is one per series, shared by `g` and `h`): what a reader and a construction id name. */
+  job: string;
 };
 
 export { parseCompoundCsv, type CompoundRow } from "./lexicon-compounds.js";
@@ -137,7 +137,7 @@ const OVERLAY_HEADERS = [
   "mnemonic",
   "anchor",
 ] as const;
-/** Optional last overlay column: the job id the reader gives the sense (join-relations). */
+/** Last overlay column: the sense's job in its overlay set. */
 const OVERLAY_JOB_HEADER = "job";
 
 /** PoS prefixes (single letters plus `th`) used when a query is a full spelled word. */
@@ -420,6 +420,9 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
       throw new Error(`Overlay ${senseForm} + ${pos} is missing anchor`);
     }
     const job = (row[OVERLAY_JOB_HEADER] ?? "").trim();
+    if (!job) {
+      throw new Error(`Overlay ${senseForm} + ${pos} is missing job`);
+    }
 
     overlays.push({
       senseForm,
@@ -430,7 +433,7 @@ export function parseOverlayCsv(text: string): OverlayRow[] {
       definition: (row["definition"] ?? "").trim(),
       mnemonic: (row["mnemonic"] ?? "").trim(),
       anchor,
-      ...(job ? { job } : {}),
+      job,
     });
   }
 

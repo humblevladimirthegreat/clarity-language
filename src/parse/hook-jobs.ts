@@ -17,16 +17,17 @@
  * - `zone`: `uom` + a `/th/` stance it holds as the opposing zone (contrary-to.md#contrary-to-stance).
  */
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
-import { codeInventory } from "./word-codes.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import { jobOfFormIn, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
 import { formSet } from "./series.js";
+import type { MemberJob } from "./set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
+import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -66,15 +67,14 @@ export function spanEndpointKind(word: LexWord | undefined, inventory: FormInven
   return spanEndpointKinds(inventory)[word.family.stem.marker];
 }
 
-/** Range hook vowels (ranges.md#ranges): with `-r` these stand for one value (open-ranges.md#named-ranges). */
+/** Range hook vowels (ranges.md#ranges), the `parser.SPAN_VOWELS` set the grammar sets list; a range hook is found by its column (`isSpanHook`). */
 export const spanVowels = formSet("parser.SPAN_VOWELS");
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  // A hook's form is its code (`hookShape`, classify.ts): a member that spells a range hook in the default inventory is
-  // one wherever a trade puts it.
-  return spanVowels(codeInventory()).has(word.family.form.slice(0, -1));
+  // A hook's column (hook-members.ts `hookParts`): a member of a range hook's column is one wherever a trade puts it.
+  return SPAN_COLUMN_SET.has(hookParts(word.family.members).column);
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
@@ -125,10 +125,15 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
   }
 }
 
-/** The hook's vowels, without its ending (`oel` → `oe`). */
-function hookVowels(word: LexWord): string | undefined {
-  return word.family.kind === "hook" ? word.family.form.slice(0, -1) : undefined;
+/** A hook word's member of `parser.HOOK_EXTRA_NOUN` (hook-members.ts); undefined on any other word. */
+function extraNounMember(word: LexWord): MemberJob<"parser.HOOK_EXTRA_NOUN"> | undefined {
+  return word.family.kind === "hook" ? word.family.members.extraNoun : undefined;
 }
+
+/** The *to* hooks that close a *from … to* unit (`closesFromTo`), on **-l** and **-m**. */
+const FROM_TO_ENDS: ReadonlySet<MemberJob<"parser.HOOK_EXTRA_NOUN">> = new Set(["toward", "inTheDirectionOf"] as const);
+/** The *from* hooks that open a *from … to* unit (`closesFromTo`), on **-l** and **-m**. */
+const FROM_TO_STARTS: ReadonlySet<MemberJob<"parser.HOOK_EXTRA_NOUN">> = new Set(["from", "awayFrom"] as const);
 
 /**
  * `oel` + `/b/` right after an `ul` extra noun closes one *from … to* unit, not a range (digit-strings.md#time):
@@ -139,7 +144,9 @@ function closesFromTo(units: Unit[], index: number): boolean {
   const from = units[index - 2];
   if (unit?.kind !== "hook" || from?.kind !== "hook" || !isBNoun(units[index - 1]) || !isBNoun(units[index + 1])) return false;
   const plain = (w: LexWord) => w.ending === ENDING.concrete || w.ending === ENDING.abstract;
-  return hookVowels(unit.word) === "oe" && plain(unit.word) && hookVowels(from.word) === "u" && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
+  const end = extraNounMember(unit.word);
+  const start = extraNounMember(from.word);
+  return end !== undefined && FROM_TO_ENDS.has(end) && plain(unit.word) && start !== undefined && FROM_TO_STARTS.has(start) && plain(from.word) && from.job === "extraNoun" && !from.onLeft;
 }
 
 /** A unit as a partner on the next unit reads it (`unitPartnerFound`): a noun phrase's level, and whether it is a landmark. */

@@ -35,7 +35,7 @@ describe("check-slots: slotMiss", () => {
   });
 
   it("reads a witness a member row shares with its set row as any member", () => {
-    const member = row([{ letters: ["th"], set: "overlay.evidential", root: "abel" }]);
+    const member = row([{ letters: ["th"], set: "overlay.evidential", root: "intuitionStrong" }]);
     assert.match(miss(member, "zazozon thugem vowurol.") ?? "", /holds no word/);
     assert.equal(miss(member, "zazozon thugem vowurol.", true), undefined);
   });
@@ -44,9 +44,9 @@ describe("check-slots: slotMiss", () => {
 describe("check-slots: sharedWitnesses", () => {
   it("gives each member row its set row's witnesses with no {member}, but a member row written out", () => {
     const set = row([{ set: "closed.pronoun" }], { id: "pro", eachMember: true, accept: ["z{member} vezuvel.", "zawan vezuvel."] });
-    const shared = sharedWitnesses([set, row([{ set: "closed.pronoun", root: "alen" }], { id: "pro.alen" })]);
-    assert.deepEqual([...(shared.get("pro.awan") ?? [])], ["zawan vezuvel."]);
-    assert.equal(shared.has("pro.alen"), false);
+    const shared = sharedWitnesses([set, row([{ set: "closed.pronoun", root: "topic" }], { id: "pro.topic" })]);
+    assert.deepEqual([...(shared.get("pro.listener") ?? [])], ["zawan vezuvel."]);
+    assert.equal(shared.has("pro.topic"), false);
   });
 });
 

@@ -45,7 +45,7 @@ function published(emoji: string, root: string, concrete: string, abstract = "",
 }
 
 function overlay(senseForm: string, gloss: string): OverlayRow {
-  return { senseForm, pos: "th", emoji: "", kind: "sake", gloss, definition: "", mnemonic: "", anchor: "x.md#y" };
+  return { senseForm, pos: "th", emoji: "", kind: "sake", gloss, definition: "", mnemonic: "", anchor: "x.md#y", job: "fixture" };
 }
 
 const data: LexiconData = {

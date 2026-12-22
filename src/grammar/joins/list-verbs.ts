@@ -2,7 +2,7 @@
 //
 // Two groups. The token row is the list verb word: a `/v/` word from the `list_verb` overlay rows (classify.ts reads
 // the overlay's kind as the reading `listVerb`; `token.listVerb` → `lexReading:listVerb`, classes.ts TOKEN_TABLE). The
-// set row over `overlay.listVerb` gives one row per sense form (`overlay.an.v`, as the parser names them), each with
+// set row over `overlay.listVerb` gives one row per sense form (`overlay.includes.v`, as the parser names them), each with
 // the overlay class key `overlay:list_verb:v`. No row holds the object: the parser takes a list verb with no `/d/`
 // phrase (`zazozon van.`), and no rule reads one.
 import type { GrammarFile } from "../types.js";
@@ -72,16 +72,16 @@ export const grammar = {
     },
   ],
   memberEnglish: [
-    { set: "overlay.listVerb", member: "an", form: "van", english: "includes / adds" },
-    { set: "overlay.listVerb", member: "en", form: "ven", english: "chooses (as the one choice)" },
-    { set: "overlay.listVerb", member: "aen", form: "vaen", english: "picks (more picks may follow)" },
-    { set: "overlay.listVerb", member: "un", form: "vun", english: "denies / refuses" },
-    { set: "overlay.listVerb", member: "uan", form: "vuan", english: "excludes" },
-    { set: "overlay.listVerb", member: "uen", form: "vuen", english: "bars (anything but)" },
-    { set: "overlay.listVerb", member: "on", form: "von", english: "prioritizes" },
-    { set: "overlay.listVerb", member: "aon", form: "vaon", english: "starts with" },
-    { set: "overlay.listVerb", member: "oen", form: "voen", english: "equates / ties" },
-    { set: "overlay.listVerb", member: "uon", form: "vuon", english: "deprioritizes" },
+    { set: "overlay.listVerb", member: "includes", form: "van", english: "includes / adds" },
+    { set: "overlay.listVerb", member: "chooses", form: "ven", english: "chooses (as the one choice)" },
+    { set: "overlay.listVerb", member: "picks", form: "vaen", english: "picks (more picks may follow)" },
+    { set: "overlay.listVerb", member: "denies", form: "vun", english: "denies / refuses" },
+    { set: "overlay.listVerb", member: "excludes", form: "vuan", english: "excludes" },
+    { set: "overlay.listVerb", member: "bars", form: "vuen", english: "bars (anything but)" },
+    { set: "overlay.listVerb", member: "prioritizes", form: "von", english: "prioritizes" },
+    { set: "overlay.listVerb", member: "startsWith", form: "vaon", english: "starts with" },
+    { set: "overlay.listVerb", member: "equates", form: "voen", english: "equates / ties" },
+    { set: "overlay.listVerb", member: "deprioritizes", form: "vuon", english: "deprioritizes" },
   ],
   prose: {
     judged: ["list-verbs.md"],

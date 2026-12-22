@@ -52,8 +52,8 @@ describe("addVerdicts", () => {
   });
 
   it("appends a cite to a folded group's member, found by the row's memberId", () => {
-    const group = `const rows = [{ id: "overlay.phasal.h", memberId: "overlay.{member}.h", members: { aver: { cite: [{ anchor: "a.md#x", quote: "q" }] } } }];\n`;
-    const result = addVerdicts("fixture.ts", group, { ...none, cites: new Map([["overlay.aver.h", [{ anchor: "a.md#y", quote: "r" }]]]) });
+    const group = `const rows = [{ id: "overlay.phasal.h", memberId: "overlay.{member}.h", members: { alreadyForNow: { cite: [{ anchor: "a.md#x", quote: "q" }] } } }];\n`;
+    const result = addVerdicts("fixture.ts", group, { ...none, cites: new Map([["overlay.alreadyForNow.h", [{ anchor: "a.md#y", quote: "r" }]]]) });
     assert.equal(result.source, group.replace(`quote: "q" }]`, `quote: "q" }, { anchor: "a.md#y", quote: "r" }]`));
     assert.deepEqual([result.cites, result.unfound], [1, []]);
   });

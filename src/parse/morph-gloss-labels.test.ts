@@ -5,6 +5,7 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
+import { hookMembersOfCode } from "./hook-members.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;
@@ -51,7 +52,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   it("an x word with a stance, hook or host no table holds throws", () => {
     const x = (fields: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
       word("x", { pos: "z", ending: "l", family: { kind: "x", leftRoots: [ROOT], ...fields }, ...extra });
-    assert.throws(() => xPieces(x({ xFamily: "hookPrefix", rightRoots: [ROOT], hook: "qqq" }), tables), /hook prefix/);
+    assert.throws(() => xPieces(x({ xFamily: "hookPrefix", rightRoots: [ROOT], hook: "qqq" }), tables), /qqq/);
     assert.throws(() => xPieces(x({ xFamily: "scope" }), tables), /scope reach/);
     assert.throws(() => xPieces(x({ xFamily: "ability", stanceVowel: "q" }, { reading: "ability" }), tables), /ability stance/);
     assert.throws(() => xPieces(x({ xFamily: "sake", stanceVowel: "q" }, { reading: "greeting" }), tables), /greeting stance/);
@@ -59,7 +60,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => xPieces(x({ xFamily: "sake", leftRoots: [] }, { reading: "sake" }), tables), /no host root/);
     assert.throws(() => xPieces(x({ xFamily: "numeric" }), tables), /no number stem/);
     assert.throws(() => xPieces(x({ xFamily: "holder", leftRoots: ["qqqq"], rightRoots: [ROOT] }), tables), /no holder overlay row/);
-    assert.throws(() => xPieces(word("x", { family: { kind: "hook", form: "oel" } }), tables), /xPieces on a hook word/);
+    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: hookMembersOfCode("oel") } }), tables), /xPieces on a hook word/);
   });
 
   it("a root with no lexicon row is an unknown word, and a row with no English throws", () => {

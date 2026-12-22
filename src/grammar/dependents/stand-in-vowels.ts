@@ -219,8 +219,8 @@ export const grammar = {
         adjacent: true,
         slot: { letters: ["b"], bl: true, kind: "standIn", root: "not" },
         except: [
-          { host: { set: "overlay.clauseHinge", root: "ova", endings: ["abstract", "concrete"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
-          { host: { set: "overlay.clauseHinge", root: "ohe", endings: ["abstract"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
+          { host: { set: "overlay.clauseHinge", roots: ["soThat", "soThatOnly"] }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
+          { host: { set: "overlay.clauseHinge", root: "if" }, partner: { letters: ["b"], bl: true, kind: "standIn", root: "not" } },
         ],
       },
       status: "allowed",
@@ -251,7 +251,7 @@ export const grammar = {
     // `gohevem` takes the stand-in before it, `glohevem` the one after it: the side follows the marker's `gl-`, which no
     // partner field states (run-state R8, Fields).
     {
-      id: "overlay.ohevem.g",
+      id: "overlay.unpicked.g",
       shape: "word",
       reader: "`g-UNPICKED` right after a stand-in on `-rm` (or `gl-UNPICKED` right before it) leaves the stand-in's ending choice open: `z-X | v-tell | b-Y | [d-to-clause.open | g-UNPICKED] | v-sit` = X tells Y to sit, with no claim whether that is the whole instruction or only its gist. It never adds a meaning of its own; drop it and the stand-in reads as its usual `-rm`.",
       slots: [{ letters: ["g"], set: "overlay.unpicked" }],

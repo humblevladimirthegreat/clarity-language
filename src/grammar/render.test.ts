@@ -18,7 +18,7 @@ const file: GrammarFile = {
     {
       id: "token.fixture",
       shape: "word",
-      slots: [{ letters: ["g", "h"], endings: ["named"], set: "overlay.joinRelation", root: "an" }],
+      slots: [{ letters: ["g", "h"], endings: ["named"], set: "overlay.joinRelation", root: "include" }],
       partner: { side: "after", need: "optional", adjacent: true, count: 1, slot: { letters: ["b"] } },
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", named: false },
       prefer: { preferSlot: "detailsBefore" },
@@ -64,7 +64,7 @@ describe("grammar block render", () => {
       "rows: 2 (src/grammar/fixture.ts)",
       "form gan / han = including | job include | set overlay.joinRelation",
       "row token.fixture | word | allowed",
-      "  slot: g|h root an {overlay.joinRelation} -n",
+      "  slot: g|h root include {overlay.joinRelation} -n",
       "  partner: after b [optional, adjacent, max 1]",
       "  reads: detail:relation | edge lexReading:joinRelation | job from the word's row | -n / -ln marks no name",
       "  prefer: slot detailsBefore",
@@ -280,7 +280,7 @@ describe("grammar block render", () => {
           id: "at.fixture",
           shape: "partner",
           rejection: "blNoHost",
-          slots: [{ kind: "hook", vowels: ["ae", "oe"], endings: ["named"], job: ["discourse"], notBl: true }],
+          slots: [{ kind: "hook", vowels: ["on", "toward"], endings: ["named"], job: ["discourse"], notBl: true }],
           partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", skip: ["w"], agree: "letter", slot: { kind: "act" } },
           at: ["afterJoin", "afterLinker"],
           atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { letters: ["b"] } } } },
@@ -311,7 +311,7 @@ describe("grammar block render", () => {
     assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [["fixture.md#ends", 2]]);
     assert.deepEqual(blocks[0]!.lines.slice(2, -1), [
       "row at.fixture | partner | open | rejects blNoHost",
-      "  slot: hook vowels ae|oe -n job discourse !bl",
+      "  slot: hook vowels on|toward -n job discourse !bl",
       "  partner: both act [forbidden, not adjacent, skipping w, sides agree in letter] in clause",
       "  at: afterJoin (run max 1), afterLinker (run; when after b [forbidden, adjacent])",
       "  count: 0 to 1 of * perRole in unitList",
@@ -359,7 +359,7 @@ describe("grammar partner render", () => {
       partnerString({ side: "both", need: "required", adjacent: true, skip: ["w"], skipSide: "before", agree: "letter", slot: {} }),
       "both * [required, adjacent, skipping w before only, sides agree in letter]",
     );
-    const except = [{ host: { kind: "hook" as const, root: "u", endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "and" } }];
+    const except = [{ host: { kind: "hook" as const, vowels: ["from" as const], endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "and" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });
     assert.equal(text, `after ${slotString({ kind: "standIn" })} [forbidden, adjacent, except ${slotString(except[0]!.host)} + ${slotString(except[0]!.partner)}]`);
   });

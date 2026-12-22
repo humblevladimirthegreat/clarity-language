@@ -8,6 +8,7 @@ import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../parse/code-table.js";
 import { seriesOfCode } from "../parse/series-jobs.js";
+import { JOB_SETS, type JobSet, memberCode, memberJob, memberOfCode } from "../parse/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Letter, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */
@@ -22,10 +23,22 @@ export const OTHER = "{other}";
 const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
- * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
- * (`rankMore`, `src/parse/series-jobs.ts`), any other member by its spelling. A witness spells it.
+ * The closed sets a row names by job: every set of the job lookups (`JOB_SETS`, `src/parse/set-jobs.ts`), so a set
+ * that gains a lookup is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
+ * `root` hold the member's job (`question`), never its letters.
  */
-export const memberKey = (set: string, member: string): string => (SERIES_SETS.has(set) ? seriesOfCode(member) : member);
+const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>(JOB_SETS);
+
+/** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
+export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);
+
+/**
+ * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
+ * (`rankMore`, `src/parse/series-jobs.ts`), a member of a set keyed by job by its job (`memberOfCode`), any other member
+ * by its spelling. A witness spells it.
+ */
+export const memberKey = (set: string, member: string): string =>
+  SERIES_SETS.has(set) ? seriesOfCode(member) : isKeyedByJob(set) ? memberOfCode(set, member) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);
@@ -89,30 +102,34 @@ const hasTrait = (row: ConstructionRow): boolean =>
 const citeList = <C>(cite: C | C[] | undefined): C[] => (cite === undefined ? [] : Array.isArray(cite) ? cite : [cite]);
 
 /**
- * The rows a folded group (`members`) stands for: one per key, in key order, the key as the root of the row's first
- * slot that names a set and no root, `{member}` filled in `memberId`, `idKey` and the row's witnesses; a list field of
- * the member's follows the row's, any other replaces it.
+ * The rows a folded group (`members`) stands for: one per key, in key order, the key (the member's key, {@link memberKey})
+ * as the root of the row's first slot that names a set and no root and filled for `{member}` in `memberId` and `idKey`,
+ * and the member's spelling filled in the row's witnesses; a list field of the member's follows the row's, any other
+ * replaces it.
  */
 function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: string) => never): ConstructionRow[] {
   if (row.eachMember || !row.memberId) fail(row, "members needs a memberId and no eachMember");
   const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);
   if (at < 0) fail(row, "members, but no slot names a set with no root");
+  const set = row.slots![at]!.set!;
   return Object.entries(row.members!).map(([member, own]) => {
-    const fill = (text: string): string => text.split(MEMBER).join(member);
+    const spelling = isKeyedByJob(set) ? memberCode(set, memberJob(set, member)) : member;
+    const fill = (text: string): string => text.split(MEMBER).join(spelling);
+    const fillKey = (text: string): string => text.split(MEMBER).join(member);
     const accept = (list: readonly Accept[]): Accept[] => list.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) }));
     const reject = (list: readonly Reject[]): Reject[] => list.map((r) => (typeof r === "string" ? fill(r) : { ...r, text: fill(r.text) }));
     const pairs = (list: readonly [string, string][] | undefined): [string, string][] => (list ?? []).map(([a, b]): [string, string] => [fill(a), fill(b)]);
     const out: ConstructionRow = {
       ...row,
       ...own,
-      id: fill(row.memberId!),
+      id: fillKey(row.memberId!),
       slots: row.slots!.map((slot, i) => (i === at ? { ...slot, root: member } : slot)),
       accept: [...accept(row.accept), ...(own.accept ?? [])],
       reject: [...reject(row.reject), ...(own.reject ?? [])],
     };
     delete out.members;
     delete out.memberId;
-    if (row.idKey) out.idKey = fill(row.idKey);
+    if (row.idKey) out.idKey = fillKey(row.idKey);
     if (row.same || own.same) out.same = [...pairs(row.same), ...(own.same ?? [])];
     if (row.differ || own.differ) out.differ = [...pairs(row.differ), ...(own.differ ?? [])];
     if (row.cite !== undefined && own.cite !== undefined) out.cite = [...citeList(row.cite), ...citeList(own.cite)] as Cites;
@@ -256,7 +273,8 @@ export function writeTraitRows(source: readonly ConstructionRow[]): Construction
 export function expandRows(source: readonly ConstructionRow[], jobs: MemberJobs = {}): ConstructionRow[] {
   const rows = writeTraitRows(source);
   if (!rows.some((row) => row.eachMember)) return rows;
-  const written = new Set(rows.map((row) => row.id));
+  // A set row's own id is no written row: a member may take it (`overlay.mirative.th`, the member whose job is its set's).
+  const written = new Set(rows.filter((row) => !row.eachMember).map((row) => row.id));
   return rows.flatMap((row) => {
     if (!row.eachMember) return [row];
     const at = (row.slots ?? []).findIndex((slot) => slot.set !== undefined && slot.root === undefined);

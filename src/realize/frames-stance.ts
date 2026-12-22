@@ -29,10 +29,10 @@ import { degreeSpan } from "./details-g-span.js";
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word
  * (`word.xFamily.holder`), a stance word that covers no framed noun (one row read for all, the PLAN word's
- * `overlay.agol.th`), and a channel with grounds (`stance.channel.grounds`).
+ * `overlay.planAtlas.th`), and a channel with grounds (`stance.channel.grounds`).
  */
 const HOLDER_ROW = "word.xFamily.holder";
-const STANCE_ROW = "overlay.agol.th";
+const STANCE_ROW = "overlay.planAtlas.th";
 const GROUNDS_ROW = "stance.channel.grounds";
 
 /** The stance-word place the row `id` prefers; throws, naming the row, when it names a position a stance word cannot take. */

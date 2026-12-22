@@ -329,7 +329,7 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
       const entries = rows.filter((e) => named(e.member) && (!slot.letters || slot.letters.some((l) => e.form.startsWith(l) || e.form === e.member)));
       return [{ set: slot.set, entries }];
     }
-    const given = (m: string) => english.find((e) => e.set === set && e.member === m);
+    const given = (m: string) => english.find((e) => e.set === set && e.member === memberKey(set, m));
     return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) {

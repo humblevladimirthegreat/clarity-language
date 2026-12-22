@@ -13,9 +13,9 @@ export const grammar = {
   constructions: [
     // ---- respectively (`wubam`) ----
     {
-      id: "overlay.ubam.w",
+      id: "overlay.respectively.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.pairing", root: "ubam" }],
+      slots: [{ letters: ["w"], set: "overlay.pairing", root: "respectively" }],
       reads: { class: "link", classKey: "overlay:pairing:w", classNote: "*Respectively*: pairs two lists' members by position" },
       solve: {
         fn: "Translator.verbJoin",

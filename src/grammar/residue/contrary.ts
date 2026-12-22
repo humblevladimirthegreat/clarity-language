@@ -19,11 +19,11 @@ export const grammar = {
       id: "sentence.hookUnit.zone",
       shape: "placement",
       summary: "uom + a /th/ stance: the zone the event goes contrary to",
-      slots: [{ kind: "hook", vowels: ["uo"], endings: ["abstract"], job: ["zone"] }],
+      slots: [{ kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }],
       placement: {
         scope: "clause",
         positions: [
-          { name: "hook", slot: { kind: "hook", vowels: ["uo"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
           { name: "stance", slot: { letters: ["th", "h"] }, min: 1, max: 1 },
         ],
       },
@@ -151,7 +151,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "hook", slot: { kind: "hook", vowels: ["uo"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
           { name: "holder", slot: { letters: ["th"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
           { name: "intention", slot: { letters: ["th"] }, min: 1, max: 1 },
         ],
@@ -173,7 +173,7 @@ export const grammar = {
         ["zazozon vowurol uom thebamalazun.", "zazozon vowurol uom thebam."],
       ],
     },
-    // MIRATIVE, one row per ending (`overlay.emem.th`, …). The reader gives it a frame, which solver row 71 writes to the
+    // MIRATIVE, one row per ending (`overlay.mirative.th`, …). The reader gives it a frame, which solver row 71 writes to the
     // notes as row 54 does an attitude: the surprise is a remark of yours on the claim, and the claim is still yours.
     {
       id: "overlay.mirative.th",

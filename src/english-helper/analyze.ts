@@ -8,7 +8,6 @@
  */
 import type { EnglishEntry } from "../find/english.js";
 import { searchEnglish } from "../find/english.js";
-import { CLOSED } from "../closed-roots.js";
 import type { Band } from "../lint/learning-order.js";
 import { BANDS } from "../lint/learning-order.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
@@ -21,6 +20,7 @@ import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordCl
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 import { ENDING, endingCode, endingSpelling } from "../parse/ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
+import { memberSpelling } from "../parse/set-jobs.js";
 
 /** Every tier, best first. */
 export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synonym", "broader", "route", "live", "gap"] as const;
@@ -258,8 +258,8 @@ const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they",
  * common noun's root on **-l**. Undefined when none applies, so the row keeps its pattern.
  */
 function holderNoun(data: HelperData, owner: TaggedTerm, earlier: readonly TaggedTerm[]): string | undefined {
-  if (LISTENER_WORDS.has(owner.normal)) return `${CLOSED.headphones}n`;
-  if (stanceOwner(owner) === "we") return `${CLOSED.handshake}n`;
+  if (LISTENER_WORDS.has(owner.normal)) return memberSpelling("closed.pronoun", "listener", defaultFormInventory());
+  if (stanceOwner(owner) === "we") return memberSpelling("closed.pronoun", "youAndMe", defaultFormInventory());
   if (RESUMED_WORDS.has(owner.normal)) {
     const name = [...earlier].reverse().map((t) => (t.proper ? nameRoot(data, t) : undefined)).find(Boolean);
     return name && `${name.form}r`;

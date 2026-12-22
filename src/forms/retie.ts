@@ -41,33 +41,28 @@ export type FormsRetieContext = {
   removed: ReadonlyMap<MemberRef, string>;
   /** Each old spelling of a moved member, to the members it spelled. */
   movedBySpelling: ReadonlyMap<string, MemberRef[]>;
-  /** An overlay construction id's sense form (`overlay.owal.h`): `"<sense>.<pos>"` to the new sense form. */
-  overlayIds: ReadonlyMap<string, string>;
   /** Common English words: a source literal holding one is not Ageben. */
   english: ReadonlySet<string>;
 };
 
 const REWRITE_CLASSES = new Set(["sentence", "phrase", "word", "template"]);
-const OVERLAY_ID_RE = /^overlay\.([a-z]+)\.([a-z]+)$/;
+/** An overlay construction id (`overlay.soThat.h`): it names the row's job, which no trade moves. */
+const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
 
 /** The context for `map`; `english` is the common English list a source literal is checked against. */
 export function formsRetieContext(map: FormsMap, english: ReadonlySet<string>): FormsRetieContext {
   const moved = new Map<MemberRef, { from: string; to: string }>();
   const removed = new Map<MemberRef, string>();
   const movedBySpelling = new Map<string, MemberRef[]>();
-  const overlayIds = new Map<string, string>();
   for (const change of map.sets) {
     for (const member of change.moved) {
       const ref = `${change.set}.${member.job}`;
       moved.set(ref, { from: member.from, to: member.to });
       movedBySpelling.set(member.from, [...(movedBySpelling.get(member.from) ?? []), ref]);
-      if (change.set.startsWith("overlay.") && change.madeOf.kind === "senses") {
-        for (const pos of member.roles ?? []) overlayIds.set(`${member.from}.${pos}`, member.to);
-      }
     }
     for (const member of change.removed) removed.set(`${change.set}.${member.job}`, member.from);
   }
-  return { inventory: mapInventory(map), moved, removed, movedBySpelling, overlayIds, english };
+  return { inventory: mapInventory(map), moved, removed, movedBySpelling, english };
 }
 
 /**
@@ -232,8 +227,8 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
 
 /**
  * A source file's literals respelled: a literal `rewritableClass` admits (a sentence, phrase or template with no
- * English word, or in a test one word with a role letter) by its words, Markdown in a string as a page, and an overlay
- * construction id (`overlay.owal.h`) whose sense form moved. Row witnesses under `src/grammar/` are literals too.
+ * English word, or in a test one word with a role letter) by its words, and Markdown in a string as a page; an overlay
+ * construction id (`overlay.soThat.h`) names a job and stays. Row witnesses under `src/grammar/` are literals too.
  */
 export function respellSourceForms(source: string, fileName: string, ctx: FormsRetieContext): FormsRetieResult {
   const isTest = /\.test\.[mc]?ts$/.test(fileName);
@@ -248,12 +243,8 @@ export function respellSourceForms(source: string, fileName: string, ctx: FormsR
     if (!decoded) continue;
     const local: FormsRetieChange[] = [];
     let value = decoded.value;
-    const overlay = OVERLAY_ID_RE.exec(value);
-    const sense = overlay ? ctx.overlayIds.get(`${overlay[1]}.${overlay[2]}`) : undefined;
-    if (overlay && sense !== undefined) {
-      value = `overlay.${sense}.${overlay[2]}`;
-      local.push({ from: decoded.value, to: value, index: 0 });
-    } else if (isMarkdown(value)) {
+    if (OVERLAY_ID_RE.test(value)) continue;
+    if (isMarkdown(value)) {
       const md = respellMarkdownForms(value, ctx);
       value = md.text;
       local.push(...md.changes);

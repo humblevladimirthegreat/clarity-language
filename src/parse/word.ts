@@ -7,6 +7,8 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import { hookMembersOfCode } from "./hook-members.js";
+import { memberOfCode } from "./set-jobs.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
 import { ENDING } from "./ending-jobs.js";
@@ -84,6 +86,25 @@ function readResumeSense(word: MorphWord): MorphWord {
   return { ...word, ending: ENDING.resume, resumeSense };
 }
 
+/**
+ * A hook word's letters, as the word grammar gives them (`HookForm`: the codes of its vowel series and ending, `form`),
+ * read as the members whose default spelling they are, one per hook set (hook-members.ts). Classify reads them again
+ * from the word as written in its tables' inventory (`hookShape`, classify.ts).
+ */
+function readHookMembers(word: MorphWord): MorphWord {
+  const family = word.family;
+  if (family.kind === "hook") {
+    const { form } = family as unknown as { form: string };
+    return { ...word, family: { kind: "hook", members: hookMembersOfCode(form) } };
+  }
+  // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: their codes.
+  const code = (family as { hook?: unknown }).hook;
+  if (typeof code !== "string") return word;
+  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfCode(code) } };
+  if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfCode("parser.HOOK_EXTRA_NOUN", code) } };
+  throw new Error(`a hook on a ${family.kind} word: ${word.raw}`);
+}
+
 // A parser's words by lowered surface, which is all a parse depends on; a word that does not parse keeps its Peggy
 // error. Cleared past the cap, for the long-lived browser game and editor.
 const WORD_MEMO_CAP = 50_000;
@@ -99,7 +120,7 @@ export function parseWord(input: string, parser: WordParser = DEFAULT_WORD_PARSE
   let parsed = parser.words.get(key);
   if (parsed === undefined) {
     const out = parseOrError(parser, key);
-    parsed = out instanceof SyntaxErrorBox ? out.error : readResumeSense(out as MorphWord);
+    parsed = out instanceof SyntaxErrorBox ? out.error : readHookMembers(readResumeSense(out as MorphWord));
     if (parser.words.size >= WORD_MEMO_CAP) parser.words.clear();
     parser.words.set(key, parsed);
   }

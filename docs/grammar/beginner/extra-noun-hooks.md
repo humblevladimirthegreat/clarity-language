@@ -37,7 +37,7 @@ Inbound links: npm run page-refs -- extra-noun-hooks.md
 <a id="extra-noun-intermediate"></a>
 <!-- Agent summary: two-vowel hooks name more extras in the same hook-then-`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} shape as the one-vowel hooks, by the same landmark rule (hooks#landmark-test, linked, not restated). Ending, as knowing#ending-traits: pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the exact contact, source, tool or opponent; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a looser version of the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} relation; for a place that is a zone extra: the landmark is only the general surroundings (the setting), and it is not a second copy of the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} extra (`zazozon vehohel el bledohel.` at a table vs `zazozon vehohel em bledohel.` near a table). Place: `al` in / `am` amid, `ael` on / `aem` over, `el` at / `em` near. Path: `oel` toward (where a path ends) / `oem` in the direction of, `ul` from / `um` away from, `ual` out of / `uam` out from among, `uel` through / `uem` by way of. Purpose, means, opposition: `ol` for, `aol` using / `aom` by (the channel, a looser *using*), `uol` against / `uom` contrary to (*despite*, a looser *against*). Memory aid, the stack rule: a pair with `u`{data-form=parser.JOIN_SERIES.not} first inverts the other vowel (`ual` not in, `uol` not for, `uel` not stopping at); any other pair combines its two (`oel` for + at, `ael` in + at, `aol` in + for). `om` = *used by* (*B's*), the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is not a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: right after a noun, with the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon danal om blalazun vayebel.` = sees Alazun's book). A hook + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after a `/b/` noun (a landmark or the recipient) describes that noun, not the clause (`zazozon vowurol al blohahal em bluwen.` = in the house near me); a non-`/b/` word between the first landmark and the next hook keeps the second extra on the clause (`zazozon al blohahal vowurol em bluwen.`). *So that* = `thovam blarl`, not a hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-noun-stacked-vowels-and-loose-m | rows 96de64ff01c3 | prose 7b467756b5ae | confirmed by agent 2026-12-21, prose unchanged
+stamp: #extra-noun-stacked-vowels-and-loose-m | rows c6f32e7931bc | prose 7b467756b5ae | confirmed by agent 2026-12-22, prose unchanged
 rows: 9 (src/grammar/hooks/core.ts)
 form ael / aem / al / am / aol / aom / el / em / oel / oem / ol / om / ual / uam / uel / uem / ul / um / uol / uom | set parser.EXTRA_NOUN_HOOKS
 row sentence.hookUnit.ExtraNoun | placement | allowed
@@ -49,37 +49,37 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#discourse-hooks, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#since, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, extra-noun-hooks.md#abstract-landmarks, here-there.md#place-indefinites, here-there.md#place-indefinites, here-there.md#deixis, here-there.md#deixis, here-there.md#deixis, here-there.md#deixis, fill-ask-jobs.md#where, fill-ask-jobs.md#how, proper-names.md#titled-phrases, universals-domains.md#universals-domains-generics, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations
   accept: zazozon ul blezahol vowurol oel bledavol.
   teach: zazozon ul blezahol vowurol oel bledavol. ; zagayul al blabahal vehohel. ; zodozel vezuvel al blohahal. ; zazozon vowurol oel blohahal. ; zodozel al blohahal. ; al blohahal zazozon vowurol. ; zazozon vowurol al blohahal em bluwen. ; zazozon al blohahal vowurol em bluwen. ; zazozon vozuyel aon bledudal. ; zazozon vehohel ul blozulul. ; zazozon vehohel ael blehohel. ; zalazun vavobol ual blaram. ; zodozel vezuvel el blar. ; zodozel em bluwen vehohel. ; yel el blar zahelan vowurol. ; yel aol blar zazozon varuyol. ; zual gogozel el blohahal vehohel.
-row hook.oel | word | allowed
-  slot: root oel {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.toward | word | allowed
+  slot: root toward {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol oel blohahal.
   teach: zazozon vowurol oel blohahal.
-row hook.oem | word | allowed
-  slot: root oem {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.inTheDirectionOf | word | allowed
+  slot: root inTheDirectionOf {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
   accept: zazozon vowurol oem blohahal.
   teach: oem blohahal
-row hook.ual | word | allowed
-  slot: root ual {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.outOf | word | allowed
+  slot: root outOf {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol ual blohahal.
   teach: zazozon vowurol ual blohahal.
-row hook.uam | word | allowed
-  slot: root uam {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.outFromAmong | word | allowed
+  slot: root outFromAmong {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uam bluvayal.
   teach: uam bluvayal
-row hook.uol | word | allowed
-  slot: root uol {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.against | word | allowed
+  slot: root against {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon uol blagayul vuvuvul.
   teach: zazozon uol blagayul vuvuvul.
-row hook.uom | word | allowed
-  slot: root uom {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.contraryTo | word | allowed
+  slot: root contraryTo {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uom blerulal.
   teach: zazozon vowurol uom blerulal.
-row hook.uel | word | allowed
-  slot: root uel {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.through | word | allowed
+  slot: root through {parser.EXTRA_NOUN_HOOKS} job extraNoun
   accept: zazozon vowurol uel blohahal.
   teach: zazozon vowurol uel blohahal.
-row hook.uem | word | allowed
-  slot: root uem {parser.EXTRA_NOUN_HOOKS} job extraNoun
+row hook.byWayOf | word | allowed
+  slot: root byWayOf {parser.EXTRA_NOUN_HOOKS} job extraNoun
   also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
   accept: zazozon vowurol uem blohahal.
   teach: uem blohahal

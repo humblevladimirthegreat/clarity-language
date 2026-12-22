@@ -21,6 +21,7 @@ import { unitWord } from "./slot-match.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
+import { memberSpelling } from "./set-jobs.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -943,7 +944,9 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
       if (isUserReply(body.clause, tables.inventory)) {
         const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
-        const found = users.length === 0 ? "no om + bl-" : `${users.length} om + bl- pairs`;
+        // The genitive hook as this inventory spells it (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
+        const hook = memberSpelling("closed.discourseHook", "rewordOpen", tables.inventory);
+        const found = users.length === 0 ? `no ${hook} + bl-` : `${users.length} ${hook} + bl- pairs`;
         if (users.length !== 1) throw new ConstructionError("genitiveHost", `${clauseText(body.clause)} (${found} in the sentence before)`);
       }
     });

@@ -9,6 +9,11 @@ import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
 import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
 import type { Series } from "./series-jobs.js";
+import type { JobSet, MemberJob } from "./set-jobs.js";
+import type { HookMembers } from "./hook-members.js";
+
+/** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
+export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
 
 /**
  * Role word part consonant (roles.md#role-compounds): the slot the participant had in the event (`z` doer, `d`
@@ -116,27 +121,31 @@ export type MorphWordFamily =
       numberStem?: NumberStem;
       /** Numeric prefix: the `mx` seam, approximately that number (`zragemxezuyel`). */
       approx?: boolean;
-      /** Hook prefix: the extra-noun hook it spells, **-l** for the `x` seam, **-m** for `mx` (`uol`, `uom`; hook-compounds.md#hook-prefixes). */
-      hook?: string;
-      /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook. */
-      stemHook?: { leftEnding: SenseEnding; hook: string };
+      /** Hook prefix: the extra-noun hook it spells, by job, **-l** for the `x` seam, **-m** for `mx` (`uol`, `uom`; hook-compounds.md#hook-prefixes). */
+      hook?: ExtraNounMember;
+      /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook, by job. */
+      stemHook?: { leftEnding: SenseEnding; hook: ExtraNounMember };
       /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
       grade?: "l" | "m" | "r";
     }
-  /** Hook word, by its `form` as spelled (`oer`). */
-  | { kind: "hook"; form: string }
-  /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's free form. */
+  /**
+   * Hook word, by its member in each hook set its spelling is in, by job (`{ discourseHook: "add", extraNoun: "in" }` for
+   * `al`; hook-members.ts): a reader asks for the set its position reads, never the word's letters.
+   */
+  | { kind: "hook"; members: HookMembers }
+  /** Hook compound: an extra-noun hook fused after a cited left word, given as that word's root and ending and the hook's job. */
   | {
       kind: "hookCompound";
       leftRoot: string;
       leftEnding: SenseEnding;
-      hook: string;
+      hook: ExtraNounMember;
     }
   /**
-   * Join word. `hook`: a hooked join's extra-noun hook, as its free form (`ol`, `om`, `or`): the hook bounds the
-   * join's set, and its landmark is the `bl-` word right after (`zexual blawahal`, hooked-joins.md#hooked-joins).
+   * Join word. `hook`: a hooked join's hook, by its members (hook-members.ts; an extra-noun or a range hook: `ol`, `om`,
+   * `or`, `oer`): the hook bounds the join's set, and its landmark is the `bl-` word right after (`zexual blawahal`,
+   * hooked-joins.md#hooked-joins).
    */
-  | { kind: "joinMarker"; series: Series; hook?: string }
+  | { kind: "joinMarker"; series: Series; hook?: HookMembers }
   /** Written span: its bracket, the text inside it, and its marks (`@` a name, `^@` one bearer of a name). */
   | {
       kind: "writingSpan";
@@ -181,6 +190,11 @@ export type MorphWord = {
   /** A content resume pinned to one sense of the stem: **-rl** concrete, **-rm** abstract (`ending` is then `r`; resume-sense.md#resume-sense). */
   resumeSense?: SenseEnding;
   plural?: boolean;
+  /**
+   * The `closed.pronoun` member the word is (`speaker` for `zuwen`), set by `pronounShape` (classify.ts), whose root,
+   * ending and plural are then its job's (pronoun-parts.ts). A reader tests the job, never the word's letters.
+   */
+  pronoun?: MemberJob<"closed.pronoun">;
   /** What the word is built from. */
   family: MorphWordFamily;
 };
@@ -207,9 +221,20 @@ export type LexReading =
   | "number"
   | "unknown";
 
-/** The closed overlay row a word reads as: its form, part of speech, kind, gloss, and the section that teaches it. */
+/** An overlay sense set of the code table (`overlay.evidential`). */
+export type OverlaySet = Extract<JobSet, `overlay.${string}`>;
+
+/** An overlay row's job in its set (`clues`): one job is in one set, and with its PoS names one row. */
+export type OverlayJob = MemberJob<OverlaySet>;
+
+/**
+ * The closed overlay row a word reads as: its job, form, part of speech, kind, gloss, and the section that teaches it.
+ * A reader tests the job, never the sense form's letters, so a trade of the sense forms changes no reading.
+ */
 export type LexOverlay = {
-  /** The row's listed form (its `sense_form`). */
+  /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<pos>`) name. */
+  job: OverlayJob;
+  /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
   senseForm: string;
   pos: string;
   kind: OverlayKind;
@@ -256,7 +281,7 @@ export type LexWord = MorphWord & {
   hookCompound?: {
     leftRoot: string;
     leftEnding: SenseEnding;
-    hook: string;
+    hook: ExtraNounMember;
     /** The whole compound as spelled, left word and hook together (`owurolul`). */
     stem: string;
   };

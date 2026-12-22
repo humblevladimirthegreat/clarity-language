@@ -14,9 +14,9 @@ export const grammar = {
   constructions: [
     // ---- the mention marker (`spans-as-words.md#mention`) ----
     {
-      id: "overlay.egol.g",
+      id: "overlay.mention.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.mention", root: "egol" }],
+      slots: [{ letters: ["g"], set: "overlay.mention", root: "mention" }],
       predicate: "markMentions",
       reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g", classNote: "fills a `literal` term" },
       status: "allowed",
@@ -46,9 +46,9 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.egon.g",
+      id: "overlay.nameMention.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.mention", root: "egon" }],
+      slots: [{ letters: ["g"], set: "overlay.mention", root: "nameMention" }],
       predicate: "markMentions",
       reads: { class: "structure", edge: "lexReading:mention", classKey: "overlay:mention:g" },
       status: "allowed",
@@ -204,7 +204,7 @@ export const grammar = {
     noise: [
       { anchor: "spans-as-words.md#written-only", quote: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "spans-as-words.md#mention", quote: "English: *the word …* / *the phrase …*, keep the Ageben spelling.", why: "how to put a mention into English; no Ageben form is ruled out" },
-      { anchor: "spans-as-words.md#gl-spans", quote: "Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.egol.g); no rule of its own" },
+      { anchor: "spans-as-words.md#gl-spans", quote: "Not the mention marker: that is a `gl-` word before a span (`glegol z[odoze]`), not `gl` on the span itself.", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.mention.g); no rule of its own" },
       { anchor: "spans-as-words.md#one-of-a-title", quote: "Cue: `^` points up to the name the thing falls under.", why: "a memory aid for the mark; it states no rule" },
     ],
     pending: [

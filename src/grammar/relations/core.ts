@@ -5,12 +5,12 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/relations/core.ts",
   constructions: [
-    // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.ewem.h` is a row of clause/core.ts ----
+    // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.like.h` is a row of clause/core.ts ----
     // An overlay word reads `overlay:<kind>:<pos>` (classes.ts); `ewel` has kind `likeness`, so its rows carry the likeness keys.
     {
-      id: "overlay.ewem.g",
+      id: "overlay.like.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewem" }],
+      slots: [{ letters: ["g"], set: "overlay.likeness", root: "like" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
       // The realizer writes it as one of the term's adjectives, `g-GLOSS` with its landmark as a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
@@ -40,9 +40,9 @@ export const grammar = {
     },
     // On `/w/` the word reads this key; inside a likeness pair the reader gives the pair's `slot:likeness` instead.
     {
-      id: "overlay.ewem.w",
+      id: "overlay.like.w",
       shape: "word",
-      slots: [{ letters: ["w"], set: "overlay.likeness", root: "ewem" }],
+      slots: [{ letters: ["w"], set: "overlay.likeness", root: "like" }],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:w",
@@ -163,9 +163,9 @@ export const grammar = {
 
     // ---- exchange (`eham`) and proxy (`anem`): one-member overlay sets, plain rows ----
     {
-      id: "overlay.eham.h",
+      id: "overlay.inExchangeFor.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.exchange", root: "eham" }],
+      slots: [{ letters: ["h"], set: "overlay.exchange", root: "inExchangeFor" }],
       reads: {
         class: "detail:relation",
         classKey: "overlay:exchange:h",
@@ -187,9 +187,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.eham.g",
+      id: "overlay.inExchangeFor.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.exchange", root: "eham" }],
+      slots: [{ letters: ["g"], set: "overlay.exchange", root: "inExchangeFor" }],
       reads: { class: "detail:relation", classKey: "overlay:exchange:g" },
       status: "allowed",
       cite: [
@@ -204,9 +204,9 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "overlay.anem.h",
+      id: "overlay.onBehalfOf.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.proxy", root: "anem" }],
+      slots: [{ letters: ["h"], set: "overlay.proxy", root: "onBehalfOf" }],
       reads: {
         class: "detail:relation",
         classKey: "overlay:proxy:h",
@@ -233,9 +233,9 @@ export const grammar = {
       differ: [["zazozon dogobal hanem blalazun vuruyel.", "zazozon dogobal vuruyel ol blalazun."]],
     },
     {
-      id: "overlay.anem.g",
+      id: "overlay.onBehalfOf.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.proxy", root: "anem" }],
+      slots: [{ letters: ["g"], set: "overlay.proxy", root: "onBehalfOf" }],
       reads: { class: "detail:relation", classKey: "overlay:proxy:g" },
       status: "allowed",
       cite: [
@@ -248,12 +248,12 @@ export const grammar = {
 
     // ---- like B and nothing else (`ewel`, the likeness set's `-l` member, closed as same-role `ewel` is): the same keys as `ewem`'s rows ----
     {
-      id: "overlay.ewel.h",
+      id: "overlay.likeClosed.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.likeness", root: "ewel" }],
+      slots: [{ letters: ["h"], set: "overlay.likeness", root: "likeClosed" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:h" },
       // The realizer writes it as `h-GLOSS` with its degree words before it and its landmark as a `bl-` word, right
-      // before the verb with the other hosted relations (as `overlay.ewem.h`, clause/core.ts).
+      // before the verb with the other hosted relations (as `overlay.like.h`, clause/core.ts).
       prefer: { preferSlot: "detailsBefore", realize: "likenessDetail" },
       status: "allowed",
       cite: [
@@ -280,11 +280,11 @@ export const grammar = {
       ],
     },
     {
-      id: "overlay.ewel.g",
+      id: "overlay.likeClosed.g",
       shape: "word",
-      slots: [{ letters: ["g"], set: "overlay.likeness", root: "ewel" }],
+      slots: [{ letters: ["g"], set: "overlay.likeness", root: "likeClosed" }],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:g" },
-      // As `overlay.ewem.g`: one of the term's adjectives, its landmark a `bl-` word.
+      // As `overlay.like.g`: one of the term's adjectives, its landmark a `bl-` word.
       prefer: { preferSlot: "afterHost", realize: "relationWord" },
       status: "allowed",
       cite: [
@@ -422,7 +422,7 @@ export const grammar = {
       {
         anchor: "relations.md#beginner-ageben-to-english",
         quote: "*The guard finds a mirror like Ahelan's and no one else's.*",
-        why: "It translates one practice answer; the `overlay.ewel.g` row states the reading.",
+        why: "It translates one practice answer; the `overlay.likeClosed.g` row states the reading.",
       },
       {
         anchor: "relations.md#beginner-ageben-to-english",
@@ -444,7 +444,7 @@ export const grammar = {
       {
         anchor: "relations.md#likeness",
         quote: "You aren't claiming that the model event happened; you only compare the walk to it.",
-        why: "The sentence is about `hewem` + `blarl`, whose row `overlay.ewem.h` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
+        why: "The sentence is about `hewem` + `blarl`, whose row `overlay.like.h` is in clause/core.ts, which this batch does not edit; a cite there would back it.",
       },
       {
         anchor: "social-ties.md#social-relations",

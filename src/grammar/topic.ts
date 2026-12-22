@@ -178,9 +178,9 @@ export const grammar = {
     // ---- topic words and dependents (`#topic-dependents`) ----
     {
       // The one `/h/` of-relation this family anchors, with the `reads` of the five in relations/of-and-locative.ts.
-      id: "overlay.ehugom.h",
+      id: "overlay.about.h",
       shape: "word",
-      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "ehugom" }],
+      slots: [{ letters: ["h"], set: "overlay.ofRelation", root: "about" }],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:h" },
       status: "allowed",
       cite: [

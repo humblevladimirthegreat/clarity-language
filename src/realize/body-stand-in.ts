@@ -81,7 +81,7 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     written.add(link.to!);
     trailing.push(write(term.reading));
     // The open stand-in's `/ɡ/` word (stand-in-vowels.md#stand-in: `darm gohevem`) is its link's detail, written
-    // beside it as its adjective, on the side its row names (`overlay.ohevem.g`'s `preferSlot`: right after it).
+    // beside it as its adjective, on the side its row names (`overlay.unpicked.g`'s `preferSlot`: right after it).
     const marks = (link.details ?? []).map((detail) => {
       if (detail.kind !== "unpicked" || !detail.values?.["gloss"]) throw new Unrealized("noRule", `a stand-in word's ${detail.kind} detail`);
       return `g-${detail.values["gloss"]}`;
@@ -91,7 +91,7 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     // `darl gamahum`, `[d-that-clause | g-challenge]`).
     const own = adjectives(term.details, tables);
     if (!marks.length && !own.length) return word;
-    const side = marks.length ? preferOf("overlay.ohevem.g").preferSlot : "afterHost";
+    const side = marks.length ? preferOf("overlay.unpicked.g").preferSlot : "afterHost";
     if (side !== "afterHost" && side !== "beforeHost") throw new Unrealized("noRule", `a stand-in word's adjective in the place ${side ?? "(none)"}`);
     word = `[${(side === "afterHost" ? [word, ...marks, ...own] : [...marks, word, ...own]).join(" | ")}`;
     return `${word}]`;

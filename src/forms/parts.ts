@@ -8,6 +8,7 @@ import { seriesCode } from "../parse/series-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
+import { extraNounCode, hookCode } from "../parse/hook-members.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.
@@ -222,19 +223,19 @@ export function wordParts(word: MorphWord): WordPart[] {
       numberParts(layout, word, family.stem, family.writingEndingMark);
       break;
     case "hook":
-      layout.take("hook", family.form);
+      layout.take("hook", hookCode(family.members));
       break;
     case "hookCompound":
       prefix(layout, word);
       layout.take("root", family.leftRoot);
       layout.take("leftEnding", endingCode(family.leftEnding));
-      layout.take("hook", family.hook);
+      layout.take("hook", extraNounCode(family.hook));
       if (word.plural) layout.take("plural", "x");
       break;
     case "joinMarker":
       prefix(layout, word);
       if (family.hook) {
-        layout.take("hook", writtenHookForm(family.hook), family.hook);
+        layout.take("hook", writtenHookForm(hookCode(family.hook)), hookCode(family.hook));
         layout.take("seam", "x");
       }
       layout.take("series", seriesCode(family.series));
@@ -284,7 +285,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       }
       break;
     case "hookPrefix": {
-      const hook = family.hook ?? layout.fail("no hook");
+      const hook = extraNounCode(family.hook ?? layout.fail("no hook"));
       layout.take("hook", writtenHookForm(hook), hook);
       layout.take("seam", "x");
       layout.roots(right);
