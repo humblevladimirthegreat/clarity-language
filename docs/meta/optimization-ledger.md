@@ -1115,6 +1115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1221,6 +1222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1322,6 +1324,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1674,6 +1677,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1758,6 +1762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1841,6 +1846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1992,6 +1998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2071,6 +2078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2215,6 +2223,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, 17 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and none ran to its timeout
   - forms-job-role-letters-close 2026-12-22: helped, `diagnose-background` fired 3 times in leaves (C4 twice, C3 once); each was followed by one `until grep` wait and one read, with no kill or rerun; the 1 `deny-stdin-read` fire (C3, 17:50:32) stopped `grep … $f` with an unquoted `$f` set from a search that could have come back empty, and the next turn went on; no heredoc call ran to its timeout
   - rulings-member-claims 2026-12-22: helped, 1 `diagnose-background` fire, on the chained `sweep` of call 53 at its 600 s timeout; the owner started no second copy, did not poll, and read the output once (call 55); 0 `deny-stdin-read` fires, and no heredoc call hung
+  - fragment-tags-same-form-pass 2026-12-22: harm, 1 `deny-stdin-read` fire on the owner (call 48) denied `sed -i '…' $f` though the same command had set `f=$B.R5/…/polar-inventory.md`, so the read was never unfed; the script was written again (calls 49 and 50, about 33k). 7 `diagnose-background` fires, one per leaf, on the moved scoped verifies: no second copy was started, and each leaf polled
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2507,6 +2516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2611,6 +2621,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2750,6 +2761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, `lookup-chain` fired once for the P2 owner (18:37:54, after calls 40-42, about 97k); no chain of three one-lookup turns came after it
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6, 19:47:13, after its verify polls), no phase owner
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2819,6 +2831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2971,6 +2984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3062,6 +3076,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, the P2 owner's one-lookup chains of three or more turns cost 0 after its fire (calls 43-57)
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6), no phase owner
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3127,6 +3142,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3192,6 +3208,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3256,6 +3273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3320,6 +3338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3479,6 +3498,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3540,6 +3560,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3601,6 +3622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3662,6 +3684,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3721,6 +3744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3780,6 +3804,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, P1 started 3 leaves in the foreground, under the leaf cap of 8; the memory guard stopped no job
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, 7 workers ran at once under a leaf cap of 8 and no nudge fired; scoped checks waited for memory, and the memory guard stopped no job
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3839,6 +3864,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3897,6 +3923,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3956,6 +3983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4014,6 +4042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4071,6 +4100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -4182,6 +4212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4232,6 +4263,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4281,6 +4313,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4329,6 +4362,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4373,6 +4407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4416,6 +4451,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no leaf trimmed or rewrote tests; the probe matched the report's line on C2, a source conversion (sketch 1)
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4459,6 +4495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4513,6 +4550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no owner parked; the matched `git log` and `git show` calls looked up earlier stories' handoffs in an ordinary preflight
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4565,6 +4603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4600,6 +4639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4674,6 +4714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4706,6 +4747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4760,6 +4802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4791,6 +4834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4822,6 +4866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4915,7 +4960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners resumed after the user's decisions: whether their first procedure call names `apply-user-decision`, and whether they still pull `conducting#open-decisions` on its own later
 - **Harm:** owners that load `apply-user-decision` on a resume with no decisions, carrying sections they never use
 - **Probe:** `phase-owner: bash /conducting#open-decisions/` or `phase-owner: bash /apply-user-decision/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - forms-role-letters 2026-12-19: not exercised, probe matched nothing
   - focus-epic 2026-12-19: not exercised, probe matched nothing
@@ -4933,6 +4978,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: helped, the resumed owner's first procedure call named `apply-user-decision`, and it never pulled `conducting#open-decisions` on its own (call 10 loaded `settle-decision`, which prints that section again)
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4960,6 +5006,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no fixture named an epic or story; the one `xargs sed -i` (call 52) listed only files under `src` and `docs/grammar`, so no tool-written JSON was in reach
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4987,6 +5034,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -5013,6 +5061,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no runner test file was run; the probe matched `diagnose-background` fires on leaves' other checks
   - rulings-member-claims 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on `sweep`
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, the 7 `diagnose-background` fires were on scoped verifies, and no runner test file ran
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -5038,6 +5087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -5078,6 +5128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, the P2 owner made about 5 lookup turns past 150k (calls 40-43 and 46), under the trigger's 10
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, no phase-owner fire, and the owner made no run of 10 one-search turns past 150k context
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -5089,7 +5140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** workers that run the forms drill with `--compare`: whether they name the sets they changed, or run the full drill for a change to a few sets
 - **Harm:** a worker that names only the sets it changed and misses a set the change moved elsewhere, caught later by a full drill or the build
 - **Probe:** `worker: bash /forms -- --drill --compare/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
@@ -5100,6 +5151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -5111,7 +5163,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that delete a test file: whether they run `test-doc-reads -- --write` with the changed test files named, or with none
 - **Harm:** a session that names only some changed tests and leaves another changed test's record stale, so its result cache runs it every time or a scoped verify misses it
 - **Probe:** `bash /test-doc-reads -- --write\s*(2>|\||&|;|$)/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
@@ -5122,6 +5174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -5133,7 +5186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase 1 owners at preflight: whether they read implementation files whole to derive each item's change, and whether the phase ends with the map alone
 - **Harm:** a map that leaves a design-critical derivation to a cluster, which then reopens a decision or hands back a ruling the preflight should have settled
 - **Probe:** `report /map alone|no cluster (was )?started/i`
-- **Status:** deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole
+- **Status:** dormant (was deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole)
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
@@ -5144,6 +5197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -5165,6 +5219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -5182,6 +5237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -5199,6 +5255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -5216,6 +5273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -5232,6 +5290,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -5245,6 +5304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /leaf .*context threshold/i`
 - **Status:** trial
 - **Runs:**
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -5258,6 +5318,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit docs/grammar/**/*.md` or `bash /grammar-rows -- --summaries/`
 - **Status:** trial
 - **Runs:**
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-134 Warn a grammar row edit to refresh the golden and the row blocks before the scoped verify
 
@@ -5271,6 +5332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/grammar/**/*.ts` or `bash /UPDATE_GOLDEN/`
 - **Status:** trial
 - **Runs:**
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-135 Run sweep beside engine-diff, not after it
 
@@ -5284,3 +5346,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /sweep -- --diff/`
 - **Status:** trial
 - **Runs:**
+  - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
