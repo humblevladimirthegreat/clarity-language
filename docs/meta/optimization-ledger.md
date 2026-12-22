@@ -5418,3 +5418,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, but only in P2: it chained the two diffs in the call the warning fired on (call 40, 2.6 min), then ran them side by side (calls 54 and 55), about 1 min saved; P1 had the warning at call 5 and still chained them at call 54 (2.4 min)
+
+### OPT-136 Warn a site component edit how to probe the site in a browser
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `1e9cc53bb`, `tips-from_inspect-search-worker.md` #1 (sketch 1)
+- **Cause:** in `inspect-search-worker` P1 the owner reran its browser checks for faults in the hand-written Playwright probe and its servers (calls 24 to 27, 29 and 38 to 40): a named function inside `page.evaluate`, a locator that also matched the site's own search button, a Vite reload, a `dist/` older than the feature, and a preview server left from before the last build because only its `npx` wrapper was stopped
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `site-probe` warning on the first edit of a `.vue` or `.ts` file, tests left out, under `docs/grammar/.vitepress/`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 100k weighted tokens and 6 critical-path minutes per run that checks a component in a browser
+- **Watch:** sessions that probe the site with a Playwright script: whether they start the server through `node` and restart it after each build, and how many probe reruns come from faults in the probe or its servers
+- **Harm:** a session that starts a browser check its story did not need because the warning names one
+- **Probe:** `bash /vitepress(\.js)? preview/` or `bash /from "playwright"/`
+- **Status:** trial
+- **Runs:**
