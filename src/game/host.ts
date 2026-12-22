@@ -5,7 +5,7 @@
  * file never walks the parse tree for meaning, only the readings it is handed.
  */
 import { assertNever } from "../assert.js";
-import type { LexWord } from "../parse/types.js";
+import type { LexWord, RolePart } from "../parse/types.js";
 import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
 import { defaultVerdict, forceOf } from "../interpret/run.js";
@@ -52,13 +52,13 @@ function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId
 }
 
 /** A pointer word's role (pronouns.md#role-pointers): only the plain `/u e/ -r` pointers are read. */
-const POINTER_ROLES: Record<string, "agent" | "patient" | "recipient"> = { z: "agent", d: "patient", b: "recipient" };
+const POINTER_ROLES: Partial<Record<RolePart, "agent" | "patient" | "recipient">> = { [ROLE.subject]: "agent", [ROLE.object]: "patient", [ROLE.extraNoun]: "recipient" };
 
 const isPointer = (word: LexWord) => word.family.kind === "x" && word.family.xFamily === "pointer";
 
 function pointerRole(word: LexWord): "agent" | "patient" | "recipient" | undefined {
   if (word.family.kind !== "x" || word.family.reachVowel !== "u" || word.family.pointerVowel !== "e" || word.ending !== ENDING.resume) return undefined;
-  return POINTER_ROLES[word.family.part ?? ""];
+  return word.family.part === undefined ? undefined : POINTER_ROLES[word.family.part];
 }
 
 /** Which entity a term means, or why it means none. */

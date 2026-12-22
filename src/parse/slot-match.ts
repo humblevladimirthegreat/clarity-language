@@ -3,7 +3,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { defaultFormInventory, formOfJob, jobOfFormIn, membersByJob, perInventory } from "../forms/inventory.js";
 import { type SetName, membersOf } from "../grammar/sets.generated.js";
-import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
+import { type Slot, UNIT_KINDS, type UnitKind, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn, overlayKey } from "./classify.js";
 import { CODE_TABLE, type CodePart, type CodeSetRow } from "./code-table.js";
 import { codeInventory, codeMember, codeRow, codeSets, spellCode } from "./word-codes.js";
@@ -312,7 +312,7 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
   // A role pointer's event vowel and a part consonant (pronouns.md#role-pointers, roles.md#role-compounds): a word with none never matches.
   if (slot.pointerVowel && !listed(slot.pointerVowel, pointerVowelOf(word, bind))) return false;
-  if (slot.part && !listed(slot.part, partOf(word, bind))) return false;
+  if (slot.part && !listed(slotRoles(slot.part), partOf(word, bind))) return false;
   // How many tags a tag pronoun names (`zwaol`, a pair, names two; tag-pronouns.md#tag-pairs).
   if (slot.tagVowels !== undefined && !(word.family.kind === "tag" && word.family.vowels.length === slot.tagVowels)) return false;
   // A number body: the word is a number whose body every field picks out (`ro` for `#`; number-body.ts).
@@ -361,9 +361,14 @@ export function slotMatches(slot: Slot, word: LexWord, job?: HookJob, bind?: Ana
 /** The word a unit is, where it is one word (a predicate's `/ɡ/`, an `/h/` word, a hook, a linker, a writing span); a phrase, an island or a join has none. */
 export function unitWord(unit: Unit): LexWord | undefined {
   if (unit.kind === "predicate") return unit.adj.word;
-  if (unit.kind === "h") return unit.unit.word;
+  if (unit.kind === ROLE.adverb) return unit.unit.word;
   if (unit.kind === "hook" || unit.kind === "linker" || unit.kind === "writingSpan") return unit.word;
   return undefined;
+}
+
+/** The parser's unit kind a row's unit kind names: a row names the `adverb` unit by its letters (forms-job-role-letters-rows removes this). */
+function rowUnitKind(kind: UnitKind): Unit["kind"] {
+  return kind === roleCode(ROLE.adverb) ? ROLE.adverb : (kind as Exclude<UnitKind, "h">);
 }
 
 /**
@@ -374,10 +379,10 @@ export function unitWord(unit: Unit): LexWord | undefined {
  */
 export function unitMatches(slot: Slot, unit: Unit, tables?: SlotTables): boolean {
   const { unit: kinds, hosts, ...rest } = slot;
-  if (kinds && !kinds.includes(unit.kind)) return false;
+  if (kinds && !kinds.some((kind) => rowUnitKind(kind) === unit.kind)) return false;
   if (hosts !== undefined) {
-    const hosted = unit.kind === "predicate" ? unit.adj.hosted : unit.kind === "h" ? unit.unit.hosted : undefined;
-    if ((unit.kind !== "predicate" && unit.kind !== "h") || Boolean(hosted) !== hosts) return false;
+    const hosted = unit.kind === "predicate" ? unit.adj.hosted : unit.kind === ROLE.adverb ? unit.unit.hosted : undefined;
+    if ((unit.kind !== "predicate" && unit.kind !== ROLE.adverb) || Boolean(hosted) !== hosts) return false;
   }
   if (!Object.keys(rest).length) return true;
   const word = unitWord(unit);

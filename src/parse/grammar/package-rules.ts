@@ -19,7 +19,9 @@ import {
   type WGroupName,
   type WTarget,
 } from "../tokens.js";
-import { NP_HEAD, wOf, wTargetOfHead, type NpSlot, type ParserRule } from "../sentence-shapes.js";
+import { NP_HEAD, wOf, wTargetOfHead, type ParserRule } from "../sentence-shapes.js";
+import type { NpLevel } from "../types.js";
+import { ROLE, roleCode } from "../role-jobs.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs } from "./modifier-rules.js";
 
@@ -110,11 +112,12 @@ export function definePackageRules(p: GrammarParser): void {
  * A tag **-l** right after the head and its adjectives names that phrase (tag-pronouns.md#naming-with-a-tag); a lone noun
  * or stand-in with one is `…Tagged`, since a plain adjective after the tag no longer describes the noun.
  */
-export function npPackageRule(p: GrammarParser, level: NpSlot, variant: "Package" | "Noun" | "NounTagged" | "StandIn" | "StandInTagged" | "Tag") {
+export function npPackageRule(p: GrammarParser, level: NpLevel, variant: "Package" | "Noun" | "NounTagged" | "StandIn" | "StandInTagged" | "Tag") {
   const head = NP_HEAD[level];
   const noun = { type: head.noun, label: undefined };
   const span = { type: head.span, label: "WritingSpan" };
-  const tag = { type: head.tag, label: level.toUpperCase() };
+  // The rule name and the tag's CST label keep the slot's letters (forms-job-role-letters-rows removes this).
+  const tag = { type: head.tag, label: roleCode(level).toUpperCase() };
   // A stand-in in a list is one whose run reaches the list's join ({@link OdoZList}); any other is a phrase of its own.
   const heads = {
     Package: [noun, { type: head.standInList, label: "Odo" }, span],
@@ -125,9 +128,9 @@ export function npPackageRule(p: GrammarParser, level: NpSlot, variant: "Package
     Tag: [tag],
   }[variant];
   const tagged = { Package: "optional", NounTagged: "required", StandInTagged: "required" } as const;
-  return p.RULE(`${level}${variant}`, () =>
+  return p.RULE(`${roleCode(level)}${variant}`, () =>
     npPackageBody(p, heads, {
-      gl: { z: p.glPackageZ, d: p.glPackageD, b: p.glPackageB }[level],
+      gl: { [ROLE.subject]: p.glPackageZ, [ROLE.object]: p.glPackageD, [ROLE.extraNoun]: p.glPackageB }[level],
       tag: head.tag,
       tagged: variant in tagged ? tagged[variant as keyof typeof tagged] : "none",
     }),

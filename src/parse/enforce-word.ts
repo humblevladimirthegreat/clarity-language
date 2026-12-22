@@ -11,13 +11,13 @@ import { degreeJob } from "./mark-context.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
-import type { LexWord, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
+import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
-const SLOT_PARTS = new Set(["z", "d", "b"]);
+const SLOT_PARTS: ReadonlySet<RolePart> = new Set([ROLE.subject, ROLE.object, ROLE.extraNoun]);
 
 /**
  * A hooked join's word rows (hooked-joins.md): where it goes, its point-back hook (on an `-r` hook), and on `/h/` its

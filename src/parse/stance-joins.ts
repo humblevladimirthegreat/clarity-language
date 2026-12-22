@@ -17,11 +17,11 @@ export function isStanceJoin(word: LexWord): boolean {
 /** Set {@link HUnit.closes} on every `/th/` join word of one unit list. */
 export function markStanceJoins(units: Unit[]): void {
   units.forEach((unit, at) => {
-    if (unit.kind !== "h" || !isStanceJoin(unit.unit.word)) return;
+    if (unit.kind !== ROLE.adverb || !isStanceJoin(unit.unit.word)) return;
     const items: number[] = [];
     for (let i = at - 1; i >= 0; i--) {
       const before = units[i]!;
-      if (before.kind !== "h" || before.unit.word.pos !== ROLE.stance || before.unit.word.at === undefined) break;
+      if (before.kind !== ROLE.adverb || before.unit.word.pos !== ROLE.stance || before.unit.word.at === undefined) break;
       items.unshift(before.unit.word.at);
       if (before.unit.closes) break;
     }

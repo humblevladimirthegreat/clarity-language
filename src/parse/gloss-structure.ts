@@ -172,7 +172,7 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
       return gCoordNodes(cur, unit.coord);
     case "predicate":
       return one(gPackage(cur, unit.adj));
-    case "h":
+    case ROLE.adverb:
       return one(hUnit(cur, unit.unit));
     case "linker":
     case "writingSpan":
@@ -233,11 +233,11 @@ function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode): void 
  */
 function stanceJoinItems(units: Unit[], k: number): number {
   const unit = units[k]!;
-  const closes = unit.kind === "h" ? unit.unit.closes : undefined;
+  const closes = unit.kind === ROLE.adverb ? unit.unit.closes : undefined;
   if (!closes?.length || k < closes.length) return 0;
   const same = closes.every((item, j) => {
     const before = units[k - closes.length + j]!;
-    return before.kind === "h" && before.unit.word.at === item;
+    return before.kind === ROLE.adverb && before.unit.word.at === item;
   });
   return same ? closes.length : 0;
 }
@@ -288,7 +288,7 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
     const unit = units[k]!;
     const here = nodes[k]!;
     starts[k] = out.length;
-    const items = unit.kind === "h" ? stanceJoinItems(units, k) : 0;
+    const items = unit.kind === ROLE.adverb ? stanceJoinItems(units, k) : 0;
     if (items > 0) {
       // The stance join node: `[[th-because | bl-rain] | th-not]` (verb-and-stance-joins.md#stance-join-reach).
       starts[k] = starts[k - items]!;
@@ -307,7 +307,7 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
     }
     const next = units[k + 1];
     const pairs = unit.kind === "hook" && (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "resume");
-    if (isHookUnit(unit) && pairs && next?.kind === "np" && next.coord.level === "b") {
+    if (isHookUnit(unit) && pairs && next?.kind === "np" && next.coord.level === ROLE.extraNoun) {
       const last = out.at(-1);
       // The end of a from–to joins the `ul` pair's bracket: `[from | bl-_9 | toward | bl-_17]`.
       if (unit.fromTo && last?.t === "group" && !last.label) {
@@ -324,7 +324,7 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
       continue;
     }
     // An `/h/` or `/ɡ/` host with its hosted `/b/` is a landmark for a pair that follows.
-    const hosted = (unit.kind === "h" && unit.unit.hosted) || (unit.kind === "predicate" && unit.adj.hosted);
+    const hosted = (unit.kind === ROLE.adverb && unit.unit.hosted) || (unit.kind === "predicate" && unit.adj.hosted);
     here.forEach((node, i) => push(node, hosted && i === here.length - 1 ? "landmark" : "plain"));
   }
   return out;

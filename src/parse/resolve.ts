@@ -48,8 +48,8 @@ import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, b
 import { ENDING, endingCode, endingSpelling } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
-import { ROLE, roleCode, roleOfCode, roleSpelling } from "./role-jobs.js";
-import type { Pos } from "./types.js";
+import { ROLE, roleCode, roleSpelling } from "./role-jobs.js";
+import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
 
@@ -779,7 +779,7 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
   units.forEach((unit, i) => {
     if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
-    if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== "b") return;
+    if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== ROLE.extraNoun) return;
     const timeHook = unit.word.family.kind === "hook" && timeHooks(ctx.inventory).has(unit.word.raw);
     for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });
@@ -793,11 +793,8 @@ export function landmarkWords(coord: NpCoord): LexWord[] {
 }
 
 /** What a reply to a blank names: a noun of that role, or a number (questions.md#fill-ask). */
-type NounRole = Extract<Pos, "subject" | "object" | "extraNoun">;
+type NounRole = NpLevel;
 type BlankRole = NounRole | "number";
-
-/** A noun phrase's level as its nouns' role: a level is still its letter until forms-job-role-letters-structure. */
-const levelRole = (level: NpCoord["level"]): NounRole => roleOfCode(level) as NounRole;
 
 /**
  * Range hooks in **-r**: under a question, each is a blank. A range between two nouns (`zazozon aor zahelan`) is
@@ -811,7 +808,7 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
     let role: BlankRole | undefined;
     if (units[i + 1]?.kind === "predicate") role = "number";
     else if (head?.kind === "package" && head.package.head.family.kind === "number") role = "number";
-    else if (before?.kind === "np") role = levelRole(before.coord.level);
+    else if (before?.kind === "np") role = before.coord.level;
     ctx.rangeBlanks.set(unit.word, role);
   });
 }
@@ -972,7 +969,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         const anchor = anchorOf(node.clause);
         if (anchor && ctx.pendingConsequence) {
           const prev = ctx.anchors.at(-1);
-          if (prev) prev.fillers.x = { words: [anchor.predicate] };
+          if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
           ctx.pendingConsequence = false;
         }
         ctx.clauses.push({ anchor, before: ctx.anchors.length });
@@ -1250,8 +1247,8 @@ function hookMismatch(pair: { question: Utterance; index: number; blanks: readon
 /** The roles a reply's words keep: each noun phrase's level, each `/h/` or `/th/` word, a predicate's `/ɡ/`, a verb's `/v/`. */
 function replyLetters(units: readonly Unit[]): (Pos | "")[] {
   return units.flatMap((unit): (Pos | "")[] => {
-    if (unit.kind === "np") return [levelRole(unit.coord.level)];
-    if (unit.kind === "h") return [unit.unit.word.pos ?? ""];
+    if (unit.kind === "np") return [unit.coord.level];
+    if (unit.kind === ROLE.adverb) return [unit.unit.word.pos ?? ""];
     if (unit.kind === "predicate" || unit.kind === "gCoord") return [ROLE.adjective];
     if (unit.kind === "vp") return [ROLE.verb];
     return [];

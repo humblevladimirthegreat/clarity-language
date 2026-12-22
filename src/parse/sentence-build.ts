@@ -39,7 +39,7 @@ import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, seriesCode } from "./series-jobs.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -69,7 +69,7 @@ function standInIn(unit: Unit): LexWord | undefined {
     }
     return undefined;
   }
-  if (unit.kind === "h" && unit.unit.hosted) return hostedStandIn(unit.unit.hosted);
+  if (unit.kind === ROLE.adverb && unit.unit.hosted) return hostedStandIn(unit.unit.hosted);
   if (unit.kind === "hook" && unit.zone?.hosted) return hostedStandIn(unit.zone.hosted);
   return undefined;
 }
@@ -98,7 +98,7 @@ function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord } | unde
 }
 
 function hasSubjectStart(unit: Unit | undefined): boolean {
-  return unit?.kind === "np" && unit.coord.level === "z";
+  return unit?.kind === "np" && unit.coord.level === ROLE.subject;
 }
 
 /**
@@ -126,9 +126,9 @@ function disambiguateClause(units: Unit[]): Unit[] {
   // Verbless `zazawan godogol gul` / `zazawan garedel gumuzem gal`: the joined list is the predicate. `/h/` words may
   // stand before or after it, as around a verb's `vul` (`zazozon godozel gul hual.` / `hual zazozon godozel gul.`,
   // *never a dog*: label-reach.md#how-firmly-a-kind-holds).
-  const npAt = units.findIndex((unit) => unit.kind !== "h");
+  const npAt = units.findIndex((unit) => unit.kind !== ROLE.adverb);
   const subject = units[npAt];
-  if (subject?.kind === "np" && units.every((unit, i) => i === npAt || unit.kind === "h")) {
+  if (subject?.kind === "np" && units.every((unit, i) => i === npAt || unit.kind === ROLE.adverb)) {
     const coord = subject.coord;
     const part = coord.parts[0];
     const item = coord.parts.length === 1 && part && !part.join && part.items.length === 1 ? part.items[0] : undefined;
@@ -223,7 +223,7 @@ function mergeFloatingJoins(units: Unit[]): Unit[] {
     // A merged list may reach further back, past the floating words before its first item.
     while (current.kind === "np" && current.coord.parts.some((part) => part.join)) {
       let i = out.length - 1;
-      while (i >= 0 && out[i]!.kind === "h" && !standInIn(out[i]!)) i -= 1;
+      while (i >= 0 && out[i]!.kind === ROLE.adverb && !standInIn(out[i]!)) i -= 1;
       const earlier = out[i];
       if (i === out.length - 1 || earlier?.kind !== "np" || earlier.coord.level !== current.coord.level || out[i - 1]?.kind === "hook") break;
       floats = [...out.splice(i + 1), ...floats];
@@ -296,7 +296,7 @@ function isPlainAdjUnit(unit: Unit | undefined): boolean {
 function landmarkTail(units: readonly Unit[], tables: ClassifyTables): boolean {
   let i = 0;
   while (units[i]?.kind === "hook" && !isGenitiveForm(units[i], tables) && isLandmark(units[i + 1])) i += 2;
-  return i > 0 && units.slice(i).every((unit) => unit.kind === "h");
+  return i > 0 && units.slice(i).every((unit) => unit.kind === ROLE.adverb);
 }
 
 const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean => unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
@@ -318,7 +318,7 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   const ownLandmark = !!item.package.adjs.at(-1)!.hosted?.bound?.bl;
   // A point-back hook after it keeps the `/ɡ/` the predicate: `zazozon guzemel ar.` is a claim (in-clause-hooks.md#hook-resume).
   const pointBack = (unit: Unit): boolean => unit.kind === "hook" && unit.word.ending === ENDING.resume;
-  if (!rest.every((unit) => unit.kind === "h" || pointBack(unit)) && !(ownLandmark && landmarkTail(rest, tables))) return clause;
+  if (!rest.every((unit) => unit.kind === ROLE.adverb || pointBack(unit)) && !(ownLandmark && landmarkTail(rest, tables))) return clause;
   // A named citation keeps its `/ɡ/` words (proper-names.md#multipart-names), as in disambiguateClause.
   if (rest.length === 0 && !item.package.head.pos && item.package.head.ending === ENDING.named) return clause;
   clause.predicateAdj = item.package.adjs.at(-1)!;
@@ -342,7 +342,7 @@ function splitUnits(resolved: Unit[], tables: ClassifyTables): Clause {
   if (orodoIdx < 0) return { units: resolved };
   const host = resolved[orodoIdx]!;
   // The stance join between a host and its `barl` stays in the main sentence.
-  const splitAt = host.kind === "h" && host.unit.hosted?.afterJoin ? orodoIdx + 1 : orodoIdx;
+  const splitAt = host.kind === ROLE.adverb && host.unit.hosted?.afterJoin ? orodoIdx + 1 : orodoIdx;
   return splitAtStandIn(resolved, splitAt, standInIn(host) ?? namedStandInIn(host, resolved[orodoIdx + 1])!, tables);
 }
 
@@ -608,16 +608,15 @@ function buildNpCoord(cst: CstNode, tables: ClassifyTables): NpCoord {
     };
   });
   const joinTok = built.find((part) => part.join)?.join;
-  let level: NpCoord["level"] = "z";
+  let level: NpCoord["level"] = ROLE.subject;
   if (joinTok) {
     const pos = joinTok.pos;
-    // A level is still its letter until forms-job-role-letters-structure.
-    if (pos === ROLE.object || pos === ROLE.extraNoun) level = roleCode(pos) as NpCoord["level"];
+    if (pos === ROLE.object || pos === ROLE.extraNoun) level = pos;
   } else {
     const firstPkg = built.flatMap((p) => p.items).find((i) => i.kind === "package");
     if (firstPkg && firstPkg.kind === "package") {
       const pos = firstPkg.package.head.pos;
-      if (pos === ROLE.object || pos === ROLE.extraNoun || pos === ROLE.subject) level = roleCode(pos) as NpCoord["level"];
+      if (pos === ROLE.object || pos === ROLE.extraNoun || pos === ROLE.subject) level = pos;
     }
   }
   return { level, parts: built };
@@ -710,7 +709,7 @@ function buildSameRolePair(cst: CstNode): Unit[] {
   const hook: Unit = { kind: "hook", word: lexWordFromToken(childToken(cst, "Hook")!), modifiers: [] };
   const blank = lexWordFromToken(childToken(cst, "Blank")!);
   if (blank.pos === ROLE.verb) return [hook, { kind: "vp", coord: { parts: [{ items: [], join: blank, shared: [] }] } }];
-  return [hook, { kind: "np", coord: { level: blank.pos === ROLE.object ? "d" : "z", parts: [{ items: [], join: blank, shared: [] }] } }];
+  return [hook, { kind: "np", coord: { level: blank.pos === ROLE.object ? ROLE.object : ROLE.subject, parts: [{ items: [], join: blank, shared: [] }] } }];
 }
 
 function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
@@ -723,9 +722,9 @@ function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
     const lateBound = childToken(part, "lateBound");
     const last = hUnits.at(-1);
     if (lateBound && last) last.hosted = { bound: lexWordFromToken(lateBound), afterJoin: true };
-    for (const unit of hUnits) units.push({ kind: "h", unit });
+    for (const unit of hUnits) units.push({ kind: ROLE.adverb, unit });
     // Keep the fence (`/h/` or stance `thul` / `thol` / …) so it is not silently dropped.
-    if (join) units.push({ kind: "h", unit: { word: join, modifiers: [] } });
+    if (join) units.push({ kind: ROLE.adverb, unit: { word: join, modifiers: [] } });
   }
   return units;
 }
@@ -859,7 +858,7 @@ function flattenGCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
     if (join) units.push({ kind: "predicate", adj: { word: join, modifiers: [] } });
     for (const item of shared) {
       if (item.word.pos === ROLE.adjective) units.push({ kind: "predicate", adj: item as GPackage });
-      else if (item.word.pos === ROLE.adverb) units.push({ kind: "h", unit: item as HUnit });
+      else if (item.word.pos === ROLE.adverb) units.push({ kind: ROLE.adverb, unit: item as HUnit });
     }
   }
   return units;
@@ -880,7 +879,7 @@ function buildUnit(cst: CstNode, tables: ClassifyTables): Unit {
   const h = childNodes(cst, "hCoord")[0];
   if (h) {
     const hs = flattenHUnits(h, tables);
-    return hs[0] ?? { kind: "h", unit: { word: lexWordFromToken(childToken(h, "H")!), modifiers: [] } };
+    return hs[0] ?? { kind: ROLE.adverb, unit: { word: lexWordFromToken(childToken(h, "H")!), modifiers: [] } };
   }
   const hook = childNodes(cst, "hookUnit")[0];
   if (hook) return buildHookUnit(hook);

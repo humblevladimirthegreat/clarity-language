@@ -162,9 +162,9 @@ describe("slot-match: a join's series", () => {
 
 describe("slot-match: a pointer's event vowel, a part and a tag's count", () => {
   // A role pointer and a role compound as classify gives them, a say word, and a tag and a tag pair.
-  const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: "z", pointerVowel: "o" } } as never;
-  const hwuhowurol = { raw: "hwuhowurol", pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], part: "h" } } as never;
-  const hwudum = { raw: "hwudum", pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "u", part: "d", answer: "u" } } as never;
+  const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "o" } } as never;
+  const hwuhowurol = { raw: "hwuhowurol", pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.adverb } } as never;
+  const hwudum = { raw: "hwudum", pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "u", part: ROLE.object, answer: "u" } } as never;
   const zwal = { raw: "zwal", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["a"] } } as never;
   const zwael = { raw: "zwael", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["a", "e"] } } as never;
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
@@ -172,12 +172,12 @@ describe("slot-match: a pointer's event vowel, a part and a tag's count", () => 
   it("reads a pointer's event vowel from the binding where the site passes one, else from the word", () => {
     assert.equal(slotMatches({ pointerVowel: ["o"] }, zwuzor), true);
     assert.equal(slotMatches({ pointerVowel: ["a", "u"] }, zwuzor), false);
-    assert.equal(slotMatches({ pointerVowel: ["u"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "z", pointerVowel: "u" }), true);
+    assert.equal(slotMatches({ pointerVowel: ["u"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.subject, pointerVowel: "u" }), true);
     assert.equal(slotMatches({ pointerVowel: ["o"] }, noun), false);
   });
 
   it("reads a part from the binding, a role compound or pointer, or a say word; a word with none never matches", () => {
-    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: "g", pointerVowel: "a" }), true);
+    assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.adjective, pointerVowel: "a" }), true);
     assert.equal(slotMatches({ part: ["g", "w"] }, zwuzor), false);
     assert.equal(slotMatches({ letters: ["h"], part: ["h", "g"] }, hwuhowurol), true);
     assert.equal(slotMatches({ part: ["d"] }, hwudum), true);

@@ -241,7 +241,7 @@ describe("enforce-rows: the unit positions", () => {
   const resume = { kind: "hook", word: word("or", undefined, "hook"), modifiers: [], job: "resume" } as Unit;
   const np = { kind: "np", coord: { level: "z", parts: [] } } as unknown as Unit;
   const vp = { kind: "vp", coord: { parts: [] } } as unknown as Unit;
-  const stance = { kind: "h", unit: { word: word("thomam", "th") } } as unknown as Unit;
+  const stance = { kind: ROLE.adverb, unit: { word: word("thomam", "th") } } as unknown as Unit;
   const base = { status: "allowed", accept: [], reject: [] };
   // `predicateAfterVerb` as R7 restates it: a plain predicate right after the verb, past a resume hook, needs a noun after it.
   const afterVerb = {
@@ -739,9 +739,9 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       }) as ConstructionRow;
     const memory = partnerRow("handDepthChannel", "parser.MEMORY_CHANNELS");
     const live = partnerRow("handDepthChannel.live", "parser.LIVE_CHANNELS");
-    const units = (raws: string[]): Unit[] => raws.map((raw) => ({ kind: "h", unit: { word: word(raw) } }) as unknown as Unit);
+    const units = (raws: string[]): Unit[] => raws.map((raw) => ({ kind: ROLE.adverb, unit: { word: word(raw) } }) as unknown as Unit);
     const byRows = (raws: string[]) => {
-      const words = units(raws).map((unit) => (unit.kind === "h" ? unit.unit.word : undefined)!);
+      const words = units(raws).map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word : undefined)!);
       return detail(() => {
         readScopeRow(memory, "mainClause", words, tables);
         readScopeRow(live, "mainClause", words, tables);
@@ -769,7 +769,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     });
 
     it("runs over the main clause only where its partner reads it", () => {
-      const words = units(["thevum", "throdol"]).map((unit) => (unit.kind === "h" ? unit.unit.word : undefined)!);
+      const words = units(["thevum", "throdol"]).map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word : undefined)!);
       assert.equal(raised(() => readScopeRow(memory, "clause", words, tables)), undefined);
       assert.equal(raised(() => readScopeRow({ ...memory, partner: { ...memory.partner!, scope: "clause" } }, "clause", words, tables)), "handDepthChannel");
     });
@@ -836,7 +836,7 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
   it("passes an island whose binder is an /h/ word or a join, and raises the row's rejection when the predicate does not hold", () => {
     const binder = islandUnits("zazozon { hogugem zodozel gerulol } vayebel.");
     assert.deepEqual(
-      [binder, islandUnits("zazozon { zalazun zal } zam vowurol."), binder.filter((unit) => unit.kind !== "h")].map(raisedBy),
+      [binder, islandUnits("zazozon { zalazun zal } zam vowurol."), binder.filter((unit) => unit.kind !== ROLE.adverb)].map(raisedBy),
       [undefined, undefined, "islandBinder"],
     );
   });
@@ -878,9 +878,9 @@ describe("enforce-rows: a word row read with the binding (pointers, tags)", () =
   it("reserved.pointerShareSelf as its row would state it: a self pointer's share raises, another's does not", () => {
     const row = rejected("reserved.pointerShareSelf", "pointerShareSelf", [{ endings: ["abstract"], pointerVowel: ["o"] }]);
     const dwuzom = word("dwuzom");
-    assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: "z", pointerVowel: "o" })), "pointerShareSelf");
+    assert.equal(raised(() => readWordRow(row, dwuzom, tables, { pronoun: dwuzom, kind: "pointer", part: ROLE.subject, pointerVowel: "o" })), "pointerShareSelf");
     const dwuzem = word("dwuzem");
-    assert.equal(raised(() => readWordRow(row, dwuzem, tables, { pronoun: dwuzem, kind: "pointer", part: "z", pointerVowel: "e" })), undefined);
+    assert.equal(raised(() => readWordRow(row, dwuzem, tables, { pronoun: dwuzem, kind: "pointer", part: ROLE.subject, pointerVowel: "e" })), undefined);
   });
 
   it("tagPairAssign and reserved.tagPairPlural as their rows would state them: a pair's -l, and a pair's -mx, raise", () => {

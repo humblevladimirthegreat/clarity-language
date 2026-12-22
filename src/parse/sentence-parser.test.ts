@@ -7,6 +7,7 @@ import { tokenizeUtterance, tokensFromLexWords, punctToken } from "./tokenize.js
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { ROLE } from "./role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -108,17 +109,17 @@ describe("sentence-parser synthetic", () => {
   it("puts a /ɡ/ after an /h/ host's /b/ on that landmark, but not after a /th/ offset", () => {
     const last = (text: string) => parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
     const like = last("zazozon vowurol hewem blazozon gobulol.");
-    assert.equal(like.kind === "h" ? like.unit.hosted?.adjs?.[0]?.word.raw : undefined, "gobulol");
+    assert.equal(like.kind === ROLE.adverb ? like.unit.hosted?.adjs?.[0]?.word.raw : undefined, "gobulol");
     assert.equal(last("zazozon thubom blral gamahum.").kind, "predicate");
   });
 
   it("lets a kin number on an /h/ host's landmark host its own /b/, but keeps a count as the amount", () => {
     const last = (text: string) => parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units.at(-1)!;
     const kin = last("zazozon vowurol han bleyel growubal blawan.");
-    assert.equal(kin.kind === "h" ? kin.unit.hosted?.amount : "not h", undefined);
-    assert.equal(kin.kind === "h" ? kin.unit.hosted?.adjs?.[0]?.hosted?.bound.raw : undefined, "blawan");
+    assert.equal(kin.kind === ROLE.adverb ? kin.unit.hosted?.amount : "not h", undefined);
+    assert.equal(kin.kind === ROLE.adverb ? kin.unit.hosted?.adjs?.[0]?.hosted?.bound.raw : undefined, "blawan");
     const offset = last("zazozon vowurol halam blazurom grabal.");
-    assert.equal(offset.kind === "h" ? offset.unit.hosted?.amount?.raw : undefined, "grabal");
+    assert.equal(offset.kind === ROLE.adverb ? offset.unit.hosted?.amount?.raw : undefined, "grabal");
   });
 
   it("puts a /ɡ/ after a SHARED relation's /b/ on that landmark", () => {
@@ -147,8 +148,8 @@ describe("sentence-parser synthetic", () => {
   it("reads a signed measure on a time hinge with no channel", () => {
     const units = parseSentenceTokens(tokens("yol zawan vuhamum harum blazurom grabal."), tables).utterances[0]!.bodies[0]!.clause.units;
     const hinge = units.at(-1)!;
-    assert.equal(hinge.kind === "h" ? hinge.unit.word.raw : undefined, "harum");
-    assert.equal(hinge.kind === "h" ? hinge.unit.hosted?.amount?.raw : undefined, "grabal");
+    assert.equal(hinge.kind === ROLE.adverb ? hinge.unit.word.raw : undefined, "harum");
+    assert.equal(hinge.kind === ROLE.adverb ? hinge.unit.hosted?.amount?.raw : undefined, "grabal");
   });
 
   it("reads a command with only a /ɡ/ body", () => {
@@ -158,8 +159,8 @@ describe("sentence-parser synthetic", () => {
 
   it("splits a kind word's joined predicate from its noun with /h/ words before or after (label-reach.md#how-firmly-a-kind-holds)", () => {
     for (const [text, kinds] of [
-      ["zazozon godozel gul hual.", ["np", "gCoord", "h"]],
-      ["hual zazozon godozel gul.", ["h", "np", "gCoord"]],
+      ["zazozon godozel gul hual.", ["np", "gCoord", ROLE.adverb]],
+      ["hual zazozon godozel gul.", [ROLE.adverb, "np", "gCoord"]],
     ] as const) {
       const units = parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units;
       assert.deepEqual(units.map((u) => u.kind), kinds, text);
@@ -168,13 +169,13 @@ describe("sentence-parser synthetic", () => {
 
   it("keeps a stance join fence after /th/ words", () => {
     const units = parseSentenceTokens(tokens("zazozon vuwalal thuvuvum thul."), tables).utterances[0]!.bodies[0]!.clause.units;
-    const raws = units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));
+    const raws = units.flatMap((u) => (u.kind === ROLE.adverb ? [u.unit.word.raw] : []));
     assert.deepEqual(raws, ["thuvuvum", "thul"]);
   });
 
   it("parses a standalone stance join with no /th/ words before it", () => {
     const units = parseSentenceTokens(tokens("yel zazozon vuwalal thar."), tables).utterances[0]!.bodies[0]!.clause.units;
-    const raws = units.flatMap((u) => (u.kind === "h" ? [u.unit.word.raw] : []));
+    const raws = units.flatMap((u) => (u.kind === ROLE.adverb ? [u.unit.word.raw] : []));
     assert.deepEqual(raws, ["thar"]);
   });
 

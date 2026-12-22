@@ -296,7 +296,7 @@ function familyChips(family: MorphWordFamily): string[] {
       if (family.leftRoots.length) chips.push(`host ${family.leftRoots.join("+")}`);
       if (family.rightRoots?.length) chips.push(`right ${family.rightRoots.join("+")}`);
       if (family.reachVowel) chips.push(`reach ${family.reachVowel}`);
-      if (family.part) chips.push(`part ${family.part}`);
+      if (family.part) chips.push(`part ${roleSpelling(family.part, defaultFormInventory())}`);
       if (family.hook) chips.push(`hook ${extraNounCode(family.hook)}`);
       if (family.stanceVowel) chips.push(`stance ${family.stanceVowel}`);
       if (family.numberStem) chips.push(`num ${family.numberStem.marker}${family.approx ? " mx" : ""}`);
@@ -381,7 +381,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
       rows.push({ label: "right", value: family.rightRoots.join(" · ") });
     }
     if (family.reachVowel) rows.push({ label: "reach", value: family.reachVowel });
-    if (family.part) rows.push({ label: "part", value: family.part });
+    if (family.part) rows.push({ label: "part", value: roleSpelling(family.part, defaultFormInventory()) });
     if (family.hook) rows.push({ label: "hook", value: extraNounCode(family.hook) });
     if (family.stanceVowel) rows.push({ label: "stance", value: family.stanceVowel });
   } else if (family.kind === "number") {

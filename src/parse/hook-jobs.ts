@@ -28,7 +28,7 @@ import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -93,12 +93,12 @@ function unitWords(unit: Unit | undefined): LexWord[] {
 }
 
 function isBNoun(unit: Unit | undefined): boolean {
-  return unit?.kind === "np" && unit.coord.level === "b";
+  return unit?.kind === "np" && unit.coord.level === ROLE.extraNoun;
 }
 
 /** A `bl-` phrase: a hook's landmark. A plain `/b/` phrase is only the recipient (hooks.md#extra-noun). */
 export function isLandmark(unit: Unit | undefined): boolean {
-  if (unit?.kind !== "np" || unit.coord.level !== "b") return false;
+  if (unit?.kind !== "np" || unit.coord.level !== ROLE.extraNoun) return false;
   // A blank (`el blar`, `ul blarl`) is the part's join word.
   return unit.coord.parts.some((part) => part.join?.bl || part.items.some((item) => item.kind === "package" && item.package.head.bl));
 }
@@ -108,7 +108,7 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
   const prev = units[index - 1];
   if (!prev) return afterTopic && index === 0;
   switch (prev.kind) {
-    case "h":
+    case ROLE.adverb:
       return Boolean(prev.unit.hosted);
     case "np":
     case "predicate":
@@ -152,7 +152,8 @@ function closesFromTo(units: Unit[], index: number): boolean {
 
 /** A unit as a partner on the next unit reads it (`unitPartnerFound`): a noun phrase's level, and whether it is a landmark. */
 export function nextUnit(unit: Unit | undefined): NextUnit | undefined {
-  return unit && { letter: unit.kind === "np" ? unit.coord.level : undefined, bl: isLandmark(unit) };
+  // A partner row's slot names the level by its letters (forms-job-role-letters-rows removes this).
+  return unit && { letter: unit.kind === "np" ? roleCode(unit.coord.level) : undefined, bl: isLandmark(unit) };
 }
 
 /**

@@ -34,6 +34,7 @@ import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Unit, Utterance } from "../parse/types.js";
 import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 export type ActKind = "statement" | "question" | "command" | "prohibition";
 
@@ -83,7 +84,7 @@ function isStandIn(unit: Unit): boolean {
 
 /** A unit noun with its amount (`bozerom gradol` *two meters*): says how much, like an `/h/` word. */
 function isMeasure(unit: Unit): boolean {
-  return unit.kind === "np" && unit.coord.level === "b" && unit.coord.parts.some((part) =>
+  return unit.kind === "np" && unit.coord.level === ROLE.extraNoun && unit.coord.parts.some((part) =>
     part.items.some((item) =>
       item.kind === "package" &&
       item.package.head.ending === ENDING.abstract &&
@@ -95,7 +96,8 @@ function isMeasure(unit: Unit): boolean {
 function role(unit: Unit | undefined): string | undefined {
   if (!unit) return undefined;
   if (unit.kind === "vp") return "v";
-  if (unit.kind === "np" && !isStandIn(unit) && !isMeasure(unit)) return unit.coord.level;
+  // The lint's order keys name a role by its letters (forms-job-role-letters-rows removes this).
+  if (unit.kind === "np" && !isStandIn(unit) && !isMeasure(unit)) return roleCode(unit.coord.level);
   return undefined;
 }
 
@@ -115,14 +117,14 @@ export function orderSlots(clause: Clause): Slot[] {
       if (unit.onLeft && merged) {
         // Describes the noun on its left, landmark included.
         merged.units.push(unit);
-        if (next?.kind === "np" && next.coord.level === "b") merged.units.push(units[++i]!);
+        if (next?.kind === "np" && next.coord.level === ROLE.extraNoun) merged.units.push(units[++i]!);
       } else if (merged && nextRole && merged.role === nextRole) {
         // `X HOOK Y` in one role: one slot.
         merged.units.push(unit, units[++i]!);
       } else if (merged && next?.kind === "predicate") {
         // A range whose far end is a bare number (`dorelx gragel oer grazal`): one slot.
         merged.units.push(unit, units[++i]!);
-      } else if (next?.kind === "np" && next.coord.level === "b") {
+      } else if (next?.kind === "np" && next.coord.level === ROLE.extraNoun) {
         out.push({ role: "h", units: [unit, units[++i]!] });
       } else {
         out.push({ role: "h", units: [unit] });

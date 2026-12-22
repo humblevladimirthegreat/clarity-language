@@ -10,7 +10,7 @@ import type { HookColumn } from "../parse/hook-members.js";
 import type { Series } from "../parse/series-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePart, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, RolePartLetter, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
@@ -148,9 +148,10 @@ export type WordKind = (typeof WORD_KINDS)[number];
 /**
  * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
  * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `h` an `/h/` or `/th/` word, `hook` a hook,
- * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
+ * `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join. A row
+ * names the `adverb` unit by its letters `h` (the parser reads it with `roleOfCode`; forms-job-role-letters-rows removes this).
  */
-export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
+export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "h", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly (Exclude<Unit["kind"], "adverb"> | "h")[];
 export type UnitKind = (typeof UNIT_KINDS)[number];
 
 /** One word as a row picks it out. Every field given must hold. */
@@ -222,7 +223,7 @@ export type Slot = {
    * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
    * (`h` in `hwuhowurol`), or a say word's (`d` in `hwudum`). A word with no part never matches.
    */
-  part?: RolePart[];
+  part?: RolePartLetter[];
   /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
   tagVowels?: number;
   /**

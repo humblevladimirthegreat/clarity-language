@@ -58,9 +58,10 @@ export function pronoun(word: LexWord, here: Here): Term {
   // who"; role-parts.md#content-of-the-event, "`dwuher` is the event's own manner").
   const family = word.family;
   const pointerReach: Record<string, string> = family.kind === "x" && family.reachVowel ? { reach: family.reachVowel } : {};
+  // A reading's `values.part` keeps the part's letters (forms-job-role-letters-rows removes this).
   const pointer: Record<string, string> =
     bind?.kind === "pointer" && bind.part && bind.pointerVowel
-      ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
+      ? { part: roleCode(bind.part), pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
   // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
   // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group"). So does a name's `-x`
@@ -72,7 +73,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
-    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
+    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: roleCode(family.part), reach: family.reachVowel } : {}; // the reading's letters (forms-job-role-letters-rows removes this)
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which,
   // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`); so does an
   // unbound role compound (`zwuzoguyor`, roles.md#role-compounds), the party of the event its stem names.
@@ -106,7 +107,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   };
   here.ctx.terms.set(word, term);
   // A turn pointer's turn may be any reading before it, so it waits with the shares for every reading (`shareEvents`).
-  if (share || (bind?.kind === "pointer" && bind.part === "y")) here.ctx.shares.push(term);
+  if (share || (bind?.kind === "pointer" && bind.part === ROLE.act)) here.ctx.shares.push(term);
   return term;
 }
 
@@ -875,11 +876,11 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
       const before = here.reading.claim.details.length;
       readUnit(unit, here, clause);
       // The role letter of the noun the joined verbs share, so the link says which role term it is.
-      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
+      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: roleCode(unit.coord.level) } }));
       // A shared `/h/` adverb after the join (`val bazozon hahunom`) stays a claim detail; the link names that detail,
       // so the shared word is told from an adverb before the subject, which covers every verb too.
       const adverbs = here.reading.claim.details.slice(before);
-      if (unit.kind === "h" && adverbs.length) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: "h" }, details: adverbs }));
+      if (unit.kind === ROLE.adverb && adverbs.length) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: "h" }, details: adverbs }));
     }
     // A label-reach verb's hosted `/b/` (label-seams.md#reach-vowels) nests on that verb's term: one place for the verb.
     const labels = new Map<LexWord, Detail>();

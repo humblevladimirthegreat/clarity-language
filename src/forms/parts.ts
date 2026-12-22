@@ -252,7 +252,7 @@ export function wordParts(word: MorphWord): WordPart[] {
       prefix(layout, word);
       layout.take("seam", "w");
       layout.take("reach", family.reach);
-      layout.take("part", family.part);
+      layout.take("part", roleCode(family.part));
       layout.take("answer", family.answer);
       layout.tail(word);
       break;
@@ -275,7 +275,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "role":
       layout.take("seam", "w");
       layout.take("reach", family.reachVowel ?? layout.fail("no reach vowel"));
-      layout.take("part", family.part ?? layout.fail("no part consonant"));
+      layout.take("part", roleCode(family.part ?? layout.fail("no part consonant")));
       if (family.xFamily === "pointer") layout.take("pointer", family.pointerVowel ?? layout.fail("no pointer vowel"));
       else {
         layout.roots(right);

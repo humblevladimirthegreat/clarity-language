@@ -9,7 +9,7 @@ import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE, roleCode } from "./role-jobs.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
@@ -29,7 +29,7 @@ export const RESOLVE_TIME_HINGES: ReadonlySet<string> = new Set(["until", "by", 
 
 const STANCE_SKIP = new Set(["evidential", "may", "notional", "mirative"]);
 
-const SLOT_PARTS = new Set<RolePart>(["z", "d", "b"]);
+const SLOT_PARTS = new Set<RolePart>([ROLE.subject, ROLE.object, ROLE.extraNoun]);
 
 function isMannerWord(word: LexWord): boolean {
   if (word.pos !== ROLE.adverb) return false;
@@ -58,7 +58,7 @@ function takeHUnit(unit: HUnit, pred: (word: LexWord) => boolean, words: LexWord
 
 function collectHWords(units: Unit[], pred: (word: LexWord) => boolean, words: LexWord[]): void {
   for (const unit of units) {
-    if (unit.kind === "h") takeHUnit(unit.unit, pred, words);
+    if (unit.kind === ROLE.adverb) takeHUnit(unit.unit, pred, words);
     else if (unit.kind === "vp") {
       for (const part of unit.coord.parts) {
         for (const item of part.shared) if (isSharedHUnit(item)) takeHUnit(item, pred, words);
@@ -113,13 +113,13 @@ export function anchorOf(clause: Clause): Anchor | undefined {
       case "np": {
         const filler = npFiller(unit.coord);
         if (!filler) return;
-        if (unit.coord.level === "z") {
-          fillers.z ??= filler;
+        if (unit.coord.level === ROLE.subject) {
+          fillers.subject ??= filler;
           // A join with a shared `/ɡ/` and no verb (`zazawan zalahen zel gamadam`): the `/ɡ/` is the predicate.
           const shared = unit.coord.parts.flatMap((part) => part.shared).find(isSharedGPackage);
           if (shared && !isScaleShared(shared)) sharedPredicate ??= { word: shared.word, hosted: shared.hosted };
         }
-        else if (unit.coord.level === "d") fillers.d ??= filler;
+        else if (unit.coord.level === ROLE.object) fillers.object ??= filler;
         else if (clause.units[index - 1]?.kind !== "hook") unhosted ??= filler;
         return;
       }
@@ -129,11 +129,11 @@ export function anchorOf(clause: Clause): Anchor | undefined {
   const predicate = verb ?? gPredicate?.word;
   if (!predicate) return undefined;
   const extra = verb ? unhosted : hostedFiller(gPredicate?.hosted);
-  if (extra) fillers.b = extra;
+  if (extra) fillers.extraNoun = extra;
   const manner = contentFiller(clause, isMannerWord);
-  if (manner) fillers.h = manner;
+  if (manner) fillers.adverb = manner;
   const stance = contentFiller(clause, isStanceWord);
-  if (stance) fillers.th = stance;
+  if (stance) fillers.stance = stance;
   return { predicate, fillers };
 }
 
@@ -166,13 +166,13 @@ function pinPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePar
   bind.antecedent = filler ? fillerWord(filler) : host;
   // With no filler the pointer is bound to the predicate and names its part of that event; a `g` pointer names the
   // state of the participant it is bound to; `v` names the event itself (role-parts.md#content-of-the-event).
-  if (part === "g" || (!filler && part !== "v")) bind.namesPart = true;
+  if (part === ROLE.adjective || (!filler && part !== ROLE.verb)) bind.namesPart = true;
   if (pronoun.ending !== ENDING.resume) ctx.referents.set(pronoun, `${pronoun.ending}:${pronoun.at ?? -1}`);
-  else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${part}@${host.at ?? -1}`);
+  else ctx.referents.set(pronoun, filler ? fillerKey(ctx, filler) : `${roleCode(part)}@${host.at ?? -1}`); // the key keeps the part's letters (forms-job-role-letters-rows removes this)
 }
 
 function resultingState(anchor: Anchor): Filler | undefined {
-  return anchor.fillers.d ?? anchor.fillers.z;
+  return anchor.fillers.object ?? anchor.fillers.subject;
 }
 
 /** A `y` content pointer: the current turn's act (`o`), the one before the latest (`a`), else the latest. */
@@ -192,7 +192,7 @@ function bindTurnPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: Ro
 }
 
 /** An `h` or `th` content pointer: the anchor whose slot it fills, or for `u` the latest that leaves it empty. */
-function bindSlotContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, slot: "h" | "th", pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
+function bindSlotContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, slot: Extract<RolePart, "adverb" | "stance">, pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
   let anchor: Anchor | undefined;
   let filler: Filler | undefined;
   if (pointerVowel === "o") {
@@ -245,17 +245,17 @@ function bindOutcomePointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
       return;
     }
     anchor = open?.anchor;
-    filler = anchor?.fillers.x;
+    filler = anchor?.fillers.joiner;
   } else if (pointerVowel === "u") {
-    anchor = earlier.find((item) => !item.fillers.x);
+    anchor = earlier.find((item) => !item.fillers.joiner);
   } else {
-    const filled = earlier.filter((item) => item.fillers.x);
+    const filled = earlier.filter((item) => item.fillers.joiner);
     anchor = filled[0];
     if (pointerVowel === "a" && anchor) {
-      const same = fillerKey(ctx, anchor.fillers.x!);
-      anchor = filled.find((item) => fillerKey(ctx, item.fillers.x!) !== same);
+      const same = fillerKey(ctx, anchor.fillers.joiner!);
+      anchor = filled.find((item) => fillerKey(ctx, item.fillers.joiner!) !== same);
     }
-    filler = anchor?.fillers.x;
+    filler = anchor?.fillers.joiner;
   }
   if (!anchor) return;
   if (pointerVowel !== "u" && !filler) return;
@@ -270,24 +270,24 @@ function bindContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
   const open = ctx.clauses.at(-1);
   const earlier = ctx.anchors.slice(0, open?.before ?? ctx.anchors.length).reverse();
 
-  if (part === "y") {
+  if (part === ROLE.act) {
     bindTurnPointer(ctx, bind, pronoun, part, pointerVowel);
     return;
   }
 
-  if ((part === "g" || part === "w") && pointerVowel === "a") return;
+  if ((part === ROLE.adjective || part === ROLE.nextDescriber) && pointerVowel === "a") return;
 
-  if (part === "h" || part === "th") {
+  if (part === ROLE.adverb || part === ROLE.stance) {
     bindSlotContentPointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
     return;
   }
 
-  if (part === "g") {
+  if (part === ROLE.adjective) {
     bindStatePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
     return;
   }
 
-  if (part === "w" || part === "v") {
+  if (part === ROLE.nextDescriber || part === ROLE.verb) {
     let anchor: Anchor | undefined;
     if (pointerVowel === "o") anchor = open?.anchor;
     else if (pointerVowel === "a") anchor = earlier[1];
@@ -297,7 +297,7 @@ function bindContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part:
     return;
   }
 
-  if (part === "x") bindOutcomePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
+  if (part === ROLE.joiner) bindOutcomePointer(ctx, bind, pronoun, part, pointerVowel, open, earlier);
 }
 
 /**

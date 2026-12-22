@@ -347,7 +347,7 @@ export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
     if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
     const first = filled.get(slot);
     if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
-    if (slot === "d" && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
+    if (slot === ROLE.object && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
     filled.set(slot, unit);
   });
 }

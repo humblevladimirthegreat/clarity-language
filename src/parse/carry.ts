@@ -37,6 +37,7 @@ import { membersWhere, type MemberProfile } from "./scope-profiles.js";
 import { actWord } from "./series.js";
 import { SERIES } from "./series-jobs.js";
 import type { BodyCarry, BodyClause, CarriedFrame, CarryKind, Clause, HUnit, LexWord, Utterance } from "./types.js";
+import { ROLE } from "./role-jobs.js";
 
 /** The scope-frame keys that start a carry, and the kind each starts. */
 const CARRY_KEYS: Readonly<Record<string, CarryKind>> = {
@@ -87,7 +88,7 @@ function writtenAct(utterance: Utterance): "statement" | "other" | undefined {
 }
 
 function hUnitOf(clause: Clause, word: LexWord): HUnit | undefined {
-  for (const unit of clause.units) if (unit.kind === "h" && unit.unit.word === word) return unit.unit;
+  for (const unit of clause.units) if (unit.kind === ROLE.adverb && unit.unit.word === word) return unit.unit;
   return undefined;
 }
 

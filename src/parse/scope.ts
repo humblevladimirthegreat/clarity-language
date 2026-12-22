@@ -488,7 +488,7 @@ export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
 
 /** What the hinges and relations of one clause's own units host: each `/h/` word's `/b/`, and each adjective's. */
 function unitHosts(unit: Unit): (Hosted | undefined)[] {
-  if (unit.kind === "h") return [unit.unit.hosted];
+  if (unit.kind === ROLE.adverb) return [unit.unit.hosted];
   if (unit.kind === "predicate") return [unit.adj.hosted];
   if (unit.kind === "np") return unit.coord.parts.flatMap((part) => part.items.flatMap((item) => (item.kind === "package" ? item.package.adjs.map((adj) => adj.hosted) : [])));
   return [];
@@ -510,7 +510,7 @@ const NO_BLANKS: ReadonlySet<LexWord> = new Set();
  * whose-now (as-of.md#as-of-ledger): never an occasion.
  */
 function isHFrameWord(unit: Unit | undefined): boolean {
-  if (unit?.kind !== "h" || unit.unit.word.pos !== ROLE.adverb) return false;
+  if (unit?.kind !== ROLE.adverb || unit.unit.word.pos !== ROLE.adverb) return false;
   return isAsOfOverlay(unit.unit.word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
 }
 
@@ -521,13 +521,13 @@ function isHFrameWord(unit: Unit | undefined): boolean {
 export function unlistedAfterFrameWord(units: readonly Unit[]): LexWord[] {
   return units.flatMap((unit, k) => {
     const before = units[k - 1];
-    return unit.kind === "h" && isHRestrictor(unit) && !isHRestrictor(before) && isHFrameWord(before) ? [unit.unit.word] : [];
+    return unit.kind === ROLE.adverb && isHRestrictor(unit) && !isHRestrictor(before) && isHFrameWord(before) ? [unit.unit.word] : [];
   });
 }
 
 /** An `/h/` word that is a restrictor (restrictors.md). */
 function isHRestrictor(unit: Unit | undefined): boolean {
-  return unit?.kind === "h" && unit.unit.word.pos === ROLE.adverb && unit.unit.word.reading === "restrictor";
+  return unit?.kind === ROLE.adverb && unit.unit.word.pos === ROLE.adverb && unit.unit.word.reading === "restrictor";
 }
 
 /**
@@ -540,13 +540,13 @@ function isHRestrictor(unit: Unit | undefined): boolean {
  */
 export function restrictorOccasions(units: readonly Unit[], lead?: HUnit): Map<LexWord, LexWord[]> {
   const out = new Map<LexWord, LexWord[]>();
-  const run: readonly Unit[] = lead ? [{ kind: "h", unit: lead }, ...units] : units;
+  const run: readonly Unit[] = lead ? [{ kind: ROLE.adverb, unit: lead }, ...units] : units;
   run.forEach((unit, k) => {
-    if (unit.kind !== "h" || !isHRestrictor(unit)) return;
+    if (unit.kind !== ROLE.adverb || !isHRestrictor(unit)) return;
     const list: LexWord[] = [];
     for (let j = k - 1; j >= 0; j--) {
       const before = run[j];
-      if (before?.kind !== "h" || before.unit.word.pos !== ROLE.adverb || isHRestrictor(before)) break;
+      if (before?.kind !== ROLE.adverb || before.unit.word.pos !== ROLE.adverb || isHRestrictor(before)) break;
       if (isHFrameWord(before)) break;
       list.unshift(before.unit.word);
     }
@@ -564,7 +564,7 @@ function hFrames(units: readonly Unit[], tables: ClassifyTables | undefined, bla
   const occasions = restrictorOccasions(units, lead);
   const listed = new Set([...occasions.values()].flat());
   for (const unit of units) {
-    if (unit.kind !== "h" || listed.has(unit.unit.word)) continue;
+    if (unit.kind !== ROLE.adverb || listed.has(unit.unit.word)) continue;
     // An asked restrictor with occasions before it (`yel heyaham hanurul hor zayan vowurol.`, more-occasions.md) keeps
     // its frame, which holds the list the listener picks from; a bare one is the blank.
     for (const found of wordFrames(unit.unit, tables, occasions.has(unit.unit.word) ? NO_BLANKS : blanks)) {
@@ -602,7 +602,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
   }
   const own = new Set(hFrames(clause.units, tables, blanks));
   clause.units.forEach((unit) => {
-    if (unit.kind === "h") frames.push(...[...own].filter((f) => f.word === unit.unit.word));
+    if (unit.kind === ROLE.adverb) frames.push(...[...own].filter((f) => f.word === unit.unit.word));
     if (unit.kind === "vp") {
       frames.push(...sharedRestrictorFrames(unit.coord, tables, blanks));
       const verb = hostlessAbilityVerb(unit.coord);
