@@ -5,9 +5,9 @@ checkpoint:
   status: exists
   setting: a construction site
   introduces: >-
-    Role compounds **`w`{data-form=form.roleLetter.nextDescriber} + reach `u`{data-form=form.forceVowel.not} / `o`{data-form=form.forceVowel.rankMore} + part `z`{data-form=form.roleLetter.subject}/`d`{data-form=form.roleLetter.object}/`b`{data-form=form.roleLetter.extraNoun} + ROOT**; endings on the role word
+    Role compounds **`w`{data-form=form.wordMark.roleMarker} + reach `u`{data-form=form.vowelSeries.close} / `o`{data-form=form.vowelSeries.back} + part `z`{data-form=form.roleLetter.subject}/`d`{data-form=form.roleLetter.object}/`b`{data-form=form.roleLetter.extraNoun} + ROOT**; endings on the role word
   notes: >-
-    Not viewpoint laterals (Intermediate). Not values/try (vowel *right* of `x`{data-form=form.roleLetter.joiner}). Not join-relations. Not label reach
+    Not viewpoint laterals (Intermediate). Not values/try (vowel *right* of `x`{data-form=form.wordMark.compoundSeam}). Not join-relations. Not label reach
     seams (`label-seams.md` Beginner)
 movedFrom:
   - from: /roles.html#beginner
@@ -32,12 +32,12 @@ Inbound links: npm run page-refs -- roles.md
 
 # Role compounds {#roles}
 
-When English would name a person or thing from an event (*a teacher* from *teach*, *the one told*, *a building*), Ageben builds that name from the event’s stem as one word: a person or thing letter, then `w`{data-form=form.roleLetter.nextDescriber}, a reach vowel, a part consonant, the stem, and an ordinary [word ending](word-endings.md). The part consonant says which part the participant had in the event: `z`{data-form=form.roleLetter.subject} the doer, `d`{data-form=form.roleLetter.object} what the event acts on or brings into being, or `b`{data-form=form.roleLetter.extraNoun} the extra `/b/` party, such as the one told. The reach vowel says how far the label reaches: with `u`{data-form=form.forceVowel.not} one act is enough, and `o`{data-form=form.forceVowel.rankMore} claims a practiced role, the kind English names as a job. So you can name someone from a single fight without calling them *a fighter*. With the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, you mean the participant of a particular earlier event (*the one teaching*).
+When English would name a person or thing from an event (*a teacher* from *teach*, *the one told*, *a building*), Ageben builds that name from the event’s stem as one word: a person or thing letter, then `w`{data-form=form.wordMark.roleMarker}, a reach vowel, a part consonant, the stem, and an ordinary [word ending](word-endings.md). The part consonant says which part the participant had in the event: `z`{data-form=form.roleLetter.subject} the doer, `d`{data-form=form.roleLetter.object} what the event acts on or brings into being, or `b`{data-form=form.roleLetter.extraNoun} the extra `/b/` party, such as the one told. The reach vowel says how far the label reaches: with `u`{data-form=form.vowelSeries.close} one act is enough, and `o`{data-form=form.vowelSeries.back} claims a practiced role, the kind English names as a job. So you can name someone from a single fight without calling them *a fighter*. With the ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, you mean the participant of a particular earlier event (*the one teaching*).
 
 
 ### Role compounds: the doer (`z`{data-form=form.roleLetter.subject}) {#role-compounds}
 <a id="agent-place-patient-recipient"></a>
-<!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w`{data-form=form.roleLetter.nextDescriber} + reach vowel `u`{data-form=form.forceVowel.not} (one act is enough; no earlier event needed, no claim about how often) + part consonant `z`{data-form=form.roleLetter.subject} (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w`{data-form=form.roleLetter.nextDescriber} after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
+<!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w`{data-form=form.wordMark.roleMarker} + reach vowel `u`{data-form=form.vowelSeries.close} (one act is enough; no earlier event needed, no claim about how often) + part consonant `z`{data-form=form.roleLetter.subject} (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w`{data-form=form.wordMark.roleMarker} after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #role-compounds | rows 27f2a9db509b | prose 231fd3c07750 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/roles/core.ts)
@@ -60,7 +60,7 @@ row role.scope.u | word | allowed
   teach: zwuzuvuvul vezuvel. ; zazozon gwuzeduyol. ; zwuzeduyol veruvol. ; zazozon gwuzuvuvum. ; zwuzeduyol
 -->
 
-English *someone who teaches* names a person from what they do, using the same idea as the verb *teach*. Ageben builds that name as one content word, a **role compound**, which you can use as a participant. Write a person or thing letter (`/z/`, `/d/` or `/b/`), then `w`{data-form=form.roleLetter.nextDescriber}, the reach vowel `u`{data-form=form.forceVowel.not}, the part consonant `z`{data-form=form.roleLetter.subject}, the event root, and an ordinary [word ending](word-endings.md). `w`{data-form=form.roleLetter.nextDescriber} after the first letter marks a role word: what follows names a participant by its part in an event, as in the [role pointers](pronouns.md#role-pointers) you've already met (`zwuzer`).
+English *someone who teaches* names a person from what they do, using the same idea as the verb *teach*. Ageben builds that name as one content word, a **role compound**, which you can use as a participant. Write a person or thing letter (`/z/`, `/d/` or `/b/`), then `w`{data-form=form.wordMark.roleMarker}, the reach vowel `u`{data-form=form.vowelSeries.close}, the part consonant `z`{data-form=form.roleLetter.subject}, the event root, and an ordinary [word ending](word-endings.md). `w`{data-form=form.wordMark.roleMarker} after the first letter marks a role word: what follows names a participant by its part in an event, as in the [role pointers](pronouns.md#role-pointers) you've already met (`zwuzer`).
 
 > `zwuzeduyol veruvol.`
 >
@@ -68,7 +68,7 @@ English *someone who teaches* names a person from what they do, using the same i
 >
 > "Someone who teaches runs."
 
-Read `zwuzeduyol` piece by piece. The first `z`{data-form=form.roleLetter.subject} is the subject letter, because this person is the one who runs. After `w`{data-form=form.roleLetter.nextDescriber} comes `u`{data-form=form.forceVowel.not}, which says one act is enough, and then a second `z`{data-form=form.roleLetter.subject}, which says the person is the doer of the event. The rest is `eduyo`, the root of `veduyol` (*teach*), and the ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
+Read `zwuzeduyol` piece by piece. The first `z`{data-form=form.roleLetter.subject} is the subject letter, because this person is the one who runs. After `w`{data-form=form.wordMark.roleMarker} comes `u`{data-form=form.vowelSeries.close}, which says one act is enough, and then a second `z`{data-form=form.roleLetter.subject}, which says the person is the doer of the event. The rest is `eduyo`, the root of `veduyol` (*teach*), and the ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}.
 
 The two `z`{data-form=form.roleLetter.subject}s are there for different reasons. The second is the doer's own role letter: in the teaching itself, the one who taught sat in `/z/`. The first follows the person's role in your sentence, so when the person is the direct object, the first letter is `d`{data-form=form.roleLetter.object} and the second stays `z`{data-form=form.roleLetter.subject}:
 
@@ -78,7 +78,7 @@ The two `z`{data-form=form.roleLetter.subject}s are there for different reasons.
 >
 > "Azozon sees someone who teaches."
 
-Neither sentence needs any teaching to have come up earlier in the conversation, and `u`{data-form=form.forceVowel.not} says nothing about how often the person teaches.
+Neither sentence needs any teaching to have come up earlier in the conversation, and `u`{data-form=form.vowelSeries.close} says nothing about how often the person teaches.
 
 The stem names the event, so it takes the root's verb sense: `zwuzayebel` is *someone who sees*, from `vayebel` *see*, even though `zayebel` on its own is *an eye*. The last letter is the ordinary [word ending](word-endings.md), and it works as it does on any content word: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} takes the event's everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense. The root `uvuvu` means *fight* with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and *struggle* with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}:
 
@@ -98,8 +98,8 @@ When the event is a dictionary word, a two-root word that the dictionary lists a
 
 A role compound has one part consonant, right after its reach vowel. It is never one piece of another compound.
 
-### One time or a practice (`u`{data-form=form.forceVowel.not} / `o`{data-form=form.forceVowel.rankMore}) {#one-time-or-a-practice}
-<!-- Agent summary: reach vowel slot: `u`{data-form=form.forceVowel.not} = this episode: one act is enough, no claim about how often; `o`{data-form=form.forceVowel.rankMore} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.forceVowel.not} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.roleLetter.nextDescriber} (no bare role word). Cues: `u`{data-form=form.forceVowel.not} ≈ none (a speck of time; `u`{data-form=form.forceVowel.not} means none, phonology.md#opposite-vowels), `o`{data-form=form.forceVowel.rankMore} ≈ medium (a life they inhabit). -->
+### One time or a practice (`u`{data-form=form.vowelSeries.close} / `o`{data-form=form.vowelSeries.back}) {#one-time-or-a-practice}
+<!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-time-or-a-practice | rows 681dd697a569 | prose 2002fab16ff8 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/roles/core.ts)
@@ -111,7 +111,7 @@ row role.scope.o | word | allowed
   teach: zwozeduyol veruvol. ; zwozuvuvul vezuvel. ; zazozon gwozeduyol.
 -->
 
-English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o`{data-form=form.forceVowel.rankMore} as the reach vowel instead of `u`{data-form=form.forceVowel.not}.
+English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o`{data-form=form.vowelSeries.back} as the reach vowel instead of `u`{data-form=form.vowelSeries.close}.
 
 > `zwozeduyol veruvol.`
 >
@@ -119,7 +119,7 @@ English *a teacher* says more than *someone who teaches*: teaching is that perso
 >
 > "A teacher runs."
 
-With `u`{data-form=form.forceVowel.not}, the word never claims a practice, so one fight is enough for the first sentence below. The second claims that fighting is this person's practiced role, so after only one fight it's the wrong word.
+With `u`{data-form=form.vowelSeries.close}, the word never claims a practice, so one fight is enough for the first sentence below. The second claims that fighting is this person's practiced role, so after only one fight it's the wrong word.
 
 > `zwuzuvuvul vezuvel.`
 >
@@ -133,17 +133,17 @@ With `u`{data-form=form.forceVowel.not}, the word never claims a practice, so on
 >
 > "A fighter sleeps."
 
-To remember which vowel is which, think of `u`{data-form=form.forceVowel.not} as a speck of time and of `o`{data-form=form.forceVowel.rankMore} as a life the person inhabits. `u`{data-form=form.forceVowel.not} is the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings, so it doesn't claim a practice.
+To remember which vowel is which, think of `u`{data-form=form.vowelSeries.close} as a speck of time and of `o`{data-form=form.vowelSeries.back} as a life the person inhabits. `u`{data-form=form.vowelSeries.close} is the vowel that [means none](phonology.md#opposite-vowels) wherever the four vowels carry four meanings, so it doesn't claim a practice.
 
-A role compound always has one of these vowels, at the front, right after `w`{data-form=form.roleLetter.nextDescriber}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
+A role compound always has one of these vowels, at the front, right after `w`{data-form=form.wordMark.roleMarker}. There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.
 
 | Ageben | Reach | English | Cue |
 |--------|-------|---------|-----|
-| `zwuzeduyol` | `u`{data-form=form.forceVowel.not} this episode | *someone who teaches* | `u`{data-form=form.forceVowel.not} ≈ none (a speck of time) |
-| `zwozeduyol` | `o`{data-form=form.forceVowel.rankMore} practiced role | *a teacher* | `o`{data-form=form.forceVowel.rankMore} ≈ medium (a life they inhabit) |
+| `zwuzeduyol` | `u`{data-form=form.vowelSeries.close} this episode | *someone who teaches* | `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time) |
+| `zwozeduyol` | `o`{data-form=form.vowelSeries.back} practiced role | *a teacher* | `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit) |
 
 ### This instance (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume})
-<!-- Agent summary: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a role compound = the participant of an event already mentioned, the one with the same stem: `zazozon veduyol. zwuzeduyor vezuvel.` = the one teaching sleeps; with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the word is anyone who teaches (`zazozon veduyol. zwuzeduyol vezuvel.` = someone who teaches sleeps). Build: person or thing letter + `wu`{data-form=form.numberWord.exponentDown} + part consonant + the earlier verb's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`vehohel`, stem `ehohe` → `zwuzehoher` the one sitting). No earlier event with that stem → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points at one the listener already knows (`zwuzeduyor vezuvel.` opening a conversation = the one teaching, of the teaching you both know), as a bare resume does on pronouns.md#resume-r. Reach vowel reads the same on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `zwozeduyor` = the one teaching, in their practiced role. -->
+<!-- Agent summary: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a role compound = the participant of an event already mentioned, the one with the same stem: `zazozon veduyol. zwuzeduyor vezuvel.` = the one teaching sleeps; with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the word is anyone who teaches (`zazozon veduyol. zwuzeduyol vezuvel.` = someone who teaches sleeps). Build: person or thing letter + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant + the earlier verb's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`vehohel`, stem `ehohe` → `zwuzehoher` the one sitting). No earlier event with that stem → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points at one the listener already knows (`zwuzeduyor vezuvel.` opening a conversation = the one teaching, of the teaching you both know), as a bare resume does on pronouns.md#resume-r. Reach vowel reads the same on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}: `zwozeduyor` = the one teaching, in their practiced role. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #this-instance-r | rows d5d8df7d43df | prose 581f199bc04b | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
@@ -174,7 +174,7 @@ With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} in the same place
 >
 > "Azozon teaches. Someone who teaches sleeps."
 
-To build the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} form, take the whole stem of the earlier verb. In `vehohel` (*sit*), the stem is `ehohe`, so *the one sitting* is `zwuzehoher`: subject `z`{data-form=form.roleLetter.subject}, then `wu`{data-form=form.numberWord.exponentDown}, the doer `z`{data-form=form.roleLetter.subject}, the stem `ehohe`, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
+To build the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} form, take the whole stem of the earlier verb. In `vehohel` (*sit*), the stem is `ehohe`, so *the one sitting* is `zwuzehoher`: subject `z`{data-form=form.roleLetter.subject}, then `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close}, the doer `z`{data-form=form.roleLetter.subject}, the stem `ehohe`, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.
 
 > `zazozon vehohel. zwuzehoher vowurol.`
 >
@@ -307,12 +307,12 @@ Its stem is an event or a state: `zwuzonumul` is *someone who is angry*. A [spec
 
 With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, or `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the word is *any* such participant: someone who does it, something it acts on or makes, someone told. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} points back to the latest verb, event noun, or relation with that whole stem (including a stem already inside a role compound) and names *this instance*; with nothing earlier to match, it names the participant of an event the listener already knows.
 
-**Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*). The pointer's last vowel is not a reach vowel: read it on the [join series](joins.md#join-series), where `e`{data-form=form.forceVowel.orExactlyOne} *pick the one* is the latest sentence.
+**Compare with:** a [role pointer](pronouns.md#role-pointers) is this same word with the event stem left out. After its pointer vowel and ending the word ends (`zwuzer`, *whoever did the latest thing*), while a compound's stem goes on (`zwuzaruyol`, *someone who writes*). The pointer's last vowel is not a reach vowel: read it on the [join series](joins.md#join-series), where `e`{data-form=parser.JOIN_SERIES.or-exactly-one} *pick the one* is the latest sentence.
 
 ### The event itself
-<!-- Agent summary: the event itself (*a fight*) = the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant: `duvuvul` (`zazozon duvuvul vayebel.` = Azozon sees a fight). Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights). Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people. -->
+<!-- Agent summary: the event itself (*a fight*) = the event root on a thing letter with no `w`{data-form=form.wordMark.roleMarker} and no part consonant: `duvuvul` (`zazozon duvuvul vayebel.` = Azozon sees a fight). Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights). Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people. -->
 
-English *a fight* names the event itself, not anyone in it. You don't need a role compound for that: put the event root on a thing letter with no `w`{data-form=form.roleLetter.nextDescriber} and no part consonant, so `duvuvul` is *a fight*. Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, or `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only when you mean who fights, who is fought, or the extra `/b/` party.
+English *a fight* names the event itself, not anyone in it. You don't need a role compound for that: put the event root on a thing letter with no `w`{data-form=form.wordMark.roleMarker} and no part consonant, so `duvuvul` is *a fight*. Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, or `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only when you mean who fights, who is fought, or the extra `/b/` party.
 
 > `zazozon duvuvul vayebel.`
 >
@@ -332,7 +332,7 @@ Add `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLet
 
 ### Saying someone does it
 <a id="saying-someone-is-a-teacher"></a>
-<!-- Agent summary: role compound on `/ɡ/` right after a noun, with no word for *is* (classification) = the noun is one who does it. `u`{data-form=form.forceVowel.not}: only that they do it, no claim about how often (`zazozon gwuzeduyol.` = Azozon is someone who teaches; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} sense: `zazozon gwuzuvuvum.` = is someone who struggles). `o`{data-form=form.forceVowel.rankMore}: `zazozon gwozeduyol.` = Azozon is a teacher. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on `/ɡ/` = is the doer of the matching event (`zahelan duvuvul vayebel. zazozon gwuzuvuvur.` = Azozon is the one fighting). After a noun in a longer sentence, the same `/ɡ/` word says which one you mean by that role: `zazozon dagayul gwuzuvuvul vayebel.` = Azozon sees a guard who fights. vs the plain root on `/ɡ/` = the act in progress: `zazozon dagayul guvuvul vayebel.` = sees a fighting guard, in the middle of a fight. *The guard who fought (that time)* with extra participants or a place → two sentences, not this role word. So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`; under `/y/` with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it calls someone (`ywozebebun` calls the doctor). -->
+<!-- Agent summary: role compound on `/ɡ/` right after a noun, with no word for *is* (classification) = the noun is one who does it. `u`{data-form=form.vowelSeries.close}: only that they do it, no claim about how often (`zazozon gwuzeduyol.` = Azozon is someone who teaches; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} sense: `zazozon gwuzuvuvum.` = is someone who struggles). `o`{data-form=form.vowelSeries.back}: `zazozon gwozeduyol.` = Azozon is a teacher. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on `/ɡ/` = is the doer of the matching event (`zahelan duvuvul vayebel. zazozon gwuzuvuvur.` = Azozon is the one fighting). After a noun in a longer sentence, the same `/ɡ/` word says which one you mean by that role: `zazozon dagayul gwuzuvuvul vayebel.` = Azozon sees a guard who fights. vs the plain root on `/ɡ/` = the act in progress: `zazozon dagayul guvuvul vayebel.` = sees a fighting guard, in the middle of a fight. *The guard who fought (that time)* with extra participants or a place → two sentences, not this role word. So a role compound fills `/z/`, `/d/`, `/b/` or `/ɡ/`; under `/y/` with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it calls someone (`ywozebebun` calls the doctor). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #saying-someone-does-it | rows 25dceade0024 | prose 1209c8578b1e | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/roles/core.ts)
@@ -357,7 +357,7 @@ row reserved.contentPartCompound | predicate | open | rejects roleCompoundSlot
   reject: zazozon vowurol hwuhowurol.
 -->
 
-To say someone *is one who teaches*, put the same role compound on `/ɡ/`, right after the noun and with no word for *is*. That pattern is [classification](predication.md#classification), which puts someone in a category. With `u`{data-form=form.forceVowel.not}, the word says only that they do it, with no claim about how often.
+To say someone *is one who teaches*, put the same role compound on `/ɡ/`, right after the noun and with no word for *is*. That pattern is [classification](predication.md#classification), which puts someone in a category. With `u`{data-form=form.vowelSeries.close}, the word says only that they do it, with no claim about how often.
 
 > `zazozon gwuzeduyol.`
 >
@@ -581,4 +581,4 @@ The plain root on `/ɡ/` says Azozon is sleeping right now; the role compound sa
 - Event resume vs participant: [Pronouns](pronouns.md)
 - One word built from two roots, with its ending on the last root: [Compounds](compounds.md#two-roots-one-word)
 - The reach vowels on other words, and their pairs: [Label seams](label-seams.md#reach-vowels)
-- The order `u`{data-form=form.forceVowel.not} and `o`{data-form=form.forceVowel.rankMore} sit in, from the widest claim to none: [the size series](label-seams.md#size-series)
+- The order `u`{data-form=form.vowelSeries.close} and `o`{data-form=form.vowelSeries.back} sit in, from the widest claim to none: [the size series](label-seams.md#size-series)
