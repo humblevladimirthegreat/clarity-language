@@ -507,7 +507,7 @@ z-Azozon | v-departure | [th-because.fault | bl-that-clause] | z-Alazun | v-tell
 
 z-speaker | v-dance | th-competence-met-for-a-while-STAYING-LINGERING
 
-Savoring stays in the feeling, so the urge is **`a`{data-form=form.forceVowel.and}**; **`e`{data-form=form.forceVowel.orExactlyOne}** would want to act on someone.
+Savoring stays in the feeling, so the urge is **`a`{data-form=form.vowelSeries.open}**; **`e`{data-form=form.vowelSeries.front}** would want to act on someone.
 
 **Rule:** [The four urges](how-you-feel.md#urges)
 :::

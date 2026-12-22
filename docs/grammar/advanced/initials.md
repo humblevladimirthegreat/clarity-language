@@ -31,7 +31,7 @@ Inbound links: npm run page-refs -- initials.md
 
 English shortens a long title to its initials (*FBI*). Ageben does too: take each root of a long [hyphenated name](/proper-names#multipart-names), in order, and write its first consonant as a [letter code](/number-markers#letter-codes) with `@` (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, an official designation). You take the first consonant and not the first letter because every root starts with a vowel, so first letters would leave only four choices. The short form lets you name a long-titled office in one short word.
 
-Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`{data-form=form.roleLetter.joiner}. A sentence with the full title reads:
+Take an office whose full title is *Book-Courage*. The title is one word, `zanaxalazun`, with the roots `ana` and `alazu` joined by `x`{data-form=form.wordMark.compoundSeam}. A sentence with the full title reads:
 
 > `zanaxalazun vezuyol.`
 >
@@ -39,7 +39,7 @@ Take an office whose full title is *Book-Courage*. The title is one word, `zanax
 >
 > "Book-Courage announces."
 
-The first consonant of `ana` is `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} and the first consonant of `alazu` is `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, so the initials are `nl`{data-form=none}, written `z@_nl`. In a sentence, the initials go where the full title would go:
+The first consonant of `ana` is `n`{data-form=form.letter.alveolarNasal} and the first consonant of `alazu` is `l`{data-form=form.letter.lateral}, so the initials are `nl`{data-form=none}, written `z@_nl`. In a sentence, the initials go where the full title would go:
 
 > `z@_nl vezuyol.`
 >
@@ -54,7 +54,7 @@ You say the initials as you say any letter code: the marker `re`{data-form=form.
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zanaxalazun` | long title (`ana` × `alazu`) | *Book-Courage* |
-| `z@_nl` (🔊 `zrenulan`) | initials: `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} from `ana`, `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} from `alazu` | *the NL*, the same office |
+| `z@_nl` (🔊 `zrenulan`) | initials: `n`{data-form=form.letter.alveolarNasal} from `ana`, `l`{data-form=form.letter.lateral} from `alazu` | *the NL*, the same office |
 | `z=_nl` (🔊 `zrenular`) | resume | *that office again* |
 
 The last letter of a code is one of its characters, so the ending is written as a mark before the code: `@` for `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, and `=` for the resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, which you use once the office has been named. Initials are the office's official designation, so they take the `@`; without it, `z_nl` is only a code.

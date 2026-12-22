@@ -5,8 +5,8 @@ checkpoint:
   status: exists
   setting: a walk home
   introduces: >-
-    Body sensation and plain label as property sentences; feeling word = sake word + urge **`a`{data-form=form.forceVowel.and}** / **`e`{data-form=form.forceVowel.orExactlyOne}** / **`o`{data-form=form.forceVowel.rankMore}**
-    / **`u`{data-form=form.forceVowel.not}** + **-m**; `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark after **`e`{data-form=form.forceVowel.orExactlyOne}** / **`o`{data-form=form.forceVowel.rankMore}** / **`u`{data-form=form.forceVowel.not}**; feeling on a noun, a clause, or alone; MAY
+    Body sensation and plain label as property sentences; feeling word = sake word + urge **`a`{data-form=form.vowelSeries.open}** / **`e`{data-form=form.vowelSeries.front}** / **`o`{data-form=form.vowelSeries.back}**
+    / **`u`{data-form=form.vowelSeries.close}** + **-m**; `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark after **`e`{data-form=form.vowelSeries.front}** / **`o`{data-form=form.vowelSeries.back}** / **`u`{data-form=form.vowelSeries.close}**; feeling on a noun, a clause, or alone; MAY
     beside a feeling
   notes: >-
     Recycle = all earlier Beginner. Not the six two-vowel urges, **-l** / **-r** duration, whose stake after a
@@ -105,7 +105,7 @@ Others name a sign that shows the feeling on your face. A teardrop (`odebel`) sh
 One root, `uremel` *relief*, gives two labels that differ in the last letter: `guremel` *relieved* and `guremem` *calm*. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} takes the root's everyday sense and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its [abstract](word-endings.md#abstract-m) one: relief, and the calm it brings. That leaves three labels with no partner in the table, `gonumul` *angry*, `gewemul` *worried* and `gadamul` *tired*, to learn on their own.
 
 ### A feeling word {#feeling-word}
-<!-- Agent summary: feeling word = sake word (sake root + `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet + ending) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you. `thudathum` + `u`{data-form=form.forceVowel.not} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
+<!-- Agent summary: feeling word = sake word (sake root + `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet + ending) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you. `thudathum` + `u`{data-form=form.vowelSeries.close} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #feeling-word | rows bc56a99d668c | prose f7068531fa08 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
@@ -128,7 +128,7 @@ A **feeling word** says the two things a label leaves out: what you need, and wh
 >
 > "Something is off, and I want to get away."
 
-To build it, start from the plain sake word `thudathum` (a need of yours is unmet, and the harm can be changed), add `u`{data-form=form.forceVowel.not} (the urge to get away), and end with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `thudathumum`. Said alone, the plain sake word stops at the need:
+To build it, start from the plain sake word `thudathum` (a need of yours is unmet, and the harm can be changed), add `u`{data-form=form.vowelSeries.close} (the urge to get away), and end with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `thudathumum`. Said alone, the plain sake word stops at the need:
 
 > `thudathum.`
 >
@@ -164,7 +164,7 @@ You now have four ways to say how you feel, and each says more than the one befo
 | which need it is | `thunathumum` | *my say was taken, and I want to get away* |
 
 ### The four urges {#urges}
-<!-- Agent summary: urge vowel = vowel of a one-vowel hook, read as a movement: `a`{data-form=form.forceVowel.and} STAYING (*in*: stay in it), `e`{data-form=form.forceVowel.orExactlyOne} AIMED (*at*: act on a target), `o`{data-form=form.forceVowel.rankMore} GIVING (*for*: do something for someone), `u`{data-form=form.forceVowel.not} AWAY (*from*: move off). Directed column: `a`{data-form=form.forceVowel.and} no, keeps you where you are; `e`{data-form=form.forceVowel.orExactlyOne} `o`{data-form=form.forceVowel.rankMore} `u`{data-form=form.forceVowel.not} yes, move you relative to someone or something (the landmark, #urge-landmark). Contrasts: `thawethamam.` / `thawethamem.`; `thewathumom.` / `thewathumum.` The urge is a pull you may or may not follow; the sake names what to ask for. No urge is correct; *Belongs when* lists fits. Two pulls mix → name the stronger. Unsure: `uda` for the sake, `a`{data-form=form.forceVowel.and} when nothing pulls you to move. -->
+<!-- Agent summary: urge vowel = vowel of a one-vowel hook, read as a movement: `a`{data-form=form.vowelSeries.open} STAYING (*in*: stay in it), `e`{data-form=form.vowelSeries.front} AIMED (*at*: act on a target), `o`{data-form=form.vowelSeries.back} GIVING (*for*: do something for someone), `u`{data-form=form.vowelSeries.close} AWAY (*from*: move off). Directed column: `a`{data-form=form.vowelSeries.open} no, keeps you where you are; `e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close} yes, move you relative to someone or something (the landmark, #urge-landmark). Contrasts: `thawethamam.` / `thawethamem.`; `thewathumom.` / `thewathumum.` The urge is a pull you may or may not follow; the sake names what to ask for. No urge is correct; *Belongs when* lists fits. Two pulls mix → name the stronger. Unsure: `uda` for the sake, `a`{data-form=form.vowelSeries.open} when nothing pulls you to move. -->
 
 The urge vowel says how the feeling moves you: to stay in it, to act on someone, to do something for someone, or to move off. It is the vowel of a one-vowel [hook](hooks.md#extra-noun), the small word used where English uses a preposition (*in*, *at*, *for*, or *from*), and on a feeling word it is read as that movement.
 
@@ -176,14 +176,14 @@ The urge vowel says how the feeling moves you: to stay in it, to act on someone,
 
 | Ageben | Use | Directed | English | Belongs when | Cue |
 |--------|-----|----------|---------|--------------|-----|
-| `a`{data-form=form.forceVowel.and} | STAYING | no | *stay in it*: savor it, sit with it, no pull to move | it is a good moment, or a loss that needs time | `a`{data-form=form.forceVowel.and} ≈ `al` *in*: you stay in the feeling |
-| `e`{data-form=form.forceVowel.orExactlyOne} | AIMED | yes | *act on a target*: confront, thank, press for | something can be said or done to someone | `e`{data-form=form.forceVowel.orExactlyOne} ≈ `el` *at*: the feeling lands at someone |
-| `o`{data-form=form.forceVowel.rankMore} | GIVING | yes | *do something for someone*: give back, make amends | you were helped, or you caused a cost | `o`{data-form=form.forceVowel.rankMore} ≈ `ol` *for*: you do it for them |
-| `u`{data-form=form.forceVowel.not} | AWAY | yes | *move off*: avoid, leave, hide | the danger is real, or you need room | `u`{data-form=form.forceVowel.not} ≈ `ul` *from*: you move away from it |
+| `a`{data-form=form.vowelSeries.open} | STAYING | no | *stay in it*: savor it, sit with it, no pull to move | it is a good moment, or a loss that needs time | `a`{data-form=form.vowelSeries.open} ≈ `al` *in*: you stay in the feeling |
+| `e`{data-form=form.vowelSeries.front} | AIMED | yes | *act on a target*: confront, thank, press for | something can be said or done to someone | `e`{data-form=form.vowelSeries.front} ≈ `el` *at*: the feeling lands at someone |
+| `o`{data-form=form.vowelSeries.back} | GIVING | yes | *do something for someone*: give back, make amends | you were helped, or you caused a cost | `o`{data-form=form.vowelSeries.back} ≈ `ol` *for*: you do it for them |
+| `u`{data-form=form.vowelSeries.close} | AWAY | yes | *move off*: avoid, leave, hide | the danger is real, or you need room | `u`{data-form=form.vowelSeries.close} ≈ `ul` *from*: you move away from it |
 
-The four fall into two groups, shown in the **Directed** column. `a`{data-form=form.forceVowel.and}, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something, `e`{data-form=form.forceVowel.orExactlyOne} at them, `o`{data-form=form.forceVowel.rankMore} for them, and `u`{data-form=form.forceVowel.not} away from them. To pick the vowel, first ask whether the feeling pulls you to move at all, and if it does, which way.
+The four fall into two groups, shown in the **Directed** column. `a`{data-form=form.vowelSeries.open}, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something, `e`{data-form=form.vowelSeries.front} at them, `o`{data-form=form.vowelSeries.back} for them, and `u`{data-form=form.vowelSeries.close} away from them. To pick the vowel, first ask whether the feeling pulls you to move at all, and if it does, which way.
 
-The same sake can come with different urges. `thawethamam` above had `a`{data-form=form.forceVowel.and}, the urge to stay in the connected feeling. With `e`{data-form=form.forceVowel.orExactlyOne}, you want to act at someone:
+The same sake can come with different urges. `thawethamam` above had `a`{data-form=form.vowelSeries.open}, the urge to stay in the connected feeling. With `e`{data-form=form.vowelSeries.front}, you want to act at someone:
 
 > `thawethamem.`
 >
@@ -191,7 +191,7 @@ The same sake can come with different urges. `thawethamam` above had `a`{data-fo
 >
 > "I feel connected, and I want to thank someone."
 
-An unmet sake works the same way, here with `o`{data-form=form.forceVowel.rankMore} and then with `u`{data-form=form.forceVowel.not}:
+An unmet sake works the same way, here with `o`{data-form=form.vowelSeries.back} and then with `u`{data-form=form.vowelSeries.close}:
 
 > `thewathumom.`
 >
@@ -207,14 +207,14 @@ An unmet sake works the same way, here with `o`{data-form=form.forceVowel.rankMo
 
 Saying the urge before you follow it leaves you a choice: follow it or not. For example, `thunathumem.` says that your say was taken and that you want to take it up with someone. It doesn't promise that you will, and after saying it you can still let the matter go. The sake beside the urge names the need, and that tells you what to ask for, here a say in your own affairs.
 
-No urge is the correct one to have. Each has situations where it belongs, and **Belongs when** names some. When two pulls mix, name the stronger one. If you feel connected and want both to thank someone and to sit with the feeling, that's a choice between `e`{data-form=form.forceVowel.orExactlyOne} and `a`{data-form=form.forceVowel.and}.
+No urge is the correct one to have. Each has situations where it belongs, and **Belongs when** names some. When two pulls mix, name the stronger one. If you feel connected and want both to thank someone and to sit with the feeling, that's a choice between `e`{data-form=form.vowelSeries.front} and `a`{data-form=form.vowelSeries.open}.
 
-With the last ending left at `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, building a feeling word takes four choices: the sake, met or unmet, the sake word's ending, and the urge. Two of them have a ready answer when you're unsure: `uda` for the sake, and `a`{data-form=form.forceVowel.and} when nothing pulls you to move.
+With the last ending left at `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, building a feeling word takes four choices: the sake, met or unmet, the sake word's ending, and the urge. Two of them have a ready answer when you're unsure: `uda` for the sake, and `a`{data-form=form.vowelSeries.open} when nothing pulls you to move.
 
 ### Who the urge points at {#urge-landmark}
-<!-- Agent summary: a directed urge (the Directed column of #urges: `e`{data-form=form.forceVowel.orExactlyOne} / `o`{data-form=form.forceVowel.rankMore} / `u`{data-form=form.forceVowel.not}) has a landmark = `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the feeling word: who you want to take it up with / make it up to / get away from. `a`{data-form=form.forceVowel.and} takes none: staying points at no one. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → someone unnamed (`thunathumem.`). Contrast: `thewathumom blalazun.` (make it right with Alazun) vs `thewathumum blalazun.` (get away from Alazun). Near miss: on a plain sake word `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = whose sake (`thawetham blalazun.` = the act met Alazun's sake); after a directed urge (`e`{data-form=form.forceVowel.orExactlyOne} `o`{data-form=form.forceVowel.rankMore} `u`{data-form=form.forceVowel.not}) the sake is yours and `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is the landmark (`thawethamem blalazun.` = I want to thank Alazun); after `a`{data-form=form.forceVowel.and} (not directed, no landmark) `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} keeps the plain reading, whose stake it is (taught later, on feelings about others). -->
+<!-- Agent summary: a directed urge (the Directed column of #urges: `e`{data-form=form.vowelSeries.front} / `o`{data-form=form.vowelSeries.back} / `u`{data-form=form.vowelSeries.close}) has a landmark = `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the feeling word: who you want to take it up with / make it up to / get away from. `a`{data-form=form.vowelSeries.open} takes none: staying points at no one. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → someone unnamed (`thunathumem.`). Contrast: `thewathumom blalazun.` (make it right with Alazun) vs `thewathumum blalazun.` (get away from Alazun). Near miss: on a plain sake word `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = whose sake (`thawetham blalazun.` = the act met Alazun's sake); after a directed urge (`e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close}) the sake is yours and `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is the landmark (`thawethamem blalazun.` = I want to thank Alazun); after `a`{data-form=form.vowelSeries.open} (not directed, no landmark) `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} keeps the plain reading, whose stake it is (taught later, on feelings about others). -->
 
-The three directed urges in the [urge table](#urges) move you relative to someone or something: `e`{data-form=form.forceVowel.orExactlyOne} at them, `o`{data-form=form.forceVowel.rankMore} for them, `u`{data-form=form.forceVowel.not} away from them. That person or thing is the urge's **landmark**, and you name it in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the feeling word. That lets you say who you want to talk to, make it up to, or get away from. `a`{data-form=form.forceVowel.and} has no landmark, because staying in a feeling points at no one.
+The three directed urges in the [urge table](#urges) move you relative to someone or something: `e`{data-form=form.vowelSeries.front} at them, `o`{data-form=form.vowelSeries.back} for them, `u`{data-form=form.vowelSeries.close} away from them. That person or thing is the urge's **landmark**, and you name it in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the feeling word. That lets you say who you want to talk to, make it up to, or get away from. `a`{data-form=form.vowelSeries.open} has no landmark, because staying in a feeling points at no one.
 
 > `thunathumem blalazun.`
 >
@@ -228,7 +228,7 @@ The three directed urges in the [urge table](#urges) move you relative to someon
 >
 > "I cost Alazun something, and I want to make it right."
 
-Keep the landmark and change the urge to `u`{data-form=form.forceVowel.not}, and Alazun becomes the one you want to get away from:
+Keep the landmark and change the urge to `u`{data-form=form.vowelSeries.close}, and Alazun becomes the one you want to get away from:
 
 > `thewathumum blalazun.`
 >
@@ -238,10 +238,10 @@ Keep the landmark and change the urge to `u`{data-form=form.forceVowel.not}, and
 
 With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, the urge points at someone unnamed: `thunathumem.` is *my say was taken, and I want to take it up with someone*.
 
-**Compare with:** on a plain sake word, a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names whose sake it is, so `thawetham blalazun.` says the act met Alazun's sake ([thanks and sorry](thanks-and-sorry.md#saying-sorry), where a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an unmet word names whose sake you harmed). After a directed urge, `e`{data-form=form.forceVowel.orExactlyOne}, `o`{data-form=form.forceVowel.rankMore}, or `u`{data-form=form.forceVowel.not}, the sake is yours and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the landmark: `thawethamem blalazun.` is *I feel connected, and I want to thank Alazun*. After `a`{data-form=form.forceVowel.and}, which has no landmark, a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps that plain reading: it names whose stake the feeling is about. That use comes later, with feelings about other people.
+**Compare with:** on a plain sake word, a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names whose sake it is, so `thawetham blalazun.` says the act met Alazun's sake ([thanks and sorry](thanks-and-sorry.md#saying-sorry), where a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an unmet word names whose sake you harmed). After a directed urge, `e`{data-form=form.vowelSeries.front}, `o`{data-form=form.vowelSeries.back}, or `u`{data-form=form.vowelSeries.close}, the sake is yours and the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is the landmark: `thawethamem blalazun.` is *I feel connected, and I want to thank Alazun*. After `a`{data-form=form.vowelSeries.open}, which has no landmark, a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps that plain reading: it names whose stake the feeling is about. That use comes later, with feelings about other people.
 
 ### A feeling about a thing {#feeling-about-a-thing}
-<!-- Agent summary: feeling word goes on a noun as a plain sake word does; the noun is what the feeling is about. Your own thing: feeling word on `/ɡ/` after it (`zobewom guwathamam.`); a `/ɡ/` sake word also says the noun is yours. Not yours: feeling word on `/w/` right before `goyom` *as stimulus* (`zonal wawethumem goyom blalazun.`). Contrast `zonal gawethumem blalazun.` (my memo) vs `zonal wawethumem goyom blalazun.` (a memo you only react to). Never `/ɡ/` for a thing that is not yours. Landmark `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} last, after `goyom`; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → a directed urge (`e`{data-form=form.forceVowel.orExactlyOne} `o`{data-form=form.forceVowel.rankMore} `u`{data-form=form.forceVowel.not}) points at the noun (`zonal wawethumum goyom.`). -->
+<!-- Agent summary: feeling word goes on a noun as a plain sake word does; the noun is what the feeling is about. Your own thing: feeling word on `/ɡ/` after it (`zobewom guwathamam.`); a `/ɡ/` sake word also says the noun is yours. Not yours: feeling word on `/w/` right before `goyom` *as stimulus* (`zonal wawethumem goyom blalazun.`). Contrast `zonal gawethumem blalazun.` (my memo) vs `zonal wawethumem goyom blalazun.` (a memo you only react to). Never `/ɡ/` for a thing that is not yours. Landmark `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} last, after `goyom`; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → a directed urge (`e`{data-form=form.vowelSeries.front} `o`{data-form=form.vowelSeries.back} `u`{data-form=form.vowelSeries.close}) points at the noun (`zonal wawethumum goyom.`). -->
 
 A feeling word is still a sake word, so it goes on a noun the way a plain sake word does, and the noun is then what the feeling is about. Where you put it depends on whose the thing is. For something of yours, put the feeling word on `/ɡ/` after the noun, where it also says the thing is yours, with no separate word for *my* ([personal possession](sakes.md#personal-possession)). For a thing that isn't yours, put it on `/w/` right before `goyom`, *as stimulus*: the thing you react to, rather than something you keep.
 
@@ -267,7 +267,7 @@ Put the same feeling word on `/ɡ/`, and the memo becomes yours:
 
 So when the thing is someone else's or no one's, like a coworker's memo or the weather, keep the feeling word off `/ɡ/`.
 
-The landmark still comes last, after `goyom`. With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, a [directed](#urges) urge, `e`{data-form=form.forceVowel.orExactlyOne}, `o`{data-form=form.forceVowel.rankMore}, or `u`{data-form=form.forceVowel.not}, points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.
+The landmark still comes last, after `goyom`. With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, a [directed](#urges) urge, `e`{data-form=form.vowelSeries.front}, `o`{data-form=form.vowelSeries.back}, or `u`{data-form=form.vowelSeries.close}, points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.
 
 ### Feeling with no object {#feeling-no-object}
 <!-- Agent summary: feeling word alone on `/th/`, no noun or event beside it = whole sentence; the feeling is about nothing you can point to (`thawethumum.`); add the noun or event once you find it. Cause ≠ object: *because* (`thahum` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} cause) names what set it off (`thudathumum thahum blerulal.`); a feeling about the rain = `zerulal wudathumum goyom.` Feeling word on a clause → about the clause's event (`zalazun vowurol thawethamam.`; English *moved that …*, *glad that …*). Near miss: feeling word on a `vuzuvem` clause = about the noun being there (`zalazun vuzuvem thudathumum.` ≠ *Alazun feels that something is off*). -->
@@ -445,7 +445,7 @@ z-speaker | g-surprise | [th-because | bl-rain]
 
 [th-relatedness-met-for-a-while-AIMED-LINGERING | bl-Azozon]
 
-Thanking acts on someone, so the urge is `e`{data-form=form.forceVowel.orExactlyOne}; `o`{data-form=form.forceVowel.rankMore} would be wanting to do something for Azozon in return.
+Thanking acts on someone, so the urge is `e`{data-form=form.vowelSeries.front}; `o`{data-form=form.vowelSeries.back} would be wanting to do something for Azozon in return.
 :::
 
 #### Fix it {#beginner-fix-it}
@@ -469,7 +469,7 @@ Without `thomam` the danger is real; MAY makes it something that may happen.
 
 [th-sake-unmet-modifiable-AWAY-LINGERING | bl-Alazun]
 
-Something is off either way. With `e`{data-form=form.forceVowel.orExactlyOne} you want to take it up with Alazun; with `u`{data-form=form.forceVowel.not} you want to get away from Alazun.
+Something is off either way. With `e`{data-form=form.vowelSeries.front} you want to take it up with Alazun; with `u`{data-form=form.vowelSeries.close} you want to get away from Alazun.
 :::
 
 ## See also

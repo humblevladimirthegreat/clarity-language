@@ -412,7 +412,7 @@ correction
 ## See also
 
 - [Pronouns](pronouns.md): resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; special `uwe` / `awa` / `aya`
-- [Plurality](plurality.md): `-x`{data-form=form.roleLetter.joiner} after the ending
+- [Plurality](plurality.md): `-x`{data-form=form.pluralMark.plural} after the ending
 - [The clause](clause.md): role letters; adding a first letter to a citation
 - [Opaque and loan words](spans.md#loans): mention / opaque when the form or a foreign acronym is the point
 - Titled phrases: [Exact, approximate, proper](spans.md#when-required)

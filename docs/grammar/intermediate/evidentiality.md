@@ -291,7 +291,7 @@ row handDepthChannel.live | partner | closed | rejects handDepthChannel
 
 English *second-hand*, *third-hand*, *a secondary source* and *a tertiary source* count the hands between the person who was there and you. A channel does not say that. To say it, add a [stance number](number-roles.md#number-as-stance-by-marker), a number word on `/th/`, with the rank marker, next to the channel: **`th#N`** (from 2) is *N-th hand*.
 
-The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o`{data-form=form.forceVowel.rankMore} is rank, the place in the chain)
+The channel says what form the claim reached you in, and the number says how far that is from the event. So `throdol` (`th#2`) is one step removed: told by someone who was there, or written by someone who asked them. `throgel` (`th#3`) is two steps removed: told by someone who was told, or compiled from reports. (cue: `o`{data-form=form.vowelSeries.back} is rank, the place in the chain)
 
 > `zalazun thebam throdol vudurul.`
 >

@@ -420,7 +420,7 @@ z-Azozon | through | z-Ahelan | v-sit
 
 z-Ahelan | v-kneel | th-relatedness-motive-for-a-while
 
-**`tho`{data-form=form.letterName.dentalFricative}** gives your reason; **`the`{data-form=form.numberWord.groupSeparator}** would say Ahelan *ought* to kneel.
+**`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}** gives your reason; **`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}** would say Ahelan *ought* to kneel.
 
 **Rule:** [Motive](for-a-sake.md#sake-preference)
 :::
@@ -708,9 +708,9 @@ Open **`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}** offers one of
 
 z-cookie-x-bucket
 
-The last root is the thing; the root before **`x`{data-form=form.roleLetter.joiner}** says which kind.
+The last root is the thing; the root before **`x`{data-form=form.wordMark.compoundSeam}** says which kind.
 
-**Rule:** [Left and right of `x`{data-form=form.roleLetter.joiner}](compound-families.md#families-by-shape)
+**Rule:** [Left and right of `x`{data-form=form.wordMark.compoundSeam}](compound-families.md#families-by-shape)
 :::
 
 **32.** *Azozon walks for the third time.* `zazozon vowurol hrogel.` or `zazozon vowurol hragel.`

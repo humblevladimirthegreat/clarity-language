@@ -54,9 +54,9 @@ row polar.fuller | word | allowed
 
 English answers a yes/no question with more than *yes* and *no*: *not that one*, *the question doesn't apply*, *I'd rather not say*. Beginner already used *yes* / *true* (`yaol`), *no* / *false* (`yuol`), and *sure* (`yael`). Three more polar words reject an option (`yuel`), reject the question itself (`yual`), and decline to answer (`yoel`), so you can turn down an option or a loaded question, or not answer, without saying *no*.
 
-To learn the six, read the two vowels one at a time. The first vowel names the family: `u`{data-form=form.forceVowel.not} not, `a`{data-form=form.forceVowel.and} add, `o`{data-form=form.forceVowel.rankMore} pass. The second vowel says what you are answering: `o`{data-form=form.forceVowel.rankMore} the claim or the order, `e`{data-form=form.forceVowel.orExactlyOne} this option, `a`{data-form=form.forceVowel.and} the question's own premise. You can also hear the family. Each vowel has its own pitch and `u`{data-form=form.forceVowel.not} is the highest, so the three words of the *not* family [fall](phonotactics.md#phonotactics) and the other three rise.
+To learn the six, read the two vowels one at a time. The first vowel names the family: `u`{data-form=form.forceVowel.not} not, `a`{data-form=form.forceVowel.and} add, `o`{data-form=form.forceVowel.rankMore} pass. The second vowel says what you are answering: `o`{data-form=form.forceVowel.rankMore} the claim or the order, `e`{data-form=form.forceVowel.orExactlyOne} this option, `a`{data-form=form.forceVowel.and} the question's own premise. You can also hear the family. Each vowel has its own pitch and `u`{data-form=none} is the highest, so the three words of the *not* family [fall](phonotactics.md#phonotactics) and the other three rise.
 
-To say *yes* to a claim you might take the *add* vowel `a`{data-form=form.forceVowel.and} twice and say `yaal`{data-form=none}, but `yaal`{data-form=none} is not a word. A claim takes `o`{data-form=form.forceVowel.rankMore}, not `a`{data-form=form.forceVowel.and}, as its second vowel, so *yes* is `yaol`: the six stacks in the table are the whole set of vowel stacks (`ua`{data-form=parser.JOIN_SERIES.everything-but} `uo`{data-form=parser.JOIN_SERIES.rank/less} `ue`{data-form=parser.JOIN_SERIES.anything-but} `ao`{data-form=parser.JOIN_SERIES.in-order} `ae`{data-form=parser.JOIN_SERIES.and/or} `oe`{data-form=parser.JOIN_SERIES.equal-rank}, each in the order `u`{data-form=form.forceVowel.not}, `a`{data-form=form.forceVowel.and}, `o`{data-form=form.forceVowel.rankMore}, `e`{data-form=form.forceVowel.orExactlyOne}), and `aa`{data-form=none} is not one of them.
+To say *yes* to a claim you might take the *add* vowel `a`{data-form=form.forceVowel.and} twice and say `yaal`{data-form=none}, but `yaal`{data-form=none} is not a word. A claim takes `o`{data-form=form.forceVowel.rankMore}, not `a`{data-form=form.forceVowel.and}, as its second vowel, so *yes* is `yaol`: the six stacks in the table are the whole set of vowel stacks (`ua`{data-form=form.vowelSeries.closeOpen} `uo`{data-form=form.vowelSeries.closeBack} `ue`{data-form=form.vowelSeries.closeFront} `ao`{data-form=form.vowelSeries.openBack} `ae`{data-form=form.vowelSeries.openFront} `oe`{data-form=form.vowelSeries.backFront}, each in the order `u`{data-form=form.vowelSeries.close}, `a`{data-form=form.vowelSeries.open}, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}), and `aa`{data-form=none} is not one of them.
 
 <!-- table-source: closed.polar+parser.JOIN_SERIES column=Ageben -->
 | Ageben | Use | English | Cue |
@@ -486,7 +486,7 @@ With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, you offer an ite
 >
 > "Who all walks?" "Just Ahelan?"
 
-A join with the vowel `u`{data-form=form.forceVowel.not} denies its item (`zazozon zul` *not Azozon*), so the question checks a denial:
+A join with the vowel `u`{data-form=parser.JOIN_SERIES.not} denies its item (`zazozon zul` *not Azozon*), so the question checks a denial:
 
 > `yel zarx vowurol. yel zazozon zul.`
 >

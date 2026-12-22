@@ -175,7 +175,7 @@ A name works the same way, even one the lexicon doesn't list, such as a new pers
 A resume looks back through the whole conversation, across any change of topic, but never past a [goodbye](word-endings.md#greeting): after one, it finds only what was said since, or else the one you both know. Quoted words are kept apart the same way, so a resume inside a quote finds only what the quote says, and one outside it never finds a word inside it. In short, a resume looks for its stem, takes the latest word that has it, looks back as far as the last goodbye, and with nothing there means the one you both already know.
 
 ### Role pointers {#role-pointers}
-<!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.numberWord.exponentDown} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`{data-form=form.forceVowel.and}). Vowel `e`{data-form=form.forceVowel.orExactlyOne} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.roleLetter.joiner} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). Vowel cues: `e`{data-form=form.forceVowel.orExactlyOne} pick the one (the latest), `a`{data-form=form.forceVowel.and} add another (the other one), `o`{data-form=form.forceVowel.rankMore} own (this sentence), `u`{data-form=form.forceVowel.not} not said (unsaid); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
+<!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`{data-form=form.letter.openVowel}). Vowel `e`{data-form=form.letter.frontVowel} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). Vowel cues: `e`{data-form=form.letter.frontVowel} pick the one (the latest), `a`{data-form=form.letter.openVowel} add another (the other one), `o`{data-form=form.letter.backVowel} own (this sentence), `u`{data-form=form.letter.closeVowel} not said (unsaid); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #role-pointers | rows 0703ac4b609f | prose 8397db945052 | confirmed by agent 2026-12-22, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
@@ -255,12 +255,12 @@ English *they* can point back to someone from a recent sentence without repeatin
 | Piece | What it says |
 |-------|--------------|
 | Role letter | The person’s role in this sentence |
-| `wu`{data-form=form.numberWord.exponentDown} | The `u`{data-form=form.forceVowel.not} after `w`{data-form=form.roleLetter.nextDescriber} is this episode: the latest act is enough. It is the same `u`{data-form=form.forceVowel.not} as in role compounds, where other vowels reach further; a role pointer always uses `u`{data-form=form.forceVowel.not} |
+| `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} | The `u`{data-form=form.vowelSeries.close} after `w`{data-form=form.wordMark.roleMarker} is this episode: the latest act is enough. It is the same `u`{data-form=form.vowelSeries.close} as in role compounds, where other vowels reach further; a role pointer always uses `u`{data-form=form.vowelSeries.close} |
 | **Part consonant** | The role letter they had in the earlier event |
-| **Pointer vowel** | Which event: `e`{data-form=form.forceVowel.orExactlyOne} *pick the one* (the latest), `a`{data-form=form.forceVowel.and} *add another* (the other one), `o`{data-form=form.forceVowel.rankMore} *own* (this sentence), `u`{data-form=form.forceVowel.not} *not said* (unsaid) |
+| **Pointer vowel** | Which event: `e`{data-form=form.letter.frontVowel} *pick the one* (the latest), `a`{data-form=form.letter.openVowel} *add another* (the other one), `o`{data-form=form.letter.backVowel} *own* (this sentence), `u`{data-form=form.letter.closeVowel} *not said* (unsaid) |
 | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | The ending, as on a resume: who it is isn't in this word, and the vowel says where to find them |
 
-So `zwuzer` is `z`{data-form=form.roleLetter.subject}, `wu`{data-form=form.numberWord.exponentDown}, `z`{data-form=form.roleLetter.subject}, `e`{data-form=form.forceVowel.orExactlyOne}, `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and its two `z`{data-form=form.roleLetter.subject}s mean different things. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu`{data-form=form.numberWord.exponentDown} is the same in every role pointer on this page. The part consonant is one of three role letters:
+So `zwuzer` is `z`{data-form=form.roleLetter.subject}, `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close}, `z`{data-form=form.roleLetter.subject}, `e`{data-form=form.letter.frontVowel}, `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and its two `z`{data-form=form.roleLetter.subject}s mean different things. The first is the role letter: they're the subject of *sit*. The second is the part consonant: they were the doer of *walk*. `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} is the same in every role pointer on this page. The part consonant is one of three role letters:
 
 | Part consonant | Part in the earlier event | Where it sat |
 |----------------|---------------------------|--------------|
@@ -270,7 +270,7 @@ So `zwuzer` is `z`{data-form=form.roleLetter.subject}, `wu`{data-form=form.numbe
 
 A pointer points at a participant, and only `/z/`, `/d/` and `/b/` hold one, so there is no pointer on `/ɡ/`, `/h/`, `/w/` or `/th/` (*does so* and *such* are whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}).
 
-Pointer vowel `e`{data-form=form.forceVowel.orExactlyOne} picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: `e`{data-form=form.forceVowel.orExactlyOne} is *pick the one*: the latest)
+Pointer vowel `e`{data-form=form.letter.frontVowel} picks the latest sentence that had someone in that part. `zwuzer` is *the latest doer*, as subject; `dwuder` is *the latest one something happened to*, as object. (cue: `e`{data-form=form.letter.frontVowel} is *pick the one*: the latest)
 
 Each of the other three vowels has its own section below. After the pointer vowel and the ending, the word ends.
 
@@ -314,10 +314,10 @@ A sentence with nobody in that part doesn't count. *It rains* has no doer, so `z
 
 A pointer can point back across turns and paragraphs, through what other speakers said, and across a change of topic. Only a [goodbye](word-endings.md#greeting) stops it. Quoted words are kept apart: a pointer inside a quote finds only a sentence the quote holds, and one outside it never finds a sentence inside it. Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find.
 
-A pointer takes associative `-x`{data-form=form.roleLetter.joiner} (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence. In short, a pointer looks for the part its consonant names, takes the sentence its vowel picks, looks back as far as the last goodbye, and with nothing there isn't a sentence.
+A pointer takes associative `-x`{data-form=form.pluralMark.plural} (the ending in *Azozon and associates*) like a name. If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence. In short, a pointer looks for the part its consonant names, takes the sentence its vowel picks, looks back as far as the last goodbye, and with nothing there isn't a sentence.
 
-### Themself (`o`{data-form=form.forceVowel.rankMore}) {#themself}
-<!-- Agent summary: pointer vowel `o`{data-form=form.forceVowel.rankMore} = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`{data-form=form.forceVowel.orExactlyOne}, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o`{data-form=form.forceVowel.rankMore} = own (this sentence). -->
+### Themself (`o`{data-form=form.letter.backVowel}) {#themself}
+<!-- Agent summary: pointer vowel `o`{data-form=form.letter.backVowel} = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`{data-form=form.letter.frontVowel}, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o`{data-form=form.letter.backVowel} = own (this sentence). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #themself | rows d6f9f57e9c40 | prose 111fc392efc0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/pronouns/pointers.ts)
@@ -336,7 +336,7 @@ row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
   reject: zwuzor dazozon vayebel.
 -->
 
-English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o`{data-form=form.forceVowel.rankMore} does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: `o`{data-form=form.forceVowel.rankMore} is *own*: this sentence)
+English *herself* / *himself* / *themself* (a reflexive) point back to someone in the same sentence. Pointer vowel `o`{data-form=form.letter.backVowel} does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer. (cue: `o`{data-form=form.letter.backVowel} is *own*: this sentence)
 
 > `zazozon dwuzor vayebel.`
 >
@@ -344,7 +344,7 @@ English *herself* / *himself* / *themself* (a reflexive) point back to someone i
 >
 > "Azozon sees themself."
 
-`e`{data-form=form.forceVowel.orExactlyOne} looks in an earlier sentence, and `o`{data-form=form.forceVowel.rankMore} stays in this one. Put *Alazun walks* first, and `dwuzer` is Alazun while `dwuzor` is still Azozon:
+`e`{data-form=form.letter.frontVowel} looks in an earlier sentence, and `o`{data-form=form.letter.backVowel} stays in this one. Put *Alazun walks* first, and `dwuzer` is Alazun while `dwuzor` is still Azozon:
 
 > `zalazun vowurol. zazozon dwuzer vayebel.`
 >
@@ -368,8 +368,8 @@ The pointer doesn't have to be the object. Here the doer is also the one told:
 
 A pointer never points at its own role: `zwuzor` as the subject would be the subject pointing at itself, so it isn't a sentence.
 
-### The other one (`a`{data-form=form.forceVowel.and}) {#the-other-one}
-<!-- Agent summary: pointer vowel `a`{data-form=form.forceVowel.and} = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a`{data-form=form.forceVowel.and} = add another (the other one). -->
+### The other one (`a`{data-form=form.letter.openVowel}) {#the-other-one}
+<!-- Agent summary: pointer vowel `a`{data-form=form.letter.openVowel} = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a`{data-form=form.letter.openVowel} = add another (the other one). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #the-other-one | rows def7e8e16d27 | prose 60088ee13420 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
@@ -381,7 +381,7 @@ row pointer.vowel.a | word | allowed
   teach: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel. ; zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.
 -->
 
-English *the other one* skips the person you just mentioned. Pointer vowel `a`{data-form=form.forceVowel.and} does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: `a`{data-form=form.forceVowel.and} is *add another*: the other one)
+English *the other one* skips the person you just mentioned. Pointer vowel `a`{data-form=form.letter.openVowel} does the same: it skips whoever had that part last and picks the nearest earlier sentence with someone *else* in that part. (cue: `a`{data-form=form.letter.openVowel} is *add another*: the other one)
 
 > `zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.`
 >
@@ -389,7 +389,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 >
 > "Azozon walks. Alazun runs. Alazun sits. The other one sleeps." (Azozon)
 
-`a`{data-form=form.forceVowel.and} skips a person, however many sentences in a row that person has. Alazun is the doer twice here, and `zwuzar` passes both sentences to reach Azozon. With `e`{data-form=form.forceVowel.orExactlyOne}, the same pointer stops at Alazun, the latest doer:
+`a`{data-form=form.letter.openVowel} skips a person, however many sentences in a row that person has. Alazun is the doer twice here, and `zwuzar` passes both sentences to reach Azozon. With `e`{data-form=form.letter.frontVowel}, the same pointer stops at Alazun, the latest doer:
 
 > `zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel.`
 >
@@ -397,7 +397,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 >
 > "Azozon walks. Alazun runs. Alazun sits. They sleep." (Alazun)
 
-`a`{data-form=form.forceVowel.and} goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`. Here `zwudar` skips Ahelan, the last one seen:
+`a`{data-form=form.letter.openVowel} goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`. Here `zwudar` skips Ahelan, the last one seen:
 
 > `zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.`
 >
@@ -405,8 +405,8 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 >
 > "Azozon sees Alazun. Azozon sees Ahelan. The other one runs." (Alazun)
 
-### Whoever it was (`u`{data-form=form.forceVowel.not}) {#whoever-it-was}
-<!-- Agent summary: pointer vowel `u`{data-form=form.forceVowel.not} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.forceVowel.orExactlyOne} rule turned around: `e`{data-form=form.forceVowel.orExactlyOne} skips a sentence with nobody in that part, `u`{data-form=form.forceVowel.not} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u`{data-form=form.forceVowel.not} = not said (unsaid). -->
+### Whoever it was (`u`{data-form=form.letter.closeVowel}) {#whoever-it-was}
+<!-- Agent summary: pointer vowel `u`{data-form=form.letter.closeVowel} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.letter.frontVowel} rule turned around: `e`{data-form=form.letter.frontVowel} skips a sentence with nobody in that part, `u`{data-form=form.letter.closeVowel} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u`{data-form=form.letter.closeVowel} = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #whoever-it-was | rows dd387f9b7c8e | prose 9d9dec835e85 | confirmed by agent 2026-12-17, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
@@ -418,7 +418,7 @@ row pointer.vowel.u | word | allowed
   teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
 -->
 
-Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u`{data-form=form.forceVowel.not} picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: `u`{data-form=form.forceVowel.not} is *not said*: unsaid)
+Sometimes an earlier sentence has the event but never says who took part. *The cookie got eaten* has no doer, and naming one would be a guess. Pointer vowel `u`{data-form=form.letter.closeVowel} picks the latest sentence that left that part unsaid and points at whoever filled it, without saying who. English: *whoever did it*. (cue: `u`{data-form=form.letter.closeVowel} is *not said*: unsaid)
 
 > `dugedel vayebel. zwuzur veruvol.`
 >
@@ -426,7 +426,7 @@ Sometimes an earlier sentence has the event but never says who took part. *The c
 >
 > "The cookie is seen. Whoever saw it runs."
 
-This is the `e`{data-form=form.forceVowel.orExactlyOne} rule turned around: `e`{data-form=form.forceVowel.orExactlyOne} skips a sentence with nobody in that part, and `u`{data-form=form.forceVowel.not} looks for exactly that sentence. Put a named doer one sentence further back, and `zwuzer` goes past the cookie sentence to that person:
+This is the `e`{data-form=form.letter.frontVowel} rule turned around: `e`{data-form=form.letter.frontVowel} skips a sentence with nobody in that part, and `u`{data-form=form.letter.closeVowel} looks for exactly that sentence. Put a named doer one sentence further back, and `zwuzer` goes past the cookie sentence to that person:
 
 > `zazozon vowurol. dugedel vayebel. zwuzer veruvol.`
 >
@@ -452,7 +452,7 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 >
 > "The cookie is seen. Whoever saw it runs. They sit." (the one who ran)
 
-`u`{data-form=form.forceVowel.not} goes with the same three part consonants. `zwudur` is *whatever it happened to*, when no sentence said what:
+`u`{data-form=form.letter.closeVowel} goes with the same three part consonants. `zwudur` is *whatever it happened to*, when no sentence said what:
 
 > `zazozon vayebel. zwudur veruvol.`
 >
@@ -461,7 +461,7 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 > "Azozon sees. Whatever was seen runs."
 
 ### A new one (-l) {#a-new-one}
-<!-- Agent summary: pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, `o`{data-form=form.forceVowel.rankMore} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.forceVowel.not}, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
+<!-- Agent summary: pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `o`{data-form=form.letter.backVowel} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.letter.closeVowel}, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #a-new-one | rows f7d72dd60d94 | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
@@ -528,7 +528,7 @@ In a yes/no question, a pointer works like any other noun and keeps the same mea
 >
 > "Azozon sees a red dog. Does Alazun see a black one?"
 
-`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} takes pointer vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and} and `o`{data-form=form.forceVowel.rankMore}, and every part consonant. `zwuzel` is another one like the latest doer:
+`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} takes pointer vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel} and `o`{data-form=form.letter.backVowel}, and every part consonant. `zwuzel` is another one like the latest doer:
 
 > `zodozel vowurol. zwuzel veruvol.`
 >
@@ -536,12 +536,12 @@ In a yes/no question, a pointer works like any other noun and keeps the same mea
 >
 > "A dog walks. Another one runs."
 
-It has no reading with `u`{data-form=form.forceVowel.not}, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a new thing that name applies to, and after a joined list it's a new group of the same make-up.
+It has no reading with `u`{data-form=form.letter.closeVowel}, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*. After a name, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a new thing that name applies to, and after a joined list it's a new group of the same make-up.
 
 **Compare with:** for a common noun, writing the noun out (`dugedel`) says the same as `dwudel`, and the pointer only saves repeating it.
 
 ### Share (-m) {#share}
-<!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and}, `u`{data-form=form.forceVowel.not} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.forceVowel.rankMore} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.roleLetter.joiner}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
+<!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `u`{data-form=form.letter.closeVowel} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.letter.backVowel} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #share | rows 5d2ca27abadb | prose 59038841233b | confirmed by agent 2026-12-21, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
@@ -591,12 +591,12 @@ Each part consonant names a different part: `zwuzem` is the doing, `zwudem` what
 >
 > "Azozon punches Alazun. Ahelan sees what happened to them." (what the punch was for Alazun)
 
-Pointer vowels `e`{data-form=form.forceVowel.orExactlyOne}, `a`{data-form=form.forceVowel.and} and `u`{data-form=form.forceVowel.not} work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o`{data-form=form.forceVowel.rankMore} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, because a share can't be part of the very event being described. A share takes no `-x`{data-form=form.roleLetter.joiner} either: a share is a part, not a set.
+Pointer vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel} and `u`{data-form=form.letter.closeVowel} work as before: `zwuzam` is *what the other one did*, and `zwuzum` is *what was done, by whoever*. `o`{data-form=form.letter.backVowel} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, because a share can't be part of the very event being described. A share takes no `-x`{data-form=form.pluralMark.plural} either: a share is a part, not a set.
 
 **Compare with:** a resumed event noun names the whole event with everyone in it (*that punch*), and `zwuzem` names one person's part of it.
 
 ### Special pronouns {#special-pronouns}
-<!-- Agent summary: closed roots name people by their part in this conversation; ordinary role letter + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, like a name. `uwe` speaker = *I* (`zuwen`), `awa` listener = *you* (`zawan` / `dawan`), `aya` interlocutors = speaker and addressees together, inclusive *we* (`zayan`). `zuwen dawan vayebel.` = I see you; `zawan duwen vayebel.` = you see me. `awa` = the person actually listening, never anyone at all (generic *you* → `eyen`). Own name where the name is the point (greeting, self-introduction, a mention that must mean you outside this conversation): `uwen` changes with each turn, a name does not. *I and my people* / *you all* / *X and associates* → `-x`{data-form=form.roleLetter.joiner}, not `aya`. -->
+<!-- Agent summary: closed roots name people by their part in this conversation; ordinary role letter + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, like a name. `uwe` speaker = *I* (`zuwen`), `awa` listener = *you* (`zawan` / `dawan`), `aya` interlocutors = speaker and addressees together, inclusive *we* (`zayan`). `zuwen dawan vayebel.` = I see you; `zawan duwen vayebel.` = you see me. `awa` = the person actually listening, never anyone at all (generic *you* → `eyen`). Own name where the name is the point (greeting, self-introduction, a mention that must mean you outside this conversation): `uwen` changes with each turn, a name does not. *I and my people* / *you all* / *X and associates* → `-x`{data-form=form.pluralMark.plural}, not `aya`. -->
 
 English *I*, *you*, and *we* name people by their part in this conversation: who is speaking, who is being spoken to, or you-and-I together. Ageben names them with a few roots from a small fixed set (**closed roots**) instead of a proper name such as `zazozon` or `zalazun`. They take the ordinary role letter for their role in the clause, and in this use they end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, like a name. Use **`uwe`** (*speaker*) and **`awa`** (*listener*) for *I* and *you*.
 
@@ -641,10 +641,10 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 | **`ayan`** | speaker and addressees together (`zayan` in subject slot) | *we* (you and I) | `ayal` *handshake* | 🤝: sharing the floor together |
 | **`eyen`** | any person, as a rule (`zeyen` in subject slot) | *one*, generic *you*, *people* | `eyel` *person* | 🧑: a person in general |
 
-**Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.roleLetter.joiner}. Inclusive *you and I* is `aya`.
+**Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.pluralMark.plural}. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
-<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`{data-form=form.roleLetter.joiner}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
+<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`{data-form=form.pluralMark.plural}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #generic-pronoun | rows 136a874f84e0 | prose 60fad7632c24 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
@@ -683,7 +683,7 @@ The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep th
 >
 > "A person sleeps."
 
-The generic pronoun takes no number and no `-x`{data-form=form.roleLetter.joiner}, because it already means people at large.
+The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large.
 
 ### Practice {#beginner-practice}
 
@@ -865,6 +865,6 @@ z-ONE | v-drink
 Generic *you* is **`eyen`**; **`awan`** is always the person actually listening.
 :::
 ## See also
-- [Person-role `-x`{data-form=form.roleLetter.joiner}](plurality.md#clusivity): `-x`{data-form=form.roleLetter.joiner}; address set vs associative
+- [Person-role `-x`{data-form=form.pluralMark.plural}](plurality.md#clusivity): `-x`{data-form=form.pluralMark.plural}; address set vs associative
 - Topic: [Topic](/topic)
 

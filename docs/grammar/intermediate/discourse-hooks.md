@@ -55,10 +55,10 @@ Beginner opened a sentence with `al`, `ol`, `el`, or `ul` to say how it connects
 <!-- cheat-sheet: joins-hooks -->
 | | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 |--|--------|--------|
-| `a`{data-form=form.forceVowel.and} (*additionally*) | `al`: *Additionally, …* | `am`: *Among other things, …* |
-| `o`{data-form=form.forceVowel.rankMore} (*in other words*) | `ol`: *In other words, …* | `om`: *To put it one way, …* |
-| `e`{data-form=form.forceVowel.orExactlyOne} (*instead*) | `el`: *Instead, …* | `em`: *Instead, for instance, …* |
-| `u`{data-form=form.forceVowel.not} (*except*) | `ul`: *Except, …* | `um`: *Except, among other exceptions, …* |
+| `a`{data-form=form.vowelSeries.open} (*additionally*) | `al`: *Additionally, …* | `am`: *Among other things, …* |
+| `o`{data-form=form.vowelSeries.back} (*in other words*) | `ol`: *In other words, …* | `om`: *To put it one way, …* |
+| `e`{data-form=form.vowelSeries.front} (*instead*) | `el`: *Instead, …* | `em`: *Instead, for instance, …* |
+| `u`{data-form=form.vowelSeries.close} (*except*) | `ul`: *Except, …* | `um`: *Except, among other exceptions, …* |
 
 Here is *additionally* with each ending. After `al`, the sentence is a single extra point, and after `am` it is one more point among others:
 
@@ -99,10 +99,10 @@ With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, a hook at the fron
 <!-- table-source: closed@discourse-hooks.md#discourse -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `er …` | back to the main line after a side topic | *Anyway, …* | `e`{data-form=form.forceVowel.orExactlyOne} ≈ replaced (the main thread again) |
-| `or …` | say an earlier point again | *As I said, …* | `o`{data-form=form.forceVowel.rankMore} ≈ still A (the wording again) |
-| `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a`{data-form=form.forceVowel.and} ≈ add |
-| `ur …` | drop the last point | *Never mind that, …* | `u`{data-form=form.forceVowel.not} ≈ undo |
+| `er …` | back to the main line after a side topic | *Anyway, …* | `e`{data-form=form.vowelSeries.front} ≈ replaced (the main thread again) |
+| `or …` | say an earlier point again | *As I said, …* | `o`{data-form=form.vowelSeries.back} ≈ still A (the wording again) |
+| `ar …` | add to an earlier point, not the last one | *Going back to that, …* | `a`{data-form=form.vowelSeries.open} ≈ add |
+| `ur …` | drop the last point | *Never mind that, …* | `u`{data-form=form.vowelSeries.close} ≈ undo |
 
 Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleeps*), and now want the main line back. `er …` returns to it, and `el …` in the same place would replace the last claim:
 

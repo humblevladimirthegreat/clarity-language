@@ -268,9 +268,9 @@ A return makes no claim by itself, but it does set the topic, so leaving it out 
 > "Azozon walks. Alazun runs. Back to Azozon: Azozon sits."
 
 ### Groups as the topic {#topic-groups}
-<!-- Agent summary: `-x`{data-form=form.roleLetter.joiner} as in plurality.md#associative: on the topic word the group is the topic (`xazozonx`, `xodozelx`; `xazozorx` returns to the group); `zalen` then = the group (`xazozonx zalen vowurol.`). On the pronoun (`zalenx`) that one word is a group, the topic stays the same (`xazozon zalenx vowurol.` = Azozon and associates walk, topic still Azozon). -->
+<!-- Agent summary: `-x`{data-form=form.pluralMark.plural} as in plurality.md#associative: on the topic word the group is the topic (`xazozonx`, `xodozelx`; `xazozorx` returns to the group); `zalen` then = the group (`xazozonx zalen vowurol.`). On the pronoun (`zalenx`) that one word is a group, the topic stays the same (`xazozon zalenx vowurol.` = Azozon and associates walk, topic still Azozon). -->
 
-`-x`{data-form=form.roleLetter.joiner} on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group. `zalen` then means the group.
+`-x`{data-form=form.pluralMark.plural} on the topic word makes the [group](/plurality#associative) the topic (`xazozonx`, `xodozelx`), and `xazozorx` returns to the group. `zalen` then means the group.
 
 > `xodozelx zazozon dalen vayebel.`
 >
@@ -278,7 +278,7 @@ A return makes no claim by itself, but it does set the topic, so leaving it out 
 >
 > "Now, about some dogs: Azozon sees them."
 
-`-x`{data-form=form.roleLetter.joiner} on the pronoun (`zalenx`) makes that one word a group, and the topic stays as it was. Watch which word carries the `-x`{data-form=form.roleLetter.joiner}:
+`-x`{data-form=form.pluralMark.plural} on the pronoun (`zalenx`) makes that one word a group, and the topic stays as it was. Watch which word carries the `-x`{data-form=form.pluralMark.plural}:
 
 > `xazozonx zalen vowurol.`
 >

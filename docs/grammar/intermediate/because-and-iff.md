@@ -178,14 +178,14 @@ Sometimes the reason is a fact and the outcome is the part that's only possible.
 **Compare with:** *if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, as *Closed hinges* shows. `thewum` says both ways in one word.
 
 ### Unless and even if {#unless-and-even-if}
-<!-- Agent summary: *unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u`{data-form=form.forceVowel.not} = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*). *Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`). `thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`). -->
+<!-- Agent summary: *unless* = *if … not*: `thohem blurl`, with the stand-in `blurl` in place of `blarl` (`u`{data-form=parser.JOIN_SERIES.not} = something to avoid); the outcome holds unless the next sentence is true (`zazozon vowurol thohem blurl zalazun vezuvel.` vs `zazozon vowurol thohem blarl zalazun vezuvel.` = *if*). *Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`). `thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #unless-and-even-if | rows e7d73b6ed2a3 | prose b8936d01a843 | first stamp by agent 2026-12-18
 rows: 1 (src/grammar/hinge.ts)
 pair hinge.although over hinge.if: holds(Out) :- on(Id). holds(although(Cond, Out)) :- on(Id).
 -->
 
-English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u`{data-form=form.forceVowel.not} marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun sleeps*. Here is the same sentence with `blurl`:
+English *unless* means *if … not*. Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u`{data-form=parser.JOIN_SERIES.not} marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true. With `blarl`, `zazozon vowurol thohem blarl zalazun vezuvel.` is *Azozon walks if Alazun sleeps*. Here is the same sentence with `blurl`:
 
 > `zazozon vowurol thohem blurl zalazun vezuvel.`
 >

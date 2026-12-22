@@ -14,6 +14,7 @@ import { compareLines, drillContext, drillSet, resultLine, resultLines, savedSet
 import { partIndex } from "../src/forms/drill-sets.js";
 import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMap } from "../src/forms/map.js";
 import { isNamedPage } from "../src/forms/fragments.js";
+import { pageWorklist, RULE_TAG_COMMIT, tagsAdded, worklistLines } from "../src/forms/tag-worklist.js";
 import { judgedPageNames, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
 import { readRequired } from "../src/fs-required.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
@@ -35,6 +36,10 @@ const WORD_PARSER = ["src/generated/word-parser.js", "src/generated/word-parser.
 const WORD_GRAMMAR_FILES = [DATA_FORMS_OUTPUT, SETS_OUTPUT, IDS_OUTPUT, WORD_GRAMMAR, ...WORD_PARSER] as const;
 /** The tagger's full list: each tag it writes, each `review` line, and each fragment it leaves. */
 const TAG_LOG = ["forms-tag-fragments.log"] as const;
+/** The worklist: each page's tags to read, on the lines that hold them. */
+const WORKLIST_LOG = ["forms-tag-worklist.log"] as const;
+/** The pages whose worklist someone has read, by path from the repo root (src/forms/tag-worklist.ts). */
+const TAGS_READ = join(REPO_ROOT, "src/forms/tags-read.json");
 
 const cli = defineCli({
   summary:
@@ -62,14 +67,20 @@ const cli = defineCli({
     "                   committed with the trade.\n" +
     "  --tag-fragments  a dry run of the fragment tagger on the grammar pages: each untagged fragment on a page a\n" +
     "                   family file judges takes the one member of its section's sets it spells, else the one form of\n" +
-    "                   any set it spells, form.letter set aside as a candidate. Every tag but the section rule's is a\n" +
-    "                   review line. Prints the counts; the review lines, the tags and each fragment left, with its\n" +
+    "                   any set it spells, form.letter set aside as a candidate. A fragment with a second reading no\n" +
+    "                   rule weighs is left (bare x: the joiner, a compound's seam, the plural). Every tag but the\n" +
+    "                   section rule's is a review line. Prints the counts; the review lines, the tags and each fragment left, with its\n" +
     "                   page and line, go to tmp/logs/forms-tag-fragments.log, each left one with its candidates (on\n" +
     "                   every page) and, when it spells no member, its splits into two parts. --write writes the tags.\n" +
     "  --tag-fragments --apply FILE  writes the hand tags FILE lists, one tab-separated line each: page:line, the span\n" +
     "                   as written, and the tag (a member's SET.JOB, none, or a sequence tag such as\n" +
     "                   form.roleLetter.extraNoun+'l'). Several lines for one span on one line tag its fragments in\n" +
-    "                   order. Refuses the whole file, writing nothing, on any line that fails.",
+    "                   order; SPAN#N for the span replaces the tag of the line's Nth fragment of that span. Refuses\n" +
+    "                   the whole file, writing nothing, on any line that fails.\n" +
+    "  --tag-fragments --worklist  lists the tags the rules wrote on a fragment with a second reading, on every page\n" +
+    "                   src/forms/tags-read.json does not name: the count per page, and in\n" +
+    "                   tmp/logs/forms-tag-worklist.log each line that holds one, the fragment written ‹SPAN#N tag›.\n" +
+    "                   Read each one's sentence, correct the wrong ones with --apply, then add the page to the file.",
   flags: {
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
@@ -79,6 +90,7 @@ const cli = defineCli({
     out: { type: "string", value: "PATH", path: true, help: "where --map writes the map (default tmp/state/forms-map.json)" },
     "tag-fragments": { type: "boolean", help: "tag the grammar pages' untagged fragments a rule decides (a dry run without --write)" },
     write: { type: "boolean", help: "with --tag-fragments, write the tags to the pages" },
+    worklist: { type: "boolean", help: "with --tag-fragments, list the rules' tags whose fragment has a second reading, on the pages not read yet" },
     apply: { type: "string", value: "FILE", path: true, help: "with --tag-fragments, write the hand tags FILE lists (nothing when a line fails)" },
   },
   exits: { 0: "the drill ran (and, with --compare, every set's result matches the baseline), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); with --compare, a set's result differs from the baseline; with --apply, a line of the file fails and nothing was written" },
@@ -152,7 +164,7 @@ function tagFragments(write: boolean): void {
     for (const f of result.left) {
       leftByPage.set(rel, (leftByPage.get(rel) ?? 0) + 1);
       if (!result.judged) leftUnjudged += 1;
-      const why = `${result.judged ? "" : "page judged by no family file; "}${leftCandidates(f)}`;
+      const why = `${result.judged ? "" : "page judged by no family file; "}${leftCandidates(f, basename(rel))}`;
       log.push(fragmentLine("left", rel, f, why));
     }
     if (write && result.tags.length) {
@@ -198,12 +210,47 @@ function applyHandTags(file: string): void {
   console.log(`wrote ${written} hand tags on ${pages.size} pages`);
 }
 
+/** `--tag-fragments --worklist`: lists the rules' tags still to read, page by page. */
+function listWorklist(): void {
+  const git = (...args: string[]): string => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  const readPages = new Set(JSON.parse(readRequired(TAGS_READ)) as string[]);
+  const dir = relative(REPO_ROOT, GRAMMAR_DIR);
+  const changed = git("diff", "--name-only", "--no-renames", `${RULE_TAG_COMMIT}^`, RULE_TAG_COMMIT, "--", dir).split("\n").filter((path) => path.endsWith(".md"));
+  const log: string[] = [];
+  const counts: [string, number][] = [];
+  const gone: string[] = [];
+  for (const path of changed) {
+    if (readPages.has(path)) continue;
+    if (!existsSync(join(REPO_ROOT, path))) {
+      gone.push(path);
+      continue;
+    }
+    const page = basename(path);
+    const text = readFileSync(join(REPO_ROOT, path), "utf8");
+    const tags = pageWorklist(text, page, tagsAdded(git("show", `${RULE_TAG_COMMIT}^:${path}`), git("show", `${RULE_TAG_COMMIT}:${path}`), page));
+    if (!tags.length) continue;
+    counts.push([path, tags.length]);
+    log.push(...worklistLines(path, text, tags), "");
+  }
+  const out = tmpPath("logs", ...WORKLIST_LOG);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, log.join("\n"));
+  for (const [path, n] of counts) console.log(`${path}: ${n}`);
+  if (gone.length) console.log(`moved or deleted since ${RULE_TAG_COMMIT}, so not listed: ${gone.join(", ")}`);
+  const total = counts.reduce((sum, [, n]) => sum + n, 0);
+  console.log(total ? `${total} tags to read on ${counts.length} pages. Each one's line: ${tmpRel("logs", ...WORKLIST_LOG)}` : "no tag left to read");
+}
+
 async function main(): Promise<void> {
   const { flags } = cli.parse(process.argv.slice(2));
   const drill = flags.drill;
-  if ((flags.write || flags.apply !== undefined) && !flags["tag-fragments"]) return cli.refuse("--write and --apply go with --tag-fragments");
+  if ((flags.write || flags.worklist || flags.apply !== undefined) && !flags["tag-fragments"]) return cli.refuse("--write, --apply and --worklist go with --tag-fragments");
   if (flags["tag-fragments"]) {
     if (drill !== undefined || flags.map !== undefined) return cli.refuse("--tag-fragments is a mode of its own: name no --drill or --map");
+    if (flags.worklist) {
+      if (flags.write || flags.apply !== undefined) return cli.refuse("--worklist only lists: name no --write or --apply");
+      return listWorklist();
+    }
     if (flags.apply !== undefined) {
       if (flags.write) return cli.refuse("--apply writes the file's tags itself: name no --write");
       return applyHandTags(flags.apply);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { pageFragments, type Fragment, type SectionSets } from "./fragments.js";
+import { pageFragments, ROOT_TAIL_PAGE, secondReadings, type Fragment, type SectionSets } from "./fragments.js";
 import { chooseTag, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags } from "./tag-fragments.js";
 
 const fragment = (candidates: string[], anySet: string[]): Fragment => ({
@@ -22,19 +22,44 @@ const VOWEL = "form.forceVowel.and";
 
 describe("chooseTag", () => {
   it("takes the section's one member, with no review line", () => {
-    assert.deepEqual(chooseTag(fragment([ENDING], [LETTER, ENDING])), { tag: ENDING, rule: "section", review: false });
+    assert.deepEqual(chooseTag(fragment([ENDING], [LETTER, ENDING]), "page.md"), { tag: ENDING, rule: "section", review: false });
   });
   it("sets the letter aside in the section's candidates and in any set, with a review line", () => {
-    assert.deepEqual(chooseTag(fragment([LETTER, ENDING], [LETTER, ENDING])), { tag: ENDING, rule: "section-letter-aside", review: true });
-    assert.deepEqual(chooseTag(fragment([], [LETTER, ENDING])), { tag: ENDING, rule: "any-set-letter-aside", review: true });
+    assert.deepEqual(chooseTag(fragment([LETTER, ENDING], [LETTER, ENDING]), "page.md"), { tag: ENDING, rule: "section-letter-aside", review: true });
+    assert.deepEqual(chooseTag(fragment([], [LETTER, ENDING]), "page.md"), { tag: ENDING, rule: "any-set-letter-aside", review: true });
   });
   it("takes the one form of any set when the section's sets hold none, with a review line", () => {
-    assert.deepEqual(chooseTag(fragment([], [VOWEL])), { tag: VOWEL, rule: "any-set", review: true });
+    assert.deepEqual(chooseTag(fragment([], [VOWEL]), "page.md"), { tag: VOWEL, rule: "any-set", review: true });
   });
   it("leaves a fragment two members other than the letter spell, or none", () => {
-    assert.equal(chooseTag(fragment([ENDING, VOWEL], [ENDING, VOWEL])), undefined);
-    assert.equal(chooseTag(fragment([], [LETTER, ENDING, VOWEL])), undefined);
-    assert.equal(chooseTag(fragment([], [])), undefined);
+    assert.equal(chooseTag(fragment([ENDING, VOWEL], [ENDING, VOWEL]), "page.md"), undefined);
+    assert.equal(chooseTag(fragment([], [LETTER, ENDING, VOWEL]), "page.md"), undefined);
+    assert.equal(chooseTag(fragment([], []), "page.md"), undefined);
+  });
+  it("leaves a fragment with a second reading no rule weighs, whatever its section's sets give", () => {
+    const seam = { ...fragment(["form.roleLetter.joiner"], ["form.roleLetter.joiner", "form.letter.postalveolarFricative"]), span: "-x", letters: "x" };
+    assert.equal(chooseTag(seam, "page.md"), undefined);
+    assert.equal(chooseTag({ ...fragment(["form.numberWord.groupSeparator"], ["form.numberWord.groupSeparator"]), span: "the", letters: "the" }, "page.md"), undefined);
+  });
+});
+
+describe("secondReadings", () => {
+  const readings = (span: string, page = "page.md") => secondReadings({ span, letters: span.replace(/^-|-$/g, "") }, page);
+  it("names the members hidden behind the letter, but no hosted l at a word's end", () => {
+    assert.deepEqual(readings("-x"), ["form.wordMark.compoundSeam", "form.pluralMark.plural"]);
+    assert.deepEqual(readings("a"), ["form.vowelSeries.open"]);
+    assert.deepEqual(readings("l"), ["form.wordMark.hosted"]);
+    assert.deepEqual(readings("-l"), []);
+    assert.deepEqual(readings("-m"), []);
+  });
+  it("names two forms in a row that spell a third", () => {
+    assert.deepEqual(readings("the"), ["form.wordMark.reachSeam+form.vowelSeries.front"]);
+    assert.deepEqual(readings("-mx"), ["parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural"]);
+  });
+  it("names the plain letters on the page of root tails", () => {
+    assert.deepEqual(readings("b"), []);
+    assert.deepEqual(readings("b", ROOT_TAIL_PAGE), ["form.letter.labialStop"]);
+    assert.deepEqual(readings("na", ROOT_TAIL_PAGE), ["form.letter.alveolarNasal+form.letter.openVowel"]);
   });
 });
 
@@ -90,15 +115,15 @@ describe("pageTags and writeTags", () => {
 
 describe("leftCandidates", () => {
   it("names the members a fragment spells, else its splits into two runs that each spell a member", () => {
-    assert.equal(leftCandidates(fragment([ENDING], [LETTER, ENDING])), `spells ${ENDING}`);
-    assert.equal(leftCandidates(fragment([], [LETTER, ENDING])), `spells ${LETTER} ${ENDING}`);
-    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" });
+    assert.equal(leftCandidates(fragment([ENDING], [LETTER, ENDING]), "page.md"), `spells ${ENDING}`);
+    assert.equal(leftCandidates(fragment([], [LETTER, ENDING]), "page.md"), `spells ${LETTER} ${ENDING}`);
+    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" }, "page.md");
     assert.match(bl, /^spells no member; splits b\+l: b = form\.roleLetter\.extraNoun[= ].*; l = .*form\.letter\.lateral/);
   });
   it("names with each form the members one form with it, joined by =, so a member same as another shows", () => {
-    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" });
+    const bl = leftCandidates({ ...fragment([], []), span: "bl-", letters: "bl" }, "page.md");
     assert.match(bl, /; l = (?:\S+=)*form\.letter\.lateral=(?:\S+=)*form\.wordMark\.hosted[= ]/);
-    const x = leftCandidates({ ...fragment([], ["form.letter.postalveolarFricative"]), span: "-x", letters: "x" });
+    const x = leftCandidates({ ...fragment([], ["form.letter.postalveolarFricative"]), span: "-x", letters: "x" }, "page.md");
     assert.match(x, /^spells form\.letter\.postalveolarFricative=\S*form\.pluralMark\.plural/);
     assert.match(x, /=form\.wordMark\.compoundSeam/);
   });
@@ -142,6 +167,13 @@ describe("readHandTags and placeHandTags", () => {
     assert.deepEqual(problems, [`line 2 (${PAGE_PATH}:7 -e-): data-form=form.writtenExponent.exponentDown is spelled e-, not -e-`]);
     const { text, tags } = pages.get(PAGE_PATH)!;
     assert.equal(writeTags(text, tags).split("\n")[6], `Just short is free \`-e-\`{data-form=${MINUS_DOWN}}, and again \`-e-\`.`);
+  });
+
+  it("replaces the tag of the fragment SPAN#N names, tagged or not", () => {
+    const { pages, problems } = place(`${PAGE_PATH}:5\t-r#2\tnone\n${PAGE_PATH}:5\tbl-#2\tnone\n${PAGE_PATH}:5\t-r#3\tnone\n${PAGE_PATH}:5\tbl-#2\tnone\n`);
+    assert.deepEqual(problems, [`line 3 (${PAGE_PATH}:5 -r#3): the line holds 2 of the span`, `line 4 (${PAGE_PATH}:5 bl-#2): an earlier line of the file tags that fragment`]);
+    const { text, tags } = pages.get(PAGE_PATH)!;
+    assert.equal(writeTags(text, tags).split("\n")[4], "The front `bl-` and `bl-`{data-form=none} again, `-r` and `-r`{data-form=none}, `-rx`, and `u`.");
   });
 
   it("refuses a span not on its line, a span already tagged, a tag naming no member, parts that do not join, and no grammar page", () => {

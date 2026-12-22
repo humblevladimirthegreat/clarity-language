@@ -476,4 +476,4 @@ A word on `/ɡ/` puts Alazun in a kind; two names for one person take **`gorel`*
 
 - Scalar *as ADJ as* / comparative property clauses: [Comparatives](comparatives.md)
 - Complex `/ɡ/`+`/b/`: [The clause](clause.md)
-- Negation / single-item packaging on properties: [Negation (`u`{data-form=form.forceVowel.not})](joins.md#negation-u)
+- Negation / single-item packaging on properties: [Negation (`u`{data-form=parser.JOIN_SERIES.not})](joins.md#negation-u)
