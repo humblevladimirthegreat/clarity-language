@@ -15,6 +15,7 @@ import { pronounWordLeaf, SPECIAL_JOB } from "./terms-special.js";
 import { type RolePos, unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } from "./terms.js";
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
+import { degreeLabel } from "../parse/morph-gloss-tables.js";
 
 /** A pronoun term: its head word, then its adjectives. */
 function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: RolePos, ending: Ending | undefined, tables: ClassifyTables): string {
@@ -139,6 +140,9 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
   // A number resumed on -r glosses as `←` and the number's label (number-markers.md#number-endings). It parses only
   // after the number it resumes, so it spells only in a line that holds that number.
   if (term.antecedent.kind === "number") return `${pos}-←${resumedNumberLabel(term.antecedent)}`;
+  // A resume of a degree word (say-people-places.md: `delazer` after `welazem`, *that degree*) is `←` and the degree's
+  // label, by the job the reader records (`degree`), not the root that spells it.
+  if (values["degree"]) return `${pos}-←${degreeLabel(values["degree"])}`;
   const thing = referent(term.antecedent);
   if (!thing) throw noRule(`a resume of a ${term.antecedent.kind} term`);
   // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).

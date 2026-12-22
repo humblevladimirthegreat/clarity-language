@@ -71,7 +71,7 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 
 > `zodozel wamezem gonumul vowurol.`
 >
-> [z-dog | [w-small | g-angry]] | v-walk
+> [z-dog | [w-slightly | g-angry]] | v-walk
 >
 > "A slightly angry dog walks."
 
@@ -83,7 +83,7 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 
 > `zodozel wohalal gonumul vowurol.`
 >
-> [z-dog | [w-ocean | g-angry]] | v-walk
+> [z-dog | [w-extremely | g-angry]] | v-walk
 >
 > "An extremely angry dog walks."
 
@@ -99,7 +99,7 @@ Change the degree word and you change how angry the dog is. The rest of the sent
 
 > `zodozel waburom gonumul vowurol.`
 >
-> [z-dog | [w-degree | g-angry]] | v-walk
+> [z-dog | [w-sort-of | g-angry]] | v-walk
 >
 > "A sort of angry dog walks."
 
@@ -155,7 +155,7 @@ A `/w/` degree word can't do this job, because it grades the adjective or adverb
 
 > `zazozon wamezem gonumul vowurol.`
 >
-> [z-Azozon | [w-small | g-angry]] | v-walk
+> [z-Azozon | [w-slightly | g-angry]] | v-walk
 >
 > "A slightly angry Azozon walks."
 
@@ -210,7 +210,7 @@ Short drills for Beginner. Try each item before opening **Show answer**.
 ::: details Show answer
 `zahelan wamezem guzemel dowudal vududal.`
 
-[z-Ahelan | [w-small | g-sleepy]] | d-wine | v-drink
+[z-Ahelan | [w-slightly | g-sleepy]] | d-wine | v-drink
 :::
 
 **2.** *Alazun pours the wine fairly hastily.*
@@ -258,7 +258,7 @@ z-Ahelan | d-wine | v-drink | [w-completely | h-never]
 **2.** `zalazun dowudal wohalal hadurom vududal.`
 
 ::: details Show answer
-z-Alazun | d-wine | [w-ocean | h-haste] | v-drink
+z-Alazun | d-wine | [w-extremely | h-haste] | v-drink
 
 *Alazun drinks the wine extremely hastily.*
 :::
@@ -274,7 +274,7 @@ z-Alazun | d-wine | [w-ocean | h-haste] | v-drink
 **4.** `zahelan dowudal wamezem hadurom vonebel.`
 
 ::: details Show answer
-z-Ahelan | d-wine | [w-small | h-haste] | v-smell
+z-Ahelan | d-wine | [w-slightly | h-haste] | v-smell
 
 *Ahelan smells the wine a bit hastily.*
 :::
@@ -296,9 +296,9 @@ A `/w/` word grades the word right after it: before *angry* it says how angry, b
 **1.** `zalazun wamezem guzemel vehohel.` / `zalazun wohalal guzemel vehohel.`
 
 ::: details Show answer
-[z-Alazun | [w-small | g-sleepy]] | v-sit
+[z-Alazun | [w-slightly | g-sleepy]] | v-sit
 
-[z-Alazun | [w-ocean | g-sleepy]] | v-sit
+[z-Alazun | [w-extremely | g-sleepy]] | v-sit
 
 A slightly sleepy Alazun sits in the first; an extremely sleepy Alazun sits in the second.
 :::

@@ -68,7 +68,7 @@ English *two meters taller* still ranks two people on one quality, and it also n
 
 > `zazozon zalazun zol wohalal gamahum.`
 >
-> [z-Azozon | z-Alazun | z-rank/more | [w-ocean | g-challenge]]
+> [z-Azozon | z-Alazun | z-rank/more | [w-extremely | g-challenge]]
 >
 > "Azozon is far more challenging than Alazun."
 

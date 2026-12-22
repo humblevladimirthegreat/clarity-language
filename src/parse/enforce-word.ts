@@ -7,6 +7,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots } from "./resolve.js";
+import { degreeJob } from "./mark-context.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
@@ -317,6 +318,9 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   if (!next?.pos) return;
   if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
   if (!wordRuleAllows("unpickedHost", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
+  // A degree word is an ordinary adjective's degree whatever ending spells it (`welazem`, `wohalal`;
+  // very-and-slightly.md#grading-a-quality), so it fails as an ordinary word before its ending is read.
+  if (degreeJob(next, tables.inventory)) enforceAfterRow("unpickedContent", { word, after: next }, tables);
   enforceAfterRow("unpickedEnding", { word, after: next }, tables);
   enforceAfterRow("unpickedContent", { word, after: next }, tables);
 }

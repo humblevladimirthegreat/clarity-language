@@ -257,6 +257,21 @@ export const hookExtraNoun = glossBySpelling("parser.HOOK_EXTRA_NOUN", {
   ...EXTRA_NOUN_LABEL,
 });
 
+/** Degree word gloss by its `parser.DEGREE_WORDS` job ([very-and-slightly.md](../../docs/grammar/beginner/very-and-slightly.md#grading-a-quality)). */
+const DEGREE_JOB_GLOSS: Record<string, string> = {
+  slightly: "slightly",
+  quite: "quite",
+  very: "very",
+  extremely: "extremely",
+  completely: "completely",
+  sortOf: "sort-of",
+};
+
+/** A degree word's label by its `parser.DEGREE_WORDS` job (`sortOf` → `sort-of`), as the glosser and the realizer write it. */
+export function degreeLabel(job: string): string {
+  return labelOf(DEGREE_JOB_GLOSS, job, "degree word");
+}
+
 /** Turn word gloss by its `closed.turn` job: the firm act ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act)). */
 export const TURN_JOB_GLOSS: Record<string, string> = {
   statement: "statement",

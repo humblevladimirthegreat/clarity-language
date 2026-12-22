@@ -157,9 +157,9 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // of it (`spellCode`, `spellFront`), since the glosser writes the line (grammar-tables.md#forms-drill).
   "src/parse/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "codeInventory", "hookCodeKeyed"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
-  // spelling or a series (realizer.md#meaning-view): never a parse-tree word.
+  // spelling or a series, and a degree word's from its job (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
-    names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel"],
+    names: ["extraNoun", "hookInClause", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
     typeNames: ["MorphGlossContext"],
   },
   "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookGloss", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },

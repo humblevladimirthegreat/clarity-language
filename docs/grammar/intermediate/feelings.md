@@ -243,13 +243,13 @@ Here is the same feeling about the memo, first slight and then overwhelming:
 
 > `zonal wamezem wawethumem goyom blalazun.`
 >
-> z-memo | [[w-small | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
+> z-memo | [[w-slightly | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 >
 > "The memo bothers me a little, and I want to take it up with Alazun."
 
 > `zonal wohalal wawethumem goyom blalazun.`
 >
-> z-memo | [[w-ocean | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
+> z-memo | [[w-extremely | w-relatedness-unmet-modifiable-AIMED-LINGERING | g-stimulus] | bl-Alazun]
 >
 > "The memo bothers me overwhelmingly, and I want to take it up with Alazun."
 
@@ -261,13 +261,13 @@ The degree word and the last ending are separate choices, so a strong feeling ca
 
 > `zezuyol wohalal wuwathumael goyom.`
 >
-> z-speech | [w-ocean | w-competence-unmet-modifiable-HELD-SETTLED | g-stimulus]
+> z-speech | [w-extremely | w-competence-unmet-modifiable-HELD-SETTLED | g-stimulus]
 >
 > "The dialogue has me completely frozen, and has for a while."
 
 > `zezuyol wohalal wuwathumaer goyom.`
 >
-> z-speech | [w-ocean | w-competence-unmet-modifiable-HELD-FLEETING | g-stimulus]
+> z-speech | [w-extremely | w-competence-unmet-modifiable-HELD-FLEETING | g-stimulus]
 >
 > "The dialogue has me completely frozen for a moment."
 
@@ -436,7 +436,7 @@ z-hug | [[w-autonomy-unmet-modifiable-RESISTING-LINGERING | g-stimulus] | bl-Ala
 ::: details Show answer
 `zahuyal wohalal wawethamar goyom.`
 
-z-hug | [w-ocean | w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus]
+z-hug | [w-extremely | w-relatedness-met-for-a-while-STAYING-FLEETING | g-stimulus]
 :::
 
 **4.** *Azozon has lost someone for good, and I'm sitting with that.*

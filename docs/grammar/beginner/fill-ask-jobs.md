@@ -322,7 +322,7 @@ A [degree word](very-and-slightly.md#grading-a-quality) is replaced in the same 
 
 > `zodozer welazem gelazem. wamezem.`
 >
-> z-←dog | [w-very | g-big] . w-small
+> z-←dog | [w-very | g-big] . w-slightly
 >
 > "The dog is very big." "No, slightly."
 
@@ -425,7 +425,7 @@ The reply fills the `dar` blank, so it keeps the blank's `/d/`.
 ::: details Show answer
 `zahelan welazem guzemel. wamezem.`
 
-z-Ahelan | [w-very | g-sleepy] . w-small
+z-Ahelan | [w-very | g-sleepy] . w-slightly
 
 The reply's degree word replaces **`welazem`**, so the sentence need not be said again.
 

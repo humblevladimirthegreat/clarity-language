@@ -3,7 +3,7 @@
  * as one leaf of a morph gloss, from an ordered list of leaf families. A new spelling family is one file that exports
  * its `leafEntry` (gloss-leaf-entry.ts) at a free order number between its neighbors.
  */
-import { spellBuilt } from "../forms/code-respell.js";
+import { movedResumes, spellBuilt } from "../forms/code-respell.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { tableOf } from "./gloss-leaf-entry.js";
 import { LEAF_ENTRIES } from "./gloss-leaf-tables.generated.js";
@@ -41,7 +41,7 @@ export function leafFamilies(): readonly LeafFamily[] {
  * code-respell.ts).
  */
 export function leafCandidates(text: string, index: GlossIndex, named: boolean): string[] {
-  return [...new Set(codeCandidates(text, index, named).map((form) => spellBuilt(form, index.tables)))];
+  return [...new Set(codeCandidates(text, index, named).flatMap((form) => [spellBuilt(form, index.tables), ...movedResumes(form, index.tables)]))];
 }
 
 /**

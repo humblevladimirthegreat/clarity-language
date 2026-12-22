@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { formatReadings } from "../interpret/cli.js";
+import { readText } from "../interpret/read.js";
 import { parseOverlayCsv } from "../lexicon-search.js";
 import { endingOfCode } from "../parse/ending-jobs.js";
+import { morphGlossLine } from "../parse/morph-gloss.js";
+import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
+import { readTurn } from "../round-trip/corpus.js";
+import { realizeViews } from "../round-trip/round-trip.js";
+import { codeTables, respellerInventory } from "./code-respell.js";
 import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
-import { compareLines, drillContext, drillSet, forward, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
-import type { Inventory } from "./respell.js";
+import { compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
+import { jobOfFormIn } from "./inventory.js";
+import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
 
 describe("forms drill sets", () => {
@@ -158,6 +166,35 @@ describe("forms drill", () => {
     const result = await drillSet("parser.WORD_ENDING_CONSTRUCTIONS", ctx);
     assert.equal(result.texts, 3);
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
+  it("reads a trade of two degree words by their jobs: a grade, a restrictor's degree, a resume on its own letter and on another", () => {
+    const texts = [
+      "zodozel welazem gonumul vowurol.",
+      "zazozon wohalal gugowul.",
+      "zazozon vowurol welazem hual.",
+      // A resume reaches the degree word of its own kind, past a later adjective on the same stem (resume-sense.md#resume-sense).
+      "zazozon welazem gelazem. zalazun welazer gugowul.",
+      "zarowel welazem gerulol. zalazun delazer vayebel.",
+      "zarowel welazem gerulol. zuzewel gelazer.",
+    ];
+    const ctx = drillContext(texts.map((text, line) => ({ kind: "doc" as const, text, page: "p.md", line })));
+    const swap = new Map([["welazem", "wohalal"], ["wohalal", "welazem"]]);
+    const tables = movedTables(new Map([["parser.DEGREE_WORDS", swap]]), undefined, ctx, "very and extremely traded");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", "wohalal"), "very");
+    assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", "welazem"), "extremely");
+    const to = respellerInventory(tables.inventory, codeTables(tables).overlays.values());
+    const traded = texts.map((text) => respellText(text, DEFAULT_INVENTORY, to));
+    assert.deepEqual(traded.slice(3), ["zazozon wohalal gelazem. zalazun wohalar gugowul.", "zarowel wohalal gerulol. zalazun dohalar vayebel.", "zarowel wohalal gerulol. zuzewel gohalar."]);
+    texts.forEach((text, i) => {
+      const gloss = morphGlossLine(text, ctx.tables);
+      assert.equal(morphGlossLine(traded[i]!, tables), gloss, text);
+      const trade = wordTrade(text, to);
+      assert.equal(formatReadings(readText(traded[i]!, tables)).join("\n"), forward(formatReadings(readText(text, ctx.tables)).join("\n"), text, trade, to), text);
+      const out = realizeViews(project(readTurn(traded[i]!, tables), tables), tables, false);
+      assert.ok(!("gap" in out), `${text}: ${JSON.stringify(out)}`);
+      assert.equal(out.ageben, traded[i], text);
+    });
   });
 
   it("moves a traded hook in every set that spells it, so a discourse hook traded onto ur is not spelled as the point-back ur", async () => {

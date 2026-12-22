@@ -16,7 +16,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { overlaySetOf, readCode, spellCode } from "../parse/word-codes.js";
 import { defaultFormInventory, membersByJob, type FormInventory } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
-import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, type Inventory, type TradeSlot } from "./respell.js";
+import { DEFAULT_INVENTORY, isDefaultInventory, respellWordAlone, resumeOnStem, stemOf, type Inventory, type TradeSlot } from "./respell.js";
 
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
 const roleCodes = (): string[] => Object.values(membersByJob(defaultFormInventory(), "form.roleLetter"));
@@ -35,6 +35,9 @@ function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, strin
     return written === code ? [] : [[code, written, member]];
   });
 }
+
+/** The `parser.*` sets of whole content words the respeller trades whole, as it does a closed word set no code table row reads. */
+const WHOLE_WORD_PARSER_SETS: ReadonlySet<string> = new Set(["parser.DEGREE_WORDS"]);
 
 /** Sets `from` to `to` in `map`; an error when another set already moves `from` elsewhere. */
 function put(map: Map<string, string>, from: string, to: string, set: string): void {
@@ -92,8 +95,10 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
     const end = plainEndings.find((code) => word.endsWith(code));
     return end === undefined ? undefined : `${word.slice(0, -end.length)}${endingCode(ENDING.resume)}`;
   };
+  // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
+  // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.
   for (const set of Object.keys(defaultFormInventory().sets)) {
-    if (!set.startsWith("closed.") || rowSets.has(set)) continue;
+    if (!(set.startsWith("closed.") || WHOLE_WORD_PARSER_SETS.has(set)) || rowSets.has(set)) continue;
     for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
       put(words, code, written, set);
       const [from, to] = [resumeOf(code), resumeOf(written)];
@@ -153,11 +158,17 @@ export function codeTables(tables: ClassifyTables): ClassifyTables {
   return codes;
 }
 
-/** Each tables object's respeller inventory and the words it has spelled, built on first use. */
-const spellersOf = new WeakMap<ClassifyTables, { to: Inventory; spelled: Map<string, string> } | null>();
+/**
+ * A tables object's speller: its respeller inventory, the words it has spelled, and the stems its whole-word sets move
+ * (`movedWholeStems`), built on first use.
+ */
+type Speller = { to: Inventory; spelled: Map<string, string>; stems?: ReadonlyMap<string, string> };
+
+/** Each tables object's speller, built on first use. */
+const spellersOf = new WeakMap<ClassifyTables, Speller | null>();
 
 /** The respeller inventory of `tables` and its cache, or null when it spells every code as itself. */
-function spellerOf(tables: ClassifyTables): { to: Inventory; spelled: Map<string, string> } | null {
+function spellerOf(tables: ClassifyTables): Speller | null {
   let speller = spellersOf.get(tables);
   if (speller !== undefined) return speller;
   const to = tables.inventory === defaultFormInventory() ? DEFAULT_INVENTORY : respellerInventory(tables.inventory, codeTables(tables).overlays.values());
@@ -186,4 +197,34 @@ export function spellBuilt(word: string, tables: ClassifyTables): string {
   }
   speller.spelled.set(word, out);
   return out;
+}
+
+/**
+ * The stems the whole-word sets ({@link WHOLE_WORD_PARSER_SETS}) move under `inventory`: each moved member's stem in
+ * codes to the stem of its spelling (`elaze` → `ohala` when *very* is spelled `wohalal`), both as the word parser reads them.
+ */
+function movedWholeStems(inventory: FormInventory): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const set of WHOLE_WORD_PARSER_SETS) {
+    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
+      const [from, to] = [stemOf(code), stemOf(written)];
+      if (from !== undefined && to !== undefined && from !== to) out.set(from, to);
+    }
+  }
+  return out;
+}
+
+/**
+ * The other spellings a word built in codes may take under `tables`: a resume of a whole-word set's member is written
+ * on the stem that member is spelled on (say-people-places.md: `delazer` after `welazem`, `dohalar` when *very* is
+ * spelled `wohalal`), as the inventory spells it. It is never the word's only spelling, since a resume of another word
+ * on the same stem keeps it (`delazer` after `gelazem` *big*): the line's check keeps the one that reads back. Empty
+ * when the inventory moves no such stem.
+ */
+export function movedResumes(word: string, tables: ClassifyTables): string[] {
+  const speller = spellerOf(tables);
+  if (!speller) return [];
+  speller.stems ??= movedWholeStems(tables.inventory);
+  const moved = speller.stems.size ? resumeOnStem(word, speller.stems) : undefined;
+  return moved === undefined ? [] : [spellBuilt(moved, tables)];
 }

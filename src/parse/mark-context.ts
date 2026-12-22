@@ -482,6 +482,15 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
 export const degreeWords = formSet("parser.DEGREE_WORDS");
 
 /**
+ * A degree word's job in `parser.DEGREE_WORDS` (`very`, `sortOf`), by its spelling in `inventory`; undefined for any
+ * other word. The job is what the word means: the gloss, the reader and the realizer take it from here, never from the
+ * root the word is spelled on (`wohalal` is *extremely*, though its root is *ocean*).
+ */
+export function degreeJob(word: LexWord, inventory: FormInventory): string | undefined {
+  return word.pos === "w" && word.family.kind === "content" ? jobOfFormIn(inventory, "parser.DEGREE_WORDS", word.raw) : undefined;
+}
+
+/**
  * A `/w/` word that grades the restrictor right after it (`restrictor.degree`, very-and-slightly.md#grading-a-quality):
  * a degree word, or a special number (`wruwul`, special-values.md#special-number-as-verb-and-adverb). Any other `/w/` word
  * there is an occasion word of a `/w/` restrictor.
