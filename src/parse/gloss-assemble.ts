@@ -6,7 +6,7 @@ import { type Node, unquote } from "./gloss-tree.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { isParseRejection } from "./try-parse.js";
-import { frontOfCode, frontSpelling } from "./leaf-front.js";
+import { frontOfText, frontSpelling } from "./leaf-front.js";
 
 const WRITTEN_BRACKET: Record<string, [string, string]> = {
   CITE: ["[", "]"],
@@ -59,7 +59,7 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
   const instance = parts.includes("instance");
   // The group's role letter is a code (`d-QUOTE[…]`), written as the inventory spells it: a span's front is no word
   // the word step (`spellBuilt`) reads, and its payload is a line of words already spelled.
-  const front = frontOfCode(prefix.replace(/-$/, ""));
+  const front = frontOfText(prefix.replace(/-$/, ""));
   const pos = front === undefined ? "" : frontSpelling(front, index.inventory);
 
   const [lb, rb] = WRITTEN_BRACKET[type]!;

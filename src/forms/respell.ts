@@ -86,11 +86,7 @@ function slotSpelledAs(slot: TradeSlot): TradeSlot {
  * split also takes the lexicon's check: its left root is a dictionary root and the whole stem is not.
  */
 export function respellerParts(word: MorphWord, isRoot?: (root: string) => boolean): WordPart[] {
-  return splitHookCite(wordParts(word), isRoot);
-}
-
-/** A word's parts with a root and ending that cite a hook compound laid out as its root, cited ending and hook ({@link respellerParts}). */
-function splitHookCite(parts: WordPart[], isRoot?: (root: string) => boolean): WordPart[] {
+  const parts = wordParts(word);
   const at = parts.findIndex((part, i) => part.slot === "root" && parts[i + 1]?.slot === "ending");
   if (at < 0) return parts;
   const cite = parts[at]!.letters + parts[at + 1]!.letters;
@@ -189,10 +185,10 @@ export function spellSequence(word: BuiltWord, to: Inventory): string {
   if (word[0]?.slot === "written") return respellWordAlone(builtText(word), DEFAULT_INVENTORY, to);
   const parts = locatedParts(word);
   const at = anchorAt(parts);
-  if (at === undefined) return spellParts(splitHookCite(parts, to.isRoot), to);
+  if (at === undefined) return spellParts(parts, to);
   const [host, anchor] = [parts.slice(0, at), parts.slice(at)];
   const noun: WordPart = { slot: "pos", letters: roleCode(ROLE.subject), value: roleCode(ROLE.subject) };
-  const [, spelled] = spelledPieces(splitHookCite([noun, ...anchor], to.isRoot), to);
+  const [, spelled] = spelledPieces([noun, ...anchor], to);
   if (host.at(-1)!.slot === "seam") return spellParts(host, to) + spelled;
   const sense = lettersOf(host.slice(1));
   return spellPart(host[0]!, to, { seamHook: false, joinHook: false }) + ((to.hosts ?? to.senses).get(host[0]!.letters + sense) ?? sense) + spelled;

@@ -13,7 +13,7 @@ import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -53,7 +53,7 @@ export function timeHingeGloss(
   const { gloss, ending } = detail.values;
   const pos = detail.values["pos"] as RoleJob | undefined;
   if (!gloss || !pos) throw new Unrealized("missingValue", `a ${detail.key} detail with no gloss or letter`);
-  if (!fronts.includes(pos)) throw noRule(`${detail.key} on /${frontCode(pos)}/ here`);
+  if (!fronts.includes(pos)) throw noRule(`${detail.key} on /${frontText(pos)}/ here`);
   const degrees = detail.details ?? [];
   const plain = degrees.every((d) => d.key === "slot:nextDescriber" && !d.hosted && !d.content && !d.frames?.length && !d.details?.length);
   if (detail.content || detail.frames?.length || (degrees.length && (!degree || !plain))) throw noRule(`${detail.key} with its own frame or detail`);

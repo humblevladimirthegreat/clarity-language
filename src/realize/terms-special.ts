@@ -9,7 +9,7 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
 import { unit, withPlural, adjectives, cited } from "./terms.js";
 import { wordLeaf, type Ending } from "./words.js";
-import { frontCode, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { codeOfJob } from "../forms/inventory.js";
 
@@ -22,7 +22,7 @@ export const SPECIAL_JOB = { speaker: "speaker", listener: "listener", we: "youA
  */
 export function pronounWordLeaf(pos: LeafFront, job: string, tables: ClassifyTables): string {
   const out = wordLeaf(built(frontParts(pos), memberParts(codeOfJob("closed.pronoun", job))), tables);
-  if (!out) throw new Unrealized("noSpell", `no ${frontCode(pos)} form of the ${job} pronoun`);
+  if (!out) throw new Unrealized("noSpell", `no ${frontText(pos)} form of the ${job} pronoun`);
   return out;
 }
 

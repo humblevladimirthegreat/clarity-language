@@ -13,7 +13,7 @@ import { landmarkOf, roleTerm } from "./terms.js";
 import type { StandInWords } from "./body-stand-in.js";
 import { FRAME_ENTRIES } from "./tables.generated.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */
@@ -95,7 +95,7 @@ export type HostedWriters = {
 export function hostedWriters(standIns: () => StandInWords | undefined, tables: ClassifyTables): HostedWriters {
   const span = (term: MeaningTerm, letter: LeafFront): string => {
     if (letter === HOSTED) return landmarkOf(term, tables);
-    if (letter !== ROLE.subject && letter !== ROLE.object && letter !== ROLE.extraNoun) throw new Unrealized("noRule", `a span on /${frontCode(letter)}/`);
+    if (letter !== ROLE.subject && letter !== ROLE.object && letter !== ROLE.extraNoun) throw new Unrealized("noRule", `a span on /${frontText(letter)}/`);
     return roleTerm(term, letter, undefined, tables);
   };
   return {

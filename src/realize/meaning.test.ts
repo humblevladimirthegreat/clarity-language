@@ -183,7 +183,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "isRole"], typeNames: ["RoleJob"] },
   // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
   "src/parse/leaf-front.ts": {
-    names: ["frontCode", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
+    names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
     typeNames: ["LeafFront"],
   },
   // The roles of a claim in their order, the meaning view's keys.

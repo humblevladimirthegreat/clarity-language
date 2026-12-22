@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { PRACTICE } from "../lint/practice-fixtures.js";
 import { glossLabels as printableLabels } from "../lint/terminology-docs.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { frontCode, frontOfCode, LEAF_FRONTS } from "./leaf-front.js";
+import { frontText, frontOfText, LEAF_FRONTS } from "./leaf-front.js";
 import {
   buildExampleIndex,
   buildTestSet,
@@ -39,12 +39,12 @@ const index = buildExampleIndex(grammarDir, tables);
 
 describe("translation prompt core", () => {
   it("explains every prefix the morph line prints", () => {
-    const seen = new Set<string>(LEAF_FRONTS.map(frontCode));
+    const seen = new Set<string>(LEAF_FRONTS.map(frontText));
     for (const pair of index) {
       const flat = pair.gloss.replace(/"(?:[^"]|"")*"/g, '""');
       for (const m of flat.matchAll(/(?:^|[\s[|!?%&;])([a-z]{1,2})-(?=[A-Za-z←_0-9"[])/g)) seen.add(m[1]!);
     }
-    assert.deepEqual([...seen].filter((prefix) => !GLOSS_READER.prefixes[frontOfCode(prefix)!]).sort(), []);
+    assert.deepEqual([...seen].filter((prefix) => !GLOSS_READER.prefixes[frontOfText(prefix)!]).sort(), []);
     assert.ok(GLOSS_READER.prefixes.hook);
   });
 

@@ -1,6 +1,6 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
 import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltWord } from "../forms/built.js";
-import { type GlossIndex, glossEndings } from "./gloss-inverse.js";
+import { type GlossIndex, glossEndings, stemOn } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, partCode } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
 import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
@@ -127,5 +127,5 @@ export function builtCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])`).exec(core);
   if (!leaf) return [];
   const front = frontPartsOf(leaf[1]);
-  return builtStems(leaf[2]!, index).flatMap((stem) => codesOf(glossEndings).map((ending) => built(front, stem, part("ending", ending))));
+  return builtStems(leaf[2]!, index).flatMap((stem) => codesOf(glossEndings).map((ending) => built(front, stemOn(stem, part("ending", ending), index.tables))));
 }

@@ -55,6 +55,12 @@ export function endingOfCode(code: Code): Ending {
   return job;
 }
 
+/** The ending a word is written with: a resume pinned to one sense is written as the composed ending (`-rl`, `-rm`, resume-sense.md#resume-sense). */
+export function writtenEndingOf(word: { readonly ending?: Ending | undefined; readonly resumeSense?: Ending | undefined }): Ending | undefined {
+  if (word.resumeSense === undefined) return word.ending;
+  return word.resumeSense === ENDING.concrete ? ENDING.standInLocked : ENDING.standInOpen;
+}
+
 /** What a learner sees for an ending (a message, a gloss label, a cue): the inventory's spelling of its job. */
 export function endingSpelling(ending: Ending, inventory: FormInventory): Spelling {
   return formOfJob(inventory, ENDING_SET, endingJob(ending));

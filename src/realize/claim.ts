@@ -31,13 +31,13 @@ import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 import { movedBodies, type FilledPosition } from "./placement.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** True when a written piece ends in a `/ɡ/` word (`[d-cat-x | g-five]`), the word a same-role hook after it pairs with. */
-const endsInG = (piece: string | undefined): boolean => !!piece && new RegExp(`(^|[\\s[|])${frontCode(ROLE.adjective)}-[^\\s|\\]]*\\]*$`).test(piece.trim());
+const endsInG = (piece: string | undefined): boolean => !!piece && new RegExp(`(^|[\\s[|])${frontText(ROLE.adjective)}-[^\\s|\\]]*\\]*$`).test(piece.trim());
 
 /**
  * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
@@ -276,7 +276,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
       if (part === ROLE.verb) return verbTerm(term, tables, style);
       if (part === ROLE.adjective) return predicateTerm(term, tables, style);
       if (part === HOSTED) return landmarkOf(term, tables, style, ending);
-      throw noRule(`a hook hosting a /${frontCode(part)}/ phrase`);
+      throw noRule(`a hook hosting a /${frontText(part)}/ phrase`);
     },
     degree: (detail) => plainWord(detail, ROLE.nextDescriber, detail.values["root"], tables),
     endingOf: (term) => hostedEndings.get(term),
@@ -380,7 +380,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // written word starts the name, which the predicate ends.
   const clauseName = details.clauseName;
   const nameStart = clauseName === undefined ? undefined : groups[frontRoles.indexOf(clauseName as ClaimRole)]?.[0];
-  if (clauseName !== undefined && (nameStart === undefined || claim.verb || !claim.predicate.length)) throw noRule(`a span hook on -n that names a whole clause from a /${frontCode(clauseName)}/ part`);
+  if (clauseName !== undefined && (nameStart === undefined || claim.verb || !claim.predicate.length)) throw noRule(`a span hook on -n that names a whole clause from a /${frontText(clauseName)}/ part`);
   const barePieces = bare.flatMap(piece);
   const backRoles = placed.filter((_, i) => roles[i] === ROLE.extraNoun);
   const backGroups = backRoles.map(piece);
@@ -395,7 +395,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   // A bare restrictor whose occasions are the list's shared words ends the list's bracket (frames-occasion.ts).
   const withShared = (words: string): string => {
     if (shared === undefined && !sharedAdverbs.size && !slots.listRestrictors.length) return words;
-    if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${frontCode(shared ?? ROLE.adverb)}/ part the verb list does not take`);
+    if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${frontText(shared ?? ROLE.adverb)}/ part the verb list does not take`);
     const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables), PLACEHOLDER));
     return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs, ...slots.listRestrictors].join(" | ")}]`;
   };

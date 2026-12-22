@@ -17,7 +17,7 @@ import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
 import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
-import { frontCode, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../parse/leaf-front.js";
 
 /**
  * *Even if* (because-and-iff.md#unless-and-even-if): the *if* hinge right under `thezem`, sharing its condition, as the
@@ -64,7 +64,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const named = noun ? undefined : namedObstacle(frame);
   const cond = noun || named ? undefined : condition(tr, reading, frame);
   if (!noun && !named && (!cond || tr.unrowed(cond) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const condText = noun?.text ?? (named ? tr.term(named, frontCode(HOSTED), ctx) : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
+  const condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;
   const w = (t: string): string => tr.w(ctx, t);

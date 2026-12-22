@@ -12,7 +12,7 @@ import type { LexWord, ParseResult } from "../parse/types.js";
 import { parseWords } from "../parse/word.js";
 import { checkLine, closed } from "../interpret/reply.js";
 import type { Spoken } from "./types.js";
-import { frontCode, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, type LeafFront } from "../parse/leaf-front.js";
 
 export type Voice = {
   /** Spell a gloss, parse it, and list what reading it needs; undefined when it does not spell or parses two ways. */
@@ -78,7 +78,7 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
     learn,
     leaf(front, root, ending) {
       learn(root);
-      const surface = `${front ? frontCode(front) : ""}${root}${ending}`;
+      const surface = `${front ? frontText(front) : ""}${root}${ending}`;
       const words = parseWords(surface);
       if (words.length !== 1) throw new Error(`not one word: ${surface}`);
       return morphGlossFor(classify(words[0]!, tables), tables, {});

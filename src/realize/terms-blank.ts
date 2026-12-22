@@ -12,7 +12,7 @@ import type { MeaningTerm } from "./meaning.js";
 import { STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
 import { viewEnding, viewSeries, type Ending } from "./words.js";
 import { numberBlankLeaf } from "./numbers.js";
-import { frontCode, leafLabel, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, leafLabel, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A fill-ask blank in a role (blankTerm). */
@@ -41,7 +41,7 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: Le
   if (!series || ending !== ENDING.resume) throw noRule("a number blank");
   // The word's parts: the series and ending as the reader read them (an asked time, `har`, `restrictorShape`).
   const plain = fillAskGloss(built(frontParts(pos), viewSeries(series), viewEnding(ending)), tables);
-  if (!plain || splitLeaf(plain).front !== pos) throw noRule(`a blank of series ${series} under /${frontCode(pos)}/`);
+  if (!plain || splitLeaf(plain).front !== pos) throw noRule(`a blank of series ${series} under /${frontText(pos)}/`);
   const head = marked(term.frames, withPlural(`${hookFront(pos, hook, tables)}-${leafLabel(plain)}`, term.values));
   const details = [...(term.details ?? [])];
   const landmark: string[] = [];

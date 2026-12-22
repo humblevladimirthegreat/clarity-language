@@ -5,7 +5,7 @@
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
 import { endingCode } from "../parse/ending-jobs.js";
-import { frontOfCode, HOSTED, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { writtenHookForm } from "../parse/written-forms.js";
@@ -54,9 +54,9 @@ export function frontParts(front: LeafFront | undefined): BuiltWord {
   return [part("pos", roleCode(front))];
 }
 
-/** The front a gloss leaf's code names (`gl`), as parts; nothing for a leaf with none. */
-export function frontPartsOf(code: string | undefined): BuiltWord {
-  return code ? frontParts(frontOfCode(code)) : [];
+/** The front a gloss leaf's text names (`gl`), as parts; nothing for a leaf with none. */
+export function frontPartsOf(text: string | undefined): BuiltWord {
+  return text ? frontParts(frontOfText(text)) : [];
 }
 
 /** A set member that is a stem and an ending (a pronoun, an overlay's sense form, a bare restrictor), as its parts: a stem of vowels alone is a series. */

@@ -31,11 +31,6 @@ export function asCode<T extends string>(text: Unsided<T>): Code {
   return text as string as Code;
 }
 
-/** Codes written one after another, as one code: a series and an ending (`al`). */
-export function joinCodes(...codes: readonly Code[]): Code {
-  return codes.join("") as Code;
-}
-
 /**
  * A `sense` or `rootEnding` member as its set holds it, to be looked up in an inventory: its stem as written, its ending
  * as a code (no such set's spelling moves with an ending), and any plural `-x`.

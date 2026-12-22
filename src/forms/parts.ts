@@ -3,7 +3,7 @@
  * parts' letters joined give the word back exactly. The respeller (respell.ts) spells a word from these parts.
  */
 import { assertNever } from "../assert.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { endingCode, writtenEndingOf } from "../parse/ending-jobs.js";
 import { seriesCode } from "../parse/series-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
@@ -84,10 +84,10 @@ export class UnspelledWord extends Error {
 }
 
 /** Lays parts left to right, checking each at its offset in `raw`. */
-/** A word's ending as its code letters, a resume pinned to one sense written as the composed ending (`-rl`, `-rm`). */
+/** A word's ending as its code letters, or none. */
 function writtenEnding(word: MorphWord): string {
-  if (word.resumeSense !== undefined) return endingCode(word.resumeSense === ENDING.concrete ? ENDING.standInLocked : ENDING.standInOpen);
-  return word.ending ? endingCode(word.ending) : "";
+  const ending = writtenEndingOf(word);
+  return ending === undefined ? "" : endingCode(ending);
 }
 
 class Layout {

@@ -17,7 +17,7 @@ import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
 import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
-import { type Code, asCode } from "../forms/spelling.js";
+import type { Code } from "../forms/spelling.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
@@ -36,9 +36,25 @@ export function viewEndingCode(value: string): Code {
   return endingCode(value);
 }
 
-/** The code of the hook a view's values hold: its vowels, held as their code, and its ending; `?` for one missing, which no hook table lists. */
-export function hookValueCode(series: string | undefined, ending: string | undefined): Code {
-  return asCode(`${series ?? "?"}${ending === undefined ? "?" : viewEndingCode(ending)}`);
+const hookLabels = new WeakMap<object, ReadonlyMap<string, ReadonlyMap<string, string>>>();
+
+/**
+ * The label `table`, keyed by hook code (`hookCodeKeyed`), gives the hook a view's values hold, a tuple of its vowels,
+ * as the reader reads them off its code (read-context.ts), and its ending; undefined for a hook it does not list, or a
+ * value missing.
+ */
+export function hookValueLabel(table: Readonly<Record<string, string>>, series: string | undefined, ending: string | undefined): string | undefined {
+  if (series === undefined || ending === undefined) return undefined;
+  let byVowels = hookLabels.get(table);
+  if (!byVowels) {
+    const out = new Map<string, Map<string, string>>();
+    for (const [hook, label] of Object.entries(table)) {
+      const vowels = hook.slice(0, -1);
+      (out.get(vowels) ?? out.set(vowels, new Map()).get(vowels)!).set(hook.slice(-1), label);
+    }
+    hookLabels.set(table, (byVowels = out));
+  }
+  return byVowels.get(series)?.get(viewEndingCode(ending));
 }
 
 /** A view's series value (`values.series`) as code letters; throws on a value that is no series. */

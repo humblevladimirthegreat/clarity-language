@@ -13,7 +13,7 @@ import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf } from "../parse/leaf-front.js";
+import { frontText, frontLeaf } from "../parse/leaf-front.js";
 
 /** The values a sake frame carries (read-context.ts `sakeValues`): which sake, its letter, stance, grain and feeling tail. */
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending", "horizon", "locus"]);
@@ -93,7 +93,7 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
   if (!root || !job || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
   const pos = job as RoleJob;
   const gloss = sakeGloss(sakeWordOf(pos, root, stanceVowel, ending, horizon, locus), tables);
-  if (!gloss) throw new Unrealized("noSpell", `a sake word ${[frontCode(pos), root, stanceVowel, horizon, locus, ending].filter(Boolean).join("-")}`);
+  if (!gloss) throw new Unrealized("noSpell", `a sake word ${[frontText(pos), root, stanceVowel, horizon, locus, ending].filter(Boolean).join("-")}`);
   return gloss;
 }
 

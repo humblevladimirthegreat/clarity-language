@@ -11,6 +11,7 @@ import { built, endingPart, frontParts, part } from "./built.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { HOSTED } from "../parse/leaf-front.js";
+import { stemOn } from "../parse/gloss-inverse.js";
 import { ROLE } from "../parse/role-jobs.js";
 import { defaultFormInventory, movedFormInventory, type FormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
@@ -72,6 +73,16 @@ describe("code respell", () => {
       built(frontParts(ROLE.subject), part("root", "ua"), endingPart(ENDING.concrete)),
     ];
     assert.deepEqual(words.map((word) => spellBuilt(word, moved)), ["boem", "zloem", "bazozom", "buam"]);
+  });
+  it("spells a listed hook compound by the root, ending and hook its builder gives, and finds none in a root's letters", () => {
+    const swap = (inventory: FormInventory, set: string, a: string, b: string) => movedFormInventory(inventory, set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+    const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "ul", "em") };
+    const [stem, ending] = [part("root", "owurolu"), endingPart(ENDING.concrete)];
+    const leave = stemOn([stem], ending, tables);
+    assert.deepEqual(leave.map(({ slot, code }) => `${slot}:${code}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
+    assert.deepEqual(stemOn([stem], endingPart(ENDING.resume), tables).map(({ slot }) => slot), ["root", "ending"]);
+    assert.equal(spellBuilt(built(frontParts(ROLE.verb), leave), moved), "vowuromem");
+    assert.equal(spellBuilt(built(frontParts(ROLE.verb), stem, ending), moved), "vowurolum");
   });
   it("reads an overlay row's traded sense form back to its code in the code tables", () => {
     const inventory = traded("overlay.evidential", "eyom", "eyol");

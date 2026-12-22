@@ -9,7 +9,7 @@ import { codeOfJob, formOfJob, membersByJob, perInventory, type FormInventory } 
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { spokenOfWritten } from "./number-marker.js";
-import { frontOfCode, leafPattern, type LeafFront } from "./leaf-front.js";
+import { frontOfText, leafPattern, type LeafFront } from "./leaf-front.js";
 import { ENDING } from "./ending-jobs.js";
 import { ROLE } from "./role-jobs.js";
 
@@ -187,7 +187,7 @@ export function numberLabelCandidates(core: string, index: GlossIndex): BuiltWor
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
   const digits = (written: Written): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
-  return writtenNumbers(leaf[3]!, leaf[1] === undefined ? undefined : frontOfCode(leaf[1])).filter(digits).flatMap((written) => {
+  return writtenNumbers(leaf[3]!, leaf[1] === undefined ? undefined : frontOfText(leaf[1])).filter(digits).flatMap((written) => {
     const spoken = spokenNumber(written, index.inventory);
     return [...(spoken ? [built(front, part("digits", spoken), endingPart(ending))] : []), built(front, part("endingMark", mark), part("marker", written.marker), part("digits", written.body))];
   });

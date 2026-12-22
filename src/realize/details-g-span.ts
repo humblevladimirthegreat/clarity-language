@@ -11,7 +11,7 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningDetail } from "./meaning.js";
 import { payloadGloss } from "./terms-literal.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
 
 /** The after-noun `/ɡ/` span `detail` stands for, or `undefined` when it is not one. */
 export function afterNounSpan(detail: MeaningDetail, tables: ClassifyTables): string | undefined {
@@ -19,7 +19,7 @@ export function afterNounSpan(detail: MeaningDetail, tables: ClassifyTables): st
 }
 
 /** Whether `detail` is a `/ɡl/` span, one before its noun (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`). */
-export const isBeforeNounSpan = (detail: MeaningDetail): boolean => detail.key === "unit:writingSpan" && detail.values["pos"] === ROLE.adjective && detail.values["side"] === frontCode(LEFT_BOUND);
+export const isBeforeNounSpan = (detail: MeaningDetail): boolean => detail.key === "unit:writingSpan" && detail.values["pos"] === ROLE.adjective && detail.values["side"] === frontText(LEFT_BOUND);
 
 /** A `/ɡl/` span before its noun, written as the `gl-` word it stands for (`gl-ASIDE[g-red]`). */
 export function beforeNounSpan(detail: MeaningDetail, tables: ClassifyTables): string {
@@ -43,7 +43,7 @@ function gSpan(detail: MeaningDetail, pos: typeof ROLE.adjective | typeof LEFT_B
 /** An aside span's one sentence, a reading of its own, under `pos` (`g-ASIDE[…]`). */
 function asideGloss(detail: MeaningDetail, pos: LeafFront, tables: ClassifyTables): string {
   const [content, ...rest] = detail.content ?? [];
-  if (!content || rest.length || detail.frames?.length) throw new Unrealized("noRule", `an aside on /${frontCode(pos)}/ with no one sentence`);
+  if (!content || rest.length || detail.frames?.length) throw new Unrealized("noRule", `an aside on /${frontText(pos)}/ with no one sentence`);
   return frontLeaf(pos, `ASIDE[${claimGloss(content, tables)}]`);
 }
 

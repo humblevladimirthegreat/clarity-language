@@ -20,7 +20,7 @@ import { isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import type { HostedWriters } from "./frames.js";
 import { ROLE } from "../parse/role-jobs.js";
-import { frontCode, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /**
@@ -77,7 +77,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
   if (onLeft || fromTo || ending === ENDING.named) throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
   const writers: DetailWriters = {
     phrase: (term, part, own) => {
-      if (part !== ROLE.extraNoun) throw noRule(`a shared hook hosting a /${frontCode(part)}/ phrase`);
+      if (part !== ROLE.extraNoun) throw noRule(`a shared hook hosting a /${frontText(part)}/ phrase`);
       return roleTerm(term, part, own, tables, style);
     },
     degree: (degree) => plainWord(degree, ROLE.nextDescriber, degree.values["root"], tables),
@@ -109,7 +109,7 @@ function sharedHinge(detail: MeaningDetail, tables: ClassifyTables, style: ListS
     throw noRule(`a shared ${detail.key} that is not a lone hinge`);
   }
   const landmark = (term: MeaningTerm, letter: LeafFront): string => {
-    if (letter !== HOSTED) throw noRule(`a shared hinge's condition on /${frontCode(letter)}/`);
+    if (letter !== HOSTED) throw noRule(`a shared hinge's condition on /${frontText(letter)}/`);
     return landmarkOf(term, tables, style);
   };
   const writers: HostedWriters = { clause: landmark, cite: landmark, opaque: landmark };
