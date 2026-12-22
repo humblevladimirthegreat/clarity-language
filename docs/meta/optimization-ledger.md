@@ -4950,3 +4950,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `report /--changed[^.]*(committed|checked nothing|did nothing)/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-130 guard-long-read carries the summary outline or task table in its refusal
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-22, `04ea1f5b4`, user request
+- **Cause:** of 27 subagents refused a whole read of a long page, 1 ran the outline the refusal named; 11 read the page whole again and 10 guessed a range, so the refusal cost a call and the outline went unused
+- **Change:** `scripts/hooks/guard-long-read.mjs` (`listing`, `MAX_LISTING`; the refusal carries `outline --summaries`, else the plain outline, else the command; for a page with a task table, `procedure NAME`'s table)
+- **Expected:** one call per refused read, and a ranged read of the right section in place of a guessed range or a whole reread
+- **Watch:** subagents the `guard-long-read` hook refused for a long page: whether the next call reads a range the outline names, and how often one rereads the whole page with `limit`
+- **Harm:** a refusal past the hook's timeout, or a subagent that reads the carried outline and still rereads the whole page
+- **Probe:** `hook guard-long-read`
+- **Status:** trial
+- **Runs:**

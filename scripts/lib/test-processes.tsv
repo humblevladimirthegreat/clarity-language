@@ -16,13 +16,13 @@ scripts/hooks/deny-release.test.ts	1
 scripts/hooks/deny-run-queue.test.ts	2
 scripts/hooks/deny-stdin-read.test.ts	1
 scripts/hooks/diagnose-background.test.ts	5
-scripts/hooks/model-override.test.ts	1
 scripts/hooks/fail-closed.test.ts	2
 scripts/hooks/guard-long-output.test.ts	1
-scripts/hooks/guard-long-read.test.ts	1
+scripts/hooks/guard-long-read.test.ts	4
 scripts/hooks/guard-wait-loop.test.ts	1
 scripts/hooks/guard-worktree-cd.test.ts	1
 scripts/hooks/inject-run-story-session.test.ts	1
+scripts/hooks/model-override.test.ts	1
 scripts/hooks/nudge-leaf-cap.test.ts	1
 scripts/hooks/nudge-read-before-edit.test.ts	1
 scripts/hooks/procedure-at-edit.test.ts	3
