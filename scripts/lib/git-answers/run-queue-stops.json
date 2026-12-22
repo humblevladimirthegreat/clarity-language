@@ -354,32 +354,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "5fa1696eeaf9e27eea09f67d0b323848c6cbd588",
-          "tree": "285e0e804ff33a92"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "e9a7adaf00250c8c4acece081dfa8d7ddffc680e",
-          "tree": "285e0e804ff33a92"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/opt-refill-2026-12-05",
           "args": [
             "ls-files",
@@ -1102,32 +1076,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "5fa1696eeaf9e27eea09f67d0b323848c6cbd588",
-          "tree": "285e0e804ff33a92"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/opt-refill-2026-12-05"
-          ],
-          "ok": true,
-          "out": "e9a7adaf00250c8c4acece081dfa8d7ddffc680e",
-          "tree": "285e0e804ff33a92"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/opt-refill-2026-12-05",
           "args": [
             "ls-files",
@@ -1804,32 +1752,6 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -2840,32 +2762,6 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -3968,32 +3864,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
@@ -4947,32 +4817,6 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -5997,32 +5841,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
@@ -6886,32 +6704,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
             "ls-files",
@@ -7394,32 +7186,6 @@
           ],
           "ok": true,
           "out": "\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "a48dd1727e97e92d15ea1c595a0acd1076329c52",
-          "tree": "58afbd3244b70cd1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/alpha"
-          ],
-          "ok": true,
-          "out": "73ae1bec90772e9db197011419f4bcf65f18fecf",
           "tree": "58afbd3244b70cd1"
         },
         {

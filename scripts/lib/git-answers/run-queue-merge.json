@@ -2221,32 +2221,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "main"
-          ],
-          "ok": true,
-          "out": "d9f0405bebb5cdcbe09750483d80cbdae26780be",
-          "tree": "842fb3a0f172879d"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>",
-          "args": [
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            "run/beta"
-          ],
-          "ok": true,
-          "out": "5657506f71c8896a8dbc0dc9eb67e6384678ab1c",
-          "tree": "842fb3a0f172879d"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>/wt/beta",
           "args": [
             "ls-files",

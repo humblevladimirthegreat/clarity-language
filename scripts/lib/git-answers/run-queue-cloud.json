@@ -500,7 +500,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 7c794a2] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha 9e54289] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "bd6c4d81c3660a3c"
         },
         {
@@ -1209,7 +1209,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha d790fff] alpha: the run's record\n 1 file changed, 8 insertions(+)",
+          "out": "[run/alpha 4983f0a] alpha: the run's record\n 1 file changed, 7 insertions(+)",
           "tree": "bd6c4d81c3660a3c"
         },
         {
@@ -1232,7 +1232,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "d790fff4bf392fbb41f8c6d5dc659b6c24ac7b94",
+          "out": "4983f0aeea6493dc9441cf6e3469fbcba518a6dc",
           "tree": "bd6c4d81c3660a3c"
         },
         {
@@ -1954,7 +1954,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha a207615] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha 0ed0050] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "bd6c4d81c3660a3c"
         },
         {
