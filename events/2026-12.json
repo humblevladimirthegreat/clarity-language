@@ -135036,5 +135036,447 @@
       "id": "realizer-follow-ups-2026-12-22",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T22:29:02.231Z",
+    "by": "runner",
+    "command": {
+      "id": "realizer-follow-ups-2026-12-22",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7024,
+    "subject": {
+      "id": "realizer-follow-ups-2026-12-22",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:03.803Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T22:29:03.793Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "taken-up"
+    },
+    "seq": 7025,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:04.570Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7026,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:04.594Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "run-started"
+    },
+    "seq": 7027,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:26.660Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "phase-started",
+      "session": "fcc3982e-06b4-4fab-8d91-cdc44b351751"
+    },
+    "seq": 7028,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:45.219Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.18
+      },
+      "finished": "1",
+      "id": "forms-opaque-codes",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "cells": {
+          "opus/process": 4.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.18
+      }
+    },
+    "seq": 7029,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:29:48.778Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 7030,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:52:28.408Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "phase-started",
+      "session": "10b1f2ee-c314-4457-8fa2-74dd3fe5b8a7"
+    },
+    "seq": 7031,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:52:55.861Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.38
+      },
+      "finished": "2",
+      "id": "forms-opaque-codes",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 5.38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.38
+      }
+    },
+    "seq": 7032,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:57:53.965Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "phase-started",
+      "session": "700003d4-2576-4ca6-839a-9564df91a532"
+    },
+    "seq": 7033,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:57:55.579Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.12
+      },
+      "finished": "1",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 6
+        },
+        "cells": {
+          "opus/process": 3.12
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.12
+      }
+    },
+    "seq": 7034,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:57:55.740Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "finishing"
+    },
+    "seq": 7035,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T22:57:55.773Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T22:57:55.763Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "step-begun",
+      "main": "0ea442620478f8f2d73ab408d6f5edfb92890762",
+      "step": "retro",
+      "tip": "5d26215d311baa15c7b586e89bc777e0d4ab1b12"
+    },
+    "seq": 7036,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:04.245Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/process": 1.01
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.01
+      }
+    },
+    "seq": 7037,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:04.276Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:00:04.264Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "step-begun",
+      "main": "0ea442620478f8f2d73ab408d6f5edfb92890762",
+      "step": "rebase",
+      "tip": "34045872a044d3ed2f1b0ef83af2ef87cc92154f"
+    },
+    "seq": 7038,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:04.405Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:00:04.395Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "step-begun",
+      "main": "0ea442620478f8f2d73ab408d6f5edfb92890762",
+      "step": "merge",
+      "tip": "775976ffd437d36ce31efe0c935966a9e1b4a5a9"
+    },
+    "seq": 7039,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:04.629Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:00:04.619Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "step-begun",
+      "main": "ae97cdeedb29d004ee6da2a6d07ecec3d56c349c",
+      "step": "fold",
+      "tip": "775976ffd437d36ce31efe0c935966a9e1b4a5a9"
+    },
+    "seq": 7040,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:05.091Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T23:00:05.080Z",
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "step-begun",
+      "main": "ae97cdeedb29d004ee6da2a6d07ecec3d56c349c",
+      "step": "cleanup",
+      "tip": "775976ffd437d36ce31efe0c935966a9e1b4a5a9"
+    },
+    "seq": 7041,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T23:00:05.578Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 25,
+        "lines": {
+          "backlog": {
+            "added": 93,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 55,
+            "moved": 0,
+            "removed": 24
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 21,
+            "moved": 0,
+            "removed": 13
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 5,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 29,
+            "moved": 0,
+            "removed": 3
+          }
+        },
+        "lines_added": 204,
+        "lines_modified": 45,
+        "lines_removed": 45
+      },
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "done"
+    },
+    "seq": 7042,
+    "subject": {
+      "id": "rulings-binders-and-rank-glosses",
+      "kind": "story"
+    }
   }
 ]
