@@ -351,19 +351,19 @@ export function joinedSentence(tr: Translator, content: Reading): boolean {
 /**
  * Row 64: a joined sentence that is another sentence's term (after a speech-act verb, or a stand-in's dependent), as
  * the one term `grp(Id, K)` that {@link groupItem} gives a group: `Id` the reading that files it (`ctx.id`) and `K`
- * the sentence's own place under that reading, as a string (`zazozon varn zalazun vehohel xal zahelan veruvol.`:
+ * the sentence's own place under that reading, or `place`, the role of a stand-in pointing back at it, as a string (`zazozon varn zalazun vehohel xal zahelan veruvol.`:
  * `grp("t:0.0","d")`), so a question states the group's rules as its statement does, but for the id. Its clauses are
  * plain, as a group's are ({@link clauseNode}), and the group's rules say what the term means whether or not anything
  * claims it: they are written once into `ctx.out`, outside the choice, gate and variables of the rule around the
  * sentence. Undefined when the sentence is no such group ({@link joinedSentence}).
  */
-export function sentenceGroup(tr: Translator, content: Reading, ctx: Ctx): string | undefined {
+export function sentenceGroup(tr: Translator, content: Reading, ctx: Ctx, place?: string): string | undefined {
   const list = content.claim.clauses;
   const node = list && clauseNode(tr, list, undefined, true);
   if (node?.kind !== "list") return undefined;
   const slash = content.id.indexOf("/");
   const out: string[] = [];
-  const item = groupItem(tr, node, ctx.id, str(slash < 0 ? content.id : content.id.slice(slash + 1)), { reading: content, id: ctx.id, subst: new Map(), asserted: false, out }, new Map());
+  const item = groupItem(tr, node, ctx.id, str(place ?? (slash < 0 ? content.id : content.id.slice(slash + 1))), { reading: content, id: ctx.id, subst: new Map(), asserted: false, out }, new Map());
   for (const member of clauseLeaves(node)) {
     if (!tr.visited.includes(member)) tr.visited.push(member);
     tr.use(...member.frames);
@@ -590,8 +590,8 @@ function orKey(list: ListTerm, ctx: Ctx, keys: Map<ListTerm, string>): string {
  * step to or from it names each clause it ends on ({@link ends}): every clause of an *and* list, the nearer end of a
  * sequence, and, of an *or* list, the item that holds, as row 8 joins it (`then(ehohe(z(azozo)),P1) :-
  * fits(i(Id,1),P1), holds(P1), on(Id).`), or each clause a group that is an item ends on, when the group holds. A
- * step with a withdrawn member in `gone` (row 51) is not written, and none is to or from an item that is denied: it
- * did not happen, as `xun` writes no step.
+ * step with a withdrawn member in `gone` (row 51) is not written, and none is to or from a clause that is denied, an
+ * item or a member of the sequence itself: it did not happen, as `xun` writes no step.
  */
 function thenSteps(tr: Translator, members: readonly ClauseNode[], ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): true {
   for (let i = 1; i < members.length; i++) {
@@ -618,7 +618,7 @@ function endTerm(end: End, v: string): [string, Literal[]] {
 
 /** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; none when it names no event. */
 function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] {
-  if (node.kind === "clause") return gone.has(node.reading.id) || node.denial ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
+  if (node.kind === "clause") return gone.has(node.reading.id) || node.denial || verbDenial(node.reading.claim) ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
   switch (node.job) {
     case "and":
       return node.members.flatMap((m) => ends(tr, m, side, ctx, gone, keys));

@@ -467,8 +467,6 @@ holds(ewobo(z(X))) :- member(ls("t:26.8/m0",z),X,G), X!=alazu, on("t:26.8").
 fired("t:26.8",ewobo(z(X))) :- member(ls("t:26.8/m0",z),X,G), X!=alazu, on("t:26.8").
 holds(neg(ewobo(z(alazu)))) :- on("t:26.8").
 fired("t:26.8",neg(ewobo(z(alazu)))) :- on("t:26.8").
-holds(then(ewobo(z(ls("t:26.8/m0",z))),act(ls("t:26.8/m1",v),z(alazu)))) :- on("t:26.8").
-fired("t:26.8",then(ewobo(z(ls("t:26.8/m0",z))),act(ls("t:26.8/m1",v),z(alazu)))) :- on("t:26.8").
 % t:26.9
 holds(owuro(z(azozo))) :- on("t:26.9").
 fired("t:26.9",owuro(z(azozo))) :- on("t:26.9").
