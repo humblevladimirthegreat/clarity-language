@@ -132240,5 +132240,400 @@
       "id": "generic-ui-host",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-22T19:13:08.864Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-22T19:13:08.753Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "fragment-tags-same-form-pass",
+        "kind": "story"
+      },
+      "text": "(b). It covers the classes the story names and leaves out the plain endings, which have no second reading beyond the letter itself. The forecast is 3 phases in all, against about 4 for (a). A later trade of forms then respells the pages' fragments correctly, vowels included, which (c) does not secure."
+    },
+    "seq": 6898,
+    "subject": {
+      "id": "fragment-tags-same-form-pass",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:13:41.550Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "parallel": 2
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6899,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T19:14:26.861Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-member-claims",
+      "kind": "phase-started",
+      "session": "0db501f8-2456-4cfd-9211-848cb83cbf85"
+    },
+    "seq": 6900,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:14:28.541Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.54
+      },
+      "finished": "1",
+      "id": "rulings-member-claims",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "cells": {
+          "opus/process": 4.54
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.54
+      }
+    },
+    "seq": 6901,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:14:28.762Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-member-claims",
+      "kind": "finishing"
+    },
+    "seq": 6902,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:14:28.817Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:14:28.799Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "7679913dd8f09da1c4dc71a7b457c2913e363015",
+      "step": "retro",
+      "tip": "abdf616215818cf2022155a3e72c28cf328d667d"
+    },
+    "seq": 6903,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:15:11.380Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "ceiling": 70
+      },
+      "kind": "settings-set"
+    },
+    "seq": 6904,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-22T19:17:25.188Z",
+    "by": "runner",
+    "command": {
+      "id": "generic-ui-host",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 6905,
+    "subject": {
+      "id": "generic-ui-host",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:17:46.658Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-member-claims",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "cells": {
+          "opus/process": 1.59
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.59
+      }
+    },
+    "seq": 6906,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:17:46.686Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:17:46.675Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "7679913dd8f09da1c4dc71a7b457c2913e363015",
+      "step": "rebase",
+      "tip": "bc9ea91fead0850253c915ec0096bdd76eb6d05c"
+    },
+    "seq": 6907,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:17:46.786Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:17:46.776Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "7679913dd8f09da1c4dc71a7b457c2913e363015",
+      "step": "rebase",
+      "tip": "57b93c2d4ab1d7855e281cde26df44c59c354043"
+    },
+    "seq": 6908,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:17:48.677Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:17:48.659Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "7679913dd8f09da1c4dc71a7b457c2913e363015",
+      "step": "verify",
+      "tip": "badea6514b426d9b2984efbe2d4b7792551c8e8a"
+    },
+    "seq": 6909,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:20:42.964Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-opaque-codes",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 6910,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:21:54.649Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-member-claims",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 5
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 6911,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:21:54.712Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:21:54.697Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "7679913dd8f09da1c4dc71a7b457c2913e363015",
+      "step": "merge",
+      "tip": "badea6514b426d9b2984efbe2d4b7792551c8e8a"
+    },
+    "seq": 6912,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:21:54.984Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:21:54.968Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "c6b5cbacba36cf729e85c17f24786d9618507cf5",
+      "step": "fold",
+      "tip": "badea6514b426d9b2984efbe2d4b7792551c8e8a"
+    },
+    "seq": 6913,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:21:55.463Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-22T19:21:55.448Z",
+      "id": "rulings-member-claims",
+      "kind": "step-begun",
+      "main": "c6b5cbacba36cf729e85c17f24786d9618507cf5",
+      "step": "cleanup",
+      "tip": "badea6514b426d9b2984efbe2d4b7792551c8e8a"
+    },
+    "seq": 6914,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-22T19:21:55.944Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 20,
+        "lines": {
+          "backlog": {
+            "added": 111,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 77,
+            "moved": 0,
+            "removed": 28
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 30,
+            "moved": 0,
+            "removed": 14
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 49,
+            "moved": 0,
+            "removed": 9
+          }
+        },
+        "lines_added": 271,
+        "lines_modified": 53,
+        "lines_removed": 53
+      },
+      "id": "rulings-member-claims",
+      "kind": "done"
+    },
+    "seq": 6915,
+    "subject": {
+      "id": "rulings-member-claims",
+      "kind": "story"
+    }
   }
 ]
