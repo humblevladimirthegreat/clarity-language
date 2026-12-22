@@ -376,7 +376,7 @@ export const grammar = {
         { anchor: "rank-joins.md#rank-single-standalone", quote: "Vowels: `o` rank, `oe` tie, `ao` route, `uo` last place." },
         { anchor: "comparative-arity.md#full-comparative-arity", quote: "reverse rank `uo`, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than)" },
       ],
-      accept: [{ text: "zazozon zalazun zahelan zuol", teach: true }, { text: "zazozon zalazun zuol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }, { text: "zazozon zuom", teach: true }],
+      accept: [{ text: "zazozon zalazun zahelan zuol", teach: true }, { text: "zazozon zalazun zuol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }, { text: "zazozon zuom", teach: true }, "zohahal gaen blazozon buol."],
       reject: [],
       differ: [["zodozel zogozel zuol garolem.", "zodozel zogozel zol garolem."]],
     },

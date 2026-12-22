@@ -591,7 +591,7 @@ With two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause, you deny eve
 ### Everything (`ua`{data-form=parser.JOIN_SERIES.everything-but})
 <!-- Agent summary: *everything* / *everyone* = a standalone join with two vowels in one word, `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and} (`zual`). One item before it, in the same role = *everything but* that item (`zazozon zual`). A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog). Order: such a phrase, and a phrase that brings in a new member (*a cat*), reaches from where it stands to the end of its sentence, by the same rule as a stance word: with two of them, or one and a stance word, the earlier covers the later, and fronting chooses which. `zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat that every dog sees. Who did what never changes; with one such phrase the order changes nothing. The reach runs on into the sentence a stand-in in it points to (`zual gogozel vezuvel thahum blarl. zogozer guzemel.` = each cat, because that cat is sleepy). Table: a phrase takes part when it brings in a new member (first-mention noun after `/z/`, `/d/` or `/b/`, with or without a number, compounds too; an and-list of such nouns, as one phrase where the list stands; a join in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; a new noun after a word such as *in* or *for*); not a question blank, the unit in an amount, or the words inside a title. First-mention noun in a statement = the claim holds of one such thing (`zalazun dogozel vayebel.`); a new-one pointer in `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} brings in a new member the same way (`zazozon dodozel vayebel. zahelan dwudel vayebel.`); in a command = act on one such thing, whichever the listener picks (`yol vohel dohel.`). Command + `zual` and a kind = each one of that kind there when the command is given; one that arrives later isn't covered (`yol vehohel zual gohoyol.`). Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo, then `a`{data-form=parser.JOIN_SERIES.and} ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows b4f943094e4c | prose 7a3d8a2222bb | confirmed by agent 2026-12-21, prose unchanged
+stamp: #everything-ua | rows 4732dec1a1e7 | prose 7a3d8a2222bb | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/joins/clauses.ts)
 form ua | set parser.JOIN_SERIES
 row slot.newMember | predicate | allowed
@@ -608,12 +608,12 @@ row joinSeries.everythingBut | word | allowed
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id).
-  also cites: joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims
+  also cites: joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, join-relations.md#join-relations, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims
   accept: zual
-  teach: zual ; zazozon zual ; zual godozel dogozel vayebel. ; zuam gogozel guzemel.
+  teach: zual ; zazozon zual ; zual godozel dogozel vayebel. ; zuam gogozel guzemel. ; zazozon vowurol hewem blual godozel. ; zazozon han blalazun blual vowurol
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #everything-ua | rows 63129c026315 | prose 7a3d8a2222bb | confirmed by agent 2026-12-21, prose unchanged
+stamp: #everything-ua | rows 63129c026315 | prose 7a3d8a2222bb | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/universals.ts)
 family binder | seat body | order text | forms joinSeries:everythingBut/clause, joinSeries:not:kind/clause, slot:newMember/clause, joinSeries:rankLess/clause
   in a short reply: carried

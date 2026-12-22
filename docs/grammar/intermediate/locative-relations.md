@@ -62,15 +62,15 @@ row sentence.boundJoinTail.JoinB | placement | allowed
   reject: zugedal gan bluwedal blugedam. (blNoHost)
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #locative-relations | rows 342ffc56dca7 | prose 6250754664ee | confirmed by agent 2026-12-22, prose unchanged
+stamp: #locative-relations | rows 75efde818be3 | prose 6250754664ee | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
-  also cites: joins.md#standalone-phrase
+  also cites: list-structure.md#a-word-for-the-whole-list, joins.md#standalone-phrase
   accept: zazozon vowurol hewem blal.
-  teach: zazozon vowurol hewem blal. ; hewem blal
+  teach: zazozon vowurol hewem blal. ; zazozon vowurol hewem blual godozel. ; hewem blal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #locative-relations | rows 6fb995ed3053 | prose 6250754664ee | confirmed by agent 2026-12-22, prose unchanged

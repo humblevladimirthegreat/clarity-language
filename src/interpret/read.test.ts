@@ -324,6 +324,18 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.equal(time!.frames.find((f) => f.key === "joinSeries:everythingBut")?.hosted, list);
   });
 
+  it("a hosted item list is hosted by its binder, and a count after a hosted join is its shared word (list-structure.md#a-word-for-the-whole-list)", () => {
+    const hosted = (text: string) => {
+      const reading = readText(text, tables)[0]!;
+      const list = reading.claim.details[0]?.hosted;
+      assert.ok(list?.kind === "list");
+      assert.equal(reading.frames.find((f) => f.key === "joinSeries:everythingBut")?.hosted, list);
+      return [list.members.length, list.sharedDetails?.map((d) => [d.words[0]?.raw, d.key, d.values["role"]])];
+    };
+    assert.deepEqual(hosted("zazozon vowurol hewem blalazun blual."), [1, undefined]);
+    assert.deepEqual(hosted("zazozon vowurol hewem blual gragel gazurom."), [0, [["gragel", "lexReading:number", "kind"], ["gazurom", "slot:adj", "kind"]]]);
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);

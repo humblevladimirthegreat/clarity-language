@@ -65,6 +65,11 @@ describe("realizer: the number term entry", () => {
       ["zazozon h~_15,30 vowurol."],
       ["zogozelx g+25% vowurol."],
       ["zuzohel g#2,3 vuzuvem."],
+      // A digitless exponent on a rank's body, apart from a negative exponent on a rank from the end.
+      ["zuzohel g#2,3e vuzuvem."],
+      ["zuzohel g#-2,3e- vuzuvem."],
+      ["zuzohel g#-3e vuzuvem.", "zuzohel gruogewal vuzuvem."],
+      ["zuzohel g#-e-2,3 vuzuvem."],
       ["zogozelx grawal vuzuvem."],
       ["zodozel growul vowurol."],
       ["zanal gruodol vuzuvem."],

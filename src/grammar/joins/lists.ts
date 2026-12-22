@@ -673,13 +673,14 @@ export const grammar = {
       id: "slot.boundJoin",
       shape: "word",
       slots: [{ roles: ["extraNoun"], set: "parser.JOIN_SERIES" }],
-      reads: { class: "structure", classKey: "slot:boundJoin", classNote: "A join as a `bl-` partner (`blal` *nobody*)" },
+      reads: { class: "structure", classKey: "slot:boundJoin", classNote: "A join as a `bl-` partner (`blal` *nobody*): the list it is in a role, so a `ua` / `uo` join, alone or after its items, binds by its series' row, and a count or an adjective after a join with no items is its shared word" },
       status: "allowed",
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A list can also be the second noun of a relation word, such as `hewem` *like*, or of a hinge." },
         { anchor: "joins.md#standalone-phrase", quote: "Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too" },
       ],
-      accept: [{ text: "zazozon vowurol hewem blal.", teach: true }, "zazozon han blalazun blahelan bal vowurol.", { text: "hewem blal", teach: true }],
+      accept: [{ text: "zazozon vowurol hewem blal.", teach: true }, { text: "zazozon vowurol hewem blual godozel.", teach: true }, "zazozon han blalazun blahelan bal vowurol.", { text: "hewem blal", teach: true }],
       reject: [],
     },
 

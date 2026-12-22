@@ -12,7 +12,7 @@ import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
 import { tokenizeUtterance } from "../parse/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
-import { hostedJoin } from "../parse/scope.js";
+import { hostedJoin, hostedShared } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
@@ -475,10 +475,10 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === ENDING.standInLocked && !clause.dependent ? nextSentence(here) : undefined;
   if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
   // A join word on `-l` with no items (`thahum blual`, `herom blual gazurom`) is the list it is in a role (`zual`,
-  // joins.md#everything-ua): its binder frame (scope.ts) hosts the list, and the adjectives after it are its shared words.
-  const join = hosted.amount || here.ctx.anaphors.has(bound) ? undefined : hostedJoin(hosted);
+  // joins.md#everything-ua): its binder frame (scope.ts) hosts the list, and the count and adjectives after it are its shared words.
+  const join = here.ctx.anaphors.has(bound) ? undefined : hostedJoin(hosted);
   if (join) {
-    const shared = sharedDetails(hosted.adjs ?? [], here, clause);
+    const shared = sharedDetails(hostedShared(hosted), here, clause);
     return listTerm([{ members: [], join, ...(shared.length ? { shared } : {}) }], here, undefined, shared);
   }
   const term: Term = hosted.boundJoin
@@ -491,6 +491,8 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         parts: [],
       }
     : headTerm(bound, here, clause);
+  // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
+  if (hosted.boundJoin) hostOnJoin(term, here);
   const details: Detail[] = [];
   if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount", here.ctx.options.tables));
   for (const adj of hosted.adjs ?? []) details.push(adjDetail(adj, here, clause));
