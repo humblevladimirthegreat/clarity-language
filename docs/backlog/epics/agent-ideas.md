@@ -38,6 +38,7 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 <a id="turned-down"></a>
 
 - 2026-12-20, `recall-write-gate-decision`, `decision`: the user's word, 2026-12-20: no gate on english-helper-recall --write-baseline while --check is deferred
+- 2026-12-22, `decisions-hook-form-row`, `decision`: Folded into forms-spelling-code-types: the word parser reads a hook word's members by its own inventory, so hookShape and the decoded-form step-around go, and HookForm.1 keeps its code value.
 
 ## Refill
 <a id="refill"></a>
