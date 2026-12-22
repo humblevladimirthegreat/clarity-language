@@ -48,8 +48,8 @@ family contrary | seat body | order text | forms hookJob:zone/clause
   in a short reply: carried
   boundary: outerFrames
 row sentence.hookUnit.zone | placement | allowed
-  slot: hook vowels uo -m job zone
-  template: [clause] hook:(hook vowels uo -m job zone) stance:th|h
+  slot: hook vowels against -m job zone
+  template: [clause] hook:(hook vowels against -m job zone) stance:th|h
   reads: frame:contrary | family contrary | reach clause | key hookJob:zone
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
@@ -249,7 +249,7 @@ stamp: #contrary-to-holder | rows 5b340eb4b9f7 | prose 7282ca5a6d74 | confirmed 
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
-  template: [clause] hook:(hook vowels uo -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
+  template: [clause] hook:(hook vowels against -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
   also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
   accept: zazozon vowurol uom theyomalazun thagom.
   teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun.

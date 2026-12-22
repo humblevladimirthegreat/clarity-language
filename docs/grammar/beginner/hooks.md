@@ -551,7 +551,7 @@ stamp: #since | rows a12e7e8ab06b | prose 8dc64c7a53a3 | confirmed by agent 2026
 rows: 1 (src/grammar/hooks/core.ts)
 row hookStandIn | partner | open | rejects hookStandIn
   slot: hook
-  partner: after standIn [forbidden, adjacent, except hook vowels a|ue|e|u|oe -l + standIn root and, except hook vowels a|e|oe -m + standIn root and]
+  partner: after standIn [forbidden, adjacent, except hook vowels in|through|at|from|toward -l + standIn root and, except hook vowels in|at|toward -m + standIn root and]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
   also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
