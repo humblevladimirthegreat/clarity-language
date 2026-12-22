@@ -7538,7 +7538,7 @@
     "tracked": true
   },
   "src/parse/word-grammar.test.ts": {
-    "hash": "0ca2d359ed08",
+    "hash": "ad4317620e9f",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
