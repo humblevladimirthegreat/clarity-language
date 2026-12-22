@@ -1103,6 +1103,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: helped, C5a (call 32) and C5b (call 72) each found the failed `grammar rows` key (`resolve.topic.bound`) in one grep of `verify-last.log`, under the 3 calls it watches for
   - forms-job-role-letters-rows 2026-12-22: not exercised, no worker hunted a `no verdict` sentence: C1's four verify-log greps (calls 67-70, about 57k) sorted changed-row lines, and C2's (106-109) looked for failing test bodies
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1206,6 +1207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1304,6 +1306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1653,6 +1656,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1734,6 +1738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1814,6 +1819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -1962,6 +1968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2038,6 +2045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, the two workers' one log grep each was for a real new key their phase caused, not an unbaselined job
   - forms-job-role-letters-rows 2026-12-22: not exercised, the baseline reached every job; the workers searched `verify-last.log` for failing tests and kinds of row change, not for whether keys were theirs
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2179,6 +2187,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: helped, `diagnose-background` fired 9 times in 8 leaves; after each fire the leaf waited on its verify output with bounded `until` loops (2-3 polls of about 5k each) and read the verdict, with no rerun; 0 `deny-stdin-read` fires
   - forms-job-closed-sets 2026-12-21: not exercised, 0 `deny-stdin-read` or `diagnose-background` fires, and none of the ~94 heredoc calls ran to its timeout
   - forms-job-role-letters-rows 2026-12-22: helped, 4 diagnose-background fires (C1 1, C2 2, C3 1), each followed by one wait on the task's output and no rerun; no deny-stdin-read fires, and none of the 44 heredoc calls ran to its timeout
+  - generic-ui-gate 2026-12-22: not exercised, 17 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and none ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2468,6 +2477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, no follow-ups refill phase; the one read of `follow-ups.md` was P6 appending items
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2569,6 +2579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2705,6 +2716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, `lookup-chain` fired in P1 at 17:48 (calls 10-12) and 18:26; the owner still made one-lookup chains at calls 35-37 (36k) and 63-65 (40k)
   - forms-job-closed-sets 2026-12-21: no effect, 12 fires over 6 owners, and one-lookup chains after the fires still cost about 370k weighted (P1 calls 35-42 102k, P2 calls 44-74 171k, P4 117-119 50k, P5 59-61 48k); the third `no effect` in a row, but `git revert` of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test (OPT-071 reworked them), so the fix stays
   - forms-job-role-letters-rows 2026-12-22: no effect, 2 fires for the owner (15:27, 15:29), and its later one-lookup chains (calls 33-35, 38-40, 42-45, 106-109) still cost 207k
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2771,6 +2783,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -2920,6 +2933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3008,6 +3022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, the re-armed second fire (18:26, after call 37) was followed by the chain at calls 63-65 (40k)
   - forms-job-closed-sets 2026-12-21: no effect, each owner's second fire came early in its phase, and the same chains (about 370k over P1, P2, P4, P5) followed it
   - forms-job-role-letters-rows 2026-12-22: no effect, the re-armed second fire for the owner (15:29) was followed by 4 chains (207k); C3 and C2 made 10 chains (392k) after their second fires; three exercised runs in a row with no effect, but its revert of `5b6317db4` conflicted in `scripts/hooks/context-threshold.mjs` and its test (that commit also holds the `decisions-agent-context` C1 threshold cap and `count-calls.mjs` changes), so it stays, for the user
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3070,6 +3085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3132,6 +3148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3193,6 +3210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3254,6 +3272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3410,6 +3429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3468,6 +3488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3526,6 +3547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3584,6 +3606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3640,6 +3663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3696,6 +3720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: P1 started 8 leaves, which equals `unit-cap` 8, and the memory guard stopped no job
   - forms-job-closed-sets 2026-12-21: not exercised, at most 2 workers ran at once (P3, P6)
   - forms-job-role-letters-rows 2026-12-22: not exercised, the owner ran at most two leaves at once (C1, C3), then C2 alone
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3752,6 +3777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -3807,6 +3833,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -3863,6 +3890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -3918,6 +3946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -3972,6 +4001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -4080,6 +4110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4127,6 +4158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4138,7 +4170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** session builds past 150k context: whether their lookups come in parallel calls or chained commands, and whether multi-step code questions go to an `Explore` subagent
 - **Harm:** a session build starts `Explore` subagents for questions one or two lookups would answer, or their answers miss what it needed and it looks again by hand
 - **Probe:** `bash /procedure -- session-builds/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-eslint-code 2026-12-15: not exercised, probe matched nothing
   - agent-decision-ledger 2026-12-15: not exercised, probe matched nothing
@@ -4173,6 +4205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4218,6 +4251,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4259,6 +4293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: all 8 leaves started in one wave, at the cap
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4299,6 +4334,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4339,6 +4375,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4390,6 +4427,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, P1's `git show` of the `forms-job-series` plan was a model read, and no parked handoff was written
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4439,6 +4477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4471,6 +4510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -4542,6 +4582,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -4571,6 +4612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, the `resolve.topic.bound` break was the owner's C4, and no leaf stopped on fixtures
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -4622,6 +4664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -4650,6 +4693,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -4678,6 +4722,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -4786,6 +4831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -4810,6 +4856,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -4834,6 +4881,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -4857,6 +4905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, no phase owner ran runner test files; the probe matched only workers' `diagnose-background` fires
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, no runner test file ran; all four of the owner's named test runs carried `--test-timeout`
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -4868,7 +4917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** session builds at landing: whether the full `npm run verify` is started once with `run_in_background` and a 3600000 ms timeout, or stopped and started again
 - **Harm:** a full verify that hangs for the hour where a shorter timeout would have stopped it sooner
 - **Probe:** `session-build: bash /^(sleep [0-9]+; )?pgrep -af "scripts\/verify/` or `session-build: bash /^npm run verify 2>&1/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
   - forms-role-letter-readers 2026-12-19: not exercised, probe matched nothing
@@ -4879,6 +4928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -4916,6 +4966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: the owner past 150k context made one 3-turn lookup chain (calls 63-65, 40k), far under 10 turns and 200k
   - forms-job-closed-sets 2026-12-21: not exercised, trigger not met: no owner past 150k context made 10 or more one-search turns in a row (longest 3, P4 calls 117-119, 50k)
   - forms-job-role-letters-rows 2026-12-22: promote, past 198k context the owner made 12 one-search lookup turns in a row (calls 105-116, about 275k weighted) chasing the full-verify failure in `glossCollisions`; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -4935,6 +4986,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -4954,6 +5006,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -4973,6 +5026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -4991,6 +5045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -5005,6 +5060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: helped, C1 pasted the one `confirm (156):` line for its 156 stale sections (commit 26486561a), with no `--render` loop
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -5019,6 +5075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -5033,6 +5090,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -5046,3 +5104,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /engine-diff -- --diff/`
 - **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and either held up its phase 5 critical-path minutes or more, or was followed by a cache rewrite of 150k weighted or more
 - **Runs:**
+  - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
