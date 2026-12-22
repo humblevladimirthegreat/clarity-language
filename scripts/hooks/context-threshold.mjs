@@ -17,10 +17,11 @@
  * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
  * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
  *
- * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one) or a phase-owner
- * subagent made one small lookup, it tells it to issue independent lookups in one turn, and logs the fire as
- * `lookup-chain`; it never denies. It fires up to twice per session (per agent id for a subagent owner), the second
- * at least 15 calls after the first (`chainDue`). No other subagent gets it.
+ * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one), a phase-owner
+ * subagent, or a worker or researcher subagent made one small lookup, it tells it to issue independent lookups in one
+ * turn, and logs the fire as `lookup-chain`; it never denies. It fires up to twice per session (per agent id for a
+ * subagent), the second at least 15 calls after the first, and for a worker or researcher not before its 10th call
+ * (`chainDue`). No other subagent gets it.
  *
  * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
@@ -255,21 +256,46 @@ function chainState(marker) {
   return { fires: 1, since: 0 };
 }
 
+/** The subagent types besides a phase owner that get the lookup-chain nudge: the leaves that look things up. */
+const CHAIN_LEAVES = new Set(["worker", "researcher"]);
+/**
+ * The call of a worker or researcher from which the lookup-chain nudge may fire: its first reads often depend each on
+ * the last, and `isOpening` knows only an owner's opening.
+ */
+export const LEAF_OPENING = 10;
+
+/** Whether hook input `input` is a call of a worker or researcher subagent, with an agent id. */
+function isChainLeaf(input) {
+  return CHAIN_LEAVES.has(input?.agent_type) && typeof input?.agent_id === "string" && input.agent_id !== "";
+}
+
 /**
  * The lookup-chain nudge due for hook input `input`, or null: only in a main session (a phase owner's or an interactive
- * one) or a phase-owner subagent, never another subagent, at a chain of CHAIN turns or more. It fires up to CHAIN_FIRES
- * times per session, or per agent id for a subagent owner, a later fire only CHAIN_GAP calls or more after the one
- * before; its marker in `dir` keeps the fires and the calls since the last, counted from the first fire on.
+ * one), a phase-owner subagent, or a worker or researcher subagent, never another subagent, at a chain of CHAIN turns
+ * or more. It fires up to CHAIN_FIRES times per session, or per agent id for a subagent, a later fire only CHAIN_GAP
+ * calls or more after the one before; its marker in `dir` keeps the fires and the calls since the last, counted from
+ * the first fire on. A worker or researcher gets none before its LEAF_OPENING-th call, which its marker counts as
+ * `calls` until then, one per call as the gap is counted.
  */
 export function chainDue(input, dir, tail = readTail) {
-  const subagent = isOwnerSubagent(input);
+  const leaf = isChainLeaf(input);
+  const subagent = leaf || isOwnerSubagent(input);
   if (!subagent && typeof input?.agent_id === "string" && input.agent_id) return null;
   const key = subagent ? input.agent_id : input?.session_id;
   const file = subagent ? transcriptPath(input) : input?.transcript_path;
   if (typeof key !== "string" || !key || typeof file !== "string" || !file) return null;
   const marker = markerPath(dir, key);
-  const { fires, since } = chainState(marker);
+  const before = chainState(marker);
+  const { fires, since } = before;
   if (fires >= CHAIN_FIRES) return null;
+  if (leaf && fires === 0) {
+    const calls = (Number.isInteger(before.calls) ? before.calls : 0) + 1;
+    if (calls < LEAF_OPENING) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(marker, `${JSON.stringify({ fires, since, calls })}\n`);
+      return null;
+    }
+  }
   const fire = (fires === 0 || since + 1 >= CHAIN_GAP) && lookupChain(tail(file), input) >= CHAIN;
   if (!fire && fires === 0) return null;
   mkdirSync(dir, { recursive: true });
