@@ -1,7 +1,7 @@
 # An ASP compile mode: rules written in Ageben, run on outside data without the interpreter
 
 **Status:** IDEA, 2026-12-21. Asked for 2026-12-21 (user): a compile mode of the solver's translator, not a separate target language.  
-**Related:** the translator and its encoding ([solver.md](../../meta/solver.md#encoding), `translate()` in [translate.ts](../../../src/interpret/translate.ts)), the one Clingo caller ([solve-clingo.ts](../../../src/interpret/solve-clingo.ts)) and the jobs ([solver-jobs.md](../../meta/solver-jobs.md)); [Ageben Spec](../../meta/ageben-spec.md) and its read-back; the store and its slices (`knowledge-store.md`); the planner's own ASP (`plan-planner.md`); kinds on roles in action descriptions (`readActions` in [actions.ts](../../../src/interpret/actions.ts)); the preference consistency blurb in `various-interpreter-applications.md`; outside: [Potassco](https://potassco.org/) (Clingo, `clingo-dl`, `clingcon`).
+**Related:** the translator and its encoding ([solver.md](../../meta/solver.md#encoding), `translate()` in [translate.ts](../../../src/interpret/translate.ts)), the one Clingo caller ([solve-clingo.ts](../../../src/interpret/solve-clingo.ts)) and the jobs ([solver-jobs.md](../../meta/solver-jobs.md)); [Ageben Spec](../../meta/ageben-spec.md) and its read-back; the store and its slices (`knowledge-store.md`); the planner, the other new work on the solver (`plan-planner.md`); kinds on roles in action descriptions (`readActions` in [actions.ts](../../../src/interpret/actions.ts)); the preference consistency blurb in `various-interpreter-applications.md`; outside: [Potassco](https://potassco.org/) (Clingo, `clingo-dl`, `clingcon`).
 
 Not design authority. Tooling only: the sketch adds no form and changes no reading.
 
