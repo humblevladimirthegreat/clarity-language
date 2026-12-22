@@ -6,7 +6,7 @@
   "forceNext": null,
   "haltOnPark": false,
   "modelOverrides": null,
-  "parallel": 2,
+  "parallel": 3,
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
@@ -14,6 +14,6 @@
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": 1,
-  "transport": "session"
+  "stories": null,
+  "transport": "process"
 }
