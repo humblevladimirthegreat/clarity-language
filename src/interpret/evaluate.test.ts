@@ -153,21 +153,22 @@ describe("plan: the dry run calls only refer", () => {
     ["yol vowurol xen vehohel.", ["xen", [true, true]]],
     ["yol vowurol thohem blarl xen varal. zalazun vehohel.", ["xen", [["if", true, null], true]]],
   ];
-  it("gives each text's tree, with no handler, holds or verdict call", () => {
+  it("gives each text's tree, with no handler, holds or verdict call", async () => {
     const t = toy({ holds: () => (t.holds++, []), verdict: () => (t.verdicts++, { kind: "yes", because: [] }) });
     const session = createSession(t.host, tables);
-    const trees = CASES.map(([text]) => {
+    const trees: [string, unknown][] = [];
+    for (const [text] of CASES) {
       const read = readQuestion(emptyLog(), text, tables);
-      return [text, kinds(plan(read[0]!, session, { turn: read }))];
-    });
+      trees.push([text, kinds(await plan(read[0]!, session, { turn: read }))]);
+    }
     assert.deepEqual(trees, CASES);
     assert.deepEqual([t.calls.length, t.holds, t.verdicts], [0, 0, 0]);
   });
 
-  it("a step's roles are what refer gives", () => {
+  it("a step's roles are what refer gives", async () => {
     const t = toy();
     const read = readQuestion(emptyLog(), "yol zalazun vehohel.", tables);
-    const node = plan(read[0]!, createSession(t.host, tables));
+    const node = await plan(read[0]!, createSession(t.host, tables));
     assert.deepEqual(node.kind === "step" ? node.roles.subject : node.kind, { kind: "one", entity: CLOSED.lion });
   });
 });
@@ -339,9 +340,9 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     assert.deepEqual(w.calls.map((c) => c.place), [undefined]);
   });
 
-  it("plan lists a place detail's every member as each step's place", () => {
+  it("plan lists a place detail's every member as each step's place", async () => {
     const w = world(["box1", "box2"]);
-    const node = plan(readQuestion(emptyLog(), "yol vowurol el blual gubogal.", tables)[0]!, createSession(w.host, tables));
+    const node = await plan(readQuestion(emptyLog(), "yol vowurol el blual gubogal.", tables)[0]!, createSession(w.host, tables));
     assert.deepEqual(node.kind === "each" ? [!!node.place, node.members.map((m) => (m.kind === "step" ? m.place : m.kind))] : node.kind, [
       true,
       [
@@ -351,10 +352,10 @@ describe("evaluate: every, and-lists, other joins, pointing back (bounded-evalua
     ]);
   });
 
-  it("plan lists one call per member, with no handler call", () => {
+  it("plan lists one call per member, with no handler call", async () => {
     const w = world(["box1", "box2", "box3"]);
     const read = readQuestion(emptyLog(), EVERY_BOX, tables);
-    const node = plan(read[0]!, createSession(w.host, tables));
+    const node = await plan(read[0]!, createSession(w.host, tables));
     assert.deepEqual(node.kind === "each" ? node.members.map((m) => (m.kind === "step" ? [m.path, m.roles.object] : m.kind)) : node.kind, [
       ["e0", { kind: "one", entity: "box1" }],
       ["e1", { kind: "one", entity: "box2" }],

@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { CLOSED } from "../closed-roots.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import type { Answer, Handler, HandlerResult, Host, Question, Referent } from "./host.js";
+import { throughAntecedent } from "./match.js";
+import { createSession, run, type TurnResult } from "./run.js";
+import type { Term } from "./types.js";
+
+const tables = loadDefaultTables();
+
+// The house cast: Ana is Azozon, Sam is Alazun, Lee is Ahelan. The toy's box (`uboga`) refers to Ana and Lee both.
+const ANA = CLOSED.swan;
+const SAM = CLOSED.lion;
+const LEE = CLOSED.hibiscus;
+const PEOPLE = new Set([ANA, SAM, LEE]);
+const BOX = "uboga";
+
+type Call = { root: string; roles: Record<string, string>; answer?: Answer<string> };
+
+/** A value that comes back after a delay, as a call out of process would. */
+const later = <T>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), 5));
+
+/** A toy host whose `refer` and handlers answer later; `ask` gives a verb's question, asked until the handler has an answer. */
+function toy(options: { refuse?: Set<number>; ask?: Record<string, Question<string>> } = {}) {
+  const calls: Call[] = [];
+  const refer = (term: Term): Promise<Referent<string>> => {
+    const t = throughAntecedent(term);
+    if (t.kind === "thing" && t.root === BOX) return later({ kind: "several", entities: [ANA, LEE] });
+    return later(t.kind === "thing" && PEOPLE.has(t.root) ? { kind: "one", entity: t.root } : { kind: "none" });
+  };
+  const handler =
+    (root: string): Handler<string> =>
+    (action) => {
+      calls.push({ root, roles: { ...action.roles } as Record<string, string>, ...(action.answer ? { answer: action.answer } : {}) });
+      const question = options.ask?.[root];
+      const result: HandlerResult<string> =
+        question && !action.answer ? { ok: false, ask: question } : options.refuse?.has(calls.length) ? { ok: false, reason: "not now" } : { ok: true, effects: [{ kind: "did", data: root }] };
+      return later(result);
+    };
+  const host: Host = { refer, handler, told: () => [] };
+  const session = createSession(host, tables);
+  const say = async (...texts: string[]): Promise<TurnResult[]> => {
+    const out: TurnResult[] = [];
+    for (const text of texts) out.push(await run(text, session));
+    return out;
+  };
+  return { calls, session, say };
+}
+
+const roots = (calls: readonly Call[]): string[] => calls.map((c) => c.root);
+const shapes = (r: TurnResult): string[] => r.replies.map((x) => x.shape);
+
+describe("run: a host whose refer and handlers answer later", () => {
+  it("a role is referred through a refer that answers later", async () => {
+    const t = toy();
+    const [r] = await t.say("yol balazun varal.");
+    assert.equal(r!.outcome, "ok");
+    assert.deepEqual(t.calls, [{ root: "ara", roles: { extraNoun: SAM } }]);
+  });
+
+  it("a refused step whose handler answers later stops the rest of a sequence", async () => {
+    const t = toy({ refuse: new Set([1]) });
+    const [r] = await t.say("yol vowurol xan vehohel xan varal.");
+    assert.equal(r!.outcome, "refused");
+    assert.deepEqual(roots(t.calls), ["owuro"]);
+  });
+
+  it("a refused step whose handler answers later starts its backup", async () => {
+    const t = toy({ refuse: new Set([1]) });
+    const [r] = await t.say("yol vowurol xen vehohel.");
+    assert.equal(r!.outcome, "ok");
+    assert.deepEqual(roots(t.calls), ["owuro", "ehohe"]);
+    assert.deepEqual(r!.steps.map((s) => s.outcome), ["refused", "ok"]);
+  });
+});
+
+const WHICH_APP: Question<string> = { kind: "which", about: "application: two fit", candidates: [SAM, LEE], role: "subject", english: "Which application?" };
+const MAY_I: Question<string> = { kind: "may", about: "may I", english: "May I?" };
+
+describe("run: a step ends the turn with a question, and the person's short reply resumes it", () => {
+  it("which one?: a role that refers to several asks, and a short reply naming one runs the step with it", async () => {
+    const t = toy();
+    const [asked, replied] = await t.say("yol bubogal varal.", "bazozon.");
+    assert.equal(asked!.outcome, "refused");
+    assert.deepEqual(shapes(asked!), ["whichOne"]);
+    assert.equal(asked!.asked?.question.kind, "which");
+    assert.deepEqual(asked!.steps, []);
+    assert.equal(replied!.outcome, "ok");
+    assert.equal(replied!.resumed, asked!.asked!.reading);
+    assert.deepEqual(t.calls, [{ root: "ara", roles: { extraNoun: ANA } }]);
+    assert.equal(t.session.pending, undefined);
+  });
+
+  it("which application?: the handler's question, and a short reply naming one calls it again with the answer", async () => {
+    const t = toy({ ask: { ara: WHICH_APP } });
+    const [asked, replied] = await t.say("yol bazozon varal.", "zalazun.");
+    assert.equal(asked!.outcome, "refused");
+    assert.equal(asked!.readings[0]!.refused, "application: two fit");
+    assert.deepEqual(asked!.replies.map((x) => [x.shape, x.english]), [["ask", "Which application?"]]);
+    assert.equal(replied!.outcome, "ok");
+    assert.deepEqual(t.calls.map((c) => c.answer), [undefined, { kind: "which", entity: SAM }]);
+    assert.deepEqual(replied!.steps.map((s) => [s.verb, s.outcome]), [["ara", "ok"]]);
+  });
+
+  it("may I?: a yes runs the step; a no refuses it without calling the handler, and the backup starts", async () => {
+    const yes = toy({ ask: { ara: MAY_I } });
+    const [asked, replied] = await yes.say("yol bazozon varal.", "yaol.");
+    assert.deepEqual(asked!.replies.map((x) => [x.shape, x.english]), [["ask", "May I?"]]);
+    assert.equal(replied!.outcome, "ok");
+    assert.deepEqual(yes.calls.map((c) => c.answer), [undefined, { kind: "may", yes: true }]);
+
+    const no = toy({ ask: { ara: MAY_I } });
+    const [, refused] = await no.say("yol bazozon varal xen vowurol.", "yuol.");
+    assert.equal(refused!.outcome, "ok");
+    assert.deepEqual(roots(no.calls), ["ara", "owuro"]);
+    assert.deepEqual(refused!.steps.map((s) => [s.verb, s.outcome, s.refused]), [
+      ["ara", "refused", "may I: no"],
+      ["owuro", "ok", undefined],
+    ]);
+  });
+
+  it("the rest of the turn waits with the command, and runs once it resumes", async () => {
+    const t = toy({ ask: { ara: MAY_I } });
+    const [asked, replied] = await t.say("yol bazozon varal. yol vowurol.", "yaol.");
+    assert.deepEqual(asked!.steps, []);
+    assert.equal(asked!.readings.length, 1);
+    assert.deepEqual(roots(t.calls), ["ara", "ara", "owuro"]);
+    assert.deepEqual(replied!.steps.map((s) => s.verb), ["ara", "owuro"]);
+  });
+});
+
+describe("run: a turn that does not reply to the question drops the command", () => {
+  const OTHER = "zalazun vowurol.";
+  it("which one?", async () => {
+    const t = toy();
+    const [, other, late] = await t.say("yol bubogal varal.", OTHER, "bazozon.");
+    assert.equal(other!.dropped !== undefined, true);
+    assert.equal(late!.resumed, undefined);
+    assert.equal(t.calls.length, 0);
+  });
+
+  it("which application?", async () => {
+    const t = toy({ ask: { ara: WHICH_APP } });
+    const [, other] = await t.say("yol bazozon varal.", OTHER);
+    assert.equal(other!.dropped !== undefined, true);
+    assert.deepEqual(t.calls.map((c) => c.answer), [undefined]);
+    assert.equal(t.session.pending, undefined);
+  });
+
+  it("may I?, and the rest of its turn with it; a turn that does not parse keeps the question open", async () => {
+    const t = toy({ ask: { ara: MAY_I } });
+    const [, unparsed, other, late] = await t.say("yol bazozon varal. yol vowurol.", "xxq.", OTHER, "yaol.");
+    assert.equal(unparsed!.outcome, "parse");
+    assert.equal(unparsed!.dropped, undefined);
+    assert.equal(other!.dropped !== undefined, true);
+    assert.equal(late!.resumed, undefined);
+    assert.deepEqual(roots(t.calls), ["ara"]);
+  });
+});
