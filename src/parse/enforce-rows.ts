@@ -18,7 +18,7 @@ import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "
 import { likelihoodOutOfRange } from "./number-body.js";
 import { ENDING } from "./ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ROLE, roleOfCodeIn, roleSpelling } from "./role-jobs.js";
+import { ROLE, roleSpelling } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -127,19 +127,13 @@ function checkUnitPartner(id: string, partner: Partner): void {
   }
 }
 
-/** The unit right after a word, as a partner checked by `checkUnitPartner` reads it: its letter (a noun phrase's level), and whether it is a `bl-` phrase. */
-export type NextUnit = { letter?: string | undefined; bl?: boolean | undefined };
-
-/** Whether the role a next unit's letters spell is one of `roles`: a unit with no letters, or letters that spell no role, is none. */
-const listedRole = (roles: readonly Pos[], letter: string | undefined): boolean => {
-  const role = letter === undefined ? undefined : roleOfCodeIn(letter);
-  return role !== undefined && roles.includes(role);
-};
+/** The unit right after a word, as a partner checked by `checkUnitPartner` reads it: its role (a noun phrase's level), and whether it is a `bl-` phrase. */
+export type NextUnit = { role?: Pos | undefined; bl?: boolean | undefined };
 
 /** Whether a partner checked by `checkUnitPartner` stands right after the word: `next` is the next unit, or none. */
 export function unitPartnerFound(partner: Partner, next: NextUnit | undefined): boolean {
   if (!next) return false;
-  if (partner.slot.roles && !listedRole(partner.slot.roles, next.letter)) return false;
+  if (partner.slot.roles && (next.role === undefined || !partner.slot.roles.includes(next.role))) return false;
   return !partner.slot.bl || Boolean(next.bl);
 }
 

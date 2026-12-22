@@ -28,7 +28,7 @@ import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -152,8 +152,7 @@ function closesFromTo(units: Unit[], index: number): boolean {
 
 /** A unit as a partner on the next unit reads it (`unitPartnerFound`): a noun phrase's level, and whether it is a landmark. */
 export function nextUnit(unit: Unit | undefined): NextUnit | undefined {
-  // A partner row's slot names the level by its letters (forms-job-role-letters-rows removes this).
-  return unit && { letter: unit.kind === "np" ? roleCode(unit.coord.level) : undefined, bl: isLandmark(unit) };
+  return unit && { role: unit.kind === "np" ? unit.coord.level : undefined, bl: isLandmark(unit) };
 }
 
 /**

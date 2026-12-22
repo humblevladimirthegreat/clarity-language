@@ -457,7 +457,7 @@ describe("enforce-rows: the unit-list hook rows", () => {
   it("rejects a clause-job ae hook, and a resume hook with a noun phrase right after it", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "clause" })), "hookSameRoleStack");
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "discourse" })), undefined);
-    assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: { letter: "b" } })), "hookResumeNoun");
+    assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: { role: "extraNoun" } })), "hookResumeNoun");
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume", next: {} })), undefined);
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ur"), job: "resume" })), undefined);
   });

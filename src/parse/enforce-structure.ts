@@ -22,7 +22,7 @@ import { ENDING, endingCode } from "./ending-jobs.js";
 import { SERIES, seriesCode, type Series } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
 import { memberSpelling } from "./set-jobs.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { ROLE } from "./role-jobs.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -678,7 +678,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           // no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
           for (const adj of node.pkg.adjs) {
             if (adj.word.family.kind !== "hook" || !adj.hosted) continue;
-            enforceUnitListHook({ word: adj.word, job: itemHookJob(adj.word), next: { letter: adj.hosted.bound.pos === undefined ? undefined : roleCode(adj.hosted.bound.pos), bl: Boolean(adj.hosted.bound.bl) } }, tables);
+            enforceUnitListHook({ word: adj.word, job: itemHookJob(adj.word), next: { role: adj.hosted.bound.pos, bl: Boolean(adj.hosted.bound.bl) } }, tables);
           }
           return;
         case "hUnit":
