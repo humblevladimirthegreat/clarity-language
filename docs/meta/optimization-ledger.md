@@ -9007,3 +9007,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/realize/**` or `phase-owner: edit src/interpret/read*.ts` or `phase-owner: bash /round-trip -- --check/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-173 Say how a question asks with we in the reading-probe warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `b4f33149d`, `tips-from_solver-reading-rulings.md` #3
+- **Cause:** in `solver-reading-rulings` P2 a new test got *unknown* for *do we walk?*, and the owner changed the asker, the reader function and the asker again (calls 60 to 63, 109k weighted at about 297k of context); a question's *we* is the log's only when it is asked as a turn, and a `reading.mjs probe` question has none, so its *unknown* looked like a missing reading (call 55)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `reading-probe`; the sketch's *or you* is left out, since a probe answers a question with *you*), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens per run that tests a question with *we*
+- **Watch:** phase owners that probe or test a question with *we*: whether the first test asks it as a turn, and whether a probe's *unknown* for *we* still leads to more probes or test rounds
+- **Harm:** an owner that takes a real missing reading of *we* for the probe's limit and leaves it unfixed
+- **Probe:** `phase-owner: bash /asker: \{ turn/`
+- **Status:** trial
+- **Runs:**
