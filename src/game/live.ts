@@ -1,15 +1,23 @@
 /**
  * What the world as it stands says of a claim's words: whether a thing has a quality, or can have an act done to it.
- * The host (host.ts) answers questions with these, and the verb descriptions are tested by them (descriptions.test.ts).
+ * The host (host.ts) answers questions with these, the verb descriptions are tested by them (descriptions.test.ts), and a
+ * quest's model reads its needs by them (quest-model.ts).
  */
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import type { Claim, Term } from "../interpret/types.js";
-import { traitsOf, type Ctx } from "./context.js";
+import type { Bound } from "../interpret/host.js";
+import type { Claim, Detail, Term } from "../interpret/types.js";
+import type { Ctx } from "./context.js";
+import { placeHook } from "./generate.js";
+import type { GameLexicon } from "./lexicon.js";
+import { whereIs } from "./memory.js";
 import type { SizeClass, Traits } from "./objects.js";
-import type { EntityId, EntityState } from "./types.js";
-import { entity, has } from "./world.js";
+import type { EntityId, EntityState, World } from "./types.js";
+import { absent, entity, has, heldBy, roomOf, sees, traits, visibleTo } from "./world.js";
 
 export type Truth = "yes" | "no" | "unknown";
+
+/** What a claim is read against. `gameView`: as the game knows it, so also what no one in it can say (what a quest needs, who knows where a thing is). */
+export type Live = Pick<Ctx, "world" | "lex"> & { gameView?: boolean };
 
 type Thing = Extract<Term, { kind: "thing" }>;
 
@@ -18,13 +26,22 @@ const STATE_ADJECTIVES: Record<string, EntityState> = { sleep: "asleep", fire: "
 /** Adjectives whose abstract sense is a state; the concrete one is a kind (`gowobal`, *is open hands*). */
 const ABSTRACT_STATES: Record<string, EntityState> = { "open-hands": "open", "jack-o-lantern": "hidden" };
 const SIZES: Record<string, SizeClass> = { elephant: "big", mouse: "small" };
-/** What no one in the game can say of a thing: which ones a quest needs is the game's own mark. */
-const UNKNOWABLE = new Set(["exclamation"]);
+/** *Important*, which no one in the game can say of a thing: which ones a quest needs is the game's own mark. */
+const NEEDED = "exclamation";
+/** Verbs whose truth is a standing state of the doer (`sleep`, `chair` as *sit*) or of the thing (`door` as *open*, `fire` as *burn*). */
+export const DOER_STATES: Record<string, EntityState> = { sleep: "asleep", chair: "sitting" };
+export const THING_STATES: Record<string, EntityState> = { door: "open", fire: "burning" };
+/** Verbs of having a thing in hand (`luggage` as *carry*, `hold`). */
+export const HOLDING = new Set(["luggage", "hold"]);
+/** The verb that, in its abstract sense, is *know*. */
+export const KNOWS = "book";
+/** The verb that, in its abstract sense, is *exist*. */
+export const EXISTS = "stand";
 /** Kinds wider than one root. */
-const WIDE_KINDS: Record<string, (traits: Traits) => boolean> = { animal: (t) => t.animate, person: (t) => t.person };
+const WIDE_KINDS: Record<string, (of: Traits) => boolean> = { animal: (t) => t.animate, person: (t) => t.person };
 
 /** What an act needs of the thing it is done to (*O can open*), by the verb's concrete sense. */
-const CAN_BE: Record<string, (traits: Traits) => boolean> = {
+const CAN_BE: Record<string, (of: Traits) => boolean> = {
   door: (t) => t.openable,
   silverware: (t) => t.edible,
   drink: (t) => t.drinkable,
@@ -48,8 +65,14 @@ export function qualitiesOf({ predicate, verb, roles: { subject } }: Claim): rea
   return (subject.details ?? []).flatMap((d) => (d.kind === "adjective" && d.hosted ? [d.hosted] : []));
 }
 
+/** The state an adjective names (*asleep*, *open*), when it names one. */
+export function stateNamed(lex: GameLexicon, { root, head }: Thing): EntityState | undefined {
+  const concrete = lex.concrete(root);
+  return STATE_ADJECTIVES[concrete] ?? (head.ending === ENDING.abstract ? ABSTRACT_STATES[concrete] : undefined);
+}
+
 /** Whether a thing is what an adjective or a kind word says, alone, denied, or in an and-list. */
-export function isSo(ctx: Ctx, id: EntityId, quality: Term): Truth {
+export function isSo(ctx: Live, id: EntityId, quality: Term): Truth {
   const denied = deniedBy(quality);
   if (denied) return opposite(isSo(ctx, id, denied));
   if (quality.kind === "list" && quality.values["series"] === SERIES.and) {
@@ -60,11 +83,11 @@ export function isSo(ctx: Ctx, id: EntityId, quality: Term): Truth {
   const e = entity(ctx.world, id);
   const concrete = ctx.lex.concrete(quality.root);
   const abstract = quality.head.ending === ENDING.abstract;
-  if (abstract && UNKNOWABLE.has(concrete)) return "unknown";
-  const state = STATE_ADJECTIVES[concrete] ?? (abstract ? ABSTRACT_STATES[concrete] : undefined);
+  if (abstract && concrete === NEEDED) return ctx.gameView ? yesNo(!!e.critical?.length) : "unknown";
+  const state = stateNamed(ctx.lex, quality);
   const size = abstract ? SIZES[concrete] : undefined;
   return yesNo(
-    e.props.includes(quality.root) || e.root === quality.root || (!!state && has(ctx.world, id, state)) || (!!size && traitsOf(ctx, id).size === size) || !!WIDE_KINDS[concrete]?.(traitsOf(ctx, id)),
+    e.props.includes(quality.root) || e.root === quality.root || (!!state && has(ctx.world, id, state)) || (!!size && traits(ctx.world, id, ctx.lex).size === size) || !!WIDE_KINDS[concrete]?.(traits(ctx.world, id, ctx.lex)),
   );
 }
 
@@ -75,10 +98,58 @@ export function abilityOf(verb: Thing): boolean | undefined {
 }
 
 /** Whether someone can do an act (only talking is known), or with no doer whether a thing can have it done to it. */
-export function canBe(ctx: Ctx, verb: Thing, doer: EntityId | undefined, thing: EntityId | undefined): Truth {
+export function canBe(ctx: Live, verb: Thing, doer: EntityId | undefined, thing: EntityId | undefined): Truth {
   const concrete = ctx.lex.concrete(verb.root);
   let said: Truth = "unknown";
   if (doer && !thing && concrete === "speech") said = yesNo(!!entity(ctx.world, doer).talks);
-  else if (!doer && thing && CAN_BE[concrete]) said = yesNo(CAN_BE[concrete](traitsOf(ctx, thing)));
+  else if (!doer && thing && CAN_BE[concrete]) said = yesNo(CAN_BE[concrete](traits(ctx.world, thing, ctx.lex)));
   return abilityOf(verb) ? said : opposite(said);
+}
+
+/** Where a claim says its subject is. */
+export const placeDetails = (claim: Claim): Detail[] => claim.details.filter((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
+
+function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
+  const where = whereIs(world, id);
+  if (!where) return false;
+  if (where.landmark === landmark) return true;
+  // *In the room* also holds of what sits at a table in that room.
+  return hook === placeHook("in") && roomOf(world, id) === landmark;
+}
+
+/** Whether a claim about how things are now holds of the entities its roles are bound to. `landmarkOf` finds the place it names. */
+export function truthNow(c: Live, claim: Claim, bound: Bound<EntityId>, landmarkOf: (term: Term) => EntityId | undefined): Truth {
+  const { world, lex, gameView } = c;
+  const denied = deniedBy(claim.verb);
+  if (denied) return opposite(truthNow(c, { ...claim, verb: denied }, bound, landmarkOf));
+  const subject = bound.subject;
+  if (subject && subject.kind !== "one") return subject.kind === "none" && !claim.verb ? "no" : "unknown";
+  const id = subject?.kind === "one" ? subject.entity : undefined;
+  if (id) {
+    for (const quality of qualitiesOf(claim)) {
+      const said = isSo(c, id, quality);
+      if (said !== "yes") return said;
+    }
+    for (const place of placeDetails(claim)) {
+      const landmark = landmarkOf(place.hosted!);
+      if (landmark === undefined || !placeHolds(world, id, place.words[0]!.raw, landmark)) return "no";
+    }
+  }
+  const verb = claim.verb;
+  if (!verb || verb.kind !== "thing") return id ? "yes" : "unknown";
+  const concrete = lex.concrete(verb.root);
+  const object = bound.object;
+  if (object?.kind === "several") return "unknown";
+  if (object?.kind === "none") return "no";
+  const thing = object?.kind === "one" ? object.entity : undefined;
+  if (abilityOf(verb) !== undefined) return canBe(c, verb, id, thing);
+  if (concrete === EXISTS && id) return absent(world, id) ? "no" : "yes";
+  const doerState = DOER_STATES[concrete];
+  if (doerState && id) return has(world, id, doerState) ? "yes" : "no";
+  const thingState = THING_STATES[concrete];
+  if (thingState && thing) return has(world, thing, thingState) ? "yes" : "no";
+  if (concrete === "eye" && id && thing) return visibleTo(world, id).some((e) => e.id === thing) ? "yes" : "no";
+  if (HOLDING.has(concrete) && thing) return (id ? heldBy(world, id).some((e) => e.id === thing) : entity(world, thing).place.rel === "held") ? "yes" : "no";
+  if (gameView && concrete === KNOWS && verb.head.ending === ENDING.abstract && id && thing) return yesNo(sees(world, id, thing) || !!entity(world, id).knows?.includes(thing));
+  return "unknown";
 }

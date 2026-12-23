@@ -7,11 +7,13 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { unknownWords } from "../parse/lexicon-check.js";
 import { checkLine } from "../interpret/reply.js";
-import { spellFixed } from "./build.js";
+import { readActions } from "../interpret/actions.js";
+import { buildApplicationData, spellFixed } from "./build.js";
 import { FIXED, NOUN_ENGLISH } from "./generate.js";
 import { neededPosition, type GateData } from "./gating.js";
 import { gameLexicon } from "./lexicon.js";
 import { OVERRIDES } from "./objects.js";
+import { buildModel } from "./quest-model.js";
 import { expandGloss, QUESTS } from "./quests.js";
 import { checkReachability } from "./reachability.js";
 import { SANDBOX } from "./scene.js";
@@ -64,6 +66,7 @@ export function lintGame(tables: ClassifyTables, gate: GateData): GameFinding[] 
   }
   for (const [name, line] of Object.entries(FIXED)) checkAuthored(`generate.ts FIXED.${name}`, line.gloss, tables, findings);
 
+  const records = readActions(buildApplicationData().descriptions, tables);
   for (const quest of QUESTS) {
     const where = `quests.ts ${quest.id}`;
     const unknown = quest.needs.filter((id) => gate.homes[id] === undefined);
@@ -80,7 +83,7 @@ export function lintGame(tables: ClassifyTables, gate: GateData): GameFinding[] 
         }
       }
     }
-    const reach = checkReachability(quest.model);
+    const reach = checkReachability(buildModel(quest.model, records, lex));
     if (!reach.goalFromStart) findings.push({ where, detail: "the goal is not reachable from the start" });
     for (const dead of reach.deadEnds.slice(0, 3)) findings.push({ where, detail: `dead end: ${JSON.stringify(dead)}` });
   }
