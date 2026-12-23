@@ -511,7 +511,8 @@ export const cli = defineCli({
     priority: {
       summary:
         "Sets a story's or an epic's priority in the store, or takes it away with `none`.\n" +
-        "See `backlog.md#who-sets-a-priority`.\n" +
+        "See `backlog.md#who-sets-a-priority`. Only the user sets an epic's: the store refuses it from any writer but\n" +
+        "`user` and `ui`, so from every Claude Code session.\n" +
         "A story whose file `main` does not have yet, set from the run branch `run/<parent>` that wrote it, has it staged\n" +
         "on `<parent>`'s record until `<parent>` is done.",
       args: [
@@ -521,7 +522,7 @@ export const cli = defineCli({
       flags: { by: BY },
       exits: {
         0: "the priority set",
-        2: ["a bad argument", "--by user or --by ui in a Claude Code session", "not a story id, or no such story or epic", STORE_REFUSED],
+        2: ["a bad argument", "--by user or --by ui in a Claude Code session", "an epic's priority from a writer but `user` and `ui`", "not a story id, or no such story or epic", STORE_REFUSED],
       },
     },
     resize: {

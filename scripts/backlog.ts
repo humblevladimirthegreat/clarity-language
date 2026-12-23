@@ -659,7 +659,8 @@ const hasStory = (root: Checkout, id: string): boolean => PLAN_ID.test(id) && ex
 
 /**
  * Sets the priority of a story or an epic that has a file, as `--by` names or as `writerOf` says. In a Claude Code
- * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's.
+ * session `--by user` and `--by ui` are refused, so an agent's priority is never recorded as a person's, and the store
+ * refuses an epic's from any other writer, so an agent sets none.
  */
 function setPriority(root: Checkout, args: Extract<BacklogArgs, { command: "priority" }>, env: NodeJS.ProcessEnv, git: GitRun): string[] {
   if (env["CLAUDECODE"] && (args.by === "user" || args.by === "ui")) throw new Error(`\`--by ${args.by}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``);

@@ -208,15 +208,25 @@ describe("each command", () => {
     assert.deepEqual(at, of({ s: rec(todo, { created: AT, priority: { value: 2, by: "user", at: AT } }) }));
     at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui", LATER);
     assert.deepEqual(at.epics, { "big.md": { priority: { value: 1.5, by: "ui", at: LATER }, created: LATER } });
-    at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 4 }, "agent");
-    assert.deepEqual(at.epics, { "big.md": { priority: { value: 4, by: "agent", at: AT }, created: LATER } }, "an epic's `created` stays its first write's");
+    at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 4 }, "user");
+    assert.deepEqual(at.epics, { "big.md": { priority: { value: 4, by: "user", at: AT }, created: LATER } }, "an epic's `created` stays its first write's");
     at = apply(at, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: null }, "user");
     at = apply(at, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: null }, "user");
     assert.deepEqual(at, of({ s: rec(todo, { created: AT }) }, { "big.md": { priority: null, created: LATER } }));
     for (const by of WHOS) {
-      const at = apply(apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 1 }, by), { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 2 }, by);
+      const at = apply(NONE, { kind: "priority-set", subject: { kind: "story", id: "s" }, value: 1 }, by);
       assert.equal(at.stories[storyId("s")]!.priority?.by, by);
-      assert.equal(at.epics[epicFile("e.md")]!.priority?.by, by);
+    }
+  });
+
+  it("refuses an epic's priority, set or taken away, from every writer but the user and the runner UI", () => {
+    const subject = { kind: "epic", id: "e.md" } as const;
+    const set = apply(NONE, { kind: "priority-set", subject, value: 2 }, "user");
+    for (const by of WHOS.filter((who) => who !== "user" && who !== "ui")) {
+      const why = (value: string): string =>
+        `epic e.md: priority-set refused: ${by} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`;
+      assert.equal(refusal(set, { kind: "priority-set", subject, value: 1.5 }, by), why("1.5"));
+      assert.equal(refusal(set, { kind: "priority-set", subject, value: null }, by), why("none"));
     }
   });
 
@@ -487,7 +497,7 @@ const samples: Sample = (() => {
     parked: { from: story(todo), command: { kind: "parked", subject: { kind: "story", id: "s" }, park: newPark } },
     "decision-answered": { from: story({ ...todo, park: parkSet }), command: { kind: "decision-answered", subject: { kind: "story", id: "s" }, n: 1, text: "yes", accepted: true, at: AT } },
     "park-cleared": { from: story({ ...todo, park: liftedPark }), command: { kind: "park-cleared", id: "s" } },
-    "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" } },
+    "priority-set": { from: NONE, command: { kind: "priority-set", subject: { kind: "epic", id: "e.md" }, value: 1 }, subject: { kind: "epic", id: "e.md" }, by: "user" },
     "priority-staged": { from: story(running), command: { kind: "priority-staged", id: "s", story: "new", value: 1 } },
     "skip-retro-set": { from: story(todo), command: { kind: "skip-retro-set", id: "s", on: true } },
     "last-set": { from: story(todo), command: { kind: "last-set", id: "s", on: true } },

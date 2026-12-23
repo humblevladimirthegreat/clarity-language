@@ -162,7 +162,11 @@ A story is ready only with a priority, and the priority is the user's word that 
 - **the [auditor](standing-epics.md#auditor)**, for an `auto` story it passes (the user's priority on the standing epic covers what its charter labels `auto`);
 - **the runner**, for a story cut at the phase cap ([`capSplit`](#frontmatter-fields)), the one priority the agent side of a run sets: its parent's plus 0.001, staged when it takes the split and the new story's own once the parent is done, so the rest ranks right after its parent's place (the user's priority on the parent covers the work it moved). A parent with no priority gives it none, and it waits on one ([the cut at the phase cap](conducting.md#cap-cut)). The rest story a [cut now](queues.md#cutting-a-story) writes is taken as such a split, and gets its priority the same way.
 
-`npm run backlog -- priority <id|epic file> <n|none>` is the one way to set a story's or an epic's priority, and `new --priority` sets it the same way. The record keeps who set it, from `--by`. With none, a Claude Code session (`CLAUDECODE` set) writes as `agent` and any other shell as `user`, and such a session is refused `--by user` and `--by ui`. `skip-retro <id> on|off` sets `skipRetro`, and `last <id> on|off` the [last](queues.md#last-stories) mark, under the same rule.
+`npm run backlog -- priority <id|epic file> <n|none>` is the one way to set a story's or an epic's priority, and `new --priority` sets it the same way. The record keeps who set it, from `--by`. With none, a Claude Code session (`CLAUDECODE` set) writes as `agent` and any other shell as `user`, and such a session is refused `--by user` and `--by ui`.
+
+**An epic's priority is the user's alone**, to set or to take away: the store refuses it from every writer but `user` and `ui`, so no Claude Code session, auditor or runner changes one. An agent asked to change one gives the user the command to run in their own terminal, which the refusal prints, or points to the runner UI.
+
+`skip-retro <id> on|off` sets `skipRetro`, and `last <id> on|off` the [last](queues.md#last-stories) mark, with the writer named as for a story's priority.
 
 A story whose file is not on `main` yet (a refill's story on its run branch) has no record: its priority, set from that run branch, is **staged** on the record of the branch's story until that story is done.
 

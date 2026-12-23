@@ -916,8 +916,8 @@ describe("backlog: migrate", () => {
 const written = () => storeFor(root).events().map((e) => [e.by, e.command]);
 
 describe("backlog: priority", () => {
-  it("sets a story's and an epic's priority, and takes one away, one event each, naming the writer from the environment or as `--by` says; refuses `--by user` and `--by ui` in a Claude Code session, a story or an epic with no file, and a writer that is none, writing nothing", () => {
-    const { set, writers, agentRefused, noFile } = replay(SCENES, "priority").result;
+  it("sets a story's and an epic's priority, and takes one away, one event each, naming the writer from the environment or as `--by` says; refuses an epic's from an agent or the auditor, `--by user` and `--by ui` in a Claude Code session, a story or an epic with no file, and a writer that is none, writing nothing", () => {
+    const { set, writers, epicRefused, agentRefused, noFile } = replay(SCENES, "priority").result;
     assert.deepEqual(set, [
       { lines: ["set story a to p2.5, by user"], errors: [], code: 0 },
       { value: 2.5, by: "user", at: SEED_AT },
@@ -937,9 +937,11 @@ describe("backlog: priority", () => {
       [0, "ui"],
       [0, "agent"],
       [0, "auditor"],
-      [0, { value: 7, by: "agent", at: SEED_AT }],
-      6,
+      5,
     ]);
+    const epicRefusal = (who: string, value: string) =>
+      refused([`backlog: epic e.md: priority-set refused: ${who} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`], 2);
+    assert.deepEqual(epicRefused, { refused: [epicRefusal("agent", "7"), epicRefusal("agent", "none"), epicRefusal("auditor", "7")], written: [], kept: true });
     const refusal = (who: string) => refused([`backlog: \`--by ${who}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``], 2);
     assert.deepEqual(agentRefused, { asAgent: [refusal("user"), refusal("user"), refusal("ui"), refusal("ui")], written: [], value: 1 });
     assert.deepEqual(noFile.story, refused(["backlog: no story `zz`"], 2));
@@ -1119,7 +1121,7 @@ describe("backlog: state-log", () => {
   afterEach(cleanup);
 
   /** Sets a story's or an epic's priority in the checkout's store as `by`, as the `priority` command sends it. */
-  const setPriority = (kind: "story" | "epic", id: string, value: number, by: "user" | "agent") =>
+  const setPriority = (kind: "story" | "epic", id: string, value: number, by: "user" | "ui") =>
     storeFor(root).apply({ kind: "priority-set", subject: kind === "story" ? { kind, id: storyId(id) } : { kind, id: epicFile(id) }, value }, by);
 
   it("prints each event's sequence, time, writer, subject and command, all of them or one subject's, and a long log's newest events, writing them all to a file under tmp/logs", () => {
@@ -1127,12 +1129,12 @@ describe("backlog: state-log", () => {
     assert.deepEqual(cli("state-log"), { lines: ["no events"], errors: [], code: 0 });
     // The priorities are set on the store itself: the `priority` command, which asks git, is the priority tests'.
     assert.ok(setPriority("story", "a", 2, "user").ok);
-    assert.ok(setPriority("epic", "e.md", 1.5, "agent").ok);
+    assert.ok(setPriority("epic", "e.md", 1.5, "ui").ok);
     assert.equal(cli("skip-retro", "a", "on").code, 0);
     const [first, second, third] = storeFor(root).events().map((e) => e.seq);
     const lines = [
       `${first}  ${SEED_AT}  user  story a  priority-set {"value":2}`,
-      `${second}  ${SEED_AT}  agent  epic e.md  priority-set {"value":1.5}`,
+      `${second}  ${SEED_AT}  ui  epic e.md  priority-set {"value":1.5}`,
       `${third}  ${SEED_AT}  user  story a  skip-retro-set {"on":true}`,
     ];
     assert.deepEqual([first, second, third], [1, 2, 3]);
