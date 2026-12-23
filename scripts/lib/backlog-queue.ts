@@ -15,7 +15,7 @@ import { REFILL_KIND } from "./backlog-standing.ts";
 import type { GitRun } from "./git-run.ts";
 import { DEFAULT_PARALLEL, type Prioritize } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
-import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, parallelEpic, type RankedNext, rankedNext, slotBlock } from "./run-queue-slots.ts";
+import { type BlockedState, blockedBy, carried, exceptCloudHolders, parallelBlock, parallelEpic, type RankedNext, rankedNext, siblingUnderWay, slotBlock } from "./run-queue-slots.ts";
 import { type EpicFile, epicFile } from "./plan-paths.ts";
 import { cloudHeldBy, cloudIds } from "./run-story-cloud.ts";
 import { claimIds, elsewhere } from "./run-story-claim.ts";
@@ -271,13 +271,14 @@ export type PickRead = { pick: StoryPick; stopped: Story[] };
  * story and a story of the standing epic it refills never run side by side), or when it is global and `parallel` is above 1
  * (`parallelBlock`); among the rest, a story whose areas are free beside the stories under way comes first
  * (`areaFirst`), except under `prioritize` `blocking`, which skips the area preference; a story marked last starts
- * only when no other story would (`lastPick`), and so, while `cloudCap` is above 0, does a cloud-safe one (`cloudSafe`),
- * though before a last one. A held cloud launch never holds back a story named in its own `by`
+ * only when no other story would (`lastPick`), and so, before a last one, does a story of a parallel epic beside
+ * another of its stories under way, but for the focus epic's, and before both, while `cloudCap` is above 0, a
+ * cloud-safe one (`cloudSafe`). A held cloud launch never holds back a story named in its own `by`
  * (`exceptCloudHolders`), so a parked blocker it waits for can still be resumed. Writes nothing.
  */
 export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   const { stateOf } = ctx;
-  const { inSlot, cloud, runs, stopped, held, choose } = pickParts(backlog, ctx);
+  const { inSlot, cloud, runs, stopped, held, sibling, choose } = pickParts(backlog, ctx);
   // In priority order, as `next` ranks items, so `--resume` takes up the highest-priority stopped story first.
   // An abort is carried out whatever holds its story: a stop, a park or a pause.
   const aborting = ctx.aborted ? runs.filter((s) => cloud(s) === null && ctx.aborted!(s)).sort(byItemPriority(backlog)) : [];
@@ -289,10 +290,10 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
   // park still waits for it); one parked before it was taken up comes through `rankedNext`.
   const back = runs.find((s) => stateOf(s).park?.lifted !== undefined && (ctx.resume || s.status !== "todo") && !stopped.includes(s) && held(s) === null);
   if (back) return { pick: { kind: "back", story: back }, stopped };
-  // A story marked last only once no other story can start, even sharing every area, and a cloud-safe one, while the
-  // runner keeps stories in the cloud, only before those (`lastPick`).
+  // A story marked last only once no other story can start, even sharing every area; before those, a second story of a
+  // parallel epic, and before that, while the runner keeps stories in the cloud, a cloud-safe one (`lastPick`).
   const cloudFirst = (ctx.cloudCap ?? 0) > 0;
-  const { result, fallback } = lastPick(backlog, held, choose, cloudFirst);
+  const { result, fallback } = lastPick(backlog, held, sibling, choose, cloudFirst);
   const forced = forcedPick(backlog, ctx.forceNext ?? null, held, result);
   if (forced) return { pick: { kind: "start", story: forced.story!, result: forced }, stopped };
   // A story of the focus epic before any other new story, while the focus applies (`focusOff`).
@@ -307,7 +308,8 @@ export function pickStory(backlog: Backlog, ctx: PickContext): PickRead {
  * cloud or claimed (`cloud`), the open stories out of the slots (`runs`), every story under way (the busy slots'
  * first; a parked story is not under way), the stopped ones this pick may not clear, why a new start passes a story
  * over (`held`: in the cloud or claimed, stopped, paused, global beside `parallel` above 1, in another slot, or kept
- * back by the slot checks beside the stories under way), and the pass that ranks the rest (`choose`: the area
+ * back by the slot checks beside the stories under way), why a story of a parallel epic waits beside another of its
+ * stories under way (`sibling`, never for the focus epic's), and the pass that ranks the rest (`choose`: the area
  * preference, or plain rank under `prioritize` `blocking`).
  */
 function pickParts(backlog: Backlog, ctx: PickContext) {
@@ -326,10 +328,15 @@ function pickParts(backlog: Backlog, ctx: PickContext) {
   // A stopped story is never started either: one stopped at `todo` passes `readiness`, and `fill` refuses a stop this pick may not clear.
   const held = (s: Story): string | null =>
     cloud(s) ?? (stopped.includes(s) ? "stopped" : null) ?? (s.paused !== undefined ? "paused" : null) ?? parallelBlock(s, parallel) ?? (inSlot.has(s.id) ? "under way in another slot" : slotBlock(backlog, s, exceptCloudHolders(underWay, cloudHeld, s)));
+  // The focus epic fills every slot it can, so its stories never wait on each other.
+  const sibling: HoldReason = (s) => {
+    const beside = siblingUnderWay(backlog, s, exceptCloudHolders(underWay, cloudHeld, s));
+    return beside === null || beside.epic === ctx.focusEpic ? null : parallelWaits(beside.story.id);
+  };
   // A story whose areas are free beside the stories under way first, then any; `prioritize` blocking skips the area preference.
   const rank = (ex: HoldReason): RankedNext => rankedNext(backlog, ex, ctx.prioritize, ctx.git);
   const choose = (ex: HoldReason): AreaPick => (ctx.prioritize === "blocking" ? { result: rank(ex) } : areaFirst(backlog, underWay, ex, rank));
-  return { inSlot, cloud, runs, underWay, stopped, held, choose };
+  return { inSlot, cloud, runs, underWay, stopped, held, sibling, choose };
 }
 
 /** Whether story `s` may run in the cloud: marked `"cloud": true` and no refill, which never runs there (`launchBlock`). */
@@ -349,7 +356,7 @@ export function cloudPick(backlog: Backlog, ctx: PickContext, passOver: HoldReas
   const { stateOf } = ctx;
   const parts = pickParts(backlog, ctx);
   const held: HoldReason = (s) => parts.held(s) ?? (cloudSafe(s) ? null : NOT_CLOUD_SAFE) ?? passOver(s);
-  const { result, fallback } = lastPick(backlog, held, parts.choose, false);
+  const { result, fallback } = lastPick(backlog, held, parts.sibling, parts.choose, false);
   const focus = ctx.focusEpic ?? null;
   const focused = focus !== null && focusOff(backlog, focus, focusUnderWay(parts.cloud, stateOf, parts.inSlot)) === null ? focusPick(backlog, focus, held, parts.choose, result, false) : null;
   if (focused) return { kind: "start", story: focused.result.story!, result: focused.result, ...(focused.fallback ? { fallback: focused.fallback } : {}) };
@@ -368,6 +375,12 @@ export const CLOUD_WAITS = "cloud: waits for the cloud until no other story can 
 /** The `why` of a local slot's pick of a cloud-safe story while `cloudCap` is above 0 (`lastPick`). */
 export const CLOUD_TAKEN = "cloud: no other story can start";
 
+/** The reason a story of a parallel epic waits beside `id`, a story of that epic under way, while another story can start (`lastPick`). */
+export const parallelWaits = (id: string): string => `parallel epic: waits beside ${id} until no other story can start`;
+
+/** The `why` of a pick of a parallel epic's story beside another of its stories under way (`lastPick`). */
+export const PARALLEL_TAKEN = "parallel epic: no other story can start";
+
 /** A pick with what the area preference fell back to, as `areaFirst` gives it. */
 type AreaPick = { result: RankedNext; fallback?: AreaFallback };
 
@@ -377,29 +390,33 @@ function ledBy(pick: AreaPick, lead: string): AreaPick {
 }
 
 /**
- * A slot's pick with the stories marked last (`queues.md#last-stories`) held back: `choose` (the area preference, or
- * plain rank under `prioritize` `blocking`) with each story whose record marks it last passed over (`LAST_WAITS`), and
- * only when that starts nothing, `choose` again with them let in, its pick's `why` saying so (`LAST_TAKEN`); with no
- * pick then either, that pass's result says why. So a story marked last never starts while any other story could,
- * whatever areas that one shares; among the last, the order `choose` keeps holds as it does for the rest. With
- * `cloudFirst` (`cloudCap` above 0), a cloud-safe story (`cloudSafe`) is passed over in the first pass too
- * (`CLOUD_WAITS`), and let in by a pass of its own before the last ones are (`CLOUD_TAKEN`).
+ * A slot's pick with the stories that start only when no other would held back: `choose` (the area preference, or plain
+ * rank under `prioritize` `blocking`) with each of them passed over, and while that starts nothing, `choose` again with
+ * one more kind let in, its pick's `why` saying so. In the order they are let in:
+ * - with `cloudFirst` (`cloudCap` above 0), a cloud-safe story (`cloudSafe`; `CLOUD_WAITS`, `CLOUD_TAKEN`);
+ * - a story of a parallel epic beside another of its stories under way (`sibling`; `parallelWaits`, `PARALLEL_TAKEN`);
+ * - a story marked last (`queues.md#last-stories`; `LAST_WAITS`, `LAST_TAKEN`).
+ *
+ * So none of them starts while a story let in before it could, whatever areas that one shares; within a pass, the order
+ * `choose` keeps holds. With no pick in any pass, the last pass's result says why.
  */
-function lastPick(backlog: Backlog, held: HoldReason, choose: (exclude: HoldReason) => AreaPick, cloudFirst: boolean): AreaPick {
-  const open = (p: (s: Story) => boolean) => backlog.stories.some((s) => p(s) && s.status !== "done");
-  const lastHeld: HoldReason = (s) => held(s) ?? (s.last ? LAST_WAITS : null);
-  const cloudToo = cloudFirst && open(cloudSafe);
-  const first = choose(cloudToo ? (s) => lastHeld(s) ?? (cloudSafe(s) ? CLOUD_WAITS : null) : lastHeld);
-  if (first.result.story) return first;
-  let none = first;
-  if (cloudToo) {
-    const cloudy = choose(lastHeld);
-    if (cloudy.result.story) return ledBy(cloudy, CLOUD_TAKEN);
-    none = cloudy;
+function lastPick(backlog: Backlog, held: HoldReason, sibling: HoldReason, choose: (exclude: HoldReason) => AreaPick, cloudFirst: boolean): AreaPick {
+  const kinds: { waits: HoldReason; taken: string }[] = [
+    { waits: (s) => (cloudFirst && cloudSafe(s) ? CLOUD_WAITS : null), taken: CLOUD_TAKEN },
+    { waits: sibling, taken: PARALLEL_TAKEN },
+    { waits: (s) => (s.last ? LAST_WAITS : null), taken: LAST_TAKEN },
+  ];
+  // A kind no open story is of needs no pass of its own.
+  const waiting = kinds.filter(({ waits }) => backlog.stories.some((s) => s.status !== "done" && waits(s) !== null));
+  // A story of two kinds waits for the later one, so that kind's reason is the one it gives.
+  const holding = (from: number): HoldReason => (s) => held(s) ?? waiting.slice(from).reduceRight<string | null>((why, kind) => why ?? kind.waits(s), null);
+  let pick = choose(holding(0));
+  for (const [i, { taken }] of waiting.entries()) {
+    if (pick.result.story) return pick;
+    pick = choose(holding(i + 1));
+    if (pick.result.story) return ledBy(pick, taken);
   }
-  if (!open((s) => s.last === true)) return none;
-  const again = choose(held);
-  return again.result.story ? ledBy(again, LAST_TAKEN) : again;
+  return pick;
 }
 
 /** The reason a story outside the focus epic waits in the focus pass (`focusPick`). */

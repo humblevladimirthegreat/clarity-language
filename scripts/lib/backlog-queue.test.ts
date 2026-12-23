@@ -3,7 +3,7 @@ import { rmSync } from "node:fs";
 import { afterEach, describe, it } from "node:test";
 
 import { type Backlog, type EpicInfo, type Story, type StoryState, type StoryStatus, STORY_STATUSES } from "./backlog.ts";
-import { allUnderWay, areaFirst, CLOUD_TAKEN, CLOUD_WAITS, cloudPick, NOT_CLOUD_SAFE, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, PARALLEL_ZERO, pickStory, queueAhead, sharedAreasText, type SlotPick, underWayNow, whenEachEnds } from "./backlog-queue.ts";
+import { allUnderWay, areaFirst, CLOUD_TAKEN, CLOUD_WAITS, cloudPick, NOT_CLOUD_SAFE, fillSlots, firstToEnd, focusOff, focusUnderWay, focusWaits, forceNextWaits, forecast, LAST_TAKEN, LAST_WAITS, type NextCase, PARALLEL_TAKEN, PARALLEL_ZERO, parallelWaits, pickStory, queueAhead, sharedAreasText, type SlotPick, underWayNow, whenEachEnds } from "./backlog-queue.ts";
 import { nextLines, queueLines } from "./backlog-views.ts";
 import { forgetStore } from "./backlog-store-for.ts";
 import { seedSessionBuild, seedSettings } from "./backlog-store-seed.ts";
@@ -366,6 +366,43 @@ describe("pickStory", () => {
       assert.equal(picked(b, focused({ ...ctx(2), busy: [run] })), "start f2");
       const slots = fillSlots(world([of_("a", 1, "t.md"), of_("f1", 1), of_("f2", 2)], { parallel: "yes" }), focused(ctx(2)), []);
       assert.deepEqual(slots.map((s) => (s.kind === "none" ? null : s.story.id)), ["f1", "f2"]);
+    });
+
+    describe("a parallel epic out of focus", () => {
+      const run = of_("f0", 1, "f.md", true);
+      const f2 = of_("f2", 2);
+      const parallel = (...others: Story[]) => world([run, f2, ...others], { parallel: "yes", priority: 1 });
+      const beside = (c: Parameters<typeof pickStory>[1] = ctx(2)) => ({ ...c, busy: [run] });
+      const startOf = (b: Backlog, c: Parameters<typeof pickStory>[1]) => {
+        const { pick } = pickStory(b, c);
+        return pick.kind === "start" ? [pick.story.id, pick.result.why] : [pick.kind];
+      };
+
+      it("starts a second story only when no other story can start, even a lower-priority one sharing every area", () => {
+        const work = { areas: ["workflow" as const] };
+        const b = world([{ ...run, ...work }, { ...f2, areas: ["language"] }, { ...ready("z", 9), ...work }], { parallel: "yes", priority: 1 });
+        const c = { ...ctx(2), busy: [b.stories[0]!] };
+        const { pick } = pickStory(b, c);
+        assert.equal(pick.kind === "start" && pick.story.id, "z");
+        assert.ok(pick.kind === "start" && pick.result.passedOver.some((p) => JSON.stringify(p).includes(parallelWaits("f0"))), "names what it waits beside");
+        assert.equal(picked(b, { ...c, prioritize: "blocking" }), "start z", "with no area preference too");
+        assert.deepEqual(startOf(parallel(), beside()), ["f2", PARALLEL_TAKEN]);
+      });
+
+      it("ranks as any epic while none of its stories is under way, and shares the slots once nothing else is left", () => {
+        const b = world([of_("f1", 1), f2, of_("f3", 3), ready("z", 9)], { parallel: "yes", priority: 1 });
+        assert.deepEqual(fillSlots(b, ctx(3), []).map((s) => (s.kind === "none" ? null : s.story.id)), ["f1", "z", "f2"]);
+      });
+
+      it("lets a cloud-safe story in before it and a last one after it", () => {
+        assert.deepEqual(startOf(parallel({ ...ready("c", 9), cloud: true }), beside({ ...ctx(2), cloudCap: 1 })), ["c", CLOUD_TAKEN]);
+        assert.deepEqual(startOf(parallel({ ...ready("l", 0), last: true }), beside()), ["f2", PARALLEL_TAKEN]);
+      });
+
+      it("waits beside no story of its own epic once the epic is the focus", () => {
+        assert.deepEqual(startOf(parallel(ready("z", 0)), focused(beside())), ["f2", "focus f.md: taking f2 before z"]);
+        assert.deepEqual(startOf(parallel(), focused(beside())), ["f2", undefined]);
+      });
     });
 
     it("makes nothing ready: an epic with no priority or refining, and no ready story in it, leave the plain pick", () => {
