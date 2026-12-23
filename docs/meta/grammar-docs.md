@@ -608,6 +608,7 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/llms-txt.ts`
 - `scripts/lib/page-readers.ts`
 - `scripts/lib/peel-cli.ts`
+- `scripts/lib/retie-inputs.ts`
 - `scripts/lib/run-bundled.mjs`
 - `scripts/lib/run-queue-slots.ts`
 - `scripts/lib/story-areas.ts`

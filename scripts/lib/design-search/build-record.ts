@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import type { Prediction } from "../fresh-reader.js";
 import type { Candidate, Terms } from "./cost.js";
+import type { LandingEdit, Respelled } from "./landing.js";
 import type { Verdict } from "./oracle.js";
 
 /** Where `--build` writes one record per built candidate, `<id>.json`. */
@@ -57,8 +58,11 @@ export type BuildRecord = {
   builtAt: string;
 };
 
-/** The doc examples a candidate respells: how many, and the commands that rewrite them. */
-export type ExampleRewrite = { count: number; commands: string[] };
+/**
+ * How a candidate lands: a searched move by the edits of its members' spelling roots and the closed-form retie, with
+ * what that respells (landing.ts); a structural one by its worktree's diff, with the doc lines it changes.
+ */
+export type Landing = { kind: "searched"; edits: LandingEdit[]; respelled: Respelled } | { kind: "structural"; count: number; commands: string[] };
 
 /** The simulated learner's draft: the paragraph and the two examples the easy-to-use criterion asks for. */
 export type LearnerDraft = { paragraph: string; examples: { ageben: string; english: string }[] };

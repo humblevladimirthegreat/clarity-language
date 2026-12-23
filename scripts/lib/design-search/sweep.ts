@@ -10,16 +10,14 @@ import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { Design } from "./cost.js";
 import { familySets, framed, placeIn, PLACES, splitForm, type Frame } from "./form-space.js";
+import { bareWord } from "./letters.js";
 
 /** One placement: a witness of a row, and that witness with a moved member's old spelling where a member of its set stands. */
 export type Placement = { family: string; row: string; witness: string; set: string; from: string; to: string; text: string };
 
-/** A witness word without the punctuation at its edges, as the form space reads it. */
-const bare = (word: string): string => word.replace(/^[^a-z]+|[^a-z]+$/g, "");
-
 /** The frame of a role letter: what a word starts with, before its first vowel, whatever follows. */
 function frontFrame(witness: string, word: number, letters: readonly string[]): Frame | undefined {
-  const core = bare(witness.split(" ")[word]!);
+  const core = bareWord(witness.split(" ")[word]!);
   const member = splitForm(core)?.letter;
   return member && member !== core && letters.includes(member) ? { witness, word, member, place: "word", lead: "", trail: core.slice(member.length) } : undefined;
 }
@@ -38,7 +36,7 @@ function framesIn(witness: string, set: string, members: readonly string[]): Fra
     }
     for (const place of PLACES) {
       for (const member of byLength) {
-        const at = placeIn(bare(word), member, place);
+        const at = placeIn(bareWord(word), member, place);
         if (at) return void out.push({ witness, word: i, member, place, ...at });
       }
     }

@@ -11,6 +11,7 @@ import type { DimensionTable } from "../../../src/grammar/types.js";
 import { dimensions as pluralityDimensions } from "../../../src/grammar/plurality-dimensions.js";
 import type { Design } from "./cost.js";
 import { EXPONENTS, familySets, PLACES, placeIn, splitForm, type Exponent, type Exponents } from "./form-space.js";
+import { bareWord } from "./letters.js";
 
 /** Every family's literal tables, by family. */
 export const DIMENSION_TABLES: Readonly<Record<string, readonly DimensionTable[]>> = { plurality: pluralityDimensions };
@@ -39,10 +40,10 @@ export const valueId = (v: Dimension["values"][string]): string => v.job ?? v.en
 export const tupleOf = (ids: readonly string[]): string => ids.join(" + ");
 
 /** A camelCase job id as English words. */
-export const wordsOf = (job: string): string => job.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+export const wordsOf = (job: string): string => job.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2").toLowerCase();
 
 /** Whether `job` is `base` and more camelCase words. */
-const extends_ = (job: string, base: string): boolean => job.length > base.length && job.startsWith(base) && /[A-Z]/.test(job[base.length]!);
+const extends_ = (job: string, base: string): boolean => job.length > base.length && job.startsWith(base) && /\p{Lu}/u.test(job[base.length]!);
 
 /**
  * The paradigms a set's jobs show, one per exponent that marks a job suffix: members that share the other exponents
@@ -193,7 +194,7 @@ export function checkTable(design: Design, family: string, table: DimensionTable
   const named = familySets(design).get(family) ?? [];
   for (const set of table.sets) if (!named.includes(set)) issues.push(`${family} ${table.paradigm}: ${set} is no set of the family's rows`);
   const rows = expandFiles(design.files.filter((f) => familyOf(f) === family)).flatMap((f) => f.constructions ?? []);
-  const words = rows.filter((r) => r.status === "allowed").flatMap((r) => (r.accept ?? []).flatMap((a) => (typeof a === "string" ? a : a.text).split(" ").map((w) => w.replace(/^[^a-z]+|[^a-z]+$/g, ""))));
+  const words = rows.filter((r) => r.status === "allowed").flatMap((r) => (r.accept ?? []).flatMap((a) => (typeof a === "string" ? a : a.text).split(" ").map(bareWord)));
   const witnessed = new Set<string>();
   for (const set of table.sets) {
     for (const form of Object.values(membersByJob(design.inventory, set))) if (words.some((w) => PLACES.some((p) => placeIn(w, form, p)))) witnessed.add(form);

@@ -7,14 +7,13 @@
  * their Ageben: named-word names, quoted payloads, morph lines, and heading anchors.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../src/claritish-keywords.js";
 import { CLOSED_ENTRIES, HOUSE_CAST, closedRootsIn, namedEnglish } from "../src/closed-roots.js";
 import { parseCompoundCsv, validateCompoundRows } from "../src/lexicon-compounds.js";
-import { listMarkdown } from "../src/markdown-files.js";
 import { ENGLISH_IN_CODE } from "../src/english-in-code.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tryParseWord } from "../src/parse/try-parse.js";
@@ -41,39 +40,10 @@ import { commonEnglish, rebuildGoldens } from "./lib/retie-steps.ts";
 import { retieForms } from "./lib/retie-forms.ts";
 import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf, listFixtures } from "../src/retie/fixtures.js";
 import { applyResumeKeeps, bareResumeDrift, newLintFindings, rootsInUse } from "../src/retie/drift.js";
+import { fixtureDir, formsRetieInputs, specFixtureDir, markdownInputs, sourceDirs, listSource, NOTE_DIRS, grammarDir } from "./lib/retie-inputs.js";
 
-/** The backlog and plan folders: retied like the docs, but a collision only they see is theirs to fix. */
-const NOTE_DIRS = [BACKLOG_ROOT, PLANS_ROOT].map((root) => join(REPO_ROOT, root.slice(0, -1)));
-const markdownDirs = [
-  join(REPO_ROOT, "docs", "grammar"),
-  join(REPO_ROOT, "docs", "examples"),
-  join(REPO_ROOT, "docs", "meta"),
-  ...NOTE_DIRS,
-];
-/** Rejected ideas and epics record a past design, spelled as it was. */
-const SKIP_DIRS = [join(REPO_ROOT, REJECTED_DIR)];
-/** TODO.md is planning notes and is never retied. */
-const topLevelMarkdown = ["AGENTS.md", "README.md"].map((name) => join(REPO_ROOT, name));
-/** Page-level opt-out for records of past spellings and tooling notes (the marker on a line of its own, not quoted in prose). */
-const RETIE_SKIP_RE = /^<!--\s*retie:\s*skip\s*-->\s*$/m;
 const compoundsPath = dataPath("lexicon-compounds.csv");
 const overlaysPath = dataPath("lexicon-overlays.csv");
-const grammarDir = join(REPO_ROOT, "docs", "grammar");
-/** Source whose string literals hold Ageben. The retie tool's own tests use their own maps. */
-const sourceDirs = [join(REPO_ROOT, "src"), join(REPO_ROOT, "scripts"), join(grammarDir, ".vitepress")];
-/** Skipped by the source scan. `closed-roots.ts` is resynced by emoji in `convert-word --lexicon`. */
-const SOURCE_SKIP = [
-  join(REPO_ROOT, "src", "retie"),
-  join(REPO_ROOT, "src", "generated"),
-  join(REPO_ROOT, "scripts", "retie-docs.ts"),
-  join(REPO_ROOT, "src", "closed-roots.ts"),
-  join(REPO_ROOT, "src", "closed-roots.test.ts"),
-];
-/** Solver fixtures: Ageben one sentence to a line, retied as Markdown (src/retie/fixtures.ts). */
-const fixtureDir = join(REPO_ROOT, "src", "interpret", "fixtures");
-/** Spec fixtures: the same line format (parseProbe's), retied the same way. */
-const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
-
 const cli = defineCli({
   summary:
     "Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs; this only checks them)\n" +
@@ -130,49 +100,13 @@ function parseArgs(argv: string[]): CliOptions {
   return { mapPath: flags.map ?? join(REPO_ROOT, RETIE_MAP_RELATIVE_PATH), forms: flags.forms, write: flags.write, force: flags.force };
 }
 
-function listSource(dir: string): string[] {
-  if (!existsSync(dir) || SOURCE_SKIP.some((skip) => dir === skip)) {
-    return [];
-  }
-  const out: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const full = join(dir, name);
-    if (name === "node_modules" || name === "cache" || name === "dist" || SOURCE_SKIP.includes(full)) {
-      continue;
-    }
-    if (statSync(full).isDirectory()) {
-      out.push(...listSource(full));
-    } else if (/\.(ts|mts|mjs|vue)$/.test(name) && !name.endsWith(".d.ts")) {
-      out.push(full);
-    }
-  }
-  return out.sort();
-}
-
 type MapFileState = { appliedAt?: string };
-
-/**
- * The pages a retie walks, a dated log of past spellings (`<!-- retie: skip -->`) left out: retieing it would rewrite
- * history, and a tooling note keeps its illustrative Ageben as written.
- */
-function markdownInputs(): string[] {
-  return [...markdownDirs.filter(existsSync).flatMap((dir) => listMarkdown(dir)), ...topLevelMarkdown.filter(existsSync)].filter((file) => {
-    if (SKIP_DIRS.some((dir) => file.startsWith(`${dir}/`))) return false;
-    if (!RETIE_SKIP_RE.test(readFileSync(file, "utf8"))) return true;
-    console.log(`${relative(REPO_ROOT, file)}  skipped (retie: skip)`);
-    return false;
-  });
-}
 
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   if (options.forms !== undefined) {
     if (!existsSync(options.forms)) throw new Error(`Forms map not found: ${options.forms}\nRun npm run forms -- --map REV first.`);
-    const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
-    await retieForms(
-      { mapPath: options.forms, write: options.write, force: options.force },
-      { markdownFiles: [...markdownInputs(), ...fixtureFiles], fixtureFiles, sourceFiles: sourceDirs.flatMap((dir) => listSource(dir)) },
-    );
+    await retieForms({ mapPath: options.forms, write: options.write, force: options.force }, formsRetieInputs());
     return;
   }
   if (!existsSync(options.mapPath)) {

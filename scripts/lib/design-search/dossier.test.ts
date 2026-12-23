@@ -7,7 +7,7 @@ import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { deadAnchors, deadPageLinks } from "../../lint-anchors.js";
 import type { BacktestEntry } from "./backtest.js";
-import type { BuildRecord, LearnerResult } from "./build-record.js";
+import type { BuildRecord, Landing, LearnerResult } from "./build-record.js";
 import type { Terms } from "./cost.js";
 import { fixtureDesign } from "./fixture-design.js";
 import { dossierMarkdown, dossierPath, DossierExistsError, nearbyLimits, touchedDecisions, writeDossier, type DossierInput, type DossierOptions } from "./dossier.js";
@@ -52,9 +52,17 @@ const OPTIONS: DossierOptions = {
   pinned: { rules: new Set(), jobs: [{ set: SET, job: "two", why: "a Claritish drop-in" }, { set: "other", job: "a", why: "elsewhere" }], forms: [{ form: "zob", why: "the name root" }] },
   space: () => [{ family: "fake", set: SET, cells: [closedCell, { ...closedCell, spelling: "zab", state: "live" }] }],
 };
+const LANDING: Landing = {
+  kind: "searched",
+  edits: [
+    { file: "src/grammar/forms/fake.ts", set: SET, job: "one", from: "zab", to: "zob", moves: [`${SET}.one`, "parser.OTHER.uno"] },
+    { file: "src/grammar/forms/fake.ts", set: SET, job: "two", from: "a", to: "e", letter: "form.letter.openVowel", moves: [`${SET}.two`] },
+  ],
+  respelled: { count: 40, files: 7, reviews: 1 },
+};
 const input = (record: BuildRecord, learner: DossierInput["learner"]): DossierInput => ({
   record,
-  examples: { count: 3, commands: ["node scripts/find.mjs --rewrite a", "node scripts/find.mjs --rewrite b"] },
+  landing: record.kind === "searched" ? LANDING : { kind: "structural", count: 3, commands: ["git diff a"] },
   learner,
   design: DESIGN,
   date: "2026-12-19",
@@ -84,9 +92,9 @@ describe("dossierMarkdown", () => {
 
   it("writes the sections in order and ends with the criteria unanswered", () => {
     const structural = dossierMarkdown(input(STRUCTURAL, LEARNER), OPTIONS);
-    const sections = ["## Problem", "## Sketch", "### Cost terms", "### Oracle", "### Doc examples", "### Decisions and limits", "### Draft", "### Simulated learner", "## Open questions"];
-    assert.deepEqual(headings(searched), ["# Design search: slots-1", ...sections]);
-    assert.deepEqual(headings(structural), ["# Design search: struct-1", ...sections]);
+    const sections = (landing: string) => ["## Problem", "## Sketch", "### Cost terms", "### Oracle", landing, "### Decisions and limits", "### Draft", "### Simulated learner", "## Open questions"];
+    assert.deepEqual(headings(searched), ["# Design search: slots-1", ...sections("### Landing")]);
+    assert.deepEqual(headings(structural), ["# Design search: struct-1", ...sections("### Doc examples")]);
     const criteria = featureCriteria().map((c) => `- [ ] ${c}`);
     assert.deepEqual(searched.trimEnd().split("\n").slice(-criteria.length), criteria);
     assert.match(structural, /Structural: branch `unit\/struct-1` \(worktree `tmp\/worktrees\/x`\), estimated \$2\.00, spent \$1\.50\./);
@@ -117,9 +125,35 @@ describe("dossierMarkdown", () => {
     assert.match(searched, /Searched: built in process/);
   });
 
-  it("gives the example count and the commands that rewrite them", () => {
-    const at = searched.indexOf("It respells 3 doc examples.");
-    assert.equal(searched.slice(at, searched.indexOf("### Decisions")), "It respells 3 doc examples.\n\n```sh\nnode scripts/find.mjs --rewrite a\nnode scripts/find.mjs --rewrite b\n```\n\n");
+  const section = (text: string, from: string) => text.slice(text.indexOf(from), text.indexOf("### Decisions"));
+
+  it("lands a searched move by the edit of each spelling root and the closed-form retie", () => {
+    assert.equal(
+      section(searched, "### Landing"),
+      [
+        "### Landing",
+        "",
+        "Edit each moved member where it is spelled, and commit the edits:",
+        "",
+        "- `src/grammar/forms/fake.ts`: `parser.FAKE`.`one`: `zab` → `zob`; moves with it: `parser.OTHER.uno`",
+        '- `src/grammar/forms/fake.ts`: `parser.FAKE`.`two`: `a` → `e`, written there as `same: "form.letter.openVowel"`: write `form: "e"` in its place',
+        "",
+        "Then [the closed-form retie](../../meta/procedures/retie.md#closed-forms) respells 40 places in 7 files: pages, fixtures, data, row witnesses and tests. It leaves 1 line to review by hand.",
+        "",
+        "```sh",
+        "npm run forms -- --map REV   # REV: the commit before the edits",
+        "npm run retie-docs -- --forms tmp/state/forms-map.json   # the dry run: read its lines",
+        "npm run retie-docs -- --forms tmp/state/forms-map.json --write",
+        "```",
+        "",
+        "",
+      ].join("\n"),
+    );
+    assert.doesNotMatch(searched, /find\.mjs/);
+  });
+
+  it("keeps a structural move's doc lines and the diff that holds them", () => {
+    assert.equal(section(dossierMarkdown(input(STRUCTURAL, LEARNER), OPTIONS), "### Doc examples"), "### Doc examples\n\nIt respells 3 doc examples.\n\n```sh\ngit diff a\n```\n\n");
   });
 
   it("passes the link check an idea file is held to", () => {

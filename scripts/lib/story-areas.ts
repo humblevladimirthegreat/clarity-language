@@ -60,6 +60,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "src/generated/",
     "scripts/convert-word*",
     "scripts/retie-docs*",
+    "scripts/lib/retie-*",
     "scripts/regloss-docs*",
     "scripts/grammar-*",
     "scripts/lib/grammar-*",

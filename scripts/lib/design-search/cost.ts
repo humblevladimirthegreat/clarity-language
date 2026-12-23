@@ -21,6 +21,7 @@ import { familyRuleCounts } from "./count-rows.js";
 import { departures, familyDimensions } from "./dimensions.js";
 import { familySets, searchedSets } from "./form-space.js";
 import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
+import { treeAlphabet } from "./letters.js";
 
 /** The terms a design is ranked by, in the order they are compared: the learner's three, then the speaker's. */
 export const RANKED_TERMS = ["exceptions", "rules", "inventory", "speaker"] as const;
@@ -119,21 +120,18 @@ export function applyCandidate(base: Design, candidate: Candidate): Design {
   return { files, inventory };
 }
 
-/** Syllables of a spelling: one per vowel letter, and one per `l` with no vowel beside it (the syllabic `l`). */
+/** Syllables of a spelling: one per vowel letter, and one per syllabic letter (`l`) with no vowel beside it. */
 export function syllables(form: string): number {
-  const vowel = (ch: string | undefined) => ch !== undefined && "aeiou".includes(ch);
-  let n = 0;
-  for (let k = 0; k < form.length; k++) if (vowel(form[k]) || (form[k] === "l" && !vowel(form[k - 1]) && !vowel(form[k + 1]))) n++;
-  return n;
+  const { isVowel, lettersOf, syllabic } = treeAlphabet();
+  const ls = lettersOf(form);
+  return ls.filter((l, k) => isVowel(l) || (l === syllabic && !isVowel(ls[k - 1]) && !isVowel(ls[k + 1]))).length;
 }
-
-/** A spelling as letters, `th` one letter. */
-const letters = (form: string): string[] => form.match(/th|./g) ?? [];
 
 /** Whether two spellings are one letter apart: one letter changed, added or dropped. */
 export function oneApart(a: string, b: string): boolean {
-  const x = letters(a);
-  const y = letters(b);
+  const { lettersOf } = treeAlphabet();
+  const x = lettersOf(a);
+  const y = lettersOf(b);
   if (Math.abs(x.length - y.length) > 1 || a === b) return false;
   let i = 0;
   while (i < x.length && i < y.length && x[i] === y[i]) i++;
@@ -142,18 +140,17 @@ export function oneApart(a: string, b: string): boolean {
 
 /** Consonant clusters in a spelling: two consonant letters in a row, `th` one letter. */
 export function clusters(form: string): number {
-  const ls = letters(form);
-  let n = 0;
-  for (let k = 1; k < ls.length; k++) if (!"aeiou".includes(ls[k]!) && !"aeiou".includes(ls[k - 1]!)) n++;
-  return n;
+  const { isVowel, lettersOf } = treeAlphabet();
+  return lettersOf(form).filter((l, k, ls) => k > 0 && !isVowel(l) && !isVowel(ls[k - 1])).length;
 }
 
 /** Every form a letter cheat sheet's tables write in backticks: a member spelled so is no new pairing. */
 export function letterSheetForms(): Set<string> {
   const forms = new Set<string>();
+  const { spells } = treeAlphabet();
   for (const block of loadParadigmBlocks()) {
     if (!LETTER_SHEETS.includes(block.sheet.replace(/^.*\//, ""))) continue;
-    for (const row of block.rows) for (const m of `${row.line ?? ""} ${row.lean}`.matchAll(/`-?([a-z]+)-?`/g)) forms.add(m[1]!);
+    for (const row of block.rows) for (const m of `${row.line ?? ""} ${row.lean}`.matchAll(/`-?([^`-]+)-?`/g)) if (spells(m[1]!)) forms.add(m[1]!);
   }
   return forms;
 }

@@ -345,7 +345,10 @@ Every paid step calls one guard, `guardSpend` in `scripts/lib/design-search/spen
 - the move in a sentence and the route that led to it;
 - each cost term before and after, the verdict (improvement or trade), and whether the move is robust;
 - the oracle's counts per verdict, the sweep's coverage, and the failure lines;
-- the doc examples it respells and the commands that rewrite them: for a searched move, the `find.mjs` count and one `--map … --write` command per traded member; for a structural one, the lines its worktree changes under `docs/grammar/`;
+- how it lands. A structural move gives the lines its worktree changes under `docs/grammar/` and the diff that holds them. A searched move (`scripts/lib/design-search/landing.ts`) gives:
+  - **the edits**: for each moved member, the file, set and job that spell it (its spelling root, `spellingRoot`), the old spelling and the new, and the members of other sets that move with it;
+  - **the commands**: `forms -- --map` and `retie-docs -- --forms`, by [closed forms](procedures/retie.md#closed-forms);
+  - **the count**: every place that retie would respell once the edits are in (pages, fixtures, data, row witnesses and tests), for every set the trade moves. It is the retie's own walk (`walkForms`) under the map the edits would give, so it leaves out the edits themselves;
 - the design decisions it touches (`touchedDecisions`: a backtest entry trading the same sets or rows, and a *closed* row naming a moved spelling or set) and the pins and *closed* cells near it (`nearbyLimits`);
 - the draft: the inventory change, the row change, and a structural move's branch and cost;
 - **the simulated learner** (`scripts/lib/design-search/learner.ts`), only with `--learner`. A model drafts the teaching paragraph and two examples that the [easy to use](feature-criteria.md#easy-to-use) criterion asks for. The fresh reader then predicts from that draft alone, with no reading path. The dossier gives the draft and the share of the candidate's witnesses that the reader gave as accepted sentences. The witnesses are the sweep's placements respelled, plus the candidate's own accept witnesses; a structural candidate has only its own. Without `--learner`, the section says it did not run;

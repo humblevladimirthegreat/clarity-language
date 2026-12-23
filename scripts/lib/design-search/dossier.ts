@@ -1,7 +1,7 @@
 /**
  * The dossier (docs/meta/design-search.md): one built candidate written as an idea file, per the ideas procedure
  * (docs/meta/procedures/ideas.md). It holds, in order, the move and its route, the cost terms before and after, the
- * oracle's counts, the doc examples it respells, the design decisions it touches and the limits near it, the draft, the
+ * oracle's counts, how it lands and what that respells, the design decisions it touches and the limits near it, the draft, the
  * simulated learner, and the feature criteria, unanswered. The dossier is where the tools stop: it writes the idea file
  * and nothing else, sets no priority and writes no epic.
  */
@@ -16,11 +16,13 @@ import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { githubSlug } from "../../lint-anchors.js";
 import { IDEAS_DIR } from "../plan-paths.js";
 import { DECISIONS_PAGE, readBacktest, type BacktestEntry } from "./backtest.js";
-import type { BuildRecord, ExampleRewrite, LearnerResult } from "./build-record.js";
+import type { BuildRecord, Landing, LearnerResult } from "./build-record.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Candidate, type Design } from "./cost.js";
 import { CRITERIA_PAGE, featureCriteria } from "./feature.js";
 import { familySets, familySpace, setsNamed, type SetSpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
+import type { LandingEdit } from "./landing.js";
+import { bareWord } from "./letters.js";
 import { VERDICTS } from "./oracle.js";
 import { readPins, resolvePins, type Pinned } from "./pins.js";
 
@@ -32,8 +34,8 @@ export function dossierPath(record: BuildRecord, root = REPO_ROOT): string {
   return join(root, DOSSIER_DIR, `design-search-${record.id}.md`);
 }
 
-/** What the dossier is written from: the build's record, the examples it respells, the learner's run or why it did not run, the base design, and the date. */
-export type DossierInput = { record: BuildRecord; examples: ExampleRewrite; learner: LearnerResult | { notRun: string }; design: Design; date: string };
+/** What the dossier is written from: the build's record, how it lands, the learner's run or why it did not run, the base design, and the date. */
+export type DossierInput = { record: BuildRecord; landing: Landing; learner: LearnerResult | { notRun: string }; design: Design; date: string };
 
 /** A link from the ideas folder to a page under `docs/`. */
 const fromIdeas = (page: string, id?: string): string => `${relative(DOSSIER_DIR, page)}${id ? `#${id}` : ""}`;
@@ -64,7 +66,7 @@ function headingAnchor(page: string, title: string): string | undefined {
   return undefined;
 }
 
-const words = (r: Reject): string[] => (typeof r === "string" ? r : r.text).split(/\s+/).map((w) => w.replace(/^[^a-z]+|[^a-z]+$/g, ""));
+const words = (r: Reject): string[] => (typeof r === "string" ? r : r.text).split(/\s+/).map(bareWord);
 
 export type DecisionOptions = { backtest?: readonly BacktestEntry[]; decisionsPage?: string };
 
@@ -155,6 +157,38 @@ function oracleLines(record: BuildRecord): string[] {
   ];
 }
 
+/** The closed-form retie's commands, as docs/meta/procedures/retie.md#closed-forms gives them. */
+const RETIE_COMMANDS = [
+  "npm run forms -- --map REV   # REV: the commit before the edits",
+  "npm run retie-docs -- --forms tmp/state/forms-map.json   # the dry run: read its lines",
+  "npm run retie-docs -- --forms tmp/state/forms-map.json --write",
+];
+
+const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+function editLine(e: LandingEdit): string {
+  const letter = e.letter ? `, written there as \`same: "${e.letter}"\`: write \`form: "${e.to}"\` in its place` : "";
+  const along = e.moves.filter((ref) => ref !== `${e.set}.${e.job}`);
+  return `\`${e.file}\`: \`${e.set}\`.\`${e.job}\`: \`${e.from}\` → \`${e.to}\`${letter}${along.length ? `; moves with it: ${along.map((ref) => `\`${ref}\``).join(", ")}` : ""}`;
+}
+
+function landingLines(landing: Landing): string[] {
+  if (landing.kind === "structural") return ["### Doc examples", "", `It respells ${plural(landing.count, "doc example")}.`, "", ...(landing.commands.length ? fence("sh", landing.commands) : ["Commands: none"])];
+  if (landing.edits.length === 0) return ["### Landing", "", "It moves no spelling, so there is no inventory edit and nothing to retie."];
+  const { count, files, reviews } = landing.respelled;
+  return [
+    "### Landing",
+    "",
+    "Edit each moved member where it is spelled, and commit the edits:",
+    "",
+    ...list(landing.edits.map(editLine)),
+    "",
+    `Then [the closed-form retie](${fromIdeas("docs/meta/procedures/retie.md", "closed-forms")}) respells ${plural(count, "place")} in ${plural(files, "file")}: pages, fixtures, data, row witnesses and tests. It leaves ${plural(reviews, "line")} to review by hand.`,
+    "",
+    ...fence("sh", RETIE_COMMANDS),
+  ];
+}
+
 function draftLines(record: BuildRecord, design: Design): string[] {
   const c = record.candidate;
   const inventory = Object.entries(c.trade ?? {}).flatMap(([set, byJob]) => Object.entries(byJob).map(([job, form]) => `\`${set}\`.\`${job}\`: \`${baseSpelling(design, set, job)}\` → \`${form}\``));
@@ -196,9 +230,9 @@ function learnerLines(learner: DossierInput["learner"]): string[] {
 
 export type DossierOptions = DecisionOptions & LimitOptions;
 
-/** The dossier's whole idea file: the header lines, then the move, the terms, the oracle, the examples, the decisions and limits, the draft, the learner, and the feature criteria last. */
+/** The dossier's whole idea file: the header lines, then the move, the terms, the oracle, the landing, the decisions and limits, the draft, the learner, and the feature criteria last. */
 export function dossierMarkdown(input: DossierInput, options: DossierOptions = {}): string {
-  const { record, examples, design } = input;
+  const { record, landing, design } = input;
   const lines = [
     `# Design search: ${record.id}`,
     "",
@@ -222,11 +256,7 @@ export function dossierMarkdown(input: DossierInput, options: DossierOptions = {
     "",
     ...oracleLines(record),
     "",
-    "### Doc examples",
-    "",
-    `It respells ${examples.count} doc example${examples.count === 1 ? "" : "s"}.`,
-    "",
-    ...(examples.commands.length ? fence("sh", examples.commands) : ["Commands: none"]),
+    ...landingLines(landing),
     "",
     "### Decisions and limits",
     "",

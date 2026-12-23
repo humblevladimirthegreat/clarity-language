@@ -75,7 +75,7 @@ export function parseSpec(text: string, file: string): FeatureSpec {
       else problems.push(`line ${i + 1}: a "- " line outside examples:`);
       continue;
     }
-    const m = /^([a-z]+):\s*(.*)$/.exec(line);
+    const m = /^(\p{Ll}+):\s*(.*)$/u.exec(line);
     if (!m) {
       problems.push(`line ${i + 1}: not a "key: value" line or a "- " example: ${line}`);
       continue;
@@ -151,12 +151,14 @@ export type Candidate = { ageben: string; sections: string[] };
 /** A form the helper gives is a whole sentence: it ends in `.`, `?` or `!` and is no pattern (` / `, ` + `, a bare piece). */
 const isSentence = (form: string): boolean => /[.?!]$/.test(form) && !/ \/ | \+ /.test(form) && !/^[-/]/.test(form);
 
+const ENGLISH_ARTICLES: ReadonlySet<string> = new Set("a an the".split(" "));
+
 /** An English sentence's words, lowercase, with no article. */
 const englishWords = (s: string): string[] =>
   s
     .toLowerCase()
-    .split(/[^a-z0-9']+/)
-    .filter((w) => w && !["a", "an", "the"].includes(w));
+    .split(/[^\p{Ll}\d']+/u)
+    .filter((w) => w && !ENGLISH_ARTICLES.has(w));
 
 /** Whether a doc example's English says every word of the analysed English (*Thank you.* in *Thank you, that meant a lot to me.*). */
 const saysAll = (example: string, english: string): boolean => {
@@ -321,7 +323,7 @@ export function fillTargets(inputs: readonly MoveInput[], spec: FeatureSpec, not
         const tuple = spec.values.length ? specTuple(p, spec.values) : undefined;
         if (tuple === undefined) continue;
         if (p.names[tuple] !== undefined) notes.push(`${set} already spells ${tuple} as ${p.names[tuple]}: no fill`);
-        else tupled.push({ family, set, tuple, job: tuple.split(" + ").every((id) => /^[A-Za-z]*$/.test(id)) ? tuple.split(" + ").join("") || job : job });
+        else tupled.push({ family, set, tuple, job: tuple.split(" + ").every((id) => /^\p{L}*$/u.test(id)) ? tuple.split(" + ").join("") || job : job });
       }
     }
   }
@@ -367,7 +369,7 @@ export async function runFeature(spec: FeatureSpec, options: FeatureOptions = {}
   const cost = designCost(design, table);
   const inputs = chosen.map((d) => familyInput([d.family], { design, table, cost }));
   const targets = fillTargets(inputs, spec, notes);
-  notes.push(`fill and eviction: searched ${targets.length} set${targets.length === 1 ? "" : "s"} of ${chosen.length} famil${chosen.length === 1 ? "y" : "ies"}${targets.some((t) => t.tuple) ? ", each at the tuple the values give" : ", the job unpredicted"}`);
+  notes.push(`fill and eviction: searched ${targets.length} set${targets.length === 1 ? "" : "s"} of ${chosen.length} ${chosen.length === 1 ? "family" : "families"}${targets.some((t) => t.tuple) ? ", each at the tuple the values give" : ", the job unpredicted"}`);
   for (const target of targets) {
     const base = inputs.find((i) => i.families[0] === target.family)!;
     const fill = { set: target.set, job: target.job, rate: thousandth(rate.rate), ...(target.tuple !== undefined ? { tuple: target.tuple } : {}) };
