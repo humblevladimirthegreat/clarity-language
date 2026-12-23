@@ -1,6 +1,6 @@
 /**
- * The runner UI page's controls: the settings inputs (the checkboxes and the standing keys a run seldom changes folded
- * under **Show more**), the stop, reload and stop-after buttons, **Pause all now**, Start and Resume, and the **At next
+ * The runner UI page's controls: the settings inputs (the standing keys a run seldom changes folded
+ * under **Show more**, **auto-reload** beside **Reload**), the stop, reload and stop-after buttons, **Pause all now**, Start and Resume, and the **At next
  * reload** command, refreshed from each status poll; `page.ts` wires their events.
  */
 import { statusStopNotes } from "./status-panel.ts";
@@ -20,6 +20,7 @@ const skipRetroInput = byId<HTMLInputElement>("skip-retro");
 const transportSelect = byId<HTMLSelectElement>("transport");
 const modelOverridesInput = byId<HTMLInputElement>("model-overrides");
 const haltOnParkInput = byId<HTMLInputElement>("halt-on-park");
+const autoReloadInput = byId<HTMLInputElement>("auto-reload");
 const stopAtInput = byId<HTMLInputElement>("stop-at");
 const phaseCapInput = byId<HTMLInputElement>("phase-cap");
 const contextThresholdInput = byId<HTMLInputElement>("context-threshold");
@@ -46,6 +47,7 @@ export const settingsInputs: Record<SettingsField, HTMLInputElement | HTMLSelect
   transport: transportSelect,
   modelOverrides: modelOverridesInput,
   haltOnPark: haltOnParkInput,
+  autoReload: autoReloadInput,
   stopAt: stopAtInput,
   phaseCap: phaseCapInput,
   contextThreshold: contextThresholdInput,

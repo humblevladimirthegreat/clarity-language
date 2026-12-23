@@ -1441,6 +1441,7 @@ describe("runner-ui page", () => {
     assert.deepEqual(settingsBody("modelOverrides", typed("opus=fable sonnet=haiku")), { modelOverrides: "opus=fable sonnet=haiku" }, "D5: the field's pairs go to the server's parser as typed");
     assert.deepEqual(settingsBody("modelOverrides", typed("  ")), { modelOverrides: null }, "D5: an emptied field clears the map");
     assert.deepEqual(settingsBody("haltOnPark", typed("", true)), { haltOnPark: true });
+    assert.deepEqual([settingsBody("autoReload", typed("", true)), settingsBody("autoReload", typed(""))], [{ autoReload: true }, { autoReload: false }]);
     assert.deepEqual(settingsBody("phaseCap", typed("4")), { phaseCap: 4 });
     assert.deepEqual(settingsBody("cloudCap", typed("2")), { cloudCap: 2 });
     assert.deepEqual(settingsBody("cloudCap", typed("")), { cloudCap: null }, "an emptied cloudCap clears it, which reads as 0");
@@ -1463,6 +1464,7 @@ describe("runner-ui page", () => {
       transport: typed("session"),
       modelOverrides: typed("opus=fable sonnet=haiku"),
       haltOnPark: typed(""),
+      autoReload: typed(""),
       stopAt: typed(""),
       phaseCap: typed(""),
       contextThreshold: typed(""),
@@ -1473,6 +1475,7 @@ describe("runner-ui page", () => {
     const editing = refreshedInputs(settings, new Set(["ceiling"] as const));
     assert.deepEqual([...editing.keys()], SETTINGS_FIELDS.filter((f) => f !== "ceiling"), "the input being edited is left alone, the others refresh");
     assert.deepEqual(refreshedInputs({ ...settings, haltOnPark: true }, new Set()).get("haltOnPark"), { value: "", checked: true }, "the checkbox shows the file's haltOnPark");
+    assert.deepEqual(refreshedInputs({ ...settings, autoReload: true }, new Set()).get("autoReload"), typed("", true), "the checkbox shows the stored autoReload");
     assert.deepEqual(refreshedInputs({ ...settings, prioritize: "largest" }, new Set()).get("prioritize"), typed("largest"), "the select shows the file's prioritize");
     assert.deepEqual(refreshedInputs({ ...settings, modelOverrides: null }, new Set()).get("modelOverrides"), typed(""), "D5: no map shows an empty field");
     const none = refreshedInputs(null, new Set());

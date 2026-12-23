@@ -1,5 +1,5 @@
 // The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
-// the model overrides, halt on park, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
+// the model overrides, halt on park, the automatic reload, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
 // and after a story, the story to take next, the transport its agents are launched by, and an end at once of the steps a lowered parallel owes). The backlog's store holds them, one row per key; this module is their
 // shape, defaults, refusals and the pure changes the store's settings commands make (`runner-settings-commands.ts`).
@@ -87,6 +87,8 @@ export type QueueSettings = {
   modelOverrides: ModelOverrides;
   /** Whether a story that parks ends the run: no new story starts, the others finish, and the runner exits 3; false when the settings leave it out. */
   haltOnPark: boolean;
+  /** Whether a change to the runner's own code on `main` since its launch reloads it as `reload` does (`QueueRun.codeChanged`); false when the settings leave it out. */
+  autoReload: boolean;
   /** How many phases a story may run before it parks with its handoff for the user; `DEFAULT_PHASE_CAP` when the settings leave it out. */
   phaseCap: number;
   /**
@@ -156,7 +158,7 @@ export function isCloudCap(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_CLOUD_CAP;
 }
 
-export const NO_STANDING: StandingKeys = { parallel: null, modelOverrides: null, haltOnPark: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null, cloudCap: null };
+export const NO_STANDING: StandingKeys = { parallel: null, modelOverrides: null, haltOnPark: null, autoReload: null, phaseCap: null, contextThreshold: null, prioritize: null, focusEpic: null, cloudCap: null };
 
 /** The model overrides: an alias to the alias it runs on (`resolveModel`), both aliases of the registry. */
 export type ModelOverrides = Readonly<Record<string, string>>;
@@ -217,6 +219,7 @@ export function standingOf(keys: StandingKeys): QueueSettings {
     parallel: keys.parallel ?? DEFAULT_PARALLEL,
     modelOverrides: overridesOf(keys),
     haltOnPark: keys.haltOnPark ?? false,
+    autoReload: keys.autoReload ?? false,
     phaseCap: keys.phaseCap ?? DEFAULT_PHASE_CAP,
     contextThreshold: keys.contextThreshold ?? DEFAULT_CONTEXT_THRESHOLD,
     prioritize: keys.prioritize,
@@ -247,8 +250,8 @@ function isIsoTimestamp(text: string): boolean {
 
 /** The standing keys of `settings` alone. */
 export function standingKeys(settings: StandingKeys): StandingKeys {
-  const { parallel, modelOverrides, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap } = settings;
-  return { parallel, modelOverrides, haltOnPark, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap };
+  const { parallel, modelOverrides, haltOnPark, autoReload, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap } = settings;
+  return { parallel, modelOverrides, haltOnPark, autoReload, phaseCap, contextThreshold, prioritize, focusEpic, cloudCap };
 }
 
 /**
@@ -307,6 +310,7 @@ export const settingsSchema = z.object({
   parallel: orNull(z.literal(PARALLEL_VALUES)),
   modelOverrides: orNull(z.record(z.string(), z.string()).refine((map) => Object.entries(map).every(([from, to]) => modelOverrideRefusal(from, to) === null))),
   haltOnPark: orNull(z.boolean()),
+  autoReload: orNull(z.boolean()),
   phaseCap: orNull(z.number().int().min(1)),
   contextThreshold: orNull(z.number().int().min(MIN_CONTEXT_THRESHOLD).max(MAX_CONTEXT_THRESHOLD)),
   prioritize: orNull(z.enum(PRIORITIZE_ORDERS)),
@@ -338,6 +342,7 @@ const SETTINGS_REFUSALS: Record<SettingKey, (value: unknown) => string> = {
   parallel: parallelRefusal,
   modelOverrides: modelOverridesRefusal,
   haltOnPark: () => "haltOnPark must be null, true or false",
+  autoReload: () => "autoReload must be null, true or false",
   phaseCap: () => "phaseCap must be null or a whole number, at least 1",
   contextThreshold: () => `contextThreshold must be null or a whole number of thousands of tokens, from ${MIN_CONTEXT_THRESHOLD} to ${MAX_CONTEXT_THRESHOLD}`,
   prioritize: () => `prioritize must be null, ${PRIORITIZE_ORDERS.slice(0, -1).map((o) => `"${o}"`).join(", ")} or "${PRIORITIZE_ORDERS.at(-1)}"`,
@@ -450,6 +455,7 @@ export function launchSettings(existing: RunnerSettings | null, flags: LaunchFla
     parallel: flags.parallel ?? existing?.parallel ?? null,
     modelOverrides: launchOverrides(existing?.modelOverrides, flags.modelOverrides),
     haltOnPark: existing?.haltOnPark ?? null,
+    autoReload: existing?.autoReload ?? null,
     phaseCap: existing?.phaseCap ?? null,
     contextThreshold: existing?.contextThreshold ?? null,
     prioritize: existing?.prioritize ?? null,
@@ -520,7 +526,7 @@ export function limitsLine(limits: RunLimits, fallback: number | null = null): s
 
 /**
  * One line for the log and `--status`: `parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)`,
- * and `, modelOverrides FROM=TO …` (the stored map's pairs), `, haltOnPark on`, `, prioritize largest`,
+ * and `, modelOverrides FROM=TO …` (the stored map's pairs), `, haltOnPark on`, `, autoReload on`, `, prioritize largest`,
  * `, focus <epic>` and `, cloudCap N` (above 0) end the line when those keys are set.
  */
 export function standingLine(keys: StandingKeys): string {
@@ -528,5 +534,5 @@ export function standingLine(keys: StandingKeys): string {
   const dflt = (key: keyof StandingKeys) => (keys[key] === null ? " (default)" : "");
   const counts = `phaseCap ${s.phaseCap}${dflt("phaseCap")}, contextThreshold ${s.contextThreshold}${dflt("contextThreshold")}`;
   const overrides = keys.modelOverrides && Object.keys(keys.modelOverrides).length ? `, modelOverrides ${modelOverridesText(keys.modelOverrides)}` : "";
-  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${overrides}${s.haltOnPark ? ", haltOnPark on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}${s.cloudCap > 0 ? `, cloudCap ${s.cloudCap}` : ""}`;
+  return `parallel ${s.parallel}${dflt("parallel")}, ${counts}${overrides}${s.haltOnPark ? ", haltOnPark on" : ""}${s.autoReload ? ", autoReload on" : ""}${s.prioritize !== null ? `, prioritize ${s.prioritize}` : ""}${s.focusEpic !== null ? `, focus ${s.focusEpic}` : ""}${s.cloudCap > 0 ? `, cloudCap ${s.cloudCap}` : ""}`;
 }

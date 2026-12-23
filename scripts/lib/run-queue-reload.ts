@@ -1,7 +1,8 @@
 // When the runner reloads after a story (`queues.md#reload`): the runner's own code, as the closure
 // of relative imports from `scripts/run-queue.ts`, the reload a flagged story asks for in the settings on its merge,
 // the reload a merge forces when it raises the backlog store's version above the runner's own, and the code change a
-// story without the flag skips instead: a code change alone never reloads the runner.
+// story without the flag skips instead: a code change alone reloads the runner only with the standing key `autoReload`
+// on, which `QueueRun` reads against the files changed on `main` since launch (`changedSinceLaunch`).
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
@@ -91,7 +92,7 @@ export type StoreVersions = { own: number; merged: number };
 /**
  * Whether a merged story reloads the runner, and why. Two things reload it: the story's `"reload": true` (`flag`),
  * and a merged `main` whose store version is above the runner's own (`store.merged > store.own`), whatever the flag
- * says. A code change alone never does, at any `parallel`, and neither does an equal or a lower store version, or no
+ * says. A code change alone never does here, at any `parallel` (`autoReload` is `QueueRun.codeChanged`'s), and neither does an equal or a lower store version, or no
  * `store` at all. On a reload, `reason` is `story flag`, `store version N above the runner's M`, or both joined by
  * `; `, plus `; the merge changed <files>` when the merge's `changed` files include any of the runner's `code`
  * (sorted, five named and the rest counted), and `skipped` is empty. With no reload, `reason` is null and `skipped`
@@ -107,14 +108,56 @@ export function reloadDecision(flag: boolean, changed: string[], code: ReadonlyS
   return { reason: why.join("; "), skipped: [] };
 }
 
-/** The log line for a code change `id` merged that did not reload the runner (`reloadDecision`). */
-export function skipLine(id: string, files: string[]): string {
+/**
+ * The files changed on `main` in `root` since this call, which the runner makes at launch: a reader that compares the
+ * commit `HEAD` held then with the one it holds now, whatever landed between (a run's merge, a session's), with
+ * uncommitted edits left out. The diff is read again only once `HEAD` moves. A `HEAD` or a diff that does not read
+ * counts as no change, logged once for each reason.
+ */
+export function changedSinceLaunch(root: string, git: GitRun, gitRaw: GitRun, log: (line: string) => void): () => string[] {
+  const logged = new Set<string>();
+  const unread = (why: string): null => {
+    if (!logged.has(why)) log(`run-queue: the code changed on main since launch is unread (${why}); no automatic reload for it`);
+    logged.add(why);
+    return null;
+  };
+  const headNow = (): string | null => {
+    const head = git(root, "rev-parse", "HEAD");
+    return head.ok && head.out.trim() ? head.out.trim() : unread(`git rev-parse HEAD failed: ${head.out.trim()}`);
+  };
+  const launch = headNow();
+  let last: { head: string | null; files: string[] } = { head: launch, files: [] };
+  return () => {
+    if (launch === null) return [];
+    const head = headNow();
+    if (head === null) return [];
+    if (head !== last.head) {
+      try {
+        last = { head, files: changedFiles(root, [launch, head], gitRaw) };
+        // fallback: an unread diff is logged and reloads nothing; the Reload button and --reload still do
+      } catch (e) {
+        unread((e as Error).message);
+        last = { head, files: [] };
+      }
+    }
+    return last.files;
+  };
+}
+
+/** Why the runner reloads by itself with `autoReload` on: the runner `files` changed on `main` since launch. */
+export function autoReloadLine(files: string[]): string {
+  return `autoReload is on and the runner's code changed on main since launch (${nameFiles(files)})`;
+}
+
+/** The log line for a code change `id` merged that asked for no reload (`reloadDecision`); with `auto` (`autoReload` on), the runner reloads all the same. */
+export function skipLine(id: string, files: string[], auto = false): string {
+  if (auto) return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); autoReload is on, so the runner reloads at its next phase or story`;
   return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
 }
 
-/** The stale-code note `--status` and the runner UI show: the first merge `by` that skipped a reload, and the files so far. */
-export function staleLine(by: string, files: string[]): string {
-  return `runner code changed since launch (by ${by}: ${nameFiles(files)}); reload to pick it up`;
+/** The stale-code note `--status` and the runner UI show: the first merge `by` that skipped a reload, and the files so far; with `auto` (`autoReload` on), that the runner reloads by itself. */
+export function staleLine(by: string, files: string[], auto = false): string {
+  return `runner code changed since launch (by ${by}: ${nameFiles(files)}); ${auto ? "autoReload picks it up at the next phase or story" : "reload to pick it up"}`;
 }
 
 /**
@@ -122,8 +165,8 @@ export function staleLine(by: string, files: string[]): string {
  * (`queues.md#reload`): its `"reload": true` only, sent by the process that merged it (`tr.writer`:
  * the runner, the cloud watcher or a `--session` landing) with the reason `story flag: <id>`. The store holds no settings
  * before the runner's first launch, so there is no runner to reload then: the refusal is logged. A merge commit whose
- * diff touches the runner's code does not reload by itself, at any `parallel`: it is logged and noted in the lock as
- * stale code. Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the
+ * diff touches the runner's code asks for no reload here, at any `parallel`: it is logged and noted in the lock as
+ * stale code, and with `autoReload` on the runner reloads on it at its next read of the settings (`QueueRun.codeChanged`). Read right after the merge, before `fold-run-state` moves `HEAD`; a diff it cannot read leaves the
  * flag's reason without the files.
  *
  * A merge that leaves `main` with a backlog store version above the one this process loaded reloads the runner too,
@@ -146,7 +189,7 @@ export function reloadCheck(tr: QueueRun, id: string): void {
   const flag = tr.get(id).spec.reload === true;
   const { reason, skipped } = reloadDecision(flag, files, tr.runnerFiles, mergedStoreVersions(tr, id, head.ok ? sha : ""));
   if (skipped.length) {
-    tr.deps.log(skipLine(id, skipped));
+    tr.deps.log(skipLine(id, skipped, tr.settings.autoReload));
     tr.deps.staleCode(id, skipped);
   }
   if (reason === null) return;

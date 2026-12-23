@@ -535,7 +535,7 @@ const decideSchema = z
 const ACTION_SCHEMAS = {
   /**
    * The run keys `ceiling`, `stories`, `skipRetro`, `transport` and `stopAt` (an ISO timestamp) and the standing keys `parallel`,
-   * `prioritize`, `modelOverrides`, `haltOnPark`, `phaseCap`, `contextThreshold` and `cloudCap`: an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
+   * `prioritize`, `modelOverrides`, `haltOnPark`, `autoReload`, `phaseCap`, `contextThreshold` and `cloudCap`: an absent key keeps the stored value and `null` clears it. Each is taken as given: the store
    * checks the values and names a bad one (a 409). `modelOverrides` is the page's field, `FROM=TO` pairs separated by
    * spaces (blank for none), which the server parses pair by pair as the run-queue flags do, refusing the first bad one.
    */
@@ -549,6 +549,7 @@ const ACTION_SCHEMAS = {
     prioritize: z.unknown().optional(),
     modelOverrides: z.string({ error: "modelOverrides must be FROM=TO pairs separated by spaces, or null to clear it" }).nullable().optional(),
     haltOnPark: z.unknown().optional(),
+    autoReload: z.unknown().optional(),
     phaseCap: z.unknown().optional(),
     contextThreshold: z.unknown().optional(),
     cloudCap: z.unknown().optional(),

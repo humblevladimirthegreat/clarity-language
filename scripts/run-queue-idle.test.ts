@@ -25,6 +25,21 @@ async function poll(w: World): Promise<void> {
 }
 
 describe("run-queue: idling (queues.md#starting-stopping-resuming)", () => {
+  it("goes on idling when the runner's code changes on main with autoReload off, or another file with it on", async () => {
+    for (const [autoReload, file] of [[false, "scripts/run-queue.ts"], [true, "docs/x.md"]] as const) {
+      const w = idleWorld();
+      w.limits = limitsOf({ ceiling: 98 }, { autoReload });
+      const run = new QueueRun(w.deps, { resume: false }).run();
+      await until(() => w.idleMarks.length > 0);
+      w.mainChanges = [file];
+      await poll(w);
+      assert.ok(await pending(run), `${file}, autoReload ${autoReload}`);
+      w.limits = limitsOf({ ceiling: 98, stories: 0 });
+      w.tickNow();
+      assert.equal(await run, 0);
+    }
+  });
+
   it("idles, saying why, on each row of the idle table, where the runner once exited", async () => {
     const cases: { name: string; make(): World; reason: string; line?: string }[] = [
       { name: "no open story", make: () => world([]), reason: "no open story", line: "run-queue: the backlog is done, no open story" },
@@ -94,11 +109,20 @@ describe("run-queue: idling (queues.md#starting-stopping-resuming)", () => {
     assert.deepEqual(w.idleMarks, ["no ready story", "every story left is paused", "-", "no open story", "-"]);
   });
 
-  it("ends the idle run at its next poll on each exits row: stories 0, a passed stopAt, a pending reload and a raised store version", async () => {
+  it("ends the idle run at its next poll on each exits row: stories 0, a passed stopAt, a pending reload, an automatic one and a raised store version", async () => {
     const cases: { name: string; act(w: World): void; exit: number; line: string }[] = [
       { name: "stories 0", act: (w) => (w.limits = limitsOf({ ceiling: 98, stories: 0 })), exit: 0, line: "run-queue: the run was stopped on request (stories 0 in the settings), 0 stories merged" },
       { name: "a passed stopAt", act: (w) => (w.limits = limitsOf({ ceiling: 98, stopAt: "2026-12-04T00:00:00.000Z" })), exit: 0, line: "run-queue: stop at 2026-12-04T00:00:00.000Z passed" },
       { name: "a pending reload", act: (w) => (w.limits = limitsOf({ ceiling: 98, reload: true })), exit: RELOAD_EXIT, line: "run-queue: reload asked by unknown (no reason recorded); starting again" },
+      {
+        name: "the runner's code changed on main with autoReload on",
+        act: (w) => {
+          w.mainChanges = ["docs/x.md", "scripts/run-queue.ts"];
+          w.limits = limitsOf({ ceiling: 98 }, { autoReload: true });
+        },
+        exit: RELOAD_EXIT,
+        line: "run-queue: autoReload is on and the runner's code changed on main since launch (scripts/run-queue.ts); starting again",
+      },
       {
         name: "a raised store version",
         act: (w) => (w.gitHook = (_cwd, args) => (args[0] === "show" && args[1] === `HEAD:${STORE_VERSION_FILE}` ? { ok: true, out: `{ "version": ${OWN_STORE_VERSION! + 1} }\n` } : null)),

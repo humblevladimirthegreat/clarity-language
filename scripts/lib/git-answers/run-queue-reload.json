@@ -1,0 +1,134 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "4d3d1911fea2b6e3",
+  "scenes": {
+    "sinceLaunch": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "a.ts": "export const a = 1;\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "78758747bcc333009ee11d4196c1f6aa059d9a61",
+          "tree": "03f0713607e6d06c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "78758747bcc333009ee11d4196c1f6aa059d9a61",
+          "tree": "03f0713607e6d06c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "78758747bcc333009ee11d4196c1f6aa059d9a61",
+          "tree": "ba8f01583b4f1c63"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-qam",
+            "change"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ba8f01583b4f1c63"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "131b0cbeca02a3ebaba56c854305942a96ad06bd",
+          "tree": "ba8f01583b4f1c63"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "78758747bcc333009ee11d4196c1f6aa059d9a61",
+            "131b0cbeca02a3ebaba56c854305942a96ad06bd"
+          ],
+          "ok": true,
+          "out": "a.ts\u0000",
+          "tree": "ba8f01583b4f1c63"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "131b0cbeca02a3ebaba56c854305942a96ad06bd",
+          "tree": "ba8f01583b4f1c63"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-qam",
+            "take it back"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "03f0713607e6d06c"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "54bf75a3810fc1eb763e6a6bce634b43471e148c",
+          "tree": "03f0713607e6d06c"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "78758747bcc333009ee11d4196c1f6aa059d9a61",
+            "54bf75a3810fc1eb763e6a6bce634b43471e148c"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "03f0713607e6d06c"
+        }
+      ]
+    }
+  }
+}

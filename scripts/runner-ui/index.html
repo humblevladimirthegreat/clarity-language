@@ -32,6 +32,7 @@
             </div>
             <div class="control-row">
               <button type="button" id="reload" data-writes aria-pressed="false">Reload</button>
+              <label title="Reload the runner by itself, at its next phase or story, whenever a commit on main changes its own code. Uncommitted edits do not count"><input id="auto-reload" data-writes type="checkbox" /> auto-reload</label>
               <label id="stop-at-label" class="stop-at-label" title="Start no new story from the next time this time of day comes round, in this browser's local time; clear it to remove the stop"><span id="stop-at-word">stop at</span> <input id="stop-at" data-writes type="time" /></label>
               <button type="button" id="stop-after-mark" data-writes class="stop-after-mark" aria-pressed="true" hidden></button>
               <button type="button" id="start" data-writes hidden>Start</button>

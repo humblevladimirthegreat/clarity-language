@@ -11,7 +11,9 @@ import { ownSettings } from "./run-queue-deps.ts";
 import { putStory, storyOf, world } from "./run-queue-world.ts";
 import { pendingReload, storedSettings } from "./runner-settings-store.ts";
 import { gitFail, mockGit } from "./git-mock.ts";
-import { OWN_STORE_VERSION, STORE_VERSION_FILE, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeRaised, storeVersionOf } from "./run-queue-reload.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/run-queue-reload.ts";
+import { OWN_STORE_VERSION, STORE_VERSION_FILE, changedSinceLaunch, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeRaised, storeVersionOf } from "./run-queue-reload.ts";
 
 describe("run-queue reload", () => {
   it("lists the runner's code as the closure of its relative imports", () => {
@@ -77,6 +79,29 @@ describe("run-queue reload", () => {
       "run-queue: s1 changed the runner's code (a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)",
     );
     assert.equal(staleLine("s1", files), "runner code changed since launch (by s1: a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); reload to pick it up");
+    assert.equal(skipLine("s1", ["a.ts"], true), "run-queue: s1 changed the runner's code (a.ts); autoReload is on, so the runner reloads at its next phase or story");
+    assert.equal(staleLine("s1", ["a.ts"], true), "runner code changed since launch (by s1: a.ts); autoReload picks it up at the next phase or story");
+  });
+
+  it("gives the files committed on main since launch, not an uncommitted edit nor a change taken back, with one diff for each HEAD", () => {
+    const { result } = replay(SCENES, "sinceLaunch");
+    assert.deepEqual(result, { launch: [], uncommitted: [], committed: [["a.ts"], ["a.ts"]], takenBack: [], diffs: 2, logged: [] });
+  });
+
+  it("counts an unread HEAD or diff as no change, logged once", () => {
+    // mockGit: a scene's repo always has a HEAD, and the diff of two of its commits always reads
+    const logged: string[] = [];
+    const log = (line: string): void => void logged.push(line);
+    const noHead = changedSinceLaunch("/repo", mockGit({ "rev-parse HEAD": gitFail("fatal: no HEAD\n") }), mockGit(), log);
+    assert.deepEqual([noHead(), noHead()], [[], []]);
+    assert.deepEqual(logged, ["run-queue: the code changed on main since launch is unread (git rev-parse HEAD failed: fatal: no HEAD); no automatic reload for it"]);
+    logged.length = 0;
+    let head = "aaa";
+    const noDiff = changedSinceLaunch("/repo", mockGit({ "rev-parse HEAD": () => head }), mockGit({ diff: gitFail("fatal: bad object\n") }), log);
+    head = "bbb";
+    assert.deepEqual([noDiff(), noDiff()], [[], []]);
+    assert.equal(logged.length, 1);
+    assert.match(logged[0]!, /bad object.*; no automatic reload for it$/s);
   });
 });
 

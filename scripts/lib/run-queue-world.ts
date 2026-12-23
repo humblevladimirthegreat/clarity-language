@@ -49,6 +49,7 @@ export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
     parallel: 1,
     modelOverrides: {},
     haltOnPark: false,
+    autoReload: false,
     phaseCap: 6,
     contextThreshold: 300,
     prioritize: null,
@@ -252,6 +253,8 @@ export type World = {
   stepMarks: string[];
   /** Each stale-code note the run reported, `<id> <files joined by ,>`. */
   staleMarks: string[];
+  /** The files changed on `main` since launch, as `changedSinceLaunch` gives them; a test sets them. */
+  mainChanges: string[];
   /** Each phase start the run reported, `<id> new`, or `<id> keep` for a rest phase. */
   phaseMarks: string[];
   /** Each merge-lock wait the run reported, `<id> wait`, `-` for a cleared one. */
@@ -421,6 +424,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     storiesMarks: [],
     stepMarks: [],
     staleMarks: [],
+    mainChanges: [],
     phaseMarks: [],
     mergeWaitMarks: [],
     firedMarks: [],
@@ -675,6 +679,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       idleStop = false;
       return ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts"];
     },
+    changedSinceLaunch: () => w.mainChanges,
     driver: () => w.driverQuiet,
     cloud: {
       launch: async (id, ceiling) => {

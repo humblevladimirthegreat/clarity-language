@@ -10,7 +10,7 @@
 import { nextTimeOfDay } from "../lib/runner-stops.ts";
 
 /** The form's fields, each the settings key it writes. */
-export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "modelOverrides", "haltOnPark", "stopAt", "phaseCap", "contextThreshold", "cloudCap"] as const;
+export const SETTINGS_FIELDS = ["ceiling", "stories", "parallel", "prioritize", "skipRetro", "transport", "modelOverrides", "haltOnPark", "autoReload", "stopAt", "phaseCap", "contextThreshold", "cloudCap"] as const;
 export type SettingsField = (typeof SETTINGS_FIELDS)[number];
 
 /** What an input holds: its text (a number input or a select) and whether it is checked (the checkbox). */
@@ -51,7 +51,8 @@ export function settingsBody(field: SettingsField, input: InputState, now = new 
       // The field's `FROM=TO` pairs as typed; the server parses each, refuses a bad one, and reads an empty field as none.
       return { modelOverrides: input.value.trim() === "" ? null : input.value };
     case "haltOnPark":
-      return { haltOnPark: input.checked };
+    case "autoReload":
+      return { [field]: input.checked };
     case "stopAt": {
       const text = input.value.trim();
       return { stopAt: text === "" ? null : (nextTimeOfDay(text, now)?.toISOString() ?? text) };
@@ -112,7 +113,8 @@ function shown(field: SettingsField, settings: Record<string, unknown> | null, n
     case "modelOverrides":
       return { value: overridesText(settings?.["modelOverrides"]), checked: false };
     case "haltOnPark":
-      return { value: "", checked: settings?.["haltOnPark"] === true };
+    case "autoReload":
+      return { value: "", checked: settings?.[field] === true };
     case "stopAt":
       return { value: stopAtText(settings?.["stopAt"], now), checked: false };
     default: {

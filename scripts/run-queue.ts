@@ -3,7 +3,7 @@
 // runner's status. The command line's spec, which the help prints, is in scripts/lib/run-queue-args.ts.
 //
 // Every setting lives in the backlog's store, one row per key (scripts/lib/run-queue-settings.ts,
-// scripts/lib/runner-settings-store.ts): the standing keys (`parallel`, `modelOverrides`, `haltOnPark`, `phaseCap`,
+// scripts/lib/runner-settings-store.ts): the standing keys (`parallel`, `modelOverrides`, `haltOnPark`, `autoReload`, `phaseCap`,
 // `contextThreshold`, `prioritize`; null is the default) and the run keys. Each change is one settings
 // command, computed from the settings the store holds when it applies: a launch writes the run keys and each standing
 // setting its flag gives, clears the reload and sets a `stories` of 0 to null (a launch a reload made keeps the 0), a
@@ -45,7 +45,8 @@
 // far, for the status; the stories left are in the settings), and the launcher starts a new child with no flags, which keeps the settings' `stories`.
 // A merged story's `"reload": true` sets `reload` (the process that merged it does, with the reason `story flag: <id>`),
 // so it reloads the same way; a merge that raises the store's version reloads once the stories under way have merged.
-// Nothing else reloads it: a merge that
+// With the standing key `autoReload` on, a commit on main that changes a file in the runner's import closure, whoever
+// lands it, reloads it the same way (`QueueRun.codeChanged`). Nothing else reloads it: with that key off, a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log that it goes on with its
 // launch code until a reload, and keep a stale-code note in the lock, which the status and the runner UI show as
 // `runner code changed since launch (by <id>: <files>); reload to pick it up` until any reload, whose new child starts
@@ -93,7 +94,7 @@ import { parkOf, saveParts, stopOf, storyOf, type StoryRun } from "./lib/run-que
 import type { SpentStep } from "./lib/backlog-schemas.ts";
 import { addLogLines, endOnVersionClash, runOf, sendWithLog, STORE_VERSION_EXIT } from "./lib/run-queue-store.ts";
 import type { Command } from "./lib/backlog-commands.ts";
-import { storeRaised } from "./lib/run-queue-reload.ts";
+import { autoReloadLine, changedSinceLaunch, storeRaised } from "./lib/run-queue-reload.ts";
 import type { StoryRecord, Who } from "./lib/backlog-record.ts";
 import { limitsLine, NO_RUN_KEYS, NO_STANDING, runKeys, standingKeys, standingLine, standingOf, storyStanding, type LaunchFlags, type StoryStanding, type QueueSettings, type RunnerSettings, type Transport } from "./lib/run-queue-settings.ts";
 import { launchApplied, type SettingsCommand } from "./lib/runner-settings-commands.ts";
@@ -203,6 +204,11 @@ export type Deps = {
   /** The runner's own code, as paths relative to `root` (`runnerCode` of run-queue-reload.ts), read once at launch. */
   runnerCode(): string[];
   /**
+   * The files changed on `main` since launch (`changedSinceLaunch` of run-queue-reload.ts), which `autoReload` reads.
+   * Left out (a cloud run, a landing), no code change reloads the run.
+   */
+  changedSinceLaunch?(): string[];
+  /**
    * Why no driver session is there now to take a launch request in `root` (`driverQuiet`), null while one is: read
    * under the session transport before each agent launch (queues.md#the-driver-session).
    */
@@ -282,7 +288,14 @@ export class QueueRun {
   /** The pending reload as the log shows it, with who asked for it and why (`pendingReload`). */
   reloadWhy(): string {
     const pending = pendingReload(this.deps.root);
-    return pending ? reloadLine(pending) : "reload asked in the settings";
+    if (pending) return reloadLine(pending);
+    const changed = this.codeChanged(this.current);
+    return changed.length ? autoReloadLine(changed) : "reload asked in the settings";
+  }
+  /** The files of the runner's own code changed on `main` since launch, sorted, while `settings` has `autoReload` on; none while it is off. */
+  private codeChanged(settings: RunnerSettings): string[] {
+    if (settings.autoReload !== true || !this.deps.changedSinceLaunch) return [];
+    return this.deps.changedSinceLaunch().filter((f) => this.runnerFiles.has(f)).sort();
   }
   /** The stories under way, one per slot, in the order they were first taken up (`seq`). */
   readonly busy: Slot[] = [];
@@ -354,14 +367,17 @@ export class QueueRun {
    * the store are logged once and the last read settings stand. The workers line is logged when `parallel` becomes a
    * new value above 1: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
    * Once a signal asked for a graceful stop, `stories` reads 0 from then on, so every check, `fill` and the hold reasons
-   * end the run as a `stories` 0 would; the store is not written, and `current` keeps what it holds.
+   * end the run as a `stories` 0 would; the store is not written, and `current` keeps what it holds. In the same way
+   * `reload` reads true while `autoReload` is on and the runner's code has changed on `main` since launch
+   * (`codeChanged`), so every check that acts on a reload asked for acts on it; the new child starts on that code.
    */
   refreshLimits(): RunnerSettings {
-    const read = this.readLimits();
+    const stored = this.readLimits();
+    const read = !stored.reload && this.codeChanged(stored).length ? { ...stored, reload: true } : stored;
     return this.deps.stopRequested() ? { ...read, stories: 0 } : read;
   }
 
-  /** `refreshLimits` without the signal's `stories` 0: the settings as the store, or the last read, holds them. */
+  /** `refreshLimits` without the signal's `stories` 0 and the automatic `reload`: the settings as the store, or the last read, holds them. */
   private readLimits(): RunnerSettings {
     const read = this.deps.settings();
     const key = JSON.stringify(read);
@@ -1282,6 +1298,8 @@ async function main(): Promise<void> {
   const lock = lockPath(REPO_ROOT);
   const checkout = mainCheckout(REPO_ROOT);
   const held = takeLock(REPO_ROOT, reloaded);
+  // Read before the store's checks, so a commit that lands during them counts as a change since launch.
+  const changed = changedSinceLaunch(checkout, cleanGit.git, cleanGit.gitRaw, (line) => console.log(`${logStamp()} ${line}`));
   // The clone's store is made from the story files, upgraded or left alone before anything below reads the backlog;
   // then the doctor compares it with the files and git, settling what it may and stopping on what it may not.
   const log = (line: string) => console.log(`run-queue: ${line}`);
@@ -1337,7 +1355,7 @@ async function main(): Promise<void> {
   process.on("SIGTERM", onSignal);
   // The cloud fill launches with the launch's own deps, its lines in the runner's log; a reload's child keeps the stop.
   const cloud: CloudFillDeps = { launch: (id, ceiling, log) => runnerLaunch(checkout, id, ceiling, { ...launchDeps(REPO_ROOT), log }), launched: held.cloudLaunched, stop: held.cloudStop, carried: held.lock.cloudStop ?? null };
-  const deps: Deps = { ...queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap }), cloud };
+  const deps: Deps = { ...queueDeps(checkout, { merged: held.merged, stories: held.stories, step: held.step, staleCode: held.staleCode, phaseStart: held.phaseStart, mergeWait: held.mergeWait, stopAfter: held.stopAfter, hold: held.hold, idle: held.idle, wait: held.wait, stopRequested: () => asked, unitCap: cap }), changedSinceLaunch: changed, cloud };
   let code = 1;
   // The machine's load every 30 s while this child runs, in the main checkout's log (scripts/lib/machine-load.ts).
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });

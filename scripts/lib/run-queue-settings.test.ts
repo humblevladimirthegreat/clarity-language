@@ -102,8 +102,8 @@ describe("run-queue settings", () => {
 
   it("reads the standing keys, each null or missing one its default, and parallel 0 to 5", () => {
     const s = parseSettings('{"stories": 1, "parallel": 2}') as RunnerSettings;
-    assert.deepEqual(standingOf(s), { parallel: 2, modelOverrides: {}, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
-    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, modelOverrides: {}, haltOnPark: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
+    assert.deepEqual(standingOf(s), { parallel: 2, modelOverrides: {}, haltOnPark: false, autoReload: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
+    assert.deepEqual(standingOf(NO_STANDING), { parallel: 1, modelOverrides: {}, haltOnPark: false, autoReload: false, phaseCap: 6, contextThreshold: 300, prioritize: null, focusEpic: null, cloudCap: 0 });
     assert.equal(standingLine(s), "parallel 2, phaseCap 6 (default), contextThreshold 300 (default)");
     assert.equal(standingLine(NO_STANDING), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default)");
     const old = parseSettings('{"stories": 1, "owner": {"model": "sonnet"}, "checker": {"model": "opus", "effort": "max"}}') as RunnerSettings;
@@ -300,5 +300,13 @@ describe("run-queue settings", () => {
     const file = settingsOf({ ceiling: 90, haltOnPark: true });
     assert.deepEqual([launchSettings(file, { stories: 1 })!.haltOnPark, launchSettings(file, {})!.haltOnPark], [true, true], "a limit flag keeps it, and so does a plain launch");
     assert.equal(standingLine({ ...NO_STANDING, haltOnPark: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), haltOnPark on");
+  });
+
+  it("autoReload round-trips through the settings, refuses a string, and survives a launch and a reload", () => {
+    const s = settingsOf({ stories: 1, autoReload: true });
+    assert.deepEqual(parseSettingsValue(s), s);
+    assert.equal(parseSettings('{"stories": 1, "autoReload": "true"}'), "autoReload must be null, true or false");
+    assert.deepEqual([launchSettings(s, { stories: 1 })!.autoReload, launchSettings(s, {}, true)!.autoReload], [true, true]);
+    assert.equal(standingLine({ ...NO_STANDING, autoReload: true }), "parallel 1 (default), phaseCap 6 (default), contextThreshold 300 (default), autoReload on");
   });
 });

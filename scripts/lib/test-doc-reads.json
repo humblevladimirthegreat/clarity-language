@@ -2480,13 +2480,13 @@
     "tracked": true
   },
   "scripts/lib/run-queue-reload.test.ts": {
-    "hash": "c1bab9f2a6f8",
+    "hash": "cf9ebb0200a5",
     "reads": [
       "docs/grammar/.vitepress/lib/holding-list.ts",
       "package.json",
       "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/run-queue-reload.json",
       "scripts/lib/mem-guard.mjs",
-      "scripts/lib/models/adapters/claude-cli.ts",
       "scripts/lib/models/provider.ts",
       "scripts/runner-ui/post-action.ts",
       "tsconfig.json"
@@ -2513,7 +2513,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-settings.test.ts": {
-    "hash": "5099c0254956",
+    "hash": "c4e58bcaaed3",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3824,7 +3824,7 @@
     "tracked": true
   },
   "scripts/run-queue-idle.test.ts": {
-    "hash": "d224dbc61b1d",
+    "hash": "00297944dccc",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4111,7 +4111,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "9796017a8e26",
+    "hash": "75c35a1ba6d6",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
