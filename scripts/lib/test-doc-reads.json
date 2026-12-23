@@ -4138,7 +4138,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "71eb74dbb899",
+    "hash": "a4c474670510",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
