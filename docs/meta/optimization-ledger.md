@@ -6933,3 +6933,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /engine-diff -- --diff/` or `phase-owner: bash /forms -- --drill/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-150 Deny an empty tsx -e beside a heredoc
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `d189af0b0`, `tips-from_realizer-short-reply-said-parts.md` #1 (sketch 1)
+- **Cause:** in `realizer-short-reply-said-parts` P1 call 30 ran `npx --no-install tsx -e "" ;` before a heredoc; the empty script opened a prompt on the open stdin until the 120 s Bash timeout, and the owner killed it and sent the reads and the probe again (26k weighted tokens, about 2 critical-path minutes); `deny-stdin-read` knew only a bare `node`, `python` or `python3`
+- **Change:** `scripts/hooks/deny-stdin-read.mjs` (`tsx`, also behind `npx` and its flags, with no script, `-`, or an empty `-e` or `--eval`), `scripts/hooks/deny-stdin-read.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 26k weighted tokens and 2 critical-path minutes per run with such a call
+- **Watch:** Bash calls that hold a heredoc and an empty `tsx -e`: whether `deny-stdin-read` denies them, and whether the agent sends the command again without the empty script
+- **Harm:** a `deny-stdin-read` fire on a `tsx` call that has a script or a file, or whose stdin is fed
+- **Probe:** `bash /tsx (-e|--eval) (""|'')/`
+- **Status:** trial
+- **Runs:**
