@@ -8711,3 +8711,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /outline -- --cluster/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-169 Warn when a saved search is cut by head
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `c60faa82f`, `tips-from_forms-no-copied-tables.md` #1
+- **Cause:** in `forms-no-copied-tables` P1 the owner piped a grep of a saved 169 KB search into `head -80` (call 8); all 80 lines were from `src/`, 510 hits in `docs/grammar/` were cut without a word, and the first full `verify` failed on the tags the owner had not respelled
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `cut-search`, on a Bash call that pipes a grep of a `tool-results/` file, or of a variable set to one, into `head`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 140k weighted tokens and 7 critical-path minutes per run whose mapping search is cut this way
+- **Watch:** sessions that pipe a grep of a saved tool output into `head`: whether they then count the hits per folder before they edit, and whether a full `verify` still fails on files the cut hid
+- **Harm:** folder counts run after cuts that hid nothing the session needed, again and again
+- **Probe:** `phase-owner: bash /tool-results\/.*\| *head -/`
+- **Status:** trial
+- **Runs:**
