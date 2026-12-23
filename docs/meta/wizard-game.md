@@ -31,6 +31,7 @@ The interpreter's log is the one record of what happened: the world holds only h
 - **Witnesses.** The doer has an event, and so has each talking character who is awake and sees the doer, or the thing when no one did it. A move is seen from the room left and from the room entered. An answer is heard by the player and by whoever sees the one who speaks.
 - **What the words stand for.** *The bell* does not say which bell, so the host gives the entity of each role with the turn, and every entity the turn names. First mention against resume, and what a role pointer reaches, are read from these.
 - **What a character knows** is their view of the log ([knowledge views](interpreter-hosts.md#knowledge-views)) and the `knows` list the scene gives them. *Find* works once someone else has told the actor where the thing is.
+- **Asking by a word.** A tool call has no question to type, so the talk act may carry a word (`topic`): *say "book" to the guard*. Whoever knows of such a thing says where it is, as they answer *where?*, and the answer is logged the same way. Otherwise they *cannot say*, whether or not there is one. A typed line never gives a word: it asks with a question.
 - **A past act** is matched against the turns the character has, on every role the question names, gone things included. With no match, they say *no* only when they see the doer now and saw everything the doer did; otherwise they can't say.
 - **The window.** The game reads only the last turns again with each new one: `WINDOW` in [`host.ts`](../../src/game/host.ts) says how many, and what it was chosen by. An answer must not change when a turn leaves the window, so read a past turn through `recall` or its entry's `witnesses` and `referents`, never its `readings`.
 
@@ -45,7 +46,7 @@ The interpreter's log is the one record of what happened: the world holds only h
 ## Verb descriptions
 <a id="descriptions"></a>
 
-Every handler has an [action description](interpreter.md#action-descriptions) in [`actions-wizard.txt`](../../src/interpret/fixtures/actions-wizard.txt): what the verb needs and gives, in Ageben, for tools to read. [`descriptions.test.ts`](../../src/game/descriptions.test.ts) fails on a handler with no description and on a description with no handler, and holds each handler to its own.
+Every handler has an [action description](interpreter.md#action-descriptions) in [`actions-wizard.txt`](../../src/interpret/fixtures/actions-wizard.txt): what the verb needs and gives, in Ageben, for tools to read. [`descriptions.test.ts`](../../src/game/descriptions.test.ts) fails on a handler with no description and on a description with no handler, and holds each handler to its own. A [query](#application) is described there too, and has no handler.
 
 - **What it plays.** Each verb in small worlds: every sort of doer, thing and receiver, in the states a need may ask about. A need about something new (a state, a thing in hand) needs a world that has it, in `THINGS`, `RECEIVERS` or `SETTINGS`.
 - **What it checks.** The game's host says which needs hold ([`live.ts`](../../src/game/live.ts)). Where all do, the handler succeeds and each result then holds. Where one alone fails, the handler refuses and the world is unchanged.
@@ -53,7 +54,16 @@ Every handler has an [action description](interpreter.md#action-descriptions) in
 - **When the two disagree,** what the handler does in play decides, and the description changes, unless a walkthrough or this note says otherwise.
 - **An effect left out.** What the grammar can't say yet is a comment above the verb's lines.
 
-The generic UI's stub application binds every described verb ([the stub servers](generic-ui.md#stubs)), so a new one needs a binding in `src/generic-ui/fixtures/wizard.json` and a tool in `stub-apps.ts` too.
+## The world as an application
+<a id="application"></a>
+
+`worldApplication` ([`application.ts`](../../src/game/application.ts)) offers a game to the [generic UI](generic-ui.md), or to any other caller of tools. Its manifest is the [verb descriptions](#descriptions), its binding file is [`application.json`](../../src/game/application.json), and its adapter runs in process, under the protocol `game`. It is browser-safe: `buildApplicationData` ([`build.ts`](../../src/game/build.ts)) reads the two texts in Node.
+
+- **Every described verb is a tool.** The adapter finds what to run by the verb's root, so a new verb needs its description and a binding, and no code here. The manifest does not load without both.
+- **A call is a turn** (`Engine.act`). The caller acts as the player. What happens is logged, time passes and quests are checked as after a typed line, so calls and typed lines may take turns in one game. An act reaches only what is here, and a refusal is in the game's own words.
+- **What a call may name** is what the player sees or was told of, themself, and the rooms here and through each door. Each has a handle. A kind to make and a word to say ([asking by a word](#log)) are strings, a concrete sense such as `book`.
+- **A query is no turn.** It has a yields line and no gives line in its description, a verb of its own that no handler has, and a row in `QUERIES`. There is one, *hold*: *what does the guard hold?*
+- **A query tells only what the player sees or knows of.** Someone out of sight is refused, a hidden thing in a hand is left out, and a hidden thing asked about gets the answer of a thing that is not there. A character's own knowledge is no query's to give: ask them, which is an act.
 
 ## Checks
 

@@ -13,6 +13,7 @@ import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts }
 import { checkpointStops } from "./gating.js";
 import { gameLexicon } from "./lexicon.js";
 import { expandGloss, QUESTS } from "./quests.js";
+import { SANDBOX } from "./scene.js";
 import { entity } from "./world.js";
 import type { Line, TurnResult } from "./types.js";
 
@@ -192,6 +193,43 @@ describe("generator shapes", () => {
     ];
     for (const draft of drafts) assert.ok(gen.say(draft), draft[0]?.gloss ?? "no draft");
     for (const line of ["confused", "yes", "no", "sure", "thanks"] as const) assert.ok(gen.fixed(line), line);
+  });
+});
+
+describe("an act with no typed line", () => {
+  const english = (lines: Line[]): string[] => lines.map((line) => (line.kind === "speech" ? line.spoken.english : "english" in line ? line.english : line.kind));
+  const inStudy = () => createEngine(tables, data, { scene: { ...SANDBOX, start: "study" } });
+
+  it("is a turn like a typed one: it is logged, time passes, and a later line knows of it", async () => {
+    const engine = inStudy();
+    assert.deepEqual(english(engine.act({ verb: lex.root("fire"), patient: "wood" }).lines), ["You set fire to some wood."]);
+    assert.deepEqual([engine.log.entries.length, engine.log.entries[0]!.referents?.roles.object], [1, "wood"]);
+    assert.deepEqual(english(engine.act({ verb: lex.root("chair") }).lines), ["You sit down.", "The wood burns to ashes."]);
+    const [, asked] = await play(engine, "y-{hibiscus}", "y-question | z-speaker | d-wood | v-burn");
+    assert.deepEqual(english(asked!.lines).slice(1), ["Yes."]);
+  });
+
+  it("a word said to someone asks where the thing is: they say so if they know, and otherwise only that they can't", () => {
+    const engine = fresh();
+    const say = (recipient: string, sense: string) => {
+      const { outcome, lines } = engine.act({ verb: lex.root("speech"), recipient, topic: lex.root(sense) });
+      return [outcome, ...english(lines)];
+    };
+    // The seedling is in the next room and there is no cat at all: the guard knows of neither, and says the same.
+    for (const sense of ["seedling", "cat"]) assert.deepEqual(say("guard", sense), ["refused", "Alazun cannot say."]);
+    assert.deepEqual(say("dog", "book"), ["refused", "A dog cannot answer."]);
+    assert.ok(!engine.known().some((e) => e.id === "book"));
+    assert.deepEqual(say("guard", "book"), ["ok", "You talk to Alazun.", "A book is in a room."]);
+    assert.ok(engine.known().some((e) => e.id === "book"));
+    assert.deepEqual(engine.world.entities["book"]!.state, ["hidden"]);
+  });
+
+  it("reaches only what is here, whatever the player was told of", () => {
+    const engine = fresh();
+    entity(engine.world, engine.world.player).knows = ["book"];
+    assert.ok(engine.known().some((e) => e.id === "book"));
+    const { outcome, lines } = engine.act({ verb: lex.root("luggage"), patient: "book" });
+    assert.deepEqual([outcome, english(lines), entity(engine.world, "book").place], ["refused", ["You do not see a book here."], { rel: "room", room: "study" }]);
   });
 });
 

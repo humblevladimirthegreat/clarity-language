@@ -34,7 +34,9 @@ import { entity, knownTo, sees } from "./world.js";
 const tables = loadDefaultTables();
 const lex = gameLexicon(tables);
 const index = bareGlossIndex(tables);
-const records = readActions(readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
+const described = readActions(readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
+/** A query answers and does nothing, so it has no handler to hold to its record (application.test.ts tests what it says). */
+const records = described.filter((r) => r.gives.length || !r.yields.length);
 let data: ReturnType<typeof buildGameData>;
 let engine: ReturnType<typeof createEngine>;
 before(() => {
@@ -48,10 +50,14 @@ type Check = { why: string; holds: (ctx: Ctx, fill: Fill) => boolean };
 
 const [A, O, E] = [VOWEL.open, VOWEL.back, VOWEL.front];
 
+const knows = (ctx: Ctx, who: EntityId, id: EntityId): boolean => sees(ctx.world, who, id) || knowsPlaceOf(ctx, who, id);
+
 /** The needs and results the host cannot say, each with why, and what the game keeps that says it. */
 const UNSAID: Record<string, Check> = {
   "find.needs-known": { why: "what a character knows is their view of the log, no state of the world", holds: (ctx, f) => knowsPlaceOf(ctx, f[A]!, f[O]!) },
   "find.gives-known": { why: "as find.needs-known", holds: (ctx, f) => knownTo(ctx.world, f[A]!).some((e) => e.id === f[O]) },
+  "tell.needs-known": { why: "as find.needs-known, or they see it", holds: (ctx, f) => knows(ctx, f[E]!, f[O]!) },
+  "tell.gives-known": { why: "as tell.needs-known", holds: (ctx, f) => knows(ctx, f[A]!, f[O]!) },
   "tell.gives": {
     why: "hearing is no state or act of the game; the log says who had the event, and only a talking character has a log",
     holds: (ctx, f) => !entity(ctx.world, f[E]!).talks || [...ctx.told.values()].some((t) => t.witnesses?.some((w) => w.party === f[E])),
@@ -131,7 +137,7 @@ function build({ doer, thing, receiver, setting }: Case, toRoom: boolean): { wor
     ...(setting.magnifier ? [{ id: "magnifier", thing: "magnify", place: { heldBy: holder } }] : []),
     ...(setting.money ? [{ id: "money", thing: "money", place: { heldBy: holder } }] : []),
     ...(o ? [{ ...what, id: "thing", place: held ? { heldBy: held === "doer" ? holder : holder === "cat" ? "someone" : "cat" } : room }] : []),
-    ...(receiver && receiver !== "doer" ? [{ ...RECEIVERS[receiver]!, id: "receiver", place: room }] : []),
+    ...(receiver && receiver !== "doer" ? [{ ...RECEIVERS[receiver]!, id: "receiver", place: room, ...(setting.knows && thing ? { knows: ["thing"] } : {}) }] : []),
   ];
   const scene: SceneSpec = { start: here, rooms: [{ id: "hall", thing: "school" }, { id: "study", thing: "room" }], things };
   const world = buildWorld(scene, lex, lex.root("conjure"));
@@ -200,8 +206,11 @@ function holds(label: string, reading: Reading, ctx: Ctx, fill: Fill): boolean {
   return check.holds(ctx, fill);
 }
 
+/** Whether a call fills every tag of a line's act; a thing told to do it to itself has no doer. */
+const filled = (act: Reading, fill: Fill): boolean => tagsIn(act).every((tag) => fill[tag] || (tag === A && !fill[A]));
+
 const failing = (record: ActionRecord, ctx: Ctx, fill: Fill): string[] =>
-  record.needs.filter(({ entry, condition, when }) => !(when && hostSays(ctx, when, fill) === "no") && !holds(entry.label, condition, ctx, fill)).map((n) => n.entry.label);
+  record.needs.filter(({ entry, reading, condition, when }) => filled(reading, fill) && !(when && hostSays(ctx, when, fill) === "no") && !holds(entry.label, condition, ctx, fill)).map((n) => n.entry.label);
 
 /** The tags a reading's claim names. */
 const tagsIn = ({ claim }: Reading): ActionTag[] => [...Object.values(claim.roles), ...claim.details.map((d) => d.hosted)].flatMap((t) => tagOf(t) ?? []);
@@ -219,13 +228,15 @@ function* casesOf(sense: string, call: ActionCall): Generator<{ at: string; ctx:
           const { world, fill } = build({ doer, thing, receiver, setting }, toRoom);
           const ctx = ctxOf(world);
           const fits = call.roles.every((r) => !r.tag || !r.kind || isSo(ctx, fill[r.tag]!, r.term) === "yes");
-          if (fill[O] && !sees(world, doer ?? PLAYER, fill[O], { hidden: handler.patientScope === "search" })) continue;
+          // What someone is asked about need not be there: they know of it or not.
+          const topic = sense === "speech" && fill[O];
+          if (fill[O] && !topic && !sees(world, doer ?? PLAYER, fill[O], { hidden: handler.patientScope === "search" })) continue;
           const made = handler.patientScope === "create" && fill[O];
           const doing: Doing = {
             ctx,
             verb: lex.root(sense),
             ...(doer ? { actor: doer } : {}),
-            ...(made ? { reading: read(`z-speaker | d-${THINGS[thing!]!.thing} | v-${sense}`) } : fill[O] ? { patient: fill[O] } : {}),
+            ...(made ? { reading: read(`z-speaker | d-${THINGS[thing!]!.thing} | v-${sense}`) } : topic ? { topic: entity(world, topic).root } : fill[O] ? { patient: fill[O] } : {}),
             ...(toRoom ? { place: { hook: placeHook("toward"), landmark: fill[E]! } } : fill[E] ? { recipient: fill[E] } : {}),
           };
           const off = Object.entries(setting).flatMap(([name, on]) => (on ? [] : [`no ${name}`]));
@@ -235,7 +246,7 @@ function* casesOf(sense: string, call: ActionCall): Generator<{ at: string; ctx:
 
 describe("verb descriptions", () => {
   it("every handler has one, and every one has a handler", () => {
-    assert.deepEqual(records.flatMap((r) => r.gaps), []);
+    assert.deepEqual(described.flatMap((r) => r.gaps), []);
     assert.deepEqual(records.map((r) => lex.concrete(r.verb!)).sort(), Object.keys(HANDLERS).sort());
   });
 

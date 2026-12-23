@@ -14,6 +14,7 @@ import {
   has,
   heldBy,
   isRoom,
+  knownTo,
   moveTo,
   roomOf,
   sees,
@@ -22,7 +23,9 @@ import {
 } from "./world.js";
 import type { Reading } from "../interpret/types.js";
 import type { Act, EntityId, Outcome, Scope } from "./types.js";
-import { knowsPlaceOf, onlookers } from "./memory.js";
+import { knowsPlaceOf, onlookers, placeKnown, placesTold } from "./memory.js";
+import { invariant } from "../assert.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 export type Doing = {
   ctx: Ctx;
@@ -34,6 +37,8 @@ export type Doing = {
   recipient?: EntityId;
   place?: { hook: string; landmark: EntityId } | undefined;
   verb: string;
+  /** The root of a word said to the one talked to, who says where such a thing is. Only a tool call gives one: a typed line asks with a question. */
+  topic?: string;
 };
 
 export type Handler = {
@@ -131,6 +136,28 @@ function move(d: Doing, verb: [string, string]): Outcome {
   return outcome;
 }
 
+/** Say a word to someone: they answer where each such thing they know of is, as they answer *where?*. */
+function askAbout(d: Doing, listener: EntityId, root: string): Outcome {
+  const { ctx } = d;
+  const { world, gen } = ctx;
+  const name = capitalize(the(d, listener));
+  if (!entity(world, listener).talks) return refuse(ctx, `${name} cannot answer.`);
+  const known = knownTo(world, listener, placesTold(ctx, listener).keys()).filter((e) => e.root === root);
+  // The same answer whether there is no such thing or only they do not know of it.
+  if (!known.length) return refuse(ctx, `${name} cannot say.`, listener);
+  const outcome = report(d, clause(who(d), ["talk", "talks"], `to ${the(d, listener)}`));
+  for (const { id } of known) {
+    const at = placeKnown(ctx, listener, id);
+    invariant(at, () => `${name} knows of ${id} and not where it is`);
+    const view = viewOf(ctx, { speaker: listener, ...(d.actor ? { listener: d.actor } : {}) });
+    const by = at.hook === placeHook("in") ? "in" : at.hook === placeHook("at") ? "at" : "with";
+    const english = `${capitalize(nameOf(ctx, id, view))} is ${by} ${nameOf(ctx, at.landmark, view)}.`;
+    const told = speak(ctx, listener, whereDrafts(gen, world, id, at.hook, at.landmark, view, english), { roles: { [ROLE.subject]: id, place: at.landmark }, named: [id, at.landmark] });
+    invariant(told, () => `no draft of an answer spells: ${english}`);
+  }
+  return outcome;
+}
+
 /** Something a quest needs is never lost for good: the act fails in the world's own terms. */
 function protect(d: Doing, id: EntityId, english: string): Outcome | undefined {
   return entity(d.ctx.world, id).critical?.length ? refuse(d.ctx, english) : undefined;
@@ -180,6 +207,7 @@ export const HANDLERS: Record<string, Handler> = {
       if (d.patient) return refuse(ctx, "Telling someone a particular thing is beyond the game for now; talk to them, then ask or command.");
       if (!d.recipient) return report(d, clause(who(d), ["talk", "talks"]));
       if (has(ctx.world, d.recipient, "asleep")) return refuse(ctx, `${capitalize(the(d, d.recipient))} is asleep. Call them to wake them.`);
+      if (d.topic !== undefined) return askAbout(d, d.recipient, d.topic);
       const outcome = report(d, clause(who(d), ["talk", "talks"], `to ${the(d, d.recipient)}`));
       const listener = entity(ctx.world, d.recipient);
       if (d.actor === ctx.world.player && listener.talks) {

@@ -23,6 +23,7 @@ import { unknownWords } from "../parse/lexicon-check.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "../forms/word.js";
 import { REPO_ROOT } from "../repo-paths.js";
+import type { ApplicationData } from "./application.js";
 import type { EngineData } from "./engine.js";
 import { FIXED } from "./generate.js";
 import type { GateData } from "./gating.js";
@@ -148,6 +149,14 @@ export function fixItRules(tables: ClassifyTables): RecastRule[] {
 export function spellFixed(tables: ClassifyTables): Record<string, string> {
   const index = bareGlossIndex(tables);
   return Object.fromEntries(Object.values(FIXED).map(({ gloss }) => [gloss, glossToAgeben(gloss, tables, index)]));
+}
+
+/** The texts of the world's application (application.ts): the verbs' action descriptions, and the binding file. */
+export function buildApplicationData(): ApplicationData {
+  return {
+    descriptions: readRequired(join(REPO_ROOT, "src", "interpret", "fixtures", "actions-wizard.txt")),
+    binding: JSON.parse(readRequired(join(REPO_ROOT, "src", "game", "application.json"))) as ApplicationData["binding"],
+  };
 }
 
 let built: EngineData | undefined;

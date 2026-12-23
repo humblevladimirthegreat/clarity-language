@@ -1,0 +1,27 @@
+{
+  "application": "eguyen",
+  "functions": {
+    "see": { "protocol": "game", "tool": "look", "params": { "what": { "from": "d", "as": "handle", "optional": true } } },
+    "find": { "protocol": "game", "tool": "find", "params": { "what": { "from": "d", "as": "handle" } } },
+    "tell": { "protocol": "game", "tool": "talk", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "string", "optional": true } } },
+    "pay": { "protocol": "game", "tool": "pay", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "handle", "optional": true } } },
+    "carry": { "protocol": "game", "tool": "take", "params": { "what": { "from": "d", "as": "handle" } } },
+    "go": { "protocol": "game", "tool": "go", "params": { "where": { "from": "place", "as": "handle" } } },
+    "open": { "protocol": "game", "tool": "open", "params": { "what": { "from": "d", "as": "handle" } } },
+    "eat": { "protocol": "game", "tool": "eat", "params": { "what": { "from": "d", "as": "handle" } } },
+    "burn": { "protocol": "game", "tool": "burn", "params": { "what": { "from": "d", "as": "handle" } } },
+    "give": { "protocol": "game", "tool": "give", "params": { "what": { "from": "d", "as": "handle" }, "to": { "from": "b", "as": "handle" } } },
+    "sit": { "protocol": "game", "tool": "sit", "params": {} },
+    "walk": { "protocol": "game", "tool": "walk", "params": { "where": { "from": "place", "as": "handle" } } },
+    "run": { "protocol": "game", "tool": "run", "params": { "where": { "from": "place", "as": "handle" } } },
+    "write": { "protocol": "game", "tool": "write", "params": { "what": { "from": "d", "as": "handle", "optional": true } } },
+    "peek": { "protocol": "game", "tool": "peek", "params": { "what": { "from": "d", "as": "handle", "optional": true } } },
+    "sleep": { "protocol": "game", "tool": "sleep", "params": {} },
+    "drink": { "protocol": "game", "tool": "drink", "params": { "what": { "from": "d", "as": "handle" } } },
+    "pour": { "protocol": "game", "tool": "pour", "params": { "what": { "from": "d", "as": "handle" }, "to": { "from": "b", "as": "handle", "optional": true } } },
+    "grow": { "protocol": "game", "tool": "grow", "params": { "what": { "from": "d", "as": "handle" } } },
+    "make": { "protocol": "game", "tool": "make", "params": { "what": { "from": "d", "as": "string" } } },
+    "unmake": { "protocol": "game", "tool": "unmake", "params": { "what": { "from": "d", "as": "handle" } } },
+    "hold": { "protocol": "game", "tool": "held", "params": { "who": { "from": "z", "as": "handle" } }, "returns": "handle" }
+  }
+}
