@@ -2,7 +2,7 @@
 /**
  * PreToolUse hook on Bash: refuse a command whose whole output would land in
  * the transcript when a repo command prints a summary and saves the rest to a
- * file. Wired in .claude/settings.json. Two rules:
+ * file. Wired in .claude/settings.json. Its rules:
  *
  * Long Markdown. `cat`, `less`, `more`, `bat` or `nl` whose output reaches the
  * transcript (the last stage of a pipeline, no redirect) when the Markdown
@@ -28,6 +28,10 @@
  * chained checks can run past that, so the next call writes the whole context again. Run each
  * check in its own Bash call.
  *
+ * Saved output. A `phase-owner` whose `cat`s print files of over SAVED_CHARS characters in all gets one
+ * line of context instead, once per agent: Bash saves such an output and shows 2 KB of it, so owners read
+ * the files again in the next turn. Marked per agent under tmp/cache/long-output-nudge/; never denies.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to
  * the model; exit 0 lets it run. A crash blocks the call (`failClosed`).
  */
@@ -35,10 +39,14 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { tmpPath } from "../../src/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
+import { firstFire } from "./nudge-read-before-edit.mjs";
 
 export const LIMIT = 150;
+/** The characters of output Bash shows whole; it saves a longer one to a file and shows a 2 KB preview. */
+export const SAVED_CHARS = 30_000;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
 const MARKDOWN_EXEMPT = new Set(["style-editor", "phase-owner"]);
@@ -198,11 +206,27 @@ export function rawTestRun(words) {
   return ["tsx", "node"].includes(basename(rest[i] ?? "")) && rest.slice(i + 1).includes("--test");
 }
 
+/** The characters of `file`, or 0 when it is no file. */
+function charCount(file) {
+  return existsSync(file) && statSync(file).isFile() ? readFileSync(file, "utf8").length : 0;
+}
+
+/** The context line for a phase owner's call whose `cat`s print `chars` characters of files, or null. */
+export function savedAdvice(chars, agentType) {
+  if (agentType !== "phase-owner" || chars <= SAVED_CHARS) return null;
+  return (
+    `The files this call prints hold ${chars} characters, and Bash saves an output over ${SAVED_CHARS} to a file and shows 2 KB of it. ` +
+    "Split the files over parallel calls, or read only the ranges you need."
+  );
+}
+
+/** The long Markdown a command prints (`markdown`), whether it is a raw test run, and the characters of the files its `cat`s print (`catChars`). */
 export function check(command, cwd, root, agentType) {
   const text = stripHeredocs(command);
   let dir = cwd;
   const offenders = [];
   let rawTest = false;
+  let catChars = 0;
   // Split into commands on ; && || and newlines, then each into pipeline stages.
   for (const statement of text.split(/;|&&|\|\||\n/)) {
     const stages = statement.replace(/^\s*\(+\s*/, "").replace(/\s*\)+\s*$/, "").split("|");
@@ -217,10 +241,12 @@ export function check(command, cwd, root, agentType) {
       if (/(^|\s)\d?>(?!&)/.test(stage) || stage.includes("<<")) return; // writes a file
       if (rawTestRun(words)) rawTest = true;
       if (!PRINTERS.has(words[0])) return;
-      const files = words
+      const paths = words
         .slice(1)
         .filter((w) => !w.startsWith("-"))
-        .map((w) => resolve(dir, w))
+        .map((w) => resolve(dir, w));
+      if (words[0] === "cat") catChars += paths.reduce((sum, f) => sum + charCount(f), 0);
+      const files = paths
         .map((f) => [f, checkoutOf(f, root)])
         .filter(([f, own]) => guarded(f, own));
       if (files.length === 0) return;
@@ -230,7 +256,7 @@ export function check(command, cwd, root, agentType) {
   // The limit applies to the whole call: two mid-size files in one command count together.
   const total = offenders.reduce((sum, [, n]) => sum + n, 0);
   const exempt = MARKDOWN_EXEMPT.has(agentType ?? "");
-  return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest };
+  return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest, catChars };
 }
 
 function main() {
@@ -238,7 +264,7 @@ function main() {
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const { markdown: offenders, rawTest } = check(command, input.cwd || root, root, input.agent_type);
+  const { markdown: offenders, rawTest, catChars } = check(command, input.cwd || root, root, input.agent_type);
   if (chainBlocked(command, input.agent_type)) {
     logFire("guard-long-output", "deny", input);
     process.stderr.write(
@@ -257,7 +283,15 @@ function main() {
     );
     process.exit(2);
   }
-  if (offenders.length === 0) process.exit(0);
+  if (offenders.length === 0) {
+    const advice = savedAdvice(catChars, input.agent_type);
+    const agent = input.agent_id || input.session_id;
+    if (advice && typeof agent === "string" && agent && firstFire(process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge"), agent)) {
+      logFire("guard-long-output", "nudge", input);
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: advice } }));
+    }
+    process.exit(0);
+  }
   logFire("guard-long-output", "deny", input);
   process.stderr.write(markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3])));
   process.exit(2);
