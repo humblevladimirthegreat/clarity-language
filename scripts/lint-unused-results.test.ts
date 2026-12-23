@@ -87,7 +87,9 @@ describe("unusedResults", () => {
   await deps.npmExit(".", "verify");
 }
 `;
-    assert.deepEqual(findings(body), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm", "scripts/use.ts:7: npm"]);
+    // An npm member is matched by its declaration, whatever it returns.
+    const extra = { "scripts/void-deps.ts": `type Deps = { npm(cwd: string): void; npmExit: (cwd: string) => number };\nexport function f(deps: Deps): void {\n  deps.npm(".");\n  deps.npmExit(".");\n}\n` };
+    assert.deepEqual(findings(body, extra), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm", "scripts/use.ts:7: npm", "scripts/void-deps.ts:3: npm", "scripts/void-deps.ts:4: npm"]);
   });
 
   it("passes a `void` discard with a comment on the line above, and refuses one without", () => {
@@ -180,6 +182,30 @@ export async function f(): Promise<number> {
 `;
       assert.deepEqual(dropped(body), []);
     });
+
+    it("finds a promise the callee's type does not settle: an optional call, an overload that returns a promise, and a generic function returning its argument", () => {
+      const body = `${ASYNC}function load(id: string): void;
+function load(id: number): Promise<void>;
+function load(id: string | number): void | Promise<void> {
+  return typeof id === "number" ? Promise.resolve() : undefined;
+}
+function same<T>(value: T): T {
+  return value;
+}
+export function f(maybe: (() => Promise<void>) | undefined, held: { run?(): Promise<void> }): void {
+  maybe?.();
+  held.run?.();
+  load(1);
+  load("a");
+  same(work());
+  same(1);
+}
+`;
+      assert.deepEqual(
+        dropped(body).map((l) => l.replace(/ is dropped.*/, "")),
+        ["src/use.ts:13: the promise of maybe", "src/use.ts:14: the promise of held.run", "src/use.ts:15: the promise of load", "src/use.ts:17: the promise of same"],
+      );
+    });
   });
 
   describe("the run-queue rules", () => {
@@ -245,6 +271,21 @@ export const g = (tr: QueueRun) => stop(tr, "a", "failed");
       assert.deepEqual(
         flow(body).map((l) => l.replace(/ ends the step.*/, "")),
         ["scripts/flow.ts:6: a call of halt", "scripts/flow.ts:7: a call of giveUpSlot", "scripts/flow.ts:9: a call of blocked"],
+      );
+    });
+
+    it("finds a stop imported under another name, called through a namespace, or called optionally", () => {
+      const body = `import { stop as finish } from "./lib/run-queue-taken-up.ts";
+import * as takenUp from "./lib/run-queue-taken-up.ts";
+export async function f(tr: QueueRun, maybe: typeof stop | undefined): Promise<void> {
+  await finish(tr, "a", "failed");
+  await takenUp.stop(tr, "a", "failed");
+  await maybe?.(tr, "a", "failed");
+}
+`;
+      assert.deepEqual(
+        flow(body).map((l) => l.replace(/ ends the step.*/, "")),
+        ["scripts/flow.ts:8: a call of stop", "scripts/flow.ts:9: a call of stop", "scripts/flow.ts:10: a call of stop"],
       );
     });
 
