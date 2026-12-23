@@ -118,6 +118,8 @@ export const grammar = {
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "occasion = an adverb word → restrictor list (`zahelan vozuyel herulal hal.`)." },
         { anchor: "more-occasions.md#more-occasions", quote: "`a` listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`)." },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`)." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor comes after a list of occasions, and each occasion in the list is an adverb: `herulal` *when it rains*, `hanurul` *at night*." },
+        { anchor: "more-occasions.md#more-occasions", quote: "`hal`, `hel` and `hael` list times when the claim holds: all of them with `a`, one of them with `e`, any of them with `ae`." },
       ],
       accept: [
         { text: "zazozon vowurol herulal hal.", teach: true },
@@ -197,6 +199,8 @@ export const grammar = {
         { anchor: "more-occasions.md#unspecified-member-r", quote: "These are statement readings; under a question bare `har` asks *when?*" },
         { anchor: "fill-ask-jobs.md#when", quote: "Under `yel` it's the blank, and in a statement the same word says *sometimes*" },
         { anchor: "restrictors.md#again", quote: "`hur` *some other time* is about an occasion outside the times already under discussion." },
+        { anchor: "digitless-exponents.md#how-big", quote: "`har` is a [restrictor](/restrictors), the word for *sometimes*, and in a question it asks *when?*:" },
+        { anchor: "more-occasions.md#unspecified-member-r", quote: "With `-r`, a restrictor says the claim holds at some time without saying which." },
       ],
       accept: [
         { text: "zalazun veruvol har.", teach: true },

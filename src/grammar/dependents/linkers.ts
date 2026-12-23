@@ -169,6 +169,7 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`" },
         { anchor: "scope-islands.md#clause-groups", quote: "that route is closed to an `e` join" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "An `e` join such as `xel` can't start a sentence, though." },
+        { anchor: "scope-islands.md#clause-groups", quote: "An `e` join such as `xel` can't start a sentence, but it can take an island:" },
       ],
       accept: [{ text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel. xan zazozor vowurol.", teach: true }, "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],

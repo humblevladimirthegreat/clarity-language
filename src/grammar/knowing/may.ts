@@ -25,6 +25,7 @@ export const grammar = {
         { anchor: "knowing.md#follow-up-endings-may", quote: "Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.`" },
         { anchor: "knowing.md#follow-up-endings-may", quote: "Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out." },
         { anchor: "evidentiality.md#evidence-clause", quote: "MAY is part of the claim and keeps text order." },
+        { anchor: "evidentiality.md#evidence-clause", quote: "[MAY](/knowing#may) is different. It is part of the claim, so it keeps [text order](/clause#which-covers-which), where the earlier word covers the later." },
       ],
       noTeaching: {
         "evidentiality.md#evidence-clause": "The section names MAY only to set it apart from a channel, with no example of MAY; MAY's examples stand at knowing.md#may.",

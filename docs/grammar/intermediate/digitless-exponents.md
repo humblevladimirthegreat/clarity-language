@@ -31,12 +31,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-number-with-no-digits: 18 grammar row cites (src/grammar/)
-- #how-many: 7 grammar row cites (src/grammar/)
-- #how-big: 6 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 13 grammar row cites (src/grammar/)
-- #bare-oom: 1 construction home, 10 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 13 grammar row cites (src/grammar/)
+- #a-number-with-no-digits: 21 grammar row cites (src/grammar/)
+- #how-many: 9 grammar row cites (src/grammar/)
+- #how-big: 8 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 14 grammar row cites (src/grammar/)
+- #bare-oom: 1 construction home, 11 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 15 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->
@@ -201,13 +201,13 @@ rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
   slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, generations.md#generation-counting, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#bare-oom, digitless-exponents.md#group-separator, digitless-exponents.md#exponents, digitless-exponents.md#group-separator, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting
+  also cites: digitless-exponents.md#exponents, generations.md#generation-counting, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#exponents, digitless-exponents.md#bare-oom, digitless-exponents.md#group-separator, digitless-exponents.md#exponents, digitless-exponents.md#group-separator, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, generations.md#generation-counting, digitless-exponents.md#group-separator, digitless-exponents.md#bare-oom
   accept: zogozelx g+5e3,860 vuzuvem.
   teach: zeyel g#3e2 vowurol. ; zogozelx g+4e6 vuzuvem. ; zogozelx g+4e3 vuzuvem. ; g+5e3,860
   reject: zazozon grawageyal vayebel.
 row number.decimal | word | allowed
   slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points
+  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points
   accept: bozerom g+0.5
   teach: bozerom g+0.5 ; g+5.2
 row number.reserved.wo | word | closed
@@ -349,7 +349,7 @@ row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   predicate: enforceThousandsGroups (kept as code)
   decision: D-91
   advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).
-  also cites: digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, number-markers.md#writing-preferred-shorthand, number-markers.md#body
+  also cites: digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, number-markers.md#writing-preferred-shorthand, number-markers.md#body, number-markers.md#writing-preferred-shorthand
   accept: zogozelx g+5,860 vuzuvem.
   reject: zogozelx g+1,5 vuzuvem.
 -->

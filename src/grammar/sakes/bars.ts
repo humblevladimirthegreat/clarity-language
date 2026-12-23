@@ -55,6 +55,9 @@ export const grammar = {
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants" },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "PATTERN → whose cases set the pattern, the population compared against" },
         { anchor: "stance-bars.md#ranking-a-kind", quote: "One kind against another: one kind as the item, the other in the PATTERN bar's `/b/`" },
+        { anchor: "bars.md#channel-bars", quote: "Right before the rank join, as a comparison's [bar](#bars), the channel stands for that expectation, not for how you know the claim." },
+        { anchor: "bars.md#sake-bars", quote: "In Ageben the need is a sake, and you write a met sake word on `/th/` as the [bar](#bars) right before a rank join." },
+        { anchor: "vague-amounts.md#vague-amounts", quote: "Ageben always names what you measure against. That is a [bar](bars.md#bars), right before the rank join." },
       ],
       accept: [
         { text: "zazozon thagom zol bral vavurol.", teach: true },
@@ -176,6 +179,7 @@ export const grammar = {
         { anchor: "stance-bars.md#limits-and-hopes", quote: "The say word's ending says whose say, as on a sentence" },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Consent `hwudam` = the agreed terms" },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Speaker attitude as the bar = the case hoped for or feared" },
+        { anchor: "vague-amounts.md#vague-amounts", quote: "To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed." },
       ],
       accept: [
         { text: "zazozon thagom zol bral vavurol.", teach: true },
@@ -239,6 +243,7 @@ export const grammar = {
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value: a cause or condition hinge, MAY, MIRATIVE, DECISION, ATTEMPT are never bars" },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value." },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "A want sets the level wanted, but a decision or an attempt commits to an act and sets no level" },
+        { anchor: "bars.md#bars", quote: "A stance that sets no value can't be a bar. MAY weighs how sure you are, a cause or condition hinge gives a reason, ATTEMPT commits to an act, and a ban or *their call* on a [say word](/permission-consent#say-words) says who may act." },
       ],
       shape: "predicate",
       complementOf: "barKind",

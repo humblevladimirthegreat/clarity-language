@@ -22,9 +22,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #measure-phrases: 1 construction home, 1 rejection, 13 grammar row cites (src/grammar/)
+- #measure-phrases: 1 construction home, 1 rejection, 16 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)
-- #percent-and-percentage-points: 1 construction home, 4 rejections, 21 grammar row cites (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 4 rejections, 22 grammar row cites (src/grammar/)
 - #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
@@ -157,7 +157,7 @@ rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points
+  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, digitless-exponents.md#exponents
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx gradoyoyezal vehohel.

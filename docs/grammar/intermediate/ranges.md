@@ -22,8 +22,8 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 28 grammar row cites (src/grammar/)
-- #number-ranges: 15 grammar row cites (src/grammar/)
+- #ranges: 5 construction homes, 2 rejections, 3 interpreter classes, 29 grammar row cites (src/grammar/)
+- #number-ranges: 16 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- ranges.md
 -->
@@ -61,7 +61,7 @@ row stackedHookResume | partner | open | rejects stackedHookResume
 row hookJob.fromTo | word | allowed
   slot: hook job extraNoun
   reads: detail:range | key reading:fromTo
-  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges
   accept: zazozon vowurol ul blohahal oel blohowel.
   teach: zazozon ul bl_9 oel bl_17 vowurol. ; zazozon ul blurahal g_3 oel blurahal g_5 vowurol.
 -->

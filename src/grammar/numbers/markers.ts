@@ -122,6 +122,7 @@ export const grammar = {
           quote: "In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*).",
         },
         { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` with a digit = resume (`g=+3`), with none = blank (`g=+`)" },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r` blank (`g=+` *some amount*)." },
       ],
       accept: [{ text: "zazozon d_7 vayebel. zalazun d=_7 vayebel.", teach: true }, { text: "g=+", teach: true }],
       reject: [],
@@ -144,6 +145,7 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "Digitless `-r` (`grar`) ≠ resume: like a standalone join `-r`, *some number* in a statement, *which number?* in a question (`zalazun drar vayebel.`)." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Repeat a number already given → keep a digit (`drager`)." },
         { anchor: "special-values.md#special-values", quote: "`-r` resume (same marker + exponent polarity)" },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume: it points back to a number already stated." },
       ],
       noTeaching: {
         "digitless-exponents.md#a-number-with-no-digits": "The section names the resume only in passing (`drager`) and sends the reader to number-markers.md#number-endings, where its examples stand.",
@@ -187,7 +189,7 @@ export const grammar = {
       cite: [{
         anchor: "number-markers.md#ending-marks-second-slot-after-pos",
         quote: "A hedged named number (both `@` and `~`) is written with `@` only, as on spans.",
-      }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "hedged named number → `@` only" }],
+      }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "hedged named number → `@` only" }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "A hedged named number (both `@` and `~`) is written with `@` only, as on spans." }],
       noTeaching: {
         "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids writing `@` and `~` together: a hedged named number is written as the plain `@` form, so no sentence shows the hedge apart from it.",
         "number-markers.md#writing-preferred-shorthand": "It only forbids writing `@` and `~` together: a hedged named number is written as the plain `@` form, so no sentence shows the hedge apart from it.",
@@ -210,7 +212,7 @@ export const grammar = {
       },
       status: "allowed",
       noWord: true,
-      cite: [{ anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` never with another mark" }],
+      cite: [{ anchor: "number-markers.md#ending-marks-second-slot-after-pos", quote: "`=` is never combined with another mark." }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` never with another mark" }, { anchor: "number-markers.md#writing-preferred-shorthand", quote: "`=` is never combined with another mark." }],
       noTeaching: {
         "number-markers.md#ending-marks-second-slot-after-pos": "It only forbids `=` beside another mark; the lone `=` it allows is the written resume that number.writingMark.= shows.",
         "number-markers.md#writing-preferred-shorthand": "It only forbids `=` beside another mark; the lone `=` it allows is the written resume that number.writingMark.= shows.",
@@ -237,6 +239,7 @@ export const grammar = {
         { anchor: "number-markers.md#marker-not-written-as-r-v", quote: "A `_` label never takes a sign ([Sign](#sign))." },
         { anchor: "number-markers.md#sign", quote: "Labels are unsigned." },
         { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "a label is unsigned" },
+        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Labels are unsigned." },
       ],
       noTeaching: {
         "number-markers.md#marker-not-written-as-r-v": "It only forbids a sign on a `_` label, which gives no word; an unsigned label is any `_` form the page shows, so no sentence of its own shows the rule.",
@@ -264,6 +267,7 @@ export const grammar = {
         { anchor: "number-markers.md#body", quote: "A word with no digits stops at the marker symbol." },
         { anchor: "number-markers.md#body", quote: "It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`." },
         { anchor: "number-markers.md#writing-preferred-shorthand", quote: "No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`)." },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "It takes no ending letter after the symbol: the mark alone shows its ending, as in `g~+`." },
       ],
       accept: ["zalazun g+ vayebel.", "zalazun g~+ vayebel.", { text: "g~+", teach: true }],
       reject: ["zalazun g+l vayebel.", "zalazun g+m vayebel.", "zalazun g#r vayebel."],

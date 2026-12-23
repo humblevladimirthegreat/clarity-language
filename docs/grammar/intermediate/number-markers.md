@@ -25,12 +25,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #word-shape: 14 grammar row cites (src/grammar/)
-- #parts-of-speech-on-numbers: 3 grammar row cites (src/grammar/)
-- #marker-vowel-referential-identity: 1 construction home, 10 grammar row cites (src/grammar/)
+- #word-shape: 16 grammar row cites (src/grammar/)
+- #parts-of-speech-on-numbers: 4 grammar row cites (src/grammar/)
+- #marker-vowel-referential-identity: 1 construction home, 13 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
-- #number-endings: 4 construction homes, 1 rejection, 16 grammar row cites (src/grammar/)
-- #writing-preferred-shorthand: 12 grammar row cites (src/grammar/)
+- #number-endings: 4 construction homes, 1 rejection, 17 grammar row cites (src/grammar/)
+- #writing-preferred-shorthand: 19 grammar row cites (src/grammar/)
 - #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
 - #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
 - #body: 3 grammar row cites (src/grammar/)
@@ -199,12 +199,12 @@ row number.writingMark.@ | word | allowed
   teach: g@#2
 row number.writingMark.= | word | allowed
   slot: root writingMark.= {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#ending-marks-second-slot-after-pos, number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#ending-marks-second-slot-after-pos, number-markers.md#writing-preferred-shorthand, number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   teach: zazozon d_7 vayebel. zalazun d=_7 vayebel. ; g=+
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
-  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, digitless-exponents.md#a-number-with-no-digits, special-values.md#special-values
+  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, digitless-exponents.md#a-number-with-no-digits, special-values.md#special-values, digitless-exponents.md#a-number-with-no-digits
   accept: zalazun dragel vayebel. zazozon drager vayebel.
   teach: zalazun dragel vayebel. zazozon drager vayebel. ; zazozon d_7 vayebel. zalazun d=_7 vayebel. ; yrawal. yrawar.
   reject: zalazun d=_7 vayebel.
@@ -285,13 +285,13 @@ rows: 2 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
-  also cites: number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#writing-preferred-shorthand, number-markers.md#writing-preferred-shorthand
   accept: zalazun d@+3 vayebel.
   reject: zalazun d@~+3 vayebel.
 row number.resumeMarkAlone | word | allowed
   slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((resume:= mark:~|@+) | (mark:~|@+ resume:=)) marker:+|-|#|_|_-|+-|#-|_# body:…*
-  also cites: number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#writing-preferred-shorthand, number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
 -->
@@ -339,7 +339,7 @@ rows: 1 (src/grammar/numbers/markers.ts)
 row number.labelUnsigned | word | allowed
   slot: family number body(markers re)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? signed label:-_|_+|+_ body:…*
-  also cites: number-markers.md#sign, number-markers.md#marker-vowel-referential-identity
+  also cites: number-markers.md#sign, number-markers.md#marker-vowel-referential-identity, number-markers.md#marker-vowel-referential-identity
   accept: zazozon debebul g_3 vozedal.
   teach: zazozon dodoral g_3 vayebel.
   reject: zazozon debebul g_+3 vozedal.
@@ -365,7 +365,7 @@ rows: 1 (src/grammar/numbers/markers.ts)
 row number.bareMarkerEnding | word | allowed
   slot: family number body
   shape: [word] (((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl) mark:~|@|=?) | resume:=) marker:+|-|#|_-|+-|#-|_# ending:l|m|n|r|rl|rm|rn plural:x?
-  also cites: number-markers.md#body, number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#body, number-markers.md#writing-preferred-shorthand, number-markers.md#writing-preferred-shorthand
   accept: zalazun g+ vayebel.
   teach: g~+
   reject: zalazun g+l vayebel.

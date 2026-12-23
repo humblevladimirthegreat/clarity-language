@@ -61,6 +61,7 @@ export const grammar = {
         { anchor: "clause.md#adjectives-ɡ", quote: "A noun can have several adjectives after it, and each one describes that noun." },
         { anchor: "clause.md#adjectives-ɡ", quote: "several may stack after one noun." },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "`/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier" },
+        { anchor: "measures-and-percent.md#measure-phrases", quote: "The third row puts the unit in `/ɡ/` after another noun (`zodozel gozerom g+2`, *a two-meter dog*), and that is rare." },
       ],
       accept: [{ text: "zodozel gozerom g+2", teach: true }, { text: "zodozel gonumul gowurol dogozel vayebel.", teach: true }],
       reject: [],
@@ -238,6 +239,9 @@ export const grammar = {
         { anchor: "longer-chains.md#complex-chaining", quote: "A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it)." },
         { anchor: "tone-marks.md#speech-manner", quote: "Like any stance word, each one may go anywhere in the sentence, and the start is the usual place." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is after `zal` here:" },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "Under *text* order, the earlier word **covers** the later one: it's about the later word and the claim together." },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "An ordinary adverb of how, when, or where never takes part." },
+        { anchor: "word-reach.md#doubling", quote: "Two stance words nest, so the earlier one covers the later:" },
       ],
       accept: [
         { text: "thevemem thomam zazozon vowurol.", teach: true },
@@ -359,6 +363,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#gl-spans", quote: "Works for a loan adjective, a cite and a noun aside." },
         { anchor: "spans-as-words.md#gl-spans", quote: "Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks." },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "Word-start clusters: `gl-` (`glonumul zodozel`)" },
+        { anchor: "spans-as-words.md#gl-spans", quote: "It can also come before its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket." },
       ],
       accept: [
         { text: "glonumul zodozel vowurol.", teach: true },
@@ -452,6 +457,7 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "a `bl-` word it hosts still follows it." },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A noun must follow: with none, use a plain `/ɡ/` word after the noun." },
         { anchor: "spans-as-words.md#gl-spans", quote: "It describes the next noun, so a noun must follow it." },
+        { anchor: "spans-as-words.md#gl-spans", quote: "It then describes the next noun, so a noun must follow it." },
       ],
       accept: ["glonumul yodozel.", "glorel blazozon zagayul gorel blebayol", { text: "glonumul zodozel vowurol.", teach: true }],
       reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>."],

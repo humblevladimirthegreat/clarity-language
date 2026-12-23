@@ -147,7 +147,7 @@ row number.reserved.stackRao | word | open
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
   slot: family number body(markers rae)

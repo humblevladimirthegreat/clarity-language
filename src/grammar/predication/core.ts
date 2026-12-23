@@ -190,6 +190,7 @@ export const grammar = {
         { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`)." },
         { anchor: "social-ties.md#social-relations", quote: "Put the root for the tie on `/ɡ/` with `-m` (the abstract sense), and put the other person in a `bl-` word right after it." },
         { anchor: "label-reach.md#identity-endings", quote: "Identity is `gorel` / `gorem` plus a following `/b/` label, kept next to each other." },
+        { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "A bare compass word plus `/b/` is the region on that side of the landmark:" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",

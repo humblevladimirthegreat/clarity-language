@@ -36,6 +36,8 @@ export const grammar = {
         { anchor: "quote-contents.md#quote-acts", quote: "`zazozon d[yel zalazun vowurol] vezuyol.` = Azozon said, \"Does Alazun walk?\"; `zalazun d[yol vowurol] vezuyol.` = Alazun said, \"Walk!\"; `yel zazozon d[zalazun vowurol] vezuyol.` = you ask whether Azozon said it." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A `-r` inside a cite cannot point back to a word outside it." },
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite." },
+        { anchor: "spans-as-words.md#span-noun", quote: "A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person." },
+        { anchor: "quote-contents.md#quote-acts", quote: "So a quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, `yel` for a question or `yol` for a command, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and the act word belongs to the quoted talk." },
       ],
       accept: [
         { text: "zazozon d[azozon] vezuyol.", teach: true },
@@ -189,6 +191,7 @@ export const grammar = {
         { anchor: "proper-names.md#titled-phrases", quote: "Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`)." },
         { anchor: "spans-as-words.md#mention", quote: "`d@[onuren alazun]` = the work, a span for a title of several words" },
         { anchor: "proper-names.md#titled-phrases", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words." },
+        { anchor: "spans-as-words.md#mention", quote: "A cite with `@` is the work itself, and that span is for a title of several words (`d@[onuren alazun]`)." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",
@@ -221,6 +224,7 @@ export const grammar = {
         { anchor: "spans.md#y-spans", quote: "an opaque span's inside is kept as spelled, unread" },
         { anchor: "spans-as-words.md#written-only", quote: "Only difference: inside read as Ageben (cite) or not (opaque: foreign, code, a name not to be read as Ageben)." },
         { anchor: "spans.md#y-spans", quote: "the inside of an opaque span is kept as spelled, unread." },
+        { anchor: "spans-as-words.md#written-only", quote: "Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do not want read as Ageben:" },
       ],
       accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel.", { text: "y<Wow>.", teach: true }, { text: "zalazun d<kimchi> varuyol.", teach: true }],
       reject: [],
@@ -284,6 +288,8 @@ export const grammar = {
         { anchor: "spans-as-words.md#written-only", quote: "Cite `[…]` and opaque (angle brackets) work the same apart from what is inside: same role letters in the same places, same `~` / `@` marks, same topic and `/y/` rules." },
         { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name." },
         { anchor: "span-nesting.md#nesting", quote: "A cite wraps an opaque span the same way (the quoted sentence's object a file name in `<…>`); the same nest works under `~`." },
+        { anchor: "spans-as-words.md#written-only", quote: "`[…]` and <code>&lt;…&gt;</code> take the same role letters in the same places, the same `~` / `@` marks, and the same topic and `/y/` rules." },
+        { anchor: "quote-contents.md#topic-quotes", quote: "A cite or opaque span can also be a topic word itself, under `/x/`: a titled work, a word as spelling (with the mention marker before it), or a foreign name." },
       ],
       accept: [
         "zazozon d[azozon] vezuyol.",

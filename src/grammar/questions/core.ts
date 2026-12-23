@@ -203,6 +203,7 @@ export const grammar = {
         { anchor: "questions.md#fill-ask", quote: "a `var` blank takes the verb alone" },
         { anchor: "fill-ask-jobs.md#what-kind", quote: "Reply = the adjective alone, keeping its letter; only a one-noun answer to a blank that asks for a noun may drop its letter." },
         { anchor: "digitless-exponents.md#how-many", quote: "Answer: the number as a citation (`yal ragel.`), with the counted noun (`yal ogozelx gragel.`), or a full sentence." },
+        { anchor: "digitless-exponents.md#how-many", quote: "Answer with the number as a [citation](/word-endings#citation-forms) (`yal ragel.` *Three.*), with the counted noun (`yal ogozelx gragel.` *Three cats.*), or with a full sentence." },
       ],
       noTeaching: {
         "digitless-exponents.md#how-many": "The section shows its answers only inline (`yal ragel.`), with no question before them in one example; a question and its reply stand together at questions.md#fill-ask.",
@@ -310,6 +311,7 @@ export const grammar = {
         { anchor: "word-reach.md#reach-sizes", quote: "two words of one kind on the same word → the one with the smaller reach applies to it (`! zazozon ?vowurol.` = only the walking sounds unsure)" },
         { anchor: "tone-marks.md#showing-your-tone", quote: "When a word inside a marked sentence or span has a mark attached to it, the attached mark overrides the outer one for that word." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "For a stronger stance, keep the word and put the [tone mark](tone-marks.md#showing-your-tone) `!!` in front of it." },
+        { anchor: "word-reach.md#reach-sizes", quote: "A tone mark reaches the one word it's written onto, so `?` on `dodozel` says you're unsure about just the dog." },
       ],
       accept: [{ text: "yel ?zar vowurol.", teach: true }, "yel ?zazozon vowurol.", { text: "yom vowurol zawan. !!yael.", teach: true }, { text: "yom vowurol zawan. !!yuel.", teach: true }, "zazozon vowurol. yel ?!yaol.", { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],

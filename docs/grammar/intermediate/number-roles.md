@@ -19,11 +19,11 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #number-as-adverb-by-marker: 8 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 9 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 5 grammar row cites (src/grammar/)
 - #number-as-degree: 1 rejection, 12 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
@@ -56,7 +56,7 @@ row word.reading.number | word | allowed
   slot: *
   reads: structure | key lexReading:number
   prefer: slot detailsBefore | realizer prefersNumberShorthand
-  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker
+  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker
   accept: zalazun dodoram vradol.
   teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem. ; zogozelx vehohel. zogozerx gragel veruvol. ; zragel vezuvel. ; zalazun vowurol hrogel. ; zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.
 row number.pos.verb | word | allowed
@@ -231,7 +231,7 @@ row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
-  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, special-values.md#special-values
+  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, special-values.md#special-values, comparative-arity.md#place-on-a-scale
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.
@@ -239,7 +239,7 @@ row number.reserved.degreeRank | word | open | rejects degreeNumber
   slot: w family number body(markers ro, value ..1) ; w family number body(markers ro, digits 1.., !plain) ; w family number body(markers ruo, digits 1..) ; w family number !-r body(markers ro|ruo, digits 0, !special) ; w family number body(markers ro|ruo, special)
   note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
   advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
-  also cites: number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale
+  also cites: number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; zazozon zol gelazem.
   reject: zazozon zol wruodol gelazem.

@@ -20,14 +20,14 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #evidentiality: 1 rejection, 5 overlay rows, 19 grammar row cites (src/grammar/)
+- #evidentiality: 1 rejection, 5 overlay rows, 21 grammar row cites (src/grammar/)
 - #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/)
 - #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/)
-- #source: 6 grammar row cites (src/grammar/)
-- #forecast: 12 grammar row cites (src/grammar/)
-- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 23 grammar row cites (src/grammar/)
+- #source: 7 grammar row cites (src/grammar/)
+- #forecast: 14 grammar row cites (src/grammar/)
+- #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 25 grammar row cites (src/grammar/)
 - #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 29 grammar row cites (src/grammar/)
-- #deduction: 13 grammar row cites (src/grammar/)
+- #deduction: 17 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- evidentiality.md
@@ -73,7 +73,7 @@ row overlay.evidential.stance | word | allowed | each member of overlay.evidenti
   solve: fn groundsOf
   solve: fn channelFacts | [source] source(Id, S) :- on(Id). [at] at(Id, When) :- on(Id).
   solve: takes overlay:evidential:stance | no rule of its own
-  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, evidentiality.md#deduction, knowing.md#live-vs-memory
+  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#evidence-strength, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, evidentiality.md#deduction, knowing.md#live-vs-memory, evidentiality.md#evidence-clause, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#deduction, evidentiality.md#deduction
   accept: zazozon th{member} vowurol.
   teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol. ; yel zalazun varuyol. thebam. ; verulal thubol th+50. ; zalazun thebar th+99 vudurul. ; zalazun thebam blazozon vudurul. ; zalazun thugem blugewel vezuvel. ; zalazun thebam blazozon vezuyol bahelan. ; zalazun thebam threbal vudurul. ; zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar. ; yel thubom blral verulal. ; zezuyol wawethumel goyom thevum blrul. ; zalazun thebam vudurul thahum blarl zazozon vowurol. ; zalazun thebam vudurul thahum blarl zazozon thugem vowurol. ; thahum blarth zalazun vabuvul theyom. ; zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zazozon veduyol thanam thewum blarl zazozon gwozeduyol. ; zazozon veduyol vul thanam thohem blarl zazozon vezuvel.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot
@@ -258,7 +258,7 @@ row handDepth | word | closed | rejects handDepth
   slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
-  also cites: evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, number-roles.md#number-as-stance-by-marker
+  also cites: evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, evidentiality.md#hand-depth, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zazozon thebam throdol vowurol.
   teach: zalazun thebam throgel vudurul. ; zalazun thebal blunonal throdol vudurul. ; zalazun throdol thebam vudurul.
   reject: zazozon throbal vowurol.
@@ -515,7 +515,7 @@ row stance.channel.grounds | predicate | allowed
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
   solve: fn groundsOf
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, evidentiality.md#deduction
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, evidentiality.md#deduction, evidentiality.md#deduction, holder.md#what-the-holder-covers
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zalazun vabuvul theyomazozon blarl zahelan vozumul.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
@@ -646,7 +646,7 @@ row resolve.carry.channel | binding | allowed
   slot: th {overlay.evidential} ; th holder on evidential +x
   depends on: priorSentence
   reads: link | key carry:channel
-  also cites: evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#deduction
+  also cites: evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#carry-forward, evidentiality.md#deduction, evidentiality.md#deduction
   accept: zazozon thebam vowurol. xalazun zalen vehohel.
   teach: zazozon thebam vowurol. xalazun zalen vehohel. ; zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol. ; zalazun thebam vudurul. zalazun thonumum veruvol. ; zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yal zalazun vezuvel. ; zalazun thebam vudurul. yal yel zar vegemal. ; zalazun thebam vudurul. xavedam zalazun vezuvel.
 row directiveChannel | predicate | closed | rejects directiveChannel

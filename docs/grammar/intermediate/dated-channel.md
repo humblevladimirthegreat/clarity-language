@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #dated-channel-sitting: 1 grammar row cite (src/grammar/)
 - #counting-from-now: 5 rejections, 1 discourse slot cell, 46 grammar row cites (src/grammar/)
-- #now: 8 grammar row cites (src/grammar/)
+- #now: 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- dated-channel.md
 -->
 
@@ -67,7 +67,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -75,7 +75,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   decision: D-10
-  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory
+  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thugem bl_#22,7 vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
@@ -92,7 +92,7 @@ row offsetHost | partner | closed | rejects offsetHost
   partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru) on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m, except overlay evidential + family number body(markers ra|ru) or amount family number body(markers ra|ru), except holder on evidential|plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except root ena|uno -m|r + family number body(markers ra|ru) or amount family number body(markers ra|ru), except h root aru|uvahu|aba|ala|ero + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay want + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay exchange + family number body(markers ra|ru) or amount family number body(markers ra|ru)]
   decision: D-10
   advice: Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, feelings.md#speaker-attitude, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, permission-consent.md#permission, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#hinges, dependents.md#so-that, dependents.md#so-that, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, feelings.md#speaker-attitude
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, feelings.md#speaker-attitude, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, permission-consent.md#permission, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#hinges, dependents.md#so-that, dependents.md#so-that, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol.
   reject: zazozon haram blugorum grugel vowurol.

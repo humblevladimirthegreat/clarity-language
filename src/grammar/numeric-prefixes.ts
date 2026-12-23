@@ -36,6 +36,7 @@ export const grammar = {
         { anchor: "number-markers.md#writing-preferred-shorthand", quote: "A number built onto a content root is always spelled and never takes `~` / `@` / `=`." },
         { anchor: "numeric-derivation.md#numeric-derivation", quote: "Always spelled out; shorthand (`+exROOT`) is for tables." },
         { anchor: "numeric-derivation.md#longer-part-count", quote: "Always spelled out." },
+        { anchor: "number-markers.md#writing-preferred-shorthand", quote: "A numeric prefix, a number built onto a content root, is always spelled out and never takes the marks `~` / `@` / `=`." },
       ],
       accept: ["zragexezuyol vayebel."],
       reject: ["z+3xezuyol vayebel."],

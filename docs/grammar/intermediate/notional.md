@@ -16,7 +16,7 @@ Page shape read by code:
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
 - #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 19 grammar row cites (src/grammar/)
-- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 19 grammar row cites (src/grammar/)
+- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
 -->
@@ -45,7 +45,7 @@ row resolve.carry.notional | binding | allowed
   slot: th {overlay.notional}
   depends on: priorSentence
   reads: link | key carry:notional
-  also cites: notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional
+  also cites: notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional
   accept: zazozon theyum vowurol. zazozon vehohel.
   teach: zazozon theyum vowurol. zazozon vehohel. ; zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel. ; zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.
 row resolve.supposition | binding | allowed

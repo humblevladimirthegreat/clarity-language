@@ -139,6 +139,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply." },
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the time rule (#counting-from-now) it fits every channel that leaves the time free, and LIVE, MEMORY and PLAN too" },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
+        { anchor: "evidentiality.md#evidentiality", quote: "LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
       accept: [
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -172,6 +173,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "after LIVE the date is today's (`zazozon thugem bl_#22,7 vowurol.`)" },
         { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already = now in view → needs no offset (`zazozon thugem vowurol.`)." },
         { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
+        { anchor: "evidentiality.md#evidentiality", quote: "LIVE and MEMORY also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
       accept: [
         { text: "zazozon thugem vowurol.", teach: true },
@@ -267,6 +269,8 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "Offset from now only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant (WANT's bar and a price keep theirs, by their own pages)" },
         { anchor: "dated-channel.md#now", quote: "*now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it." },
         { anchor: "feelings.md#speaker-attitude", quote: "A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there." },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed:" },
+        { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment." },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },

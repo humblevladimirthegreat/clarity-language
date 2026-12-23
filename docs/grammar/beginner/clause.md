@@ -172,7 +172,7 @@ row sentence.npPackage.gPackage | placement | allowed
 row sentence.gPackage.G | placement | allowed
   template: [clause] adjective:g
   reads: detail:adjective | key slot:adj
-  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, measures-and-percent.md#measure-phrases
+  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases
   accept: zodozel gozerom g+2
   teach: zodozel gozerom g+2 ; zodozel gonumul gowurol dogozel vayebel.
 row sentence.gPackage.gPackage | placement | allowed
@@ -273,7 +273,7 @@ row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:adverb
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling, clause.md#stance-th, restrictors.md#again, longer-chains.md#complex-chaining, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling, clause.md#stance-th, restrictors.md#again, longer-chains.md#complex-chaining, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: thevemem thomam zazozon vowurol.
   teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
@@ -483,7 +483,7 @@ row reserved.blNoHost | word | open | rejects blNoHost
   predicate: enforceLocks (kept as code)
   note: It completes the word before it, and that word names no relation.
   advice: The recipient is a plain `/b/` (`balazun`).
-  also cites: left-bound-adjectives.md#left-bound-adjectives, scope-islands.md#scope-islands, left-bound-adjectives.md#left-bound-adjectives
+  also cites: left-bound-adjectives.md#left-bound-adjectives, scope-islands.md#scope-islands, left-bound-adjectives.md#left-bound-adjectives, scope-islands.md#scope-islands
   accept: zazozon { hogugem zodozel gelazem blazozon } vowurol.
   reject: blazozon zodozel vowurol.
 row blListItem | word | open | rejects blListItem
@@ -501,7 +501,7 @@ row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
   at: hosted
   reads: structure | key slot:hosted
-  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#viewpoint-vs-landmark, social-ties.md#social-relations, label-reach.md#identity-endings
+  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#viewpoint-vs-landmark, social-ties.md#social-relations, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark
   accept: zanal gewuhol bledalol.
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->

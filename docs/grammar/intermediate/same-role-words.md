@@ -18,9 +18,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #same-role-words: 14 grammar row cites (src/grammar/)
+- #same-role-words: 15 grammar row cites (src/grammar/)
 - #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 28 grammar row cites (src/grammar/)
-- #same-role-while: 2 overlay rows, 13 grammar row cites (src/grammar/)
+- #same-role-while: 2 overlay rows, 14 grammar row cites (src/grammar/)
 - #same-role-like: 2 overlay rows, 1 interpreter class, 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -41,11 +41,12 @@ rows: 2 (src/grammar/relations/same-role.ts)
 row reserved.sameRoleSides | word | closed | rejects sameRoleSides
   decision: D-66
   advice: Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-while
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-while, same-role-words.md#same-role-while
   accept: zazozon abam zahelan vowurol.
   reject: zazozon abam vowurol.
 row reserved.sameRoleOtherRelation | word | closed | rejects citationInClause
   decision: D-67
+  also cites: same-role-words.md#same-role-words
   reject: zazozon vowurol ahom vezuvel. (citationInClause)
 -->
 

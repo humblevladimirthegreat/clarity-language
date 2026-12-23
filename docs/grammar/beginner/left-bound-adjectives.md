@@ -27,7 +27,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
   reads: detail:adjective | key slot:adj
-  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, singability.md#word-shapes-that-are-easy-to-sing
+  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, singability.md#word-shapes-that-are-easy-to-sing, spans-as-words.md#gl-spans
   accept: glonumul zodozel vowurol.
   teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol. ; gl<rouge> zodozel vowurol. ; gl(gerulol) zodozel gamezem vowurol. ; glonumul zodozel
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
@@ -44,7 +44,7 @@ row glNoNoun | predicate | open | rejects glNoNoun
   predicate: diagnoseParseError (kept as code)
   note: A `gl-` adjective with no noun after it: it describes the next noun, and there is none.
   advice: An adjective on the noun before it is a plain `/ɡ/` word (`zodozel gonumul`).
-  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans
+  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans
   accept: glonumul yodozel.
   teach: glonumul zodozel vowurol.
   reject: zazozon globulol.

@@ -357,7 +357,7 @@ export const grammar = {
       status: "open",
       note: "It completes the word before it, and that word names no relation.",
       advice: "The recipient is a plain `/b/` (`balazun`).",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside" }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "[`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word." }],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside" }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "[`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside the island or both outside." }],
       // the host and its `bl-` word both inside a scope island (scope-islands.md#scope-islands)
       accept: ["zazozon { hogugem zodozel gelazem blazozon } vowurol."],
       reject: [

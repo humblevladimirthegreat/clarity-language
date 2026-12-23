@@ -37,7 +37,7 @@ row number.marker.label | word | allowed
   teach: zazozon d_555,123,4567 vayebel. ; zazozon danal g_3 vayebel.
 row number.groups | word | allowed
   slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator
   accept: zazozon d_555,123,4567 vayebel.
   teach: zazozon d_555,123,4567 vayebel. ; zuzohel g#2,3 vuzuvem.
   reject: zogozelx gratheluvomol vuzuvem.

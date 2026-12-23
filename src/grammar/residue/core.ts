@@ -173,7 +173,7 @@ export const grammar = {
       slots: [{ roles: ["stance"], set: "overlay.notional" }],
       reads: { class: "link", classKey: "carry:notional", classNote: "A later bare statement keeps an earlier NOTIONAL: a link `to` the reading that set it (see [links](#links))" },
       status: "allowed",
-      cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." }, { anchor: "notional.md#notional-as-if-framing", quote: "so a made-up story or a supposition runs over several sentences" }, { anchor: "notional.md#follow-up-endings-notional", quote: "the supposition carries, so every later step stays supposed" }],
+      cite: [{ anchor: "notional.md#notional-as-if-framing", quote: "So a story you make up, or a supposition you reason through, runs over several sentences." }, { anchor: "notional.md#notional-as-if-framing", quote: "so a made-up story or a supposition runs over several sentences" }, { anchor: "notional.md#follow-up-endings-notional", quote: "the supposition carries, so every later step stays supposed" }, { anchor: "notional.md#follow-up-endings-notional", quote: "The supposition carries, so every step after it stays supposed." }],
       accept: [
         { text: "zazozon theyum vowurol. zazozon vehohel.", teach: true },
         { text: "zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.", teach: true },

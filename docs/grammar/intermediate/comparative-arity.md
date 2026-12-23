@@ -20,14 +20,14 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #full-comparative-arity: 14 grammar row cites (src/grammar/)
-- #place-on-a-scale: 1 rejection, 10 grammar row cites (src/grammar/)
-- #manner-scale: 1 rejection, 7 grammar row cites (src/grammar/)
-- #amount-scale: 1 construction home, 10 grammar row cites (src/grammar/)
+- #full-comparative-arity: 16 grammar row cites (src/grammar/)
+- #place-on-a-scale: 1 rejection, 12 grammar row cites (src/grammar/)
+- #manner-scale: 1 rejection, 8 grammar row cites (src/grammar/)
+- #amount-scale: 1 construction home, 11 grammar row cites (src/grammar/)
 - #frequency-scale: 1 construction home, 1 interpreter class, 3 grammar row cites (src/grammar/)
 - #time-scale: 1 construction home, 3 grammar row cites (src/grammar/)
 - #covarying: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #factor: 1 construction home, 7 grammar row cites (src/grammar/)
+- #factor: 1 construction home, 8 grammar row cites (src/grammar/)
 - #sizing: 4 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -269,7 +269,7 @@ row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   predicate: enforceShared (kept as code)
-  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor
+  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor, comparative-arity.md#manner-scale, comparative-arity.md#factor
   accept: zazozon zalazun zol hral vowurol.
   teach: zazozon zalazun zol hral vowurol. ; zalazun zazozon zol hahunom vowurol. ; zalazun zol hahunom vowurol. ; zalazun zazozon zoel hahunom vowurol.
   reject: zazozon zalazun zol hradol vowurol.

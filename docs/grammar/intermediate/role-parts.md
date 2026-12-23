@@ -20,7 +20,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
-- #reach: 10 grammar row cites (src/grammar/)
+- #reach: 14 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 6 grammar row cites (src/grammar/)
 - #places-tools-times: 9 grammar row cites (src/grammar/)
 - #content-of-the-event: 13 construction homes, 2 rejections, 44 grammar row cites (src/grammar/)
@@ -40,6 +40,7 @@ row reserved.roleReachAfterStem | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
+  also cites: role-parts.md#reach
   reject: zwazuduyethel vezuvel.
 -->
 
