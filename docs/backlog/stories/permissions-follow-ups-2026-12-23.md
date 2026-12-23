@@ -6,7 +6,9 @@
     "permission-tool-word-roots",
     "stance-word-b-jobs"
   ],
-  "related": [],
+  "related": [
+    "solver-reading-rulings"
+  ],
   "effort": "high",
   "size": 2,
   "defer_until": null,
@@ -26,6 +28,8 @@ Parts, in order: Part 1, The gate and the queries of the generic UI; Part 2, The
 Part 1's items 45 and 63 are holes in the generic UI's gate: a call that a rule forbids is made all the same.
 
 Readings settled from the pages, to check in review: a set beside one *and* list holds for each member of both, while two *and* lists with no `wubam` claim no pair (`list-structure.md#respectively`); after *walks at neither the house nor the station*, both places are answered *no* and plain *does he walk?* becomes *unknown* (`hooks.md#extra-noun`), the least certain of these; an empty answer to *what does it hold?* is *nothing*, `dal`; and a query answers *what?* and *anything?* but not *what else?* or *which first?* (`fill-ask-roles.md#fill-ask-arity`).
+
+`solver-reading-rulings` edits other functions of `src/interpret/translate.ts`, `steps.ts`, `translate-helpers.ts` and `src/agent/permissions/check.ts` (both change `missedBy`). It waits on five rulings of the user, so this story doesn't wait for it: the one built second reads the other's diff of these files first.
 
 ## Part 1: The gate and the queries of the generic UI
 

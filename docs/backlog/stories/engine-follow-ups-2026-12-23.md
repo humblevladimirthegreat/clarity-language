@@ -2,7 +2,9 @@
 {
   "epic": "follow-ups.md",
   "after": [],
-  "related": [],
+  "related": [
+    "resume-antecedent-label"
+  ],
   "effort": "high",
   "size": 2,
   "defer_until": null,
@@ -21,6 +23,8 @@ Fixes nine follow-ups in what the parser and the reader make of a sentence, in h
 Parts, in order: Part 1, A denied or listed adjective is the predicate in every clause; Part 2, What a genitive hook and a `/w/` restrictor's neighbour belong to; Part 3, A date on MAY and NOTIONAL, written back; Part 4, A test for a stance join's label; Part 5, The wizard game.
 
 Readings settled from the pages, to check in review: a chain of two *used by* hooks nests (`social-ties.md#genitive`); a hook right after a list's join belongs to every item, in a hosted list too (`list-structure.md#a-word-for-the-whole-list`); *never very sleepy* and *very much never sleepy* differ by the order of the two words (`very-and-slightly.md#grading-a-quality`); and in the game a door is not the subject of its own opening, so *does the door open?* with the door as subject is something the game can't read (`no-subject.md`). One form stays as it is until the user settles it, in the idea `genitive-after-shared-adjective.md`.
+
+`resume-antecedent-label` also edits `plainWord` in `src/realize/terms.ts` (Part 2 here changes the order of its words, that story the label of a resume) and `src/interpret/read.ts`. Neither waits on the other: the one built second reads the other's diff first.
 
 ## Part 1: A denied or listed adjective is the predicate in every clause
 
