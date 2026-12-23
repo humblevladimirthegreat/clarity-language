@@ -515,7 +515,7 @@ const mins = (n: number | null): string => (n === null ? "? min" : `${Math.round
  * A session's span in ms: its recorded start and end, else its main transcript's start and the last call of any of
  * its transcripts (a launch killed with its workers running has no recorded end, and its subagents outlast its own calls).
  */
-function sessionSpan(s: StorySession, analyses: StoryAnalysis[]): { start: number | null; end: number | null } {
+export function sessionSpan(s: StorySession, analyses: StoryAnalysis[]): { start: number | null; end: number | null } {
   const own = analyses.filter((a) => a.session === s.id);
   const lasts = own.map((a) => ms(a.lastAt)).filter((t): t is number => t !== null);
   return { start: ms(s.start) ?? ms(own.find((a) => !a.sub)?.start), end: ms(s.end) ?? (lasts.length ? Math.max(...lasts) : null) };

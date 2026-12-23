@@ -11,8 +11,8 @@ import { replay } from "./git-replay.ts";
 import { at, retroCheckout, SCENES } from "./git-scenes/token-report-retro.ts";
 import { parsePage } from "./procedure-sections.ts";
 import type { Analysis, Flag, Gap, HookFire, ToolCallRow } from "./token-report-parse.ts";
-import { reportLines, retroCallLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
-import { resolveStory } from "./token-report-story.ts";
+import { machineStopLines, reportLines, retroCallLines, retroFlagLines, retroGapLines, retroHookLines, retroMissLines, retroShapeLines, skippedLines, skippedStories } from "./token-report-retro.ts";
+import { resolveStory, type StoryRun } from "./token-report-story.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -76,6 +76,22 @@ describe("token-report --retro caps", () => {
     assert.match(lines, /… 2 more left out/);
     assert.match(lines, /agents with the most fires/);
     assert.deepEqual(retroHookLines([], []), ["\n## Hook fires", "  none"]);
+  });
+});
+
+describe("token-report --retro machine stops", () => {
+  const session = (role: string, phase: string | null, start: string, end: string) => ({ id: role, role, phase, start, end });
+  const run = { sessions: [session("phase-owner", "1", "2026-12-23T10:06:00Z", "2026-12-23T12:26:00Z"), session("retro", null, "2026-12-23T12:30:00Z", "2026-12-23T13:00:00Z")] } as unknown as StoryRun;
+  const sample = (t: string, intervalS?: number) => ({ t, intervalS, cores: 12, stories: [], slotsHeld: 0, overload: [] });
+
+  it("names each stop with its length, start and phase, and prints no section without one", () => {
+    assert.deepEqual(machineStopLines(run, [], [sample("2026-12-23T12:25:34.335Z", 7189.3), sample("2026-12-23T12:50:00Z", 600)]), [
+      "\n## Machine stops",
+      "  no load sample for 119.8 min from 2026-12-23 10:25, inside phase P1: the machine probably stopped; the phase's minutes and lock waits include it",
+      "  no load sample for 10.0 min from 2026-12-23 12:40, inside no phase: the machine probably stopped",
+    ]);
+    assert.deepEqual(machineStopLines(run, [], [sample("2026-12-23T12:25:34.335Z"), sample("2026-12-23T12:26:04Z", 30)]), []);
+    assert.deepEqual(machineStopLines({ ...run, sessions: [] }, [], [sample("2026-12-23T12:25:34.335Z", 7189.3)]), []);
   });
 });
 
