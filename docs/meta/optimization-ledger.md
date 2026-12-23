@@ -7093,3 +7093,15 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /grep [^|;]*\$\((git )?(grep|rg) -[a-zA-Z]*l/`
 - **Status:** deferred: a later retro finds another call that hung because a `$(…)` file list came back empty
 - **Runs:**
+
+### OPT-152 Name a machine stop in the retro pack
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `1c7427944`, `tips-from_forms-drill-at-boundary.md` #1 (sketch 2)
+- **Cause:** in `forms-drill-at-boundary` P1 the machine stopped for 119.8 minutes during the full `verify` (probably the host slept, medium confidence); the retro pack showed it only as `heavy lock: waited 124.5 min`, and the owner spent part of 61k weighted tokens (calls 38 to 40) looking for the reason
+- **Change:** `scripts/lib/machine-load.ts` (`machineStops`: a sample whose `intervalS` is over 300), `scripts/lib/token-report-retro.ts` (a *Machine stops* section after Phases, only when there is one), `scripts/lib/token-report-story.ts` (exports `sessionSpan`), `scripts/token-report.mjs`, `scripts/lib/machine-load.test.ts`, `scripts/lib/token-report-retro.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** no saving of its own; a retro no longer blames the heavy lock, or another story's build, for a stop
+- **Watch:** retro packs with a *Machine stops* section: whether the retro takes the stop out of the phase's minutes and lock waits, and whether a long wait with no such section was a stop after all
+- **Harm:** a section for a time the machine was running (a sampler held up by load), so a retro excuses a real wait
+- **Status:** trial
+- **Runs:**
