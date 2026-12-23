@@ -19,6 +19,20 @@ An application gives two files, which `loadManifest` (`src/generic-ui/manifest.t
 
 A function with a yields line and no gives line is a **query**: it answers, and changes nothing by its own account. Any other is an **action**.
 
+A question goes to a query by the yields line, whose verb need not be the call's. So a query can say where a thing is: its call has a verb of its own, and its yields line has none.
+
+> `theyul zwal dwol voyol.`
+>
+> "Suppose A points at O."
+
+> `yel zwol el blar.`
+>
+> "Where is O?"
+
+- **The place is part of the line**, as the blank or as an input (*what is in E?*, `yel zar al blwel.`). Its hook must be the question's: *in what?* is not *where at?*, and neither is *where else?*.
+- **The verb stays on the call**, since [the gate](#the-gate) asks about an act: a ban on pointing holds *where is the book?* back.
+- **An input sits in a role of the call**, never in its place, which the gate is not told.
+
 | Binding key | Holds |
 |-------------|-------|
 | `application` | the application's name word |
@@ -29,7 +43,7 @@ A function with a yields line and no gives line is a **query**: it answers, and 
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
 | `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
 
-Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter (but for the one a query is asked for), or when two functions have one verb. A value that would be dropped in silence is a problem at load, not at the call.
+Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter (but for the one a query is asked for), when two functions have one verb, or when one question fits the yields lines of two queries. *Is the book at the house?* fits both *where is O?* and *what is at E?*, and the host could not ask which of one application's functions was meant. A value that would be dropped in silence is a problem at load, not at the call.
 
 The host does not evaluate a function's needs: the tool refuses what it cannot do, and its reason is the turn's.
 
@@ -54,7 +68,7 @@ A person often says which thing they mean in a sentence of its own: *Azozon gave
 
 - **What describes.** A sentence that states a fact and holds the first mention of an unnamed noun. A command, a question, a wish, a decision or a scenario describes nothing, so its noun is looked up by itself.
 - **It wins over the noun.** The host never falls back on a lookup by the noun, even when one thing would be found: that thing may not be the one described.
-- **One query finds it.** The description is held to the yields line of each query, by verb root and role letter, as a question is (`queryFit`, `src/generic-ui/query.ts`). A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
+- **One query finds it.** The description is held to the yields line of each query, by verb root, role letter and place, as a question is (`queryFit`, `src/generic-ui/query.ts`). A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
 - **Inputs are looked up, never queried.** An input that is itself described would need a second query, so the turn is `beyond`.
 
 The query runs once in a command, after [the gate](#the-gate), and its values are the candidates. A value that its binding's `lines` says is of another kind than the noun names is none: *the folder holds a file* passes over a folder in it.
@@ -103,8 +117,8 @@ The reading's [statement kind](interpreter.md#statement-kinds) picks what the ho
 | Kind | Does |
 |------|------|
 | task | runs the action, through the evaluator when it composes; a prohibition calls nothing. A query is not run by a command: an action that claims no effect would report as done what it only looked up |
-| question with a blank | runs the query whose yields line fits by verb root and role letter; its values are the answer |
-| yes / no question | runs the query that lists one of the question's roles: *yes* when that role's value is among the values, else *no*. With no such query, the log answers, or *can't say* |
+| question with a blank | runs the query whose yields line fits by verb root, role letter and [place](#manifests); its values are the answer |
+| yes / no question | runs the query that lists one of the question's roles, or its place: *yes* when that value is among the values, else *no*. A question with a place never gets *no* from a query, since a book on the table is in the room too. There, and with no such query, the log answers, or *can't say* |
 | norm, requirement | is logged; [the gate](#the-gate) reads it. A norm is never run, and never stands as an order |
 | fact, decision, wish | is logged |
 | scenario | on the host's own act, answers with the steps the act would take, by the evaluator's `plan`, and runs none; any other scene is logged |

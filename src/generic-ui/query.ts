@@ -1,19 +1,19 @@
 /**
  * Which query answers a question (docs/meta/generic-ui.md#kinds) or finds what a sentence describes
  * (docs/meta/generic-ui.md#described): the claim is held to a query's yields line by verb root and role letter. A tag
- * there takes the claim's term as an input, the blank must sit in the role asked, and a kind the call names must fit.
+ * there takes the claim's term as an input, the blank must sit in the site asked, and a kind the call names must fit. A
+ * place is held to the line's hook, and a claim with no verb to a line with none.
  */
 import type { ActionRole } from "../interpret/actions.js";
-import type { ClaimRole } from "../interpret/claim-roles.js";
+import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { compoundHeads, throughAntecedent } from "../interpret/steps.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { slotOf, type Slot, type UiFunction } from "./manifest.js";
+import { slotAt, slotOf, type Slot, type UiFunction } from "./manifest.js";
+import { onlyPlace, samePlace, sameVerb, sitesOf, termAt, type Site } from "./sites.js";
 
-/** A query that fits a claim: the claim's role it fills, and the claim's role each input slot takes. */
-export type QueryFit = { fn: UiFunction; role: ClaimRole; inputs: Map<Slot, ClaimRole> };
-
-const verbRoot = (claim: Claim): string | undefined => (claim.verb?.kind === "thing" ? claim.verb.root : undefined);
+/** A query that fits a claim: the claim's site it fills, and the claim's site each input slot takes. */
+export type QueryFit = { fn: UiFunction; site: Site; inputs: Map<Slot, Site> };
 
 /** The placeholder tag a term is, or the one that names it right after it. */
 export const tagOf = (term: Term, reading: Reading): string | undefined =>
@@ -25,21 +25,40 @@ export function kindFits(slot: Pick<ActionRole, "kind"> | undefined, term: Term 
   return slot?.kind === undefined || t?.kind !== "thing" || t.named || [t.root, ...compoundHeads(t, tables)].includes(slot.kind);
 }
 
-/** The fit of one query to a claim with `role` as the unknown, or undefined. Every role of the claim must be on the yields line. */
-export function queryFit(fn: UiFunction, claim: Claim, role: ClaimRole, tables: ClassifyTables): QueryFit | undefined {
-  if (!fn.query || claim.details.length || claim.predicate.length || claim.clauses) return undefined;
+/** Whether a claim's blank place asks what the line's does: *where else?* is not *where?*. */
+const asksSame = (asked: Term | undefined, blank: Term): boolean => asked?.kind !== "blank" || (blank.kind === "blank" && asked.values?.["series"] === blank.values?.["series"]);
+
+/** The fit of one query to a claim with `site` as the unknown, or undefined. Every role of the claim, and its place, must be on the yields line. */
+export function queryFit(fn: UiFunction, claim: Claim, site: Site, tables: ClassifyTables): QueryFit | undefined {
+  if (!fn.query || !onlyPlace(claim) || claim.predicate.length || claim.clauses) return undefined;
   for (const { question, blanks } of fn.record.yields) {
     const line = question.claim;
-    if (verbRoot(line) !== verbRoot(claim) || line.details.length || line.predicate.length || blanks.length !== 1 || line.roles[role] !== blanks[0]) continue;
-    const inputs = new Map<Slot, ClaimRole>();
-    const fits = (Object.keys(claim.roles) as ClaimRole[]).every((r) => {
-      if (r === role) return kindFits(fn.record.roles.find((c) => "role" in c.place && c.place.role === r), claim.roles[r], tables);
-      const tag = line.roles[r] && tagOf(line.roles[r], question);
+    if (!sameVerb(line, claim) || !onlyPlace(line) || line.predicate.length || blanks.length !== 1 || termAt(line, site) !== blanks[0]) continue;
+    if (termAt(claim, "place") && !samePlace(line, claim)) continue;
+    if (site === "place" && !asksSame(termAt(claim, site), blanks[0]!)) continue;
+    // The call's kind for the unknown is said of the same site only when the line has the call's own verb.
+    const ownVerb = sameVerb(line, callOf(fn));
+    const inputs = new Map<Slot, Site>();
+    const fits = sitesOf(claim).every((s) => {
+      const term = termAt(claim, s);
+      if (s === site) return kindFits(ownVerb ? fn.record.roles.find((c) => slotOf(c) === slotAt(s)) : undefined, term, tables);
+      const at = termAt(line, s);
+      const tag = at && tagOf(at, question);
       const slot = tag && fn.record.roles.find((c) => c.tag === tag);
-      if (slot) inputs.set(slotOf(slot), r);
-      return !!slot && kindFits(slot, claim.roles[r], tables);
+      if (slot) inputs.set(slotOf(slot), s);
+      return !!slot && term?.kind !== "blank" && kindFits(slot, term, tables);
     });
-    if (fits) return { fn, role, inputs };
+    if (fits) return { fn, site, inputs };
   }
   return undefined;
+}
+
+const callOf = (fn: UiFunction): Claim => fn.record.calls[0]!.reading.claim;
+
+/** A claim in the words of the query's call, which its needs are said of: a line with another verb, or none, has its inputs elsewhere. */
+export function claimAsCall({ fn, inputs }: QueryFit, claim: Claim): Claim {
+  const { verb } = callOf(fn);
+  if (sameVerb(callOf(fn), claim)) return claim;
+  const roles = Object.fromEntries(CLAIM_ROLES.flatMap((r) => (inputs.has(slotAt(r)) ? [[r, termAt(claim, inputs.get(slotAt(r))!)!]] : [])));
+  return { ...(verb ? { verb } : {}), roles, predicate: [], details: [] };
 }

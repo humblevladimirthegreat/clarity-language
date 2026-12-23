@@ -5,10 +5,10 @@
  */
 import { KIND_SENSES, type ResourceKind } from "../agent/permissions/act.js";
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
-import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { WrittenAs } from "./adapter.js";
+import { askedSite, oneQuestion, sameVerb, type Site } from "./sites.js";
 import { isNameWord } from "./values.js";
 
 /** Where a parameter's value sits in the call: a role letter, or the landmark of the call's place detail. */
@@ -45,7 +45,8 @@ export class ManifestError extends Error {
   }
 }
 
-export const slotOf = (role: ActionRole): Slot => ("role" in role.place ? (memberText("form.roleLetter", role.place.role) as Slot) : "place");
+export const slotAt = (site: Site): Slot => (site === "place" ? "place" : (memberText("form.roleLetter", site) as Slot));
+export const slotOf = (role: ActionRole): Slot => slotAt("role" in role.place ? role.place.role : "place");
 
 const SLOTS = new Set<unknown>(["z", "d", "b", "place"]);
 const WRITTEN = new Set<unknown>(["handle", "string", "number"]);
@@ -72,12 +73,15 @@ function functionProblems(record: ActionRecord, binding: FunctionBinding, query:
   const out: string[] = [];
   const slots = new Set(record.roles.map(slotOf));
   const taken = new Set(Object.values(binding.params).map((p) => p.from));
-  // What a query is asked for comes back from the tool, so no parameter has to take it.
-  const asked = new Set(query ? record.yields.flatMap(({ question, blanks }) => CLAIM_ROLES.filter((r) => blanks.length === 1 && question.claim.roles[r] === blanks[0]).map((r) => memberText("form.roleLetter", r) as Slot)) : []);
+  // What a query is asked for comes back from the tool, so no parameter has to take it. A line with another verb, or none, asks for no part of the call.
+  const own = query ? record.yields.filter(({ question }) => sameVerb(question.claim, record.calls[0]!.reading.claim)) : [];
+  const asked = new Set(own.flatMap((y) => askedSite(y) ?? []).map(slotAt));
   const letter = (slot: Slot): string => (slot === "place" ? "the place" : `/${slot}/`);
   for (const [param, p] of Object.entries(binding.params)) if (!slots.has(p.from)) out.push(`${name}: the parameter ${param} takes ${letter(p.from)}, which no call gives`);
   for (const slot of slots) if (slot !== "z" && !taken.has(slot) && !asked.has(slot)) out.push(`${name}: no parameter takes the call's ${letter(slot)}`);
   if (!query && taken.has("z")) out.push(`${name}: a parameter takes /z/, which is the host in a command`);
+  // The permissions check is told a query's inputs by role, so one in a place would pass it unseen.
+  if (query && taken.has("place")) out.push(`${name}: a query's call gives each input in a role, not in the place`);
   if (query && !binding.returns) out.push(`${name}: a query's binding says what it returns`);
   if (!query && binding.returns) out.push(`${name}: only a query returns values, and this has ${record.yields.length ? "a gives line" : "no yields line"}`);
   return out;
@@ -110,6 +114,9 @@ export function loadManifest(text: string, file: BindingFile, tables: ClassifyTa
     const same = byRoot.get(verb);
     if (same !== undefined) problems.push(`${name}: its verb \`${verb}\` is ${same}'s too`);
     byRoot.set(verb, name);
+    // A question goes by the yields line, whose verb need not be the call's, or be there at all.
+    const rival = query && same === undefined ? out.find((f) => f.query && f.record.yields.some((a) => record.yields.some((b) => oneQuestion(a, b)))) : undefined;
+    if (rival) problems.push(`${name}: a question it answers is ${rival.name}'s too`);
     out.push({ application, name, root: verb, record, binding, query });
   }
   if (problems.length) throw new ManifestError(application, problems);
