@@ -10,7 +10,7 @@ import { bandLessons } from "../../docs/grammar/.vitepress/lib/reading-order.js"
 import { stripFormTags } from "../forms/form-tag.js";
 import { sidebarPage } from "../lint/learning-order.js";
 import { MEMBER, sideString } from "./expand.js";
-import type { AgentText, GrammarFile, OwnedText, PairException } from "./types.js";
+import type { AgentText, GrammarFile, NoiseKind, OwnedText, PairException } from "./types.js";
 
 /** Every stage page, by its file name: the pages whose agent summaries are rendered. */
 export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((band) => band.items.map((item) => sidebarPage(item.link))));
@@ -18,8 +18,8 @@ export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((ban
 /** A pair exception's row name: `pair OVER/UNDER`. */
 export const pairName = (r: Pick<PairException, "over" | "under">): string => `pair ${sideString(r.over)}/${sideString(r.under)}`;
 
-/** One sentence a grammar file owns: the owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), its text with its fragment tags, and why no row, or no field of the row, states it. */
-export type OwnedSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending"; why?: string; pending?: string };
+/** One sentence a grammar file owns: the owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), its text with its fragment tags, what a noise sentence is about, and why no row, or no field of the row, states it. */
+export type OwnedSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending"; about?: NoiseKind; why?: string; pending?: string };
 
 /** The owners of a file's agent text, by name, each with its entries: its rows as written, a folded group's members, families and pair exceptions. */
 export function textOwners(file: GrammarFile): { owner: string; texts: readonly AgentText[] }[] {

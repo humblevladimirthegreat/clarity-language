@@ -1332,10 +1332,19 @@ export type ProseVerdict = { anchor: string; quote: string; why: string };
 export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
 
 /**
- * A summary sentence no row states, which its file owns: `kind` says whether it states a rule no field can state yet
- * (`pending`) or no rule of form (`noise`: a meaning, a cue, advice), and `why` how it is so.
+ * What a noise sentence is about (grammar-tables.md#owned-text), a closed list: `reading` what a form means, `cue` a
+ * memory aid, `advice` which accepted form to choose, `contrast` a near miss set against another form, `pointer` where
+ * to look and nothing more, `sound` a rule of sound or singing, `lexicon` a fact of the root or the word, and `remark`
+ * the rest: a term defined, a section's overview, a usage note that chooses between no forms.
  */
-export type UnbackedText = OwnedText & { kind: "noise" | "pending"; why: string };
+export const NOISE_KINDS = ["reading", "cue", "advice", "contrast", "pointer", "sound", "lexicon", "remark"] as const;
+export type NoiseKind = (typeof NOISE_KINDS)[number];
+
+/**
+ * A summary sentence no row states, which its file owns: `kind` says whether it states a rule no field can state yet
+ * (`pending`) or no rule of form (`noise`, with what it is `about`), and `why` how it is so.
+ */
+export type UnbackedText = OwnedText & ({ kind: "pending"; why: string } | { kind: "noise"; about: NoiseKind; why: string });
 
 /**
  * The order of a section's summary sentences, each named `OWNER`, with `#NAME` where the sentence has a `name` and

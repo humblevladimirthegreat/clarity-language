@@ -6920,7 +6920,7 @@
     "tracked": true
   },
   "src/grammar/summary-text.test.ts": {
-    "hash": "b2043b89c742",
+    "hash": "b3c5247408bc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
