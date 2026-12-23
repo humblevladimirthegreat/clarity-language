@@ -1,7 +1,7 @@
 # Handoff: stance-word-b-jobs
 
 **Status:** IN PROGRESS, 2026-12-23, end of phase 1.
-**Landable cut:** C1: the merge holds with nothing newly refused; no Done item is complete through it, since each also covers C2.
+**Landable cut:** C1: the four rows are one, and the one form newly refused is a counted noun after an attitude on an unpublished root (`thevurom`); no Done item is complete through it, since each also covers C2.
 
 ## Work map
 
