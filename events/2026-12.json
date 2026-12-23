@@ -144178,5 +144178,495 @@
       "id": "summaries-rehome-advanced",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T07:54:41.510Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-advanced",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7453,
+    "subject": {
+      "id": "summaries-rehome-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:54:43.158Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:54:43.145Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "taken-up"
+    },
+    "seq": 7454,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:54:43.979Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7455,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:54:44.015Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "run-started"
+    },
+    "seq": 7456,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:03:49.599Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-log",
+      "kind": "phase-started",
+      "session": "60a62cca-ee82-435e-8c58-4c6eb9b09f64"
+    },
+    "seq": 7457,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:03:52.315Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.59
+      },
+      "finished": "2",
+      "id": "wizard-log",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 5.59
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.59
+      }
+    },
+    "seq": 7458,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:03:53.192Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-log",
+      "kind": "finishing"
+    },
+    "seq": 7459,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:03:53.965Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:03:53.247Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "retro",
+      "tip": "906489e6927e098fe2b8449f7db3a77a81a78a03"
+    },
+    "seq": 7460,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:06:02.395Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-log",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 1.2
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.2
+      }
+    },
+    "seq": 7461,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:06:02.437Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:06:02.423Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "rebase",
+      "tip": "f46c321e5405df1cfabe2ba2f3a1fe080c8738eb"
+    },
+    "seq": 7462,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:06:02.569Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:06:02.549Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "rebase",
+      "tip": "0be52ffb7c813102f7a8fda6936a01a3d55e9ce2"
+    },
+    "seq": 7463,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:06:04.654Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:06:04.638Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "verify",
+      "tip": "efc420a3cd127972b0e1340712582ced66532917"
+    },
+    "seq": 7464,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:00.726Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "phase-started",
+      "session": "8a592e84-9471-4fa2-8c4c-48965281a073"
+    },
+    "seq": 7465,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:03.152Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.5
+      },
+      "finished": "1",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 1.5
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.5
+      }
+    },
+    "seq": 7466,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:03.307Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "finishing"
+    },
+    "seq": 7467,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:03.347Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:07:03.331Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "retro",
+      "tip": "f8ff0434d7d09679395f1a39d0819038f6bc35eb"
+    },
+    "seq": 7468,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:03.385Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 7469,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:07:03.415Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:07:03.404Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "rebase",
+      "tip": "f8ff0434d7d09679395f1a39d0819038f6bc35eb"
+    },
+    "seq": 7470,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:51.338Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-log",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7471,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:51.389Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:09:51.377Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "31abf7a6a47fe6655e4664343c04f72c56012194",
+      "step": "merge",
+      "tip": "efc420a3cd127972b0e1340712582ced66532917"
+    },
+    "seq": 7472,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:51.570Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:09:51.559Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "693dfd62f442ef6ba59d0b6b4960c9d535fbb6be",
+      "step": "fold",
+      "tip": "efc420a3cd127972b0e1340712582ced66532917"
+    },
+    "seq": 7473,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:51.942Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:09:51.930Z",
+      "id": "wizard-log",
+      "kind": "step-begun",
+      "main": "693dfd62f442ef6ba59d0b6b4960c9d535fbb6be",
+      "step": "cleanup",
+      "tip": "efc420a3cd127972b0e1340712582ced66532917"
+    },
+    "seq": 7474,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:52.285Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 108,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 630,
+            "moved": 2,
+            "removed": 208
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 19,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 139,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 242,
+            "moved": 0,
+            "removed": 5
+          }
+        },
+        "lines_added": 1138,
+        "lines_modified": 149,
+        "lines_removed": 224
+      },
+      "id": "wizard-log",
+      "kind": "done"
+    },
+    "seq": 7475,
+    "subject": {
+      "id": "wizard-log",
+      "kind": "story"
+    }
   }
 ]
