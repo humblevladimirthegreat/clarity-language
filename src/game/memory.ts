@@ -18,8 +18,9 @@ import type { ClaimRole, Detail, Reading, Term } from "../interpret/types.js";
 import { recall, view } from "../interpret/view.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { Ctx } from "./context.js";
+import { placeHook } from "./generate.js";
 import type { Act, EntityId, World } from "./types.js";
-import { absent, entity, has, sees } from "./world.js";
+import { absent, entity, has, isRoom, sees, traits } from "./world.js";
 
 /** The log speaker who asks: the one the engine's session speaks as. */
 export const ASKER = "player";
@@ -128,6 +129,25 @@ export function placesTold(ctx: Ctx, who: EntityId): Map<EntityId, EntityId> {
     if (speaker !== NARRATOR && speaker !== who && thing && referents.roles.place) out.set(thing, referents.roles.place);
   }
   return out;
+}
+
+/** Where a thing is, as a hook and a landmark (`al` + its room when it is loose there). */
+export function whereIs(world: World, id: EntityId): { hook: string; landmark: EntityId } {
+  const place = entity(world, id).place;
+  if (place.rel === "room") return { hook: placeHook("in"), landmark: place.room };
+  if (place.rel === "in") return { hook: placeHook("in"), landmark: place.of };
+  if (place.rel === "at") return { hook: placeHook("at"), landmark: place.of };
+  return { hook: placeHook("for"), landmark: place.by };
+}
+
+/** Where a thing is, as `who` knows it: as it is, when they see it or the scene says they know; else as they were last told. */
+export function placeKnown(ctx: Ctx, who: EntityId, id: EntityId): { hook: string; landmark: EntityId } | undefined {
+  const { world, lex } = ctx;
+  if (sees(world, who, id) || (entity(world, who).knows ?? []).includes(id)) return whereIs(world, id);
+  const landmark = placesTold(ctx, who).get(id);
+  if (landmark === undefined) return undefined;
+  const { container, animate } = traits(world, landmark, lex);
+  return { hook: placeHook(container || isRoom(entity(world, landmark)) ? "in" : animate ? "for" : "at"), landmark };
 }
 
 /** Whether `who` knows where a thing is without seeing it: the scene says so, or someone told them. */

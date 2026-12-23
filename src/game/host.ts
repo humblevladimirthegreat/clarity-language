@@ -19,7 +19,7 @@ import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, trait
 import { greetingDrafts, placeHook } from "./generate.js";
 import { abilityOf, canBe, deniedBy, isSo, opposite, qualitiesOf, type Truth } from "./live.js";
 import { handlerFor, type Doing } from "./verbs.js";
-import { ASKER, heardOf, latestIn, loggedReferent, NARRATOR, placesTold, recallOf, sawAllOf } from "./memory.js";
+import { ASKER, heardOf, latestIn, loggedReferent, NARRATOR, placeKnown, placesTold, recallOf, sawAllOf, whereIs } from "./memory.js";
 import { absent, entity, has, heldBy, knownTo, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -45,15 +45,6 @@ const HOLDING = new Set(["luggage", "hold"]);
 
 function contentRoot(word: LexWord): string | undefined {
   return word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
-}
-
-/** Where a thing is, as a hook and a landmark (`al` + its room when it is loose there). */
-export function whereIs(world: World, id: EntityId): { hook: string; landmark: EntityId } | undefined {
-  const place = entity(world, id).place;
-  if (place.rel === "room") return { hook: placeHook("in"), landmark: place.room };
-  if (place.rel === "in") return { hook: placeHook("in"), landmark: place.of };
-  if (place.rel === "at") return { hook: placeHook("at"), landmark: place.of };
-  return { hook: placeHook("for"), landmark: place.by };
 }
 
 function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
@@ -167,6 +158,9 @@ function inReach(reach: Reach): Entity[] {
   const things = scope === "known" || scope === "past" ? knownTo(world, viewer, placesTold(ctx, viewer).keys()) : visibleTo(world, viewer, { hidden: scope === "search" });
   return [...new Map([self, ...things, ...rooms, ...past].map((e) => [e.id, e])).values()];
 }
+
+/** What the player may name now: themself, what they see or were told of, and the rooms here and through each door. */
+export const nameable = (ctx: Ctx): Entity[] => inReach({ ctx, world: ctx.world, speaker: ctx.world.player, viewer: ctx.world.player, scope: "known" });
 
 function pick(found: Entity[], root: string, adjs: LexWord[], anyOne: boolean): Resolution {
   let left = found;
@@ -546,13 +540,6 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     return "ok";
   }
 
-  /** Where a thing is, as `who` knows it: as it is, when they see it or the scene says they know; else as they were last told. */
-  function placeKnown(c: Ctx, who: EntityId, id: EntityId): EntityId | undefined {
-    const { world } = c;
-    if (sees(world, who, id) || (entity(world, who).knows ?? []).includes(id)) return whereIs(world, id)?.landmark;
-    return placesTold(c, who).get(id);
-  }
-
   /** Who a live *who?* means: whoever is in that state, or has the thing, as far as `who` sees. */
   function liveDoer(c: Ctx, concrete: string, thing: EntityId | undefined, who: EntityId): EntityId | undefined {
     const { world } = c;
@@ -608,7 +595,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
           const at = lastIn("place");
           // The landmark of an act (*went to the chair*) is not where its doer is, so it is answered but not logged as that.
           if (at) answers[site.at] = { leaf: c.gen.mention(world, at, ROLE.extraNoun, view), english: nameOf(c, at, view) };
-        } else if (id) answer(site.at, "place", placeKnown(c, answerer, id));
+        } else if (id) answer(site.at, "place", placeKnown(c, answerer, id)?.landmark);
         continue;
       }
       const role = CLAIM_ROLES.find((r) => site.at === memberText("form.roleLetter", r));

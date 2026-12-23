@@ -25,14 +25,15 @@ import { createGenerator, type Generator } from "./generate.js";
 import { EVERYTHING, gate, type GateData, type Progress } from "./gating.js";
 import { gameLexicon, type GameLexicon } from "./lexicon.js";
 import { QUESTS, type Quest } from "./quests.js";
-import { createGameHost, type GameHost } from "./host.js";
+import { createGameHost, nameable, type GameHost } from "./host.js";
+import { invariant } from "../assert.js";
 import { addTurns, ASKER, naming, takeTold, type Told } from "./memory.js";
 import { nearMisses, SEED_RULES, type RecastRule } from "./recast.js";
 import { buildWorld, SANDBOX, type SceneSpec } from "./scene.js";
-import { chase, handlerFor, lookAround } from "./verbs.js";
+import { chase, handlerFor, lookAround, type Doing } from "./verbs.js";
 import { createVoice, lineRoots, readAfter, unknownWordsIn, type LineUse, type Voice } from "./voice.js";
-import { entity, roomOf, sees, setState } from "./world.js";
-import type { EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
+import { entity, isRoom, roomOf, sees, setState } from "./world.js";
+import type { Entity, EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { leafLabel } from "../forms/leaf-front.js";
 
@@ -61,6 +62,10 @@ export type Engine = {
   quests: Quest[];
   /** Play one line. Await it before the next, so the world and the log stay a function of the turns. */
   turn(input: string): Promise<TurnResult>;
+  /** Do one act as the player with no line typed, as a tool call does: a turn like any other, so it is logged, time passes and quests are checked. */
+  act(doing: Omit<Doing, "ctx" | "actor">): { outcome: Outcome; lines: Line[] };
+  /** What the player may name now: themself, what they see or were told of, and the rooms here and through each door. */
+  known(): Entity[];
   /** Where the player starts and what they see. */
   opening(): Line[];
   reset(): Line[];
@@ -118,6 +123,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     voice,
     quests: QUESTS,
     turn: (input) => runTurn(input),
+    act: (doing) => runAct(doing),
+    known: () => nameable(ctxFor([])),
     opening: () => opening(),
     reset() {
       engine.world = buildWorld(scene, lex, playerRoot);
@@ -215,7 +222,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const ctx = ctxFor(lines);
     engine.world.turn += 1;
     const at = session.at;
-    const burning = Object.values(engine.world.entities).filter((e) => e.state.includes("burning")).map((e) => e.id);
+    const burning = burningNow();
     // fallback: the player's line is shown without a gloss when the parser refuses it (the error card reports why)
     const gloss = unlessRejected(() => morphGlossLine(text, tables));
     lines.push({ kind: "player", ageben: text, ...(gloss ? { gloss } : {}) });
@@ -273,6 +280,28 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     tick(ctx, burning);
     checkQuests(ctx);
     return { input: text, outcome, lines, ...(gloss ? { gloss } : {}), ...(constructions ? { constructions } : {}), ...(ran ? { ran } : {}) };
+  }
+
+  const burningNow = (): EntityId[] => Object.values(engine.world.entities).flatMap((e) => (e.state.includes("burning") ? [e.id] : []));
+
+  function runAct(doing: Omit<Doing, "ctx" | "actor">): { outcome: Outcome; lines: Line[] } {
+    const lines: Line[] = [];
+    const ctx = ctxFor(lines);
+    const { world } = ctx;
+    const handler = handlerFor(ctx, doing.verb);
+    invariant(handler, () => `the verb ${lex.concrete(doing.verb)} has no handler`);
+    world.turn += 1;
+    const at = session.at;
+    const burning = burningNow();
+    // As with a typed line, what is acted on is here: a thing the player was only told of may be somewhere else.
+    const far = [doing.patient, doing.recipient, doing.place?.landmark].find(
+      (id) => id !== undefined && !isRoom(entity(world, id)) && !sees(world, world.player, id, { hidden: id === doing.patient && handler.patientScope === "search" }),
+    );
+    const outcome = far === undefined ? handler.run({ ...doing, ctx, actor: world.player }) : refuse(ctx, `You do not see ${nameOf(ctx, far)} here.`);
+    record(ctx, at);
+    tick(ctx, burning);
+    checkQuests(ctx);
+    return { outcome, lines };
   }
 
   /**
