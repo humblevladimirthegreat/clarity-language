@@ -33,6 +33,16 @@ A stored method is declarative: it says what each step needs and gives, not what
 - **A run stored as a method has its woven steps stripped first,** or the instruction is baked in.
 - **Plain logging needs no weaving.** The executor records every step as a dated observation, so *log* in the sense of *record* is a standing query over the run log, a search by shape that covers past steps too. Weaving is for an act with an effect: write to a named file, tell someone, confirm first.
 
+## What the store does with methods
+
+Carried over on 2026-12-23 from the *Later parts* of `knowledge-store.md`, whose file is deleted when its stories are done. `ageben-plan.md` gives a method its shape and stores the first ones; each part below also needs something that uses a method.
+
+- **Methods carry their tests.** An entry that makes a method's test goal unsolvable is refused.
+- **Repair by exception.** A method that fails gains a *not when Y* clause; it is not dropped.
+- **Gap ledger.** Each *I have no method for this* is logged by root, and says what to write next.
+- **Late binding in a method, early binding in a plan.** A method names its steps by shape, and the matcher finds every fit when it is used, so a new, more specific method serves old callers unedited. The instantiated plan (`ageben-plan.md`) records the hash of each tool and method its planner picked, so a run does what was approved, the run log says which pick a later solve would change, and a grant approved for a plan covers those hashes, not whatever a description says by the time the step runs.
+- **Whether a method may pin a step**, a question for the story that builds methods. Late binding lets a new, more specific tool or method take a step over unasked, which a person who tested one exact chain may not want. (a) Never: pinning is the plan's alone. (b) A method may name a step by hash where its author says so; such a method breaks when its tool changes, and the store has two kinds of step reference. The risk is small, since an approved plan keeps the hashes it recorded and the store only offers a new candidate, which the next plan's approval shows. **Recommendation (low):** (a), until a stored method fails because a new candidate took over a step.
+
 ## Open questions
 
 1. **How steps and time enter the solver.** Its rules are over one state. The translation table would turn each `readActions` record into rules over numbered steps; the encoding, and what it does to program size, is unscoped. No options yet: a survey of the solver's rows, then a trial on the wizard pilot's ten handlers.
