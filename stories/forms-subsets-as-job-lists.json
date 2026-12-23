@@ -1,7 +1,58 @@
 {
   "created": "2026-12-23T12:34:02.584Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.89
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-23T20:32:31.934Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set.",
+          "text": "**How the drill goes on trading the role letters.** The forms drill trades each set's spellings and checks that every example still reads the same. It trades the role letters only through `parser.JOIN_BY_POS`, `parser.STACKED_JOIN_R_POS` and `parser.WORD_PLURAL_CONSTRUCTIONS`, and so does `src/forms/boundary.test.ts`. The story turns all three into lists with no drill entry, so both checks would stop trading role letters. The story says no other baseline entry changes, so it leaves no room for one that takes their place. Two tests would still trade role letters, on sample sentences: `z` with `d` and `b` with `g`. In a trial, since undone, `form.roleLetter` drilled as a set of its own read every one of 8,369 texts the same, with all ten letters traded, `x` included.\n   - (a) Drill `form.roleLetter` as a set of its own: add it to `FORM_SETS`, let `closedWordMoves` move the closed words for it, and point the role-letter tests at it. The baseline gains that one entry, which the story's Done item on the baseline would then allow.\n   - (b) Keep the story as written: the baseline gains no entry, the role-letter cases in `src/forms/drill.test.ts` and `src/forms/inventory.test.ts` go, and only the two sample trades still cover role letters.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set."
+        }
+      ],
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "3ce83eaa-f161-4dfb-bad3-c10b08da2274"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 2.89
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.89
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-23T20:23:47.790Z"
   },
   "priority": {
     "at": "2026-12-23T12:34:02.584Z",

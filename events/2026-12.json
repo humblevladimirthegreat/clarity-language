@@ -158422,5 +158422,503 @@
       "id": "solver-reading-rulings",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T20:23:44.490Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-reading-rulings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8123,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:46.908Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-23T20:23:46.893Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8124,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:47.801Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:23:47.790Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "taken-up"
+    },
+    "seq": 8125,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:47.989Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:23:47.977Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "taken-up"
+    },
+    "seq": 8126,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:52.068Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8127,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:52.103Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8128,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:52.119Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "run-started"
+    },
+    "seq": 8129,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:23:52.142Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "run-started"
+    },
+    "seq": 8130,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:29.805Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "phase-started",
+      "session": "3ce83eaa-f161-4dfb-bad3-c10b08da2274"
+    },
+    "seq": 8131,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:31.918Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.89
+      },
+      "id": "forms-subsets-as-job-lists",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 2.89
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.89
+      }
+    },
+    "seq": 8132,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:32.022Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-23T20:32:31.934Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set.",
+            "text": "**How the drill goes on trading the role letters.** The forms drill trades each set's spellings and checks that every example still reads the same. It trades the role letters only through `parser.JOIN_BY_POS`, `parser.STACKED_JOIN_R_POS` and `parser.WORD_PLURAL_CONSTRUCTIONS`, and so does `src/forms/boundary.test.ts`. The story turns all three into lists with no drill entry, so both checks would stop trading role letters. The story says no other baseline entry changes, so it leaves no room for one that takes their place. Two tests would still trade role letters, on sample sentences: `z` with `d` and `b` with `g`. In a trial, since undone, `form.roleLetter` drilled as a set of its own read every one of 8,369 texts the same, with all ten letters traded, `x` included.\n   - (a) Drill `form.roleLetter` as a set of its own: add it to `FORM_SETS`, let `closedWordMoves` move the closed words for it, and point the role-letter tests at it. The baseline gains that one entry, which the story's Done item on the baseline would then allow.\n   - (b) Keep the story as written: the baseline gains no entry, the role-letter cases in `src/forms/drill.test.ts` and `src/forms/inventory.test.ts` go, and only the two sample trades still cover role letters.\n\n   **Class:** blocking, Weaker checks.\n   **Recommendation (medium):** (a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "forms-subsets-as-job-lists",
+        "kind": "story"
+      }
+    },
+    "seq": 8133,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:37.025Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:32:37.004Z",
+      "id": "summaries-flip",
+      "kind": "taken-up"
+    },
+    "seq": 8134,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:38.442Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8135,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:32:38.505Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "run-started"
+    },
+    "seq": 8136,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:41:55.630Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "phase-started",
+      "session": "53d8b2b2-a856-4bd6-8884-b79ec5d10084"
+    },
+    "seq": 8137,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:41:57.136Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.48
+      },
+      "finished": "1",
+      "id": "hygiene-untangle-translate",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 2.48
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.48
+      }
+    },
+    "seq": 8138,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:41:57.306Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "finishing"
+    },
+    "seq": 8139,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:41:57.339Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:41:57.328Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "step-begun",
+      "main": "315e398c9b75e59750ee197a12e22f75ce51fd75",
+      "step": "retro",
+      "tip": "2f88ef954bb996837f2c63ca533e95d330ed0a7b"
+    },
+    "seq": 8140,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:11.235Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 0.69
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.69
+      }
+    },
+    "seq": 8141,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:11.264Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:44:11.252Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "step-begun",
+      "main": "315e398c9b75e59750ee197a12e22f75ce51fd75",
+      "step": "rebase",
+      "tip": "c556be40c3bc9748e7cecf35ad486e7529756319"
+    },
+    "seq": 8142,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:11.382Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:44:11.371Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "step-begun",
+      "main": "315e398c9b75e59750ee197a12e22f75ce51fd75",
+      "step": "merge",
+      "tip": "8974b22dbf2d223165c98bca6683729772ff681b"
+    },
+    "seq": 8143,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:11.520Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:44:11.503Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "step-begun",
+      "main": "e8fcfc2b696bbe1bf8cac72646ff82a08d7d7269",
+      "step": "fold",
+      "tip": "8974b22dbf2d223165c98bca6683729772ff681b"
+    },
+    "seq": 8144,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:11.964Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:44:11.952Z",
+      "id": "hygiene-untangle-translate",
+      "kind": "step-begun",
+      "main": "e8fcfc2b696bbe1bf8cac72646ff82a08d7d7269",
+      "step": "cleanup",
+      "tip": "8974b22dbf2d223165c98bca6683729772ff681b"
+    },
+    "seq": 8145,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:12.282Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 90,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 589,
+            "moved": 26,
+            "removed": 376
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 679,
+        "lines_modified": 126,
+        "lines_removed": 376
+      },
+      "id": "hygiene-untangle-translate",
+      "kind": "done"
+    },
+    "seq": 8146,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
   }
 ]
