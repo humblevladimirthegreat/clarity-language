@@ -1548,8 +1548,10 @@
     "tracked": true
   },
   "scripts/lib/forms-drill-last.test.ts": {
-    "hash": "352c4cd9a4da",
+    "hash": "a2c8160961a6",
     "reads": [
+      "package.json",
+      "scripts/lib/git-answers/forms-drill-last.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -2000,7 +2002,7 @@
     "tracked": true
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "ff46ac1b3691",
+    "hash": "93a689cbd510",
     "reads": [
       "scripts/",
       "tsconfig.json"
