@@ -5910,3 +5910,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /page-readers -- --write[\s\S]*verify -- --changed/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-140 Order a landing's last edits before the full verify, with no scoped verify in front of it
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `352b10af8`, `tips-from_summaries-owned-text.md` #3
+- **Cause:** in `summaries-owned-text` P2 ran `verify -- --changed` (call 62, 64 s) on a last cluster whose next check was the full `verify`, then wrote the epic's count line after that full run (call 66) and ran `verify -- --since origin/main` over the whole branch (225 s, and 22 s waiting for memory), about 5.2 minutes
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster whose next check is the full `verify` takes no `--changed`; at a landing every other edit comes before the full `verify`, so the last commit only deletes the handoff)
+- **Expected:** about 5 critical-path minutes per run that lands with an edit left for its last commit
+- **Watch:** phase owners that land a story: whether any edit but the handoff's deletion comes after the full `verify`, whether a branch-wide verify follows it, and whether the last cluster ran a `verify -- --changed` right before it
+- **Harm:** an edit made after the full `verify` and landed unchecked, or a full `verify` that fails on errors a scoped check of the last cluster would have shown in a minute
+- **Probe:** `phase-owner: bash /verify -- --since origin\/main/`
+- **Status:** trial
+- **Runs:**
