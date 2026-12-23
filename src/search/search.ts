@@ -82,6 +82,7 @@ export type SearchResult = {
 /** What a switch did, as the label on the match: a switch names its kind only (match.ts `Switch`). */
 export const SWITCH_LABELS: Readonly<Record<Switch, string>> = {
   widen: "matched on the compound's head",
+  generalize: "matched on the head of the query's compound",
   infer: "inferred: a member of a stated list, an instance of every K, or a value in its range",
 };
 

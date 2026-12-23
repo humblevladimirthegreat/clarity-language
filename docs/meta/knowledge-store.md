@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, the rule map and slices  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, candidates, the rule map and slices  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -101,11 +101,24 @@ The `taxonomy` pack, `data/packs/taxonomy/`, says which published root is a kind
 The matcher reads every entry for each query, so a search over a large pack is slow. The **root index** (`src/knowledge/index-roots.ts`) maps each root to the entries whose readings use it. A search then asks the matcher only about the entries that hold every root its query names.
 
 - **`rootIndex(pack, tables)`** builds the index from the pack's readings. It is a cache: it is never written to a file, and never edited.
-- **`narrowLog(pack, index, query, { tables, widen })`** gives the pack's log with only those entries. The matcher and structural search take it as any other log.
+- **`narrowLog(pack, index, query, { tables, widen, generalize })`** gives the pack's log with only those entries. The matcher and structural search take it as any other log.
 - **The index drops no match.** A search finds the same matches in the narrowed log as in the whole one. An entry that withdraws one of the entries kept comes along, so a withdrawn match is still marked *former*.
-- **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries.
+- **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries. `generalize` must be on in the same way when the search [generalizes](interpreter.md#matching).
 - **A query may name fewer roots than it has words.** A number, a quoted text, an adjective beside a noun and a blank narrow nothing. A query with no root at all keeps every entry.
 - **Compare matches by turn.** A turn keeps its place in the pack (`at`), but a match's sentence number counts the log it was found in.
+
+## Candidates
+<a id="candidates"></a>
+
+`candidates(store, index, query, tables)` (`src/knowledge/candidates.ts`) finds every entry that fits a query, such as *who holds a textbook?* The store never ranks them and never picks one. Whoever asked does that.
+
+- **`fit` says how specific the match is.** It is `exact` when the words match as said, and `head` when a compound matched by its head. A question about a book finds a textbook, and a question about a textbook finds the tools for books.
+- **`standing` says who stands behind the claim**, as an entry's own [commitment and owner](#types) do. Use the claim as a fact only when the commitment is `yes` and the fit is `exact`: what is true of a book may not be true of a textbook.
+- **The order is the store's.** A withdrawn entry is still a candidate, with `live` false.
+- **A match can sit inside an entry**, in a rule's condition or in the act of a tool's line. `match.path` says where.
+- **To find a tool by its result, ask with a blank in place of each name.** A tool's roles are tags, and a tag matches no name. So *who holds a textbook?* finds the tools that make someone hold a book, and *does Hibiscus hold a textbook?* finds none.
+
+`src/knowledge/worked-example.test.ts` takes one goal through its candidates and its slice.
 
 ## Slice
 <a id="slice"></a>

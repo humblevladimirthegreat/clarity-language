@@ -239,6 +239,16 @@ describe("match: switches", () => {
     assert.equal(widen("zahelan gahuyayel.", "zahelan gruwuxahuyayel.", true), undefined);
   });
 
+  it("generalize takes the query's compound by its head, and never both compounds at once", () => {
+    const holds = (what: string): Claim => claim(`z-dog | d-${what} | v-hold`);
+    const via = (query: string, target: string): string[] | undefined => match(holds(query), holds(target), { switches: { widen: true, generalize: true }, lexicon: tables })?.switches;
+    assert.deepEqual(via("textbook", "book"), ["generalize"]);
+    assert.deepEqual(via("book", "textbook"), ["widen"]);
+    assert.deepEqual(via("textbook", "textbook"), []);
+    assert.equal(via("textbook", "dictionary"), undefined);
+    assert.equal(match(holds("textbook"), holds("book"), { switches: { widen: true }, lexicon: tables }), undefined);
+  });
+
   it("measures match by unit and amount", () => {
     const walked = readRaw("zazozon bozerom gradol vowurol.");
     assert.ok(match(readRaw("zazozon bozerom g+2 vowurol.").claim, walked.claim));

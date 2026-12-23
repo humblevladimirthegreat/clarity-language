@@ -6,8 +6,8 @@
 import { SERIES } from "../grammar/jobs.generated.js";
 import { readActions } from "../interpret/actions.js";
 import { statementKind } from "../interpret/kinds.js";
-import { framePath, readingTree } from "../interpret/match.js";
-import { commitment, standingOf, type Commitment, type OwnerKind } from "../interpret/standing.js";
+import { framePath, readingTree, type FramePath } from "../interpret/match.js";
+import { commitment, standingOf, type Commitment, type OwnerKind, type Step } from "../interpret/standing.js";
 import type { Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 
@@ -19,10 +19,20 @@ export type EntryStanding = { commitment: Commitment["value"]; owner?: { kind: O
 /** A `<task>.how` label: the entry says how a task is done. */
 export const isHow = (id: string): boolean => /^[^.]+\.how(-|$)/.test(id);
 
+/** The standing of the claim at the end of a frame path, with the steps it is read from. */
+export function pathStanding(path: FramePath): EntryStanding & { steps: Step[] } {
+  const steps = standingOf(path);
+  const owner = steps.find((s) => s.kind === "owner");
+  return {
+    commitment: commitment(steps).value,
+    ...(owner?.kind === "owner" ? { owner: { kind: owner.owner, ...(owner.party ? { party: owner.party } : {}) } } : {}),
+    steps,
+  };
+}
+
 /** The standing of one reading of an entry. */
 export function readingStanding(reading: Reading): EntryStanding & { type?: "fact" | "rule" | "policy" } {
-  const steps = standingOf(framePath(reading, readingTree([reading])));
-  const owner = steps.find((s) => s.kind === "owner");
+  const { steps, ...standing } = pathStanding(framePath(reading, readingTree([reading])));
   const kinds = statementKind(reading);
   const type = kinds.some((k) => k === "requirement" || k === "norm")
     ? ("policy" as const)
@@ -31,11 +41,7 @@ export function readingStanding(reading: Reading): EntryStanding & { type?: "fac
       : steps.some((s) => s.kind === "mode" && (s.mode === "scoped" || s.mode === "conditional"))
         ? ("rule" as const)
         : ("fact" as const);
-  return {
-    commitment: commitment(steps).value,
-    ...(owner?.kind === "owner" ? { owner: { kind: owner.owner, ...(owner.party ? { party: owner.party } : {}) } } : {}),
-    ...(type ? { type } : {}),
-  };
+  return { ...standing, ...(type ? { type } : {}) };
 }
 
 /** Whether a text says how a task is done: a result, and as its cause a sequence of acts. */
