@@ -145,7 +145,10 @@ export const WARNINGS = [
       "stale stamp or a sentence with no verdict, so read its log when the verify does not start. Redirect it, never pipe it: a pipe hides its exit code. " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +
       "`npm run -s grammar-rows -- --render --write` and `npm run -s page-readers -- --write` (in a unit worktree leave the last two to the merge), " +
-      "each followed by its own commit, and at the end of that call check that the golden differs only in `cite` and the pages only in generated comments.",
+      "each followed by its own commit, and at the end of that call check that the golden differs only in `cite` and the pages only in generated comments. " +
+      "When a row id goes or is renamed, grep the old id over `src scripts data docs/meta docs/grammar` after the edits (`agent-rulings.tsv` and " +
+      "`design-decisions.md` name ids too), and read the hits before you start a verify. After a new file under `src/grammar/`, or a removed row, " +
+      "run `npm test -- src/lint/grammar-literals.test.ts src/grammar/render-reserved.test.ts` (seconds).",
   },
   {
     id: "site-probe",
