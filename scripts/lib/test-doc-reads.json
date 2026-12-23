@@ -7059,7 +7059,7 @@
     "tracked": true
   },
   "src/interpret/equal.test.ts": {
-    "hash": "9ee54a5eed33",
+    "hash": "8f8444c69c80",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
