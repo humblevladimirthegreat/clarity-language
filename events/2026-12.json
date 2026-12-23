@@ -152836,5 +152836,192 @@
       "id": "engine-follow-ups-2026-12-23",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T15:59:32.903Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "merge-waited",
+      "ms": 135341
+    },
+    "seq": 7870,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:34.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:59:34.511Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "24e253ad9150d50d495bd183f8d9e285bf5f862f",
+      "step": "rebase",
+      "tip": "89787a17b2937f21a0928e350687b429fd64e8f1"
+    },
+    "seq": 7871,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:36.025Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:59:36.015Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "24e253ad9150d50d495bd183f8d9e285bf5f862f",
+      "step": "verify",
+      "tip": "40424ae9edfc5abc0cbc130598302a6f54c16f58"
+    },
+    "seq": 7872,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:03:34.228Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7873,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:03:34.281Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:03:34.270Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "24e253ad9150d50d495bd183f8d9e285bf5f862f",
+      "step": "merge",
+      "tip": "40424ae9edfc5abc0cbc130598302a6f54c16f58"
+    },
+    "seq": 7874,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:03:34.506Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:03:34.492Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "7cc12a7f823720c65be27e0a77b49dffe9da52e7",
+      "step": "fold",
+      "tip": "40424ae9edfc5abc0cbc130598302a6f54c16f58"
+    },
+    "seq": 7875,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:03:34.954Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:03:34.941Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "7cc12a7f823720c65be27e0a77b49dffe9da52e7",
+      "step": "cleanup",
+      "tip": "40424ae9edfc5abc0cbc130598302a6f54c16f58"
+    },
+    "seq": 7876,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:03:35.594Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 68,
+        "lines": {
+          "backlog": {
+            "added": 115,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 137,
+            "moved": 3,
+            "removed": 131
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 7447,
+            "moved": 0,
+            "removed": 7447
+          },
+          "test": {
+            "added": 12,
+            "moved": 0,
+            "removed": 10
+          }
+        },
+        "lines_added": 7712,
+        "lines_modified": 7557,
+        "lines_removed": 7589
+      },
+      "id": "backlog-store-field-raises",
+      "kind": "done"
+    },
+    "seq": 7877,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
   }
 ]
