@@ -11,6 +11,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 /**
@@ -28,26 +29,34 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
   return cond;
 }
 
-/**
- * R2-1 rows 5 to 8, R2-10 (because-and-iff.md#choosing-a-hinge, fault.md#fault, verb-and-stance-joins.md#stance-joins):
- * *because* claims its outcome, its condition, and the link `cause(C, O)`; `-l` adds `fault(C, O)` and `-r`
- * `share(C, O)`. *Not because* (`thul` on the hinge) claims the outcome and denies the link, leaving the condition
- * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal each rule
- * takes row 8's body, as a hinge does.
- *
- * R4b-2: inside a holder's view each term is wrapped. R4b-4 (D2): a condition with its own MAY, holder or say word is
- * that clause's own term, `may(T)` (with row 15's choice on T), `view(H, T)` or `say(.., T)`. R4b-5 (D3): MAY right
- * before the hinge gates only the link and its marker, and claims `may(cause(C, O))`; MAY earlier in the clause covers
- * the whole, so one gate takes the outcome, the condition and the link, and each is claimed as `may(..)`. R4b-6 (D11): the hinge over MAY
- * makes the outcome a choice, `may(O)`, and links `cause(C, may(O))`. R4b-7 (D12): under `hual` every atom also takes
- * the marker `always(..)`; under `huam` one gate covers all three (held with `switch(defaults)`); an *or* list in the
- * condition or the outcome is row 20's choice per item, each item linked in the worlds where it holds.
- */
-export function because(tr: Translator, reading: Reading, frames: Frames, claim: Claim, heads: { text: string; claim: Claim; sign: 1 | -1 }[], body: Literal[], ctx: Ctx, mayOver?: MayOver): true | Why {
+/** An outcome of a hinge or of *because*, one of the reading's heads: its text, its claim and its sign. */
+type Outcome = { text: string; claim: Claim; sign: 1 | -1 };
+
+/** What `because` reads before it writes a rule: its condition, one of a noun, a name, an *or* list or a clause, and what covers it. */
+type BecauseParts = {
+  gloss: "because" | "because.fault" | "because.share";
+  /** *Not because*: the link is denied. */
+  denied: boolean;
+  noun: ReturnType<typeof nounCondition>;
+  named: Term | undefined;
+  /** The condition's *or* list. */
+  orCond: ListTerm | undefined;
+  /** The outcome's *or* list. */
+  orOut: ListTerm | undefined;
+  cond: Reading | undefined;
+  /** The condition clause's own frames, a first mention's left out. */
+  condFrames: Frame[];
+  /** Said under `hual`. */
+  always: boolean;
+  /** Said under `huam`. */
+  often: boolean;
+};
+
+/** The parts of a *because*, or undefined when they have no row together. */
+function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: Outcome[], body: Literal[], ctx: Ctx, mayOver: MayOver | undefined): BecauseParts | undefined {
   const frame = frames.because!;
-  const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
   const gloss = frame.values["gloss"];
-  if (gloss !== "because" && gloss !== "because.fault" && gloss !== "because.share") return bad;
+  if (gloss !== "because" && gloss !== "because.fault" && gloss !== "because.share") return undefined;
   const denied = !!becauseDenied(reading);
   const noun = nounCondition(tr, frame);
   // Row 21 as row 59 takes a name: the named event is the cause C, and no rule claims that a name is there.
@@ -57,97 +66,144 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   const orCond = !noun && hosted?.kind === "list" && hosted.parts.length <= 1 && isOrList({ ...hosted, parts: [hosted.parts[0] ?? { members: hosted.members }] as ListTerm["parts"] }) ? hosted : undefined;
   const cond = noun || named || orCond ? undefined : condition(tr, reading, frame);
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
-  if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
+  if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
   const orOut = claimTerms(heads[0]!.claim, false).find(isOrList);
   // A named cause with an *or* outcome or a possible outcome would claim the name; it has no row.
-  if (named && (orOut || mayOver === "outcome")) return bad;
+  if (named && (orOut || mayOver === "outcome")) return undefined;
   const restrictor = frames.restrictor?.values;
   const always = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.concrete;
   const often = restrictor?.["series"] === SERIES.everythingBut && restrictor["ending"] === ENDING.abstract;
-  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return bad;
-  if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return bad;
-  if (mayOver && (denied || frames.hinge || body.length)) return bad;
-  // R4b-4 (D2): the condition's own frame makes it that clause's own term.
-  let condText: string;
-  let condInner: string | undefined;
-  if (condFrames.length) {
-    if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond!.stanceLists?.length) return bad;
-    const cf = tr.readingFrames(cond!);
-    const own = [cf.may, cf.holder, cf.say].filter(Boolean).length;
-    if (own !== 1 || cf.other || cf.hinge || cf.because || cf.universal || cf.restrictor || cf.zone || cf.likely || cf.mayHost || cf.standalone.length) return bad;
-    // MAY in the condition: the `in: "condition"` row of *because* over MAY.
-    if (cf.may && conditionRule(frames, frame, cf, cf.may) !== "rules") return bad;
-    condInner = tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false });
-    if (cf.may) {
-      condText = `may(${condInner})`;
-      tr.rule({ ...ctx, choice: true }, condInner, []);
-    } else {
-      const wrap = wrapOf(tr, cond!, cf, { ...ctx, reading: cond! });
-      if (!wrap || "reason" in wrap) return bad;
-      condText = wrapText(wrap, condInner);
-    }
-    tr.use(...condFrames);
+  if (frames.restrictor && (!(always || often) || frames.restrictor.occasions?.length || denied)) return undefined;
+  if ((orCond || orOut) && (!orRow((orCond ?? orOut)!) || denied || frames.hinge || frames.restrictor || mayOver || ctx.wrap || body.length)) return undefined;
+  if (mayOver && (denied || frames.hinge || body.length)) return undefined;
+  return { gloss, denied, noun, named, orCond, orOut, cond, condFrames, always, often };
+}
+
+/**
+ * The condition of a *because* as its term, and its claim's own text (`inner`) when the condition's frame wraps it, or
+ * undefined when it has no row. R4b-4 (D2): a condition with its own MAY, holder or say word is that clause's own term,
+ * `may(T)` (with row 15's choice on T), `view(H, T)` or `say(.., T)`.
+ */
+function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, body: Literal[], ctx: Ctx, mayOver: MayOver | undefined): { text: string; inner?: string } | undefined {
+  const { noun, named, orCond, condFrames, denied } = parts;
+  const cond = parts.cond!;
+  if (!condFrames.length) return { text: noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false })) };
+  if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond.stanceLists?.length) return undefined;
+  const cf = tr.readingFrames(cond);
+  const own = [cf.may, cf.holder, cf.say].filter(Boolean).length;
+  if (own !== 1 || cf.other || cf.hinge || cf.because || cf.universal || cf.restrictor || cf.zone || cf.likely || cf.mayHost || cf.standalone.length) return undefined;
+  // MAY in the condition: the `in: "condition"` row of *because* over MAY.
+  if (cf.may && conditionRule(frames, frames.because!, cf, cf.may) !== "rules") return undefined;
+  const inner = tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false });
+  let text: string;
+  if (cf.may) {
+    text = `may(${inner})`;
+    tr.rule({ ...ctx, choice: true }, inner, []);
   } else {
-    condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
+    const wrap = wrapOf(tr, cond, cf, { ...ctx, reading: cond });
+    if (!wrap || "reason" in wrap) return undefined;
+    text = wrapText(wrap, inner);
   }
-  if (/\bX\b/.test(condText)) return bad;
+  tr.use(...condFrames);
+  return { text, inner };
+}
+
+/** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
+function causeMarker(gloss: BecauseParts["gloss"], c: string, o: string): string | undefined {
+  return gloss === "because.fault" ? `fault(${c},${o})` : gloss === "because.share" ? `share(${c},${o})` : undefined;
+}
+
+/** Each item of an *or* list that is a *because*'s condition, matched as *there is K*; undefined for one that is no plain noun. */
+function orConditionItems(tr: Translator, reading: Reading, list: ListTerm, ctx: Ctx): ({ text: string; slot: string } | undefined)[] {
+  return list.members.map((m, i) => {
+    if (m.kind !== "thing" || m.named || m.details.length) return undefined;
+    const text = thingKind(tr, m);
+    const slot = `i(${ctx.id},${i + 1})`;
+    const mClaim: Claim = { roles: { subject: m }, predicate: [], details: [] };
+    tr.kinds.set(name(m.root), m);
+    tr.slots.set(slot, { reading: reading.id, claim: mClaim });
+    pool(tr, reading, text, mClaim, 1);
+    return { text, slot };
+  });
+}
+
+/**
+ * R4b-7: an *or* list in the condition or the outcome of a *because*: row 20 on the list, the link per item where it
+ * holds. False when an item has no row.
+ */
+function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, list: ListTerm, h: Outcome, out: string, condText: string, ctx: Ctx): boolean {
+  const { orCond, noun, cond, gloss } = parts;
+  const items = orCond ? orConditionItems(tr, reading, orCond, ctx) : listItems(tr, reading, h.claim, list, ctx);
+  if (items.some((it) => !it)) return false;
+  const its = items as { text: string; slot: string }[];
+  orBounds(tr, list, its, ctx);
+  tr.use(list);
+  if (orCond) {
+    pool(tr, reading, h.text, h.claim, h.sign);
+    tr.rule(ctx, out, []);
+  } else {
+    pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
+    tr.rule(ctx, condText, []);
+  }
+  for (const it of its) {
+    const [c, o] = orCond ? [it.text, out] : [condText, it.text];
+    const lit: Literal[] = [{ atom: `holds(${it.text})`, premise: it.text }];
+    tr.rule(ctx, `cause(${c},${o})`, lit);
+    const m = causeMarker(gloss, c, o);
+    if (m) tr.rule(ctx, m, lit);
+  }
+  return true;
+}
+
+/** R4b-6 (D11): the hinge over MAY, a world cause of a possible outcome: the outcome is a choice, `may(O)`, and the link `cause(C, may(O))`. */
+function becausePossible(tr: Translator, gloss: BecauseParts["gloss"], condText: string, out: string, ctx: Ctx): void {
+  const may = `may(${out})`;
+  tr.rule(ctx, condText, []);
+  tr.rule({ ...ctx, choice: true }, out, []);
+  tr.rule(ctx, may, []);
+  tr.rule(ctx, `cause(${condText},${may})`, []);
+  const m = causeMarker(gloss, condText, may);
+  if (m) tr.rule(ctx, m, []);
+}
+
+/**
+ * R2-1 rows 5 to 8, R2-10 (because-and-iff.md#choosing-a-hinge, fault.md#fault, verb-and-stance-joins.md#stance-joins):
+ * *because* claims its outcome, its condition, and the link `cause(C, O)`; `-l` adds `fault(C, O)` and `-r`
+ * `share(C, O)`. *Not because* (`thul` on the hinge) claims the outcome and denies the link, leaving the condition
+ * unstated. *Only because* (`thebem` over `thahum`) adds row 6 on the same condition. On a closed universal each rule
+ * takes row 8's body, as a hinge does.
+ *
+ * R4b-2: inside a holder's view each term is wrapped. R4b-4 (D2): a condition with its own frame is its own term
+ * (`becauseCondition`). R4b-5 (D3): MAY right before the hinge gates only the link and its marker, and claims
+ * `may(cause(C, O))`; MAY earlier in the clause covers the whole, so one gate takes the outcome, the condition and the
+ * link, and each is claimed as `may(..)`. R4b-6 (D11): the hinge over MAY is `becausePossible`. R4b-7 (D12): under
+ * `hual` every atom also takes the marker `always(..)`; under `huam` one gate covers all three (held with
+ * `switch(defaults)`); an *or* list in the condition or the outcome is row 20's choice per item (`becauseItems`).
+ */
+export function because(tr: Translator, reading: Reading, frames: Frames, claim: Claim, heads: Outcome[], body: Literal[], ctx: Ctx, mayOver?: MayOver): true | Why {
+  const frame = frames.because!;
+  const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
+  const parts = becauseParts(tr, reading, frames, heads, body, ctx, mayOver);
+  if (!parts) return bad;
+  const { gloss, denied, noun, named, cond } = parts;
+  const said = becauseCondition(tr, frames, parts, body, ctx, mayOver);
+  if (!said || /\bX\b/.test(said.text)) return bad;
+  const condText = said.text;
   const h = heads[0]!;
   const out = h.sign < 0 ? `neg(${h.text})` : h.text;
   const w = (t: string): string => tr.w(ctx, t);
-  const marker = (c: string, o: string): string | undefined => (gloss === "because.fault" ? `fault(${c},${o})` : gloss === "because.share" ? `share(${c},${o})` : undefined);
   tr.use(frame, frames.restrictor);
   if (denied) tr.useDenied(reading, becauseDenied(reading)!);
+  const list = parts.orCond ?? parts.orOut;
+  if (list) return becauseItems(tr, reading, parts, list, h, out, condText, ctx) || bad;
 
-  // R4b-7: an *or* list in the condition or the outcome: row 20 on the list, the link per item where it holds.
-  if (orCond || orOut) {
-    const list = (orCond ?? orOut)!;
-    const items = orCond
-      ? orCond.members.map((m, i) => {
-          if (m.kind !== "thing" || m.named || m.details.length) return undefined;
-          const text = thingKind(tr, m);
-          const slot = `i(${ctx.id},${i + 1})`;
-          const mClaim: Claim = { roles: { subject: m }, predicate: [], details: [] };
-          tr.kinds.set(name(m.root), m);
-          tr.slots.set(slot, { reading: reading.id, claim: mClaim });
-          pool(tr, reading, text, mClaim, 1);
-          return { text, slot };
-        })
-      : listItems(tr, reading, h.claim, list, ctx);
-    if (items.some((it) => !it)) return bad;
-    const its = items as { text: string; slot: string }[];
-    orBounds(tr, list, its, ctx);
-    tr.use(list);
-    if (orCond) {
-      pool(tr, reading, h.text, h.claim, h.sign);
-      tr.rule(ctx, out, []);
-    } else {
-      pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
-      tr.rule(ctx, condText, []);
-    }
-    for (const it of its) {
-      const [c, o] = orCond ? [it.text, out] : [condText, it.text];
-      const lit: Literal[] = [{ atom: `holds(${it.text})`, premise: it.text }];
-      tr.rule(ctx, `cause(${c},${o})`, lit);
-      const m = marker(c, o);
-      if (m) tr.rule(ctx, m, lit);
-    }
-    return true;
-  }
-
-  if (!named) pool(tr, cond ?? reading, condInner ?? condText, noun?.claim ?? cond!.claim, 1);
+  if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
-    // R4b-6 (D11): a world cause of a possible outcome.
-    const may = `may(${out})`;
-    tr.rule(ctx, condText, []);
-    tr.rule({ ...ctx, choice: true }, out, []);
-    tr.rule(ctx, may, []);
-    tr.rule(ctx, `cause(${condText},${may})`, []);
-    const m = marker(condText, may);
-    if (m) tr.rule(ctx, m, []);
+    becausePossible(tr, gloss, condText, out, ctx);
     return true;
   }
-  if (often) {
+  if (parts.often) {
     // R4b-7 (D12): under `huam` the outcome, the condition and the link are one choice together.
     tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
     tr.rule(ctx, `maybe(${ctx.id})`, [{ atom: "switch(defaults)" }], "some");
@@ -174,11 +230,228 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
   }
   tr.rule(ctx, w(denied ? `neg(${link})` : link), body);
   if (!denied) atoms.push(link);
-  const m = marker(condText, out);
+  const m = causeMarker(gloss, condText, out);
   if (m) tr.rule(ctx, w(m), body);
   // R4b-7 (D12): under `hual` each atom also takes the marker `always(..)`.
-  if (always) for (const a of atoms) tr.rule(ctx, a, body, "always");
+  if (parts.always) for (const a of atoms) tr.rule(ctx, a, body, "always");
   return frames.hinge ? hinge(tr, reading, frames.hinge, heads, body, ctx, undefined, true) : true;
+}
+
+/** A hinge's condition: a `bl-` noun (R4b-1) or a clause. */
+type HingeCondition = {
+  noun: ReturnType<typeof nounCondition>;
+  cond: Reading | undefined;
+  /** R3-5: MAY inside the condition, which makes the condition a chance (causation.md#if). */
+  mayCond: Frame | undefined;
+  /** *Unless*: the condition is the one that must not hold. */
+  unless: boolean;
+};
+
+/** A hinge's condition, or undefined when it, or the outcome beside it, has no row. */
+function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: Outcome[]): HingeCondition | undefined {
+  const noun = nounCondition(tr, frame);
+  const cond = noun ? undefined : condition(tr, reading, frame);
+  // R4e finding 1: a first mention in the condition is written as its kind (R1-3), so its frame is no bar.
+  const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
+  // R3-5: MAY inside the condition: the hinge rows' `in: "condition"` pairs.
+  const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
+  // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
+  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
+  if (unless && mayCond) return undefined;
+  if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
+  if (claimTerms(heads[0]!.claim, false).some(isOrList)) return undefined;
+  return { noun, cond, mayCond, unless };
+}
+
+/** What `hinge` reads before it writes a rule. */
+type HingeParts = HingeCondition & {
+  /** The conditional its gloss names, whose row its rules are. */
+  termName: Conditional["name"];
+  /** R4e-6: MAY first (`thomam … thohem blarl`), which makes the conditional a choice. */
+  mayGate: boolean;
+  /** R4e-6: the hinge first (`blarth` over MAY), which makes the outcome possible. */
+  mayOutcome: boolean;
+  /** R4a-9: a hinge over a say word (`thohem blarth` first): the outcome is the say term, the condition your own claim. */
+  sayOut: boolean;
+  /** The say pair's own rules (hinge.ts), in place of rows 5 to 7: no conditional term, the say term on the outcome's slot. */
+  sayRules: ReturnType<typeof sayOutcomeRules>;
+  condClaim: Claim;
+  condSite: Reading;
+  condText: string;
+  /** The universal the hinge runs over. */
+  every: Ctx["every"];
+  /** The condition's pronouns that are the universal's member, `X`. */
+  bound: Term[];
+  /** R4e-3: a denied conditional (`thohem thul blarl`). */
+  denied: boolean;
+};
+
+/** What goes with a zone over a hinge: its term, and whether the zone covers the hinge. */
+type HingeZone = { term: string; first: boolean };
+
+/** The parts of a hinge, or undefined when they have no row together. */
+function hingeParts(tr: Translator, reading: Reading, frame: Frame, heads: Outcome[], universal: boolean, ctx: Ctx, mayOver: MayOver | undefined, because: boolean, zone: HingeZone | undefined): HingeParts | undefined {
+  const read = hingeCondition(tr, reading, frame, heads);
+  if (!read) return undefined;
+  const { noun, cond, mayCond } = read;
+  const gloss = frame.values["gloss"] ?? "";
+  const termName = CONDITIONAL[gloss];
+  if (!termName) return undefined;
+  const mayGate = mayOver === "gate";
+  const mayOutcome = mayOver === "outcome";
+  const sayOut = ctx.wrap?.kind === "say";
+  if (sayOut && (mayCond || mayOutcome || mayGate || because)) return undefined;
+  const frames = tr.readingFrames(reading);
+  const sayRules = sayOut && frames.say ? sayOutcomeRules(pairFrame(frames, frame), pairFrame(frames, frames.say)) : undefined;
+  if (sayOut && !sayRules) return undefined;
+  const every = universal ? ctx.every : undefined;
+  if (universal && !every) return undefined;
+  // R4b-16 (usually-vs-must.md#how-things-work): a resume pronoun in the condition whose antecedent the universal binds
+  // is the member, `X`, and so is any resume of its kind there, whichever earlier word of the kind the parser gave it.
+  const bound = every && cond ? claimTerms(cond.claim).filter((t) => t.kind === "pronoun" && (boundBy(tr, t) || resumesKind(t, every.kind))) : [];
+  const condSubst = new Map(ctx.subst);
+  bound.forEach((t) => condSubst.set(t, { text: "X" }));
+  const condText = noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false, subst: condSubst });
+  if (!bound.length && /\bX\b/.test(condText)) return undefined;
+  const denied = hingeDenied(reading) === frame;
+  // A denied conditional on a universal (R4e open decision 2), with MAY, in a wrap or beside *because* has no row.
+  // R4e-5: a holder's denied conditional is the holder's view, `view(H, neg(if(..)))`.
+  if (denied && (universal || mayCond || mayOutcome || mayGate || (ctx.wrap && !plainView(ctx.wrap)) || because)) return undefined;
+  // R4b-15 (D14): a hinge over a zone marks the outcome its *if* rule gives; *only if* gives no outcome to mark. R4e
+  // decision 3: a zone over a hinge marks the conditional, which needs its term.
+  if (zone && (denied || universal || mayCond || mayOutcome || mayGate || sayOut || (!zone.first && gloss === "only-if"))) return undefined;
+  return { ...read, termName, mayGate, mayOutcome, sayOut, sayRules, condClaim: noun?.claim ?? cond!.claim, condSite: cond ?? reading, condText, every, bound, denied };
+}
+
+/** How a hinge's rules write its slots: the slots' names, each slot's truth and falsity as premises, and the outcome's two heads. */
+type HingeSlots = {
+  c: string;
+  o: string;
+  /** R2-5: a term inside the reading's wrap: inside a view, the holder's own rule runs on the holder's views. */
+  w: (t: string) => string;
+  /** R4a-9: the condition's term: under a say word it is unwrapped. */
+  wc: (t: string) => string;
+  out: string;
+  notOut: string;
+  outTrue: (n: string) => Literal[];
+  condTrue: (n: string) => Literal[];
+  condFalse: (n: string) => Literal[];
+};
+
+function hingeSlots(tr: Translator, ctx: Ctx, h: Outcome, { sayOut, unless, every }: HingeParts): HingeSlots {
+  // R4b-16: on a universal the rules run over the member's slots, `c(Id, X)` / `o(Id, X)`, built per stated member.
+  const c = every ? `c(${ctx.id},X)` : `c(${ctx.id})`;
+  const o = every ? `o(${ctx.id},X)` : `o(${ctx.id})`;
+  const w = (t: string): string => tr.w(ctx, t);
+  const wc = (t: string): string => (sayOut ? t : w(t));
+  // R4a-9: under a say word the outcome's denial is the say term's (a ban's `neg(say(..))`).
+  const wneg = (slot: string, n: string): string => (slot === o && sayOut ? `neg(${w(n)})` : slot === o ? w(`neg(${n})`) : wc(`neg(${n})`));
+  const truth = (slot: string, n: string): Literal[] => [{ atom: `fits(${slot},${n})` }, { atom: `holds(${slot === o ? w(n) : wc(n)})`, premise: slot === o ? w(n) : wc(n) }];
+  const falsity = (slot: string, n: string): Literal[] => [{ atom: `fits(${n},${slot})` }, { atom: `holds(${wneg(slot, n)})`, premise: wneg(slot, n) }];
+  return {
+    c,
+    o,
+    w,
+    wc,
+    out: w(h.sign < 0 ? `neg(${h.text})` : h.text),
+    notOut: sayOut && h.sign > 0 ? `neg(${w(h.text)})` : w(h.sign < 0 ? h.text : `neg(${h.text})`),
+    outTrue: (n) => (h.sign < 0 ? falsity(o, n) : truth(o, n)),
+    condTrue: (n) => (unless ? falsity(c, n) : truth(c, n)),
+    condFalse: (n) => (unless ? truth(c, n) : falsity(c, n)),
+  };
+}
+
+/**
+ * R4e-1: the conditional as a claim term over the reading's own slots (`term`). R4e-6: MAY on the condition is
+ * `if(may(c(Id)), o(Id))`, MAY under the hinge `if(c(Id), may(o(Id)))`; MAY over the hinge keeps the plain term.
+ * R4e decision 2 (c): on a universal, the template term over `c(Id)` / `o(Id)`, claimed once, gives a member term over
+ * `c(Id, X)` / `o(Id, X)` for each member (`member`); the rules take the member term.
+ */
+function hingeConditional(reading: Reading, ctx: Ctx, h: Outcome, { termName, mayCond, mayOutcome, unless, denied }: HingeParts, { c, o }: HingeSlots): { term: string; member: string; conditional: Omit<Conditional, "id"> } {
+  const shape = (cs: string, os: string): string => {
+    const oSlot = h.sign < 0 ? `neg(${os})` : os;
+    const cSlot = unless ? `neg(${cs})` : cs;
+    return `${termName}(${mayCond ? `may(${cSlot})` : cSlot},${mayOutcome ? `may(${oSlot})` : oSlot})`;
+  };
+  const may: Conditional["may"] = mayCond ? "cond" : mayOutcome ? "out" : undefined;
+  return {
+    term: shape(`c(${ctx.id})`, `o(${ctx.id})`),
+    member: shape(c, o),
+    conditional: { reading: reading.id, name: termName, negOut: h.sign < 0, denied, ...(unless ? { negCond: true as const } : {}), ...(may ? { may } : {}) },
+  };
+}
+
+/** The claim of a hinge's conditional: the rules of its row with no premise (`claims`), and row 22's on a universal. */
+function claimConditional(tr: Translator, ctx: Ctx, { mayGate, every }: HingeParts, w: (t: string) => string, claims: SolverRule[], term: string, member: string, body: Literal[]): void {
+  if (mayGate) {
+    // R4e-6: row 15 on the term, `{ holds(T) }` and `holds(may(T))`.
+    tr.rule({ ...ctx, choice: true }, w(term), []);
+    tr.rule(ctx, w(`may(${term})`), []);
+  } else for (const r of claims) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
+  if (!every) return;
+  // Row 22: each member's conditional from the template's; the universal's body stands for its `holds(isa(X, K))`.
+  for (const r of rowRules(22)) {
+    const f = fillRule(r, { values: { Id: ctx.id, T: term, "T[X]": member }, leadFor: ["holds(isa(X, K))"], wrap: w });
+    write(tr, ctx, { ...f, body: [...f.body, ...body] });
+  }
+}
+
+/**
+ * R3-5: the rules of a hinge whose condition is a chance: the body reads `may(P)`; a stated condition gives it too. No
+ * backward rule for *if*. R4b-25 (D5): *only if* and *iff* add row 6 on `may(P)`, and its back rule gives the condition
+ * as MAY on a claim (row 15).
+ */
+function mayConditionRules(tr: Translator, ctx: Ctx, { termName, condText, every }: HingeParts, { c, w, out, notOut, outTrue }: HingeSlots, gate: Literal[], body: Literal[]): void {
+  tr.rule(ctx, w("may(P)"), [...body, { atom: `fits(${c},P)` }, { atom: `holds(${w("P")})`, premise: w("P") }]);
+  if (termName !== "onlyif") tr.rule(ctx, out, [...gate, ...body, { atom: `fits(${c},P)` }, { atom: `holds(${w("may(P)")})`, premise: w("may(P)") }]);
+  if (termName === "if") return;
+  tr.rule(ctx, notOut, [...gate, ...body, { atom: `fits(P,${c})` }, { atom: `holds(${w("neg(may(P))")})`, premise: w("neg(may(P))") }]);
+  if (every) return;
+  tr.rule({ ...ctx, choice: true }, w(condText), [...gate, ...outTrue("P")]);
+  tr.rule(ctx, w(`may(${condText})`), [...gate, ...outTrue("P")]);
+}
+
+/**
+ * R3-1 row 6: a hinge over MAY makes the outcome only possible: a choice, and no backward rule. R4b-26 (D5, R4b
+ * decision 1): the *only if* half stays plain, without the condition the outcome is not even possible. D19: with
+ * the condition held, every hinge over MAY gives the choice on the outcome (MAY gives a choice wherever it is held).
+ */
+function mayOutcomeRules(tr: Translator, ctx: Ctx, { termName }: HingeParts, { out, notOut, condTrue, condFalse }: HingeSlots, gate: Literal[], body: Literal[]): void {
+  tr.rule({ ...ctx, choice: true }, out, [...gate, ...body, ...condTrue("P")]);
+  if (termName !== "if") tr.rule(ctx, notOut, [...gate, ...body, ...condFalse("P")]);
+}
+
+/**
+ * A hinge's plain rules (`rules`, its row's or its say pair's): the row's conditional term is the gate (the member's on a
+ * universal, its slots `c(Id, X)`, `o(Id, X)`), the caller's body after it; a denied outcome swaps the outcome's truth
+ * pair and signs `Out`, and *unless* swaps the condition's and signs `Cond`. A hinge over a zone marks the outcome
+ * against it.
+ *
+ * Each held term is wrapped by its slot: the outcome's by `w` (under a say word its denial outside the say term), the
+ * condition's by `wc`; a head by the slot it names, the claimed outcome by `w`.
+ */
+function plainHingeRules(tr: Translator, ctx: Ctx, h: Outcome, { sayOut, unless, condText }: HingeParts, { c, o, w, wc }: HingeSlots, rules: SolverRule[], member: string, lead: Literal[], zone: HingeZone | undefined): void {
+  const wrapSlot = (t: string, slot?: string): string => {
+    if (slot !== o) return wc(t);
+    const n = sayOut ? /^neg\((.*)\)$/.exec(t) : null;
+    return n ? `neg(${w(n[1]!)})` : w(t);
+  };
+  for (const r of rules) {
+    const outcome = /\bOut\b/.test(r.head);
+    const head = r.head === "holds(Out)" ? w : (t: string) => wrapSlot(t, outcome ? o : c);
+    const how: RuleFill = {
+      values: { Id: ctx.id, Out: h.text, Cond: condText },
+      units: { ...(sayOut ? {} : { [rowConditional(r.body.join(", "))]: member }), "c(Id)": c, "o(Id)": o },
+      lead,
+      leadFor: [`holds(${member})`],
+      ...(outcome ? { sign: h.sign } : unless ? { sign: -1 } : {}),
+      ...(h.sign < 0 || unless ? { deny: [...(h.sign < 0 ? [o] : []), ...(unless ? [c] : [])] } : {}),
+      wrap: (t, slot) => (slot === undefined ? head(t) : wrapSlot(t, slot)),
+    };
+    const f = fillRule(r, how);
+    write(tr, ctx, f);
+    if (zone && !zone.first && r.head === "holds(Out)") tr.rule(ctx, `against(${f.head},${zone.term})`, f.body);
+  }
 }
 
 /**
@@ -186,169 +459,44 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
  * the conditional, `if(c(Id), o(Id))`, `onlyif(..)` or `iff(..)` (`neg(o(Id))` for a denied outcome), and each rule
  * takes it in its body. R4e-3: a denied conditional (`thohem thul blarl`) claims `neg(T)` and runs no rule. A hinge on
  * a universal keeps its rules with no term. R4e-6: MAY over the hinge makes the term a choice; MAY on the condition or
- * under the hinge wraps that slot of the term in `may(..)`. R4b-1: a `bl-` noun
- * condition reads as its kind. *Unless* (`thohem blurl`, stand-in-vowels.md#stand-in): the sentence after `blurl` is the
+ * under the hinge wraps that slot of the term in `may(..)`. R4b-1: a `bl-` noun condition reads as its kind. *Unless* (`thohem blurl`, stand-in-vowels.md#stand-in): the sentence after `blurl` is the
  * condition that must not hold, so the term is `if(neg(c(Id)), o(Id))`, and each rule takes the condition's truth pair
  * swapped and its `Cond` head with the other sign, as a denied outcome's are.
  */
-export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { text: string; claim: Claim; sign: 1 | -1 }[], body: Literal[], ctx: Ctx, mayOver?: MayOver, because = false, zone?: { term: string; first: boolean }): true | Why {
-  const bad = { construction: frame.construction, key: frame.key, reason: "noRow" };
-  const noun = nounCondition(tr, frame);
-  const cond = noun ? undefined : condition(tr, reading, frame);
-  // R4e finding 1: a first mention in the condition is written as its kind (R1-3), so its frame is no bar.
-  const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
-  // R3-5: MAY inside the condition makes the condition a chance (causation.md#if): the hinge rows' `in: "condition"` pairs.
-  const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules";
-  // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
-  const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
-  if (unless && mayCond) return bad;
-  if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || tr.unrowed(cond) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
-  if (claimTerms(heads[0]!.claim, false).some(isOrList)) return bad;
-  const gloss = frame.values["gloss"] ?? "";
-  const termName = CONDITIONAL[gloss];
-  if (!termName) return bad;
-  // R4e-6: MAY first (`thomam … thohem blarl`) makes the conditional a choice; the hinge first (`blarth` over MAY) makes the
-  // outcome possible.
-  const mayGate = mayOver === "gate";
-  const mayOutcome = mayOver === "outcome";
-  // R4a-9: a hinge over a say word (`thohem blarth` first): the outcome is the say term, the condition your own claim.
-  const sayOut = ctx.wrap?.kind === "say";
-  if (sayOut && (mayCond || mayOutcome || mayGate || because)) return bad;
-  // The pair's own rules (hinge.ts), in place of rows 5 to 7: no conditional term, the say term on the outcome's slot.
-  const frames = tr.readingFrames(reading);
-  const sayRules = sayOut && frames.say ? sayOutcomeRules(pairFrame(frames, frame), pairFrame(frames, frames.say)) : undefined;
-  if (sayOut && !sayRules) return bad;
-  const condClaim = noun?.claim ?? cond!.claim;
-  const condSite = cond ?? reading;
-  const universal = body.length > 0;
-  const every = universal ? ctx.every : undefined;
-  if (universal && !every) return bad;
-  // R4b-16 (usually-vs-must.md#how-things-work): a resume pronoun in the condition whose antecedent the universal binds
-  // is the member, `X`, and so is any resume of its kind there, whichever earlier word of the kind the parser gave it.
-  const bound = every && cond ? claimTerms(cond.claim).filter((t) => t.kind === "pronoun" && (boundBy(tr, t) || resumesKind(t, every.kind))) : [];
-  const condSubst = new Map(ctx.subst);
-  bound.forEach((t) => condSubst.set(t, { text: "X" }));
-  const condText = noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false, subst: condSubst });
-  if (!bound.length && /\bX\b/.test(condText)) return bad;
-  const denied = hingeDenied(reading) === frame;
-  // A denied conditional on a universal (R4e open decision 2), with MAY, in a wrap or beside *because* has no row.
-  // R4e-5: a holder's denied conditional is the holder's view, `view(H, neg(if(..)))`.
-  if (denied && (universal || mayCond || mayOutcome || mayGate || (ctx.wrap && !plainView(ctx.wrap)) || because)) return bad;
-  // R4b-15 (D14): a hinge over a zone marks the outcome its *if* rule gives; *only if* gives no outcome to mark. R4e
-  // decision 3: a zone over a hinge marks the conditional, which needs its term.
-  if (zone && (denied || universal || mayCond || mayOutcome || mayGate || sayOut || (!zone.first && gloss === "only-if"))) return bad;
+export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Outcome[], body: Literal[], ctx: Ctx, mayOver?: MayOver, because = false, zone?: HingeZone): true | Why {
+  const parts = hingeParts(tr, reading, frame, heads, body.length > 0, ctx, mayOver, because, zone);
+  if (!parts) return { construction: frame.construction, key: frame.key, reason: "noRow" };
+  const { cond, mayCond, termName, mayOutcome, sayOut, sayRules, condClaim, condSite, condText, every, bound } = parts;
   const h = heads[0]!;
-  // R4b-16: on a universal the rules run over the member's slots, `c(Id, X)` / `o(Id, X)`, built per stated member.
-  const c = universal ? `c(${ctx.id},X)` : `c(${ctx.id})`;
-  const o = universal ? `o(${ctx.id},X)` : `o(${ctx.id})`;
-  if (!universal) tr.slots.set(c, { reading: condSite.id, claim: condClaim });
+  const slots = hingeSlots(tr, ctx, h, parts);
+  const { c, o, w } = slots;
+  if (!every) tr.slots.set(c, { reading: condSite.id, claim: condClaim });
   pool(tr, condSite, condText, condClaim, 1);
-  // R2-5: inside a view, the holder's own rule runs on the holder's views.
-  const w = (t: string): string => tr.w(ctx, t);
-  // R4a-9: under a say word the condition is unwrapped, and the outcome's denial is the say term's (a ban's `neg(say(..))`).
-  const wc = (t: string): string => (sayOut ? t : w(t));
-  const wneg = (slot: string, n: string): string => (slot === o && sayOut ? `neg(${w(n)})` : slot === o ? w(`neg(${n})`) : wc(`neg(${n})`));
-  const truth = (slot: string, n: string): Literal[] => [{ atom: `fits(${slot},${n})` }, { atom: `holds(${slot === o ? w(n) : wc(n)})`, premise: slot === o ? w(n) : wc(n) }];
-  const falsity = (slot: string, n: string): Literal[] => [{ atom: `fits(${n},${slot})` }, { atom: `holds(${wneg(slot, n)})`, premise: wneg(slot, n) }];
-  const out = w(h.sign < 0 ? `neg(${h.text})` : h.text);
-  const notOut = sayOut && h.sign > 0 ? `neg(${w(h.text)})` : w(h.sign < 0 ? h.text : `neg(${h.text})`);
-  const outTrue = (n: string): Literal[] => (h.sign < 0 ? falsity(o, n) : truth(o, n));
-  const condTrue = (n: string): Literal[] => (unless ? falsity(c, n) : truth(c, n));
-  const condFalse = (n: string): Literal[] => (unless ? truth(c, n) : falsity(c, n));
-  if (!universal) {
+  if (!every) {
     tr.slots.set(o, { reading: reading.id, claim: h.claim });
     pool(tr, reading, h.text, h.claim, 1);
   }
-  // R4e-1: the conditional as a claim term over the reading's own slots. R4e-6: MAY on the condition is
-  // `if(may(c(Id)), o(Id))`, MAY under the hinge `if(c(Id), may(o(Id)))`; MAY over the hinge keeps the plain term.
-  // R4e decision 2 (c): on a universal, the template term over `c(Id)` / `o(Id)`, claimed once, gives a member term over
-  // `c(Id, X)` / `o(Id, X)` for each member; the rules take the member term.
-  const termed = !sayOut;
-  const shape = (cs: string, os: string): string => {
-    const oSlot = h.sign < 0 ? `neg(${os})` : os;
-    const cSlot = unless ? `neg(${cs})` : cs;
-    return `${termName}(${mayCond ? `may(${cSlot})` : cSlot},${mayOutcome ? `may(${oSlot})` : oSlot})`;
-  };
-  const term = shape(`c(${ctx.id})`, `o(${ctx.id})`);
-  const member = shape(c, o);
-  const may: Conditional["may"] = mayCond ? "cond" : mayOutcome ? "out" : undefined;
-  const conditional = { reading: reading.id, name: termName, negOut: h.sign < 0, denied, ...(unless ? { negCond: true as const } : {}), ...(may ? { may } : {}) };
-  if (termed && !universal) tr.conditionals.set(term, { ...conditional, id: ctx.id });
-  if (universal) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every!.list, kind: every!.kind, member, template: term, conditional });
-  if (denied) {
+  const { term, member, conditional } = hingeConditional(reading, ctx, h, parts, slots);
+  if (!sayOut && !every) tr.conditionals.set(term, { ...conditional, id: ctx.id });
+  if (every) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every.list, kind: every.kind, member, template: term, conditional });
+  if (parts.denied) {
     // R4e-3 (say-reasons.md#arguments: "only that the link fails"): the link denied, nothing else claimed.
     // Row 18's rule, its conditional term the computed one (its name, MAY and the outcome's sign).
     for (const r of rowRules(18)) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
     tr.useDenied(reading, frame);
     return true;
   }
-  const gate: Literal[] = termed ? [{ atom: `holds(${w(member)})`, premise: w(member) }] : [];
+  const gate: Literal[] = sayOut ? [] : [{ atom: `holds(${w(member)})`, premise: w(member) }];
   // Rows 5 to 7, by the conditional's name: the claim (the rule with no premise) and the hinge's rules. Over a say
   // word, the pair's rules, which claim no term.
-  const hingeRules = sayRules ?? rowRules(HINGE_ROWS[termName]!);
-  const claims = hingeRules.filter((r) => r.body.every((l) => l === "on(Id)"));
-  if (termed && mayGate) {
-    // R4e-6: row 15 on the term, `{ holds(T) }` and `holds(may(T))`.
-    tr.rule({ ...ctx, choice: true }, w(term), []);
-    tr.rule(ctx, w(`may(${term})`), []);
-  } else if (termed) for (const r of claims) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
-  if (termed && universal) {
-    // Row 22: each member's conditional from the template's; the universal's body stands for its `holds(isa(X, K))`.
-    for (const r of rowRules(22)) {
-      const f = fillRule(r, { values: { Id: ctx.id, T: term, "T[X]": member }, leadFor: ["holds(isa(X, K))"], wrap: w });
-      write(tr, ctx, { ...f, body: [...f.body, ...body] });
-    }
-  }
+  const rules = sayRules ?? rowRules(HINGE_ROWS[termName]!);
+  const claims = rules.filter((r) => r.body.every((l) => l === "on(Id)"));
+  if (!sayOut) claimConditional(tr, ctx, parts, w, claims, term, member, body);
   if (zone?.first) tr.rule(ctx, `against(${term},${zone.term})`, []);
-  const enough = termName === "if" || termName === "iff";
-  const needs = termName === "onlyif" || termName === "iff";
-  if (mayCond) {
-    // R3-5: the body reads `may(P)`; a stated condition gives it too. No backward rule for *if*. R4b-25 (D5): *only if*
-    // and *iff* add row 6 on `may(P)`, and its back rule gives the condition as MAY on a claim (row 15).
-    tr.rule(ctx, w("may(P)"), [...body, { atom: `fits(${c},P)` }, { atom: `holds(${w("P")})`, premise: w("P") }]);
-    if (enough) tr.rule(ctx, out, [...gate, ...body, { atom: `fits(${c},P)` }, { atom: `holds(${w("may(P)")})`, premise: w("may(P)") }]);
-    if (needs) {
-      tr.rule(ctx, notOut, [...gate, ...body, { atom: `fits(P,${c})` }, { atom: `holds(${w("neg(may(P))")})`, premise: w("neg(may(P))") }]);
-      if (!universal) {
-        tr.rule({ ...ctx, choice: true }, w(condText), [...gate, ...outTrue("P")]);
-        tr.rule(ctx, w(`may(${condText})`), [...gate, ...outTrue("P")]);
-      }
-    }
-  } else if (mayOutcome) {
-    // R3-1 row 6: a hinge over MAY makes the outcome only possible: a choice, and no backward rule. R4b-26 (D5, R4b
-    // decision 1): the *only if* half stays plain, without the condition the outcome is not even possible. D19: with
-    // the condition held, every hinge over MAY gives the choice on the outcome (MAY gives a choice wherever it is held).
-    tr.rule({ ...ctx, choice: true }, out, [...gate, ...body, ...condTrue("P")]);
-    if (needs) tr.rule(ctx, notOut, [...gate, ...body, ...condFalse("P")]);
-  } else {
-    // The hinge's rules: the row's conditional term is the gate (the member's on a universal, its slots `c(Id, X)`,
-    // `o(Id, X)`), the caller's body after it; a denied outcome swaps the outcome's truth pair and signs `Out`, and
-    // *unless* swaps the condition's and signs `Cond`.
-    // Each held term is wrapped by its slot: the outcome's by `w` (under a say word its denial outside the say term),
-    // the condition's by `wc`; a head by the slot it names, the claimed outcome by `w`.
-    const held = (t: string, slot?: string): string => {
-      if (slot !== o) return wc(t);
-      const n = sayOut ? /^neg\((.*)\)$/.exec(t) : null;
-      return n ? `neg(${w(n[1]!)})` : w(t);
-    };
-    for (const r of hingeRules.filter((r) => !claims.includes(r))) {
-      const outcome = /\bOut\b/.test(r.head);
-      const head = r.head === "holds(Out)" ? w : (t: string) => held(t, outcome ? o : c);
-      const how: RuleFill = {
-        values: { Id: ctx.id, Out: h.text, Cond: condText },
-        units: { ...(termed ? { [rowConditional(r.body.join(", "))]: member } : {}), "c(Id)": c, "o(Id)": o },
-        lead: [...gate, ...body],
-        leadFor: [`holds(${member})`],
-        ...(outcome ? { sign: h.sign } : unless ? { sign: -1 } : {}),
-        ...(h.sign < 0 || unless ? { deny: [...(h.sign < 0 ? [o] : []), ...(unless ? [c] : [])] } : {}),
-        wrap: (t, slot) => (slot === undefined ? head(t) : held(t, slot)),
-      };
-      const f = fillRule(r, how);
-      write(tr, ctx, f);
-      if (zone && !zone.first && r.head === "holds(Out)") tr.rule(ctx, `against(${f.head},${zone.term})`, f.body);
-    }
-  }
-  tr.use(frame, mayCond ? condFrames[0] : undefined);
+  if (mayCond) mayConditionRules(tr, ctx, parts, slots, gate, body);
+  else if (mayOutcome) mayOutcomeRules(tr, ctx, parts, slots, gate, body);
+  else plainHingeRules(tr, ctx, h, parts, slots, rules.filter((r) => !claims.includes(r)), member, [...gate, ...body], zone);
+  tr.use(frame, mayCond);
   for (const l of cond?.links ?? []) if (l.kind === "anaphor" && bound.some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
   return true;
 }

@@ -128,6 +128,83 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
   return { text: tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false }), reading: cond };
 }
 
+/** The supposition a written reading's wrap holds: a scene with no holder, or the scene under a holder's view. */
+function sceneOf(w: Wrap | undefined): string | undefined {
+  return w?.kind !== "view" ? undefined : (w.scene ?? (isNotionalHolder(w.holder) ? w.holder : undefined));
+}
+
+/**
+ * Decision 4 (notional.md#notional-as-if-framing): NOTIONAL is Holders row 1 with one holder per supposition,
+ * `notional(Id)` with Id the stated reading's id, never `holds(T)`; a later bare sentence it carries to takes the
+ * same holder, so row 4 runs inside each supposition and two suppositions never clash with each other. A question
+ * (`options.question`, from its force frame) under NOTIONAL asks inside the view its `supposition` link names (the
+ * reader's, readQuestion); with no link, its own holder, which nothing holds.
+ *
+ * Row 70 (notional.md#follow-up-endings-notional, the pair holder over NOTIONAL): a holder beside NOTIONAL covers the
+ * scene (`held`), `view(H, view(notional(Id), T))`, the supposition found the same way and the holder by `holderOver`,
+ * as any holder is. A later bare sentence carries both from the one reading that set them. Undefined with no NOTIONAL,
+ * stated or carried.
+ */
+function suppositionOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): { supposition: string; held: boolean } | Why | undefined {
+  const carried = frames.notional || frames.holder ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
+  if (!frames.notional && !carried) return undefined;
+  let supposition = notionalHolder(ctx.id);
+  let held = !!frames.holder;
+  const asked = frames.notional && tr.options.question === reading.id;
+  const link = asked ? reading.links.find((l) => l.kind === "supposition") : undefined;
+  const supposed = sceneOf(link?.to ? tr.wraps.get(link.to) : undefined);
+  if (carried) {
+    const from = carried.to ? tr.wraps.get(carried.to) : undefined;
+    const carriedScene = sceneOf(from);
+    const bad = { construction: carried.key, key: carried.key, reason: "noRow" };
+    if (!carriedScene) return bad;
+    supposition = carriedScene;
+    held = from?.kind === "view" && !!from.scene;
+    const sameHolder = reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder" && l.to === carried.to);
+    if (held && !(sameHolder && only(frames, []))) return bad;
+  } else if (supposed) {
+    supposition = supposed;
+    tr.use(link);
+  }
+  tr.use(frames.notional, carried);
+  tr.holders.set(supposition, "the imagined");
+  return { supposition, held };
+}
+
+/** The holder over a reading's claim, stated or carried, and its channel, or why it has no row; undefined with neither. */
+function holderOver(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): { holder: string; channel: Frame | undefined } | Why | undefined {
+  if (frames.holder) {
+    const bad = { construction: frames.holder.construction, key: frames.holder.key, reason: "noRow" };
+    if (!frames.channel && !frames.mayHost) return bad;
+    const holder = holderOf(tr, frames.holder, ctx);
+    if (!holder) return bad;
+    tr.use(frames.holder);
+    return { holder, channel: frames.channel };
+  }
+  // Row 2: a carried holder takes the holder of the reading it links to.
+  const carried = reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:holder");
+  if (!carried) return undefined;
+  const from = carried.to ? tr.wraps.get(carried.to) : undefined;
+  if (from?.kind !== "view") return { construction: carried.key, key: carried.key, reason: "noRow" };
+  tr.use(carried);
+  const link = reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel");
+  if (link?.frame?.values["gloss"]) tr.use(link);
+  return { holder: from.holder, channel: link?.frame };
+}
+
+/** The facts of a holder's channel, with a gloss: the channel itself, and what a stated one hosts; or why it has no row. */
+function heldChannel(tr: Translator, frames: Frames, channel: Frame | undefined, ctx: Ctx): Why | undefined {
+  const gloss = channel?.values["gloss"];
+  if (!channel || !gloss) return undefined;
+  // Row 57: the channel, `via(Id, Channel) :- on(Id).`
+  for (const r of filledRules(57, { values: { Id: ctx.id, Channel: name(gloss.toLowerCase()) } })) tr.rule(ctx, r.head, r.body, r.kind);
+  // Row 93: a stated channel's source, offset or date beside it; grounds after `blarl` are row 87's (claimReading).
+  const facts = frames.holder && channel.hosted?.kind !== "clause" ? channelFacts(tr, channel, ctx) : undefined;
+  if (facts && facts !== true) return facts;
+  tr.use(channel);
+  return undefined;
+}
+
 /**
  * R2-1 rows 1 to 4: the wrap a holder, a carried holder, or a say word puts on the reading's claim, with its facts
  * (the channel as `via(Id, Channel)`, a first-mention holder's kind) into `ctx.out`. Undefined when it has none.
@@ -137,45 +214,10 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   const held = frames.holder || frames.notional || reading.links.some((l) => l.kind === "carriedFrame" && (l.key === "carry:holder" || l.key === "carry:notional"));
   const inner = frames.say ? sayWrap(tr, reading, frames.say, ctx, ctx.asserted === true && !held && !frames.may) : undefined;
   if (inner && "reason" in inner) return inner;
-  let holder: string | undefined;
-  let channel: Frame | undefined;
-  // Decision 4 (notional.md#notional-as-if-framing): NOTIONAL is Holders row 1 with one holder per supposition,
-  // `notional(Id)` with Id the stated reading's id, never `holds(T)`; a later bare sentence it carries to takes the
-  // same holder, so row 4 runs inside each supposition and two suppositions never clash with each other. A question
-  // (`options.question`, from its force frame) under NOTIONAL asks inside the view its `supposition` link names (the
-  // reader's, readQuestion); with no link, its own holder, which nothing holds.
-  //
-  // Row 70 (notional.md#follow-up-endings-notional, the pair holder over NOTIONAL): a holder beside NOTIONAL covers the
-  // scene, `view(H, view(notional(Id), T))`, the supposition found the same way and the holder below, as any holder is.
-  // A later bare sentence carries both from the one reading that set them.
-  const carriedNotional = frames.notional || frames.holder ? undefined : reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:notional");
-  let scene: string | undefined;
-  if (frames.notional || carriedNotional) {
-    // The supposition a written reading's wrap holds: a scene with no holder, or the scene under a holder's view.
-    const sceneOf = (w: Wrap | undefined): string | undefined => (w?.kind !== "view" ? undefined : (w.scene ?? (isNotionalHolder(w.holder) ? w.holder : undefined)));
-    let supposition = notionalHolder(ctx.id);
-    let heldScene = !!frames.holder;
-    const asked = frames.notional && tr.options.question === reading.id;
-    const suppositionLink = asked ? reading.links.find((l) => l.kind === "supposition") : undefined;
-    const supposed = sceneOf(suppositionLink?.to ? tr.wraps.get(suppositionLink.to) : undefined);
-    if (carriedNotional) {
-      const from = carriedNotional.to ? tr.wraps.get(carriedNotional.to) : undefined;
-      const carriedScene = sceneOf(from);
-      const bad = { construction: carriedNotional.key, key: carriedNotional.key, reason: "noRow" };
-      if (!carriedScene) return bad;
-      supposition = carriedScene;
-      heldScene = from?.kind === "view" && !!from.scene;
-      const sameHolder = reading.links.some((l) => l.kind === "carriedFrame" && l.key === "carry:holder" && l.to === carriedNotional.to);
-      if (heldScene && !(sameHolder && only(frames, []))) return bad;
-    } else if (supposed) {
-      supposition = supposed;
-      tr.use(suppositionLink);
-    }
-    tr.use(frames.notional, carriedNotional);
-    tr.holders.set(supposition, "the imagined");
-    if (!heldScene) return { kind: "view", holder: supposition, ...(inner?.kind === "say" ? { say: inner } : {}) };
-    scene = supposition;
-  }
+  const say = inner ? { say: inner } : {};
+  const imagined = suppositionOf(tr, reading, frames, ctx);
+  if (imagined && "reason" in imagined) return imagined;
+  if (imagined && !imagined.held) return { kind: "view", holder: imagined.supposition, ...say };
   // Rows 56 and 57: an intention wraps the claim, `W(T)` yours or `W(H, T)` the holder's (intention.md#plan,
   // holder.md#holder-plans-and-motives); none over a list claim, nor yours in a question, which asks the listener's.
   const intention = frames.intention;
@@ -187,39 +229,17 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     const facts = planFacts(tr, intention!, ctx);
     return facts && facts !== true ? facts : { kind: "intention", name: wish };
   }
-  if (frames.holder) {
-    if (!frames.channel && !frames.mayHost) return { construction: frames.holder.construction, key: frames.holder.key, reason: "noRow" };
-    holder = holderOf(tr, frames.holder, ctx);
-    if (!holder) return { construction: frames.holder.construction, key: frames.holder.key, reason: "noRow" };
-    tr.use(frames.holder);
-    channel = frames.channel;
-  } else {
-    // Row 2: a carried holder takes the holder of the reading it links to.
-    const carried = reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:holder");
-    if (!carried) return inner;
-    const from = carried.to ? tr.wraps.get(carried.to) : undefined;
-    if (from?.kind !== "view") return { construction: carried.key, key: carried.key, reason: "noRow" };
-    holder = from.holder;
-    tr.use(carried);
-    const link = reading.links.find((l) => l.kind === "carriedFrame" && l.key === "carry:channel");
-    channel = link?.frame;
-    if (channel?.values["gloss"]) tr.use(link);
-  }
-  const gloss = channel?.values["gloss"];
-  if (gloss) {
-    // Row 57: the channel, `via(Id, Channel) :- on(Id).`
-    for (const r of filledRules(57, { values: { Id: ctx.id, Channel: name(gloss.toLowerCase()) } })) tr.rule(ctx, r.head, r.body, r.kind);
-    // Row 93: a stated channel's source, offset or date beside it; grounds after `blarl` are row 87's (claimReading).
-    const facts = frames.holder && channel!.hosted?.kind !== "clause" ? channelFacts(tr, channel!, ctx) : undefined;
-    if (facts && facts !== true) return facts;
-    tr.use(channel);
-  }
+  const by = holderOver(tr, reading, frames, ctx);
+  if (!by) return inner;
+  if ("reason" in by) return by;
+  const left = heldChannel(tr, frames, by.channel, ctx);
+  if (left) return left;
   if (wish) {
     if (inner) return intentionLeft!;
     const facts = planFacts(tr, intention!, ctx);
-    return facts && facts !== true ? facts : { kind: "intention", name: wish, holder };
+    return facts && facts !== true ? facts : { kind: "intention", name: wish, holder: by.holder };
   }
-  return { kind: "view", holder, ...(inner?.kind === "say" ? { say: inner } : {}), ...(scene ? { scene } : {}) };
+  return { kind: "view", holder: by.holder, ...say, ...(imagined ? { scene: imagined.supposition } : {}) };
 }
 
 /**
