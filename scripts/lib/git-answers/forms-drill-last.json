@@ -1,0 +1,227 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "a690b751e989086d",
+  "scenes": {
+    "commits": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "data/b.csv": "b\n",
+          "docs/grammar/c.md": "c\n",
+          "docs/other.md": "o\n",
+          "src/a.ts": "a\n",
+          "src/forms/drill-baseline.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "HEAD",
+            "--",
+            "src",
+            "data",
+            "docs/grammar"
+          ],
+          "ok": true,
+          "out": "100644 blob 61780798228d17af2d34fce4cfbdf35556832472\tdata/b.csv\n100644 blob f2ad6c76f0115a6ba5b00456a849810e7ec0af20\tdocs/grammar/c.md\n100644 blob 78981922613b2afb6025042ff6bd878ac1994e85\tsrc/a.ts\n100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tsrc/forms/drill-baseline.json",
+          "tree": "4c1cf99e61f285fc"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "src",
+            "data",
+            "docs/grammar",
+            ":(exclude)src/forms/drill-baseline.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "4c1cf99e61f285fc"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "--all",
+            "-m",
+            "change"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "945da675d195f9eb"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "HEAD",
+            "--",
+            "src",
+            "data",
+            "docs/grammar"
+          ],
+          "ok": true,
+          "out": "100644 blob 61780798228d17af2d34fce4cfbdf35556832472\tdata/b.csv\n100644 blob f2ad6c76f0115a6ba5b00456a849810e7ec0af20\tdocs/grammar/c.md\n100644 blob 78981922613b2afb6025042ff6bd878ac1994e85\tsrc/a.ts\n100644 blob ffcd4415b08f856f74bce4aea1e95e598ebcc88d\tsrc/forms/drill-baseline.json",
+          "tree": "945da675d195f9eb"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "src",
+            "data",
+            "docs/grammar",
+            ":(exclude)src/forms/drill-baseline.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "945da675d195f9eb"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "--all",
+            "-m",
+            "change"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "526f3efdd29eb5a4"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "HEAD",
+            "--",
+            "src",
+            "data",
+            "docs/grammar"
+          ],
+          "ok": true,
+          "out": "100644 blob 61780798228d17af2d34fce4cfbdf35556832472\tdata/b.csv\n100644 blob 3e757656cf36eca53338e520d134963a44f793f8\tdocs/grammar/c.md\n100644 blob 78981922613b2afb6025042ff6bd878ac1994e85\tsrc/a.ts\n100644 blob ffcd4415b08f856f74bce4aea1e95e598ebcc88d\tsrc/forms/drill-baseline.json",
+          "tree": "526f3efdd29eb5a4"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "src",
+            "data",
+            "docs/grammar",
+            ":(exclude)src/forms/drill-baseline.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "526f3efdd29eb5a4"
+        }
+      ]
+    },
+    "uncommitted": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "data/b.csv": "b\n",
+          "docs/grammar/c.md": "c\n",
+          "docs/other.md": "o\n",
+          "src/a.ts": "a\n",
+          "src/forms/drill-baseline.json": "{}\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "HEAD",
+            "--",
+            "src",
+            "data",
+            "docs/grammar"
+          ],
+          "ok": true,
+          "out": "100644 blob 61780798228d17af2d34fce4cfbdf35556832472\tdata/b.csv\n100644 blob f2ad6c76f0115a6ba5b00456a849810e7ec0af20\tdocs/grammar/c.md\n100644 blob 78981922613b2afb6025042ff6bd878ac1994e85\tsrc/a.ts\n100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tsrc/forms/drill-baseline.json",
+          "tree": "945da675d195f9eb"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "src",
+            "data",
+            "docs/grammar",
+            ":(exclude)src/forms/drill-baseline.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "945da675d195f9eb"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "-r",
+            "HEAD",
+            "--",
+            "src",
+            "data",
+            "docs/grammar"
+          ],
+          "ok": true,
+          "out": "100644 blob 61780798228d17af2d34fce4cfbdf35556832472\tdata/b.csv\n100644 blob f2ad6c76f0115a6ba5b00456a849810e7ec0af20\tdocs/grammar/c.md\n100644 blob 78981922613b2afb6025042ff6bd878ac1994e85\tsrc/a.ts\n100644 blob 0967ef424bce6791893e9a57bb952f80fd536e93\tsrc/forms/drill-baseline.json",
+          "tree": "2ddd33ab964f6b5b"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "src",
+            "data",
+            "docs/grammar",
+            ":(exclude)src/forms/drill-baseline.json"
+          ],
+          "ok": true,
+          "out": "?? src/new.ts",
+          "tree": "2ddd33ab964f6b5b"
+        }
+      ]
+    }
+  }
+}

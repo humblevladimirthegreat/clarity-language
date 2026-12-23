@@ -2,15 +2,15 @@
 import { createHash } from "node:crypto";
 
 import type { SavedSet } from "../../src/forms/drill.ts";
-import { cleanGit } from "./git-run.ts";
+import { cleanGit, type GitRun } from "./git-run.ts";
 
 /** What a drill ran on: a hash of its committed input files, and whether any had uncommitted changes. */
 export type DrillInputs = { key: string; dirty: boolean };
 
 /** The inputs under `folders` in the checkout, less the `baseline` file, which a drill only writes; throws when git fails. */
-export function drillInputs(root: string, folders: readonly string[], baseline: string): DrillInputs {
+export function drillInputs(root: string, folders: readonly string[], baseline: string, git: GitRun = cleanGit.git): DrillInputs {
   const run = (...args: string[]): string => {
-    const r = cleanGit.git(root, ...args);
+    const r = git(root, ...args);
     if (!r.ok) throw new Error(`git ${args[0]} failed in ${root} (${r.reason}): ${r.out}`);
     return r.out;
   };
