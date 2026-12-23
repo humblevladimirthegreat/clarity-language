@@ -186,6 +186,23 @@ describe("context-threshold", () => {
     assert.equal(lookupChain(turns([...replay.slice(1, 3), ["Edit", { file_path: "a.ts" }, 10]]), {}), 0);
   });
 
+  it("ends the chain at a call that commits, stages, removes, verifies, tests or writes, as in three closing calls of a phase owner", () => {
+    const bash = (command: string): [string, object, number] => ["Bash", { command }, 500];
+    const closing = [
+      "npm run test-doc-reads -- --write scripts/a.test.ts 2>&1 | tail -3 && npm run -s verify -- --changed 2>&1 | tail -5",
+      "git commit -q -m \"x C1: y\" && npm run verify 2>&1 | tail -5",
+      "git rm -q docs/plans/active/x.md && git commit -q -m \"x: closed\"",
+    ].map(bash);
+    const lookups = replay.slice(1, 3);
+    for (const last of [...closing, ...["git -C /w -c a.b=c add a.ts", "git mv a b", "npm test -- a.test.ts", "timeout 90 npm test -- a.test.ts"].map(bash)]) {
+      assert.equal(lookupChain(turns([...lookups, last]), {}), 0, JSON.stringify(last));
+    }
+    assert.equal(lookupChain(turns(closing), {}), 0);
+    const grep = bash("grep -n \"git commit\" docs/a.md");
+    assert.equal(lookupChain(turns([grep, grep, grep]), {}), 3, "a mention is a lookup");
+    assert.equal(lookupChain(turns([...lookups, bash("git log --oneline -3")]), {}), 3, "a git read is a lookup");
+  });
+
   it("replays calls 25 to 36 of a phase-owner subagent, the latest result from the hook input as at hook time", () => {
     // Call k (1-based from 25) at hook time: the earlier results are in the tail, its own only in the hook input.
     const at = (k: number) => {

@@ -31,6 +31,7 @@ import { pathToFileURL } from "node:url";
 
 import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
 import { contextTokens, DEFAULT_THRESHOLD, isWrite, readTail, THRESHOLD_ENV, transcriptPath } from "./count-calls.mjs";
+import { segments, unquote, WRAPPERS } from "./deny-run-queue.mjs";
 import { logFire } from "./fire-log.mjs";
 import { failClosed } from "./fail-closed.mjs";
 import { isOwnerSubagent, launchOf, mainRoot } from "./launch-of.mjs";
@@ -191,9 +192,33 @@ function isOpening(call) {
 }
 
 /**
+ * Whether Bash call `call` closes a piece of work, so it is no lookup: it stages, commits, removes or moves with git, runs
+ * `npm test` or `verify`, or runs an npm script with `--write`. `segments` splits the command as the shell does, so a
+ * `grep "git commit"` stays a lookup; a leading `NAME=value` or wrapper (`timeout 300`) is passed over.
+ */
+function isClosing(call) {
+  const command = call.name === "Bash" ? call.input?.command : undefined;
+  if (typeof command !== "string") return false;
+  return segments(command).some((raw) => {
+    const start = raw.findIndex((w) => !WRAPPERS.has(w) && !/^\w+=|^-|^\d+[smh]?$/.test(w));
+    if (start < 0) return false;
+    const words = raw.slice(start).map(unquote);
+    if (words[0] === "git") {
+      let at = 1;
+      while (words[at] === "-C" || words[at] === "-c") at += 2;
+      return /^(?:add|commit|rm|mv)$/.test(words[at] ?? "");
+    }
+    if (words[0] !== "npm") return false;
+    if (words[1] === "test") return true;
+    if (words[1] !== "run") return false;
+    return words.slice(2).find((w) => !w.startsWith("-")) === "verify" || words.includes("--write");
+  });
+}
+
+/**
  * The turns in a row, ending with the latest in transcript tail `tail`, in which the session made exactly one Bash,
  * Read or Grep call that wrote nothing and got back under SMALL_RESULT characters. A turn is one assistant message id.
- * An opening turn (`isOpening`) ends the chain, so the nudge waits for a real one.
+ * An opening turn (`isOpening`) or a closing one (`isClosing`) ends the chain, so the nudge waits for a real one.
  * The hook input `current` gives the latest call's result, sized by `responseSize`, when the transcript does not hold
  * it yet: the hook runs before that result's line is written, while the earlier results are in the tail.
  */
@@ -224,7 +249,7 @@ export function lookupChain(tail, current) {
   let count = 0;
   for (const calls of [...turns.values()].reverse()) {
     const size = calls.length === 1 ? sizes.get(calls[0].id) : null;
-    if (typeof size !== "number" || size >= SMALL_RESULT || !LOOKUPS.has(calls[0].name) || isWrite(calls[0].name, calls[0].input) || isOpening(calls[0])) break;
+    if (typeof size !== "number" || size >= SMALL_RESULT || !LOOKUPS.has(calls[0].name) || isWrite(calls[0].name, calls[0].input) || isOpening(calls[0]) || isClosing(calls[0])) break;
     count++;
   }
   return count;

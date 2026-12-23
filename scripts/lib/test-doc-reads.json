@@ -366,7 +366,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "3fe036701026",
+    "hash": "c0fab910eb4f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -433,7 +433,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
-    "hash": "8d7c98fb6156",
+    "hash": "340f6093cd81",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2218,7 +2218,7 @@
     "tracked": true
   },
   "scripts/lib/phase-gate.test.ts": {
-    "hash": "52782c9c3d60",
+    "hash": "362dc144e6c2",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2378,7 +2378,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-dirty.test.ts": {
-    "hash": "7bb5cfbbb23a",
+    "hash": "f5e0db3e91d1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2433,7 +2433,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "e9530902f599",
+    "hash": "65dd2d2f8be2",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2463,7 +2463,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-prompts.test.ts": {
-    "hash": "8073b40fc59a",
+    "hash": "16c723be19d2",
     "reads": [
       "tsconfig.json"
     ],
@@ -3881,7 +3881,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "06ab2063e115",
+    "hash": "ef64d9df7089",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3906,6 +3906,14 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/cli-run-story.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/runner-ui-agent-options.test.ts": {
+    "hash": "d86f5f3b9027",
+    "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4130,7 +4138,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "71eb74dbb899",
+    "hash": "a4c474670510",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4140,7 +4148,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "80f11f68bf46",
+    "hash": "8f4e6858a22e",
     "reads": [
       "package.json",
       "tsconfig.json"

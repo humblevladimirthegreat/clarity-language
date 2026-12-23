@@ -428,6 +428,33 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
+          "tree": "285e0e804ff33a92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285e0e804ff33a92"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1133,6 +1160,33 @@
           ],
           "ok": true,
           "out": "[run/opt-refill-2026-12-05 d8e8ad0] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "285e0e804ff33a92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "285e0e804ff33a92"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
           "tree": "285e0e804ff33a92"
         },
         {
@@ -5045,6 +5099,17 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
@@ -6042,6 +6107,28 @@
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
             "diff",
             "--name-only",
             "-z",
@@ -6904,6 +6991,17 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rev-parse",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "show",
@@ -7409,6 +7507,17 @@
             "--verify",
             "--quiet",
             "run/alpha"
+          ],
+          "ok": true,
+          "out": "e629ab60068c541931e0045d525c1f918aa55197",
+          "tree": "58afbd3244b70cd1"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "rev-parse",
+            "HEAD"
           ],
           "ok": true,
           "out": "e629ab60068c541931e0045d525c1f918aa55197",

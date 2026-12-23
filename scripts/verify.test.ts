@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged } from "./verify.ts";
+import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -161,6 +161,15 @@ describe("verify's new keys", () => {
     const changed = ["src/x.ts", "a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts", "gone.test.ts"];
     assert.deepEqual(unrecordedChanged(changed, tests, map, (test) => `h${test[0]}`), ["b.test.ts", "c.test.ts", "d.test.ts"]);
     assert.deepEqual(unrecordedChanged(["src/x.ts"], tests, map, () => "none"), []);
+  });
+
+  it("--since --reuse: refuses a full run while a changed test file has no current doc-reads record, and takes it once each has one", () => {
+    const tests = new Set(["a.test.ts", "b.test.ts"]);
+    const changed = ["src/x.ts", "a.test.ts", "b.test.ts"];
+    const current: DocReads = { "a.test.ts": { hash: "ha", reads: [], tracked: true }, "b.test.ts": { hash: "hb", reads: [], tracked: true } };
+    const refusal = (map: DocReads) => unrecordedRefusal(changed, tests, map, (test) => `h${test[0]}`);
+    assert.equal(refusal({ ...current, "b.test.ts": { hash: "old", reads: [], tracked: true } }), "1 changed test file(s) with no current doc-reads record");
+    assert.equal(refusal(current), null);
   });
 });
 

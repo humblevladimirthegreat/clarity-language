@@ -41,6 +41,18 @@ export const SCENES = defineScenes("run-queue-dirty", {
   },
   /** A clean checkout. */
   clean: { repo: BASE, run: ({ root, gitRaw }) => mergeOverlap(gitRaw, root, "run/x") },
+  /** The branch moves `a.md` to `moved.md` with no other change, and the old path is edited by hand on `main`. */
+  moved: {
+    repo: BASE,
+    setup: ({ git, write }) => {
+      git("checkout", "-q", "-b", "run/x");
+      git("mv", "a.md", "moved.md");
+      git("commit", "-q", "-m", "move");
+      git("checkout", "-q", "main");
+      write({ "a.md": "a by hand\n" });
+    },
+    run: ({ root, gitRaw }) => mergeOverlap(gitRaw, root, "run/x"),
+  },
   /** A dirty checkout and a branch that does not exist. */
   noBranch: { repo: BASE, setup: branchAndDirty, run: ({ root, gitRaw }) => mergeOverlap(gitRaw, root, "run/none") },
   /** `a.md` stays dirty through every wait. */

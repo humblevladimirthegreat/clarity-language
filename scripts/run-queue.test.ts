@@ -12,7 +12,7 @@ import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { countMerge, MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { phaseArgs } from "./lib/run-queue-procs.ts";
-import { NEW_KEYS_MARK, TEST_LOG, VERIFY_LOG } from "./lib/phase-gate.ts";
+import { NEW_KEYS_MARK, TEST_LOG, UNRECORDED_MARK, VERIFY_LOG } from "./lib/phase-gate.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, thisHost, writeLock } from "./lib/runner-lock.ts";
@@ -253,6 +253,14 @@ describe("run-queue loop", () => {
     const gate = w.owners[1]!.gate!;
     assert.deepEqual(gate, ["`npm run verify -- --since main` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
     assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run verify -- --since main` has 1 new error/);
+  });
+
+  it("fails a handed-off phase whose verify names only a changed test with no doc-reads record: one fix, whose gate then passes", async () => {
+    let gates = 0;
+    const w = verifyWorld([`1 ${UNRECORDED_MARK} scripts/x.test.ts`], () => gates++ > 0);
+    assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+    assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
+    assert.deepEqual(w.owners[1]!.gate, ["`npm run verify -- --since main` found 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
   });
 
   it("does not fail a phase on new verify errors only in files a cluster left still owns, or on verify's test keys", async () => {

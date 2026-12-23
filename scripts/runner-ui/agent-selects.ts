@@ -4,35 +4,12 @@
  * which rewrites the story file's frontmatter and commits it on `main`; any other story, one under way above all,
  * shows the plain value, since a run branch holds a copy of its file.
  */
-import { EFFORTS, MODEL_CHOICES } from "../lib/agent-words.ts";
 import type { BacklogStoryView, StoryAgentKey } from "../lib/runner-api.ts";
+import { agentOptions, DEFAULT_MODEL } from "./agent-options-view.ts";
 import { lastBacklog, pollBacklog, renderBacklog } from "./backlog-panel.ts";
 import { el } from "./dom.ts";
 import { markWrites } from "./read-only.ts";
 import { post } from "./server.ts";
-
-/** What the model select shows for no `model`: the runner's default model, which the model overrides may move. */
-const DEFAULT_MODEL = "default";
-
-/** Whether story `story` takes an agent select: `todo`, and neither in the cloud nor claimed (`claimed`) nor in a slot (`live`). */
-export function agentEditable(story: Pick<BacklogStoryView, "status" | "cloud">, live: boolean, claimed: boolean): boolean {
-  return story.status === "todo" && story.cloud === null && !live && !claimed;
-}
-
-/**
- * The options of story `key`'s select, each a value (`""` for none) and its label: every effort, a missing one as a
- * warning `none` first, which cannot be chosen; or none (the default) and every tier and alias of the model registry
- * (`MODEL_CHOICES`), with `current` added when it is a model the list does not name.
- */
-export function agentOptions(key: StoryAgentKey, current: string | null): { value: string; label: string; disabled: boolean }[] {
-  if (key === "effort") {
-    const none = current === null ? [{ value: "", label: "none", disabled: true }] : [];
-    return [...none, ...EFFORTS.map((e) => ({ value: e, label: e, disabled: false }))];
-  }
-  const models: string[] = [...MODEL_CHOICES];
-  if (current !== null && !models.includes(current)) models.push(current);
-  return [{ value: "", label: DEFAULT_MODEL, disabled: false }, ...models.map((m) => ({ value: m, label: m, disabled: false }))];
-}
 
 /** Story `id`'s select for `key`, showing `current`; a change posts it (`""` clears a model) and polls the backlog. */
 function agentSelect(id: string, key: StoryAgentKey, current: string | null): HTMLSelectElement {

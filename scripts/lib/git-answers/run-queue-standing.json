@@ -351,6 +351,33 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-b.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1052,6 +1079,33 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/follow-ups.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
+          "tree": "33d3a01386dee255"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "33d3a01386dee255"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -1725,6 +1779,33 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-a.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
@@ -2380,6 +2461,33 @@
           ],
           "ok": true,
           "out": "[run/opt-refill-2026-12-05 23a55f1] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000",
           "tree": "a902ea05f340ad33"
         },
         {
@@ -3143,6 +3251,33 @@
           ],
           "ok": true,
           "out": "[run/opt-refill-2026-12-05 dfcfce3] opt-refill-2026-12-05: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/opt-refill-2026-12-05.md (100%)",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/opt-refill-2026-12-05"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "a902ea05f340ad33"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/opt-refill-2026-12-05",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/opt-refill-2026-12-05.md\u0000docs/backlog/epics/opt.md\u0000docs/backlog/stories/opt-refill-2026-12-05.md\u0000work/opt-refill-2026-12-05-1.md\u0000work/opt-refill-2026-12-05-2.md\u0000",
           "tree": "a902ea05f340ad33"
         },
         {
@@ -4090,6 +4225,33 @@
           ],
           "ok": true,
           "out": "[run/alpha 40054f7] alpha: done, its story file moved to docs/backlog/done/, opportunity slow-reads done\n 3 files changed, 1 insertion(+), 8 deletions(-)\n rename docs/backlog/{stories => done}/alpha.md (100%)\n delete mode 100644 docs/backlog/epics/alpha-epic.md",
+          "tree": "d07b0d617a201a93"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d07b0d617a201a93"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000docs/meta/optimization-ledger.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "d07b0d617a201a93"
         },
         {

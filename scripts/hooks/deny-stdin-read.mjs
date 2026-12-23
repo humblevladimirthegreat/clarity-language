@@ -18,7 +18,9 @@
  * - `tee`, `tr`, `xargs` (not `-a`) or `read` (not `-u`), which read stdin whatever their operands;
  * - `node`, `python`, `python3` or `tsx` (also behind `npx`) with no script (bare, or `-`), or `tsx` with an empty
  *   `-e` or `--eval` script, which opens a prompt;
- * - one of the filters above whose only file operand is an unquoted `$var`, which zsh drops when it is empty.
+ * - one of the filters above whose only file operand is an unquoted `$var`, which zsh drops when it is empty, unless
+ *   an earlier statement that surely ran set it to a value holding literal text (`f=$B/a.md; wc -l $f`;
+ *   `knownVariables`). A variable set only as another command's prefix (`f=a.md wc -l $f`) stays unknown.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
  * A crash blocks the call (`failClosed`).
@@ -143,8 +145,26 @@ function tsxHasNoScript(rest) {
   return rest.length === 2 && (first === "-e" || first === "--eval") && second === "";
 }
 
-/** Why the first stage of a pipeline reads stdin with nothing feeding it, or null. */
-export function stageReadsStdin(words) {
+/** The word a command substitution leaves in its statement: one operand, whatever it prints. */
+const SUBST = "__SUBST__";
+
+/** An option or operand that is nothing but expansions (`$n`, `-n$n`, `-n"$n"` as masked), so it may be empty or lack its value. */
+const MAY_VANISH = /^(?:-\w+)?(?:\$(?:\w+|\{[^}]*\})|__SUBST__)+$|^-\w+"_/;
+
+/**
+ * True when a word other than the file operands `files` may be empty, so the shell could take a file for the pattern or
+ * the option's value it stands for (`grep $p $f`, `head -n $n $f`). `known` holds the variables that are not empty.
+ */
+function fileMayBeTaken(rest, files, known) {
+  const vanishes = (w) => MAY_VANISH.test(w) && !known.has(/^(?:-\w+)?\$\{?(\w+)\}?$/.exec(w)?.[1]);
+  return rest.filter(vanishes).length > files.filter(vanishes).length;
+}
+
+/**
+ * Why the first stage of a pipeline reads stdin with nothing feeding it, or null. `known` holds the names of the
+ * variables known not to be empty.
+ */
+export function stageReadsStdin(words, known = new Set()) {
   let at = 0;
   while (at < words.length && (PREFIXES.has(words[at]) || /^\w+=/.test(words[at]))) at++;
   if (words[at] === "npx") {
@@ -170,7 +190,8 @@ export function stageReadsStdin(words) {
   if (hasAny(flags, spec.noStdin, spec.long)) return null;
   const files = hasAny(flags, spec.allFiles, []) ? operands : operands.slice(spec.lead);
   if (files.length === 0 || files.every((f) => unquote(f) === "-")) return `\`${name}\` with no file reads stdin`;
-  if (files.every((f) => BARE_VAR.test(f))) {
+  const isKnown = (f) => known.has(f.replace(/[${}]/g, ""));
+  if (files.every((f) => BARE_VAR.test(f)) && (!files.some(isKnown) || fileMayBeTaken(rest, files, known))) {
     return `\`${name}\`'s only file is an unquoted \`${files[0]}\`, which zsh drops when it is empty, so it would read stdin; quote it`;
   }
   return null;
@@ -179,20 +200,20 @@ export function stageReadsStdin(words) {
 /** Output redirections (`> f`, `2>&1`, `&>> f`, `>| f`), removed before the command is split at `&`. */
 const OUTPUT_REDIRECT = /(?:\d*|&)>{1,2}[&|]?\s*[^\s<>;|&()]*/g;
 
-/** The word a command substitution leaves in its statement: one operand, whatever it prints. */
-const SUBST = "__SUBST__";
+/** What stands around the lifted text of a command substitution, so its statements are told from its caller's. */
+const LIFTED = { open: "\x01", close: "\x02" };
 
 /**
  * The (masked) command with each `$(…)` and `` `…` `` replaced by `SUBST`, so a substitution standing as an argument
  * counts as one operand of its statement, and its own text moved to the end of the statement it sits in (before the
- * next `;`, `&`, `||`, newline or parenthesis), where it is checked as statements of its own. Nested substitutions are
- * lifted the same way; an unclosed one runs to the end.
+ * next `;`, `&`, `||`, newline or parenthesis) between the `LIFTED` marks, where it is checked as statements of its
+ * own. Nested substitutions are lifted the same way; an unclosed one runs to the end.
  */
 function liftSubstitutions(text) {
   let out = "";
   let pending = [];
   const flush = () => {
-    for (const inner of pending) out += `;${inner};`;
+    for (const inner of pending) out += `${LIFTED.open}${inner}${LIFTED.close}`;
     pending = [];
   };
   for (let i = 0; i < text.length; i++) {
@@ -224,16 +245,124 @@ function liftSubstitutions(text) {
 }
 
 /**
+ * True when an assigned (masked) value surely holds literal text, whatever its variables and substitutions hold. A
+ * quoted part counts only without `_`, which `maskCommand` also writes for a `$` in quotes. A value whose text may start
+ * with `-` does not count: it would be an option or stdin. Nor does one with a zsh subscript or modifier (`$B:t`).
+ */
+function holdsLiteral(value) {
+  let text = value.replaceAll(SUBST, "${}"); // each expansion in braces becomes `$?`, which ends where it stands
+  for (let last = ""; last !== text; ) {
+    last = text;
+    text = text.replace(/\$\{[^{}]*\}/g, "$$?");
+  }
+  if (text.includes("${") || /\$[\^=~+#]*(?:\w+|\?)[[:]/.test(text)) return false;
+  const literal = text
+    .replace(/"([^"]*)"|'([^']*)'/g, (_, a, b) => ((a ?? b).includes("_") ? "" : (a ?? b)))
+    .replace(/\$[\^=~+#]*(?:\w+|[?@*#!$-])?/g, "");
+  return literal !== "" && !/^\\?-/.test(literal);
+}
+
+/** Words that open a compound command, whose statements may not run, and those that close one as a statement's first word. */
+const OPENERS = new Set(["if", "for", "foreach", "select", "while", "until", "repeat", "{"]);
+const CLOSERS = new Set(["fi", "done", "end", "}"]);
+
+/** A function definition or a `case`, whose order or parentheses the walk below does not follow. */
+const UNFOLLOWED = /\(\s*\)|\bfunction\s|(?:^|[\s;&|(])case\s+\S+\s+in\b/;
+
+/**
+ * The variables known not to be empty as a walk over the statements of `text` goes on: `names()` is the set before the
+ * next statement, `pass(statement, after)` takes a statement and the separator after it. Only a statement
+ * of assignments alone adds a name, and only where it surely ran in this shell: not in a loop, an `if`, a group, a
+ * comment, a pipeline or the background, nor after `||`. One after `&&` holds to the end of its `&&` chain, and one in a
+ * subshell or a substitution to its end. A statement that names a known variable in any other way than `$name`
+ * (`read f`, `for f in`, `unset f`) makes it unknown again.
+ */
+function knownVariables(text) {
+  const off = UNFOLLOWED.test(text);
+  /** `chained`: the names set after `&&`; `listStart`: the known names where the list began; `previous`: before the last statement. */
+  let state = { known: new Set(), chained: new Set(), listStart: new Set(), previous: new Set(), op: ";" };
+  const outer = [];
+  let compound = 0;
+  let comment = false;
+
+  const separate = (separator, afterEmpty) => {
+    if (separator === "(" || separator === LIFTED.open) {
+      outer.push(state);
+      const from = separator === "(" ? state.known : state.previous;
+      state = { known: new Set(from), chained: new Set(), listStart: new Set(from), previous: new Set(from), op: ";" };
+    } else if (separator === ")" || separator === LIFTED.close) {
+      state = outer.pop() ?? state;
+      if (separator === ")") state.op = ")";
+    } else if (separator === "&&") state.op = "&&";
+    else if (!(separator === "\n" && afterEmpty && (state.op === "&&" || state.op === "||"))) {
+      for (const name of state.chained) state.known.delete(name);
+      state.chained.clear();
+      if (separator === "&") for (const name of state.known) if (!state.listStart.has(name)) state.known.delete(name);
+      if (separator !== "||") state.listStart = new Set(state.known);
+      state.op = separator === "||" ? "||" : ";";
+    }
+    if (separator === "\n") comment = false;
+  };
+
+  const assign = (statement, after) => {
+    const words = statement.split(/[\s|]+/).filter(Boolean);
+    if (words.length === 0) return;
+    state.previous = new Set(state.known);
+    if (words.some((w) => w.startsWith("#"))) comment = true;
+    if (CLOSERS.has(words[0])) compound = Math.max(0, compound - 1);
+    compound += words.filter((w) => OPENERS.has(w)).length;
+    if (words[0] === "." || words.some((w) => ["eval", "source", "unset"].includes(w)) || statement.includes("::=")) {
+      state.known.clear();
+      return;
+    }
+    const assigned = ["export", "local", "typeset"].includes(words[0]) ? words.slice(1) : words;
+    const alone = !/[|<]/.test(statement) && assigned.every((w) => /^[A-Za-z_]\w*=/.test(w));
+    if (!alone) {
+      for (const w of words) state.known.delete(/^(\w+)(?:$|[[=])/.exec(unquote(w))?.[1]);
+      return;
+    }
+    const sure = !off && compound === 0 && !comment && after !== "(" && (state.op === ";" || state.op === "&&");
+    for (const w of assigned) {
+      const at = w.indexOf("=");
+      const name = w.slice(0, at);
+      if (!holdsLiteral(w.slice(at + 1))) state.known.delete(name);
+      else if (sure && !state.known.has(name)) {
+        state.known.add(name);
+        if (state.op === "&&") state.chained.add(name);
+      }
+    }
+  };
+
+  return {
+    names: () => state.known,
+    pass(statement, after) {
+      assign(statement, after);
+      if (after !== undefined) separate(after, statement.trim() === "");
+    },
+  };
+}
+
+/** Where the lifted command is split into statements; the separators are kept. */
+const STATEMENT_END = /(&&|\|\||[;&\n()\x01\x02])/;
+
+/**
  * Why a command would block reading stdin, or null: only a command that holds a heredoc or here-string is inspected,
  * since only such a command gets an open stdin. Statements inside a loop body (`do … done`) are skipped, since a
  * `done < file` or a pipe into the loop may feed them. A command substitution is one operand of the statement it
- * stands in (`grep x $(cat list)` has a file), and its own text is checked as statements of their own.
+ * stands in (`grep x $(cat list)` has a file), and its own text is checked as statements of their own. A file operand
+ * `$f` counts as a file once `knownVariables` holds `f`.
  */
 export function stdinReader(command) {
   if (!hasHeredoc(command)) return null;
   const masked = maskCommand(command).replace(ARITHMETIC, " ").replace(OUTPUT_REDIRECT, " ");
   let depth = 0;
-  for (const statement of liftSubstitutions(masked).split(/&&|\|\||[;&\n()]/)) {
+  const lifted = liftSubstitutions(masked);
+  const variables = knownVariables(lifted);
+  const parts = lifted.split(STATEMENT_END);
+  for (let i = 0; i < parts.length; i += 2) {
+    const statement = parts[i];
+    const known = new Set(variables.names());
+    variables.pass(statement, parts[i + 1]);
     let words = statement.trim().split(/\s+/).filter(Boolean);
     const outer = depth === 0;
     for (const w of words) {
@@ -244,7 +373,7 @@ export function stdinReader(command) {
     const stage = statement.split(/\|/)[0];
     if (stage.includes("<")) continue;
     words = stage.trim().split(/\s+/).filter(Boolean);
-    const why = stageReadsStdin(words);
+    const why = stageReadsStdin(words, known);
     if (why) return { statement: stage.trim(), why };
   }
   return null;

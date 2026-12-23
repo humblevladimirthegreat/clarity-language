@@ -293,8 +293,8 @@ export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit)
 }
 
 /**
- * A generator a merge runs (`npm run <script> -- <args>`); with `onlyIfTouched`, only when a picked commit
- * touches one of those files.
+ * A generator a merge runs (`npm run <script> -- <args>`); with `onlyIfTouched`, only when a picked commit or an
+ * earlier generator wrote one of those files.
  */
 export interface PostMergeGenerator {
   script: string;
@@ -303,12 +303,13 @@ export interface PostMergeGenerator {
 }
 
 /**
- * The generators `merge --generate` runs after a clean merge, in this order. `english-helper-wordnet` fetches
- * WordNet when `tmp/cache/` lacks it, so it runs only after a change to the lexicon files it reads.
+ * The generators `merge --generate` runs after a clean merge, in this order. `generate:word` follows
+ * `grammar-sets`, which writes the generated blocks of `word.peggy`. `english-helper-wordnet` fetches WordNet when
+ * `tmp/cache/` lacks it, so it runs only after a change to the lexicon files it reads.
  */
 export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
-  { script: "generate:word", args: [], onlyIfTouched: ["src/forms/word.peggy"] },
   { script: "grammar-sets", args: ["--write"] },
+  { script: "generate:word", args: [], onlyIfTouched: ["src/forms/word.peggy"] },
   { script: "grammar-rows", args: ["--render", "--write"] },
   { script: "grammar-exceptions", args: ["--write"] },
   { script: "unassigned-rows", args: ["--write"] },
@@ -352,7 +353,8 @@ function untrackedFiles(checkout: string, gitRun: GitRun): string[] {
  * each one's writes alone as `<name>: <command>`, `<name>` being the file name of `plan` (so a path and a bare
  * file name give the same subject), with `trailer` after a blank line. A commit holds the changes to tracked
  * files, and the new untracked files outside `tmp/` (an untracked file that was there
- * before the generator ran stays out). Stops at the first generator that exits non-zero, leaving its
+ * before the generator ran stays out). `onlyIfTouched` counts the files the picked commits touch and those an
+ * earlier generator wrote. Stops at the first generator that exits non-zero, leaving its
  * writes uncommitted; the last step then says so.
  */
 export function runGenerators(
@@ -381,6 +383,7 @@ export function runGenerators(
     if (changed.length) git(checkout, ["add", "-u", "--", ...changed], gitRun);
     const created = untrackedFiles(checkout, gitRun).filter((file) => !before.has(file));
     if (created.length) git(checkout, ["add", "--", ...created], gitRun);
+    for (const file of [...changed, ...created]) touched.add(file);
     if (gitRaw(checkout, ["diff", "--cached", "--quiet"], gitRun).ok) {
       steps.push({ script, result: "nothing" });
       continue;
@@ -521,11 +524,11 @@ export const cli = defineCli({
           value: "PLAN",
           check: (plan) => plan.trim() !== "" || "a plan id or file name",
           help:
-            "after a clean merge, run the post-merge generators in order (`generate:word` only when a picked commit touches\n" +
-            "`src/forms/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and commit each one that\n" +
-            "wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`; prints `<script>: committed <sha>`\n" +
-            "or `<script>: nothing` for each, and stops at a failing one, leaving its writes uncommitted. Give it on the\n" +
-            "last merge call of a phase only",
+            "after a clean merge, run the post-merge generators in order (`generate:word` only when a picked commit or an\n" +
+            "earlier generator wrote `src/forms/word.peggy`, `english-helper-wordnet` only when one wrote a lexicon file it\n" +
+            "reads) and commit each one that wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`;\n" +
+            "prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one, leaving its\n" +
+            "writes uncommitted. Give it on the last merge call of a phase only",
         },
         trailer: {
           type: "string",

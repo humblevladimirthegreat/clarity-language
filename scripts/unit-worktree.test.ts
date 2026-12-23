@@ -111,8 +111,8 @@ describe("unit-worktree merge --generate", () => {
     const { first } = replay(SCENES, "generate").result;
     const trailer = "Co-Authored-By: A <a@example.com>";
     assert.deepEqual(shaless(first.steps), [
-      { script: "generate:word", result: "skipped" },
       { script: "grammar-sets", result: "nothing" },
+      { script: "generate:word", result: "skipped" },
       { script: "grammar-rows", result: "committed", sha: "<sha>" },
       { script: "grammar-exceptions", result: "nothing" },
       { script: "unassigned-rows", result: "nothing" },
@@ -133,14 +133,28 @@ describe("unit-worktree merge --generate", () => {
   it("runs generate:word when a picked commit touches word.peggy, names the commit by the plan's file name, and stops at a failing generator, leaving its writes", () => {
     const { second } = replay(SCENES, "generate").result;
     assert.deepEqual(shaless(second.steps), [
-      { script: "generate:word", result: "committed", sha: "<sha>" },
       { script: "grammar-sets", result: "nothing" },
+      { script: "generate:word", result: "committed", sha: "<sha>" },
       { script: "grammar-rows", result: "nothing" },
       { script: "grammar-exceptions", result: "nothing" },
       { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" },
     ]);
-    assert.deepEqual(second.scripts, ["generate:word", "grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows"]);
+    assert.deepEqual(second.scripts, ["grammar-sets", "generate:word", "grammar-rows", "grammar-exceptions", "unassigned-rows"]);
     assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
+  });
+
+  it("runs generate:word when no picked commit touches word.peggy but grammar-sets writes it, and commits each alone", () => {
+    const { third } = replay(SCENES, "generate").result;
+    assert.deepEqual(shaless(third.steps).slice(0, 2), [
+      { script: "grammar-sets", result: "committed", sha: "<sha>" },
+      { script: "generate:word", result: "committed", sha: "<sha>" },
+    ]);
+    assert.deepEqual(third.ran, [
+      "add -u -- src/forms/word.peggy",
+      "commit --quiet -m plan-z: npm run grammar-sets -- --write",
+      "add -u -- src/generated/word-parser.js",
+      "commit --quiet -m plan-z: npm run generate:word",
+    ]);
   });
 });
 

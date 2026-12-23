@@ -288,9 +288,11 @@ export const SCENES = defineScenes("unit-worktree", {
     },
   },
   /**
-   * runGenerators after two picks: `c1` touches `b.txt`, `c2` `src/forms/word.peggy`. With `c1`, grammar-rows edits
+   * runGenerators three times, over two picks: `c1` touches `b.txt`, `c2` `src/forms/word.peggy`. With `c1`, grammar-rows edits
    * `a.txt` and page-readers creates `docs/new.md` and `tmp/logs/x.log`; then with `c2`, generate:word creates
-   * `src/generated/word-parser.js` and unassigned-rows edits `a.txt` and fails. `stray.txt` is untracked throughout.
+   * `src/generated/word-parser.js` and unassigned-rows edits `a.txt` and fails; then, `a.txt` put back, with `c1`
+   * again, grammar-sets edits `src/forms/word.peggy` and generate:word edits `src/generated/word-parser.js`.
+   * `stray.txt` is untracked throughout.
    */
   generate: {
     repo: { files: { "a.txt": "one\n", "b.txt": "b\n", "src/forms/word.peggy": "w\n" } },
@@ -320,8 +322,17 @@ export const SCENES = defineScenes("unit-worktree", {
       const second = generators({ "generate:word": { "src/generated/word-parser.js": "parser\n" }, "unassigned-rows": { "a.txt": "unassigned\n" } }, "unassigned-rows");
       const secondGit = logged(clean.gitRaw);
       const secondSteps = runGenerators(root, "docs/plans/active/plan-y.md", undefined, [c2], second.run, secondGit.git);
+      // Put back what the failed generator left, so that the third run's commits hold its own writes alone.
+      writeFileSync(join(root, "a.txt"), "rows\n");
+      const third = generators({ "grammar-sets": { "src/forms/word.peggy": "w3\n" }, "generate:word": { "src/generated/word-parser.js": "parser 3\n" } });
+      const thirdGit = logged(clean.gitRaw);
+      const thirdSteps = runGenerators(root, "plan-z", undefined, [c1], third.run, thirdGit.git);
       const adds = (calls: [string, string][]) => calls.map((c) => c[1]).filter((c) => /^(add|commit) /.test(c));
-      return { first: { steps: firstSteps, scripts: first.scripts, ran: adds(firstGit.calls) }, second: { steps: secondSteps, scripts: second.scripts, ran: adds(secondGit.calls) } };
+      return {
+        first: { steps: firstSteps, scripts: first.scripts, ran: adds(firstGit.calls) },
+        second: { steps: secondSteps, scripts: second.scripts, ran: adds(secondGit.calls) },
+        third: { steps: thirdSteps, scripts: third.scripts, ran: adds(thirdGit.calls) },
+      };
     },
   },
   /**

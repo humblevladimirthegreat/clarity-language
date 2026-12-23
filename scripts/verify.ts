@@ -27,7 +27,7 @@ import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
 import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
-import { NEW_KEYS_MARK } from "./lib/phase-gate.ts";
+import { NEW_KEYS_MARK, UNRECORDED_MARK } from "./lib/phase-gate.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { ForkRecordError, forkVariantKeys, VARIANTS_JOB } from "./lib/variant-fork-record.ts";
 import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
@@ -111,8 +111,8 @@ export const cli = defineCli({
         "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline.\n" +
         "With --since: take the same record's keys, after the same reruns, as the check of HEAD, and pass without a\n" +
         "build when they hold no key new against the baseline, writing tmp/state/verify-since-reuse.json (the commit, the\n" +
-        "record's commit and its count of `test` keys) for the runner's gate; with a new key, or no record that serves,\n" +
-        "it runs the scoped check as --since alone does",
+        "record's commit and its count of `test` keys) for the runner's gate; with a new key, no record that serves, or a\n" +
+        "changed test file with no current doc-reads record, it runs the scoped check as --since alone does",
     },
     snapshot: {
       type: "boolean",
@@ -385,6 +385,13 @@ function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
   return diff.out.split("\0").filter(Boolean);
 }
 
+/** The paths a scoped check covers: the tree's own changes, untracked files included, and with `since` the commits' since it (`pathsSince`). */
+function scopedPaths(since?: string, run: GitRun = gitRaw): string[] {
+  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
+  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
+  return [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
+}
+
 /** The recorded doc-reads map (scripts/lib/test-doc-reads.json), empty when there is none. */
 function docReadsMap(): DocReads {
   // fallback: optional data: a checkout with no record yet records no test.
@@ -411,6 +418,15 @@ function docTestsFor(unrecorded: string[]): (paths: readonly string[]) => string
  */
 export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlySet<string>, map: DocReads, hashOf: (test: string) => string): string[] {
   return [...new Set(paths)].filter((path) => testFiles.has(path) && !recorded(map, path, hashOf(path))).sort();
+}
+
+/**
+ * --since --reuse: why a full run may not stand for the check of `paths`, or null when it may: a changed test file with
+ * no current doc-reads record (`unrecordedChanged`), which no key of a full run names, so only the scoped check fails on it.
+ */
+export function unrecordedRefusal(paths: readonly string[], testFiles: ReadonlySet<string>, map: DocReads, hashOf: (test: string) => string): string | null {
+  const count = unrecordedChanged(paths, testFiles, map, hashOf).length;
+  return count ? `${count} changed test file(s) with no current doc-reads record` : null;
 }
 
 /**
@@ -485,13 +501,11 @@ export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "
  * build.mjs's format so keys match the baseline.
  */
 async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
-  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
-  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
   };
-  const paths = [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
+  const paths = scopedPaths(since, run);
   if (!since && paths.length === 0) {
     const ahead = gitExec(run, "rev-list", "--count", "main..HEAD");
     console.log(cleanTreeLine(ahead.code === 0 ? Number(ahead.out.trim()) || 0 : null));
@@ -689,7 +703,8 @@ async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, hea
 
 /**
  * --since REV --reuse: the check of HEAD from a full run's keys (this checkout's last, else the shared store's), after
- * the reruns a reuse makes, when the record serves HEAD and its keys hold none new against the baseline. Then it prints
+ * the reruns a reuse makes, when the record serves HEAD, each changed test file has a current doc-reads record
+ * (`unrecordedRefusal`, asked before any rerun), and the keys hold none new against the baseline. Then it prints
  * PASS, closes the log with an empty list of new keys, writes SINCE_REUSE_REL for the runner's gate and returns true;
  * otherwise it says why and returns false, and the scoped check runs.
  */
@@ -699,6 +714,11 @@ async function reuseSince(since: string, allowGenerate: boolean): Promise<boolea
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), dirty);
   if ("reason" in pick) {
     console.log(`verify: no reuse: ${pick.reason}; running the scoped check`);
+    return false;
+  }
+  const refusal = unrecordedRefusal(scopedPaths(since), new Set(globSync(TEST_PATTERNS, { cwd: REPO_ROOT })), docReadsMap(), testHash);
+  if (refusal !== null) {
+    console.log(`verify: no reuse: ${refusal}; running the scoped check`);
     return false;
   }
   const reruns = await rerunReaders(pick, head, false, `--since ${since} --reuse`);
@@ -885,7 +905,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const kept = [
     ...forkNotes,
     ...(inherited.length ? [`${INHERITED_HEADING} ${inherited.length}`, ...keyLines(inherited, assertions, locations, Infinity).lines.map((l) => `  ${l}`)] : []),
-    ...(unrecorded.length ? [`${unrecorded.length} test file(s) this branch changed with no current doc-reads record: ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
+    ...(unrecorded.length ? [`${unrecorded.length} ${UNRECORDED_MARK} ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
   ];
   for (const line of kept) console.log(`  ${line}`);
   // The whole list, uncapped, closes the log; --last prints it again.
