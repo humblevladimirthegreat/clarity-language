@@ -67,13 +67,14 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
 
 /**
  * A SHARED extra-noun hook (`ul banaham` after `zual`): `[from | bl-town]`, the landmark on the ending its new-member
- * frame records (`style.hostedEndings`). A hook on the left, on -n, or the second of *from X to Y* has no rule here.
+ * frame records (`style.hostedEndings`). A hook on -n, the second of *from X to Y*, or one on the left of anything but a
+ * landmark list (`el blodozel blogozel bal el blohahal`) has no rule here.
  */
 function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
   const hosted = detail.hosted;
   if (!hosted) throw noRule("a shared extra-noun hook with no landmark");
   const { onLeft, fromTo, ending } = detail.values;
-  if (onLeft || fromTo || ending === ENDING.named) throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
+  if ((onLeft && !style.landmark) || fromTo || ending === ENDING.named) throw noRule("a shared extra-noun hook on the left, on -n, or in a from-to pair");
   const writers: DetailWriters = {
     phrase: (term, part, own) => {
       if (part !== ROLE.extraNoun) throw noRule(`a shared hook hosting a /${frontText(part)}/ phrase`);

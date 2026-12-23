@@ -49,6 +49,7 @@ describe("frameLabel", () => {
       ["zual gogozel vezuvel hwuvom.", "say", "require"],
       ["zalazun thebam vudurul.", "stance", "reported"],
       ["zalazun thebar th+99 vudurul.", "stance", "likelihood", "lexReading:number:stance"],
+      ["zazozon vowurol thuel.", "stance", "anything goes", "joinSeries:anythingBut:standalone"],
       ["zalazun theyomazozon vudurul.", "holder", "holder"],
       ["zazozon guzemel thahum blarl zalazun vowurol.", "hinge", "because"],
       ["zuwen thenam bl_#22,7 thagom vudurul.", "intention", "plan"],

@@ -11,6 +11,7 @@
 import { isKindReference, predicateAdjs } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
+import { sharedHookJoin } from "./scope.js";
 import type {
   Clause,
   CoordShared,
@@ -211,13 +212,25 @@ type NodeKind = "plain" | "landmark";
 /**
  * A hook + `/b/` pair that describes what is on its left goes inside that bracket: a noun's own (`[z-dog | g-big | [used-by | bl-speaker]]`),
  * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [bl-village | [near | bl-speaker]]]`).
+ * Right after another pair (`after`), it goes inside that pair's landmark, however deep the pair sits: a chain nests, each
+ * hook on the nearest noun before it (`[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]]`, social-ties.md#genitive);
+ * `after` is also the `/ɡ/` word of the noun before it whose hosted list the hook is SHARED on ({@link sharedHostNode}).
  */
-function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode): void {
+function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode, after?: GlossNode): void {
   const last = out.pop()!;
   const kind = kinds.pop()!;
   const within = (node: GlossNode): GlossNode =>
     node.t === "group" && !node.label ? { ...node, kids: [...node.kids, pair] } : { t: "group", kids: [node, pair] };
-  if (kind === "landmark" && last.t === "group" && !last.label && last.kids.length > 1) {
+  // The pair before is found by identity: another bracket of its shape is a word's own landmark, not a link of the chain.
+  const nest = (node: GlossNode): GlossNode | undefined => {
+    if (node.t !== "group") return undefined;
+    const end = node.kids.at(-1)!;
+    const kid = node === after ? within(end) : nest(end);
+    return kid && { ...node, kids: [...node.kids.slice(0, -1), kid] };
+  };
+  const nested = after && nest(last);
+  if (nested) out.push(nested);
+  else if (kind === "landmark" && last.t === "group" && !last.label && last.kids.length > 1) {
     const landmark = last.kids[last.kids.length - 1]!;
     out.push({ ...last, kids: [...last.kids.slice(0, -1), within(landmark)] });
   } else {
@@ -261,6 +274,18 @@ function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefin
   return [subject, predicate].filter((n): n is GlossNode => n !== undefined);
 }
 
+/**
+ * The bracket of a noun's `/ɡ/` word whose hosted list the hook after the noun is SHARED on ({@link sharedHookJoin}):
+ * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`). Undefined when the
+ * hook is on the noun itself or on a role's list.
+ */
+function sharedHostNode(before: Unit | undefined, hook: Extract<Unit, { kind: "hook" }>, node: GlossNode | undefined, first: boolean): GlossNode | undefined {
+  if (before?.kind !== "np" || !node) return undefined;
+  const join = sharedHookJoin(before, hook.job);
+  if (!join || before.coord.parts.some((part) => part.join === join)) return undefined;
+  return first || node.t !== "group" ? node : node.kids.at(-1);
+}
+
 /** Clause units, then the sentence a stand-in opens. */
 function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
   const out = unitListNodes(cur, clause.units, subjectAndPredicate(cur, clause));
@@ -283,6 +308,8 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
   };
   // Where each unit's nodes start in `out`; a stance join's fence starts where its first item did.
   const starts: number[] = [];
+  // The hook pair just emitted, and the index of the unit right after it.
+  let chain: { pair: GlossNode; next: number } | undefined;
   for (let k = 0; k < units.length; k++) {
     const unit = units[k]!;
     const here = nodes[k]!;
@@ -316,8 +343,9 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
       }
       const node = group([...here, ...nodes[k + 1]!]);
       if (node) {
-        if (unit.onLeft && out.length > 0) attachLeft(out, kinds, node);
+        if (unit.onLeft && out.length > 0) attachLeft(out, kinds, node, chain?.next === k ? chain.pair : sharedHostNode(units[k - 1], unit, out.at(-1), k === 1 && !!first));
         else push(node, "landmark");
+        chain = { pair: node, next: k + 2 };
       }
       k += 1;
       continue;

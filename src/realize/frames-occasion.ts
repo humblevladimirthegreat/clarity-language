@@ -72,7 +72,8 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
   if (degrees.length && (occasions.length || landmark)) throw noRule("a graded restrictor with occasions or a landmark");
   const leaf = restrictorLeaf(frame.values, pos, occasions.length > 0, slots.tables);
   if (!leaf) throw noRule(`a restrictor of series ${frame.values["series"] ?? "?"} on -${frame.values["ending"] ?? "?"}`);
-  if (degrees.length) return [unit([...degrees, leaf])];
+  // A reply of `/w/` words alone has no bracket: the parser glosses each word by itself (`w-very | w-never`).
+  if (degrees.length) return pos === ROLE.nextDescriber ? [...degrees, leaf] : [unit([...degrees, leaf])];
   for (const detail of occasions) slots.occasions.add(detail);
   // Occasions that are the verb list's shared words (`zazozon vowurol veruvol val herulal hal`) are written by the list,
   // and the bare restrictor goes inside its bracket after them (`listRestrictors`, claim.ts `withShared`).
@@ -83,7 +84,7 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
     slots.listRestrictors.push(leaf);
     return [];
   }
-  const pieces = occasions.map((detail) => occasionWord(detail, slots));
+  const pieces = occasions.map((detail) => (pos === ROLE.nextDescriber ? degreeLeaf(detail, frame.key, slots.tables) : occasionWord(detail, slots)));
   if (!landmark) return [...pieces, leaf];
   return [...pieces, unit([leaf, hostedLandmark(landmark, slots.writers, slots.tables)])];
 }
@@ -110,9 +111,9 @@ export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSl
     if (coversLater(slots.view, index)) throw noRule("a restrictor on a verb list's shared words that covers another frame");
     return true;
   }
-  if (frame.values["ask"] !== undefined || coversLater(slots.view, index)) slots.early.push({ index, pieces });
-  // The `/w/` one has no row with a `prefer` (its restrictor row is `/h/`'s), so it keeps the `restrictors` position.
-  else if (frame.key === "lexReading:restrictor:nextDescriber") slots.restrictors.push(...pieces);
+  // A `/w/` one goes first, before a degree word that grades the adjective the reply leaves out (`wal welazem`, `loneDegree`).
+  const first = frame.key === "lexReading:restrictor:nextDescriber" || frame.values["ask"] !== undefined || coversLater(slots.view, index);
+  if (first) slots.early.push({ index, pieces });
   else wordsAt(slots, preferOf("word.reading.restrictor").preferSlot).push(...pieces);
   return true;
 }

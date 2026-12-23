@@ -283,7 +283,7 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   const restrictor = restrictors.length ? restrictorOnAdjective(restrictors, pos, tables) : [];
   // The as-of pair on the side `sentence.asOfWPair.W` names (`beforeHost`); a likeness pair right before it.
   const headed = asOf[0]?.key === "slot:asOf" ? besideHost("sentence.asOfWPair.W", [withPlural(head, detail.values)], asOfPairs) : [...asOfPairs, withPlural(head, detail.values)];
-  return unit([...moods, ...degrees, ...restrictor, ...headed, ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
+  return unit([...moods, ...restrictor, ...degrees, ...headed, ...(detail.hosted ? [landmarkOf(detail.hosted, tables)] : [])]);
 }
 
 /**
@@ -333,9 +333,10 @@ export function degreeLeaf(d: MeaningDetail, on: string, tables: ClassifyTables)
 }
 
 /**
- * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending, right
+ * A restrictor on the next adjective (restrictors.md#on-the-following-adjective-w): `w`, its series and ending,
  * before the adjective, its occasions (the adjective's `/w/` words it points at: `werulal wal guzemel`) right before it,
- * read as listed when there are any; the adjective's other `/w/` words go before them. Its own degree words
+ * read as listed when there are any; the adjective's other `/w/` words go after it, right before the adjective they
+ * grade (`wal welazem guzemel`, *never very sleepy*; very-and-slightly.md#grading-a-quality). Its own degree words
  * (`restrictor.degree`: `wamezem wal guzemel`) go right before it, and take no occasions. An asked one
  * (`yel war guzemel zazozon`, *How sleepy?*) is its fill-ask gloss, `w-when` (restrictorLeaf).
  */

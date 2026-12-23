@@ -24,4 +24,18 @@ describe("variants: a genitive on a term", () => {
   it("writes the genitive after its noun", () => {
     for (const text of ["zuwen danal om blawan vanalayebel hwever blawan.", "yel zodozel om bler vowurol."]) assert.deepEqual(realized(text), [text], text);
   });
+
+  it("writes a chain, and a genitive SHARED on a list or on a join with no items, as it is said", () => {
+    const texts = [
+      "zodozel om blazozon om blalazun vowurol.",
+      "zodozel om blazozon gelazem om blalazun vowurol.",
+      "zodozel zogozel zal om blazozon om blalazun vowurol.",
+      "zazozon vowurol el blodozel blogozel bal om blazozon.",
+      "zazozon hedam bledavol blezahol bal om blazozon vehohel.",
+      "zodozel gewem blodozel blogozel bal om blazozon vowurol.",
+      "zal godozel om blazozon vowurol.",
+      "zual godozel om blazozon vowurol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
 });

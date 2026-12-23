@@ -204,6 +204,12 @@ const LINES: [string, string][] = [
   ["zazozon vehohel aer", "z-Azozon | v-sit | on.it"],
   // em + /b/ goes inside the bracket of the noun on its left
   ["zodozel gelazem om bluwen", "[z-dog | g-big | [used-by | bl-speaker]]"],
+  // A chain nests, each hook on the nearest noun before it (social-ties.md#genitive); a word's own landmark is no link of it.
+  ["zodozel om blazozon om blalazun vowurol", "[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]] | v-walk"],
+  ["zodozel om blazozon gelazem om blalazun vowurol", "[z-dog | [used-by | [bl-Azozon | g-big | [used-by | bl-Alazun]]]] | v-walk"],
+  ["zodozel gewem blogozel om blazozon vowurol", "[z-dog | [g-like | bl-cat] | [used-by | bl-Azozon]] | v-walk"],
+  // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
+  ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
   ["zodozel gelazem al blahaham om bluwen", "[z-dog | g-big] | [in | [bl-locality | [used-by | bl-speaker]]]"],
   // label reach glosses its seam vowel
   ["zazozon venumuthel blalazun", "z-Azozon | [v-misstate-th-pair | bl-Alazun]"],

@@ -19,7 +19,7 @@ import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairR
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { actWord } from "./series.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
+import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
 import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
@@ -497,6 +497,35 @@ export function hostedShared(hosted: Hosted): GPackage[] {
   let count = countPackages.get(hosted);
   if (!count) countPackages.set(hosted, (count = { word: hosted.amount, modifiers: [] }));
   return [count, ...adjs];
+}
+
+/**
+ * The noun-list join a hook right after the unit `before` is SHARED on (list-structure.md#a-word-for-the-whole-list):
+ * the unit's last word, on a role's list or on one a word of the unit hosts (`gewem blodozel blogozel bal om blazozon`).
+ * After a join with no items, which names the range its kind says, a genitive is SHARED past the kind and its adjectives
+ * too (`zal godozel om blazozon`, `hedam blual godozel om blazozon`). The reader and the gloss both place the hook by it.
+ */
+export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }>["job"]): LexWord | undefined {
+  const words: { word: LexWord; list?: "items" | "none" }[] = [];
+  const hosted = (h: Hosted | undefined): void => {
+    const join = hostedListJoin(h);
+    const at = words.findLastIndex(({ word }) => word === join);
+    if (at >= 0) words[at]!.list = h!.boundJoin ? "items" : "none";
+  };
+  visitUnit(before, {
+    word: (word) => void words.push({ word }),
+    join: (word, site) => void words.push(site.kind === "np" ? { word, list: site.coord.parts.length === 1 && !site.coord.parts[0]!.items.length ? "none" : "items" } : { word }),
+    exit: (node) => {
+      if (node.kind === "gPackage") hosted(node.pkg.hosted);
+    },
+  });
+  if (before.kind === ROLE.adverb) hosted(before.unit.hosted);
+  const at = words.findLastIndex(({ list }) => list);
+  const join = words[at];
+  if (!join) return undefined;
+  const after = words.slice(at + 1);
+  const kindOnly = job === "genitive" && join.list === "none" && after.every(({ word }) => word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
+  return !after.length || kindOnly ? join.word : undefined;
 }
 
 /** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */
