@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 4.22
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "forms-vowel-series-codes",
+        "phases": 4,
+        "size": 3
+      },
+      "at": "2026-12-23T05:53:12.958Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "Rebuilds the hook readers and tables on members' parts, the same letter-to-job rewrite across the parser and form tables that forms-vowel-series-codes ran 4 phases for; adds a member kind, but few solver or reader sites, so below the ratio's 6",
+      "to": 4
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

@@ -141322,5 +141322,565 @@
       "id": "runner-ui-refuses-sessions",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T05:43:19.337Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7323,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:21.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:43:21.381Z",
+      "id": "phase-report-field-reader",
+      "kind": "taken-up"
+    },
+    "seq": 7324,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:22.616Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7325,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:22.666Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "run-started"
+    },
+    "seq": 7326,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:49:10.580Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-started",
+      "session": "d52ef9d9-5ce5-4475-bbdb-dd882df3f73c"
+    },
+    "seq": 7327,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:49:13.086Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.67
+      },
+      "finished": "4",
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 5.67
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 5.67
+      }
+    },
+    "seq": 7328,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:49:13.426Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "finishing"
+    },
+    "seq": 7329,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:49:13.509Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:49:13.482Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "60c75b47f9d27e885a3251f09b252daea37a7054",
+      "step": "retro",
+      "tip": "d3c16b3eb9228047e3e49b30f6c0f1fdb70cf1a3"
+    },
+    "seq": 7330,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:17.894Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "phase-started",
+      "session": "c0839375-1779-46c4-adc0-44db7c5a5d32"
+    },
+    "seq": 7331,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.476Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.8
+      },
+      "finished": "1",
+      "id": "phase-report-field-reader",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 0.8
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.8
+      }
+    },
+    "seq": 7332,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.641Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "finishing"
+    },
+    "seq": 7333,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.681Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:52:19.667Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "60c75b47f9d27e885a3251f09b252daea37a7054",
+      "step": "retro",
+      "tip": "7650c3118e52434c9229f3a9d236c7e82bc48e1f"
+    },
+    "seq": 7334,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.718Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 7335,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.746Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:52:19.736Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "60c75b47f9d27e885a3251f09b252daea37a7054",
+      "step": "rebase",
+      "tip": "7650c3118e52434c9229f3a9d236c7e82bc48e1f"
+    },
+    "seq": 7336,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:19.858Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:52:19.843Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "60c75b47f9d27e885a3251f09b252daea37a7054",
+      "step": "rebase",
+      "tip": "136d1794965ccfcb5bd4472a61621b5d7d7b3121"
+    },
+    "seq": 7337,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:52:21.307Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:52:21.291Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "60c75b47f9d27e885a3251f09b252daea37a7054",
+      "step": "verify",
+      "tip": "668c02c5cf646e1cd1379fc94da3aea4543c700d"
+    },
+    "seq": 7338,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:53:12.958Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "forms-vowel-series-codes",
+        "phases": 4,
+        "size": 3
+      },
+      "from": 3,
+      "id": "forms-composed-members",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Rebuilds the hook readers and tables on members' parts, the same letter-to-job rewrite across the parser and form tables that forms-vowel-series-codes ran 4 phases for; adds a member kind, but few solver or reader sites, so below the ratio's 6",
+      "to": 4
+    },
+    "seq": 7339,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:53:14.347Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "forms-vowel-series-codes",
+        "phases": 4,
+        "size": 3
+      },
+      "from": 2,
+      "id": "forms-drill-moves-by-parts",
+      "kind": "resize",
+      "phase": null,
+      "reason": "Renames the join series' jobs and turns its subset tables into job lists that about 19 files read, beside the drill's own move rule: part of the row-and-reader rewrite forms-vowel-series-codes ran 4 phases for, so one phase more, not the ratio's 4",
+      "to": 3
+    },
+    "seq": 7340,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:54:48.035Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 2.48
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.48
+      }
+    },
+    "seq": 7341,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:54:48.110Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:54:48.088Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "8300646bb922093264b30ae722d33ec4f59a96bd",
+      "step": "rebase",
+      "tip": "af907c6b9c276e80de58aaccc468f7328054bab9"
+    },
+    "seq": 7342,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:54:57.013Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7343,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:00.932Z",
+    "by": "runner",
+    "command": {
+      "id": "phase-report-field-reader",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7344,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:01.015Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:55:00.997Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "8300646bb922093264b30ae722d33ec4f59a96bd",
+      "step": "merge",
+      "tip": "85fe8e367c87f15aaab5af766b44a6a044f7f04c"
+    },
+    "seq": 7345,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:01.258Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:55:01.241Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "e3878587ae06bf250c6c8a42c267fa5db9ed0c46",
+      "step": "fold",
+      "tip": "85fe8e367c87f15aaab5af766b44a6a044f7f04c"
+    },
+    "seq": 7346,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:01.931Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:55:01.913Z",
+      "id": "phase-report-field-reader",
+      "kind": "step-begun",
+      "main": "e3878587ae06bf250c6c8a42c267fa5db9ed0c46",
+      "step": "cleanup",
+      "tip": "85fe8e367c87f15aaab5af766b44a6a044f7f04c"
+    },
+    "seq": 7347,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:03.627Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 27,
+            "moved": 0,
+            "removed": 21
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 32,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 60,
+        "lines_modified": 18,
+        "lines_removed": 23
+      },
+      "id": "phase-report-field-reader",
+      "kind": "done"
+    },
+    "seq": 7348,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
   }
 ]

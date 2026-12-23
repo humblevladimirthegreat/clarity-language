@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 4.23
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "forms-vowel-series-codes",
+        "phases": 4,
+        "size": 3
+      },
+      "at": "2026-12-23T05:53:14.347Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "Renames the join series' jobs and turns its subset tables into job lists that about 19 files read, beside the drill's own move rule: part of the row-and-reader rewrite forms-vowel-series-codes ran 4 phases for, so one phase more, not the ratio's 4",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
