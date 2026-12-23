@@ -2648,7 +2648,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-branch.test.ts": {
-    "hash": "6850af66ea8c",
+    "hash": "90a8455c6e08",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/run-story-branch.json",
@@ -3592,7 +3592,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "6e17423012be",
+    "hash": "27bbbadd2aa4",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",
@@ -3627,7 +3627,7 @@
     "tracked": true
   },
   "scripts/lib/worktree-gc.test.ts": {
-    "hash": "db5efba3fef7",
+    "hash": "d865ebfb07c7",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4171,7 +4171,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "906a07c50228",
+    "hash": "fd48ef0eb9a5",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
