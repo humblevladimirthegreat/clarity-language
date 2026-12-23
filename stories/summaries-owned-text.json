@@ -170,10 +170,6 @@
       }
     ],
     "status": "finishing",
-    "stop": {
-      "at": "2026-12-23T03:17:06.637Z",
-      "reason": "main moved past run/summaries-owned-text during each of 3 rebases; resume to rebase again"
-    },
     "stops": 1,
     "takenUp": "2026-12-23T01:08:00.494Z"
   },

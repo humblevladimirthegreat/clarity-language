@@ -139402,5 +139402,364 @@
       "id": "drill-compare-passes-corpus-growth",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T03:41:56.147Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:56.131Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "taken-up"
+    },
+    "seq": 7236,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:56.877Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7237,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:56.908Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "run-started"
+    },
+    "seq": 7238,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:50:20.946Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "phase-started",
+      "session": "36c3ddf8-9b2a-404e-a73c-b2d5d4c8332d"
+    },
+    "seq": 7239,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:50:22.683Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.84
+      },
+      "finished": "1",
+      "id": "wizard-talk",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 4.84
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.84
+      }
+    },
+    "seq": 7240,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:50:22.866Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "finishing"
+    },
+    "seq": 7241,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:50:22.911Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:50:22.897Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "retro",
+      "tip": "f799ea8b2f6a19c928c583a091a59c29ef2e72ca"
+    },
+    "seq": 7242,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:52:05.998Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 1.01
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.02
+      }
+    },
+    "seq": 7243,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:52:06.030Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:52:06.014Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "rebase",
+      "tip": "064e7381b075b098fffe0ef30aa6610762c4df4c"
+    },
+    "seq": 7244,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:52:06.134Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:52:06.121Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "rebase",
+      "tip": "134cf0975c4d4c996ecb0bb8a0f769992a759fcf"
+    },
+    "seq": 7245,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:52:07.688Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:52:07.677Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "verify",
+      "tip": "742462aa0c7f5977c2c0f7487e0fddeffe5e90f4"
+    },
+    "seq": 7246,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:00:00.937Z",
+    "by": "ui",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "stop-cleared"
+    },
+    "seq": 7247,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:03:55.355Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7248,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:03:55.460Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:03:55.437Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "merge",
+      "tip": "742462aa0c7f5977c2c0f7487e0fddeffe5e90f4"
+    },
+    "seq": 7249,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:03:55.953Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:03:55.930Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "ac3598719e7aa4b8f67b201831c6983b7aedbe59",
+      "step": "fold",
+      "tip": "742462aa0c7f5977c2c0f7487e0fddeffe5e90f4"
+    },
+    "seq": 7250,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:03:56.822Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:03:56.791Z",
+      "id": "wizard-talk",
+      "kind": "step-begun",
+      "main": "ac3598719e7aa4b8f67b201831c6983b7aedbe59",
+      "step": "cleanup",
+      "tip": "742462aa0c7f5977c2c0f7487e0fddeffe5e90f4"
+    },
+    "seq": 7251,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:03:58.264Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 20,
+        "lines": {
+          "backlog": {
+            "added": 95,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 302,
+            "moved": 3,
+            "removed": 95
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 14,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 137,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 209,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 757,
+        "lines_modified": 92,
+        "lines_removed": 107
+      },
+      "id": "wizard-talk",
+      "kind": "done"
+    },
+    "seq": 7252,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
   }
 ]
