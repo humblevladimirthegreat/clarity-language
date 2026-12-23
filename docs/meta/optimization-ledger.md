@@ -49,9 +49,9 @@ Notified is none until the first notice.
 ### heavy-slot-wait
 
 - **Cause:** stories run at once share the one heavy slot, so a phase's baseline, `engine-diff` save and full verify wait for other stories' builds, and the workers start after them; `tips-from_who-knows-what.md` (9.9 minutes) and `tips-from_word-shape-leftovers.md` (17.6 minutes) measured the same cause
-- **Estimate:** about 9.9 critical-path minutes per run, 13 retros, 129.2 critical-path minutes in total (ending-grades-principle 10.2, who-knows-what 9.9, word-shape-leftovers 17.6, bounded-evaluator 19.0, mind-map-view 14.4, vowel-series-principle 8.3, scope-traits-glossary 6.3, rulings-close-tables-refactor 6.3, rulings-member-claims 5.6, summaries-rehome-beginner 6.1, summaries-rehome-intermediate-2 5.4, summaries-rehome-advanced 11.8, wizard-log 8.3)
+- **Estimate:** about 9.9 critical-path minutes per run, 14 retros, 135.9 critical-path minutes in total (ending-grades-principle 10.2, who-knows-what 9.9, word-shape-leftovers 17.6, bounded-evaluator 19.0, mind-map-view 14.4, vowel-series-principle 8.3, scope-traits-glossary 6.3, rulings-close-tables-refactor 6.3, rulings-member-claims 5.6, summaries-rehome-beginner 6.1, summaries-rehome-intermediate-2 5.4, summaries-rehome-advanced 11.8, wizard-log 8.3, solver-question-goals-by-parts 6.7)
 - **Fix size:** small to medium, `scripts/unit-worktree.ts`, `scripts/verify.ts`, `scripts/engine-diff.ts` and the conductor's and worker's agent files: `unit-worktree add` stops waiting for the phase's start baseline, and a unit reads its parent's baseline at its first check. A second slot gated on free memory does not fit: one heavy run takes about 8 to 10 GB at its peak (`tmp/state/machine-load.jsonl`), and two at once ran the 31 GB machine out of memory on 2026-12-07
-- **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_rulings-member-claims.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_summaries-rehome-intermediate-2.md`, `tips-from_summaries-rehome-advanced.md`, `tips-from_wizard-log.md`
+- **Source:** `tips-from_ending-grades-principle.md`, `tips-from_who-knows-what.md`, `tips-from_word-shape-leftovers.md`, `tips-from_bounded-evaluator.md`, `tips-from_mind-map-view.md`, `tips-from_vowel-series-principle.md`, `tips-from_scope-traits-glossary.md`, `tips-from_rulings-close-tables-refactor.md`, `tips-from_rulings-member-claims.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_summaries-rehome-intermediate-2.md`, `tips-from_summaries-rehome-advanced.md`, `tips-from_wizard-log.md`, `tips-from_solver-question-goals-by-parts.md`
 - **Notified:** 2026-12-07, 85.7 critical-path minutes
 - **Status:** done
 
@@ -205,6 +205,15 @@ Notified is none until the first notice.
 - **Estimate:** about 90k to 95k weighted tokens per run that probes permission verdicts, 2 retros, about 185k weighted tokens in total (agent-permissions-core 90k, generic-ui-gate 95k)
 - **Fix size:** small, `parseProbe` and `runProbeCase` in `src/interpret/probe.ts`, the command's `--help` and a test: a `!` line for an act in `reading.mjs probe`, such as `! zazozon d<src/a.ts> vobohal balazun.`, with the `Name:` line before it as the asker, that prints the `sayStands` verdict and what was left, and that `--program` and `--case` apply to
 - **Source:** `tips-from_agent-permissions-core.md`, `tips-from_generic-ui-gate.md`
+- **Notified:** none
+- **Status:** open
+
+### scratch-question-goal-harness
+
+- **Cause:** no command shows what a question asks the solver: `reading.mjs probe --program` prints the log's program, never the question's goal (its atoms, its rules, and the held terms they fit), so a phase owner debugging an answer writes a scratch harness again and again (`goal3.ts` to `goal5.ts` in `solver-question-goals-by-parts`), and one that reads the question alone with `readText` shows a match the probe, which reads it after the log with `readQuestion`, does not (high confidence on the cause, medium on the saving)
+- **Estimate:** about 125k weighted tokens per run that debugs a question's answer, 1 retro, about 125k weighted tokens in total
+- **Fix size:** small, `src/interpret/probe.ts`, the command's `--help` and a test: a `--goal` flag on `reading.mjs probe` that prints, for each question, the goal's atoms and rules and for each the held terms it fits or *none*, through the probe's own `readQuestion` and `prepare` calls; `scratch-say-stands-harness` changes the same file, so one story could take both
+- **Source:** `tips-from_solver-question-goals-by-parts.md`
 - **Notified:** none
 - **Status:** open
 
