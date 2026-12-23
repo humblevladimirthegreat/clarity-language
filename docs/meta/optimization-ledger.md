@@ -219,10 +219,10 @@ Notified is none until the first notice.
 
 ### owner-reads-code-whole-while-mapping
 
-- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause); in `generic-ui-two-applications` the owner made six reads wider than their use before its first code edit, all by `sed -n` or `cat` in Bash (about 129k of carry, where outlines and the named declarations would have cost about 45k); in `generic-ui-mcp` P1 read two host files nearly whole before its preflight commit, one of them only as a model, all by `sed -n` slices in Bash (about 105k of carry, where outlines and the named functions would have cost about 35k); in `wizard-talk` P1 read five groups of files wider than their use before its preflight commit, most of them never edited, by `cat` and `sed -n` in Bash (about 111k of carry, where outlines and the named declarations would have cost about 35k); in `summaries-owned-text` P1 read a saved output to its end, five modules, two lints and the proof page before its first code edit, and P2 read `grammar-rows.ts` in slices again (about 150k weighted avoidable over the two phases, medium confidence); in `summaries-rehome-beginner` the owner read two modules nearly whole and three long ranges of `grammar-tables.md`, none of which it edited (about 84k of carry, where the `--help` text and two sections would have cost about 30k, medium confidence); in `design-search-letters-and-landing` P1 read about ten code files whole or in long slices and grepped nine names over all of `src`, `scripts` and `docs/meta` before its first code edit, all in Bash (about 181k of carry, where outlines and the declarations it used would have cost about 70k, medium confidence); in `wizard-log` P1 read nearly all of `src/game` and long ranges of the interpreter before its first code edit, none of which it edited, and P2 read the same game files again, wider than the handoff said, all by `cat` and `sed -n` in Bash (about 360k of carry over the two phases, where about 190k would do, medium confidence); in `wizard-descriptions` the owner read most of `src/game/host.ts` and three groups of files it never edited before its first code edit, all by `cat` and `sed -n` in Bash (about 102k of carry, where outlines, a grep and the named declarations would have cost about 42k, medium confidence); in `wizard-tools` the owner read seven `src/generic-ui/` modules whole, long ranges of two host files and three more groups of files before its preflight commit, most of them never edited, all by `cat` and `sed -n` in Bash (about 223k of carry, where about 91k would do, medium confidence); in `forms-composed-members` P1 to P4 read modules and test files whole, long outline and grep output and grammar page ranges before their first code edits, P2 at 212k of context by its first table edit (about 530k of carry over the four phases, where about 175k would do, medium confidence); in `wizard-quest-models` P1 read `src/game/engine.ts`, two more game modules and two test files whole, and a long range of `src/game/host.ts`, before its preflight commit, only one hunk of which it edited, all by `cat` and `sed -n` in Bash (about 107k of carry, where about 36k would do, medium confidence). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
-- **Estimate:** about 55k to 350k weighted tokens per run, 12 retros, about 1.44M weighted tokens in total (rulings-solver-terms 115k, generic-ui-two-applications 85k, generic-ui-mcp 70k, wizard-talk 75k, summaries-owned-text 150k, summaries-rehome-beginner 55k, design-search-letters-and-landing 110k, wizard-log 170k, wizard-descriptions 60k, wizard-tools 130k, forms-composed-members 350k, wizard-quest-models 71k)
+- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause); in `generic-ui-two-applications` the owner made six reads wider than their use before its first code edit, all by `sed -n` or `cat` in Bash (about 129k of carry, where outlines and the named declarations would have cost about 45k); in `generic-ui-mcp` P1 read two host files nearly whole before its preflight commit, one of them only as a model, all by `sed -n` slices in Bash (about 105k of carry, where outlines and the named functions would have cost about 35k); in `wizard-talk` P1 read five groups of files wider than their use before its preflight commit, most of them never edited, by `cat` and `sed -n` in Bash (about 111k of carry, where outlines and the named declarations would have cost about 35k); in `summaries-owned-text` P1 read a saved output to its end, five modules, two lints and the proof page before its first code edit, and P2 read `grammar-rows.ts` in slices again (about 150k weighted avoidable over the two phases, medium confidence); in `summaries-rehome-beginner` the owner read two modules nearly whole and three long ranges of `grammar-tables.md`, none of which it edited (about 84k of carry, where the `--help` text and two sections would have cost about 30k, medium confidence); in `design-search-letters-and-landing` P1 read about ten code files whole or in long slices and grepped nine names over all of `src`, `scripts` and `docs/meta` before its first code edit, all in Bash (about 181k of carry, where outlines and the declarations it used would have cost about 70k, medium confidence); in `wizard-log` P1 read nearly all of `src/game` and long ranges of the interpreter before its first code edit, none of which it edited, and P2 read the same game files again, wider than the handoff said, all by `cat` and `sed -n` in Bash (about 360k of carry over the two phases, where about 190k would do, medium confidence); in `wizard-descriptions` the owner read most of `src/game/host.ts` and three groups of files it never edited before its first code edit, all by `cat` and `sed -n` in Bash (about 102k of carry, where outlines, a grep and the named declarations would have cost about 42k, medium confidence); in `wizard-tools` the owner read seven `src/generic-ui/` modules whole, long ranges of two host files and three more groups of files before its preflight commit, most of them never edited, all by `cat` and `sed -n` in Bash (about 223k of carry, where about 91k would do, medium confidence); in `forms-composed-members` P1 to P4 read modules and test files whole, long outline and grep output and grammar page ranges before their first code edits, P2 at 212k of context by its first table edit (about 530k of carry over the four phases, where about 175k would do, medium confidence); in `wizard-quest-models` P1 read `src/game/engine.ts`, two more game modules and two test files whole, and a long range of `src/game/host.ts`, before its preflight commit, only one hunk of which it edited, all by `cat` and `sed -n` in Bash (about 107k of carry, where about 36k would do, medium confidence); in `generic-ui-host` P1 (calls 13 to 15) read `src/interpret/evaluate.ts`, `src/game/host.ts` and `src/interpret/standing-orders.ts` whole (about 87k of carry, where an outline and the named ranges would have cost about 30k, medium confidence). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
+- **Estimate:** about 55k to 350k weighted tokens per run, 13 retros, about 1.50M weighted tokens in total (rulings-solver-terms 115k, generic-ui-two-applications 85k, generic-ui-mcp 70k, wizard-talk 75k, summaries-owned-text 150k, summaries-rehome-beginner 55k, design-search-letters-and-landing 110k, wizard-log 170k, wizard-descriptions 60k, wizard-tools 130k, forms-composed-members 350k, wizard-quest-models 71k, generic-ui-host 57k)
 - **Fix size:** medium, a fix other than a sentence or a nudge, such as a read hook that answers a long read of a code file before the preflight commit, by Read, `cat` or `sed -n` slice, with its outline (low confidence); `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md` and `tips-from_wizard-tools.md` recommend a deny once per file, with the outline in the reason, that lets a second read of the file through (low confidence); the hook must take each file of a command, since several reads name three to five; a new deny hook is for the user
-- **Source:** `tips-from_rulings-solver-terms.md`, `tips-from_generic-ui-two-applications.md`, `tips-from_generic-ui-mcp.md`, `tips-from_wizard-talk.md`, `tips-from_summaries-owned-text.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_design-search-letters-and-landing.md`, `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md`, `tips-from_wizard-tools.md`, `tips-from_forms-composed-members.md`, `tips-from_wizard-quest-models.md`
+- **Source:** `tips-from_rulings-solver-terms.md`, `tips-from_generic-ui-two-applications.md`, `tips-from_generic-ui-mcp.md`, `tips-from_wizard-talk.md`, `tips-from_summaries-owned-text.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_design-search-letters-and-landing.md`, `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md`, `tips-from_wizard-tools.md`, `tips-from_forms-composed-members.md`, `tips-from_wizard-quest-models.md`, `tips-from_generic-ui-host.md`
 - **Notified:** none
 - **Status:** open
 
@@ -1142,6 +1142,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -1273,6 +1274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -1399,6 +1401,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -1776,6 +1779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -1885,6 +1889,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -1993,6 +1998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -2169,6 +2175,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -2273,6 +2280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -2442,6 +2450,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: helped, 1 `diagnose-background` fire, on the `find.mjs` loop of call 18 at its 120 s timeout; the owner started no second copy and did not poll, read the output once (call 24) and put its next queries in one `--batch` (call 25); 0 `deny-stdin-read` fires, and no heredoc call hung
   - generic-ui-gate 2026-12-22: not exercised, 17 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and none ran to its timeout
   - forms-job-role-letters-close 2026-12-22: helped, `diagnose-background` fired 3 times in leaves (C4 twice, C3 once); each was followed by one `until grep` wait and one read, with no kill or rerun; the 1 `deny-stdin-read` fire (C3, 17:50:32) stopped `grep … $f` with an unquoted `$f` set from a search that could have come back empty, and the next turn went on; no heredoc call ran to its timeout
+  - generic-ui-host 2026-12-22: not exercised, 21 heredoc calls by the owner, none ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - rulings-member-claims 2026-12-22: helped, 1 `diagnose-background` fire, on the chained `sweep` of call 53 at its 600 s timeout; the owner started no second copy, did not poll, and read the output once (call 55); 0 `deny-stdin-read` fires, and no heredoc call hung
   - fragment-tags-same-form-pass 2026-12-22: harm, 1 `deny-stdin-read` fire on the owner (call 48) denied `sed -i '…' $f` though the same command had set `f=$B.R5/…/polar-inventory.md`, so the read was never unfed; the script was written again (calls 49 and 50, about 33k). 7 `diagnose-background` fires, one per leaf, on the moved scoped verifies: no second copy was started, and each leaf polled
   - rulings-solver-terms 2026-12-22: helped, 1 `diagnose-background` fire in P1 on a `tsx` call left idle past its 120 s timeout; it named the idle pid, and the next call (59) killed it with no rerun; 0 `deny-stdin-read` fires, which did not catch the hang (about 2 min)
@@ -2759,6 +2768,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, no follow-ups refill; the probe matched a read of 11 lines of `follow-ups.md` (call 53)
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -2888,6 +2898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3052,6 +3063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, `lookup-chain` fired once for the P2 owner (18:37:54, after calls 40-42, about 97k); no chain of three one-lookup turns came after it
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6, 19:47:13, after its verify polls), no phase owner
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3146,6 +3158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3323,6 +3336,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3439,6 +3453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, the P2 owner's one-lookup chains of three or more turns cost 0 after its fire (calls 43-57)
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6), no phase owner
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3529,6 +3544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3619,6 +3635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3708,6 +3725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3797,6 +3815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -3981,6 +4000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4067,6 +4087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4153,6 +4174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4239,6 +4261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4323,6 +4346,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4407,6 +4431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, P1 started 3 leaves in the foreground, under the leaf cap of 8; the memory guard stopped no job
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, 7 workers ran at once under a leaf cap of 8 and no nudge fired; scoped checks waited for memory, and the memory guard stopped no job
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4491,6 +4516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4574,6 +4600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4658,6 +4685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4741,6 +4769,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4823,6 +4852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -4959,6 +4989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5034,6 +5065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5108,6 +5140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5181,6 +5214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5250,6 +5284,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5318,6 +5353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no leaf trimmed or rewrote tests; the probe matched the report's line on C2, a source conversion (sketch 1)
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5386,6 +5422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5465,6 +5502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no owner parked; the matched `git log` and `git show` calls looked up earlier stories' handoffs in an ordinary preflight
+  - generic-ui-host 2026-12-22: not exercised, the matched `git log` (call 18) was in a preflight that did not park; no parked handoff was written
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5542,6 +5580,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5602,6 +5641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5701,6 +5741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5758,6 +5799,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5837,6 +5879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5893,6 +5936,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -5949,6 +5993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6085,6 +6130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: helped, the resumed owner's first procedure call named `apply-user-decision`, and it never pulled `conducting#open-decisions` on its own (call 10 loaded `settle-decision`, which prints that section again)
 
@@ -6114,6 +6160,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no fixture named an epic or story; the one `xargs sed -i` (call 52) listed only files under `src` and `docs/grammar`, so no tool-written JSON was in reach
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6166,6 +6213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6217,6 +6265,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on a `find.mjs` loop
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no runner test file was run; the probe matched `diagnose-background` fires on leaves' other checks
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on `sweep`
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the 7 `diagnose-background` fires were on scoped verifies, and no runner test file ran
   - rulings-solver-terms 2026-12-22: not exercised, its probe matched only the `diagnose-background` fire; no runner test file ran
@@ -6267,6 +6316,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6332,6 +6382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, the P2 owner made about 5 lookup turns past 150k (calls 40-43 and 46), under the trigger's 10
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, no phase-owner fire, and the owner made no run of 10 one-search turns past 150k context
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6379,6 +6430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6426,6 +6478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6473,6 +6526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6519,6 +6573,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, C1 was checked with `verify --changed` and its `npm test -- FILE` before its commit; neither owner used a full `verify` or `--since main` as a mid-phase check, and each phase's one full `verify` passed first time; P2's `--since main` (call 58, 2.6 min) came after it, once only the handoff was deleted
@@ -6561,6 +6616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6603,6 +6659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6645,6 +6702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -6686,6 +6744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
+  - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
@@ -7163,5 +7222,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions the `grammar-markdown` warning reached that write a foreign-word fence: whether they escape it on the first draft and run `lint-md-balance.mjs` before the scoped verify, and whether a scoped verify still fails on `lint md balance`
 - **Harm:** `lint-md-balance.mjs` runs that found nothing on edits with no fence or HTML, costing more than the verifies they save
 - **Probe:** `bash /&lt;|lint-md-balance/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-153 verify --changed --lints runs the lint jobs alone
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `dcff54227`, `tips-from_generic-ui-host.md` #2
+- **Cause:** in `generic-ui-host` P1 three `verify --changed` runs (calls 34, 45, 46; 191 s, 126 s, 95 s) failed only on lint jobs and still ran their 35 to 43 test files, so the owner fixed the lint and paid for the whole check again, 6.9 minutes on the critical path (medium confidence: only three of the lint jobs were timed alone)
+- **Change:** `scripts/verify.ts` (`--lints`, with `--changed`: the lint jobs without the tests; its summary line ends `tests not run`), `scripts/verify.test.ts`, `.claude/agents/phase-owner.md` (*Check a cluster scoped*: `--lints` until it passes, then the scoped check once, when the cluster adds a file or edits docs)
+- **Expected:** about 5.5 critical-path minutes per run whose scoped checks fail on lint
+- **Watch:** phase owners that check a cluster which adds a file or edits docs: whether they run `verify -- --changed --lints` first, and how many full scoped checks then fail only on lint jobs
+- **Harm:** an owner that commits a cluster on a `--lints` pass alone, or a lint round added to clusters whose scoped check would have passed at once
+- **Probe:** `phase-owner: bash /verify -- --changed/`
 - **Status:** trial
 - **Runs:**

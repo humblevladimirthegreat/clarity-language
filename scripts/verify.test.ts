@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, splitInherited, unrecordedChanged } from "./verify.ts";
+import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -52,7 +52,7 @@ describe("verify's command line", () => {
 
   it("reads each run the flags ask for", () => {
     assert.deepEqual(readOptions(["--since", "origin/main", "--allow-generate"], {}), {
-      last: false, wait: false, baseline: false, reuse: false, snapshot: false, harness: false, allowGenerate: true, fast: false, changed: true, since: "origin/main",
+      last: false, wait: false, baseline: false, reuse: false, snapshot: false, harness: false, allowGenerate: true, fast: false, changed: true, lints: false, since: "origin/main",
     });
     const start = readOptions(["--baseline", "--reuse", "--snapshot", "--harness"], {});
     assert.deepEqual([start.baseline, start.reuse, start.snapshot, start.harness, start.changed], [true, true, true, true, false]);
@@ -68,7 +68,19 @@ describe("verify's command line", () => {
     refused(["--baseline", "--snapshot", "--fast"], /--snapshot cannot take --fast/);
     refused(["--baseline", "--harness"], /--harness needs --snapshot/);
     refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
+    refused(["--lints"], /--lints needs --changed/);
+    refused(["--changed", "--since", "main", "--lints"], /--lints needs --changed, without --since/);
     refused([], /npm took --changed/, { npm_config_changed: "true" });
+  });
+
+  it("--lints: keeps the lint jobs, leaves the tests out, and says so on its summary line", () => {
+    const options = readOptions(["--changed", "--lints"], {});
+    assert.deepEqual([options.changed, options.lints], [true, true]);
+    const [lint, test] = [{ label: "lint anchors", cmd: "tsx", args: [] }, { label: "test", cmd: "npm", args: [] }];
+    assert.deepEqual(scopedSteps([lint, test], true), { lints: [lint], tests: [] });
+    assert.deepEqual(scopedSteps([lint, test], false), { lints: [lint], tests: [test] });
+    assert.equal(summaryLine(options, true, ["0 new"], ["1 pages", "9s"]), "verify --changed --lints: PASS, 0 new (1 pages; 9s); tests not run");
+    assert.equal(summaryLine({ ...options, lints: false }, false, ["1 new"], ["9s"]), "verify --changed: FAIL, 1 new (9s)");
   });
 
   it("runs a baseline's tests and build jobs with no result cache, and a later full run's with it", () => {

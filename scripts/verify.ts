@@ -179,6 +179,12 @@ export const cli = defineCli({
         "as not checked. It works with --allow-generate, refuses --baseline and --fast, and writes only the spoiler-blank\n" +
         "padding of the changed pages, as the build's own step would",
     },
+    lints: {
+      type: "boolean",
+      help:
+        "with --changed: run its lint jobs and leave its tests out, to clear lint errors before the scoped check pays for\n" +
+        "its tests. It is not the cluster's check: its summary line ends `tests not run`",
+    },
     since: {
       type: "string",
       value: "REV",
@@ -220,7 +226,7 @@ export type VerifyOptions = ReturnType<typeof readOptions>;
 export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env) {
   const { flags, given } = cli.read(argv, { env });
   // npm takes a flag given before `--` as its own config and passes the script nothing.
-  for (const name of ["fast", "baseline", "reuse", "snapshot", "harness", "allow_generate", "changed", "since", "last", "wait"]) {
+  for (const name of ["fast", "baseline", "reuse", "snapshot", "harness", "allow_generate", "changed", "lints", "since", "last", "wait"]) {
     if (env[`npm_config_${name}`]) {
       const flag = `--${name.replace("_", "-")}`;
       throw new CliRefusal(`npm took ${flag}; run \`npm run verify -- ${flag}\``);
@@ -236,7 +242,8 @@ export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env
   const changed = flags.changed || since !== undefined;
   if (changed && flags.baseline) throw new CliRefusal("--changed cannot take --baseline: a baseline comes from a full run");
   if (changed && flags.fast) throw new CliRefusal("--changed cannot take --fast: --changed already runs only the tests beside the change");
-  return { last: flags.last, wait: flags.wait, baseline: flags.baseline, reuse: flags.reuse, snapshot: flags.snapshot, harness: flags.harness, allowGenerate: flags["allow-generate"], fast: flags.fast, changed, since };
+  if (flags.lints && (!flags.changed || since !== undefined)) throw new CliRefusal("--lints needs --changed, without --since: it runs only the lint jobs of the uncommitted change's check");
+  return { last: flags.last, wait: flags.wait, baseline: flags.baseline, reuse: flags.reuse, snapshot: flags.snapshot, harness: flags.harness, allowGenerate: flags["allow-generate"], fast: flags.fast, changed, lints: flags.lints, since };
 }
 
 function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = [], cwd = REPO_ROOT): { code: number; out: string } {
@@ -451,11 +458,23 @@ function folderTestsOf(): (dir: string, recursive: boolean) => string[] {
   };
 }
 
+/** A scoped check's jobs as its lint step and its test step (the test job is always last); --lints leaves the test step empty. */
+export function scopedSteps(jobs: readonly ScopedJob[], lintsOnly: boolean): { lints: ScopedJob[]; tests: ScopedJob[] } {
+  const isTest = (job: ScopedJob) => job.label === "test";
+  return { lints: jobs.filter((job) => !isTest(job)), tests: lintsOnly ? [] : jobs.filter(isTest) };
+}
+
+/** The summary line of a check; a --lints run says at both ends that it is not the whole scoped check. */
+export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "since">, pass: boolean, parts: readonly string[], notes: readonly string[]): string {
+  const flags = options.since ? ` --since ${options.since}` : options.changed ? ` --changed${options.lints ? " --lints" : ""}` : "";
+  return `verify${flags}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${notes.join("; ")})${options.lints ? "; tests not run" : ""}`;
+}
+
 /**
- * --changed: the scoped lint jobs side by side (runJobs), then the test job alone, logged in build.mjs's format so keys
- * match the baseline.
+ * --changed: the scoped lint jobs side by side (runJobs), then, without --lints, the test job alone, logged in
+ * build.mjs's format so keys match the baseline.
  */
-async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
+async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
   const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const hasCheckpoint = (rel: string) => {
@@ -475,13 +494,13 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
   const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
   // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
-  const jobs = scopedJobs(scope);
-  const tests = jobs.at(-1)?.label === "test" ? jobs.slice(-1) : [];
+  const steps = scopedSteps(scopedJobs(scope), lintsOnly);
+  const tests = steps.tests;
   const built = since === undefined ? undefined : sinceBuildJobs();
-  const lints = [...jobs.slice(0, jobs.length - tests.length), ...(built?.jobs ?? [])];
+  const lints = [...steps.lints, ...(built?.jobs ?? [])];
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
-  noteGuardedJob({ testFiles: scope.tests.length, lintJobs: lints.length, pages: scope.pages.length, corpus: scope.corpus, wave, since: since !== undefined });
+  noteGuardedJob({ testFiles: lintsOnly ? 0 : scope.tests.length, lintJobs: lints.length, pages: scope.pages.length, corpus: scope.corpus, wave, since: since !== undefined });
   // The lints run side by side, so they wait for the same free-memory floor as the tests. The tests start only once
   // every lint has ended, so the two never overlap: measured with the guard's end record (MEM_GUARD_PEAKS=1), a scoped
   // check of 24 lint jobs and 6 test files held at most 7.0 GB, and the 26 logged on 2026-12-19 (up to 115 test
@@ -496,7 +515,7 @@ async function runChanged(since?: string, run: GitRun = gitRaw): Promise<Run & {
     process.exit(LOW_MEMORY);
   }
   for (const job of tests) text += await runTestJob(job);
-  writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; ${scope.tests.join(" ") || "no test files"}\n${text}`);
+  writeFileSync(LAST_LOG, `$ verify --changed${lintsOnly ? " --lints" : ""}: ${pages}; ${lintsOnly ? "tests not run" : scope.tests.join(" ") || "no test files"}\n${text}`);
   const results = splitJobs(text);
   built?.save(results);
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
@@ -762,7 +781,7 @@ async function main(options: VerifyOptions): Promise<void> {
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
   const full = !options.changed && !options.fast;
   const startState = full || options.baseline ? gitState() : undefined;
-  const changed = options.changed ? await runChanged(options.since) : undefined;
+  const changed = options.changed ? await runChanged(options.since, options.lints) : undefined;
   const whole = changed ?? run(options.fast, options.baseline);
   const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
   // A whole run that stopped before some of its jobs checked less than it says, whatever its keys match.
@@ -833,8 +852,8 @@ async function main(options: VerifyOptions): Promise<void> {
   const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} test files in the checkout, not only this change, with no current doc-reads record: npm run -s test-doc-reads lists them)` : "";
   const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
-  const scoped = changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
-  console.log(`verify${changed ? (options.since ? ` --since ${options.since}` : " --changed") : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${[...notes, ...scoped, secs].join("; ")})`);
+  const scoped = options.lints ? [`${changed!.scope.pages.length} pages${corpus}`] : changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
+  console.log(summaryLine(options, pass, parts, [...notes, ...scoped, secs]));
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
