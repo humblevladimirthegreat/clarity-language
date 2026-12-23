@@ -19,7 +19,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #can-and-cant: 2 grammar row cites (src/grammar/)
-- #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 14 grammar row cites (src/grammar/)
+- #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 16 grammar row cites (src/grammar/)
 - #can-xa: 3 grammar row cites (src/grammar/)
 - #can-be-role-ability: 1 construction home, 1 grammar row cite (src/grammar/)
 - #can-t-xe-xo-xu: 3 grammar row cites (src/grammar/)

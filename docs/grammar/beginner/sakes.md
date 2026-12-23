@@ -27,10 +27,10 @@ Page shape read by code:
 Sections named by data:
 - #sake-inventory: 5 grammar row cites (src/grammar/)
 - #which-sake: 7 grammar row cites (src/grammar/)
-- #met: 4 construction homes, 8 grammar row cites (src/grammar/)
+- #met: 4 construction homes, 10 grammar row cites (src/grammar/)
 - #time-horizon-endings-on-met: 2 construction homes, 7 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 10 grammar row cites (src/grammar/)
-- #word-shape: 3 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 21 grammar row cites (src/grammar/)
+- #word-shape: 3 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 22 grammar row cites (src/grammar/)
 - #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sakes.md
 -->

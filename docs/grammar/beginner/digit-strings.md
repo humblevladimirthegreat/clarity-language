@@ -14,9 +14,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
-- #digit-strings: 2 construction homes, 13 grammar row cites (src/grammar/)
+- #digit-strings: 2 construction homes, 15 grammar row cites (src/grammar/)
 - #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
-- #time: 3 construction homes, 1 rejection, 16 grammar row cites (src/grammar/)
+- #time: 3 construction homes, 1 rejection, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 

@@ -28,9 +28,9 @@ Sections named by data:
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 17 grammar row cites (src/grammar/)
-- #turn-edge: 3 grammar row cites (src/grammar/)
-- #act-word-order: 9 grammar row cites (src/grammar/)
-- #continue-x: 2 construction homes, 9 grammar row cites (src/grammar/)
+- #turn-edge: 5 grammar row cites (src/grammar/)
+- #act-word-order: 12 grammar row cites (src/grammar/)
+- #continue-x: 2 construction homes, 10 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- speech-moves.md
 -->

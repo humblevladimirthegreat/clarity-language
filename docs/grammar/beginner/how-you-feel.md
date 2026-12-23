@@ -24,11 +24,11 @@ Sections named by data:
 - #body-sensation: 6 grammar row cites (src/grammar/)
 - #feeling-label: 5 grammar row cites (src/grammar/)
 - #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 11 grammar row cites (src/grammar/)
-- #urges: 7 grammar row cites (src/grammar/)
+- #urges: 9 grammar row cites (src/grammar/)
 - #urge-landmark: 1 construction home, 9 grammar row cites (src/grammar/)
-- #feeling-about-a-thing: 9 grammar row cites (src/grammar/)
-- #feeling-no-object: 4 grammar row cites (src/grammar/)
-- #predicted-feeling: 4 grammar row cites (src/grammar/)
+- #feeling-about-a-thing: 11 grammar row cites (src/grammar/)
+- #feeling-no-object: 5 grammar row cites (src/grammar/)
+- #predicted-feeling: 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
 

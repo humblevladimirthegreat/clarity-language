@@ -21,7 +21,7 @@ Page shape read by code:
 Sections named by data:
 - #vowels: 8 grammar row cites (src/grammar/)
 - #consonants: 7 grammar row cites (src/grammar/)
-- #word-edges: 6 construction homes, 2 interpreter classes, 3 grammar row cites (src/grammar/)
+- #word-edges: 6 construction homes, 2 interpreter classes, 4 grammar row cites (src/grammar/)
 - #rhythm-and-stress: 5 grammar row cites (src/grammar/)
 - #thinking-sounds: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- phonology.md

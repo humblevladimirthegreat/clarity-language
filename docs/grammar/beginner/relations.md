@@ -28,7 +28,7 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 32 grammar row cites (src/grammar/)
-- #exactly-like: 5 grammar row cites (src/grammar/)
+- #exactly-like: 6 grammar row cites (src/grammar/)
 - #like-nothing-else: 1 rejection, 2 overlay rows, 10 grammar row cites (src/grammar/)
 - #exchange: 2 overlay rows, 2 interpreter classes, 7 grammar row cites (src/grammar/)
 - #proxy: 2 overlay rows, 2 interpreter classes, 10 grammar row cites (src/grammar/)

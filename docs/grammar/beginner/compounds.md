@@ -24,7 +24,7 @@ Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
 - #two-roots-one-word: 2 construction homes, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 - #words-you-look-up-not-build: 11 grammar row cites (src/grammar/)
-- #one-thing-or-two: 6 grammar row cites (src/grammar/)
+- #one-thing-or-two: 8 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->
