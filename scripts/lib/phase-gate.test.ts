@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { closedFileErrors, droppedTestLine, gateFailures, gateRel, NEW_KEYS_MARK, newVerifyKeys, sortGateFailures, testIssue, verifyIssue } from "./phase-gate.ts";
+import { closedFileErrors, droppedTestLine, gateFailures, gateRel, NEW_KEYS_MARK, newVerifyKeys, sortGateFailures, testIssue, UNRECORDED_MARK, verifyIssue, verifyIssues } from "./phase-gate.ts";
 
 const log = (lines: string[]): string => `verify: building\n✗ lint meta-docs (1.2s)\n\n${NEW_KEYS_MARK} (${lines.length})\n${lines.map((l) => `  ${l}`).join("\n")}\n`;
 
@@ -39,6 +39,17 @@ describe("phase gate", () => {
     ];
     assert.deepEqual(closedFileErrors(log(keys), handoff), { failing: keys.slice(0, 4), held: 2 });
     assert.equal(closedFileErrors("no list", handoff), null);
+  });
+
+  it("fails a verify that names changed tests with no doc-reads record, whatever keys it lists, and one that names nothing at all", () => {
+    const held = "tsc | scripts/c.ts | left";
+    const line = `2 ${UNRECORDED_MARK} scripts/c.test.ts src/d.test.ts`;
+    const record = "record them: npm run test-doc-reads -- --write scripts/c.test.ts src/d.test.ts";
+    const issue = "`npm run verify -- --since main` found 2 changed test file(s) with no current doc-reads record: scripts/c.test.ts src/d.test.ts; run `npm run test-doc-reads -- --write scripts/c.test.ts src/d.test.ts` and commit the record";
+    assert.deepEqual(verifyIssues(log([line, record]), handoff), { issues: [issue], held: 0 });
+    assert.deepEqual(verifyIssues(log([held, line, record]), handoff), { issues: [issue], held: 1 });
+    assert.deepEqual(verifyIssues(log([held, "test | a test"]), handoff), { issues: [], held: 1 });
+    assert.deepEqual(verifyIssues(log([]), handoff), { issues: ["`npm run verify -- --since main` failed, and `tmp/logs/verify-last.log` names neither a new error nor an unrecorded test"], held: 0 });
   });
 
   /** A test log of the failing tests `tests` (`file:name`), as the spec reporter lists them, its paths under `root`. */

@@ -38,7 +38,7 @@ import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
-import { closedFileErrors, TEST_LOG, VERIFY_LOG, verifyIssue } from "./phase-gate.ts";
+import { TEST_LOG, VERIFY_LOG, verifyIssues } from "./phase-gate.ts";
 import { gateTestIssues, type GateTestDeps } from "./gate-test-reruns.ts";
 import { makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
 import { sinceReuse } from "./verify-reuse.ts";
@@ -476,8 +476,9 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
  * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate):
  * `npm run verify -- --since main --reuse` in the run worktree, which the runner rebased onto `main` before the phase,
  * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
- * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and each new verify error in a closed
- * file or naming no file (`closedFileErrors`); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
+ * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and what `verifyIssues`
+ * finds in a failed verify's log (a new error in a closed file or naming no file, a changed test with no doc-reads
+ * record, a failure the log does not explain); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
  * no test starts after the verify, and the gate fails with `GATE_ENDED`. Each test failure it drops as not the branch's is
  * logged, and with `phase` also added to that phase's report as a `- Gate:` line, where the ledger's probes read it.
  */
@@ -485,18 +486,17 @@ export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ende
   const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
   const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
   if (ended()) return [GATE_ENDED];
-  const errors = verified ? null : closedFileErrors(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
-  if (errors?.held) tr.deps.log(`run-queue: ${id}: ${errors.held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
-  const verifyIssues = verified || errors?.failing.length === 0 ? [] : [verifyIssue(errors?.failing ?? null)];
+  const { issues: verifyFailures, held } = verified ? { issues: [], held: 0 } : verifyIssues(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
+  if (held) tr.deps.log(`run-queue: ${id}: ${held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
   const head = tr.deps.git(cwd, "rev-parse", "HEAD");
   const reused = verified && head.ok ? sinceReuse(cwd, head.out) : null;
   if (reused?.testKeys === 0) {
     tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
-    return verifyIssues;
+    return verifyFailures;
   }
   const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended, phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`)), id, read(TEST_LOG));
   if (tests === "ended") return [GATE_ENDED];
-  return [...tests, ...verifyIssues];
+  return [...tests, ...verifyFailures];
 }
 
 /** The suffix of the detached checkout of `main` the gate reruns failing tests in; it ends in `.baseline`, so it is no unit worktree. */

@@ -3,7 +3,8 @@
  * passes (or the owner's full run that verify reused had no `test` key), and `npm run verify -- --since main --reuse`
  * has no new error in a file the handoff lists under
  * *Closed files*. A new error in a file a cluster left still names, or under *Open files*, does not count; a new
- * error that names no file counts, since it may be any file's. Its `test` keys are left to `npm test`.
+ * error that names no file counts, since it may be any file's. Its `test` keys are left to `npm test`. A changed test
+ * file with no current doc-reads record, which verify names by no key, counts whoever owns the file.
  */
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { parseTestFailures, testFailureLines } from "./build-output.ts";
@@ -11,6 +12,8 @@ import { h2Sections, sectionPaths } from "./handoff-check.ts";
 
 /** The line that opens the full list of new keys at the end of `tmp/logs/verify-last.log` (`verify.ts`, `--last`). */
 export const NEW_KEYS_MARK = "$ verify: new since the baseline";
+/** What verify's closing list says, after their count and before their names, of changed test files with no current doc-reads record (`verify.ts`). */
+export const UNRECORDED_MARK = "test file(s) this branch changed with no current doc-reads record:";
 /** The full `npm test`'s log, and verify's, in the checkout they ran in. */
 export const TEST_LOG = tmpRel("logs", "test-last.log");
 export const VERIFY_LOG = tmpRel("logs", "verify-last.log");
@@ -50,6 +53,14 @@ export function newVerifyKeys(log: string): NewKey[] | null {
   return out;
 }
 
+/** The changed test files with no current doc-reads record that a verify log names after its {@link NEW_KEYS_MARK}; empty when it names none. */
+export function unrecordedTests(log: string): string[] {
+  const at = log.lastIndexOf(`\n${NEW_KEYS_MARK}`);
+  if (at < 0) return [];
+  const line = log.slice(at).split("\n").find((l) => l.includes(UNRECORDED_MARK));
+  return line === undefined ? [] : line.slice(line.indexOf(UNRECORDED_MARK) + UNRECORDED_MARK.length).trim().split(" ");
+}
+
 function addFile(files: string[], file: string): void {
   if (!files.includes(file)) files.push(file);
 }
@@ -77,6 +88,20 @@ export function closedFileErrors(log: string, handoff: string): { failing: strin
     else held += 1;
   }
   return { failing, held };
+}
+
+/**
+ * The gate's issues from the log `log` of a verify that failed, for the handoff `handoff`: its new errors in closed files
+ * (`closedFileErrors`), its unrecorded tests (`unrecordedTests`), and a log that lists neither a new key nor such a test,
+ * since nothing in it then explains the failure. `held`: the new keys left to the clusters, or to `npm test`, do not count.
+ */
+export function verifyIssues(log: string, handoff: string): { issues: string[]; held: number } {
+  const errors = closedFileErrors(log, handoff);
+  if (errors === null) return { issues: [verifyIssue(null)], held: 0 };
+  const unrecorded = unrecordedTests(log);
+  const issues = [...(errors.failing.length ? [verifyIssue(errors.failing)] : []), ...(unrecorded.length ? [unrecordedIssue(unrecorded)] : [])];
+  if (!unrecorded.length && !newVerifyKeys(log)?.length) issues.push(`${SINCE_MAIN} failed, and \`${VERIFY_LOG}\` names neither a new error nor an unrecorded test`);
+  return { issues, held: errors.held };
 }
 
 /**
@@ -155,11 +180,19 @@ function droppedNote({ passedOnRerun, alsoOnMain }: SortedFailures): string {
   return parts.length ? `; left out as not the branch's: ${parts.join("; ")}` : "";
 }
 
+/** The gate's verify, as its issues name it. */
+const SINCE_MAIN = "`npm run verify -- --since main`";
+
+/** The gate's issue for changed test files `tests` with no current doc-reads record: their names and the command that records them. */
+function unrecordedIssue(tests: readonly string[]): string {
+  const files = tests.join(" ");
+  return `${SINCE_MAIN} found ${tests.length} changed test file(s) with no current doc-reads record: ${files}; run \`npm run test-doc-reads -- --write ${files}\` and commit the record`;
+}
+
 /** The gate's issue for verify's new errors in closed files, or for a verify that left no list of them. */
 export function verifyIssue(failing: string[] | null): string {
-  const command = "`npm run verify -- --since main`";
-  if (failing === null) return `${command} failed and \`${VERIFY_LOG}\` holds no list of new errors`;
+  if (failing === null) return `${SINCE_MAIN} failed and \`${VERIFY_LOG}\` holds no list of new errors`;
   const shown = failing.slice(0, KEYS_SHOWN).join("; ");
   const more = failing.length > KEYS_SHOWN ? ` (… ${failing.length - KEYS_SHOWN} more: \`npm run verify -- --last\`)` : "";
-  return `${command} has ${failing.length} new error(s) in closed files or naming no file: ${shown}${more}`;
+  return `${SINCE_MAIN} has ${failing.length} new error(s) in closed files or naming no file: ${shown}${more}`;
 }
