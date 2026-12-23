@@ -26,11 +26,11 @@ Page shape read by code:
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #the-eight-arrow-roots: 4 grammar row cites (src/grammar/)
-- #gravity: 9 grammar row cites (src/grammar/)
-- #viewpoint-vs-landmark: 9 grammar row cites (src/grammar/)
+- #the-eight-arrow-roots: 5 grammar row cites (src/grammar/)
+- #gravity: 10 grammar row cites (src/grammar/)
+- #viewpoint-vs-landmark: 11 grammar row cites (src/grammar/)
 - #landmark-facing: 2 rejections, 7 grammar row cites (src/grammar/)
-- #endings-and-resume: 5 grammar row cites (src/grammar/)
+- #endings-and-resume: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
 

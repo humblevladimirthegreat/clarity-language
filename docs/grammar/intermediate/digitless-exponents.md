@@ -31,12 +31,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-number-with-no-digits: 18 grammar row cites (src/grammar/)
-- #how-many: 7 grammar row cites (src/grammar/)
-- #how-big: 6 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 13 grammar row cites (src/grammar/)
-- #bare-oom: 1 construction home, 10 grammar row cites (src/grammar/)
-- #group-separator: 1 rejection, 13 grammar row cites (src/grammar/)
+- #a-number-with-no-digits: 21 grammar row cites (src/grammar/)
+- #how-many: 9 grammar row cites (src/grammar/)
+- #how-big: 8 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 14 grammar row cites (src/grammar/)
+- #bare-oom: 1 construction home, 11 grammar row cites (src/grammar/)
+- #group-separator: 1 rejection, 15 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- digitless-exponents.md
 -->

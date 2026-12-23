@@ -19,11 +19,11 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #number-as-adverb-by-marker: 8 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 9 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 5 grammar row cites (src/grammar/)
 - #number-as-degree: 1 rejection, 12 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->

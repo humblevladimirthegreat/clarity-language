@@ -24,10 +24,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
-- #written-only: 4 grammar row cites (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 26 grammar row cites (src/grammar/)
-- #span-noun: 15 grammar row cites (src/grammar/)
-- #gl-spans: 5 grammar row cites (src/grammar/)
+- #written-only: 6 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 27 grammar row cites (src/grammar/)
+- #span-noun: 17 grammar row cites (src/grammar/)
+- #gl-spans: 7 grammar row cites (src/grammar/)
 - #one-of-a-title: 1 construction home, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
 -->
