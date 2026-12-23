@@ -38,20 +38,22 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 const endsInG = (piece: string | undefined): boolean => !!piece && new RegExp(`(^|[\\s[|])${frontText(ROLE.adjective)}-[^\\s|\\]]*\\]*$`).test(piece.trim());
 
 /**
- * Each role's frame rank: how many new-member frames cover it. The earlier word covers the later
+ * Each role's frame rank: how many other roles' new-member frames cover its own, a new member on a hook inside the
+ * role among them (frames-binder.ts `hostedTerms`). The earlier word covers the later
  * (clause.md#which-covers-which), so the roles are written in rank order where they carry frames; an unordered pair
  * keeps its text order. Two first mentions by their nouns say the same in either order (`isNounFirstMention`), so an
  * entry between them ranks neither, and they keep the default order.
  */
 function ranks(view: MeaningReading, framed: Map<number, ClaimRole>): Map<ClaimRole, number> {
-  const over = new Map<number, Set<number>>();
+  const over = new Map<ClaimRole, Set<ClaimRole>>();
   const cover = (a: number, b: number): void => {
     if (isNounFirstMention(view.frames[a]!) && isNounFirstMention(view.frames[b]!)) return;
-    if (framed.has(a) && framed.has(b)) (over.get(b) ?? over.set(b, new Set()).get(b)!).add(a);
+    const [above, below] = [framed.get(a), framed.get(b)];
+    if (above && below && above !== below) (over.get(below) ?? over.set(below, new Set()).get(below)!).add(above);
   };
   for (const pair of view.order) cover(pair.over, pair.under);
   for (const [a, b] of view.unordered) cover(a, b);
-  return new Map([...framed].map(([index, role]) => [role, over.get(index)?.size ?? 0]));
+  return new Map([...framed.values()].map((role) => [role, over.get(role)?.size ?? 0]));
 }
 
 /**
