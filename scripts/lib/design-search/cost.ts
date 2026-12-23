@@ -144,15 +144,18 @@ export function clusters(form: string): number {
   return lettersOf(form).filter((l, k, ls) => k > 0 && !isVowel(l) && !isVowel(ls[k - 1])).length;
 }
 
-/** Every form a letter cheat sheet's tables write in backticks: a member spelled so is no new pairing. */
-export function letterSheetForms(): Set<string> {
+let sheetForms: ReadonlySet<string> | undefined;
+
+/** Every form a letter cheat sheet's tables write in backticks: a member spelled so is no new pairing. Read once per process, since no design scored changes a page. */
+export function letterSheetForms(): ReadonlySet<string> {
+  if (sheetForms) return sheetForms;
   const forms = new Set<string>();
   const { spells } = treeAlphabet();
   for (const block of loadParadigmBlocks()) {
     if (!LETTER_SHEETS.includes(block.sheet.replace(/^.*\//, ""))) continue;
     for (const row of block.rows) for (const m of `${row.line ?? ""} ${row.lean}`.matchAll(/`-?([^`-]+)-?`/g)) if (spells(m[1]!)) forms.add(m[1]!);
   }
-  return forms;
+  return (sheetForms = forms);
 }
 
 /** A set row's member the row does not predict, and whether it has a row of its own or only a `to`. */
