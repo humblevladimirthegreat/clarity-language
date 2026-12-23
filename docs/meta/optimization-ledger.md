@@ -1153,6 +1153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1279,6 +1280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1400,6 +1402,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1772,6 +1775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1876,6 +1880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1979,6 +1984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2150,6 +2156,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2249,6 +2256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2413,6 +2421,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the 18 matched heredoc calls ran with no timeout
   - solver-question-goals-by-parts 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no heredoc call hung or timed out
   - wizard-tools 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the matched heredoc calls ran with no hang or timeout
+  - realizer-new-member-walk 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call of the owner's ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2725,6 +2734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2849,6 +2859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3008,6 +3019,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3097,6 +3109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3269,6 +3282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3380,6 +3394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3465,6 +3480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3550,6 +3566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3634,6 +3651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3718,6 +3736,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3897,6 +3916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3978,6 +3998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4059,6 +4080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4140,6 +4162,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4219,6 +4242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4298,6 +4322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4377,6 +4402,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4455,6 +4481,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4534,6 +4561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4612,6 +4640,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4689,6 +4718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -4820,6 +4850,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4890,6 +4921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4959,6 +4991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -5027,6 +5060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -5091,6 +5125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -5154,6 +5189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -5217,6 +5253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -5291,6 +5328,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, no parked handoff; the matched `git log` of `docs/plans/active` (call 28) came before an ordinary preflight handoff
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5363,6 +5401,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -5418,6 +5457,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -5512,6 +5552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5564,6 +5605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -5638,6 +5680,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -5689,6 +5732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -5740,6 +5784,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -5899,6 +5944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -5946,6 +5992,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -5992,6 +6039,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -6037,6 +6085,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -6097,6 +6146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -6139,6 +6189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6181,6 +6232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -6223,6 +6275,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6264,6 +6317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -6301,6 +6355,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -6338,6 +6393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -6375,6 +6431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6411,6 +6468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -6444,6 +6502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -6513,6 +6572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: no effect, the warning reached the owner at call 32, but at C3 it ran the sweep in the foreground (call 54, 3.2 min) and `engine-diff` only after it (call 55, 3.2 min with its wait); side by side would have saved about 3 min
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -6542,6 +6602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -6571,6 +6632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -6657,6 +6719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -6696,6 +6759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -6715,6 +6779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -6733,6 +6798,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: not exercised, probe matched nothing
   - solver-question-goals-by-parts 2026-12-23: not exercised, probe matched nothing
   - wizard-tools 2026-12-23: not exercised, probe matched nothing
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -6749,6 +6815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-descriptions 2026-12-23: helped, the `test-doc-reads` warning fired once (08:23, on the first new test file); the owner recorded all 4 changed test files in one `--write` (08:29) and committed the record with them; no `verify -- --since` ran in the phase to test that part
   - solver-question-goals-by-parts 2026-12-23: helped, the edited test files were recorded before each cluster's commit (calls 31, 50 and 53), once a cluster; 0 verifies failed on a missing record
   - wizard-tools 2026-12-23: helped, the `test-doc-reads` warning fired once (08:48, on the C1 edits); the owner recorded its changed test files in one `--write` before each group of commits (calls 40 and 46) and committed the record; no `verify -- --since` ran in the phase to test that part
+  - realizer-new-member-walk 2026-12-23: helped, the `test-doc-reads` warning reached the owner, which recorded its one changed test file once (call 25) and committed the record with C1; no verify failed on a missing record
 
 ### OPT-147 Give the reading-probe warning at the first probe, with the safe names
 
@@ -6762,3 +6829,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /reading\.mjs probe/`
 - **Status:** trial
 - **Runs:**
+  - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
