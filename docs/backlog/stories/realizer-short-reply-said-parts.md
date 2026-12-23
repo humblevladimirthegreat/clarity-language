@@ -70,6 +70,8 @@ Half of the record exists. `012dbff10` (`gap-classes-short-replies`) made the re
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). Three of the seven are written as another sentence, which is worse than a gap: the game or a tool that answers with one says something else.
 
+   **User decision (2026-12-23):** (a). Three of the seven are written as another sentence, which is worse than a gap: the game or a tool that answers with one says something else.
+
 2. **Which replies carry the record.**
    - (a) Every short reply: the rebuild and the lone `vul` splice both make it, and all five branches go.
    - (b) Rebuilt replies only: `deniedPlace`, `deniedPredicate` and `joinOnly` stay.
@@ -77,12 +79,16 @@ Half of the record exists. `012dbff10` (`gap-classes-short-replies`) made the re
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). With (b) the realizer keeps two ways to write a reply, and the splice is where the next lone-`vul` case would land.
 
+   **User decision (2026-12-23):** (a). With (b) the realizer keeps two ways to write a reply, and the splice is where the next lone-`vul` case would land.
+
 3. **Writing a unit with no host.** A degree word said alone (`welazem.`, *very*) goes on an adjective the reply never says.
    - (a) The realizer writes each said unit alone, by its gloss, as the reader read it.
    - (b) The branches stay, and the record only feeds a check that names a reply no branch writes.
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). `fill-ask-jobs.md#short-replies` teaches the reply as the words alone, a `/w/` restrictor and an `om` pair are written so already, and the lone degree word is the one to try first.
+
+   **User decision (2026-12-23):** (a). `fill-ask-jobs.md#short-replies` teaches the reply as the words alone, a `/w/` restrictor and an `om` pair are written so already, and the lone degree word is the one to try first.
 
 ## The change
 
