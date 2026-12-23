@@ -5,9 +5,9 @@
  *
  * - `widen`: {@link compoundHeads}, the heads a compound term matches on.
  * - `infer`: {@link claimMemberLists} and {@link memberList} (membership in a stated list, {@link asMember} for the
- *   member as it stands), {@link universalInstance} (closed `zual` + kind to an instance), {@link universalDomain}
- *   (closed `zual` + a role compound to the event that names its set), and {@link collective}, the
- *   verb that blocks both, as {@link openCount} blocks membership.
+ *   member as it stands), {@link universalInstance} (closed `zual` + kind to an instance), {@link universalSet}
+ *   (any other closed `zual` to what names its set), and {@link collective}, the verb that blocks both,
+ *   as {@link openCount} blocks membership.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -153,20 +153,36 @@ export function universalInstance(target: Term, series: Series = SERIES.everythi
 }
 
 /**
- * Closed `zual` with items before it or with no kind (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
- * the instance its one-word kind stands for (none with no kind, *everything*) and the leftovers, the items left out
- * (*everything but X*, *every K but X*); undefined for any other list, or a kind with a further detail.
+ * The set a closed `zual` ranges over when it is not a plain kind ({@link universalInstance}): the solver row that
+ * writes it, what its premise is made of, and its leftovers, the items left out. Row 8 is a kind with leftovers, 88 any
+ * kind, 89 the event a role compound names, 92 a hook's relation to its landmark.
  */
-export function universalRange(target: Term): { instance: Term | undefined; leftovers: readonly Term[] } | undefined {
-  if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
-  if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
-  if (!target.sharedDetails?.length) return { instance: undefined, leftovers: target.members };
-  const instance = universalInstance({ ...target, members: [] });
-  return instance?.kind === "thing" && !instance.details.length ? { instance, leftovers: target.members } : undefined;
+export type UniversalSet = { leftovers: readonly Term[] } & (
+  | { row: 8; kind: Term }
+  | { row: 88 }
+  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined }
+  | { row: 92; join: LexWord; relation: string; landmark: Term; anchor: string }
+);
+/** One row's set. */
+export type UniversalSetOf<R extends UniversalSet["row"]> = Extract<UniversalSet, { row: R }>;
+
+/** The set of a closed `zual` that is not a plain kind; undefined for any other term, or a set with no row. */
+export function universalSet(target: Term): UniversalSet | undefined {
+  return universalRange(target) ?? universalDomain(target) ?? universalBound(target);
 }
 
-/** A closed `zual`'s set named by a role compound ({@link universalDomain}). */
-export type UniversalDomain = { word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined; leftovers: readonly Term[] };
+/**
+ * Closed `zual` with items before it or with no kind (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
+ * the instance its one-word kind stands for (row 8; row 88 has no kind, *everything*) and the leftovers (*every K but
+ * X*, *everything but X*); undefined for a plain kind, any other list, or a kind with a further detail.
+ */
+function universalRange(target: Term): UniversalSetOf<8 | 88> | undefined {
+  if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
+  if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
+  if (!target.sharedDetails?.length) return { row: 88, leftovers: target.members };
+  const kind = target.members.length ? universalInstance({ ...target, members: [] }) : undefined;
+  return kind?.kind === "thing" && !kind.details.length ? { row: 8, kind, leftovers: target.members } : undefined;
+}
 
 /**
  * Closed `zual` bounded by a role compound in the kind's place (universals-domains.md#kind-domains): the event's
@@ -175,7 +191,7 @@ export type UniversalDomain = { word: LexWord; root: string; part: typeof ROLE.s
  * blayan`); with reach `u` (universals-domains.md#not-every, *whoever* / *whatever*) the part is `z` or `d` and there is
  * no `bl-` word. Undefined for any other list, compound or reach.
  */
-export function universalDomain(target: Term): UniversalDomain | undefined {
+function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   const shared = target.sharedDetails ?? [];
@@ -188,13 +204,10 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === VOWEL.front && part === ROLE.object && party) return { word, root, part, party, leftovers: target.members };
-  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined, leftovers: target.members };
+  if (reach === VOWEL.front && part === ROLE.object && party) return { row: 89, word, root, part, party, leftovers: target.members };
+  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { row: 89, word, root, part, party: undefined, leftovers: target.members };
   return undefined;
 }
-
-/** A closed hooked `zual`'s set ({@link universalBound}). */
-export type UniversalBound = { join: LexWord; relation: string; landmark: Term; anchor: string; leftovers: readonly Term[] };
 
 /**
  * Closed `zual` with a hook (hooked-joins.md#hooked-joins): the members in the hook's relation to its landmark, a `bl-`
@@ -203,12 +216,12 @@ export type UniversalBound = { join: LexWord; relation: string; landmark: Term; 
  * (in-clause-hooks.md#hook-resume), so `zerxual` is everyone *at* that landmark. No leftovers: items before a hooked
  * join, a SHARED kind after its landmark and a split list have no row yet. Undefined for any other list.
  */
-export function universalBound(target: Term): UniversalBound | undefined {
+function universalBound(target: Term): UniversalSetOf<92> | undefined {
   if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   const bound = target.bound;
   const join = bound?.words[0];
   const hook = bound?.values["hook"];
   if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
   const relation = bound.hosted.kind === "pronoun" ? columnHookText(hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).column) : hook;
-  return { join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
+  return { row: 92, join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }
