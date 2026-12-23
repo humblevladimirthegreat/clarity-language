@@ -23,7 +23,7 @@ import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
-import type { BlankSite } from "./host.js";
+import type { BlankSite, Question } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -186,6 +186,15 @@ export function askReply(question: { gloss?: string; english: string }, tables: 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
 export function whichOneDraft(role: ClaimRole): Draft {
   return { gloss: `${frontLeaf(ROLE.act, "question")} | ${frontLeaf(role, "wh")}`, english: "Which one?" };
+}
+
+/**
+ * The question *which one?* for a role that refers to several, the one way the loop and a host ask it. `name` says what
+ * was asked in `about`; `place` marks the first place detail's landmark, asked with the letter of `role`.
+ */
+export function whichQuestion<E>(role: ClaimRole, candidates: E[], { name, place }: { name?: string; place?: boolean } = {}): Extract<Question<E>, { kind: "which" }> {
+  const asked = name ?? (place ? "place" : memberText("form.roleLetter", role));
+  return { kind: "which", about: `${asked}: several referents`, candidates, role, ...(place ? { place } : {}), ...whichOneDraft(role) };
 }
 
 /**

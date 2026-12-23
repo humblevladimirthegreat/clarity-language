@@ -38,12 +38,11 @@ import {
   type Verdict,
 } from "./host.js";
 import { invariant } from "../assert.js";
-import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, type Reply } from "./reply.js";
+import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichQuestion, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../forms/set-jobs.js";
 import type { Ending, LexWord, Series } from "../parse/types.js";
 
 /**
@@ -390,9 +389,8 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
   const askPerson = (question: Question<E>, site: Site, own = false): Promise<Answer<E> | undefined> => new Promise((reply) => signal({ question, site, reply, own }));
 
   /** *Which one?* for a role (or the place) that refers to several: the entity the person picks, or undefined when dropped. */
-  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, name: string = memberText("form.roleLetter", role)): Promise<E | undefined> => {
-    const draft = whichOneDraft(role);
-    const answer = await askPerson({ kind: "which", about: `${name}: several referents`, candidates, role, ...draft }, site, true);
+  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, options: Parameters<typeof whichQuestion>[2] = {}): Promise<E | undefined> => {
+    const answer = await askPerson(whichQuestion(role, candidates, options), site, true);
     return answer?.kind === "which" ? answer.entity : undefined;
   };
 
@@ -417,7 +415,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
     }
     let placed = placeReferent<E>(r, referred);
     if (placed?.kind === "several") {
-      const picked = await whichOne(ROLE.extraNoun, placed.entities, s, "place");
+      const picked = await whichOne(ROLE.extraNoun, placed.entities, s, { place: true });
       if (picked === undefined) return DROPPED;
       placed = { kind: "one", entity: picked };
     }
@@ -476,7 +474,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
       if (members.some((m) => m.kind === "none")) return { outcome: "refused", refused: `${eachName(s.each)}: no referent` };
       for (const [i, m] of members.entries()) {
         if (m.kind !== "several") continue;
-        const picked = await whichOne(s.each.role, m.entities, s, eachName(s.each));
+        const picked = await whichOne(s.each.role, m.entities, s, { name: eachName(s.each) });
         if (picked === undefined) return DROPPED;
         members[i] = { kind: "one", entity: picked };
         const item = s.each.list.kind === "list" ? s.each.list.members[i] : undefined;

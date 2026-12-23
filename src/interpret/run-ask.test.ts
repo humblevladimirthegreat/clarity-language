@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 
 import { CLOSED } from "../closed-roots.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import type { Answer, Handler, HandlerResult, Host, Question, Referent } from "./host.js";
+import type { Answer, Answered, Handler, HandlerResult, Host, Question, Referent } from "./host.js";
 import { throughAntecedent } from "./match.js";
+import { whichQuestion } from "./reply.js";
 import { createSession, run, type TurnResult } from "./run.js";
-import type { Term } from "./types.js";
+import type { Reading, Term } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -157,6 +158,73 @@ describe("run: a turn that does not reply to the question drops the command", ()
     assert.equal(other!.dropped !== undefined, true);
     assert.equal(late!.resumed, undefined);
     assert.deepEqual(roots(t.calls), ["ara"]);
+  });
+});
+
+describe("run: a told statement asks, and the reply tells it again with the answer", () => {
+  /** A host whose statements about the box ask which person is meant, and which refuses any statement about Sam. */
+  function telling() {
+    const told: string[] = [];
+    const which = (term: Term | undefined): string => {
+      const t = term && throughAntecedent(term);
+      return t?.kind === "thing" ? t.root : "none";
+    };
+    const host: Host = {
+      refer: (term) => ({ kind: "one", entity: which(term) }),
+      handler: (root) => () => (told.push(`do ${root}`), { ok: true }),
+      told: (reading: Reading, _session, answers: readonly Answered<string>[]) => {
+        const subject = which(reading.claim.roles.subject);
+        const picked = answers.map((a) => (a.answer.kind === "which" ? a.answer.entity : "")).join(" ");
+        if (subject === BOX && !answers.length) return { ok: false, ask: whichQuestion("subject", [ANA, SAM, LEE]) };
+        if (subject === SAM || picked === SAM) return { ok: false, reason: "not Sam" };
+        told.push(picked || subject);
+        return [];
+      },
+    };
+    const session = createSession(host, tables);
+    const say = async (...texts: string[]): Promise<TurnResult[]> => {
+      const out: TurnResult[] = [];
+      for (const text of texts) out.push(await run(text, session));
+      return out;
+    };
+    return { told, session, say };
+  }
+
+  it("the turn waits outside the log, and enters it with the reply; the rest of the turn runs after it", async () => {
+    const t = telling();
+    const [asked, replied] = await t.say("yol varal. zubogal vowurol.", "zazozon.");
+    assert.deepEqual([asked!.outcome, asked!.asked?.question.kind, asked!.replies.map((r) => r.english), asked!.steps], ["refused", "which", ["Which one?"], []]);
+    assert.deepEqual([replied!.outcome, replied!.resumed, t.told], ["ok", asked!.asked!.reading, [ANA, "do ara"]]);
+    assert.deepEqual([t.session.log.entries.map((e) => e.at), t.session.at, t.session.pending], [[0, 1], 2, undefined]);
+  });
+
+  it("a statement refused after the answer leaves the log as it was", async () => {
+    const t = telling();
+    const [, replied] = await t.say("zubogal vowurol.", "zalazun.");
+    assert.deepEqual([replied!.outcome, replied!.readings[0]!.refused, t.session.log.entries.length, t.told], ["refused", "not Sam", 0, []]);
+  });
+
+  it("another turn drops it, and is read as if it had not been said; one that does not parse keeps the question", async () => {
+    const t = telling();
+    const [, unparsed, other, late] = await t.say("zubogal vowurol.", "xxq.", "zahelan vowurol.", "zazozon.");
+    assert.deepEqual([unparsed!.outcome, unparsed!.dropped, other!.outcome, other!.dropped !== undefined], ["parse", undefined, "ok", true]);
+    assert.deepEqual([late!.resumed, t.told, t.session.log.entries.map((e) => e.text)], [undefined, [LEE, ANA], ["zahelan vowurol.", "zazozon."]]);
+  });
+});
+
+describe("run: an adjective in the reply to which one?", () => {
+  it("narrows the noun the question is about, said with it or alone", async () => {
+    for (const reply of ["bubogar gelazem.", "gelazem."]) {
+      const done: unknown[] = [];
+      const host: Host = {
+        refer: (term) => ("details" in term && term.details?.some((d) => d.kind === "adjective") ? { kind: "one", entity: LEE } : { kind: "several", entities: [ANA, LEE] }),
+        handler: () => (action) => (done.push(action.roles.extraNoun), { ok: true }),
+      };
+      const session = createSession(host, tables);
+      assert.equal((await run("yol bubogal varal.", session)).outcome, "refused");
+      assert.equal((await run(reply, session)).outcome, "ok", reply);
+      assert.deepEqual(done, [LEE], reply);
+    }
   });
 });
 
