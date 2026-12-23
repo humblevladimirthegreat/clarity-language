@@ -7931,3 +7931,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /conducting own-phase/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-167 Let the caller grep cover a changed helper, tests included
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `15fb7c7d7`, `tips-from_backlog-store-field-raises.md` #2
+- **Cause:** in `backlog-store-field-raises` C1 changed what two shared helpers give, but the owner's map had filtered the tests out of its caller grep, so `verify -- --changed` (144 s) failed with 14 new failures in scenes and tests; finding and fixing them took four calls at 190k to 196k of context
+- **Change:** `.claude/agents/phase-owner.md` (*Choosing your work*: the grep over every file that holds an old form also covers the callers of a shared function whose arguments, default or returned value change, with no `.test.ts` filter)
+- **Expected:** about 55k weighted tokens and 2.5 minutes per run that changes a shared helper
+- **Watch:** phase owners that change a shared function's arguments, default or returned value: whether their caller grep keeps the tests in, and whether a scoped verify still fails on a test or scene that grep would have named
+- **Harm:** wide caller greps whose test hits are carried but never used
+- **Probe:** `phase-owner: bash /grep -v\S* .{0,20}\.test/`
+- **Status:** trial
+- **Runs:**
