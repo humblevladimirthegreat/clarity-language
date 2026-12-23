@@ -6,7 +6,7 @@
   "forceNext": null,
   "haltOnPark": false,
   "modelOverrides": null,
-  "parallel": 2,
+  "parallel": 3,
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
