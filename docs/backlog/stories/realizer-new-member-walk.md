@@ -67,12 +67,16 @@ All in `src/realize/frames-binder.ts`: `hostedNewMember` (line 36), `stanceHoste
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). `zodozel om blodozel vowurol.` (*a dog of a dog walks*) is a plain sentence that Ageben cannot write back today, and no check would tell you which others are.
 
+   **User decision (2026-12-23):** (a). `zodozel om blodozel vowurol.` (*a dog of a dog walks*) is a plain sentence that Ageben cannot write back today, and no check would tell you which others are.
+
 2. **Which detail wins when two host the same term.** The lookups try the claim's own details first.
    - (a) Keep that order inside the walk.
    - (b) Treat two hosts as a bug and throw.
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). It keeps every result of today, `engine-diff` shows any change of order, and no text is known where two details compete.
+
+   **User decision (2026-12-23):** (a). It keeps every result of today, `engine-diff` shows any change of order, and no text is known where two details compete.
 
 ## The change
 
