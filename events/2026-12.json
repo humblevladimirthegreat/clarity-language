@@ -153023,5 +153023,476 @@
       "id": "backlog-store-field-raises",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T16:07:35.741Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7878,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:48.380Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7879,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:54.053Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-23T16:09:54.037Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 7880,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:54.938Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:09:54.919Z",
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "taken-up"
+    },
+    "seq": 7881,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:55.125Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:09:55.114Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "taken-up"
+    },
+    "seq": 7882,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:56.574Z",
+    "by": "runner",
+    "command": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7883,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:56.617Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7884,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:56.634Z",
+    "by": "runner",
+    "command": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "run-started"
+    },
+    "seq": 7885,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:09:56.662Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "run-started"
+    },
+    "seq": 7886,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:30:10.491Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 1,
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "C1 (log, cli; ~50k) and C2 (host's new nouns) filled one context together with reading C3 (run, reply, evaluate, hosts page; ~100k alone): splitting a turn where it asks touches telling, dispatch, dropping, referents and standing orders",
+      "to": 2
+    },
+    "seq": 7887,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:30:15.066Z",
+    "by": "runner",
+    "command": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "phase-started",
+      "session": "57f8433a-94da-4343-ac0e-073ee46a1381"
+    },
+    "seq": 7888,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:30:26.682Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.99
+      },
+      "finished": "1",
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 3.99
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.99
+      }
+    },
+    "seq": 7889,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:35:41.059Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "phase-started",
+      "session": "90d3bba6-f0b8-4888-9fc7-080a4b44b66b"
+    },
+    "seq": 7890,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:35:42.574Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.89
+      },
+      "finished": "1",
+      "id": "tsx-cache-per-checkout",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 1.89
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.89
+      }
+    },
+    "seq": 7891,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:35:42.865Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "finishing"
+    },
+    "seq": 7892,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:35:42.903Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:35:42.890Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "step-begun",
+      "main": "8b4d09abb2f2867ba00349e77744443dee994893",
+      "step": "retro",
+      "tip": "23d883bbc38654dd9a2c7c6a9ad0bd98fd98c648"
+    },
+    "seq": 7893,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:14.370Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 1.04
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.04
+      }
+    },
+    "seq": 7894,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:14.413Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:40:14.396Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "step-begun",
+      "main": "8b4d09abb2f2867ba00349e77744443dee994893",
+      "step": "rebase",
+      "tip": "5278c07726d4838123e8a7ceb237b7424e18f977"
+    },
+    "seq": 7895,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:14.575Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:40:14.562Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "step-begun",
+      "main": "8b4d09abb2f2867ba00349e77744443dee994893",
+      "step": "merge",
+      "tip": "bba6f5967bb850227bdcaf01772680160abad512"
+    },
+    "seq": 7896,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:14.777Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:40:14.760Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "step-begun",
+      "main": "7ad528cb7e3bb4b2eff10862f391f7ce44f4c28d",
+      "step": "fold",
+      "tip": "bba6f5967bb850227bdcaf01772680160abad512"
+    },
+    "seq": 7897,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:15.346Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:40:15.331Z",
+      "id": "tsx-cache-per-checkout",
+      "kind": "step-begun",
+      "main": "7ad528cb7e3bb4b2eff10862f391f7ce44f4c28d",
+      "step": "cleanup",
+      "tip": "bba6f5967bb850227bdcaf01772680160abad512"
+    },
+    "seq": 7898,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:40:15.829Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 122,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 98,
+            "moved": 0,
+            "removed": 19
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 90,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 311,
+        "lines_modified": 32,
+        "lines_removed": 36
+      },
+      "id": "tsx-cache-per-checkout",
+      "kind": "done"
+    },
+    "seq": 7899,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
   }
 ]
