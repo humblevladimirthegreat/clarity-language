@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/run-queue-state.ts";
 import { DONE_STORIES_DIR, runLogFile, runRecordFile, runStateDir, STORIES_DIR, phaseName } from "./plan-paths.ts";
-import { blockingDirtyPaths, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, reportSplit, costTotal, stepCells, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
+import { blockingDirtyPaths, reportField, reportIncidents, reportInefficient, reportOutcome, reportResized, reportSameFix, reportSplit, costTotal, stepCells, stepCost, stepReading, storySpentLine } from "./run-queue-state.ts";
 import { phaseCostSchema, phaseStep, storedStepCostSchema } from "./backlog-schemas.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
@@ -18,6 +18,37 @@ describe("run-queue-state", () => {
     assert.equal(reportOutcome("# Phase 2\n\n**Outcome:** PARTIAL\n"), "PARTIAL");
     assert.equal(reportOutcome("- Outcome: BLOCKED\n"), "BLOCKED");
     assert.equal(reportOutcome("Phase 1 went well.\n"), null);
+  });
+
+  it("reads the same line the same way in each field of a phase report", () => {
+    const readers: [name: string, read: (report: string) => string | null, missing: string | null, empty: string][] = [
+      ["Incidents", reportIncidents, null, ""],
+      ["Split", reportSplit, null, ""],
+      ["Inefficient", reportInefficient, "none", "none"],
+      ["Same fix again", reportSameFix, "none", "none"],
+      ["Resized", reportResized, "none", "none"],
+    ];
+    for (const [name, read, missing, empty] of readers) {
+      const two = name === "Split" ? "v and w" : "`v` and `w`";
+      const rows: [lines: string, value: string | null][] = [
+        [`- ${name}: v`, "v"],
+        [`* ${name}: v `, "v"],
+        [`${name}: v`, "v"],
+        [`**${name}:** v`, "v"],
+        [`- **${name}**: v`, "v"],
+        [`- ${name}: \`v\``, "v"],
+        [`- ${name}: \`v\` and \`w\``, two],
+        [`- Checks: the line ${name}: x came first\n- ${name}: v`, "v"],
+        [`- Checks: the line **${name}:** x came first\n- ${name}: v`, "v"],
+        [`- Checks: the line **${name}:** x is prose`, missing],
+        [`  - ${name}: v`, missing],
+        [`- ${name}:\n- Checks: verify: PASS`, empty],
+        ["- Checks: verify: PASS", missing],
+      ];
+      for (const [lines, value] of rows) assert.equal(read(`DONE\n${lines}\n`), value, `${name}: ${lines}`);
+    }
+    assert.equal(reportField("DONE\n- Approach check: `kept`\n", "Approach check"), "kept");
+    assert.equal(reportField("DONE\n", "Approach check"), null);
   });
 
   it("reads a phase report's Split field, bold or plain, backticks dropped, and null when it has none", () => {
