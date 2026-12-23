@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 2
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "conversation-follow-ups-2026-12-23",
+        "phases": 2,
+        "size": 2
+      },
+      "at": "2026-12-23T17:03:25.416Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "the same kind of work as conversation-follow-ups-2026-12-23 (values threaded through engine call paths, one engine-diff per part), which ran 2 phases against 1; its three parts sit in three subsystems (UI and permissions check, solver, parser and reader) that outline --cluster sizes at about 138k, 223k and up to 304k",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
