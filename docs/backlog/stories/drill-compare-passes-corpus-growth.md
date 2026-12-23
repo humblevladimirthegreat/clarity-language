@@ -13,7 +13,6 @@
   "defer_until": null,
   "cloud": true,
   "areas": [
-    "language",
     "tooling"
   ]
 }
