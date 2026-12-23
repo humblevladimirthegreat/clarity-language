@@ -8857,7 +8857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit the parser, the realizer or the reader: whether they run the two pinned tests before the cluster's commit, and whether either test still fails first in a later cluster or the full `verify`
 - **Harm:** the two tests run after edits that change no line, again and again, or a wizard pack rewritten to hide a wrong gloss
 - **Probe:** `edit src/parse/**` or `edit src/realize/**` or `edit src/interpret/read*.ts` or `bash /npm test -- .*src\/round-trip\/round-trip\.test\.ts/`
-- **Status:** kept
+- **Status:** superseded by OPT-172
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
@@ -8994,3 +8994,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
+
+### OPT-172 Name the round trip before the first scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `d896c5428`, `tips-from_solver-reading-rulings.md` #2
+- **Cause:** replaces OPT-164, whose warning said *before the cluster's commit*: in `solver-reading-rulings` P2's new page example met a gap in the realizer, `verify -- --changed` found it after 149 s, and two greps and a `round-trip -- --check` then found which trip failed (calls 42 to 45, 118k weighted at about 237k of context)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `pinned-lines`: the two tests come before the cluster's first scoped verify, and `npm run round-trip -- --check` names each failed trip), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens and 2.5 critical-path minutes per run whose cluster breaks a round trip
+- **Watch:** phase owners that edit the parser, the realizer or the reader: whether they run the two pinned tests before the cluster's first scoped verify, whether a failed trip is named by `round-trip -- --check` and not by greps of a verify log, and whether either test still fails first in a scoped or full `verify`
+- **Harm:** the two tests or `round-trip -- --check` run after edits that change no line, again and again, a ratchet lowered to hide a failed trip, or a wizard pack rewritten to hide a wrong gloss
+- **Probe:** `phase-owner: edit src/realize/**` or `phase-owner: edit src/interpret/read*.ts` or `phase-owner: bash /round-trip -- --check/`
+- **Status:** trial
+- **Runs:**
