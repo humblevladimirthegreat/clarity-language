@@ -24,11 +24,11 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { DATA_FORMS_OUTPUT, IDS_OUTPUT, OUTPUT as SETS_OUTPUT, WORD_GRAMMAR } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.js";
 import { parseJobs } from "./lib/engine-diff-record.js";
-import { drillSets, drillSetsOn, throwLine, type SetOutcome } from "./lib/forms-drill-run.js";
+import { drillSets, drillSetsOn, throwLine, withNewSets, type SetOutcome } from "./lib/forms-drill-run.js";
 import { startDrillShards } from "./lib/forms-drill-shard.js";
 import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 
-/** The saved per-set result of the last full drill, which `--compare` reads and `--save` writes. */
+/** The saved per-set result of the last full drill, which `--compare` reads and `--save` and `--save-new` write. */
 const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
 /** How many child processes a full drill runs in without `--jobs`; a drill of named sets runs in this one. */
 const FULL_DRILL_JOBS = 4;
@@ -60,7 +60,10 @@ const cli = defineCli({
     "                   A set whose drill throws gets a `SET: throws MESSAGE` line, the rest still run, and the run\n" +
     "                   exits 1 after its summary.\n" +
     "  --drill --save   also writes every set's result to src/forms/drill-baseline.json (a full drill only; nothing\n" +
-    "                   when a set threw).\n" +
+    "                   when a set threw). --compare beside it compares with what was just saved, so it always passes.\n" +
+    "  --drill --save-new  adds only the sets the baseline lacks, and leaves its other entries as they are (a full\n" +
+    "                   drill only; nothing when a set threw). --compare beside it compares with the baseline as it\n" +
+    "                   was, an added set being new, not moved.\n" +
     "  --drill --compare  also prints each set whose result moved from src/forms/drill-baseline.json, and exits 1 on\n" +
     "                   one; sets that only have more texts, all else the same, get one line together and pass. With\n" +
     "                   sets named, compares only those sets.\n" +
@@ -93,7 +96,8 @@ const cli = defineCli({
   flags: {
     drill: { type: "string", gathers: true, value: "SET", help: "run the drill on the named sets, or on every set when none is named" },
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
-    save: { type: "boolean", help: "write the results to src/forms/drill-baseline.json (with a full --drill)" },
+    save: { type: "boolean", help: "write the results to src/forms/drill-baseline.json (with a full --drill); --compare beside it compares with what was just saved" },
+    "save-new": { type: "boolean", help: "add only the sets src/forms/drill-baseline.json lacks (with a full --drill)" },
     compare: { type: "boolean", help: "compare the results with src/forms/drill-baseline.json; exit 1 when one moved (more texts alone is no move)" },
     jobs: { type: "string", value: "N", check: (value) => (/^[1-9]\d*$/.test(value) ? true : "a positive whole number"), help: "with --drill, how many child processes drill the sets (default 4 for a full drill, 1 for named sets)" },
     map: { type: "string", value: "REV", help: "write the map between the inventories of git revision REV and of the working tree" },
@@ -103,7 +107,7 @@ const cli = defineCli({
     worklist: { type: "boolean", help: "with --tag-fragments, list the rules' tags whose fragment has a second reading, on the pages not read yet" },
     apply: { type: "string", value: "FILE", path: true, help: "with --tag-fragments, write the hand tags FILE lists (nothing when a line fails)" },
   },
-  exits: { 0: "the drill ran (and, with --compare, no set's result moved from the baseline, more texts alone being no move), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save wrote no baseline); with --compare, a set's result moved from the baseline; with --apply, a line of the file fails and nothing was written" },
+  exits: { 0: "the drill ran (and, with --compare, no set's result moved from the baseline, more texts alone being no move), the map was written, or the tagger ran", 1: "a set's drill threw (its line says so, the rest still ran, and --save or --save-new wrote no baseline); with --compare, a set's result moved from the baseline; with --apply, a line of the file fails and nothing was written" },
 });
 
 /**
@@ -272,7 +276,7 @@ async function main(): Promise<void> {
   if (flags.jobs !== undefined && drill === undefined) return cli.refuse("--jobs goes with --drill");
   if (flags.out !== undefined && flags.map === undefined) return cli.refuse("--out names where --map writes: give --map REV");
   if (flags.map !== undefined) {
-    if (flags.save || flags.compare) return cli.refuse("--save and --compare go with --drill, not --map");
+    if (flags.save || flags["save-new"] || flags.compare) return cli.refuse("--save, --save-new and --compare go with --drill, not --map");
     return writeMap(flags.map, flags.out);
   }
   if (drill === undefined) return cli.refuse("name a mode: --drill [SET…], --map REV or --tag-fragments (see --help)");
@@ -280,6 +284,8 @@ async function main(): Promise<void> {
   const unknown = sets.filter((set) => !Object.hasOwn(GRAMMAR_SETS, set));
   if (unknown.length) cli.refuse(`no grammar set ${unknown.join(", ")}`);
   if (flags.save && drill.length) cli.refuse("--save writes a full drill's results: name no set");
+  if (flags["save-new"] && drill.length) cli.refuse("--save-new writes from a full drill: name no set");
+  if (flags["save-new"] && flags.save) cli.refuse("--save writes every set, --save-new only the new ones: name one");
   const jobs = Math.min(parseJobs(flags.jobs, drill.length ? 1 : FULL_DRILL_JOBS), sets.length);
   if (jobs > 1) await holdHeavyLock(REPO_ROOT);
   const saved: Record<string, SavedSet> = {};
@@ -314,15 +320,24 @@ async function main(): Promise<void> {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, [...log, summary, ""].join("\n"));
   console.log(`${summary}. Full report: ${tmpRel("logs", ...LOG)}`);
-  if (flags.save && threw) console.log(`wrote no src/forms/drill-baseline.json: ${threw} sets threw, and a baseline without them would pass the next --compare`);
+  const readBaseline = (): Record<string, SavedSet> => (JSON.parse(readFileSync(BASELINE, "utf8")) as { sets: Record<string, SavedSet> }).sets;
+  let added: string[] = [];
+  if ((flags.save || flags["save-new"]) && threw) console.log(`wrote no src/forms/drill-baseline.json: ${threw} sets threw, and a baseline without them would pass the next --compare`);
   else if (flags.save) {
     writeFileSync(BASELINE, `${JSON.stringify({ sets: saved }, null, 2)}\n`);
     console.log("saved src/forms/drill-baseline.json");
   }
+  else if (flags["save-new"]) {
+    const next = withNewSets(existsSync(BASELINE) ? readBaseline() : {}, saved);
+    added = next.added;
+    if (added.length) writeFileSync(BASELINE, `${JSON.stringify({ sets: next.sets }, null, 2)}\n`);
+    console.log(added.length ? `new in src/forms/drill-baseline.json: ${added.join(", ")}` : "src/forms/drill-baseline.json already has every set");
+  }
   if (flags.compare) {
     if (!existsSync(BASELINE)) throw new Error("forms drill: no src/forms/drill-baseline.json to compare with; run --drill --save");
-    const was = (JSON.parse(readFileSync(BASELINE, "utf8")) as { sets: Record<string, SavedSet> }).sets;
-    const named = Object.fromEntries(Object.entries(was).filter(([set]) => sets.includes(set)));
+    // `--save-new` left the old entries alone, so the file still holds what they were; the sets it added are not moves.
+    const named = Object.fromEntries(Object.entries(readBaseline()).filter(([set]) => sets.includes(set) && !added.includes(set)));
+    for (const set of added) delete saved[set];
     const { moved, grown } = compareLines(named, saved);
     if (moved.length) console.log(`against the baseline:\n${moved.map((line) => `  ${line}`).join("\n")}`);
     if (grown.length) console.log(`${grown.length} ${grown.length === 1 ? "set has" : "sets have"} more texts than the baseline, results unchanged`);
