@@ -48,7 +48,7 @@ export class NoRow extends Error {
 }
 
 /** R1-9: a standalone stance join (`thul` with no stance word before it), which leaves the claim untouched. */
-export const standaloneJoin = (f: Frame): boolean => isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", /^joinSeries:(\w+):standalone$/.exec(f.key)?.[1]);
+export const standaloneJoin = (f: Frame): boolean => isMemberJob("parser.JOIN_SERIES", /^joinSeries:(\w+):standalone$/.exec(f.key)?.[1]);
 
 /**
  * A sentence's own term: `text` without its denial, `sign` below 0 when the sentence is denied, and `claim` the

@@ -432,12 +432,12 @@ function arityRows(params: Params): string {
   const items = params["items"]?.map(Number);
   const stage = params["stage"]?.[0];
   const cells = JOIN_ARITY.filter(
-    (c) => (!series || series.includes(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
+    (c) => (!series || series.includes(memberText("parser.JOIN_SERIES", c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
   );
   if (!cells.length) throw new Error("no arity cell matches the block's parameters");
   const english = (c: ArityCell, grid = false) =>
     cell(c.english + (c.shared && stage !== "B" ? `; + SHARED ${c.shared}` : "") + (grid && c.idiom ? " (idiom)" : ""));
-  const word = (c: ArityCell) => memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", c.series, defaultFormInventory()) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory());
+  const word = (c: ArityCell) => memberSpelling("parser.JOIN_SERIES", c.series, defaultFormInventory()) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory());
   if (params["layout"]?.[0] === "grid") {
     const rows = new Map<string, [ArityCell | undefined, ArityCell | undefined]>();
     for (const c of cells) {

@@ -151,7 +151,7 @@ function overlayCodeShape(word: MorphWord, row: OverlayTableRow): MorphWord {
   if (family.kind === "content") return family.roots[0] === stem && word.ending === ending ? word : { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
   // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
-  return withSeries(word, family, memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", stem), ending);
+  return withSeries(word, family, memberOfText("parser.JOIN_SERIES", stem), ending);
 }
 
 /** A join word on another series and ending, or itself when it has both. */
@@ -183,7 +183,7 @@ function isRestrictor(word: MorphWord): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== ROLE.adverb && pos !== ROLE.nextDescriber) return false;
-  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", family.series)) return false;
+  if (!isMemberJob("parser.JOIN_SERIES", family.series)) return false;
   const close = memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(family.series));
 }

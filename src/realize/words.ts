@@ -62,8 +62,8 @@ export function hookValueLabel(labels: HookLabels, series: string | undefined, e
 
 /** A view's series value (`values.series`) as its code; throws on a value that is no series. */
 export function viewSeriesCode(value: string): Code {
-  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", value)) throw new Error(`no series ${value} in the view`);
-  return memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", value);
+  if (!isMemberJob("parser.JOIN_SERIES", value)) throw new Error(`no series ${value} in the view`);
+  return memberCode("parser.JOIN_SERIES", value);
 }
 
 /** A view's hook value (`values.hook`) as its code; throws on a value that is no hook. */

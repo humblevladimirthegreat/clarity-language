@@ -34,7 +34,7 @@ const REHEARSE = "NOTIONAL-rehearse";
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
 const firstAct = (input: KindInput): Series | undefined => {
   const series = input.forces[0]?.values["series"];
-  return series === undefined ? undefined : memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series);
+  return series === undefined ? undefined : memberJob("parser.JOIN_SERIES", series);
 };
 const has = (input: KindInput, key: string): boolean => input.frames.some((frame) => frame.key === key);
 /** A command (`o`) or a prohibition (`u`) as the act you really make. */

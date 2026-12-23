@@ -24,7 +24,7 @@ function edited(edits: readonly LandingEdit[]): FormInventory["sets"] {
 
 describe("landingEdits", () => {
   it("names a traded member's spelling root once, with the members of every set that move with it", () => {
-    const edits = landingEdits({ name: "swap", trade: { "parser.JOIN_SERIES_CONSTRUCTIONS": firstSwap(BASE, "parser.JOIN_SERIES_CONSTRUCTIONS").trade["parser.JOIN_SERIES_CONSTRUCTIONS"]! } }, BASE);
+    const edits = landingEdits({ name: "swap", trade: { "parser.JOIN_SERIES": firstSwap(BASE, "parser.JOIN_SERIES").trade["parser.JOIN_SERIES"]! } }, BASE);
     assert.deepEqual([...new Set(edits.map((e) => `${e.file} ${e.set}`))], ["src/grammar/forms/join-series.ts parser.JOIN_SERIES"]);
     assert.equal(edits.length, 2);
     assert.ok(edits.some((e) => e.moves.some((ref) => ref.startsWith("parser.RANK_SERIES."))));

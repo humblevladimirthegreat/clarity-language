@@ -5,8 +5,8 @@ export const STAND_IN_CONSTRUCTIONS_FORMS = {
   name: "parser.STAND_IN_CONSTRUCTIONS",
   members: [
     { job: "that", same: "parser.JOIN_SERIES.and" },
-    { job: "to", same: "parser.JOIN_SERIES.rank/more" },
-    { job: "whether", same: "parser.JOIN_SERIES.or-exactly-one" },
+    { job: "to", same: "parser.JOIN_SERIES.rankMore" },
+    { job: "whether", same: "parser.JOIN_SERIES.orExactlyOne" },
     { job: "lest", same: "parser.JOIN_SERIES.not" },
   ],
 } satisfies FormTable;

@@ -214,7 +214,7 @@ describe("a trade of three vowel series pairs committed to the tree", () => {
 
   it("spells each join series, bare restrictor, range vowel, number marker and hook from its vowels, so none keeps the old one", () => {
     const series = ["and", "rankMore", "not", "andOr", "anythingBut", "everythingBut"] as const;
-    assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES_CONSTRUCTIONS", job)), ["e", "ue", "ae", "u", "o", "ua"]);
+    assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES", job)), ["e", "ue", "ae", "u", "o", "ua"]);
     assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["el", "ual", "ar", "uer"]);
     assert.deepEqual((["secondEndOut", "bothEndsIn"] as const).map((job) => memberText("parser.SPAN_VOWELS", job)), ["o", "oe"]);
     assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), ["re", "rae", "rue", "ruo"]);

@@ -169,7 +169,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     if (tok.tokenType === NP_JOIN[level]) {
       const ending = (tok.payload as LexWord | undefined)?.ending;
       const series = seriesOfJoin(tok);
-      if (series === undefined || !isMemberIn("parser.BAR_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
+      if (series === undefined || !isMemberIn("parser.BAR_SERIES", "parser.JOIN_SERIES", series) || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
       // The first bar after the fence; a later one follows a bar like any other.
       return fence && !afterBar ? FenceBar : BarPlain;
     }
@@ -693,7 +693,7 @@ function isHookedNounJoin(token: IToken): boolean {
 
 function isRankNounJoin(token: IToken | undefined, inventory: FormInventory): boolean {
   const series = token && seriesOfJoin(token);
-  return !!token && series !== undefined && tokenIs(token, JoinZ, JoinD, JoinB) && isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series);
+  return !!token && series !== undefined && tokenIs(token, JoinZ, JoinD, JoinB) && isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", series);
 }
 
 /** A signed `/h/` number right after the scale an `oe` join shares (comparatives.md § factor). */

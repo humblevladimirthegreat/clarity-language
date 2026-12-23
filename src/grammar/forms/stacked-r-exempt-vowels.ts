@@ -4,8 +4,8 @@ import type { FormTable } from "../types.js";
 export const STACKED_R_EXEMPT_VOWELS_FORMS = {
   name: "parser.STACKED_R_EXEMPT_VOWELS",
   members: [
-    { job: "inOrder", same: "parser.JOIN_SERIES.in-order" },
-    { job: "andOr", same: "parser.JOIN_SERIES.and/or" },
-    { job: "anythingBut", same: "parser.JOIN_SERIES.anything-but" },
+    { job: "inOrder", same: "parser.JOIN_SERIES.inOrder" },
+    { job: "andOr", same: "parser.JOIN_SERIES.andOr" },
+    { job: "anythingBut", same: "parser.JOIN_SERIES.anythingBut" },
   ],
 } satisfies FormTable;

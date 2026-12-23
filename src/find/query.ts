@@ -246,7 +246,7 @@ export function seriesValue(word: LexWord): string | undefined {
  */
 export function seriesLetters(series: string): string {
   // fallback: a parser from before the series were read by job (`find --from`) holds the series' letters
-  return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, defaultFormInventory()) : series; // default inventory: a query names a series by the tree's letters
+  return isMemberJob("parser.JOIN_SERIES", series) ? memberSpelling("parser.JOIN_SERIES", series, defaultFormInventory()) : series; // default inventory: a query names a series by the tree's letters
 }
 
 export function pointerValue(word: LexWord): string | undefined {

@@ -26,7 +26,7 @@ function trade(members: { job: string; parts: string[] }[], pairs: readonly (rea
 }
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
-trade(JOIN_SERIES_FORMS.members, [["and", "or-exactly-one"], ["rank/more", "rank/less"], ["everything-but", "anything-but"]], ["open", "front", "back", "closeBack", "closeOpen", "closeFront"]);
+trade(JOIN_SERIES_FORMS.members, [["and", "orExactlyOne"], ["rankMore", "rankLess"], ["everythingBut", "anythingBut"]], ["open", "front", "back", "closeBack", "closeOpen", "closeFront"]);
 const VOWEL_TRADE: Readonly<Record<string, string>> = { open: "front", front: "open", back: "closeBack", closeBack: "back", closeOpen: "closeFront", closeFront: "closeOpen" };
 for (const member of TIME_JOINS_FORMS.members as { job: string; parts: string[] }[]) {
   const vowels = member.parts[0]!.slice("form.vowelSeries.".length);
@@ -203,8 +203,8 @@ const CASES = [
 
 describe("a trade of three join series pairs committed to the tree", () => {
   it("spells each traded series and reads each spelling back as its job", () => {
-    assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map((series) => memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series)), ["e", "a", "uo", "o", "ue", "ua"]);
-    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", code)), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
+    assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map((series) => memberText("parser.JOIN_SERIES", series)), ["e", "a", "uo", "o", "ue", "ua"]);
+    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => memberOfText("parser.JOIN_SERIES", code)), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
   });
 
   for (const { text, ...expected } of CASES) {

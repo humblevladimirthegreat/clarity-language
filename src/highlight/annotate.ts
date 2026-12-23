@@ -105,7 +105,7 @@ class Annotator {
   /** A join's series as the inventory spells it (`a` in `zal`), which sets the hue; none on a list with no series. */
   series(values: Readonly<Record<string, string | undefined>>): string {
     const series = values["series"];
-    return series === undefined ? "" : memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series), this.inventory);
+    return series === undefined ? "" : memberSpelling("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", series), this.inventory);
   }
 
   stretch(first: number, last: number): Stretch {

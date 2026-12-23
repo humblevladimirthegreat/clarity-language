@@ -99,7 +99,7 @@ export function hostedNewMember(frame: MeaningFrame, places: HostedTerms): Meani
 /** A list that brings in a new member (joins.md#everything-ua): an `a`-series list, or a one-vowel join's `-r` list. */
 function memberList(list: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const series = list.values["series"];
-  return series === SERIES.and || (list.values["ending"] === ENDING.resume && series !== undefined && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && ONE_VOWEL_SERIES.has(series));
+  return series === SERIES.and || (list.values["ending"] === ENDING.resume && series !== undefined && isMemberJob("parser.JOIN_SERIES", series) && ONE_VOWEL_SERIES.has(series));
 }
 
 /** The series a join word writes with one vowel: *and*, *rank more*, *not*, *or exactly one*. */

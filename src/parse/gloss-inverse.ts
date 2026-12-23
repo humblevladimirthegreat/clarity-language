@@ -48,7 +48,7 @@ const INDEX_SERIES: readonly Series[] = [SERIES.and, SERIES.rankMore, SERIES.orE
 /** Every ending a join word takes: the word endings less the name instance. */
 const joinEndings = (): Ending[] => memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").filter((ending) => ending !== ENDING.nameInstance);
 /** A join series, as one part of a built word. */
-const seriesPart = (series: Series): BuiltPart => codePart("series", memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", series));
+const seriesPart = (series: Series): BuiltPart => codePart("series", memberCode("parser.JOIN_SERIES", series));
 const CONTEXTS: MorphGlossContext[] = [
   {},
   { hookJob: "extraNoun" },

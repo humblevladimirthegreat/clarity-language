@@ -4,7 +4,7 @@ import type { FormTable } from "../types.js";
 export const BINDER_SERIES_FORMS = {
   name: "parser.BINDER_SERIES",
   members: [
-    { job: "everythingBut", same: "parser.JOIN_SERIES.everything-but" },
-    { job: "rankLess", same: "parser.JOIN_SERIES.rank/less" },
+    { job: "everythingBut", same: "parser.JOIN_SERIES.everythingBut" },
+    { job: "rankLess", same: "parser.JOIN_SERIES.rankLess" },
   ],
 } satisfies FormTable;

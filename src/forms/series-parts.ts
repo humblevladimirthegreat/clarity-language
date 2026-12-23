@@ -41,9 +41,9 @@ export function isPartsSet(set: string): set is PartsSet {
 const partsBySpelling = perInventory((inventory): ReadonlyMap<string, SeriesParts> => {
   const act = memberSpelling("form.roleLetter", ROLE.act, inventory);
   return new Map(
-    memberJobs("parser.JOIN_SERIES_CONSTRUCTIONS").flatMap((series) =>
+    memberJobs("parser.JOIN_SERIES").flatMap((series) =>
       CLOSED_ENDINGS.flatMap((ending) => {
-        const sense = `${memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}`;
+        const sense = `${memberSpelling("parser.JOIN_SERIES", series, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}`;
         return [[sense, { series, ending }], [`${act}${sense}`, { series, ending }]] as const;
       }),
     ),
@@ -52,7 +52,7 @@ const partsBySpelling = perInventory((inventory): ReadonlyMap<string, SeriesPart
 
 /** The join series made of `vowels`, by job: the one whose member of `parser.JOIN_SERIES` names them. */
 function seriesOfVowels(vowels: MemberJob<"form.vowelSeries">): Series {
-  const found = memberJobs("parser.JOIN_SERIES_CONSTRUCTIONS").find((series) => memberPart("parser.JOIN_SERIES_CONSTRUCTIONS", series, "form.vowelSeries") === vowels);
+  const found = memberJobs("parser.JOIN_SERIES").find((series) => memberPart("parser.JOIN_SERIES", series, "form.vowelSeries") === vowels);
   invariant(found, () => `no join series is made of the vowels ${vowels}`);
   return found;
 }
@@ -130,5 +130,5 @@ export function memberStemParts(set: string, job: string): StemParts {
 
 /** A series set's jobs by series (`parser.STAND_IN_CONSTRUCTIONS`: `and` → `that`), whose members name theirs by `same`; throws on one that names none. */
 export function jobsBySeries<S extends JobSet>(set: S): ReadonlyMap<Series, MemberJob<S>> {
-  return new Map(memberJobs(set).map((job) => [memberOfCode("parser.JOIN_SERIES_CONSTRUCTIONS", memberCode(set, job)), job]));
+  return new Map(memberJobs(set).map((job) => [memberOfCode("parser.JOIN_SERIES", memberCode(set, job)), job]));
 }

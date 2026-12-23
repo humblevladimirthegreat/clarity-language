@@ -758,7 +758,7 @@ export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   for (const list of reading.stanceLists ?? []) {
     const value = list.values["series"];
     invariant(value !== undefined, () => `stance list \`${list.key}\` has no join series`);
-    invariant(isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", value), () => `stance list with unknown join series \`${value}\``);
+    invariant(isMemberJob("parser.JOIN_SERIES", value), () => `stance list with unknown join series \`${value}\``);
     const series = value;
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";

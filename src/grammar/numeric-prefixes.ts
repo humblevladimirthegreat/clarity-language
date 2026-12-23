@@ -192,7 +192,7 @@ export const grammar = {
           { name: "PoS", set: "form.roleLetter" },
           { name: "NUM", body: {} },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam", "approximateSeam"] },
-          { name: "join", set: "parser.JOIN_SERIES", notJobs: ["and", "rank/more", "not", "or-exactly-one"] },
+          { name: "join", set: "parser.JOIN_SERIES", notJobs: ["and", "rankMore", "not", "orExactlyOne"] },
           { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
           { optional: { name: "plural", set: "form.pluralMark" } },
         ],

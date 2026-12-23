@@ -310,7 +310,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const shown = (term: Term): string => {
       if (term.kind !== "list") return word(term);
       let tree = "";
-      for (const part of term.parts) tree = `${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", part.values!["series"]!))}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", part.values!["ending"] as Ending)}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
+      for (const part of term.parts) tree = `${memberText("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", part.values!["series"]!))}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", part.values!["ending"] as Ending)}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
       return tree;
     };
     /** A reading's predicates and place landmarks, and the `/ɡ/` words its subject list's members share. */

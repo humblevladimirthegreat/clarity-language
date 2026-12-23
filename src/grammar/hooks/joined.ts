@@ -222,7 +222,7 @@ export const grammar = {
           { name: "ROOT", root: true },
           { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
           { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
-          { name: "JOIN", set: "parser.JOIN_SERIES", notJobs: ["and", "rank/more", "not", "or-exactly-one"] },
+          { name: "JOIN", set: "parser.JOIN_SERIES", notJobs: ["and", "rankMore", "not", "orExactlyOne"] },
           { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] },
           { optional: { name: "plural", set: "form.pluralMark" } },
         ],

@@ -251,7 +251,7 @@ export function wordParts(word: MorphWord): WordPart[] {
         layout.take("hook", writtenHookForm(firstMemberText(HOOK_MEMBER_SETS, family.hook)), firstMemberText(HOOK_MEMBER_SETS, family.hook));
         layout.take("seam", "x");
       }
-      layout.take("series", memberText("parser.JOIN_SERIES_CONSTRUCTIONS", family.series));
+      layout.take("series", memberText("parser.JOIN_SERIES", family.series));
       layout.tail(word);
       break;
     case "tag":

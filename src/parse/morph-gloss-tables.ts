@@ -105,7 +105,7 @@ export const JOIN_JOB_STANDALONE_GLOSS: Readonly<Record<string, string>> = {
 
 /** A series' standalone reading, or undefined for a series with none. */
 export function standaloneJoinGloss(series: Series): string | undefined {
-  const job = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? jobOfCodeIn("parser.JOIN_JOB_STANDALONE", memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", series)) : undefined;
+  const job = isMemberJob("parser.JOIN_SERIES", series) ? jobOfCodeIn("parser.JOIN_JOB_STANDALONE", memberCode("parser.JOIN_SERIES", series)) : undefined;
   return job === undefined ? undefined : JOIN_JOB_STANDALONE_GLOSS[job];
 }
 

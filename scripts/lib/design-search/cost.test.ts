@@ -93,8 +93,8 @@ describe("design-search cost", () => {
       const engines = movedSets(inventory, movedFormInventory(inventory, set, moves, "swap", wordsMovedWith(set, moves, inventory)));
       assert.deepEqual(movedSets(inventory, applyCandidate(base, { name: set, trade }).inventory), engines, set);
     }
-    const joins = applyCandidate(base, { name: "and and more", trade: { "parser.JOIN_SERIES_CONSTRUCTIONS": { and: "o", rankMore: "a" } } });
-    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["form.forceVowel", ...["BAR_SERIES", "JOIN_JOB_STANDALONE", "JOIN_SERIES", "JOIN_SERIES_CONSTRUCTIONS", "RANK_SERIES", "SCALE_SERIES", "SEQUENCE_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`)]);
+    const joins = applyCandidate(base, { name: "and and more", trade: { "parser.JOIN_SERIES": { and: "o", rankMore: "a" } } });
+    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["form.forceVowel", ...["BAR_SERIES", "JOIN_JOB_STANDALONE", "JOIN_SERIES", "RANK_SERIES", "SCALE_SERIES", "SEQUENCE_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`)]);
   });
 
   it("moves two traded sets that name one member once, and refuses a trade that spells it two ways", () => {

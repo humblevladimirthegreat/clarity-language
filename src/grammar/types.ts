@@ -1357,10 +1357,11 @@ export type ArityCell = {
  * no member owns in single quotes (`"'elaze'"`). A member made of parts is spelled by joining them, so it follows a
  * trade of any of them, and it has a code of its own, also when it has one part. With `part: "rootEnding"` the member is
  * the root and the ending of the closed word `same` names (`xahom`: `aho` and **-m**), the parts after the role letter in
- * that word's parse, so its data file stays the one place that spells it. `src/forms/tables.ts` resolves members to
- * spellings.
+ * that word's parse, so its data file stays the one place that spells it. With `written` the member has a written twin
+ * too, the member of a `written` table with the same job (`"form.writtenMarker.plus"` beside `"form.numberMarker.plus"`):
+ * the set holds both spellings, and an inventory the spoken one. `src/forms/tables.ts` resolves members to spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding" } | { job: string; parts: readonly string[] };
+export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding"; written?: string } | { job: string; parts: readonly string[] };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

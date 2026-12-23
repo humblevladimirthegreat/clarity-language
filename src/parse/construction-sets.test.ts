@@ -27,7 +27,7 @@ describe("construction sets", () => {
   });
 
   it("maps each series to a member of its group", () => {
-    const series = memberJobs("parser.JOIN_SERIES_CONSTRUCTIONS") as readonly string[];
+    const series = memberJobs("parser.JOIN_SERIES") as readonly string[];
     const strays = (group: Record<string, string>, members: readonly string[]) =>
       Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
     assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);

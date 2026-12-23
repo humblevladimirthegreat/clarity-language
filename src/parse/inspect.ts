@@ -26,7 +26,7 @@ import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 import { frontOf, frontSpelling } from "../forms/leaf-front.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
-const spellSeries = (series: Series): string => memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+const spellSeries = (series: Series): string => memberSpelling("parser.JOIN_SERIES", series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
 /** A role and an ending as a word card shows them. */
 const shownRole = (role: Pos): string => memberSpelling("form.roleLetter", role, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
 const shownEnding = (ending: Ending): string => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it

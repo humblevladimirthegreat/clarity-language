@@ -86,7 +86,7 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
-      return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
+      return isMemberJob("parser.JOIN_SERIES", v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
     case "ability":
       return vowelLabel(ABILITY_STANCE, seamVowelOf(frame, "stanceVowel"))?.split("-")[0];
     case "sake":

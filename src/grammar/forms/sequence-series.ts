@@ -5,9 +5,9 @@ export const SEQUENCE_SERIES_FORMS = {
   name: "parser.SEQUENCE_SERIES",
   members: [
     { job: "and", same: "parser.JOIN_SERIES.and" },
-    { job: "orExactlyOne", same: "parser.JOIN_SERIES.or-exactly-one" },
+    { job: "orExactlyOne", same: "parser.JOIN_SERIES.orExactlyOne" },
     { job: "not", same: "parser.JOIN_SERIES.not" },
-    { job: "andOr", same: "parser.JOIN_SERIES.and/or" },
-    { job: "rankLess", same: "parser.JOIN_SERIES.rank/less" },
+    { job: "andOr", same: "parser.JOIN_SERIES.andOr" },
+    { job: "rankLess", same: "parser.JOIN_SERIES.rankLess" },
   ],
 } satisfies FormTable;

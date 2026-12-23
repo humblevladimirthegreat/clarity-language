@@ -366,7 +366,7 @@ export class Translator {
         const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
         // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series' code (`a`, `ao`).
-        return t.named ? `sa(${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", t.named))},${content})` : content;
+        return t.named ? `sa(${memberText("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", t.named))},${content})` : content;
       }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;

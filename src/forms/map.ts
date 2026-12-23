@@ -53,7 +53,7 @@ function literalValue(node: ts.Expression, where: (node: ts.Node) => string): un
   throw new Error(`forms map: ${where(node)} is no literal (${ts.SyntaxKind[node.kind]})`);
 }
 
-/** A member as a form table writes it, checked: a job and a form, a job and a `same` with an optional `part`, or a job and its `parts`. */
+/** A member as a form table writes it, checked: a job and a form, a job and a `same` with an optional `part` or `written` twin, or a job and its `parts`. */
 function checkedMember(value: unknown, path: string): FormMember {
   const member = value as Record<string, unknown>;
   const keys = Object.keys(member);
@@ -61,9 +61,9 @@ function checkedMember(value: unknown, path: string): FormMember {
   const partsShape = keys.length === 2 && Array.isArray(parts) && parts.length > 0 && parts.every((part) => typeof part === "string");
   const strings = Object.entries(member).every(([key, field]) => typeof field === "string" || (partsShape && key === "parts"));
   const formShape = keys.length === 2 && "form" in member;
-  const sameShape = "same" in member && keys.every((key) => ["job", "same", "part"].includes(key)) && (member["part"] === undefined || member["part"] === "rootEnding");
+  const sameShape = "same" in member && keys.every((key) => ["job", "same", "part", "written"].includes(key)) && (member["part"] === undefined || member["part"] === "rootEnding");
   if (!strings || typeof member["job"] !== "string" || !(formShape || sameShape || partsShape)) {
-    throw new Error(`forms map: ${path}: member ${JSON.stringify(value)} is none of { job, form }, { job, same, part? } and { job, parts }`);
+    throw new Error(`forms map: ${path}: member ${JSON.stringify(value)} is none of { job, form }, { job, same, part?, written? } and { job, parts }`);
   }
   return member as FormMember;
 }

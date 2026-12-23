@@ -26,7 +26,7 @@ describe("translate: a written statement act word (row 52)", () => {
       const t = program(`${act} zazozon vowurol.`);
       assert.deepEqual(t.left, [], act);
       assert.equal(t.program, bare.program, act);
-      assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key} ${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", n.frame.values!["series"]!))}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", n.frame.values!["ending"] as Ending)}`), [`t:0.0 edge:force ${act.slice(1)}`]);
+      assert.deepEqual(t.notes.map((n) => `${n.reading} ${n.frame.key} ${memberText("parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", n.frame.values!["series"]!))}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", n.frame.values!["ending"] as Ending)}`), [`t:0.0 edge:force ${act.slice(1)}`]);
     }
     assert.equal(await ask(["yal zazozon vowurol."], "yel zazozon vowurol."), "yes");
   });

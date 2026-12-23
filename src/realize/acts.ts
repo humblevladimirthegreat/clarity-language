@@ -26,7 +26,7 @@ const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** The act or polar word whose series and ending (series-parts.ts) are the view's, by set and job; undefined for parts none has. */
 function actOfParts(series: string | undefined, ending: string | undefined): { set: string; job: string } | undefined {
-  return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsJob(series, ending) : undefined;
+  return isMemberJob("parser.JOIN_SERIES", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsJob(series, ending) : undefined;
 }
 
 /**
@@ -34,12 +34,12 @@ function actOfParts(series: string | undefined, ending: string | undefined): { s
  * code (`yel`), a closed word, from the gloss index's closed forms; undefined for parts none has.
  */
 function actLeaf(series: string | undefined, ending: string | undefined, tables: ClassifyTables): string | undefined {
-  const code = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsCode(series, ending) : undefined;
+  const code = isMemberJob("parser.JOIN_SERIES", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsCode(series, ending) : undefined;
   return code && closedGloss([codePart("root", code)], tables);
 }
 
 /** A view's series as a gap's detail shows it: its code letters, or the value as it is when it is no series. */
-const seriesShown = (series: string | undefined): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series) : (series ?? "?"));
+const seriesShown = (series: string | undefined): string => (isMemberJob("parser.JOIN_SERIES", series) ? memberText("parser.JOIN_SERIES", series) : (series ?? "?"));
 
 /**
  * An act word (speech-moves.md#speech-act-beginner, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now): `y`,

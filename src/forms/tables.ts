@@ -27,7 +27,6 @@ import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constr
 import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
 import { JOIN_BY_POS_FORMS } from "../grammar/forms/join-by-pos.js";
 import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
-import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
 import { KIND_SERIES_FORMS } from "../grammar/forms/kind-series.js";
 import { LINKER_ENGLISH_FORMS } from "../grammar/forms/linker-english.js";
@@ -101,7 +100,6 @@ export const FORM_TABLES: readonly FormTable[] = [
   BINDER_SERIES_FORMS,
   SEQUENCE_SERIES_FORMS,
   STACKED_R_EXEMPT_VOWELS_FORMS,
-  JOIN_SERIES_CONSTRUCTIONS_FORMS,
   STAND_IN_CONSTRUCTIONS_FORMS,
   POINT_BACK_HOOKS_FORMS,
   TIME_HOOKS_FORMS,
@@ -218,9 +216,24 @@ export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, see
   return member.part === undefined ? whole : whole.slice(roleLetterOf(whole, tableForms("form.roleLetter", data, tables)).form.length);
 }
 
-/** A table's spellings, in its order. */
+/**
+ * The spelling of a member's written twin (`written`); undefined for a member that names none. Throws on a twin that is
+ * no member of a `written` table, or has another job than the member: a written member writes the spoken form of its job.
+ */
+export function writtenTwin(member: FormMember): string | undefined {
+  if (!("same" in member) || member.written === undefined) return undefined;
+  const [set, job] = splitRef(member.written);
+  if (!TABLE_BY_NAME.get(set)?.written) throw new Error(`form tables: the written twin ${member.written} of ${member.job} is in no written table`);
+  if (job !== member.job) throw new Error(`form tables: the written twin ${member.written} of ${member.job} has another job`);
+  return formOf(member.written);
+}
+
+/** A table's spellings, in its order, each member's written twin after it ({@link writtenTwin}). */
 export function formsOf(table: FormTable, data: DataForms = DATA_FORMS): string[] {
-  return table.members.map((member) => memberForm(member, data));
+  return table.members.flatMap((member) => {
+    const twin = writtenTwin(member);
+    return twin === undefined ? [memberForm(member, data)] : [memberForm(member, data), twin];
+  });
 }
 
 /** A table's spelling by job, in its order. */

@@ -335,7 +335,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
  */
 export function isStandaloneJoin(frame: MeaningFrame): boolean {
   if (frame.family === "polarity") return frame.key === "joinSeries:not:standalone";
-  return frame.family === "stance" && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", /^joinSeries:(\w+):standalone$/.exec(frame.key)?.[1]);
+  return frame.family === "stance" && isMemberJob("parser.JOIN_SERIES", /^joinSeries:(\w+):standalone$/.exec(frame.key)?.[1]);
 }
 
 /**
