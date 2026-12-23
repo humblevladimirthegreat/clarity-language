@@ -157411,5 +157411,403 @@
       "id": "build-jobs-seed-lookahead",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T19:40:03.974Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8078,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:25.297Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-reading-rulings",
+      "kind": "phase-started",
+      "session": "adfbeca8-66a0-4f71-9fef-68c37d17be75"
+    },
+    "seq": 8079,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:34.554Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.95
+      },
+      "finished": "2",
+      "id": "solver-reading-rulings",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 5.95
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.95
+      }
+    },
+    "seq": 8080,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:35.674Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-23T19:51:35.658Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8081,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:36.702Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:51:36.691Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "taken-up"
+    },
+    "seq": 8082,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:39.084Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8083,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:40.543Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-reading-rulings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 8084,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:51:40.562Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "run-started"
+    },
+    "seq": 8085,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:42.993Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "phase-started",
+      "session": "edf8857f-80ae-4b57-a10d-d3e6a5b4cd3c"
+    },
+    "seq": 8086,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:44.947Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.58
+      },
+      "finished": "1",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 0.58
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.58
+      }
+    },
+    "seq": 8087,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.218Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "finishing"
+    },
+    "seq": 8088,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.314Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:55:45.291Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "step-begun",
+      "main": "154a1b83c078b189e8b59dadd64ce79d973bf18b",
+      "step": "retro",
+      "tip": "e60aeffe18b13e7b628ccc2dfad0bdea7517efd8"
+    },
+    "seq": 8089,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.383Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 8090,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.462Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:55:45.426Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "step-begun",
+      "main": "154a1b83c078b189e8b59dadd64ce79d973bf18b",
+      "step": "rebase",
+      "tip": "e60aeffe18b13e7b628ccc2dfad0bdea7517efd8"
+    },
+    "seq": 8091,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.757Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:55:45.738Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "step-begun",
+      "main": "154a1b83c078b189e8b59dadd64ce79d973bf18b",
+      "step": "merge",
+      "tip": "8e3b722ce25b3e48200a8eaa6ec0e6fd234d2d8b"
+    },
+    "seq": 8092,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:45.998Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:55:45.968Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "step-begun",
+      "main": "ae348a5194a74365389d9fa7786f111267e1b482",
+      "step": "fold",
+      "tip": "8e3b722ce25b3e48200a8eaa6ec0e6fd234d2d8b"
+    },
+    "seq": 8093,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:46.670Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:55:46.654Z",
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "step-begun",
+      "main": "ae348a5194a74365389d9fa7786f111267e1b482",
+      "step": "cleanup",
+      "tip": "8e3b722ce25b3e48200a8eaa6ec0e6fd234d2d8b"
+    },
+    "seq": 8094,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:55:47.161Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 3,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 5,
+        "lines_modified": 5,
+        "lines_removed": 5
+      },
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "done"
+    },
+    "seq": 8095,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
   }
 ]
