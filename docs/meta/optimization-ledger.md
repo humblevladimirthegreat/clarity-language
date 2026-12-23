@@ -6064,3 +6064,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/` or `bash /outline -- --prose/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-142 Warn a call that joins an edit script to its check with `;`
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `b959c9068`, `tips-from_design-search-whole-inventory.md` #1
+- **Cause:** in `design-search-whole-inventory` P1's call 34 ran `python3 …/c2d.py; npm run -s typecheck | grep moves; (time npm run -s design-search …)`: the script's assert failed at once and wrote nothing, the `;` let an unlimited search run on the old code, and the traceback came back only at the 600 s Bash timeout (10.4 critical-path minutes)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a warning may test a Bash command's text, `command`; the `script-then-check` warning, once per context), `scripts/hooks/procedure-at-edit.test.ts`, `docs/meta/procedures/queues.md` (*The edit-time hook* names the new key)
+- **Expected:** up to about 10 critical-path minutes per run where an edit script fails in front of a long check
+- **Watch:** phase owners that run a `python3` script file and then an `npm` or `npx` command after a `;`: whether, after the warning, they join later edit scripts to their checks with `&&` and put a `timeout` on the first run of a search or solver they just changed
+- **Harm:** the warning on a script that edits nothing, followed by reworked calls, or a needed check skipped because `&&` stopped it after a script that exits non-zero on purpose
+- **Probe:** `phase-owner: bash /python3 \S+\.py;[^\n]*\b(npm|npx) /`
+- **Status:** trial
+- **Runs:**
