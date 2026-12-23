@@ -144668,5 +144668,192 @@
       "id": "wizard-log",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T08:09:55.565Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "merge-waited",
+      "ms": 162606
+    },
+    "seq": 7476,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:57.049Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:09:57.037Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "693dfd62f442ef6ba59d0b6b4960c9d535fbb6be",
+      "step": "rebase",
+      "tip": "532689dde766846c6a5d50c1cc0324dea118490c"
+    },
+    "seq": 7477,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:09:58.606Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:09:58.594Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "693dfd62f442ef6ba59d0b6b4960c9d535fbb6be",
+      "step": "verify",
+      "tip": "58e017c77ea49a23903f38e704addb2b519b56e6"
+    },
+    "seq": 7478,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:12:38.161Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7479,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:12:38.220Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:12:38.208Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "693dfd62f442ef6ba59d0b6b4960c9d535fbb6be",
+      "step": "merge",
+      "tip": "58e017c77ea49a23903f38e704addb2b519b56e6"
+    },
+    "seq": 7480,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:12:38.397Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:12:38.386Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "f1ea048ab4c64dd86e93507c713ac84599cdd3e2",
+      "step": "fold",
+      "tip": "58e017c77ea49a23903f38e704addb2b519b56e6"
+    },
+    "seq": 7481,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:12:38.843Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T08:12:38.832Z",
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "step-begun",
+      "main": "f1ea048ab4c64dd86e93507c713ac84599cdd3e2",
+      "step": "cleanup",
+      "tip": "58e017c77ea49a23903f38e704addb2b519b56e6"
+    },
+    "seq": 7482,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T08:12:39.229Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 60,
+            "moved": 2,
+            "removed": 44
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 33,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 95,
+        "lines_modified": 18,
+        "lines_removed": 48
+      },
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "done"
+    },
+    "seq": 7483,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
   }
 ]
