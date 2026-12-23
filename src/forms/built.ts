@@ -86,7 +86,7 @@ export function textParts(text: string): BuiltWord {
   const parts = stemParts(text, defaultFormInventory());
   if (!parts) return [part("root", text)];
   const { stem } = parts;
-  const series = /^[aeiou]+$/.test(stem) ? codeOfText("parser.JOIN_SERIES_CONSTRUCTIONS", stem) : undefined;
+  const series = /^[aeiou]+$/.test(stem) ? codeOfText("parser.JOIN_SERIES", stem) : undefined;
   const front = series ? codePart("series", series) : part(/^[aeiou]+$/.test(stem) ? "series" : "root", stem);
   return built(front, endingPart(parts.ending), parts.plural ? PLURAL : []);
 }

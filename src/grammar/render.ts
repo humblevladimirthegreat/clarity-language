@@ -349,7 +349,7 @@ export function slotForms(slot: Slot, inventory: Inventory, english: readonly Me
     return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) {
-    const form = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", slot.root) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", slot.root) : slot.root;
+    const form = isMemberJob("parser.JOIN_SERIES", slot.root) ? memberText("parser.JOIN_SERIES", slot.root) : slot.root;
     return [{ set: "", entries: [{ member: form, form, english: "" }] }];
   }
   return [];

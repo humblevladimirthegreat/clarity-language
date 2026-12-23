@@ -254,7 +254,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   const { family } = parsed;
   let stanceEnding = false;
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
-  else if (family.kind === "joinMarker") lines.push(...seriesLines(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", family.series), pos));
+  else if (family.kind === "joinMarker") lines.push(...seriesLines(memberText("parser.JOIN_SERIES", family.series), pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
     const vowels = firstMemberText(HOOK_MEMBER_SETS, family.members).slice(0, -memberText("parser.WORD_ENDING_CONSTRUCTIONS", parsed.ending).length);
     if (context.pointBack && parsed.ending === ENDING.resume) {

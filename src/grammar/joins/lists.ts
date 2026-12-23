@@ -1,7 +1,7 @@
 // The rows of joins.md, And-lists to Negation (JN1): what the engines do today.
 //
 // Five groups. The set row over `parser.JOIN_SERIES` gives one row per join series (`join.and` … `join.rankLess`, the ten
-// `JOIN_SERIES_CONSTRUCTIONS` ids, five of them taught on rank-joins.md and set-joins.md); its members' readings differ
+// `JOIN_SERIES` ids, five of them taught on rank-joins.md and set-joins.md); its members' readings differ
 // (a structure key, a polarity frame, a binder frame), so each member's class key is a class row of its own in the file
 // of the page that teaches it (`joinSeries.and`, `.e`, `.u` here). The join word rows say what a join token is. The list
 // shape rows are the parser's phrase lists (np-rules.ts, vp-rules.ts, modifier-rules.ts): items, then the join at the

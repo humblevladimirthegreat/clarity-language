@@ -29,7 +29,7 @@ This page lists the English names the grammar pages use. Each entry gives a shor
 This is not a dictionary of roots. For word senses, use the [Lexicon](lexicon.md).
 
 ## Closed labels
-<!-- Agent summary: Closed sets, spelled as the lessons print them: SMALLCAPS mood labels, each on the letter its teaching page gives it (stance `/th/`: the channels, MAY, PLAN, WANT; adverb `/h/`: ability, the say words, ATTEMPT, FORMER, RESIDUE; feeling urges and durations: part of a feeling word on `/th/`, `/ɡ/` or `/w/`, and the HELD and SETTLED examples are `/w/` words; quasi `-e-xROOT` ≠ NOTIONAL), join-vowel names (`a`{data-form=parser.JOIN_SERIES.and} additive, `o`{data-form=parser.JOIN_SERIES.rank/more} rank, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} choice, `u`{data-form=parser.JOIN_SERIES.not} negation, + stacks), number marker identities (`+` / `-` scalar, `#` ordinal, `#-` end-relative ordinal, `_` digit-string). -->
+<!-- Agent summary: Closed sets, spelled as the lessons print them: SMALLCAPS mood labels, each on the letter its teaching page gives it (stance `/th/`: the channels, MAY, PLAN, WANT; adverb `/h/`: ability, the say words, ATTEMPT, FORMER, RESIDUE; feeling urges and durations: part of a feeling word on `/th/`, `/ɡ/` or `/w/`, and the HELD and SETTLED examples are `/w/` words; quasi `-e-xROOT` ≠ NOTIONAL), join-vowel names (`a`{data-form=parser.JOIN_SERIES.and} additive, `o`{data-form=parser.JOIN_SERIES.rankMore} rank, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} choice, `u`{data-form=parser.JOIN_SERIES.not} negation, + stacks), number marker identities (`+` / `-` scalar, `#` ordinal, `#-` end-relative ordinal, `_` digit-string). -->
 
 These tables list the labels in small capitals and the series names, spelled as the lessons print them.
 
@@ -94,15 +94,15 @@ The English names for the vowels of set and rank joins ([joins](/joins)):
 | Name | Vowel | Gloss |
 |------|-------|--------|
 | additive | `a`{data-form=parser.JOIN_SERIES.and} | *and* (inventory) |
-| rank | `o`{data-form=parser.JOIN_SERIES.rank/more} | earlier outranks later |
+| rank | `o`{data-form=parser.JOIN_SERIES.rankMore} | earlier outranks later |
 | route | **ao** | ordered path: first item is the start, not the top |
 | negation | `u`{data-form=parser.JOIN_SERIES.not} | *not* / *none of* / standalone *no* |
-| counteradditive | `ua`{data-form=parser.JOIN_SERIES.everything-but} | *everything but* |
+| counteradditive | `ua`{data-form=parser.JOIN_SERIES.everythingBut} | *everything but* |
 | counterrank | **uo** | rank reversal |
-| choice | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | exclusive *or* |
+| choice | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | exclusive *or* |
 | cochoice | **ae** | inclusive *and/or* |
-| corank | `oe`{data-form=parser.JOIN_SERIES.equal-rank} | equal rank / tie |
-| counterchoice | `ue`{data-form=parser.JOIN_SERIES.anything-but} | *anything but* |
+| corank | `oe`{data-form=parser.JOIN_SERIES.equalRank} | equal rank / tie |
+| counterchoice | `ue`{data-form=parser.JOIN_SERIES.anythingBut} | *anything but* |
 
 ### Number marker identities
 
@@ -302,7 +302,7 @@ Speech act `yol` / `yom` / `yul` / `yum`.
 
 ### Comparative / superlative / equative
 
-A rank join plus a SHARED **scale** (`/ɡ/` quality or `/h/` manner). A single-item rank join is the superlative, and `oe`{data-form=parser.JOIN_SERIES.equal-rank} is the equative.
+A rank join plus a SHARED **scale** (`/ɡ/` quality or `/h/` manner). A single-item rank join is the superlative, and `oe`{data-form=parser.JOIN_SERIES.equalRank} is the equative.
 
 [Comparatives](/comparatives)
 
@@ -406,7 +406,7 @@ A memory aid that points from a root-tail kind to a letter job. No rule of the g
 
 ### Empty-allowed
 
-Plain `o`{data-form=parser.JOIN_SERIES.rank/more} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: *or none*.
+Plain `o`{data-form=parser.JOIN_SERIES.rankMore} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: *or none*.
 
 [Joins](/joins#empty-allowed-om)
 
@@ -434,7 +434,7 @@ Reason for the *could be* (**MAY**), not a *because* about the world (`thahum`).
 
 ### Equative
 
-Join vowel `oe`{data-form=parser.JOIN_SERIES.equal-rank} with a SHARED scale means *as ADJ as*.
+Join vowel `oe`{data-form=parser.JOIN_SERIES.equalRank} with a SHARED scale means *as ADJ as*.
 
 [Comparatives](/comparatives#equatives)
 
@@ -606,7 +606,7 @@ The clause says what a mind means to do, or that someone tries, not that the eve
 
 ### Invert
 
-Join stacks `ua`{data-form=parser.JOIN_SERIES.everything-but} / `uo`{data-form=parser.JOIN_SERIES.rank/less} / `ue`{data-form=parser.JOIN_SERIES.anything-but}.
+Join stacks `ua`{data-form=parser.JOIN_SERIES.everythingBut} / `uo`{data-form=parser.JOIN_SERIES.rankLess} / `ue`{data-form=parser.JOIN_SERIES.anythingBut}.
 
 [Rank joins](/rank-joins#invert-u-stacks)
 
@@ -624,7 +624,7 @@ The word that closes a list on its right. A **conjunct** is one listed item.
 
 ### Join series
 
-`a`{data-form=parser.JOIN_SERIES.and} *and* / `o`{data-form=parser.JOIN_SERIES.rank/more} rank / `e`{data-form=parser.JOIN_SERIES.or-exactly-one} choice / `u`{data-form=parser.JOIN_SERIES.not} *not*; the prefix picks the table.
+`a`{data-form=parser.JOIN_SERIES.and} *and* / `o`{data-form=parser.JOIN_SERIES.rankMore} rank / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} choice / `u`{data-form=parser.JOIN_SERIES.not} *not*; the prefix picks the table.
 
 [Joins](/joins#join-type-vowel-series), [join series](/joins#join-series), [vowels cheat sheet](/cheat-sheets/vowels)
 
@@ -854,7 +854,7 @@ A [range hook](#range-hook) between two number ends of one kind (`oel` / `uel`);
 
 ### Rank join / set join / SHARED
 
-A set join has the vowel `a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} or `u`{data-form=parser.JOIN_SERIES.not} (*and*, *or*, *not*). Its items share a role as a group, and their order does not matter. A rank join has the vowel `o`{data-form=parser.JOIN_SERIES.rank/more}, and the earlier item outranks the later one (`zedudal zogudal zol` *tea before coffee*).
+A set join has the vowel `a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} or `u`{data-form=parser.JOIN_SERIES.not} (*and*, *or*, *not*). Its items share a role as a group, and their order does not matter. A rank join has the vowel `o`{data-form=parser.JOIN_SERIES.rankMore}, and the earlier item outranks the later one (`zedudal zogudal zol` *tea before coffee*).
 
 SHARED is a word right after a join word. It describes each member of the list and is written once (`zodozel zogozel zal gamahum` *a challenging dog and a challenging cat*). After a rank join, a SHARED adjective is the quality the items are ranked on ([SHARED scale](#shared-scale)).
 

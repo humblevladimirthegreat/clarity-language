@@ -152,7 +152,7 @@ export function hookedJoinHookLabel(hook: MemberJob<"parser.HOOK_EXTRA_NOUN"> | 
 }
 
 /** A series as a message shows it: its letters, or the value itself when it is no series. */
-const seriesShown = (series: Series): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series) : String(series));
+const seriesShown = (series: Series): string => (isMemberJob("parser.JOIN_SERIES", series) ? memberText("parser.JOIN_SERIES", series) : String(series));
 
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
 export function listVerbLabel(series: Series): string {
@@ -244,7 +244,7 @@ const ACT_WORD_TABLES: Readonly<Record<string, { table: Readonly<Record<string, 
  */
 function actWordLabel(word: LexWord): string | undefined {
   const { family } = word;
-  if (family.kind !== "joinMarker" || family.hook || word.plural || !isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", family.series) || word.ending === undefined) return undefined;
+  if (family.kind !== "joinMarker" || family.hook || word.plural || !isMemberJob("parser.JOIN_SERIES", family.series) || word.ending === undefined) return undefined;
   const found = actPartsJob(family.series, word.ending);
   const labels = found && ACT_WORD_TABLES[found.set];
   return labels && labelOf(labels.table, found.job, labels.what);
@@ -306,7 +306,7 @@ export function fenceJoinLabel(
   if (series === SERIES.orExactlyOne && ending === ENDING.abstract) return "or.open";
   // Open **ue** alone is *anything offered*, not *anything, as far as I know* (set-joins.md#set-joins-with-one-item-or-none).
   if (ctx.standaloneJoin && series === SERIES.anythingBut && ending === ENDING.abstract) return "anything-offered";
-  const job = (ctx.standaloneJoin ? standaloneJoinGloss(series) : undefined) ?? joinSeriesNames(series)?.job;
+  const job = (ctx.standaloneJoin ? standaloneJoinGloss(series) : undefined) ?? joinSeriesNames(series)?.label;
   if (job === undefined) throw new GlossLabelError(`no join series gloss label for "${seriesShown(series)}"`);
   if (ending === ENDING.abstract) return `${job}.open`;
   if (ending === ENDING.named) return `${job}.named`;

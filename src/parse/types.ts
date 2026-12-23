@@ -40,7 +40,7 @@ export type Pos = SetJobs["form.roleLetter"];
 export type Ending = SetJobs["parser.WORD_ENDING_CONSTRUCTIONS"];
 
 /** A join word's series, as `family.series` holds it: its job. */
-export type Series = SetJobs["parser.JOIN_SERIES_CONSTRUCTIONS"];
+export type Series = SetJobs["parser.JOIN_SERIES"];
 
 /** The two sense endings, concrete and abstract (a left word's own ending, a resume pinned to one sense). */
 export type SenseEnding = Extract<Ending, "concrete" | "abstract">;

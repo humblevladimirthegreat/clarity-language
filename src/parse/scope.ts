@@ -664,7 +664,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       const join = hostedListJoin(hosted);
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
-      const binder = join && series && isMemberIn("parser.BINDER_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series) ? frame(`joinSeries:${series}`, join) : undefined;
+      const binder = join && series && isMemberIn("parser.BINDER_SERIES", "parser.JOIN_SERIES", series) ? frame(`joinSeries:${series}`, join) : undefined;
       if (binder) frames.push(binder);
     }
     if (unit.kind === "np") {
@@ -676,7 +676,7 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
         // (universals-domains.md#kind-reference).
         if (isKindReference(part)) continue;
         // fallback: a scope given no tables reads the default spellings, as every engine does
-          if (isMemberIn("parser.BINDER_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series)) {
+          if (isMemberIn("parser.BINDER_SERIES", "parser.JOIN_SERIES", series)) {
           const binder = frame(`joinSeries:${series}`, join);
           if (binder) frames.push(binder);
         } else if (isNoKindFence(part)) {

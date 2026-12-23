@@ -77,11 +77,11 @@ describe("a spelling and a code", () => {
       }
     }
     assert.equal(String(codeOfJob("closed.turn", "command")), "closed.turn:command");
-    assert.equal(codeOfJob("parser.RANK_SERIES", "rankMore"), codeOfJob("parser.JOIN_SERIES", "rank/more"), "a member named by `same` has the named member's code");
+    assert.equal(codeOfJob("parser.RANK_SERIES", "rankMore"), codeOfJob("parser.JOIN_SERIES", "rankMore"), "a member named by `same` has the named member's code");
   });
 
   it("key a table by one of the two", () => {
-    const code = codeOfJob("parser.JOIN_SERIES", "rank/more");
+    const code = codeOfJob("parser.JOIN_SERIES", "rankMore");
     assert.ok(codesIn("parser.RANK_SERIES").has(code));
     // @ts-expect-error a table of an inventory's spellings holds no code
     new Set(Object.values(membersByJob(traded, "parser.RANK_SERIES"))).has(code);

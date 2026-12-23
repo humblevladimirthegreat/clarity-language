@@ -42,7 +42,7 @@ To ask what something is like (*What color is it?*, *What kind of dog?*), make t
 >
 > "What is the dog like?" "Big."
 
-The blank's vowel changes the question, as it does when `zar` *who?* becomes `zur` *who else?* So `yel gur zodozel.` is *What else is the dog like?*, and with `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, `yel ger zodozel.` asks whether the dog is like anything in particular.
+The blank's vowel changes the question, as it does when `zar` *who?* becomes `zur` *who else?* So `yel gur zodozel.` is *What else is the dog like?*, and with `e`{data-form=parser.JOIN_SERIES.orExactlyOne}, `yel ger zodozel.` asks whether the dog is like anything in particular.
 
 <!-- cheat-sheet: talking -->
 | Ageben | English |

@@ -6,9 +6,9 @@ export const JOIN_JOB_STANDALONE_FORMS = {
   name: "parser.JOIN_JOB_STANDALONE",
   members: [
     { job: "none", same: "parser.JOIN_SERIES.and" },
-    { job: "noOptions", same: "parser.JOIN_SERIES.or-exactly-one" },
+    { job: "noOptions", same: "parser.JOIN_SERIES.orExactlyOne" },
     { job: "no", same: "parser.JOIN_SERIES.not" },
-    { job: "everything", same: "parser.JOIN_SERIES.everything-but" },
-    { job: "anythingGoes", same: "parser.JOIN_SERIES.anything-but" },
+    { job: "everything", same: "parser.JOIN_SERIES.everythingBut" },
+    { job: "anythingGoes", same: "parser.JOIN_SERIES.anythingBut" },
   ],
 } satisfies FormTable;

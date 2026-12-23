@@ -92,7 +92,7 @@ function frameBadge(frame: Frame, inventory: FormInventory): Badge {
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series)) ? "rank" : "set"];
+  return [isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", memberJob("parser.JOIN_SERIES", series)) ? "rank" : "set"];
 }
 
 /**

@@ -79,7 +79,7 @@ row standInVerbRecipient | partner | closed | rejects standInVerbRecipient
 
 English has verbs that name a speech act as the event: *state*, *confirm*, *deny*, *agree*, as in *Azozon confirms it* or *I deny that …*. Ageben builds them from the [stand-ins](/stand-in-vowels#stand-in), the short words such as `darl` that stand for the following sentence. A stand-in's vowel says what kind of content follows, and its first letter says which role that content fills. Both still hold here. What's new is the ending `-rn`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInNamed}.
 
-On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it. With one vowel, the verb says what kind of content the sentence is, with the same four vowels as on a stand-in: `a`{data-form=parser.JOIN_SERIES.and} a statement, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} a question, `o`{data-form=parser.JOIN_SERIES.rank/more} an instruction, `u`{data-form=parser.JOIN_SERIES.not} something to avoid. Watch the vowel in this pair:
+On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it. With one vowel, the verb says what kind of content the sentence is, with the same four vowels as on a stand-in: `a`{data-form=parser.JOIN_SERIES.and} a statement, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} a question, `o`{data-form=parser.JOIN_SERIES.rankMore} an instruction, `u`{data-form=parser.JOIN_SERIES.not} something to avoid. Watch the vowel in this pair:
 
 > `zazozon varn zalazun vehohel.`
 >
@@ -101,8 +101,8 @@ A stand-in comes in two forms, locked `-rl`{data-form=parser.WORD_ENDING_CONSTRU
 | Ageben | Dependent content | English |
 |--------|-------------------|---------|
 | **`varn`** | statement-like (`a`{data-form=parser.JOIN_SERIES.and}) | *state…* |
-| **`vern`** | question-like (`e`{data-form=parser.JOIN_SERIES.or-exactly-one}) | *question…* |
-| **`vorn`** | instruction-like (`o`{data-form=parser.JOIN_SERIES.rank/more}) | *command…* |
+| **`vern`** | question-like (`e`{data-form=parser.JOIN_SERIES.orExactlyOne}) | *question…* |
+| **`vorn`** | instruction-like (`o`{data-form=parser.JOIN_SERIES.rankMore}) | *command…* |
 | **`vurn`** | avoidance-like (`u`{data-form=parser.JOIN_SERIES.not}) | *prohibit…* |
 | **`vaorn`** | accepts a statement | *confirm that…* |
 | **`vuorn`** | rejects a statement | *deny that…* |
@@ -110,7 +110,7 @@ A stand-in comes in two forms, locked `-rl`{data-form=parser.WORD_ENDING_CONSTRU
 | **`vuern`** | rejects a proposed action | *decline to…* |
 | **`vuarn`** | rejects the premise behind a question or claim | *dispute the premise that…* |
 
-The five verbs with two vowels accept or reject something. Here is a pattern to learn them by: the first vowel is `a`{data-form=parser.JOIN_SERIES.and} when the verb accepts and `u`{data-form=parser.JOIN_SERIES.not} when it rejects, and the second vowel is `o`{data-form=parser.JOIN_SERIES.rank/more} for a statement, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} for a proposed action, and `a`{data-form=parser.JOIN_SERIES.and} for a premise. These are the vowel pairs of the [polar words](/polar-inventory#the-six-polar-words), so each verb names the act of giving that answer: `vaorn` goes with `yaol` (*true*), `vuorn` with `yuol` (*false*), `vaern` with `yael` (*sure*), `vuern` with `yuel` (*not that*), and `vuarn` with `yual` (*the question doesn't apply*). Watch the first vowel in this pair:
+The five verbs with two vowels accept or reject something. Here is a pattern to learn them by: the first vowel is `a`{data-form=parser.JOIN_SERIES.and} when the verb accepts and `u`{data-form=parser.JOIN_SERIES.not} when it rejects, and the second vowel is `o`{data-form=parser.JOIN_SERIES.rankMore} for a statement, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} for a proposed action, and `a`{data-form=parser.JOIN_SERIES.and} for a premise. These are the vowel pairs of the [polar words](/polar-inventory#the-six-polar-words), so each verb names the act of giving that answer: `vaorn` goes with `yaol` (*true*), `vuorn` with `yuol` (*false*), `vaern` with `yael` (*sure*), `vuern` with `yuel` (*not that*), and `vuarn` with `yual` (*the question doesn't apply*). Watch the first vowel in this pair:
 
 > `zazozon vaorn zalazun vehohel.`
 >

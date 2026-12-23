@@ -789,21 +789,6 @@ export type ParserJoinSeriesMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" 
 /** The job ids the `parser.JOIN_SERIES` set's rows carry. */
 export type ParserJoinSeriesJob =
   | "and"
-  | "and/or"
-  | "anything-but"
-  | "equal-rank"
-  | "everything-but"
-  | "in-order"
-  | "not"
-  | "or-exactly-one"
-  | "rank/less"
-  | "rank/more";
-
-/** The members of the `parser.JOIN_SERIES_CONSTRUCTIONS` set. */
-export type ParserJoinSeriesConstructionsMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
-/** The job ids the `parser.JOIN_SERIES_CONSTRUCTIONS` set's rows carry. */
-export type ParserJoinSeriesConstructionsJob =
-  | "and"
   | "andOr"
   | "anythingBut"
   | "equalRank"
@@ -1007,18 +992,12 @@ export type ParserSpanEndpointKindMember =
 /** The job ids the `parser.SPAN_ENDPOINT_KIND` set's rows carry. */
 export type ParserSpanEndpointKindJob =
   | "label"
-  | "labelRankSpoken"
-  | "labelSpoken"
+  | "labelRank"
   | "minus"
-  | "minusSpoken"
   | "negativeLabel"
-  | "negativeLabelSpoken"
   | "plus"
-  | "plusSpoken"
   | "rank"
-  | "rankFromEnd"
-  | "rankFromEndSpoken"
-  | "rankSpoken";
+  | "rankFromEnd";
 
 /** The members of the `parser.SPAN_VOWELS` set. */
 export type ParserSpanVowelsMember = "ao" | "oe" | "ua" | "ue" | "uo";
@@ -1201,7 +1180,6 @@ export type SetName =
   | "parser.JOIN_JOB_STANDALONE"
   | "parser.JOIN_PLURAL_CONSTRUCTIONS"
   | "parser.JOIN_SERIES"
-  | "parser.JOIN_SERIES_CONSTRUCTIONS"
   | "parser.KIND_SERIES"
   | "parser.LINKER_ENGLISH"
   | "parser.LIVE_CHANNELS"
@@ -1731,13 +1709,6 @@ export const GRAMMAR_SETS = {
   "parser.JOIN_SERIES": {
     members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
     jobs: [
-      "and", "and/or", "anything-but", "equal-rank", "everything-but", "in-order", "not", "or-exactly-one", "rank/less",
-      "rank/more",
-    ],
-  },
-  "parser.JOIN_SERIES_CONSTRUCTIONS": {
-    members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
-    jobs: [
       "and", "andOr", "anythingBut", "equalRank", "everythingBut", "inOrder", "not", "orExactlyOne", "rankLess",
       "rankMore",
     ],
@@ -1830,10 +1801,7 @@ export const GRAMMAR_SETS = {
   },
   "parser.SPAN_ENDPOINT_KIND": {
     members: ["#", "#-", "+", "-", "_", "_-", "ra", "re", "ro", "roe", "ru", "rue", "ruo"],
-    jobs: [
-      "label", "labelRankSpoken", "labelSpoken", "minus", "minusSpoken", "negativeLabel", "negativeLabelSpoken", "plus",
-      "plusSpoken", "rank", "rankFromEnd", "rankFromEndSpoken", "rankSpoken",
-    ],
+    jobs: ["label", "labelRank", "minus", "negativeLabel", "plus", "rank", "rankFromEnd"],
   },
   "parser.SPAN_VOWELS": {
     members: ["ao", "oe", "ua", "ue", "uo"],

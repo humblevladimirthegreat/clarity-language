@@ -162,8 +162,8 @@ The join inside a hooked join is still a join, so it takes every [join ending](/
 | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} + `-x`{data-form=form.pluralMark.plural} | `zexarx blohahal` | *some people at the house* | *who all at the house?* |
 | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `zexal blohahal` | *nobody at the house* | |
 | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `zexam blohahal` | *nobody at the house, as far as I know* | |
-| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `ua`{data-form=parser.JOIN_SERIES.everything-but} | `zexual blohahal` | *everyone at the house, no exceptions* | |
-| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `ua`{data-form=parser.JOIN_SERIES.everything-but} | `zexuam blohahal` | *everyone at the house, as far as I know* | |
+| `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `zexual blohahal` | *everyone at the house, no exceptions* | |
+| `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `zexuam blohahal` | *everyone at the house, as far as I know* | |
 
 The first three rows are `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} joins, and under the question word `yel` they ask. Here is one as a statement and then as a question:
 
@@ -179,7 +179,7 @@ The first three rows are `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}
 >
 > "What is there for me?"
 
-The last four rows pair the closed ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} with the open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, which adds *as far as I know*: first for *nobody*, then on `ua`{data-form=parser.JOIN_SERIES.everything-but} for *everyone*. Pick between them as on any join ([endings on a join](/joins#join-endings)). To leave even *as far as I know* unclaimed, put the unpicked marker `wohevem` right before the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} join:
+The last four rows pair the closed ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} with the open ending `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, which adds *as far as I know*: first for *nobody*, then on `ua`{data-form=parser.JOIN_SERIES.everythingBut} for *everyone*. Pick between them as on any join ([endings on a join](/joins#join-endings)). To leave even *as far as I know* unclaimed, put the unpicked marker `wohevem` right before the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} join:
 
 > `zazozon wohevem zexam blohahal vowurol.`
 >

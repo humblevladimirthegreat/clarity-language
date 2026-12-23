@@ -49,7 +49,6 @@ import type {
   ParserHookInClauseJob,
   ParserJoinByPosJob,
   ParserJoinJobStandaloneJob,
-  ParserJoinSeriesConstructionsJob,
   ParserJoinSeriesJob,
   ParserKindSeriesJob,
   ParserLinkerEnglishJob,
@@ -138,7 +137,6 @@ export type SetJobs = {
   "parser.JOIN_BY_POS": ParserJoinByPosJob;
   "parser.JOIN_JOB_STANDALONE": ParserJoinJobStandaloneJob;
   "parser.JOIN_SERIES": ParserJoinSeriesJob;
-  "parser.JOIN_SERIES_CONSTRUCTIONS": ParserJoinSeriesConstructionsJob;
   "parser.KIND_SERIES": ParserKindSeriesJob;
   "parser.LINKER_ENGLISH": ParserLinkerEnglishJob;
   "parser.LIVE_CHANNELS": ParserLiveChannelsJob;
@@ -188,7 +186,7 @@ export const ENDING = {
   standInBack: "standInBack",
 } as const satisfies { readonly [J in SetJobs["parser.WORD_ENDING_CONSTRUCTIONS"]]: J };
 
-/** Each member of `parser.JOIN_SERIES_CONSTRUCTIONS`, by its job: compare a word's part with `SERIES.and`, never with letters. */
+/** Each member of `parser.JOIN_SERIES`, by its job: compare a word's part with `SERIES.and`, never with letters. */
 export const SERIES = {
   and: "and",
   rankMore: "rankMore",
@@ -200,7 +198,7 @@ export const SERIES = {
   andOr: "andOr",
   equalRank: "equalRank",
   anythingBut: "anythingBut",
-} as const satisfies { readonly [J in SetJobs["parser.JOIN_SERIES_CONSTRUCTIONS"]]: J };
+} as const satisfies { readonly [J in SetJobs["parser.JOIN_SERIES"]]: J };
 
 /** Each member of `form.vowelSeries`, by its job: compare a word's part with `VOWEL.open`, never with letters. */
 export const VOWEL = {

@@ -414,7 +414,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // role, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && ending ? fillAskGloss(built(frontParts(pos as Pos), viewSeries(series), viewEnding(ending)), tables) : undefined;
+    const gloss = pos && isMemberJob("parser.JOIN_SERIES", series) && ending ? fillAskGloss(built(frontParts(pos as Pos), viewSeries(series), viewEnding(ending)), tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }

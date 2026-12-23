@@ -44,7 +44,7 @@ import { fileURLToPath } from "node:url";
 
 import { loadClosedWords } from "../src/closed-words.js";
 import { defineCli } from "../src/define-cli.mjs";
-import { FORM_TABLES, formsOf, type DataForms } from "../src/forms/tables.js";
+import { FORM_TABLES, formsOf, memberForm, type DataForms } from "../src/forms/tables.js";
 import { REJECTIONS as ROW_REJECTIONS } from "../src/grammar/registry.js";
 import type { FormTable } from "../src/grammar/types.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
@@ -60,7 +60,7 @@ export const JOBS_OUTPUT = "src/grammar/jobs.generated.ts";
 export const JOB_CONSTANTS: Readonly<Record<string, string>> = {
   ROLE: "form.roleLetter",
   ENDING: "parser.WORD_ENDING_CONSTRUCTIONS",
-  SERIES: "parser.JOIN_SERIES_CONSTRUCTIONS",
+  SERIES: "parser.JOIN_SERIES",
   VOWEL: "form.vowelSeries",
 };
 /**
@@ -179,8 +179,9 @@ export function inventoryMembers(name: string, value: unknown): { members: strin
 export type JobPair = { member: string; job?: string | undefined };
 
 /**
- * What is wrong with a spelling set's jobs: a member with no job, a member with two, a job on two members, a job one of
- * whose camelCase words is the member's spelling (`addToEarlier` does not contain `ar`).
+ * What is wrong with a spelling set's jobs: a member with no job, a member with two, a job on two members, a job that is
+ * not camelCase (`rank/more`), a job one of whose camelCase words is the member's spelling (`addToEarlier` does not
+ * contain `ar`).
  */
 export function jobErrors(set: string, pairs: readonly JobPair[]): string[] {
   const errors: string[] = [];
@@ -191,6 +192,7 @@ export function jobErrors(set: string, pairs: readonly JobPair[]): string[] {
       errors.push(`${set}: ${member} has no job`);
       continue;
     }
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(job)) errors.push(`${set}: job ${job} is not camelCase`);
     const had = jobOf.get(member);
     if (had !== undefined && had !== job) errors.push(`${set}: ${member} has two jobs, ${had} and ${job}`);
     jobOf.set(member, job);
@@ -242,7 +244,7 @@ export function dataRows(): { set: string; member: string; job?: string | undefi
  */
 export function tableSet(table: FormTable, data: DataForms, value: unknown): { set: GrammarSet; errors: string[] } {
   const forms = formsOf(table, data);
-  const errors = jobErrors(table.name, table.members.map((m, i) => ({ member: forms[i]!, job: m.job })));
+  const errors = jobErrors(table.name, table.members.map((m) => ({ member: memberForm(m, data), job: m.job })));
   const set = { name: table.name, members: sortedUnique(forms), jobs: sortedUnique(table.members.map((m) => m.job)) };
   if (table.name.startsWith("parser.") && value !== undefined) {
     const exported = inventoryMembers(table.name.slice("parser.".length), value).members;

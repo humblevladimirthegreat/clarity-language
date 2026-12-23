@@ -20,8 +20,8 @@ import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
-import { type NumberMarkerJob, writtenMarkerJob } from "../forms/number-marker.js";
-import type { MemberJob } from "../forms/set-jobs.js";
+import { writtenMarkerJob } from "../forms/number-marker.js";
+import { isMemberJob, type MemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
@@ -33,7 +33,7 @@ export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray
 export type HookJob = (typeof HOOK_JOBS)[number];
 
 /** A range end's kind by its number marker's job (`parser.SPAN_ENDPOINT_KIND`); the `+-` margin ends no range. */
-const SPAN_ENDPOINT_KIND: Readonly<Record<Exclude<NumberMarkerJob, "errorBound">, string>> = {
+const SPAN_ENDPOINT_KIND: Readonly<Record<MemberJob<"parser.SPAN_ENDPOINT_KIND">, string>> = {
   plus: "scalar",
   minus: "scalar",
   rank: "rank",
@@ -49,7 +49,7 @@ const SPAN_ENDPOINT_KIND: Readonly<Record<Exclude<NumberMarkerJob, "errorBound">
  */
 export function spanEndpointKind(word: LexWord | undefined): string | undefined {
   const job = word?.family.kind === "number" ? writtenMarkerJob(word.family.stem.marker) : undefined;
-  return job === undefined || job === "errorBound" ? undefined : SPAN_ENDPOINT_KIND[job];
+  return isMemberJob("parser.SPAN_ENDPOINT_KIND", job) ? SPAN_ENDPOINT_KIND[job] : undefined;
 }
 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */

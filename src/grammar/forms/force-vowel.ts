@@ -5,8 +5,8 @@ export const FORCE_VOWEL_FORMS = {
   name: "form.forceVowel",
   members: [
     { job: "and", same: "parser.JOIN_SERIES.and" },
-    { job: "rankMore", same: "parser.JOIN_SERIES.rank/more" },
-    { job: "orExactlyOne", same: "parser.JOIN_SERIES.or-exactly-one" },
+    { job: "rankMore", same: "parser.JOIN_SERIES.rankMore" },
+    { job: "orExactlyOne", same: "parser.JOIN_SERIES.orExactlyOne" },
     { job: "not", same: "parser.JOIN_SERIES.not" },
   ],
 } satisfies FormTable;

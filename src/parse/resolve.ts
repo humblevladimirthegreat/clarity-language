@@ -247,9 +247,9 @@ function isJoinGap(word: LexWord): boolean {
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : undefined;
   if (series === undefined) return "ordinary";
-  if (isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series)) return "scale";
+  if (isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES", series)) return "scale";
   if (series === SERIES.equalRank) return "equative";
-  if (isMemberIn("parser.KIND_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series)) return "kind";
+  if (isMemberIn("parser.KIND_SERIES", "parser.JOIN_SERIES", series)) return "kind";
   if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }

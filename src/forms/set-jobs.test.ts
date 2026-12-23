@@ -55,11 +55,11 @@ describe("the spelling sets by job", () => {
   it("have a constant for the roles, the endings and the join series, in the table's order", () => {
     assert.deepEqual(Object.values(ROLE), memberJobs("form.roleLetter"));
     assert.deepEqual(Object.values(ENDING), memberJobs("parser.WORD_ENDING_CONSTRUCTIONS"));
-    assert.deepEqual(Object.values(SERIES), memberJobs("parser.JOIN_SERIES_CONSTRUCTIONS"));
+    assert.deepEqual(Object.values(SERIES), memberJobs("parser.JOIN_SERIES"));
   });
 
   it("spell a member as an inventory that moves it spells it, and read that spelling back as the job", () => {
-    for (const set of ["closed.discourseHook", "form.roleLetter", "parser.WORD_ENDING_CONSTRUCTIONS", "parser.JOIN_SERIES_CONSTRUCTIONS"] as const satisfies JobSet[]) {
+    for (const set of ["closed.discourseHook", "form.roleLetter", "parser.WORD_ENDING_CONSTRUCTIONS", "parser.JOIN_SERIES"] as const satisfies JobSet[]) {
       const [first, second] = memberJobs(set) as readonly [never, never];
       const [one, two] = [memberText(set, first), memberText(set, second)];
       const moved = movedFormInventory(defaultFormInventory(), set, spellingMoves([[one, two], [two, one]]), "swap");
@@ -71,8 +71,8 @@ describe("the spelling sets by job", () => {
 
   it("say which members of a set another set names", () => {
     assert.deepEqual(membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS"), [ENDING.concrete, ENDING.abstract, ENDING.named]);
-    assert.ok(isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", SERIES.rankMore));
-    assert.ok(!isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", SERIES.and));
+    assert.ok(isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", SERIES.rankMore));
+    assert.ok(!isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", SERIES.and));
   });
 
   it("give the member of a set another member is made of, by job", () => {

@@ -253,14 +253,14 @@
       "verdict": "row-driven",
       "texts": 693,
       "differ": 0,
-      "madeOf": "slot series 3/3, shared with parser.BINDER_SERIES, parser.JOIN_SERIES, parser.JOIN_SERIES_CONSTRUCTIONS and 4 more",
+      "madeOf": "slot series 3/3, shared with parser.BINDER_SERIES, parser.JOIN_SERIES, parser.RANK_SERIES and 3 more",
       "held": []
     },
     "parser.BINDER_SERIES": {
       "verdict": "row-driven",
       "texts": 447,
       "differ": 0,
-      "madeOf": "slot series 2/2, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 5 more",
+      "madeOf": "slot series 2/2, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 4 more",
       "held": []
     },
     "parser.CLEARING_LINKERS": {
@@ -374,7 +374,7 @@
       "verdict": "row-driven",
       "texts": 2440,
       "differ": 0,
-      "madeOf": "slot series 5/5, shared with parser.BINDER_SERIES, parser.JOIN_SERIES, parser.JOIN_SERIES_CONSTRUCTIONS and 4 more",
+      "madeOf": "slot series 5/5, shared with parser.BINDER_SERIES, parser.JOIN_SERIES, parser.KIND_SERIES and 3 more",
       "held": []
     },
     "parser.JOIN_PLURAL_CONSTRUCTIONS": {
@@ -388,21 +388,14 @@
       "verdict": "row-driven",
       "texts": 3120,
       "differ": 0,
-      "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 7 more",
-      "held": []
-    },
-    "parser.JOIN_SERIES_CONSTRUCTIONS": {
-      "verdict": "row-driven",
-      "texts": 3120,
-      "differ": 0,
-      "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 7 more",
+      "madeOf": "slot series 10/10, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 6 more",
       "held": []
     },
     "parser.KIND_SERIES": {
       "verdict": "row-driven",
       "texts": 372,
       "differ": 0,
-      "madeOf": "slot series 2/2, shared with parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 2 more",
+      "madeOf": "slot series 2/2, shared with parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 1 more",
       "held": []
     },
     "parser.LINKER_ENGLISH": {
@@ -472,7 +465,7 @@
       "verdict": "row-driven",
       "texts": 794,
       "differ": 0,
-      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_SERIES and 5 more",
+      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_SERIES and 4 more",
       "held": []
     },
     "parser.READ_TIME_HINGES": {
@@ -521,7 +514,7 @@
       "verdict": "row-driven",
       "texts": 694,
       "differ": 0,
-      "madeOf": "slot series 3/3, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_SERIES and 5 more",
+      "madeOf": "slot series 3/3, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_SERIES and 4 more",
       "held": []
     },
     "parser.SCOPE_TIME_HINGES": {
@@ -535,7 +528,7 @@
       "verdict": "row-driven",
       "texts": 2307,
       "differ": 0,
-      "madeOf": "slot series 5/5, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 6 more",
+      "madeOf": "slot series 5/5, shared with parser.BAR_SERIES, parser.BINDER_SERIES, parser.JOIN_JOB_STANDALONE and 5 more",
       "held": []
     },
     "parser.SPAN_ENDPOINT_KIND": {
@@ -572,14 +565,14 @@
       "verdict": "row-driven",
       "texts": 245,
       "differ": 0,
-      "madeOf": "slot series 3/3, shared with parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES, parser.JOIN_SERIES_CONSTRUCTIONS and 4 more",
+      "madeOf": "slot series 3/3, shared with parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES, parser.KIND_SERIES and 3 more",
       "held": []
     },
     "parser.STAND_IN_CONSTRUCTIONS": {
       "verdict": "row-driven",
       "texts": 2548,
       "differ": 0,
-      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 4 more",
+      "madeOf": "slot series 4/4, shared with parser.BAR_SERIES, parser.JOIN_JOB_STANDALONE, parser.JOIN_SERIES and 3 more",
       "held": []
     },
     "parser.TIME_HOOKS": {

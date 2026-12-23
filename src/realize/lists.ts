@@ -73,7 +73,7 @@ export type ListStyle = {
 function joinLabel(values: Record<string, string>, pos: LeafFront, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
-  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series)) throw noRule(`a join of series ${series ?? "?"}`);
+  if (!isMemberJob("parser.JOIN_SERIES", series)) throw noRule(`a join of series ${series ?? "?"}`);
   return fenceJoinLabel(series, ending as GlossEnding, isMemberJob("form.roleLetter", pos) ? pos : undefined, ctx);
 }
 

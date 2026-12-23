@@ -40,7 +40,7 @@ export function wordSenseKey(role: OverlayRole, word: MorphWord): string | undef
   const { family, ending } = word;
   if (!ending) return undefined;
   if (family.kind === "content" && family.roots.length === 1) return senseKey(role, family.roots[0]!, ending);
-  if (family.kind === "joinMarker") return senseKey(role, memberText("parser.JOIN_SERIES_CONSTRUCTIONS", family.series), ending);
+  if (family.kind === "joinMarker") return senseKey(role, memberText("parser.JOIN_SERIES", family.series), ending);
   return undefined;
 }
 
@@ -62,7 +62,7 @@ export function actWordParts(word: MorphWord, inventory: FormInventory): SeriesP
 
 /** The series and ending of the bare restrictor a join's written series and ending spell on `pos` (`wholeWordParts`), by its job; undefined when they spell none. */
 export function restrictorParts(series: Series, ending: Ending, pos: Pos, inventory: FormInventory): SeriesParts | undefined {
-  const written = asSpelling(`${memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}`);
+  const written = asSpelling(`${memberSpelling("parser.JOIN_SERIES", series, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}`);
   return wholeWordParts(codeSets("seriesEnding"), written, inventory, { pos });
 }
 
@@ -138,7 +138,7 @@ export function withDenialAfter(text: string, word: { readonly raw: Spelling }, 
   const words = text.trim().split(/\s+/);
   const at = words.flatMap((w, i) => (w.replace(/[.!?,]+$/, "") === word.raw ? [i] : []));
   if (at.length !== 1) return undefined;
-  const denial = `${memberSpelling("form.roleLetter", ROLE.verb, inventory)}${memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", SERIES.not, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, inventory)}`;
+  const denial = `${memberSpelling("form.roleLetter", ROLE.verb, inventory)}${memberSpelling("parser.JOIN_SERIES", SERIES.not, inventory)}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, inventory)}`;
   const mark = words[at[0]!]!.slice(word.raw.length);
   words.splice(at[0]!, 1, word.raw, `${denial}${mark}`);
   return words.join(" ");

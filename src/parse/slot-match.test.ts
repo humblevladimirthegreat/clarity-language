@@ -153,7 +153,7 @@ describe("slot-match: a join's series", () => {
     assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "an") } } as never), false);
   });
 
-  const series = (raw: string, letter: string) => ({ raw, pos: memberOfText("form.roleLetter", letter), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", raw.at(-1)!), family: { kind: "joinMarker", series: memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", raw.slice(1, -1)) } }) as never;
+  const series = (raw: string, letter: string) => ({ raw, pos: memberOfText("form.roleLetter", letter), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", raw.at(-1)!), family: { kind: "joinMarker", series: memberOfText("parser.JOIN_SERIES", raw.slice(1, -1)) } }) as never;
   const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "ual") } } as never;
 
   it("reads a kind join's series as its member of parser.KIND_SERIES", () => {

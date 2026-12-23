@@ -7,7 +7,7 @@ import { DIGIT_FORMS } from "../grammar/forms/digit.ts";
 import { loadDefaultTables } from "../parse/default-tables.ts";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.ts";
-import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm, partsOfMember } from "./tables.ts";
+import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm, partsOfMember, writtenTwin } from "./tables.ts";
 import type { FormTable } from "../grammar/types.ts";
 
 describe("form tables", () => {
@@ -50,6 +50,15 @@ describe("form tables", () => {
   it("lists a table's spellings in order, and by job", () => {
     assert.deepEqual(formsOf(DIGIT_FORMS), ["mo", "ba", "do", "ge", "hu", "za", "vo", "re", "lu", "na"]);
     assert.equal(formsByJob(DIGIT_FORMS)["nine"], "na");
+  });
+
+  it("gives a member's written twin, a member of a written table with the same job, and lists it after the member", () => {
+    const plus = { job: "plus", same: "form.numberMarker.plus", written: "form.writtenMarker.plus" } as const;
+    assert.equal(writtenTwin(plus), "+");
+    assert.equal(writtenTwin({ job: "plus", same: "form.numberMarker.plus" }), undefined);
+    assert.deepEqual(formsOf({ name: "parser.T", members: [plus, { job: "minus", same: "form.numberMarker.minus" }] }), ["ra", "+", "ru"]);
+    assert.throws(() => writtenTwin({ ...plus, written: "form.numberMarker.plus" }), /is in no written table/);
+    assert.throws(() => writtenTwin({ ...plus, written: "form.writtenMarker.minus" }), /has another job/);
   });
 
   it("spells each degree word on a published root, so a root's respelling that leaves the table stale fails here", () => {

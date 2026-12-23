@@ -52,7 +52,7 @@ export type Kind = keyof typeof KINDS;
 export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string; decision?: string };
 
 /** A series root as the page shows it: spelled as the tree spells its job (`standIn root a`), as a learner reads it. */
-const rootShown = (root: string): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", root) ? memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", root, defaultFormInventory()) : root);
+const rootShown = (root: string): string => (isMemberJob("parser.JOIN_SERIES", root) ? memberSpelling("parser.JOIN_SERIES", root, defaultFormInventory()) : root);
 
 /** A slot as the page shows it, its series roots spelled (`rootShown`). */
 const shownSlot = (slot: Slot): string =>
@@ -123,7 +123,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;
-    const what = `\`${memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", c.series, defaultFormInventory())}\` + \`-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    const what = `\`${memberSpelling("parser.JOIN_SERIES", c.series, defaultFormInventory())}\` + \`-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
     out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
   }
   return out;

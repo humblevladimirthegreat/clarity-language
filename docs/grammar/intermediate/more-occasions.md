@@ -88,7 +88,7 @@ With a time hinge on a command, the listener waits for that time instead. With `
 
 ### *Either when*, *and/or when*, *not when* {#more-occasions}
 <a id="defined-core-full"></a>
-<!-- Agent summary: restrictor vowels and endings = the join's, stated once here (joins#join-series, knowing#ending-traits); the `/h/` occasion words + their restrictor = one unit. `a`{data-form=parser.JOIN_SERIES.and} listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e`{data-form=parser.JOIN_SERIES.or-exactly-one} one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae`{data-form=parser.JOIN_SERIES.and/or} any of the listed times suffices: `hael` / `haem` *when A and/or when B*, open `haem` adds *and maybe at other times* (`zalazun vezuvel herulal hozulal hael.`). `u`{data-form=parser.JOIN_SERIES.not} inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua`{data-form=parser.JOIN_SERIES.everything-but} every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue`{data-form=parser.JOIN_SERIES.anything-but} any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…*, open `huem` adds *for one* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on every row leaves the list open as on a join. Bare: only `hal` / `ham` and `hual` / `huam` (and the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} words); `hel`, `hael`, `hul`, `huel` and their `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} partners need ≥ 1 occasion before them, on `/h/` and `/w/`, and with none are no word (rejected, `bareRestrictor`). Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`, `zazozon werulal wanurul wel guzemel.`). Cues: `a`{data-form=parser.JOIN_SERIES.and} ≈ add, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice, `u`{data-form=parser.JOIN_SERIES.not} ≈ undo. -->
+<!-- Agent summary: restrictor vowels and endings = the join's, stated once here (joins#join-series, knowing#ending-traits); the `/h/` occasion words + their restrictor = one unit. `a`{data-form=parser.JOIN_SERIES.and} listed times: `hal` *only when…* / bare *never*, `ham` *when…, among other occasions* (`zazozon vowurol herulal hanurul hal.`). `e`{data-form=parser.JOIN_SERIES.orExactlyOne} one exclusive time menu: `hel` *either when A or when B (not both)* (`zazozon vowurol herulal hanurul hel.`); `hem` also allows *or never* (`zazozon vowurol herulal hanurul hem.`). `ae`{data-form=parser.JOIN_SERIES.andOr} any of the listed times suffices: `hael` / `haem` *when A and/or when B*, open `haem` adds *and maybe at other times* (`zalazun vezuvel herulal hozulal hael.`). `u`{data-form=parser.JOIN_SERIES.not} inverts the list: `hul` *not when…* (`zazozon vowurol herulal hul.`), `hum` *not when…, for one*. `ua`{data-form=parser.JOIN_SERIES.everythingBut} every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`). `ue`{data-form=parser.JOIN_SERIES.anythingBut} any leftover time minus the listed exceptions: `huel` / `huem` *anytime except when…*, open `huem` adds *for one* (`zazozon vowurol herulal huel.`). Near miss: `hur` = some leftover occasion (*some other time*) vs `huel` = leftover times in general. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on every row leaves the list open as on a join. Bare: only `hal` / `ham` and `hual` / `huam` (and the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} words); `hel`, `hael`, `hul`, `huel` and their `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} partners need ≥ 1 occasion before them, on `/h/` and `/w/`, and with none are no word (rejected, `bareRestrictor`). Same map on `/w/` before an adjective or prefix-less hook (`wal`, `wam`, `wual`, `wuam`, `war`, `wer`, `wur`, and every row of the table), in one run of words immediately before it (`zazozon werulal wanurul wael guzemel.`, `zazozon werulal wanurul wel guzemel.`). Cues: `a`{data-form=parser.JOIN_SERIES.and} ≈ add, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice, `u`{data-form=parser.JOIN_SERIES.not} ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #more-occasions | rows a44eea71a02b | prose 2f4f1e39fe21 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/restrictors/occasions.ts)
@@ -109,9 +109,9 @@ row bareRestrictor | predicate | closed | rejects bareRestrictor
   reject: zazozon vowurol hel.
 -->
 
-Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`). A restrictor's vowels and endings are the join's: each vowel reads as in the [join series](/joins#join-series), and each ending as in the [ending traits](/knowing#ending-traits). So the rest of the join's vowel map covers other ways English combines listed times. `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, the choice vowel, makes the list a menu: *either when A or when B*, not both. `ae`{data-form=parser.JOIN_SERIES.and/or} is *when A and/or when B*, `u`{data-form=parser.JOIN_SERIES.not} alone is *not when…*, and `ue`{data-form=parser.JOIN_SERIES.anything-but} is *anytime except when…*.
+Beginner already used *only when* / *never* (`hal`), *always* (`hual`), and *sometimes* / *anytime* / *some other time* (`har` / `her` / `hur`). A restrictor's vowels and endings are the join's: each vowel reads as in the [join series](/joins#join-series), and each ending as in the [ending traits](/knowing#ending-traits). So the rest of the join's vowel map covers other ways English combines listed times. `e`{data-form=parser.JOIN_SERIES.orExactlyOne}, the choice vowel, makes the list a menu: *either when A or when B*, not both. `ae`{data-form=parser.JOIN_SERIES.andOr} is *when A and/or when B*, `u`{data-form=parser.JOIN_SERIES.not} alone is *not when…*, and `ue`{data-form=parser.JOIN_SERIES.anythingBut} is *anytime except when…*.
 
-Start with `e`{data-form=parser.JOIN_SERIES.or-exactly-one}. With `hal`, the rain and the night are both times when Azozon walks. With `hel` they are alternatives:
+Start with `e`{data-form=parser.JOIN_SERIES.orExactlyOne}. With `hal`, the rain and the night are both times when Azozon walks. With `hel` they are alternatives:
 
 > `zazozon vowurol herulal hanurul hal.`
 >
@@ -133,7 +133,7 @@ Open `hem` also allows *or never*. It's the reading you know from `zem` on a joi
 >
 > "Azozon walks either when it rains or at night, or never."
 
-When either time is enough and both together are fine too, put `a`{data-form=parser.JOIN_SERIES.and} in front of the `e`{data-form=parser.JOIN_SERIES.or-exactly-one}:
+When either time is enough and both together are fine too, put `a`{data-form=parser.JOIN_SERIES.and} in front of the `e`{data-form=parser.JOIN_SERIES.orExactlyOne}:
 
 > `zalazun vezuvel herulal hozulal hael.`
 >
@@ -153,7 +153,7 @@ The other three words start with `u`{data-form=parser.JOIN_SERIES.not}, and the 
 
 With open `hum`, the same sentence is *not when it rains, for one*.
 
-`hual` you know: it's *always except when…*, every time minus the exceptions you list. `huel` has `e`{data-form=parser.JOIN_SERIES.or-exactly-one} where `hual` has `a`{data-form=parser.JOIN_SERIES.and}, and it's *anytime except when…*. The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time.
+`hual` you know: it's *always except when…*, every time minus the exceptions you list. `huel` has `e`{data-form=parser.JOIN_SERIES.orExactlyOne} where `hual` has `a`{data-form=parser.JOIN_SERIES.and}, and it's *anytime except when…*. The *anytime* is the one you know from `her`: any one time will do, whichever you pick, where *always* is every time.
 
 > `zazozon vowurol herulal hual.`
 >
@@ -173,13 +173,13 @@ With open `hum`, the same sentence is *not when it rains, for one*.
 | Ageben | Use | English (with occasions) | English (bare) | Cue |
 |--------|-----|--------------------------|----------------|-----|
 | `hal` / `ham` | listed times; empty list is *never* | *only when…* (closed) / *when…, among other occasions* (open) | *never* / *never, as far as I know* | `a`{data-form=parser.JOIN_SERIES.and} ≈ add |
-| **`hel` / `hem`** | one exclusive time menu | *either when A or when B (not both)*; `hem` also allows *or never* | | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice |
-| **`hael` / `haem`** | any of the listed times suffices | *when A and/or when B* | | `a`{data-form=parser.JOIN_SERIES.and} ≈ add the others + `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice: any listed time suffices |
+| **`hel` / `hem`** | one exclusive time menu | *either when A or when B (not both)*; `hem` also allows *or never* | | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice |
+| **`hael` / `haem`** | any of the listed times suffices | *when A and/or when B* | | `a`{data-form=parser.JOIN_SERIES.and} ≈ add the others + `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice: any listed time suffices |
 | **`hul` / `hum`** | invert the listed times | *not when…* / *not when…, for one* | | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo |
 | `hual` / `huam` | every time minus listed exceptions | *always except when…* | *always* / *usually* (*always, as far as I know*) | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo then `a`{data-form=parser.JOIN_SERIES.and} ≈ add |
-| **`huel` / `huem`** | any leftover time minus listed exceptions | *anytime except when…* | | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice |
+| **`huel` / `huem`** | any leftover time minus listed exceptions | *anytime except when…* | | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice |
 
-To learn the six rows, take the closed words as two groups of three. `hal`, `hel` and `hael` list times when the claim holds: all of them with `a`{data-form=parser.JOIN_SERIES.and}, one of them with `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, any of them with `ae`{data-form=parser.JOIN_SERIES.and/or}. `hul`, `hual` and `huel` start with `u`{data-form=parser.JOIN_SERIES.not}, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those.
+To learn the six rows, take the closed words as two groups of three. `hal`, `hel` and `hael` list times when the claim holds: all of them with `a`{data-form=parser.JOIN_SERIES.and}, one of them with `e`{data-form=parser.JOIN_SERIES.orExactlyOne}, any of them with `ae`{data-form=parser.JOIN_SERIES.andOr}. `hul`, `hual` and `huel` start with `u`{data-form=parser.JOIN_SERIES.not}, and the listed times are taken out: `hul` is *not when* those times, `hual` is every time but those, and `huel` is any time but those.
 
 Each row pairs a closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word with an open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word, and the table gives the open word's English where it has its own: `ham` is *when…, among other occasions* (bare, *never, as far as I know*), `hem` also allows *or never*, `hum` is *not when…, for one*, and bare `huam` is *usually*. On `haem` and `huem`, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open as on a join: `haem` is *when A and/or when B, and maybe at other times*, and `huem` is *anytime except when A, for one*.
 
@@ -202,7 +202,7 @@ With `wel` in the same place, Azozon is sleepy at one of the two times:
 > "Azozon is sleepy either when it rains or at night." (not both)
 
 ### Ranked (with listed occasions) {#ranked-with-listed-occasions}
-<!-- Agent summary: rank vowel `o`{data-form=parser.JOIN_SERIES.rank/more} on a restrictor ranks the listed occasions. `hol` / `hom` = priority among occasions, first listed = the preferred time: *preferably when A, or else when B* (`zazozon vowurol heyaham hanurul hol.`); plain `hal` = *only when* these times, no ranking among them (`zazozon vowurol heyaham hanurul hal.`). `haol` / `haom` = occasions in order, *first when A, then when B* (`zazozon vowurol heyaham hanurul haol.`). `hoel` / `hoem` = equal frequency among occasions, *as often as* (`zazozon vowurol heyaham hanurul hoel.`). `huol` / `huom`: one occasion = the last resort, the claim counts there but only when nothing better applies (`zazozon vowurol herulal huol.`); several = the order reverses as with `zuol`, the last one listed is the most preferred (`herulal hanurul huol` → night first choice, rain last). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} closed / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open (`hom`, `haom`, `hoem`, `huom`) = there may be occasions you haven't ranked (`zazozon vowurol heyaham hanurul hom.` = preferably on weekends, or else at night, and maybe at other times after those). On `/w/` the same words limit the next adjective (`wuol` / `wuom`). Each of the eight needs ≥ 1 occasion before it, on `/h/` and `/w/`; with none it is no word (rejected). Cues: `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank; + `a`{data-form=parser.JOIN_SERIES.and} ≈ add, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice, `u`{data-form=parser.JOIN_SERIES.not} ≈ undo. -->
+<!-- Agent summary: rank vowel `o`{data-form=parser.JOIN_SERIES.rankMore} on a restrictor ranks the listed occasions. `hol` / `hom` = priority among occasions, first listed = the preferred time: *preferably when A, or else when B* (`zazozon vowurol heyaham hanurul hol.`); plain `hal` = *only when* these times, no ranking among them (`zazozon vowurol heyaham hanurul hal.`). `haol` / `haom` = occasions in order, *first when A, then when B* (`zazozon vowurol heyaham hanurul haol.`). `hoel` / `hoem` = equal frequency among occasions, *as often as* (`zazozon vowurol heyaham hanurul hoel.`). `huol` / `huom`: one occasion = the last resort, the claim counts there but only when nothing better applies (`zazozon vowurol herulal huol.`); several = the order reverses as with `zuol`, the last one listed is the most preferred (`herulal hanurul huol` → night first choice, rain last). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} closed / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open (`hom`, `haom`, `hoem`, `huom`) = there may be occasions you haven't ranked (`zazozon vowurol heyaham hanurul hom.` = preferably on weekends, or else at night, and maybe at other times after those). On `/w/` the same words limit the next adjective (`wuol` / `wuom`). Each of the eight needs ≥ 1 occasion before it, on `/h/` and `/w/`; with none it is no word (rejected). Cues: `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank; + `a`{data-form=parser.JOIN_SERIES.and} ≈ add, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice, `u`{data-form=parser.JOIN_SERIES.not} ≈ undo. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ranked-with-listed-occasions | rows 7d477d4ebf0d | prose e238ddef129b | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/restrictors/occasions.ts)
@@ -214,7 +214,7 @@ row restrictor.ranked | word | allowed
   teach: zazozon vowurol heyaham hanurul hol. ; zazozon vowurol heyaham hanurul hom. ; zazozon vowurol heyaham hanurul haol. ; zazozon vowurol heyaham hanurul hoel. ; zazozon vowurol herulal huol. ; zazozon vowurol hor. ; zazozon vowurol heyaham hanurul hor. ; yel hor zayan vowurol. ; yel heyaham hanurul hor zayan vowurol.
 -->
 
-English *preferably when A, or else when B* ranks the times it lists. For that, a restrictor takes the rank vowel `o`{data-form=parser.JOIN_SERIES.rank/more}, the same `o`{data-form=parser.JOIN_SERIES.rank/more} that ranks the items of a join. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
+English *preferably when A, or else when B* ranks the times it lists. For that, a restrictor takes the rank vowel `o`{data-form=parser.JOIN_SERIES.rankMore}, the same `o`{data-form=parser.JOIN_SERIES.rankMore} that ranks the items of a join. Closed **`hol`** ranks the listed occasions: the first one listed is the preferred time. Plain `hal` means *only when* these times, with no ranking among them.
 
 Both sentences below list the weekend and the night, and the last word says whether they're ranked:
 
@@ -235,12 +235,12 @@ With `hol` the order of the list is the ranking, so `hanurul heyaham hol` would 
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`hol` / `hom`** | priority among occasions | *preferably when A ≻ when B…* (closed / open) | `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank |
-| **`haol` / `haom`** | occasions in order | *first when A, then when B* (closed / open) | `a`{data-form=parser.JOIN_SERIES.and} ≈ add + `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank |
-| **`hoel` / `hoem`** | equal frequency among occasions | *as often as* / *equally when A and when B* | `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank + `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice |
-| **`huol` / `huom`** | occasions last-first | *as a last resort when A* (one occasion); several run last-listed first (closed / open) | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank |
+| **`hol` / `hom`** | priority among occasions | *preferably when A ≻ when B…* (closed / open) | `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank |
+| **`haol` / `haom`** | occasions in order | *first when A, then when B* (closed / open) | `a`{data-form=parser.JOIN_SERIES.and} ≈ add + `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank |
+| **`hoel` / `hoem`** | equal frequency among occasions | *as often as* / *equally when A and when B* | `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank + `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice |
+| **`huol` / `huom`** | occasions last-first | *as a last resort when A* (one occasion); several run last-listed first (closed / open) | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank |
 
-The other three rows add a second vowel to the `o`{data-form=parser.JOIN_SERIES.rank/more}, and each pair is one you know from the rank joins. `ao`{data-form=parser.JOIN_SERIES.in-order} is the *A, then B* pair, and on a restrictor it gives the occasions in order:
+The other three rows add a second vowel to the `o`{data-form=parser.JOIN_SERIES.rankMore}, and each pair is one you know from the rank joins. `ao`{data-form=parser.JOIN_SERIES.inOrder} is the *A, then B* pair, and on a restrictor it gives the occasions in order:
 
 > `zazozon vowurol heyaham hanurul haol.`
 >
@@ -248,7 +248,7 @@ The other three rows add a second vowel to the `o`{data-form=parser.JOIN_SERIES.
 >
 > "Azozon walks first on weekends, then at night."
 
-`oe`{data-form=parser.JOIN_SERIES.equal-rank} is the tie. On a restrictor the tie is in frequency: the claim holds as often at one listed occasion as at another.
+`oe`{data-form=parser.JOIN_SERIES.equalRank} is the tie. On a restrictor the tie is in frequency: the claim holds as often at one listed occasion as at another.
 
 > `zazozon vowurol heyaham hanurul hoel.`
 >
@@ -256,7 +256,7 @@ The other three rows add a second vowel to the `o`{data-form=parser.JOIN_SERIES.
 >
 > "Azozon walks as often on weekends as at night."
 
-`uo`{data-form=parser.JOIN_SERIES.rank/less} is the rank reversed. One occasion before `huol` is the last resort: the claim counts there, but only when nothing better applies.
+`uo`{data-form=parser.JOIN_SERIES.rankLess} is the rank reversed. One occasion before `huol` is the last resort: the claim counts there, but only when nothing better applies.
 
 > `zazozon vowurol herulal huol.`
 >
@@ -295,9 +295,9 @@ With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, a restrictor says 
 | Ageben | Use | English (with occasions) | English (bare) | Cue |
 |--------|-----|--------------------------|----------------|-----|
 | `har` | unspecified member of the listed times | *sometimes among these* | *sometimes* | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} some member |
-| `her` | unspecified member of a one-choice time menu | *anytime among these* | *anytime* | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
+| `her` | unspecified member of a one-choice time menu | *anytime among these* | *anytime* | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 | `hur` | unspecified leftover occasion | *some time other than these* | *some other time* | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
-| **`hor`** | unspecified first-ranked occasion | *at whichever of these ranks first* | *at the preferred time* | `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
+| **`hor`** | unspecified first-ranked occasion | *at whichever of these ranks first* | *at the preferred time* | `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 
 `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes only on a restrictor with one vowel, so a two-vowel restrictor such as `hael` or `hual` can't take it.
 

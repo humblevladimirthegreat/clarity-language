@@ -9,7 +9,7 @@ describe("JOIN_ARITY", () => {
   it("names only join series, each vowel × ending × item count once", () => {
     const seen = new Set<string>();
     for (const c of JOIN_ARITY) {
-      assert.ok(isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", c.series), `${c.series} is not a join series`);
+      assert.ok(isMemberJob("parser.JOIN_SERIES", c.series), `${c.series} is not a join series`);
       const key = `${c.series} ${c.ending}/${c.items}`;
       assert.ok(!seen.has(key), `${key} twice`);
       seen.add(key);
@@ -17,6 +17,6 @@ describe("JOIN_ARITY", () => {
   });
 
   it("puts the -r ending on one-vowel joins only", () => {
-    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", c.series).length, 1, `z${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", c.series)}r`);
+    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(memberText("parser.JOIN_SERIES", c.series).length, 1, `z${memberText("parser.JOIN_SERIES", c.series)}r`);
   });
 });

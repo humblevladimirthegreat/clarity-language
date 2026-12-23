@@ -52,7 +52,7 @@ A family is one place in the grammar where the four vowels give four meanings, s
 | [Finger code](/finger-code#counting) (vowel hand) | pinky-first count | 1 (pinky) | 2 | 3 | 4 | B |
 | [Pitch](/phonology#vowel-pitch) | the count climbs | low | mid-low | mid-high | high | B |
 
-In a stack of two vowels, a pair with `u`{data-form=parser.JOIN_SERIES.not} first inverts the other vowel (`ua`{data-form=parser.JOIN_SERIES.everything-but} *everything but*, `ue`{data-form=parser.JOIN_SERIES.anything-but} *anything but*, `uo`{data-form=parser.JOIN_SERIES.rank/less} rank reversed); any other pair combines its two (`ao`{data-form=parser.JOIN_SERIES.in-order} *A, then B*, `ae`{data-form=parser.JOIN_SERIES.and/or} *and/or*, `oe`{data-form=parser.JOIN_SERIES.equal-rank} tie). The rule is on [joins](/joins#join-series).
+In a stack of two vowels, a pair with `u`{data-form=parser.JOIN_SERIES.not} first inverts the other vowel (`ua`{data-form=parser.JOIN_SERIES.everythingBut} *everything but*, `ue`{data-form=parser.JOIN_SERIES.anythingBut} *anything but*, `uo`{data-form=parser.JOIN_SERIES.rankLess} rank reversed); any other pair combines its two (`ao`{data-form=parser.JOIN_SERIES.inOrder} *A, then B*, `ae`{data-form=parser.JOIN_SERIES.andOr} *and/or*, `oe`{data-form=parser.JOIN_SERIES.equalRank} tie). The rule is on [joins](/joins#join-series).
 
 The pitch of the vowels rises from low `a`{data-form=none} to high `u`{data-form=none}, in the order of the order series, and it adds no meaning ([vowel pitch](/phonology#vowel-pitch)).
 
@@ -94,7 +94,7 @@ The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doe
 
 ## Join {#series}
 
-In [joins](/joins#join-type-vowel-series), the vowel says how much of the list is left: `a`{data-form=parser.JOIN_SERIES.and} grows it, `o`{data-form=parser.JOIN_SERIES.rank/more} ranks it, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} chooses one, and `u`{data-form=parser.JOIN_SERIES.not} takes away. [Same-role hooks](/hooks#including) follow the join series: how much of A is still in the slot.
+In [joins](/joins#join-type-vowel-series), the vowel says how much of the list is left: `a`{data-form=parser.JOIN_SERIES.and} grows it, `o`{data-form=parser.JOIN_SERIES.rankMore} ranks it, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} chooses one, and `u`{data-form=parser.JOIN_SERIES.not} takes away. [Same-role hooks](/hooks#including) follow the join series: how much of A is still in the slot.
 
 | Job | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
 |-----|-------|-------|-------|-------|-------|
@@ -108,7 +108,7 @@ In [joins](/joins#join-type-vowel-series), the vowel says how much of the list i
 | [Root job](/root-tails#root-tails) | holds or gathers | order, path, sequence | one whole thing | takes away | B |
 | [Pointer](/pronouns#role-pointers) | [the other one](/pronouns#the-other-one) (`zwuzar`) | [this sentence](/pronouns#themself) (`dwuzor`) | latest with that part (`zwuzer`) | [left unsaid](/pronouns#whoever-it-was) (`zwuzur`) | B |
 
-The equative `zoel` (*as … as*) uses `oe`{data-form=parser.JOIN_SERIES.equal-rank}, a join stack ([rank joins](/rank-joins#rank-joins)).
+The equative `zoel` (*as … as*) uses `oe`{data-form=parser.JOIN_SERIES.equalRank}, a join stack ([rank joins](/rank-joins#rank-joins)).
 
 ### Stacked joins {#join-stacks}
 
@@ -116,12 +116,12 @@ A stack of two vowels keeps the job of each: `u`{data-form=parser.JOIN_SERIES.no
 
 | Vowels | [Join](/joins#join-type-vowel-series) | Stage |
 |--------|----------------------------------------|-------|
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | [*A, then B*](/rank-joins#route-ao) | I |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | [*everything but*](/joins#everything-ua) | B |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | [rank reversed](/rank-joins#invert-u-stacks) | I |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) | I |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | [*A, then B*](/rank-joins#route-ao) | I |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | [*everything but*](/joins#everything-ua) | B |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | [rank reversed](/rank-joins#invert-u-stacks) | I |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) | I |
 | **oe** | [tie](/rank-joins#rank-joins) | I |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | [*anything but*](/rank-joins#invert-u-stacks) | I |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | [*anything but*](/rank-joins#invert-u-stacks) | I |
 
 <PageBreak />
 
@@ -141,12 +141,12 @@ Polar answers (the answers to a yes / no question) stack two of these vowels. Th
 
 | Vowels | Polar | Stage |
 |--------|-------|-------|
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `yaol` *yes* / *will do* | B |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `yuol` *no* / *I won't* | B |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `yael` *sure* | B |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `yuel` *not that* | I |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `yual` *doesn't apply* | I |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `yoel` *I won't answer* | I |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `yaol` *yes* / *will do* | B |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `yuol` *no* / *I won't* | B |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `yael` *sure* | B |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `yuel` *not that* | I |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `yual` *doesn't apply* | I |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `yoel` *I won't answer* | I |
 
 ## Extra nouns {#place}
 

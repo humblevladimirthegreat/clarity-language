@@ -713,7 +713,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
 
     it("premise: every joinMarker series is a member of parser.JOIN_SERIES, and a z d b joinMarker with ending r always reads join", () => {
       assert.deepEqual(
-        joins.filter((join) => !(join.family.kind === "joinMarker" && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", join.family.series) && series.includes(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", join.family.series)))).map((join) => join.raw),
+        joins.filter((join) => !(join.family.kind === "joinMarker" && isMemberJob("parser.JOIN_SERIES", join.family.series) && series.includes(memberText("parser.JOIN_SERIES", join.family.series)))).map((join) => join.raw),
         [],
       );
       assert.deepEqual(

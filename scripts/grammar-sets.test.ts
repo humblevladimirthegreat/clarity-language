@@ -135,6 +135,11 @@ describe("grammar-sets", () => {
       "closed.x: job uerSide contains its spelling uer",
     ]);
     assert.deepEqual(jobErrors("overlay.x", [{ member: "an", job: "include" }, { member: "an", job: "include" }]), []);
+    assert.deepEqual(jobErrors("parser.X", [{ member: "o", job: "rank/more" }, { member: "ao", job: "in-order" }, { member: "l", job: "Label" }, { member: "e", job: "rankMore" }]), [
+      "parser.X: job rank/more is not camelCase",
+      "parser.X: job in-order is not camelCase",
+      "parser.X: job Label is not camelCase",
+    ]);
   });
 
   it("reads a form table's members through other sets, and fails one that differs from its parser export", () => {

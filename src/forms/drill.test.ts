@@ -42,7 +42,7 @@ describe("forms drill sets", () => {
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 
-  it("holds back the written number markers and every written table's glyphs, symbols no inventory spells, named with the row that says both writings are one word", () => {
+  it("holds back what a written table spells, in it and in a table that names it as a written twin, symbols no inventory spells, named with the row that says both writings are one word", () => {
     const held = writtenMembers();
     assert.deepEqual(held.filter((h) => h.set === "parser.SPAN_ENDPOINT_KIND").map((h) => h.member), ["+", "-", "#", "#-", "_", "_-"]);
     // A written table's glyph holding a letter (`e`, `e-`) is held back too.

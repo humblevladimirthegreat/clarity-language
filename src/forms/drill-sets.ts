@@ -16,7 +16,7 @@ import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, formOfJob, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
-import { FORM_TABLES, partAt, roleLetterOf } from "./tables.js";
+import { FORM_TABLES, partAt, roleLetterOf, writtenTwin } from "./tables.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -179,7 +179,7 @@ const ROLE_LETTERS = "form.roleLetter";
 
 /**
  * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
- * member and more (a composed ending), a form table leaves it off the start of the closed words it names, or it is written with no letter (a written number marker); `row` names the row, or the form tables.
+ * member and more (a composed ending), a form table leaves it off the start of the closed words it names, or a `written` form table spells it (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -192,8 +192,8 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
  * before), named with the row's file and id; each composed ending ({@link composedMembers}); each member a form
- * table leaves off the closed words it names ({@link cutStartMembers}); and each member written with no letter
- * ({@link writtenMembers}).
+ * table leaves off the closed words it names ({@link cutStartMembers}); and each member a
+ * `written` table spells ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
   const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files), ...writtenMembers(files)];
@@ -284,28 +284,28 @@ const SAME_WORD_SECTION = "number-markers.md#writing-preferred-shorthand";
 const SAME_WORD_QUOTE = "Both writings name the same word, so the choice changes only how the page looks";
 
 /**
- * The written members, held back: every member of a `written` form table (`form.writtenMarker`'s `#-`,
- * `form.writtenExponent`'s `e-`, even where a glyph holds a letter), and each member of another set written with no
- * letter of the inventory, the written number markers of `parser.SPAN_ENDPOINT_KIND` (`+`, `#-`, `_`): symbols of the
- * shorthand as a digit is. A written number names the same word as its spoken one and changes only how the page looks,
- * so an inventory, which spells what is said, holds no written glyph, and a cycle through one would spell a spoken form
- * as a symbol. The spoken members trade among themselves. Named with the row that cites the shorthand's sameness.
+ * The written members, held back: every member that a `written` form table spells, in that table (`form.writtenMarker`'s
+ * `#-`, `form.writtenExponent`'s `e-`) and in each table that names it, as a member's written twin too
+ * (`parser.SPAN_ENDPOINT_KIND`): symbols of the shorthand as a digit is. A written number names the same word as its
+ * spoken one and changes only how the page looks, so an inventory, which spells what is said, holds no written glyph,
+ * and a cycle through one would spell a spoken form as a symbol. The spoken members trade among themselves. Named with
+ * the row that cites the shorthand's sameness.
  */
 export function writtenMembers(files: readonly GrammarFile[] = GRAMMAR_FILES, inventory: FormInventory = defaultFormInventory()): HeldBack[] { // default inventory: the drill plans its trades from the tree's spellings
-  const letters = Object.values(membersByJob(inventory, "form.letter"));
   const writtenSets = new Set<string>(FORM_TABLES.filter((table) => table.written).map((table) => table.name));
-  const lettered = (member: string) => letters.some((letter) => member.includes(letter));
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
   const own = rows.find(({ row }) => citesOf(row.cite).some((cite) => cite.anchor === SAME_WORD_SECTION && cite.quote?.startsWith(SAME_WORD_QUOTE)));
-  const out: HeldBack[] = [];
-  for (const set of Object.keys(inventory.sets)) {
-    for (const member of Object.values(membersByJob(inventory, set))) {
-      if (!writtenSets.has(set) && lettered(member)) continue;
-      invariant(own, `forms drill: no row cites ${SAME_WORD_SECTION} for the written member ${member} of ${set}`);
-      out.push({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
-    }
-  }
-  return out;
+  invariant(own, () => `forms drill: no row cites ${SAME_WORD_SECTION} for the written members`);
+  const held = (set: string, member: string): HeldBack => ({ set, member, row: `${own.file}#${own.row.id}`, why: "written: a symbol of the shorthand, which an inventory of spoken spellings holds none of" });
+  return FORM_TABLES.flatMap((table) =>
+    table.members.flatMap((member) => {
+      const twin = writtenTwin(member);
+      return [
+        ...(writtenSets.has(spellingRoot(inventory, table.name, member.job).set) ? [held(table.name, formOfJob(inventory, table.name, member.job))] : []),
+        ...(twin === undefined ? [] : [held(table.name, twin)]),
+      ];
+    }),
+  );
 }
 
 /** `overlay.joinRelation` → `join_relation`, the overlay file's `kind`. */

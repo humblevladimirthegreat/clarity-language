@@ -82,7 +82,7 @@ function codePartReader(row: CodeSetRow): (word: LexWord) => Code | undefined {
     case "rootEnding":
       return (word) => (word.pronoun === undefined ? undefined : memberCode("closed.pronoun", word.pronoun));
     case "series":
-      return (word) => (word.family.kind === "joinMarker" ? memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", word.family.series) : undefined);
+      return (word) => (word.family.kind === "joinMarker" ? memberCode("parser.JOIN_SERIES", word.family.series) : undefined);
     case "ending":
       return (word) => (word.ending === undefined ? undefined : memberCode("parser.WORD_ENDING_CONSTRUCTIONS", word.ending));
     // A join's series and ending (`restrictorShape`, classify.ts): the member whose job names them (series-parts.ts).

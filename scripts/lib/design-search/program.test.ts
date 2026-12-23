@@ -56,7 +56,7 @@ describe("the hard constraints", () => {
     const refused = await checkCandidate(tree, reported, pinned, { table: treeRates() });
     assert.deepEqual(refused.map((r) => `${r.set}.${r.job} ${r.kind}`), ["overlay.evidential.live pin", "parser.LIVE_CHANNELS.live pin"]);
     // SEQUENCE_SERIES has *and* and not *rankMore*, whose vowel the parser accepts there until the same trade moves it.
-    const joins = swap("parser.JOIN_SERIES_CONSTRUCTIONS", "and", "rankMore");
+    const joins = swap("parser.JOIN_SERIES", "and", "rankMore");
     const moved = Object.keys(movedBy(tree, joins).trade!);
     assert.ok(moved.includes("parser.SEQUENCE_SERIES") && !moved.includes("form.forceVowel"));
     assert.deepEqual(await checkCandidate(tree, joins, pinned, { table: treeRates() }), []);

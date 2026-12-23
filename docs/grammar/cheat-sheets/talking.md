@@ -196,12 +196,12 @@ Write `y`{data-form=form.roleLetter.act}, two vowels, then an ending. A turn hol
 <!-- cheat-sheet: talking -->
 | Stance | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now | Stage |
 |--------|-------------|-------------|----------------|-------|
-| [`ao`{data-form=parser.JOIN_SERIES.in-order}](/polar-inventory#polar-endings) accept, match | `yaol` *yes* / *will do* | `yaom` *I think so* | `yaor` *true, for now* | B / I |
-| [`uo`{data-form=parser.JOIN_SERIES.rank/less}](/polar-inventory#polar-endings) refuse, mismatch | `yuol` *no* / *I won't* | `yuom` *I don't think so* | `yuor` *not so, for now* | B / I |
-| [`ae`{data-form=parser.JOIN_SERIES.and/or}](/polar-inventory#polar-endings) take up an option | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* | B / I |
-| [`ue`{data-form=parser.JOIN_SERIES.anything-but}](/polar-inventory#polar-endings) reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* | I |
-| [`ua`{data-form=parser.JOIN_SERIES.everything-but}](/polar-inventory#polar-endings) reject the premise | `yual` *the question doesn't apply* | `yuam` *it's more complicated* | `yuar` *it doesn't apply, for now* | I |
-| [`oe`{data-form=parser.JOIN_SERIES.equal-rank}](/polar-inventory#polar-endings) decline to answer | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* | I |
+| [`ao`{data-form=parser.JOIN_SERIES.inOrder}](/polar-inventory#polar-endings) accept, match | `yaol` *yes* / *will do* | `yaom` *I think so* | `yaor` *true, for now* | B / I |
+| [`uo`{data-form=parser.JOIN_SERIES.rankLess}](/polar-inventory#polar-endings) refuse, mismatch | `yuol` *no* / *I won't* | `yuom` *I don't think so* | `yuor` *not so, for now* | B / I |
+| [`ae`{data-form=parser.JOIN_SERIES.andOr}](/polar-inventory#polar-endings) take up an option | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* | B / I |
+| [`ue`{data-form=parser.JOIN_SERIES.anythingBut}](/polar-inventory#polar-endings) reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* | I |
+| [`ua`{data-form=parser.JOIN_SERIES.everythingBut}](/polar-inventory#polar-endings) reject the premise | `yual` *the question doesn't apply* | `yuam` *it's more complicated* | `yuar` *it doesn't apply, for now* | I |
+| [`oe`{data-form=parser.JOIN_SERIES.equalRank}](/polar-inventory#polar-endings) decline to answer | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
