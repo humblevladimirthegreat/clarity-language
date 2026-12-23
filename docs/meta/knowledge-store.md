@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, candidates, the rule map and slices  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, candidates, the rule map, slices, the proposed layer and admission  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -58,7 +58,7 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **The sidecar holds no more than that.** Whatever a sentence can say stays in the sentence, and any other field is refused.
 - **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
-- **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
+- **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too. A new entry comes in through the [gate](#admission).
 
 ## Core pack
 <a id="core-pack"></a>
@@ -159,3 +159,56 @@ A slice starts from the goal's claims. It takes each unit that gives one of them
 | going, and being in a room | 161 |
 
 The large slices are the usual case. Over 119 goals, each an actor or a thing with one of 17 claims, every slice gave the store's answer, and the median slice held 161 entries. They are large because their rules lead on to the tools for seeing, finding and telling, and those tools need one another's results.
+
+## Proposed layer
+<a id="proposed-layer"></a>
+
+New entries are not written into the store. They wait in a **proposed layer** over it (`src/knowledge/layer.ts`), and the store underneath never changes.
+
+- **A batch** is entries proposed together: a loaded [pack](#packs), a name, the time, and `into`, the pack the entries are meant for. The caller gives `into`, so a batch can't choose its own rules for being confirmed.
+- **`propose(layer, batch)`** refuses a batch whole when its name or one of its ids is taken, or when its sidecar names another batch.
+- **`say(layer, ...turns)`** adds what people said of the entries.
+- **`dropBatch(layer, name)`** takes a bad import out whole, along with anything that was confirmed of it.
+- **`admit(layer, options)`** (`src/knowledge/admission.ts`) gives the store with the admitted entries in it, and each entry's outcome. It works everything out again from the text each time. So a claim that two batches gave is still stored after one of them is dropped.
+
+## Confirming
+<a id="confirming"></a>
+
+To confirm an entry is to say that the agent may use it. It is a grant like any other, over the entry's `@ id`:
+
+```
+d-OPAQUE["guards-walk"] | v-have-in-use | h-episode-event-ALLOW-said
+```
+
+The [permissions check](agent-permissions.md#the-command) reads it, so a confirmation is taken back as a grant is: by a ban (`h-episode-event-FORBID-said`), or by the same words under *no longer* (`h-no-longer`). No file holds a status. The turns say who confirmed what, and when.
+
+- **Only the confirmer's turns count.** `options.confirmer` names the speaker.
+- **A turn counts only for a batch proposed before it.** Otherwise an old confirmation could let in a new entry that reuses a dropped entry's id.
+- **A ban keeps out any entry**, a fact too.
+- **Turns nobody could read come back in `unread`.** One of them may be a ban, so show them.
+
+| Entry | Who confirms it |
+|-------|-----------------|
+| fact | nobody: it passes on the gate alone |
+| rule, tool, method, policy | the confirmer |
+| any entry for the `wizard` pack | nobody: it passes on the gate alone |
+
+A wrong rule changes what the solver concludes everywhere, and a wrong fact is only one claim. A tool's lines are stored together, so each of them needs confirming.
+
+## Admission
+<a id="admission"></a>
+
+The **gate** compares each proposed entry with the store as it stands, including what was admitted before it.
+
+| Check | Finds | Then |
+|-------|-------|------|
+| [`sameReadings`](interpreter.md#equal-readings) is `same` | an entry that says this already | `duplicate`: not stored |
+| `sameReadings` is `unsettled` | an entry that may say this already | reported, and nothing else |
+| the entry denies a stored claim | the entry with that claim | `waits` for the confirmer |
+| [`clashes`](solver-jobs.md) on the entry's [slice](#slice) | the other entries in the clash's core | `waits` for the confirmer |
+| `follows` on the slice | the entries it follows from | `follows`: not stored |
+
+- **An entry that waits here waits whatever its type**, in the wizard world too, since it has not passed the gate. The confirmer can still let it in. An entry also waits when the solver refuses to answer (`unchecked`).
+- **A denial is read where the claims match**, not from the entry's own `commitment`. *Lion isn't a guard* has its denial on one word, so its own commitment is `yes`.
+- **The solver never sees what a source told**, for the reason a [slice](#slice) leaves it out. *Lion is an animal, Hibiscus says* would otherwise follow from *Lion is an animal*.
+- **The solver never sees a tool**, since it concludes nothing from one. Two tools may share a line, so a tool is a duplicate only when another tool has all its lines.
