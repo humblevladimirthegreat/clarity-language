@@ -76,7 +76,7 @@ No page says that a plain noun or a name is refused after a word with no job for
    **Recommendation (medium):** (a). A learner told *`thomam` takes a date here, and nothing else* can fix any wrong `/b/` from one message; today the message depends on which kind they tried.
 
 2. **A plain noun or a name after a word with no job for it.** `zahelan thomam blalazun vezuvel.` parses today, and `holder.md`'s *Pick one* offers it as the wrong choice: it hangs *Alazun* on *maybe* and means nothing a page teaches.
-   - (a) Refuse it, with a sentence on each word's page. *Pick one* 1 on `holder.md` (line 562) becomes a *Fix it*, the only exercise that changes.
+   - (a) Refuse it, with a sentence on each word's page. *Pick one* 1 on `holder.md` (line 563) becomes a *Fix it*, the only exercise that changes.
    - (b) Leave it parsing with no reading, as now, and list it in `unassigned-reserved.md` as open.
 
    **Class:** review later, New learning.

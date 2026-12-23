@@ -37,7 +37,7 @@ Gives a closed `zual` one step that says which set it ranges over, so the next s
 | the step, `src/interpret/steps.ts` | `universalRange` (160), `universalDomain` (178), `universalBound` (206) |
 | `universalBody`, `src/interpret/translate-body.ts:79` | `range`, `domain` and `bounded` (86-90), joined as `ranged` (91) for the guard and the leftovers only; the guard (92), `anyKind` (95), the premise (114), the whole term under a say word (127), the returned flags (139) |
 | what writes the premise | `domainClaim` (162), `boundClaim` (147); row 88 writes `isa(X,K)` inline |
-| the flags, `src/interpret/translate.ts` | `Every` (134), `HeadShape` (138), threaded at 940 and 982 |
+| the flags, `src/interpret/translate.ts` | `Every` (134), `HeadShape` (138), threaded at 939 and 981 |
 | `headRule`, `src/interpret/translate-steps.ts:148` | row 89 (150), row 92 (151), rows 88 and 8 (152) |
 
 **Cases so far**, each through the same four source files:
