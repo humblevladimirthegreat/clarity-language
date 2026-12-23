@@ -1,6 +1,6 @@
 ---
 {
-  "epic": "agent-ideas.md",
+  "epic": "forms-from-rows.md",
   "after": [],
   "related": [
     "forms-vowel-series-codes",
@@ -15,9 +15,7 @@
   "areas": [
     "language",
     "tooling"
-  ],
-  "kind": "root-cause",
-  "audit": "review"
+  ]
 }
 ---
 Makes `npm run forms -- --drill --compare` pass when only the count of doc examples grew, so a story that changes no spelling no longer needs a second drill and a decision of its own to prove it.
