@@ -294,6 +294,7 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\nnode scripts/reading.mjs probe a.probe\nEOF`), [], "a heredoc's body is no call");
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "reading-probe");
     assert.match(warning.text, /For people use `zazozon`, `zalazun` and `zahelan`/);
+    assert.match(warning.text, /with `asker: \{ turn: N \}`\. A probe question has no turn, so its \*we\* gives `unknown`/);
   });
 
   it("warns a grammar-page edit how to escape a foreign-word fence, and names the fast check for it", () => {
