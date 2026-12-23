@@ -16,7 +16,8 @@
  * - `cat`, `head`, `tail`, `wc`, `sort`, `uniq`, `grep` (not `-r`), `sed`, `awk`, `cut` or `jq` (not `-n`) with no
  *   file operand, or with only `-`;
  * - `tee`, `tr`, `xargs` (not `-a`) or `read` (not `-u`), which read stdin whatever their operands;
- * - `node`, `python` or `python3` with no script (bare, or `-`);
+ * - `node`, `python`, `python3` or `tsx` (also behind `npx`) with no script (bare, or `-`), or `tsx` with an empty
+ *   `-e` or `--eval` script, which opens a prompt;
  * - one of the filters above whose only file operand is an unquoted `$var`, which zsh drops when it is empty.
  *
  * Prints a PreToolUse decision of "deny" on stdout; prints nothing (and the call goes on) otherwise.
@@ -135,10 +136,22 @@ function parseOperands(words, spec) {
 
 const hasAny = (flags, letters = "", long = []) => [...letters].some((l) => flags.has(l)) || long.some((l) => flags.has(l));
 
+/** True when `tsx` gets no script: bare, `-`, or an empty `-e` or `--eval` argument, each of which reads stdin. */
+function tsxHasNoScript(rest) {
+  const [first, second] = rest.map(unquote);
+  if (rest.length <= 1) return first === undefined || first === "-" || /^--eval=(?:""|'')?$/.test(first);
+  return rest.length === 2 && (first === "-e" || first === "--eval") && second === "";
+}
+
 /** Why the first stage of a pipeline reads stdin with nothing feeding it, or null. */
 export function stageReadsStdin(words) {
   let at = 0;
   while (at < words.length && (PREFIXES.has(words[at]) || /^\w+=/.test(words[at]))) at++;
+  if (words[at] === "npx") {
+    at++;
+    while (words[at]?.startsWith("-")) at++;
+    if (words[at] !== "tsx") return null;
+  }
   const name = words[at]?.replace(/^.*\//, "");
   const rest = words.slice(at + 1);
   if (!name) return null;
@@ -150,6 +163,7 @@ export function stageReadsStdin(words) {
   if (["node", "python", "python3"].includes(name)) {
     return rest.length === 0 || (rest.length === 1 && rest[0] === "-") ? `\`${name}\` with no script reads stdin` : null;
   }
+  if (name === "tsx") return tsxHasNoScript(rest) ? "`tsx` with no script reads stdin" : null;
   const spec = FILTERS[name];
   if (!spec) return null;
   const { operands, flags } = parseOperands(rest, spec);

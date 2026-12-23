@@ -17,6 +17,19 @@ const hook = join(root, "scripts", "hooks", "deny-stdin-read.mjs");
 
 const STRAY_CAT = "cd /x && cat > /dev/null; mkdir -p d && cat > d/f.py <<'EOF'\nprint(1)\nEOF\npython3 d/f.py";
 
+/** The command that hung on an empty `tsx -e` until its Bash timeout, as the phase owner sent it. */
+const EMPTY_TSX = String.raw`cat src/realize/details-adverb.ts; sed -n 36,52p src/realize/meaning.ts; sed -n 36,48p src/grammar/fill-ask.ts; grep -n "slot:nextDescriber" -r src/realize src/grammar --include='*.ts' | grep -v generated | grep -v test | head; npx --no-install tsx -e "" ; cat > tmp/scratch/deg.ts <<'EOF'
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
+import { readTurn } from "../../src/round-trip/corpus.js";
+import { project, saidOf } from "../../src/realize/meaning.js";
+import { realize } from "../../src/realize/realize.js";
+const tables = loadDefaultTables();
+for (const t of ["zodozel guzemel vowurol. welazem.", "zodozel guzemel vowurol. welazem wal.", "zodozel guzemel vowurol. wal welazem.", "zodozel guzemel vowurol. wruwul."]) {
+  try { const v = project(readTurn(t, tables), tables).at(-1)!; console.log(t, JSON.stringify(saidOf(v)?.claim.details), JSON.stringify(saidOf(v)?.frames), JSON.stringify(realize(v, tables))); } catch (e) { console.log(t, String(e).split("\n")[0]); }
+}
+EOF
+npx --no-install tsx tmp/scratch/deg.ts 2>&1 | grep -v "npm warn"`;
+
 describe("deny-stdin-read", () => {
   it("finds a heredoc or here-string the shell would run", () => {
     for (const command of [
@@ -47,6 +60,9 @@ describe("deny-stdin-read", () => {
       [`x=$(cat)${heredoc}`, "cat"],
       [`wc -l 2>&1 | tail -1${heredoc}`, "wc"],
       [`python3${heredoc}`, "python3"],
+      [EMPTY_TSX, "tsx"],
+      [`npx tsx --eval ''${heredoc}`, "tsx"],
+      [`tsx${heredoc}`, "tsx"],
       [`tee log.txt${heredoc}`, "tee"],
       [`cat -${heredoc}`, "cat"],
     ]) {
@@ -79,6 +95,11 @@ describe("deny-stdin-read", () => {
       `while read -r l; do echo "$l"; done < list.txt${heredoc}`,
       `for f in a b; do grep x $f; done${heredoc}`,
       `node scripts/x.mjs${heredoc}`,
+      `npx --no-install tsx -e "console.log(1)"${heredoc}`,
+      `npx tsx tmp/scratch/x.ts${heredoc}`,
+      `tsx tmp/scratch/x.ts${heredoc}`,
+      "npx tsx - <<'EOF'\nconsole.log(1)\nEOF",
+      `npx tsc${heredoc}`,
       `xargs -a list.txt echo${heredoc}`,
       "cat > /dev/null; grep x",
       "grep x $f",

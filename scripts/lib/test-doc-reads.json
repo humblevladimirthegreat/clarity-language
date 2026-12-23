@@ -425,7 +425,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
-    "hash": "eec4a75a4c7c",
+    "hash": "8d7c98fb6156",
     "reads": [
       "package.json",
       "tsconfig.json"
