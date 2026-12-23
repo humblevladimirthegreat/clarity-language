@@ -415,6 +415,21 @@ describe("move-decl --method", () => {
     }
   });
 
+  it("exports a moved function that only another file imports from TO, by name or whole, and no other, in a new or an existing TO", () => {
+    const t = lines("export class Tr {", "  n = 1;", "", "  stop(): number {", "    return this.n;", "  }", "", "  spare(): number {", "    return this.n;", "  }", "}");
+    const caller = lines('import { Tr } from "./t.js";', 'import { stop } from "./u.js";', "", "export const c = stop(new Tr());");
+    for (const more of [{}, { "src/u.ts": lines("export const u = 1;") }]) {
+      const out = moveMethods(project({ "src/t.ts": t, "src/c.ts": caller, ...more }), "src/u.ts", "Tr.stop,Tr.spare");
+      assert.ok(!Array.isArray(out), String(out));
+      assert.match(out.files["src/u.ts"]!, /^export function stop\(tr: Tr\): number \{$/m);
+      assert.match(out.files["src/u.ts"]!, /^function spare\(tr: Tr\): number \{$/m);
+    }
+    const whole = lines('import { Tr } from "./t.js";', 'import * as u from "./u.js";', "", "export const c = u.stop(new Tr());");
+    const out = moveMethods(project({ "src/t.ts": t, "src/c.ts": whole }), "src/u.ts", "Tr.stop");
+    assert.ok(!Array.isArray(out), String(out));
+    assert.match(out.files["src/u.ts"]!, /^export function stop\(tr: Tr\): number \{$/m);
+  });
+
   it("gives an existing TO with no relative import FROM's .js ending", () => {
     const out = moveMethods(project({ "src/t.ts": T, "src/x.ts": X, "src/u.ts": lines("export const u = 1;") }), "src/u.ts", "Tr.bump");
     assert.ok(!Array.isArray(out), String(out));

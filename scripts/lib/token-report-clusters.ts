@@ -260,12 +260,19 @@ export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], 
 
 // ── Section ──
 
-const ratioOf = (s: ClusterSpan): number | null => (s.read > 0 && s.growth >= 0 ? s.growth / s.read : null);
+/**
+ * The fewest file tokens a span reads for its ratio to count: under it, the owner read the cluster's files before the
+ * span or edited them by a script, which the measure does not see, so the ratio measures nothing.
+ */
+const MIN_READ = 1000;
+
+const ratioOf = (s: ClusterSpan): number | null => (s.read >= MIN_READ && s.growth >= 0 ? s.growth / s.read : null);
 
 /**
  * The *Cluster growth* section: one line per span (story, phase, clusters, read, growth, ratio, calls), then each
  * session's start and end, then the mean ratio over the spans beside `CLUSTER_FACTOR`; or *no cluster commits*. A span
- * that read no file, or whose context fell (a compaction), has no ratio and stays out of the mean.
+ * that read no file, or whose context fell (a compaction), has no ratio and stays out of the mean, and one that read
+ * under `MIN_READ` tokens is printed as unmeasured and stays out too.
  */
 export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: TextAt, mainRoot: string): string[] {
   const out = ["\n## Cluster growth: each cluster's context growth against the tokens outline --cluster gives the files it read or edited (story · phase · clusters: read, growth, ratio, calls)"];
@@ -274,7 +281,7 @@ export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: T
   if (!spans.length) return [...out, "  no cluster commits"];
   for (const s of spans) {
     const r = ratioOf(s);
-    const why = r !== null ? r.toFixed(1) : s.growth < 0 ? "none (context fell)" : "none (no file read)";
+    const why = r !== null ? r.toFixed(1) : s.growth < 0 ? "none (context fell)" : s.read > 0 ? `unmeasured (under ${k(MIN_READ)} read)` : "none (no file read)";
     out.push(`  ${s.story} · ${s.phase} · ${s.clusters.join("+")}: read ${k(s.read)} · growth ${k(s.growth)} · ratio ${why} · ${s.calls} calls`);
   }
   for (const e of got.flatMap((g) => g.edges ?? [])) {

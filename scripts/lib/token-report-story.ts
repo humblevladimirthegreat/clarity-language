@@ -9,7 +9,7 @@ import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { PHASE_OWNER, phaseLabel, readRunLines, sessionRole, type RunLine } from "./full-runs-line.ts";
 import { git, type GitRun } from "./git-run.ts";
 import { jsonlEntries, readJsonl } from "./jsonl.ts";
-import { agentTree, agentTreeIds, findAgent, type AgentHome } from "./agent-tree.ts";
+import { agentTree, agentTreeIds, findAgent, findRequestAgent, type AgentHome } from "./agent-tree.ts";
 import { runStateDir, storyFile, storyStateFile, storyId } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { agentType, analyse, isPriced, listTranscripts, weight, type Analysis, type Transcript, type Usage } from "./token-report-parse.ts";
@@ -153,7 +153,9 @@ function storyState(mainRoot: Checkout, id: string, storeGit?: GitRun): StorySta
  * with its transcript found across `repoProjectDirs`, and its phase reports. A `checkout` other than `mainRoot` (the run
  * worktree the retro pack is built in, before the fold) adds its own `tmp/state` records and phase reports, so the
  * pack sees the phases the fold has not yet carried to main. The runner sessions that launched its phase owners
- * (`runnerSessions`) close the list, with role `runner`. A session with no transcript is listed in `missing`.
+ * (`runnerSessions`) close the list, with role `runner`. A driver launch that ended without the driver's answer keeps
+ * its launch request's id on its line; it takes the id of the agent whose transcript names the request
+ * (`requestAgent`), as a launch that ended well has. A session with no transcript is listed in `missing`.
  * Throws when the story does not exist, and when its state can be read from nowhere. `storeGit` finds the clone's
  * store, the real git when not given.
  */
@@ -181,10 +183,13 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
     const lines = fullRuns.filter((l) => l.session === sid);
     const line = lines.find((l) => l.end) ?? lines[0];
     const dir = dirs.find((d) => fs.existsSync(path.join(d, `${sid}.jsonl`)));
-    const home = dir ? null : driverHome(dirs, sid, lines);
+    const own = dir ? null : driverHome(dirs, sid, lines);
+    const asked = dir || own ? null : requestAgent(dirs, sid, line, ids);
+    const home = own ?? asked?.home ?? null;
+    const agent = asked?.agent ?? sid;
     return {
-      id: sid,
-      file: dir ? path.join(dir, `${sid}.jsonl`) : home ? path.join(home.dir, home.session, "subagents", `agent-${sid}.jsonl`) : null,
+      id: agent,
+      file: dir ? path.join(dir, `${sid}.jsonl`) : home ? path.join(home.dir, home.session, "subagents", `agent-${agent}.jsonl`) : null,
       role: !line ? "unknown" : sessionRole(line),
       phase: line?.phase === undefined || line.phase === null ? null : String(line.phase),
       tag: line?.tag ?? null,
@@ -194,7 +199,7 @@ export function resolveStory(mainRoot: Checkout, id: string, projects?: string, 
       exit: typeof line?.exit === "number" ? line.exit : null,
       effort: line?.effort ?? null,
       ownerModel: line?.owner_model ?? null,
-      ...(home ? { home, agents: agentTreeIds(home, sid).slice(1) } : {}),
+      ...(home ? { home, agents: agentTreeIds(home, agent).slice(1) } : {}),
     };
   });
   for (const r of runners) sessions.push({ id: r.id, file: r.file, role: RUNNER, phase: null, tag: null, start: null, end: null, costUsd: null, exit: null, effort: null, ownerModel: null });
@@ -226,6 +231,17 @@ function driverHome(dirs: string[], sid: string, lines: RunLine[]): AgentHome | 
     if (dir) return { dir, session };
   }
   return findAgent(dirs, sid);
+}
+
+/**
+ * The agent that ran launch request `request`, when run line `line` is a driver launch's (`transport` `session`): the
+ * one whose transcript, written since the line's start, names the request. Null when none does, and when that agent is
+ * among the run's `ids` already (another copy of the line has its id), so that no transcript counts twice.
+ */
+function requestAgent(dirs: string[], request: string, line: RunLine | undefined, ids: string[]): ReturnType<typeof findRequestAgent> {
+  if (line?.transport !== "session") return null;
+  const found = findRequestAgent(dirs, request, line.start ? Date.parse(line.start) : 0);
+  return found && !ids.includes(found.agent) ? found : null;
 }
 
 /** The role of a runner session ([runs.md](../../docs/meta/procedures/runs.md)): the session that launched a story's phase owners. */
@@ -649,7 +665,8 @@ const runCheckout = (checkout: string, id: string): boolean => {
  * when none of its direct subagents ran, plus its slowest subagent's), and the minutes its checkouts waited on the
  * heavy lock (`heavyRuns`), on the parent checkout's lock (`parentWaits`, a unit's plain-flock waits) and for their
  * shared holds (`sharedRuns`, the scoped checks): each the rows of the run worktree or its unit worktrees asked
- * within the phase's launches.
+ * within the phase's launches. A shared row of a `--wait` command is left out: its wait is the length of the run it
+ * waited for, whose own minutes the heavy lock's part has.
  */
 export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: HeavyRun[], parentWaits: HeavyRun[], sharedRuns: HeavyRun[]): string[] {
   const out = ["## Phases", ""];
@@ -690,7 +707,7 @@ export function phaseLines(run: StoryRun, analyses: StoryAnalysis[], heavyRuns: 
     const lock = heavy.length ? `heavy lock: waited ${waitedMin(heavy)} min over ${heavy.length} runs (ran ${mins(ran)})` : "heavy lock: no runs";
     const parent = inPhase(parentWaits);
     const parentLock = parent.length ? `parent lock: waited ${waitedMin(parent)} min over ${parent.length} waits` : "parent lock: no waits";
-    const shared = inPhase(sharedRuns);
+    const shared = inPhase(sharedRuns).filter((h) => !h.command.split(/\s+/).includes("--wait"));
     const holds = shared.length ? `shared holds: waited ${waitedMin(shared)} min over ${shared.length} holds` : "shared holds: no holds";
     const tries = launches.length > 1 ? ` · ${launches.length} launches` : "";
     out.push(`phase ${phase}: ${mins(spans.length ? total : null)}${tries} · ${path_} · ${lock} · ${parentLock} · ${holds}`);

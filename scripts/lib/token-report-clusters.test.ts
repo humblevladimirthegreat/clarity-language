@@ -9,8 +9,8 @@ import { analysis, bash, call, commit, owner, PHASE, ROOT, SCENES } from "./git-
 import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type TextAt } from "./token-report-clusters.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
-/** scripts/a.ts is 1000 tokens, scripts/b.ts three lines of 100 tokens each, scripts/c.ts 500 tokens; nothing else exists. */
-const FILES: Record<string, string> = { "scripts/a.ts": "a".repeat(4000), "scripts/b.ts": ["b".repeat(400), "b".repeat(400), "b".repeat(400)].join("\n"), "scripts/c.ts": "c".repeat(2000) };
+/** scripts/a.ts is 1000 tokens, scripts/b.ts three lines of 100 tokens each, scripts/c.ts 1000 tokens; nothing else exists. */
+const FILES: Record<string, string> = { "scripts/a.ts": "a".repeat(4000), "scripts/b.ts": ["b".repeat(400), "b".repeat(400), "b".repeat(400)].join("\n"), "scripts/c.ts": "c".repeat(4000) };
 const textAt: TextAt = (file) => FILES[file] ?? null;
 
 describe("cluster growth", () => {
@@ -30,7 +30,7 @@ describe("cluster growth", () => {
     const { spans, edges } = sessionGrowth(owner(PHASE), textAt, ROOT);
     assert.deepEqual(spans, [
       { story: "story", phase: "s1", clusters: ["C1"], calls: 3, read: 1000, growth: 18000 },
-      { story: "story", phase: "s1", clusters: ["C2"], calls: 3, read: 700, growth: 20000 },
+      { story: "story", phase: "s1", clusters: ["C2"], calls: 3, read: 1200, growth: 20000 },
     ]);
     assert.deepEqual(edges, { story: "story", phase: "s1", start: { calls: 2, from: 8000, to: 12000 }, end: { calls: 2, from: 50000, to: 55000 } });
   });
@@ -40,16 +40,16 @@ describe("cluster growth", () => {
     assert.match(lines[0]!, /^\n## Cluster growth: /);
     assert.deepEqual(lines.slice(1), [
       "  story · s1 · C1: read 1k · growth 18k · ratio 18.0 · 3 calls",
-      "  story · s1 · C2: read 1k · growth 20k · ratio 28.6 · 3 calls",
+      "  story · s1 · C2: read 1k · growth 20k · ratio 16.7 · 3 calls",
       "  story · s1: start 2 calls, context 8k → 12k · end 2 calls, context 50k → 55k",
-      `  mean ratio 23.29 over 2 spans in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`,
+      `  mean ratio 17.33 over 2 spans in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`,
     ]);
   });
 
   it("ends one span for both clusters a commit names, from the session's first call when nothing marks a start", () => {
     const calls = [call(9000, "Edit", { file_path: "scripts/a.ts" }), commit(20000, "story C3: part"), call(22000, "Edit", { file_path: "scripts/c.ts" }), commit(40000, "story C3, C4: rest")];
     const { spans, edges } = sessionGrowth(owner(calls), textAt, ROOT);
-    assert.deepEqual(spans, [{ story: "story", phase: "s1", clusters: ["C3", "C4"], calls: 4, read: 1500, growth: 32000 }]);
+    assert.deepEqual(spans, [{ story: "story", phase: "s1", clusters: ["C3", "C4"], calls: 4, read: 2000, growth: 32000 }]);
     assert.deepEqual(edges?.start, { calls: 0, from: 8000, to: 8000 });
   });
 
@@ -63,7 +63,7 @@ describe("cluster growth", () => {
     ];
     const { spans, edges } = sessionGrowth(owner(calls), textAt, ROOT);
     assert.deepEqual(edges?.start, { calls: 2, from: 8000, to: 11000 });
-    assert.deepEqual(spans, [{ story: "story", phase: "s1", clusters: ["C1"], calls: 3, read: 700, growth: 9000 }]);
+    assert.deepEqual(spans, [{ story: "story", phase: "s1", clusters: ["C1"], calls: 3, read: 1200, growth: 9000 }]);
     // With no edit before the first cluster commit, the start may end as late as that commit.
     const noEdit = sessionGrowth(owner([bash(9000, "ls"), commit(11000, "story: preflight handoff"), bash(12000, "cat scripts/c.ts"), commit(20000, "story C1: c")]), textAt, ROOT);
     assert.deepEqual(noEdit.edges?.start, { calls: 2, from: 8000, to: 11000 });
@@ -106,10 +106,17 @@ describe("cluster growth", () => {
     const lines = clusterGrowthLines(viaStory, textAt, ROOT);
     assert.deepEqual(lines.slice(1), [
       "  story · P1 · C1: read 1k · growth 18k · ratio 18.0 · 3 calls",
-      "  story · P1 · C2: read 1k · growth 20k · ratio 28.6 · 3 calls",
+      "  story · P1 · C2: read 1k · growth 20k · ratio 16.7 · 3 calls",
       "  story · P1: start 2 calls, context 8k → 12k · end 2 calls, context 50k → 55k",
-      `  mean ratio 23.29 over 2 spans in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`,
+      `  mean ratio 17.33 over 2 spans in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`,
     ]);
+  });
+
+  it("prints a span that read under 1k tokens as unmeasured, and keeps it out of the mean", () => {
+    const calls = [call(9000, "Edit", { file_path: "scripts/a.ts" }), commit(20000, "story C1: a"), call(21000, "Edit", { file_path: "scripts/b.ts" }), commit(29000, "story C2: b")];
+    const lines = clusterGrowthLines([owner(calls)], textAt, ROOT);
+    assert.equal(lines[2], "  story · s1 · C2: read 0k · growth 9k · ratio unmeasured (under 1k read) · 2 calls");
+    assert.equal(lines.at(-1), `  mean ratio 12.00 over 1 span in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`);
   });
 
   it("keeps a span whose context fell, or that read no file, out of the mean", () => {

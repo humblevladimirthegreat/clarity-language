@@ -91,6 +91,24 @@ export default defineConfig({
     build: {
       target: 'es2022',
     },
+    // What the pages' widgets and the search worker import, each spelled as the code imports it. The dev server
+    // bundles these at its start: one it finds only when a widget loads makes it reload the page in use.
+    optimizeDeps: {
+      include: [
+        'chevrotain',
+        'compromise',
+        'd3-hierarchy',
+        'lodash-es/filter.js',
+        'lodash-es/flatMap.js',
+        'lodash-es/flatten.js',
+        'lodash-es/forEach.js',
+        'lodash-es/isEmpty.js',
+        'lodash-es/map.js',
+        'lodash-es/min.js',
+        'lodash-es/reduce.js',
+        'lodash-es/uniqBy.js',
+      ],
+    },
     worker: {
       format: 'es',
     },

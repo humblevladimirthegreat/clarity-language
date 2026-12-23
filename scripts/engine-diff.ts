@@ -94,7 +94,7 @@ import {
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeItemOf, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
-import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase } from "./lib/engine-diff-base.js";
+import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase, heldCommitServes } from "./lib/engine-diff-base.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, logParentWait, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
@@ -475,8 +475,9 @@ const cli = defineCli({
         "run the engines, print a count per kind of difference with five examples each, and write the full list to\n" +
         "tmp/logs/engine-diff.txt; exit 1 on any difference (zero on an unchanged tree). It compares with the record of\n" +
         "a base commit: --base, else in a unit worktree its fork commit (tmp/state/unit-fork.json, else HEAD), else the\n" +
-        "commit of the checkout's record, else the fork from main. It needs no save first: it takes the record the\n" +
-        "checkout holds (in a unit with none of its own, the parent's, after the parent's heavy lock frees) when it ran\n" +
+        "commit of the checkout's record when that is on the fork from main or after it (or the checkout is on main),\n" +
+        "else the fork from main. It needs no save first: it takes the record the checkout holds (in a unit with none\n" +
+        "of its own, the parent's, after the parent's heavy lock frees) when it ran\n" +
         "on that commit or on its engine-inputs key, else the clone's shared store's, else it computes the base once,\n" +
         "in a snapshot of the commit under the heavy slot, and files it in the store; another checkout computing the\n" +
         "same base meanwhile is waited for. Its last line names the base commit and where its record came from",
@@ -540,7 +541,8 @@ function resolveBase(ref: string): string {
 
 /**
  * `--diff`'s base (scripts/lib/engine-diff-base.ts): its commit (the one `--base` named, else in a unit worktree its
- * fork, else the held record's commit, else the fork from main) and the record that serves it, found or computed and
+ * fork, else the held record's commit when it is on the fork from main or after it, or the checkout is on `main`
+ * (`heldCommitServes`), else the fork from main) and the record that serves it, found or computed and
  * written as this checkout's own unless it is that already; resolves to the commit and the line to print last. Exits
  * 2 when a compute fails.
  */
@@ -549,11 +551,18 @@ async function settleBase(named: { ref: string; sha: string } | undefined, kinds
   // A parent's record may still be in the hands of a save there: wait for the parent's heavy lock to free first.
   if (record.parent && !underHeavyLock()) waitForParentLock(heavyLockPath(ROOT));
   const saved = readSaved(record.path);
+  const heldServes = (held: string): boolean =>
+    heldCommitServes({
+      held,
+      fork: engineStartCommit(ROOT, head),
+      onMain: git(ROOT, "symbolic-ref", "--quiet", "--short", "HEAD").out === "main",
+      isAncestor: (a, b) => git(ROOT, "merge-base", "--is-ancestor", a, b).ok,
+    });
   const [sha, what] = named
     ? [named.sha, `--base ${named.ref}`]
     : inUnitWorktree(ROOT)
       ? [forkCommit(head), "this unit's fork"]
-      : saved?.head
+      : saved?.head && heldServes(saved.head)
         ? [saved.head, behindHead(saved.head === head ? "on HEAD" : commitsSince(saved.head))]
         : [engineStartCommit(ROOT, head), "the fork from main"];
   const store = sharedStoreDir(ROOT, ENGINE_DIFF_STORE);

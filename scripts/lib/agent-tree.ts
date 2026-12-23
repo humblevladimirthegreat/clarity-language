@@ -1,11 +1,13 @@
 // Where a driver session's subagent transcripts are (docs/meta/procedures/queues.md#sessions-and-costs):
 // `<project>/<driver session>/subagents/agent-<id>.jsonl`, each beside a `.meta.json` whose `parentAgentId` names
 // the agent that started it, and the tree of an agent's transcripts and those of every agent under it.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { z } from "zod";
 
+// @ts-expect-error: a plain .mjs hook with no type declarations
+import { readHead, REQUEST_SENTENCE } from "../hooks/launch-of.mjs";
 import { firstOwnTimestamp, readTranscriptLines, type Transcript } from "./token-report-parse.ts";
 
 /** Where agent `agent`'s transcript is: the project folder and the session (the driver's) whose subagents hold it. */
@@ -17,6 +19,29 @@ export function findAgent(dirs: readonly string[], agent: string): AgentHome | n
     if (!existsSync(dir)) continue;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (entry.isDirectory() && existsSync(join(dir, entry.name, "subagents", `agent-${agent}.jsonl`))) return { dir, session: entry.name };
+    }
+  }
+  return null;
+}
+
+/**
+ * The agent that runs launch request `request`, by its transcript: the first `subagents/agent-<id>.jsonl` under a
+ * session folder of project folders `dirs` whose head names the request (`REQUEST_SENTENCE`); only files written since
+ * `since` (ms) are opened. Null when none does.
+ */
+export function findRequestAgent(dirs: readonly string[], request: string, since: number): { home: AgentHome; agent: string } | null {
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const folder = join(dir, entry.name, "subagents");
+      if (!entry.isDirectory() || !existsSync(folder)) continue;
+      for (const name of readdirSync(folder)) {
+        const agent = /^agent-(.+)\.jsonl$/.exec(name)?.[1];
+        const file = join(folder, name);
+        if (agent === undefined || statSync(file).mtimeMs < since) continue;
+        const head: string | null = readHead(file);
+        if (head !== null && (REQUEST_SENTENCE as RegExp).exec(head)?.[1] === request) return { home: { dir, session: entry.name }, agent };
+      }
     }
   }
   return null;
