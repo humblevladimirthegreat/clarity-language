@@ -160346,5 +160346,192 @@
       "id": "stance-word-b-jobs",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T22:04:01.488Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "merge-waited",
+      "ms": 64666
+    },
+    "seq": 8212,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:04:02.928Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:04:02.913Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "4bac0ff2a54a4f88c4fbcb8d504d2f2a6bbcee55",
+      "step": "rebase",
+      "tip": "361ec2586cef7108c190f5ffa49080f39e34ebbc"
+    },
+    "seq": 8213,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:04:04.453Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:04:04.441Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "4bac0ff2a54a4f88c4fbcb8d504d2f2a6bbcee55",
+      "step": "verify",
+      "tip": "da48f348a70dee6b5b208323c6f1cff97c0d3ffb"
+    },
+    "seq": 8214,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:07:48.454Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8215,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:07:48.503Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:07:48.492Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "4bac0ff2a54a4f88c4fbcb8d504d2f2a6bbcee55",
+      "step": "merge",
+      "tip": "da48f348a70dee6b5b208323c6f1cff97c0d3ffb"
+    },
+    "seq": 8216,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:07:48.658Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:07:48.648Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "aedcfee02019bd3732ec9e2b97850a1680a58590",
+      "step": "fold",
+      "tip": "da48f348a70dee6b5b208323c6f1cff97c0d3ffb"
+    },
+    "seq": 8217,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:07:49.081Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:07:49.070Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "aedcfee02019bd3732ec9e2b97850a1680a58590",
+      "step": "cleanup",
+      "tip": "da48f348a70dee6b5b208323c6f1cff97c0d3ffb"
+    },
+    "seq": 8218,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:07:49.412Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 11,
+        "lines": {
+          "backlog": {
+            "added": 108,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 270,
+            "moved": 0,
+            "removed": 10
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 56,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 143,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 591,
+        "lines_modified": 7,
+        "lines_removed": 14
+      },
+      "id": "store-admission",
+      "kind": "done"
+    },
+    "seq": 8219,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
   }
 ]
