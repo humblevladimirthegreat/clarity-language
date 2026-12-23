@@ -33,7 +33,9 @@ start_grant_launcher() {
     return 0
   fi
   mkdir -p "$root/tmp/logs/queue"
-  (cd "$root" && setsid nohup node --import tsx scripts/run-queue-grants.ts >>tmp/logs/queue/grants.log 2>&1 </dev/null &)
+  # The hangup is ignored before the launcher forks: this script is the container's last start step, and its terminal
+  # closes as it exits, which otherwise kills the launcher before setsid and nohup have run.
+  (trap '' HUP; cd "$root" && setsid nohup node --import tsx scripts/run-queue-grants.ts >>tmp/logs/queue/grants.log 2>&1 </dev/null &)
   echo "post-start: grant launcher started (log: tmp/logs/queue/grants.log)"
 }
 
