@@ -161367,5 +161367,577 @@
       "id": "permissions-follow-ups-2026-12-23",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T23:06:21.989Z",
+    "by": "runner",
+    "command": {
+      "id": "store-hash",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8257,
+    "subject": {
+      "id": "store-hash",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:06:25.217Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "park-cleared"
+    },
+    "seq": 8258,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:06:26.926Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 8259,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:07:25.796Z",
+    "by": "runner",
+    "command": {
+      "id": "permissions-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8260,
+    "subject": {
+      "id": "permissions-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:07:27.467Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:07:27.450Z",
+      "id": "summaries-data-homes",
+      "kind": "taken-up"
+    },
+    "seq": 8261,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:07:28.372Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8262,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:07:28.429Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "run-started"
+    },
+    "seq": 8263,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:16:05.897Z",
+    "by": "user",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "ageben-plan.md",
+        "kind": "epic"
+      },
+      "value": 10
+    },
+    "seq": 8264,
+    "subject": {
+      "id": "ageben-plan.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-23T23:28:27.077Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-told-claims",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8265,
+    "subject": {
+      "id": "argument-told-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:28:28.866Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-sides",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8266,
+    "subject": {
+      "id": "argument-sides",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:28:30.530Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-page",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8267,
+    "subject": {
+      "id": "argument-page",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:30:59.301Z",
+    "by": "user",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-map.md",
+        "kind": "epic"
+      },
+      "value": 11
+    },
+    "seq": 8268,
+    "subject": {
+      "id": "argument-map.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-23T23:32:37.185Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "phase-started",
+      "session": "25cbd235-7839-4ac4-984d-77ac9c37345f"
+    },
+    "seq": 8269,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:32:49.767Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.97
+      },
+      "finished": "1",
+      "id": "summaries-data-homes",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 3.97
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.97
+      }
+    },
+    "seq": 8270,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:38:51.847Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "phase-started",
+      "session": "b2b6c140-3d07-4687-a905-a5f03c502ff0"
+    },
+    "seq": 8271,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:38:53.415Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.69
+      },
+      "finished": "1",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 5.69
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.69
+      }
+    },
+    "seq": 8272,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:38:53.635Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "finishing"
+    },
+    "seq": 8273,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:38:53.672Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:38:53.660Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "136f092652d11cac2a85ae97f4da1213e32be726",
+      "step": "retro",
+      "tip": "3044d18ee5972bfcd253cb1bf31a7b34fa406490"
+    },
+    "seq": 8274,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:42:09.208Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 1.36
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.36
+      }
+    },
+    "seq": 8275,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:42:09.244Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:42:09.227Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "136f092652d11cac2a85ae97f4da1213e32be726",
+      "step": "rebase",
+      "tip": "3098b8a98820fc487614a844001f42110dd0c480"
+    },
+    "seq": 8276,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:42:09.359Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:42:09.347Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "136f092652d11cac2a85ae97f4da1213e32be726",
+      "step": "rebase",
+      "tip": "43af1a3e125f2242b5279c2c021ab8cdf110dd94"
+    },
+    "seq": 8277,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:42:11.022Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:42:11.005Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "136f092652d11cac2a85ae97f4da1213e32be726",
+      "step": "verify",
+      "tip": "58be96d707ee4df22ea5eaadab79cac247909c03"
+    },
+    "seq": 8278,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:45:08.399Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8279,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:45:08.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:45:08.471Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "136f092652d11cac2a85ae97f4da1213e32be726",
+      "step": "merge",
+      "tip": "58be96d707ee4df22ea5eaadab79cac247909c03"
+    },
+    "seq": 8280,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:45:08.769Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:45:08.756Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "a833a22f0be3dc1b0ab0ead40d6fa9f24f1f1600",
+      "step": "fold",
+      "tip": "58be96d707ee4df22ea5eaadab79cac247909c03"
+    },
+    "seq": 8281,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:45:09.161Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T23:45:09.146Z",
+      "id": "forms-subsets-as-job-lists",
+      "kind": "step-begun",
+      "main": "a833a22f0be3dc1b0ab0ead40d6fa9f24f1f1600",
+      "step": "cleanup",
+      "tip": "58be96d707ee4df22ea5eaadab79cac247909c03"
+    },
+    "seq": 8282,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T23:45:09.621Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 95,
+        "lines": {
+          "backlog": {
+            "added": 116,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 457,
+            "moved": 0,
+            "removed": 469
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 56,
+            "moved": 0,
+            "removed": 50
+          },
+          "grammar": {
+            "added": 46,
+            "moved": 0,
+            "removed": 46
+          },
+          "meta": {
+            "added": 9,
+            "moved": 0,
+            "removed": 8
+          },
+          "other": {
+            "added": 61,
+            "moved": 0,
+            "removed": 200
+          },
+          "test": {
+            "added": 148,
+            "moved": 1,
+            "removed": 95
+          }
+        },
+        "lines_added": 893,
+        "lines_modified": 410,
+        "lines_removed": 869
+      },
+      "id": "forms-subsets-as-job-lists",
+      "kind": "done"
+    },
+    "seq": 8283,
+    "subject": {
+      "id": "forms-subsets-as-job-lists",
+      "kind": "story"
+    }
   }
 ]
