@@ -183,6 +183,14 @@ export const WARNINGS = [
       "move or remove a realizer or leaf entry, and never stage its output.",
   },
   {
+    id: "pinned-lines",
+    applies: (path) => /^src\/(?:parse\/|realize\/|interpret\/read[^/]*\.ts$)/.test(path) && !/\.(?:test|generated)\.ts$/.test(path),
+    text:
+      "pinned-lines: a change to how a line is grouped, or to the order it is written in, can fail two tests that `verify -- --changed` may not " +
+      "select: before the cluster's commit, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts` (a few seconds). When the " +
+      "wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them.",
+  },
+  {
     id: "test-shards",
     applies: (path) => path === "scripts/lib/test-shards.ts" || path === "scripts/test.mjs",
     text:

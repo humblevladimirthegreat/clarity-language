@@ -216,6 +216,18 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /stop the preview server and start it again/);
   });
 
+  it("warns an edit of the parser, the realizer or the reader, not its tests or tables, to run the two tests that pin lines", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "pinned-lines");
+    assert.ok(warning.applies("src/parse/sentence-build.ts"));
+    assert.ok(warning.applies("src/realize/realize.ts"));
+    assert.ok(warning.applies("src/interpret/read-degree.ts"));
+    assert.ok(!warning.applies("src/interpret/translate.ts"));
+    assert.ok(!warning.applies("src/interpret/read-degree.test.ts"));
+    assert.ok(!warning.applies("src/parse/gloss-leaf-tables.generated.ts"));
+    assert.match(warning.text, /`npm test -- src\/round-trip\/round-trip\.test\.ts src\/game\/pack\.test\.ts`/);
+    assert.match(warning.text, /`npm run wizard-pack -- --write`/);
+  });
+
   it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /`npm run sweep -- --diff`, start it first, in its own call with `run_in_background`/);
