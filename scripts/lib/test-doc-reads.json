@@ -7218,7 +7218,7 @@
     "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "a631ff7fba1e",
+    "hash": "3b31b0b20d72",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7790,7 +7790,7 @@
     "tracked": true
   },
   "src/interpret/translate-speech-acts.test.ts": {
-    "hash": "35219743a14d",
+    "hash": "abfb80987fb3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8816,8 +8816,12 @@
     "tracked": true
   },
   "src/realize/body-stand-in.test.ts": {
-    "hash": "a13ec28a9baf",
+    "hash": "e1879a1e39bb",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
