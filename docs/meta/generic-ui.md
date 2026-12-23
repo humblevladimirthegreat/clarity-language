@@ -176,14 +176,14 @@ Two applications behind stub MCP servers show the whole path from a sentence to 
 ### The filesystem server
 <a id="filesystem"></a>
 
-The first real application is the MCP project's reference [filesystem server](https://github.com/modelcontextprotocol/servers), `@modelcontextprotocol/server-filesystem`, a development dependency (`src/generic-ui/filesystem.ts`; its tests, in `filesystem.test.ts`, run it over a temporary folder). Its name word is `ovonan`, and its manifest (`src/generic-ui/fixtures/filesystem.txt`) has two functions, in roots that the [permissions check](agent-permissions.md#the-act) uses already:
+The first real application is the MCP project's reference [filesystem server](https://github.com/modelcontextprotocol/servers), `@modelcontextprotocol/server-filesystem`, a development dependency (`src/generic-ui/filesystem.ts`; its tests, in `filesystem.test.ts`, run it over a temporary folder). Its name word is `ovonan`, and its manifest (`src/generic-ui/fixtures/filesystem.txt`) has two functions, in words that the [permissions check](agent-permissions.md#the-act) uses already:
 
-| Function | Root | Tool | Said as |
+| Function | Word | Tool | Said as |
 |----------|------|------|---------|
-| read, an action | *eye*, the class *read* | `read_text_file` | `yol d<notes/today.txt> vayebel.` (*see notes/today.txt*); the file's text is the effect's `text` |
+| read, an action | *read*, the class *read* | `read_text_file` | `yol d<notes/today.txt> vanalayebel.` (*read notes/today.txt*); the file's text is the effect's `text` |
 | list, a query | *folder*, the verb for what a folder holds | `list_directory` | `yel dar z<notes> vovonal.` (*what does notes hold?*) |
 
-A path is a string, absolute or relative to the folder the server was given. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vayebel.` (*Notes holds a file. See the file.*).
+A path is a string, absolute or relative to the folder the server was given. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vanalayebel.` (*Notes holds a file. Read the file.*).
 
 The server's other reading tools are left out. Most read or list in another way, and an application has one function for a verb. A search by pattern and a file's details have no role to sit in.
 

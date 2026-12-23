@@ -13,7 +13,7 @@ const tables = loadDefaultTables();
 const turns = (...lines: [string, string][]): Turn[] => lines.map(([speaker, text], at) => ({ speaker, at, text }));
 
 const STATE = [
-  "policy: zazozon d<ls> vuyugol hwuvul.",
+  "policy: zazozon d<ls> vebuyoluyugol hwuvul.",
   "policy: zazozon d<src/a.ts> varuyol hwuval.",
   "ahelan: yazozon zawan d<src/b.ts> varuyol hwuvam.",
   "",
@@ -21,12 +21,12 @@ const STATE = [
 
 describe("canonicalText", () => {
   it("prints the rules, then a person, each line as the realizer writes it", () => {
-    const log = turns(["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvam."], ["policy", "zazozon d<src/a.ts> varuyol hwuval."], ["policy", "zazozon d<ls> vuyugol hwuvul."]);
+    const log = turns(["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvam."], ["policy", "zazozon d<src/a.ts> varuyol hwuval."], ["policy", "zazozon d<ls> vebuyoluyugol hwuvul."]);
     assert.equal(canonicalText(log, { tables }), STATE);
   });
   it("two logs with the same state print the same text: another order, another spelling, a say withdrawn on the way", () => {
     const other = turns(
-      ["policy", "zazozon vuyugol d<ls> hwuvul."],
+      ["policy", "zazozon vebuyoluyugol d<ls> hwuvul."],
       ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvam."],
       ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvum."],
       ["policy", "zazozon varuyol d<src/a.ts> hwuval."],

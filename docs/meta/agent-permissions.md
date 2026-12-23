@@ -32,22 +32,22 @@ The result:
 
 The check reads the call as the claim *AGENT PAYLOAD ACTION*: the agent's name on `/z/`, the payload as an opaque [span](../grammar/beginner/spans.md#loans) on `/d/`, and the action's verb. It spells the act from its morph gloss, so no word is spelled by hand, and checks that the span reads back as the payload byte for byte. A payload no span can hold (one with `>`, or with a space at either edge) does not read back, and the check denies it with the basis `payload`.
 
-| Class | Root | Verb |
+| Class | Word | Verb |
 |-------|------|------|
-| read | *eye* (`ayebe`) | *see* |
+| read | *read* (`analayebe`, *book* on *eye*) | *read* |
 | write | *write* (`aruyo`) | *write* |
-| run | *play-button* (`uyugo`) | *press play*: it begins the action |
+| run | *run-program* (`ebuyoluyugo`, *program* on *play-button*) | *run a program* |
 | send | *post-box* (`oboha`) | *send* |
 
-No published root has *read* or *run a program* as its sense, so those two take the nearest root; a follow-up puts each missing root before the user. A grant fits the act when its own act is the same claim: the same agent, the same verb and the same payload.
+Each class is found by the concrete sense of a published root or a [dictionary compound](../grammar/beginner/compounds.md#dictionary-compounds). Another verb names no class, however near: a grant to *see* a file (`vayebel`) does not cover reading it. A grant fits the act when its own act is the same claim: the same agent, the same verb and the same payload.
 
-A call's `kind` is a noun by the same rule, the concrete sense of a published root ([sets](#sets)):
+A call's `kind` is a noun by the same rule, the concrete sense of a published root or a dictionary compound ([sets](#sets)):
 
-| Kind | Root | Sense |
+| Kind | Word | Sense |
 |------|------|-------|
 | file | `avona` | *file-box* |
 | folder | `ovona` | *folder* |
-| command | `ebuyo` | *program*: no root has *command* as its sense, so it takes the nearest |
+| command | `uloweludaho` | *command*: *laptop* on *traffic-light*, read as *directive* |
 
 ## The command
 <a id="the-command"></a>
@@ -130,7 +130,7 @@ When the verdict is `ask`, the result carries the question to put to the person:
 | Question | Example | Answer |
 |----------|---------|--------|
 | yes / no | `yel zazozon varuyol d<src/a.ts> hwuval.` (*may Azozon write src/a.ts?*) | the act is checked as a tool call: *yes* when the verdict is what the answer vowel asks, *no* when the say words settle it otherwise, *cannot say* when silence gives it |
-| fill | `yel zar vuyugol d<ls> hwuval.` (*who may run ls?*), `yel zazozon varuyol dar hwuval.` (*what may Azozon write?*) | the interpreter's `ask`, with the say word left out of the question, finds each say record whose act fits; each act it binds is checked as a tool call, and the answer lists those that stand as asked, a name for `zar`, a span for `dar` |
+| fill | `yel zar vebuyoluyugol d<ls> hwuval.` (*who may run ls?*), `yel zazozon varuyol dar hwuval.` (*what may Azozon write?*) | the interpreter's `ask`, with the say word left out of the question, finds each say record whose act fits; each act it binds is checked as a tool call, and the answer lists those that stand as asked, a name for `zar`, a span for `dar` |
 | why | `yel thahum blar zazozon varuyol d<src/a.ts> hwuval.` (*why may Azozon write src/a.ts?*) | the act is checked as a tool call, and the answer is its `records` and `test` ([the verdict](#the-verdict)) |
 
 The answer is `{ kind, reply, … }`: `kind` is `yesNo` (with `answer`, `yes`, `no` or `cannotSay`, and the check's `result`), `fill` (with `at`, the blank's letter, and `answers`, each a `call` and its `result`), or `why` (with the check's `result`). `reply` is the interpreter's shared reply, its Ageben and gloss spelled from a morph gloss as every interpreter line is: *yes*, *no* or *can't say*, a fill answer as one fragment, and *why* as the deciding records by reading id. A fill answer names only what a record names exactly: a grant over a set binds no one payload, so it adds nothing to a fill answer. A question the library cannot ask (no say word, a verb that is no action class, a role that is no name or span) is `{ kind: "unasked", why }`.
