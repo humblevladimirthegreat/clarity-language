@@ -108,6 +108,7 @@ can-and-cant.md 04f87d9157 zazozon hodaxol.
 can-and-cant.md 05f3e71de7 zazozon dogozel wodaxam guzemel vayebel.
 can-and-cant.md 07ef3dadd8 zazozon vodaxol. zalazun vodaxor.
 can-and-cant.md 0d6b9a7c36 zalazun vozuyexol.
+can-and-cant.md 13addaf048 zazozon vozuyexal vul.
 can-and-cant.md 1617ce85a1 zalazun vozuyexel.
 can-and-cant.md 2d05767114 zazozon gwozeduyoxul.
 can-and-cant.md 6c6f856109 zalazun vozuyexul.
@@ -2166,6 +2167,7 @@ stand-in-roles.md 71f7c2f4fb gagugom zarn zalazun vehohel.
 stand-in-roles.md 737008fbb6 zazozon vayebel darn zahelan vehohel.
 stand-in-roles.md 7c89e8fa48 zazozon vaorn darth.
 stand-in-roles.md 8db615936c gorovom zarl zazozon vowurol.
+stand-in-roles.md ad5bdcb5ba zuwen vuorn. zalazun vehohel.
 stand-in-roles.md b17de03c7d zazozon balazun varn zalazun vehohel.
 stand-in-roles.md b53b39ef0c zuwen vuorn zalazun vehohel.
 stand-in-roles.md b983ae5346 zazozon vayebel darl zahelan vehohel.
