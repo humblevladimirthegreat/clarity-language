@@ -46,7 +46,9 @@ export type AnchorCites = AnchorCite | AnchorCite[];
 export type OwnedText = { anchor: string; says: string; name?: string };
 /** A summary sentence that states this row's rule too and that another row owns, named as an order list names it ({@link SummaryOrder}). */
 export type SharedText = { anchor: string; saidBy: string };
-export type AgentText = OwnedText | SharedText;
+/** A sentence a row owns. `pending`: why no field can state a part of it yet, though the row states the rest. */
+export type RowText = OwnedText & { pending?: string };
+export type AgentText = RowText | SharedText;
 
 /**
  * What a row says of its rule today. A row for something accepted: `allowed` (it has a real reading) or `unruled`

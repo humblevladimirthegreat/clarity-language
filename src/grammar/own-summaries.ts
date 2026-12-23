@@ -15,8 +15,8 @@ import type { AgentText, GrammarFile, OwnedVerdict, SummaryOrder } from "./types
 /** A noise or pending entry that quotes a summary, by its place in its file. */
 export type SummaryEntry = { file: string; kind: "noise" | "pending"; index: number; anchor: string; quote: string; why: string };
 
-/** A sentence with its owner (`at`, its place in the file) or the entry it comes from where no row owns it, and the places of the other holders that quote it. */
-export type PlannedSentence = OwnedSentence & { at?: string; entry?: SummaryEntry; sharedBy: { file: string; at: string }[] };
+/** A sentence with its owner (`at`, its place in the file) or the entry it comes from where no row owns it, the reasons of the pending entries that quote part of a row's sentence (`pending`), and the places of the other holders that quote it. */
+export type PlannedSentence = OwnedSentence & { at?: string; entry?: SummaryEntry; pending?: string; sharedBy: { file: string; at: string }[] };
 
 /** The cites of the `cite` array of the holder at `at` that go, by index, and the one that takes the first one's place when that goes. */
 export type CiteDrop = { file: string; at: string; drop: number[]; first?: number };
@@ -97,7 +97,8 @@ export function planOwnText(page: string, sections: PageSections & { markdown: s
         const own = ownerOf(quoting);
         // A holder of the owner's own name is not told apart by a `saidBy`, which names one.
         const others = quoting.map((q) => q.holder).filter((h) => h.file !== own.file || h.owner !== own.owner);
-        sentences.push({ anchor, says: text, file: own.file, owner: own.owner, at: own.at, kind: "row", sharedBy: others.map((h) => ({ file: h.file, at: h.at })) });
+        const reasons = [...new Set(said.filter((e) => e.kind === "pending").map((e) => e.why))].join("; ");
+        sentences.push({ anchor, says: text, file: own.file, owner: own.owner, at: own.at, kind: "row", ...(reasons ? { pending: reasons } : {}), sharedBy: others.map((h) => ({ file: h.file, at: h.at })) });
       } else if (entry) {
         used.add(entry);
         sentences.push({ anchor, says: text, file: entry.file, owner: entry.kind, kind: entry.kind, why: entry.why, entry, sharedBy: [] });
@@ -159,7 +160,7 @@ export function ownTextChanges(plans: readonly OwnTextPlan[]): Map<string, FileC
       for (const s of sentences) {
         const own = { anchor: s.anchor, says: s.says, ...(s.name === undefined ? {} : { name: s.name }) };
         if (s.entry) of(s.file).entries.set(entryKey(s.entry), [...(of(s.file).entries.get(entryKey(s.entry)) ?? []), { ...own, why: s.entry.why }]);
-        else text(s.file, s.at!, own);
+        else text(s.file, s.at!, { ...own, ...(s.pending === undefined ? {} : { pending: s.pending }) });
         for (const by of s.sharedBy) text(by.file, by.at, { anchor: s.anchor, saidBy: textRef(s, by.file) });
       }
     for (const c of plan.cites) {

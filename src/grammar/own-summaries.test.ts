@@ -80,6 +80,7 @@ describe("planOwnText", () => {
     assert.deepEqual(plan.sections[0]!.sentences[1]!.sharedBy, [{ file: "src/grammar/a.ts", at: "constructions[3]" }]);
     assert.deepEqual(plan.unowned, []);
     assert.deepEqual(plan.droppedEntries.map((e) => e.why), ["a row owns it"]);
+    assert.deepEqual(plan.sections[0]!.sentences.map((s) => s.pending), ["a row owns it", undefined, undefined, undefined]);
   });
 
   it("drops a summary quote where the row quotes the section's prose too, and lists the rest to rehome", () => {
@@ -129,7 +130,7 @@ describe("writeOwnText", () => {
         { anchor: "elsewhere.md#x", quote: "Elsewhere." },
       ],
       agentText: [
-        { anchor: "fixture.md#ends", says: "A period ends a sentence." },
+        { anchor: "fixture.md#ends", says: "A period ends a sentence.", pending: "a row owns it" },
       ],
       status: "allowed",`),
       written,
