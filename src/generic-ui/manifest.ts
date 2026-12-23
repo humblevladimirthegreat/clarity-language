@@ -6,7 +6,8 @@
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
 import { roleCode } from "../parse/role-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { isNameWord, type WrittenAs } from "./values.js";
+import type { WrittenAs } from "./adapter.js";
+import { isNameWord } from "./values.js";
 
 /** Where a parameter's value sits in the call: a role letter, or the landmark of the call's place detail. */
 export type Slot = "z" | "d" | "b" | "place";

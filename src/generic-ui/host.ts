@@ -43,10 +43,10 @@ export type UiHostOptions = {
 
 /**
  * One call, as an effect's `data`: what ran, with what, the check's basis (`agreed` for the person's yes to its *may
- * I?*), and each rule (a norm or a requirement, or a
- * turn of the policy) that the check could not read, so that a ban it missed is never silent.
+ * I?*), what an action's tool said of it, and each rule (a norm or a requirement, or a turn of the policy) that the check
+ * could not read, so that a ban it missed is never silent.
  */
-export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; unreadRules?: string[] };
+export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: string[] };
 
 /**
  * One step of a dry run: the call it would make, and what each role refers to. A query that finds a described role is a
@@ -351,10 +351,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const gated = await gate(fn, claim, slots, session, asker);
     if ("ok" in gated) return gated;
     const { tool, returns } = fn.binding;
-    const result = await adapterOf(fn).call(tool, given.args);
+    const result = await adapterOf(fn).call(tool, given.args, returns);
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
-    return { made: { application: fn.application, tool, args: given.args, ...gated }, values };
+    return { made: { application: fn.application, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
   }
 
   /** The candidate a short reply names in the asked slot of the step's clause: by the text it is shown by, or by what the word refers to. */

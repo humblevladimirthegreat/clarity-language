@@ -10,10 +10,7 @@ import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { nameLeaf } from "../realize/words.js";
-import type { About, RawValue } from "./adapter.js";
-
-/** How a tool writes a value, in a parameter or a result: an id of its own, a string, or a number. */
-export type WrittenAs = "handle" | "string" | "number";
+import type { About, RawValue, WrittenAs } from "./adapter.js";
 
 export type Value = About & ({ type: "string"; value: string } | { type: "number"; value: number } | { type: "handle"; application: string; id: string });
 
