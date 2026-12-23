@@ -16,12 +16,12 @@ import { plain } from "../interpret/standing.js";
 import type { TurnReferents } from "../interpret/log.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, viewOf, type Ctx } from "./context.js";
-import { greetingDrafts, placeHook } from "./generate.js";
-import { abilityOf, canBe, deniedBy, isSo, opposite, qualitiesOf, type Truth } from "./live.js";
+import { greetingDrafts } from "./generate.js";
+import { abilityOf, deniedBy, DOER_STATES, HOLDING, opposite, placeDetails, THING_STATES, truthNow, type Truth } from "./live.js";
 import { handlerFor, type Doing } from "./verbs.js";
-import { ASKER, heardOf, latestIn, loggedReferent, NARRATOR, placeKnown, placesTold, recallOf, sawAllOf, whereIs } from "./memory.js";
-import { absent, entity, has, heldBy, knownTo, roomOf, sees, setState, visibleTo } from "./world.js";
-import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
+import { ASKER, heardOf, latestIn, loggedReferent, NARRATOR, placeKnown, placesTold, recallOf, sawAllOf } from "./memory.js";
+import { entity, has, heldBy, knownTo, roomOf, sees, setState, visibleTo } from "./world.js";
+import type { Entity, EntityId, Outcome, Scope, World } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
@@ -37,22 +37,8 @@ export const UNMADE = "";
  */
 export const WINDOW = 16;
 
-/** Verbs whose truth is a standing state of the doer (`sleep`, `chair` as *sit*) or of the thing (`door` as *open*, `fire` as *burn*). */
-const DOER_STATES: Record<string, EntityState> = { sleep: "asleep", chair: "sitting" };
-const THING_STATES: Record<string, EntityState> = { door: "open", fire: "burning" };
-/** Verbs of having a thing in hand (`luggage` as *carry*, `hold`). */
-const HOLDING = new Set(["luggage", "hold"]);
-
 function contentRoot(word: LexWord): string | undefined {
   return word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
-}
-
-function placeHolds(world: World, id: EntityId, hook: string, landmark: EntityId): boolean {
-  const where = whereIs(world, id);
-  if (!where) return false;
-  if (where.landmark === landmark) return true;
-  // *In the room* also holds of what sits at a table in that room.
-  return hook === placeHook("in") && roomOf(world, id) === landmark;
 }
 
 /** A pointer word's role (pronouns.md#role-pointers): only the plain `/u e/ -r` pointers are read. */
@@ -236,7 +222,6 @@ function asReferent(res: Resolution): Referent<EntityId> {
 }
 
 const callFrames = (reading: Reading): Frame[] => reading.frames.filter((f) => f.family === "call" && f.party);
-const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "place" && d.hosted && d.words[0]);
 
 /** The wizard's host. Its `refer` and `accepts` answer at once: the engine checks a scene line with them (engine.ts). */
 export type GameHost = Omit<Host<EntityId>, "refer" | "accepts"> & {
@@ -377,40 +362,14 @@ export function createGameHost(ctx: () => Ctx): GameHost {
 
   /** Whether a claim holds, as `answerer` knows the world. */
   function truth(c: Ctx, reading: Reading, bound: Bound<EntityId>, answerer: EntityId): Truth {
-    const { world, lex } = c;
     const { claim } = reading;
     const denied = deniedBy(claim.verb);
     if (denied) return opposite(truth(c, { ...reading, claim: { ...claim, verb: denied } }, bound, answerer));
     if (!isLive(claim)) return happened(c, reading, answerer);
-    const subject = bound.subject;
-    if (subject && subject.kind !== "one") return subject.kind === "none" && !claim.verb ? "no" : "unknown";
-    const id = subject?.kind === "one" ? subject.entity : undefined;
-    if (id) {
-      for (const quality of qualitiesOf(claim)) {
-        const said = isSo(c, id, quality);
-        if (said !== "yes") return said;
-      }
-      for (const place of placeDetails(claim)) {
-        const landmark = resolve(place.hosted!, answerer, "known", reading);
-        if (!landmark.ok || !placeHolds(world, id, place.words[0]!.raw, landmark.id)) return "no";
-      }
-    }
-    const verb = claim.verb;
-    if (!verb || verb.kind !== "thing") return id ? "yes" : "unknown";
-    const concrete = lex.concrete(verb.root);
-    const object = bound.object;
-    if (object?.kind === "several") return "unknown";
-    if (object?.kind === "none") return "no";
-    const thing = object?.kind === "one" ? object.entity : undefined;
-    if (abilityOf(verb) !== undefined) return canBe(c, verb, id, thing);
-    if (concrete === "stand" && id) return absent(world, id) ? "no" : "yes";
-    const doerState = DOER_STATES[concrete];
-    if (doerState && id) return has(world, id, doerState) ? "yes" : "no";
-    const thingState = THING_STATES[concrete];
-    if (thingState && thing) return has(world, thing, thingState) ? "yes" : "no";
-    if (concrete === "eye" && id && thing) return visibleTo(world, id).some((e) => e.id === thing) ? "yes" : "no";
-    if (HOLDING.has(concrete) && thing) return (id ? heldBy(world, id).some((e) => e.id === thing) : entity(world, thing).place.rel === "held") ? "yes" : "no";
-    return "unknown";
+    return truthNow(c, claim, bound, (landmark) => {
+      const res = resolve(landmark, answerer, "known", reading);
+      return res.ok ? res.id : undefined;
+    });
   }
 
   function boundFrom(reading: Reading, viewer: EntityId): Bound<EntityId> {

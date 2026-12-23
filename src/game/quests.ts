@@ -1,16 +1,18 @@
 /**
  * The school's scenarios, played in the sandbox: each quest names the grammar it needs by construction id
- * (its area follows from them), a goal over world state and the log, an abstract model for the reachability check,
- * and walkthrough scripts written as morph gloss (spelled by gloss-inverse, so a respelling needs no retie).
+ * (its area follows from them), a goal over world state and the log, what its model for the reachability check
+ * is about (quest-model.ts builds the rest from the verb records), and walkthrough scripts written as morph gloss (spelled
+ * by gloss-inverse, so a respelling needs no retie).
  * A name in a gloss is a `{concrete}` slot (`y-{guard}`), filled from the lexicon by {@link expandGloss}.
  */
 import { namedEnglish } from "../closed-roots.js";
 import type { GameLexicon } from "./lexicon.js";
-import type { QuestModel } from "./reachability.js";
+import type { QuestModel } from "./quest-model.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { Log } from "../interpret/log.js";
 import { forceOf } from "../interpret/run.js";
 import { ASKER, NARRATOR } from "./memory.js";
+import { SANDBOX } from "./scene.js";
 import type { World } from "./types.js";
 
 /** Fill each `{concrete}` slot with the name label of that row's root (`y-{guard}` is the guard called by title). */
@@ -46,12 +48,6 @@ const toldWhatItIsLike = (log: Log, id: string): boolean =>
     return !!asked?.readings.some((r) => forceOf(r) === "question" && r.claim.predicate.length > 0);
   });
 
-/** Calling someone and the one called dozing off: in every model, so a sleeping character is never a dead end. */
-const CALLS = [
-  { name: "call the guard", pre: { player: "hall" }, post: { called: "guard", guard: "awake" } },
-  { name: "the guard falls asleep", pre: { called: "guard" }, post: { called: "none", guard: "asleep" } },
-] as const;
-
 export const QUESTS: Quest[] = [
   {
     id: "open-door",
@@ -59,15 +55,7 @@ export const QUESTS: Quest[] = [
     needs: ["sentence.turnWord.Vocative", "force.orExactlyOne"],
     goal: (world) => world.entities["door"]?.state.includes("open") ?? false,
     done: "The way to the study is open.",
-    model: {
-      start: { player: "hall", called: "none", guard: "awake", door: "closed" },
-      actions: [
-        ...CALLS,
-        { name: "the guard opens the door", pre: { called: "guard", guard: "awake", door: "closed" }, post: { door: "open" } },
-        { name: "the door opens at your word", pre: { door: "closed" }, post: { door: "open" } },
-      ],
-      goal: { door: "open" },
-    },
+    model: { start: SANDBOX, about: ["guard", "door"], goal: { "door.open": "yes" } },
     walkthroughs: [
       ["y-{guard}", "y-command | v-open | d-door"],
       ["y-{door} | y-command | v-open"],
@@ -81,8 +69,9 @@ export const QUESTS: Quest[] = [
     goal: (_world, log) => toldWhatItIsLike(log, "book"),
     done: "Now you know the colour of the book.",
     model: {
-      start: { player: "hall", called: "none", guard: "awake", told: "no" },
-      actions: [...CALLS, { name: "ask about the book", pre: { called: "guard", guard: "awake" }, post: { told: "yes" } }],
+      start: SANDBOX,
+      about: ["guard", "book"],
+      own: [{ name: "player asks guard whether the book is red", pre: { called: "guard" }, post: { told: "yes" } }],
       goal: { told: "yes" },
     },
     walkthroughs: [["y-{guard}", "y-question | z-←book | g-red"]],
@@ -93,29 +82,7 @@ export const QUESTS: Quest[] = [
     needs: ["force.rankMore", "resolve.content.unbound", "hook.add", "hook.replace"],
     goal: (world) => heldBy(world, "book", "teacher"),
     done: "The teacher has the book back.",
-    model: {
-      start: { player: "hall", called: "none", guard: "awake", door: "closed", knows: "no", magnifier: "table", book: "hidden" },
-      actions: [
-        ...CALLS,
-        { name: "ask the guard where the book is", pre: { called: "guard", guard: "awake" }, post: { knows: "yes" } },
-        { name: "pick up the magnifier", pre: { player: "hall", magnifier: "table" }, post: { magnifier: "player" } },
-        { name: "give the magnifier to the guard", pre: { player: "hall", magnifier: "player" }, post: { magnifier: "guard" } },
-        { name: "the guard gives it back", pre: { called: "guard", guard: "awake", magnifier: "guard" }, post: { magnifier: "player" } },
-        { name: "give the magnifier to the teacher", pre: { player: "study", magnifier: "player" }, post: { magnifier: "teacher" } },
-        { name: "the teacher gives it back", pre: { player: "study", called: "teacher", magnifier: "teacher" }, post: { magnifier: "player" } },
-        { name: "call the teacher", pre: { player: "study" }, post: { called: "teacher" } },
-        { name: "the guard opens the door", pre: { called: "guard", guard: "awake", door: "closed" }, post: { door: "open" } },
-        { name: "the door opens at your word", pre: { door: "closed" }, post: { door: "open" } },
-        { name: "go into the study", pre: { player: "hall", door: "open" }, post: { player: "study", called: "none" } },
-        { name: "go back to the hall", pre: { player: "study", door: "open" }, post: { player: "hall", called: "none" } },
-        { name: "find the book", pre: { player: "study", book: "hidden", knows: "yes", magnifier: "player" }, post: { book: "found" } },
-        { name: "pick up the book", pre: { player: "study", book: "found" }, post: { book: "player" } },
-        { name: "give the book to the teacher", pre: { player: "study", book: "player" }, post: { book: "teacher" } },
-        { name: "give the book to the guard", pre: { player: "hall", book: "player" }, post: { book: "guard" } },
-        { name: "the guard gives the book back", pre: { called: "guard", guard: "awake", book: "guard" }, post: { book: "player" } },
-      ],
-      goal: { book: "teacher" },
-    },
+    model: { start: SANDBOX, about: ["guard", "teacher", "door", "magnifier", "book"], goal: { book: "teacher" } },
     walkthroughs: [
       [
         "y-{guard}",
