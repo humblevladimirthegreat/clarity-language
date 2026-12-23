@@ -6048,7 +6048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that land a story: whether any edit but the handoff's deletion comes after the full `verify`, whether a branch-wide verify follows it, and whether the last cluster ran a `verify -- --changed` right before it
 - **Harm:** an edit made after the full `verify` and landed unchecked, or a full `verify` that fails on errors a scoped check of the last cluster would have shown in a minute
 - **Probe:** `phase-owner: bash /verify -- --since origin\/main/`
-- **Status:** trial
+- **Status:** superseded by OPT-143
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: no effect, no `--changed` ran before the full `verify`, but two branch-wide verifies followed it (172 s and 173 s), the second after a test-record commit
 
@@ -6075,5 +6075,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that save a drill baseline: whether one that adds a set uses `--save-new` and writes no scratch comparison, and whether any still runs `--save` with `--compare`
 - **Harm:** a set whose result moved on purpose left at its old entry, so a later `--compare` fails on it, or a full drill run again only to add a set
 - **Probe:** `phase-owner: bash /forms -- --drill[^;&|]*--save/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-143 Skip the last cluster's scoped verify only when the full verify is the very next check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `1de1faf70`, `tips-from_forms-vowel-series-codes.md` #5
+- **Cause:** replaces OPT-140: in `forms-vowel-series-codes` P4 committed C3 and C4 with no scoped verify, then ran the full drill, `engine-diff` and the full `verify`, which failed on one `lint fallbacks` finding that `verify -- --changed` would have shown; the fix came after the drill, so three sets were drilled again and the checks rerun, about 7 critical-path minutes and 60k weighted tokens (medium confidence; the transcript does not say whether OPT-140's sentence led the owner to skip the check)
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster takes no `--changed` only when the full `verify` is the very next check; before a full drill or an `engine-diff`, `--changed` runs first). OPT-140's other sentence, every other edit before the full `verify` at a landing, stays
+- **Expected:** about 7 critical-path minutes and 60k weighted tokens per run whose last cluster needs a full drill or an `engine-diff`
+- **Watch:** phase owners that run a full drill or an `engine-diff`: whether a `verify -- --changed` passed on the cluster before it, and whether a fix after it made them run it again; and, from OPT-140, phase owners that land a story: whether any edit but the handoff's deletion comes after the full `verify`, and whether a branch-wide verify follows it
+- **Harm:** a scoped verify run right before the full `verify` with no drill or `engine-diff` between them, or an edit made after the full `verify` and landed unchecked
+- **Probe:** `phase-owner: bash /forms -- --drill --compare/` or `phase-owner: bash /engine-diff -- --diff/` or `phase-owner: bash /verify -- --since origin\/main/`
 - **Status:** trial
 - **Runs:**
