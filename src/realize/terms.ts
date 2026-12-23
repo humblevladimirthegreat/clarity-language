@@ -8,13 +8,13 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { built, frontParts, part } from "../forms/built.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
-import { abilityWordOf, isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, sayWordOf, viewEnding, viewSeries, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
+import { abilityWordOf, isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, sayWordOf, viewEnding, viewSeries, viewVowelText, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import { abilityLabel, builtLeaf } from "./built.js";
 import { joinLeaf, listGloss, type ListStyle } from "./lists.js";
@@ -299,7 +299,7 @@ function lateralWord(detail: MeaningDetail, pos: LeafFront, root: string, tables
   if (!(isPlainEnding(ending) || ending === ENDING.resume) || Object.keys(rest).length || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`${detail.key}: a lateral with more than its anchor`);
   const direction = leafLabel(leafOf(pos, root, ENDING.concrete, tables));
   if (landmark === "true") {
-    if (reach !== "e" || anchor !== undefined || !detail.hosted || ending === ENDING.resume) throw noRule(`${detail.key}: a lateral's landmark not on e`);
+    if (reach !== VOWEL.front || anchor !== undefined || !detail.hosted || ending === ENDING.resume) throw noRule(`${detail.key}: a lateral's landmark not on e`);
     return unit([frontLeaf(pos, `${direction}-th-landmark`), landmarkOf(detail.hosted, tables)]);
   }
   if (!anchor || reach !== undefined) throw noRule(`${detail.key}: a lateral's anchor with a reach`);
@@ -536,7 +536,7 @@ function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing"
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && whose && answer) {
     const say = seamGloss(sayWordOf(reach, whose, answer, ending), tables);
-    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${memberText("form.roleLetter", whose)}-${answer} on -${ending ?? "?"}`);
+    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${viewVowelText(reach)}-${memberText("form.roleLetter", whose)}-${viewVowelText(answer)} on -${ending ?? "?"}`);
     return say;
   }
   if (!isPlainEnding(ending)) {

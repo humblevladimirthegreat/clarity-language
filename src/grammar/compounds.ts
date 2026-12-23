@@ -129,7 +129,7 @@ export const grammar = {
       shape: "word",
       summary: "conversation-length bid (citation + x + vowel + -n)",
       slots: [{ endings: ["named"] }],
-      reads: { class: "frame:force", values: { bid: "departure", scale: "a>o>e>u" } },
+      reads: { class: "frame:force", values: { bid: "departure", scale: "open>back>front>close" } },
       solve: [
         {
           fn: "bidRow",
@@ -139,7 +139,7 @@ export const grammar = {
             title: "A bid offers how much time its greeter has",
             keys: "`reading:greeting` (frame force) with a stance vowel, alone in its sentence",
             anchors: "`conversation-length.md#conversation-length`",
-            program: "`holds(bid(Who, V, N)) :- on(Id).`, `Who` the name the bid greets with (`azozoxan.`: `bid(azozo,a,4)`), the speaker word's `sp(\"…\")` for `uwexun.`, `V` the vowel, and `N` its place on the size series, `a` 4, `o` 3, `e` 2, `u` 1 (the row's `reads.values.scale`). A departure (`azozon. zazozon vowurol. azozoxon.`) is a bid on the same scale. Left: a bid with a frame, detail, link or claim of its own; a call with a vowel (`yalazuxon.`) stays its call's, R4a-8",
+            program: "`holds(bid(Who, V, N)) :- on(Id).`, `Who` the name the bid greets with (`azozoxan.`: `bid(azozo,open,4)`), the speaker word's `sp(\"…\")` for `uwexun.`, `V` the vowel's job, and `N` its place on the size series, `open` 4, `back` 3, `front` 2, `close` 1 (the row's `reads.values.scale`). A departure (`azozon. zazozon vowurol. azozoxon.`) is a bid on the same scale. Left: a bid with a frame, detail, link or claim of its own; a call with a vowel (`yalazuxon.`) stays its call's, R4a-8",
           },
         },
         {
@@ -153,7 +153,7 @@ export const grammar = {
             title: "The least bid of a conversation is its limit",
             keys: "`reading:greeting` (frame force) with a stance vowel, alone in its sentence",
             anchors: "`conversation-length.md#conversation-length`",
-            program: "Beside row 80's term, under each bid's `on(Id)`: `holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N.` and `holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)).`, so the lesser of two parties' bids is the shared limit (`azozoxan. alazuxen.`: `limit(e)`), and a later, lower bid narrows it while a higher one leaves it (`azozoxan. alazuxen. azozoxun.`: `limit(u)`; `azozoxen. alazuxan.`: `limit(e)`). Left: the log's conversations are not told apart, so a bid before a goodbye still counts after it",
+            program: "Beside row 80's term, under each bid's `on(Id)`: `holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N.` and `holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)).`, so the lesser of two parties' bids is the shared limit (`azozoxan. alazuxen.`: `limit(front)`), and a later, lower bid narrows it while a higher one leaves it (`azozoxan. alazuxen. azozoxun.`: `limit(close)`; `azozoxen. alazuxan.`: `limit(front)`). Left: the log's conversations are not told apart, so a bid before a goodbye still counts after it",
           },
         },
       ],

@@ -27,7 +27,7 @@ import type { Log, LogEntry } from "./log.js";
 import { framePath, readingTree } from "./match.js";
 import { commitment, plain, standingOf } from "./standing.js";
 import type { Reading, Term } from "./types.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 
 /**
  * One reading a party has by what the text states. `from` is who they have it from: the teller for `told`, the party
@@ -49,7 +49,7 @@ function contentRoles(record: ActionRecord): string[] {
   const out = new Set<string>();
   for (const role of record.roles) {
     if (!("role" in role.place)) continue;
-    if (role.tag === "o" || role.term.kind === "clause") out.add(role.place.role);
+    if (role.tag === VOWEL.back || role.term.kind === "clause") out.add(role.place.role);
   }
   return [...out];
 }

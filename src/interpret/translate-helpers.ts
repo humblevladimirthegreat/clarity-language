@@ -8,7 +8,7 @@ import { type Conditional, type Ctx, type Frames, type Literal, type Part, type 
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberOfTextIn, memberText } from "../forms/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
@@ -50,7 +50,7 @@ export const str = (s: string): string => JSON.stringify(s);
 /** A frame's seam vowel (a stance, a label reach, a say word's answer) by its job in the vowel series, which an atom holds; undefined when the frame has none. */
 export function seamVowelOf(frame: Frame, key: "stanceVowel" | "reach" | "answer"): VowelJob | undefined {
   const vowel = frame.values[key];
-  return vowel === undefined ? undefined : memberOfTextIn("form.vowelSeries", vowel);
+  return isMemberJob("form.vowelSeries", vowel) ? vowel : undefined;
 }
 /**
  * The id a list `ls(Id, ..)` or a first mention `nm(Id, ..)` is keyed by: `ctx.id` for the reading it files, and a

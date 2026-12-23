@@ -19,7 +19,7 @@ import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { BodyCarry, CarryKind, Clause, GPackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { assertNever, invariant } from "../assert.js";
 import { classOf, rowOf } from "./classes.js";
@@ -955,7 +955,7 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
 }
 
 /** The bid vowels that say how soon a goodbye leaves (conversation-length.md#conversation-length). */
-const DEPARTURE_VOWELS: ReadonlySet<string> = new Set(["o", "e", "u"]);
+const DEPARTURE_VOWELS: ReadonlySet<string> = new Set([VOWEL.back, VOWEL.front, VOWEL.close]);
 
 /**
  * A lone sake word (thanks-and-sorry.md#saying-thanks, #saying-sorry): a plain sake word in a sentence with no claim of

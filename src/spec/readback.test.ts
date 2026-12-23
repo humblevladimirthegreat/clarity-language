@@ -45,7 +45,7 @@ describe("readback", () => {
     const changed = r.pairs[0]!.diff.changed;
     assert.deepEqual(
       changed.map((c) => [c.family, c.fields, c.a.values["answer"], c.b.values["answer"]]),
-      [["say", ["values"], "u", "a"]],
+      [["say", ["values"], "close", "open"]],
     );
     assert.deepEqual(
       r.conflicts.map((c) => [c.spec.map((s) => s.id), c.summary.map((s) => `${s.id}@${s.line}`)]),

@@ -324,7 +324,7 @@ describe("diffCanonical: the frames missing, extra and changed", () => {
     );
     assert.deepEqual(
       result.changed.map((changed) => [changed.family, changed.fields, changed.a.values["answer"], changed.b.values["answer"], changed.a.party]),
-      [["say", ["values"], "a", "u", { kind: "speaker" }]],
+      [["say", ["values"], "open", "close", { kind: "speaker" }]],
     );
   });
 

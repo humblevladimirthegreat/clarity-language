@@ -5,7 +5,7 @@
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { builtLeaf, ROLE_PART, ROLE_REACH } from "./built.js";
+import { builtLeaf, ROLE_PART } from "./built.js";
 import { Unrealized } from "./gaps.js";
 import { termEntry } from "./entries.js";
 import type { MeaningTerm } from "./meaning.js";
@@ -15,7 +15,7 @@ import { pronounWordLeaf, SPECIAL_JOB } from "./terms-special.js";
 import { unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } from "./terms.js";
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
-import { degreeLabel } from "../parse/morph-gloss-tables.js";
+import { degreeLabel, POINTER_VOWEL, REACH_VOWEL } from "../parse/morph-gloss-tables.js";
 import { frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
@@ -40,8 +40,8 @@ function referent(term: MeaningTerm): Resumable | undefined {
 /** A role compound's participant part on -r, as the glosser labels it (roles.md#role-compounds). */
 const POINTER_PART: Record<string, string> = { [ROLE.subject]: "agent", [ROLE.object]: "patient", [ROLE.extraNoun]: "recipient" };
 
-/** A role pointer's pointer vowel, as the glosser labels it (pronouns.md#role-pointers). */
-const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
+/** A label of `table`, by the job a view's value holds; undefined for a value the table has no label for. */
+const labelIn = (table: Readonly<Record<string, string>>, value: string | undefined): string | undefined => table[value ?? ""];
 
 /**
  * A role pointer on **-r** (`zwuzer`, *the latest doer*): its reach (role-parts.md#reach: `zwozer`, *in their practiced
@@ -49,8 +49,8 @@ const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self"
  */
 function pointerLeaf(values: Record<string, string>, pos: LeafFront): string {
   const part = ROLE_PART[values["part"] ?? ""];
-  const back = POINTER_VOWEL[values["pointer"] ?? ""];
-  const reach = ROLE_REACH[values["reach"] ?? ""];
+  const back = labelIn(POINTER_VOWEL, values["pointer"]);
+  const reach = labelIn(REACH_VOWEL, values["reach"]);
   if (!part || !back || !reach) throw new Unrealized("missingValue", "a role pointer with no part, pointer vowel or reach vowel in the view");
   return frontLeaf(pos, `←${reach}-${part}.${back}`);
 }
@@ -61,7 +61,7 @@ function pointerLeaf(values: Record<string, string>, pos: LeafFront): string {
  */
 function roleResumeLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, values: Record<string, string>, pos: LeafFront, tables: ClassifyTables): string {
   const part = POINTER_PART[values["part"] ?? ""];
-  const reach = ROLE_REACH[values["reach"] ?? ""];
+  const reach = labelIn(REACH_VOWEL, values["reach"]);
   if (!part || !reach) throw new Unrealized("missingValue", "a role compound with no part or reach vowel in the view");
   if (values["ending"] !== ENDING.resume) throw noRule(`a role compound on -${values["ending"] ?? "?"}`);
   const event = term.antecedent;

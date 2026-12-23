@@ -15,7 +15,6 @@ import { takesParty } from "../interpret/read-context.js";
 import { EMOTION_URGE } from "../parse/morph-gloss-tables.js";
 import { sakeTakesParty } from "./frames-sake.js";
 import type { Detail, Frame, Link, LinkKind, Reading, Term } from "../interpret/types.js";
-import { memberText } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { Projector, project, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
@@ -160,13 +159,14 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   // of it (`spellCode`, `frontSpelling`), since the glosser writes the line (grammar-tables.md#forms-drill).
   // The two types of a form: the realizer starts no spelling (`asSpelling`) and makes no code.
   // The parts a built word is a sequence of: the realizer hands the word to a gloss lookup and never joins its codes.
-  "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "codePart", "textParts", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
+  "src/forms/built.ts": { names: ["built", "builtText", "endingPart", "frontParts", "memberParts", "part", "codePart", "textParts", "vowelPart", "TH_SEAM", "W_SEAM", "X_SEAM"], typeNames: ["BuiltPart", "BuiltWord"] },
+  "src/forms/vowel-parts.ts": { names: ["VOWEL_PARTS"], typeNames: ["VowelJob"] },
   "src/forms/spelling.ts": { typeOnly: true },
   "src/forms/word-codes.ts": { names: ["actPartsCode", "actPartsJob", "codeOfText", "codeSets"] },
   // The glosser's label functions and tables, which write a number leaf, a hook's and a join's label from a stem, a
   // spelling or a series, and a degree word's from its job (realizer.md#meaning-view): never a parse-tree word.
   "src/parse/morph-gloss-tables.ts": {
-    names: ["EXTRA_NOUN_LABEL", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
+    names: ["EXTRA_NOUN_LABEL", "REACH_VOWEL", "ABILITY_STANCE", "POINTER_VOWEL", "TAG_NAME", "GREETING_STANCE", "numberEndingSuffix", "numberBlankLabel", "scaleLabel", "fractionLabel", "degreeLabel"],
     typeNames: ["MorphGlossContext"],
   },
   "src/parse/morph-gloss-labels.ts": { names: ["numberLabel", "numericKindLabel", "spanHookLabel", "inClauseHookLabel", "extraNounHookLabel", "hookedJoinHookLabel", "fenceJoinLabel", "namedInPackage"] },
@@ -176,7 +176,7 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/grammar/expand.ts": { names: ["expandFiles"] },
   "src/grammar/types.ts": { typeOnly: true },
   // A role, an ending and a join series named by its job (grammar-tables.md#code-table).
-  "src/grammar/jobs.generated.ts": { names: ["ROLE", "ENDING", "SERIES"] },
+  "src/grammar/jobs.generated.ts": { names: ["ROLE", "ENDING", "SERIES", "VOWEL"] },
   // The job types of a role, an ending and a series, and no parse-tree type.
   "src/parse/types.ts": { names: [], typeNames: ["Ending", "Pos", "Series"] },
   // Any set's member by its job: its code for a word built in codes, and its letters as text (grammar-tables.md#code-table).
@@ -394,7 +394,7 @@ describe("meaning view", () => {
   });
 
   it("puts a sake word's bl- word where the reader does, for each urge (how-you-feel.md#urge-landmark)", () => {
-    const cases: Frame["values"][] = [{}, ...(Object.keys(EMOTION_URGE) as VowelJob[]).map((urge) => ({ horizon: "u", locus: memberText("form.vowelSeries", urge) }))];
+    const cases: Frame["values"][] = [{}, ...(Object.keys(EMOTION_URGE) as VowelJob[]).map((urge) => ({ horizon: "u", locus: urge }))];
     for (const values of cases) assert.equal(sakeTakesParty({ values }), takesParty({ family: "sake", values }), `urge ${values["locus"] ?? "none"}`);
   });
 });

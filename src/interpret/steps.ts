@@ -10,7 +10,7 @@
  *   verb that blocks both, as {@link openCount} blocks membership.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { membersOfText, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
@@ -188,8 +188,8 @@ export function universalDomain(target: Term): UniversalDomain | undefined {
   const { reach, part, root, ending } = compound.values;
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
-  if (reach === "e" && part === ROLE.object && party) return { word, root, part, party, leftovers: target.members };
-  if (reach === "u" && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined, leftovers: target.members };
+  if (reach === VOWEL.front && part === ROLE.object && party) return { word, root, part, party, leftovers: target.members };
+  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined, leftovers: target.members };
   return undefined;
 }
 

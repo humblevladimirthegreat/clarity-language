@@ -20,7 +20,7 @@
  *
  * It reads readings only (frames, values, party, hosted, order); never the parse tree.
  */
-import { SERIES } from "../grammar/jobs.generated.js";
+import { SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { match, type MatchOptions, type TermSite } from "./match.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
@@ -54,7 +54,7 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
     role: "move",
     key: "wordFamily:say",
     field: "answer",
-    opposite: [["a", "u"], ["o", "u"]],
+    opposite: [[VOWEL.open, VOWEL.close], [VOWEL.back, VOWEL.close]],
     anchors: ["permission-consent.md#say-precedence"],
     why: "A later say with the opposite answer and the same who, part, reach and ending withdraws the earlier one.",
   },

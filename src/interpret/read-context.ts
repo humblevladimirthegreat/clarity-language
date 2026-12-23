@@ -25,7 +25,7 @@ import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { firstMemberText, memberText } from "../forms/set-jobs.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
 import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
@@ -131,7 +131,7 @@ export function constructionFor(key: string, word?: LexWord): string {
 export const SAY_VALUES = (word: LexWord): Record<string, string> => {
   const family = word.family;
   if (family.kind !== "say") return {};
-  return { reach: memberText("form.vowelSeries", family.reach), part: family.part, answer: memberText("form.vowelSeries", family.answer), ...(word.ending ? { ending: word.ending } : {}) };
+  return { reach: family.reach, part: family.part, answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
 };
 
 /**
@@ -191,14 +191,14 @@ export function wordValues(word: LexWord): Record<string, string> {
     if (family.hook) values["hook"] = firstMemberText(HOOK_MEMBER_SETS, family.hook);
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
-  if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = memberText("form.vowelSeries", family.stanceVowel);
+  if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   // An ability word's letter: `/v/` or `/ɡ/` for the verb or adjective it is built into, `/h/` for the whole clause,
   // `/w/` for the next adjective (can-and-cant.md#ability, can-and-cant.md#ability-fallback). `oda` on `/v/` is built into
   // no verb: it says what `hodaxol` says, so its letter is `/h/`.
   if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos === ROLE.verb && word.hostOverlay?.kind === "ability" ? ROLE.adverb : word.pos;
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
-  if (family.kind === "tag") values["tag"] = memberText("form.vowelSeries", vowelOfParts(family.vowels));
+  if (family.kind === "tag") values["tag"] = vowelOfParts(family.vowels);
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges), from its code (hook-members.ts); its ending is `ending`.
   if (family.kind === "hook" && word.ending) values["series"] = hookVowelsText(hookParts(family.members).column);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
@@ -221,7 +221,7 @@ function sakeValues(word: LexWord, family: Extract<LexWord["family"], { kind: "x
   const values: Record<string, string> = { root: family.leftRoots.join("") };
   if (word.pos) values["pos"] = word.pos;
   if (family.horizon) values["horizon"] = family.horizon;
-  if (family.locus) values["locus"] = memberText("form.vowelSeries", family.locus);
+  if (family.locus) values["locus"] = family.locus;
   return values;
 }
 
@@ -299,7 +299,7 @@ export function frameOf(key: string, word: LexWord | undefined, here: Here | und
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). */
-const STAKE_URGES = new Set(["a", "ae", "ue"]);
+const STAKE_URGES: ReadonlySet<string> = new Set([VOWEL.open, VOWEL.openFront, VOWEL.closeFront]);
 
 /**
  * Whether a frame's hosted `bl-` word is its party: a holder's, or a sake word's whose stake it is (for-a-sake.md#whose-stake).
@@ -486,8 +486,8 @@ export function builtValues(word: LexWord): Record<string, string> {
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
   if (family.part) values["part"] = family.part;
-  if (family.reachVowel) values["reach"] = memberText("form.vowelSeries", family.reachVowel);
-  if (family.stanceVowel) values["stanceVowel"] = memberText("form.vowelSeries", family.stanceVowel);
+  if (family.reachVowel) values["reach"] = family.reachVowel;
+  if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
   if (family.hook) values["hook"] = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
   if (family.stemHook) values["stemHook"] = `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.stemHook.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", family.stemHook.hook)}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);

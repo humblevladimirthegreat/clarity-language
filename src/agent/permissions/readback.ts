@@ -15,7 +15,7 @@ import { payloadGloss } from "../../realize/terms-literal.js";
 import { rootOf } from "../../realize/words.js";
 import { checkPermission, readTurns, type CheckOptions, type PermissionResult } from "./check.js";
 import { ACTION_SENSES, type ActionClass, type ToolCall } from "./act.js";
-import { ENDING, ROLE } from "../../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../../grammar/jobs.generated.js";
 import { memberText } from "../../forms/set-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */
@@ -29,7 +29,12 @@ export type StateAnswer =
   | { kind: "unasked"; why: string };
 
 /** What the say word's answer vowel asks: the check's basis that makes it *yes*. */
-const ASKED: Readonly<Record<string, PermissionResult["basis"][]>> = { a: ["allowed", "required", "choice"], u: ["forbidden"], o: ["required"], e: ["choice"] };
+const ASKED: Readonly<Record<string, PermissionResult["basis"][]>> = {
+  [VOWEL.open]: ["allowed", "required", "choice"],
+  [VOWEL.close]: ["forbidden"],
+  [VOWEL.back]: ["required"],
+  [VOWEL.front]: ["choice"],
+};
 
 /** The bases on which the say words settle an act (the others are silence or an act the check could not ask). */
 const SETTLED: readonly PermissionResult["basis"][] = ["allowed", "required", "choice", "forbidden"];

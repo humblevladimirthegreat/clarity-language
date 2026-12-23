@@ -3,11 +3,11 @@
  * vowel (`azozoxan.`), offers how much time its greeter has, and the bids of a conversation set its limit.
  *
  * - Row 80: the bid is `holds(bid(Who, V, N)) :- on(Id).`, `Who` the name it greets with (`azozo`; the speaker word's
- *   `sp("…")`), `V` the vowel, and `N` its place on the size series the token.greeting row orders in `reads.values.scale`
- *   (`a` > `o` > `e` > `u`: `a` 4 down to `u` 1).
+ *   `sp("…")`), `V` the vowel's job, and `N` its place on the size series the token.greeting row orders in `reads.values.scale`
+ *   (`open` > `back` > `front` > `close`: `open` 4 down to `close` 1).
  * - Row 81: the limit is the least bid said: `holds(narrowed(N))` for a level some bid lies below, and
  *   `holds(limit(V))` for a bid's level that none does. So the other party's lesser bid sets the shared limit
- *   (`azozoxan. alazuxen.`: `limit(e)`), and a later, lower bid narrows it while a higher one leaves it as it is.
+ *   (`azozoxan. alazuxen.`: `limit(front)`), and a later, lower bid narrows it while a higher one leaves it as it is.
  *
  * A departure (`bid: departure`) is a bid on the same scale. A bid with a frame, detail or claim of its own, and a call
  * with a vowel (`yalazuxon.`, read with its call), are not this row's.
@@ -21,7 +21,7 @@ import type { Frame, Reading } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
-/** The size series from the most time down (`a>o>e>u`), as the token.greeting row's `reads.values.scale` gives it. */
+/** The size series from the most time down (`open>back>front>close`), as the token.greeting row's `reads.values.scale` gives it. */
 const SCALE: readonly string[] = (() => {
   const scale = compounds.constructions.find((r) => r.id === "token.greeting")?.reads?.values?.["scale"];
   if (!scale) throw new Error("translate-bid: the token.greeting row gives no reads.values.scale");

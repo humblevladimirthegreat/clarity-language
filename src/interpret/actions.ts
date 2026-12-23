@@ -19,12 +19,13 @@ import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
-import { memberText } from "../forms/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 
 export type ActionPart = "call" | "needs" | "gives" | "yields";
 
-/** A placeholder tag's vowel: `a` the doer (A), `o` the thing acted on (O), `e` the one it goes to (E). */
-export type ActionTag = "a" | "o" | "e";
+/** A placeholder tag's vowel, by its job in the vowel series: `open` the doer (A), `back` the thing acted on (O), `front` the one it goes to (E). */
+export type ActionTag = typeof VOWEL.open | typeof VOWEL.back | typeof VOWEL.front;
 
 /** One labelled line of a description text, read. */
 export type ActionEntry = {
@@ -144,7 +145,10 @@ function places(reading: Reading): { place: RolePlace; term: Term }[] {
   return out;
 }
 
-const isTag = (value: string | undefined): value is ActionTag => value === "a" || value === "o" || value === "e";
+const isTag = (value: string | undefined): value is ActionTag => value === VOWEL.open || value === VOWEL.back || value === VOWEL.front;
+
+/** A tag's vowels as a gap's text shows them. */
+const tagText = (tag: string | undefined): string => (isMemberJob("form.vowelSeries", tag) ? memberText("form.vowelSeries", tag) : String(tag));
 
 const placeKey = (place: RolePlace): string =>
   "role" in place ? memberText("form.roleLetter", place.role) : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
@@ -167,13 +171,13 @@ function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
     const tag = own ?? linked;
     const role: ActionRole = { place, term };
     if (isTag(tag)) role.tag = tag;
-    else if (tag !== undefined) gaps.push({ part: "call", why: `the tag \`${tag}\` is not A, O or E`, entry });
+    else if (tag !== undefined) gaps.push({ part: "call", why: `the tag \`${tagText(tag)}\` is not A, O or E`, entry });
     if (term.kind === "thing" && !term.named) role.kind = term.root;
     return role;
   });
   for (const link of tagLinks)
     if (!roles.some((role) => role.term === link.tagged))
-      gaps.push({ part: "call", why: `the tag \`${link.values?.["tag"]}\` names no place of the claim`, entry });
+      gaps.push({ part: "call", why: `the tag \`${tagText(link.values?.["tag"])}\` names no place of the claim`, entry });
   return { entry, reading, roles };
 }
 

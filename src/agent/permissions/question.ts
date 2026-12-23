@@ -7,7 +7,7 @@
 import type { ClassifyTables } from "../../parse/classify.js";
 import type { MeaningReading } from "../../realize/meaning.js";
 import { realize, type Realized } from "../../realize/realize.js";
-import { ENDING, ROLE, SERIES } from "../../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../../grammar/jobs.generated.js";
 
 /** The question, written: its morph gloss and its Ageben, or the realizer's gap. */
 export type Question = Realized;
@@ -16,7 +16,7 @@ export type Question = Realized;
 const ASK = { family: "force", key: "edge:force", values: { series: SERIES.orExactlyOne, ending: ENDING.abstract, ask: "yesNo" } } as const;
 
 /** This act (`u`), someone over it (`v`), allow (`a`), a person's say (`-m`): *may I?*, the listener's leave asked. */
-const LEAVE = { family: "say", key: "wordFamily:say", values: { reach: "u", part: ROLE.verb, answer: "a", ending: ENDING.abstract }, party: { kind: "speaker" } } as const;
+const LEAVE = { family: "say", key: "wordFamily:say", values: { reach: VOWEL.close, part: ROLE.verb, answer: VOWEL.open, ending: ENDING.abstract }, party: { kind: "speaker" } } as const;
 
 /**
  * The question for an act, from the act's meaning view: the agent in its `/z/` becomes the speaker, and the soft ask
