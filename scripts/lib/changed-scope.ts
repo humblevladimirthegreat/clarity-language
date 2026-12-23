@@ -138,7 +138,7 @@ export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
  */
 export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.ts";
 /** What a trip's result depends on besides the corpus: the parser, the grammar rows, the reader, the realizer and the round trip. */
-const ROUND_TRIP_FOLDERS = ["src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
+const ROUND_TRIP_FOLDERS = ["src/forms/", "src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
 /** The grammar row registry (`GRAMMAR_FILES`): its direct importers read every row file. */
 export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
 

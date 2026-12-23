@@ -1,8 +1,7 @@
 /** `hual` over a denied kind, read as `hal` over the kind (label-reach.md#how-firmly-a-kind-holds). */
 import type { Here } from "./read-context.js";
 import type { Frame } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 
 /**
  * Bare `hual` over a classification whose kind `gul` denies (`zazozon godozel gul hual.`) is *never* a dog, "a second

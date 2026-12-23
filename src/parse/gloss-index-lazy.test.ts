@@ -15,7 +15,7 @@ import { readData } from "../repo-paths.js";
 import { createClassifyTablesFromRows, type ClassifyTables } from "./classify.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { bareGlossIndex, buildGlossIndex, type GlossIndex } from "./gloss-inverse.js";
-import { wordParserFor } from "./word-grammar.js";
+import { wordParserFor } from "../forms/word-grammar.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const published = parsePublishedCsv(readData("lexicon-published.csv"));

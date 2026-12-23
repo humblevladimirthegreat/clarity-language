@@ -11,7 +11,7 @@
  * it), `broader` (a sense is a hypernym one or two levels up). Routes name a class the lexicon
  * leaves out on purpose: kin terms, and young or sexed animals.
  */
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { lookupLexicon, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
 
 export const WORDNET_INDEX_VERSION = 1;
@@ -54,7 +54,7 @@ const SENSE_TIERS = new Set<LexiconSuggestion["tier"]>(["root", "compound", "ove
 export function wordnetInputs(lexicon: LexiconIndex): string {
   return JSON.stringify(
     [...lexicon]
-      .map(([key, list]) => [key, [...new Set(list.map((s) => `${s.tier}:${(s.roles ?? []).map(roleCode).join("")}`))].sort()] as const)
+      .map(([key, list]) => [key, [...new Set(list.map((s) => `${s.tier}:${(s.roles ?? []).map((role) => memberText("form.roleLetter", role)).join("")}`))].sort()] as const)
       .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
   );
 }

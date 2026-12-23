@@ -14,7 +14,7 @@ import { docExamples, grammarPages, tableExamples } from "./llm-examples.js";
 import { AgebenSentenceParser } from "./sentence-grammar.js";
 import { lookaheadHost, parseSentenceTokens } from "./sentence-parser.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 
 const dir = mkdtempSync(join(tmpdir(), "lookahead-cache-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -135,7 +135,7 @@ test("two processes saving at once leave a file that loads", async () => {
     const { lookaheadHost, parseSentenceTokens } = await import(${url("sentence-parser.ts")});
     const { saveLookahead } = await import(${url("lookahead-cache.ts")});
     const { loadDefaultTables } = await import(${url("default-tables.ts")});
-    const { tokenizeUtterance } = await import(${url("tokenize.ts")});
+    const { tokenizeUtterance } = await import(${url("../forms/tokenize.ts")});
     const { enforceTones } = await import(${url("enforce-word.ts")});
     const parser = new AgebenSentenceParser();
     const tables = loadDefaultTables();
@@ -164,7 +164,7 @@ test("a process started with the test shards' preload seeds its shared parser fr
   const code = `
     const { parseSentenceTokens, whenSentenceParserBuilt } = await import(${url("sentence-parser.ts")});
     const { loadDefaultTables } = await import(${url("default-tables.ts")});
-    const { tokenizeUtterance } = await import(${url("tokenize.ts")});
+    const { tokenizeUtterance } = await import(${url("../forms/tokenize.ts")});
     const { enforceTones } = await import(${url("enforce-word.ts")});
     const tables = loadDefaultTables();
     for (const text of ${JSON.stringify(texts.slice(0, 40))}) {

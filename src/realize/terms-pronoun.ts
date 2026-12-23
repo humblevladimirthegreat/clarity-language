@@ -2,7 +2,7 @@
  * Pronouns as role terms (pronouns.md): the `TERM_REALIZERS` entry for the `pronoun` kind, with its head word's
  * helpers: the generic and topic pronouns, tag pronouns, resumes, role pointers and role compounds.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { builtLeaf, ROLE_PART, ROLE_REACH } from "./built.js";
@@ -16,8 +16,7 @@ import { unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } fr
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf, leafLabel, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A pronoun term: its head word, then its adjectives. */
@@ -96,7 +95,7 @@ export function pronounLeaf(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos
     const built = values["built"];
     if (built) {
       const stem = stemLabel(values["stemHook"] ? [`${values["root"]}${values["stemHook"]}`] : values["root"].split("x"), values["stemHook"] ? "hookCompound" : built, pos, ENDING.concrete, tables);
-      return frontLeaf(pos, `←${leafLabel(builtLeaf(values, pos, stem, tables.inventory))}${pinMark(values)}`);
+      return frontLeaf(pos, `←${leafLabel(builtLeaf(values, pos, stem))}${pinMark(values)}`);
     }
     const house = !values["sense"] && HOUSE_CAST.some((name) => CLOSED[name] === values["root"]);
     const known = leafOf(pos, values["root"], house ? ENDING.named : values["sense"] === ENDING.abstract ? ENDING.abstract : ENDING.concrete, tables);

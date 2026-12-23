@@ -29,8 +29,7 @@ import type {
   Utterance,
   BoundJoin,
 } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** One node of a line's phrase-bracket tree: a word (`i` is its index in the line), a `[ … ]` group, or sentence punctuation. */
 export type GlossNode =
@@ -188,12 +187,12 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
       // Mid joins: a repeated join word extends the flat list; a new join word closes it as one group.
       const { first, links } = unit.coord;
       let kids: (GlossNode | undefined)[] = first ? clauseNodes(cur, first) : [];
-      let prev: string | undefined;
+      let prev: LexWord | undefined;
       for (const link of links) {
-        if (prev !== undefined && link.join.raw !== prev) kids = [group(kids)];
+        if (prev !== undefined && link.join.raw !== prev.raw) kids = [group(kids)];
         kids.push(cur.take(link.join));
         if (link.clause) kids.push(...clauseNodes(cur, link.clause));
-        prev = link.join.raw;
+        prev = link.join;
       }
       return one(group(kids));
     }

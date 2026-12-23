@@ -34,7 +34,7 @@ import { parseSentenceTokens, sentenceGrammar } from "../src/parse/sentence-pars
 import { SentenceParseError, takeAmbiguityReports } from "../src/parse/sentence-shapes.js";
 import { allTokens } from "../src/parse/tokens.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { tokenizeUtterance } from "../src/parse/tokenize.js";
+import { tokenizeUtterance } from "../src/forms/tokenize.js";
 
 const cli = defineCli({
   summary:

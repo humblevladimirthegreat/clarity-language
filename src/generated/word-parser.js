@@ -5,7 +5,7 @@
 
 
   // Role + ability (`gwezuduyexal` *can be a teacher*) is classification only: `/ɡ/`. On `/h/` the pointer shape is a
-  // say word's (`hwazam`), never a pointer. `pos` is the role part's code (the rule's `of`), read as its job.
+  // say word's (`hwazam`), never a pointer. `pos` is the role part's text (the rule's `of`), read as its job.
   function bodyPosOk(pos, body) {
     const f = body.family;
     if (f && f.kind === "x" && f.xFamily === "pointer" && ROLE_JOBS[pos] === "adverb") return false;
@@ -20,7 +20,7 @@
   // A field stated `unset`: present in the analysis with no value (a stand-in's `plural`).
   const shapeUnset = Symbol("unset");
 
-  // The analysis a generated shape rule gives (src/parse/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
+  // The analysis a generated shape rule gives (src/forms/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
   // in order, each keyed by its path, an object made for a path's head where it first stands, and a field whose value is
   // missing (undefined, null) or false dropped; an unset field stays, undefined.
   function shapeFields(fields) {
@@ -41,9 +41,9 @@
     return value[field] === undefined && Object.hasOwn(value, field) ? shapeUnset : value[field];
   }
 
-  // A shape value's `letters`: the letters of a code, `th` one.
-  function shapeLetters(code) {
-    return code === undefined || code === null ? undefined : code.match(/th|./g);
+  // A shape value's `letters`: the letters of a text, `th` one.
+  function shapeLetters(text) {
+    return text === undefined || text === null ? undefined : text.match(/th|./g);
   }
 
   // A shape value's `concat`: the values that are not missing, joined, else the default.
@@ -52,9 +52,9 @@
     return present.length > 0 ? present.join("") : fallback;
   }
 
-  // A capture's `code`: the codes of every part it read, joined, so a root reads its default spelling.
-  function shapeCode(value) {
-    if (Array.isArray(value)) return value.map(shapeCode).join("");
+  // A capture's `text`: the text of every part it read, joined, so a root reads as the tree spells it.
+  function shapeText(value) {
+    if (Array.isArray(value)) return value.map(shapeText).join("");
     return value === undefined || value === null ? "" : value;
   }
 
@@ -87,14 +87,14 @@
     return /[^aeou]{2}/.test(root) && !/[lm]r/.test(root);
   }
 
-  // A hook's ending: the job its form's last letter spells as a code (`ENDING_JOBS`).
+  // A hook's ending: the job its form's last letter spells in the tree (`ENDING_JOBS`).
   function lastLetter(form) {
     return ENDING_JOBS[form.charAt(form.length - 1)];
   }
 
   // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
   // any marker, and any mantissa, several digits or a decimal, on a hyperbole's marker `+`, `-`, `#` (`gewa` = `3e`,
-  // `bayebawa` = `1.1e`; special-values.md#hyperbole). A number stem's rewrite (src/parse/word-shape-fns.ts): it takes
+  // `bayebawa` = `1.1e`; special-values.md#hyperbole). A number stem's rewrite (src/forms/word-shape-fns.ts): it takes
   // the stem its row's fields give and returns it.
 function foldDigitlessTail(stem) {
   const digitless = stem.digitlessExp;
@@ -153,7 +153,7 @@ function numericBodyOk(stem) {
 }
 
 // A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`), on a stem with no digitless exponent
-// of its own. A number stem's rewrite (src/parse/word-shape-fns.ts): it takes the stem and returns it.
+// of its own. A number stem's rewrite (src/forms/word-shape-fns.ts): it takes the stem and returns it.
 function foldBareExponent(stem) {
   if (stem.digitlessExp) return stem;
   const only = stem.groups.length === 1 ? stem.groups[0] : null;
@@ -683,7 +683,7 @@ function peg$parse(input, options) {
   function peg$f59() {    return "m";  }
   function peg$f60() {    return "n";  }
   function peg$f61() {    return "r";  }
-  function peg$f62(form) {    return shapeCode(form);  }
+  function peg$f62(form) {    return shapeText(form);  }
   function peg$f63() {    return "g";  }
   function peg$f64(pos) {    return "l";  }
   function peg$f65(pos, body) {    return makeWord(text(), shapeFields([["pos", ({"g":"adjective"})[pos]], ["gl", true], ["ending", shapeGiven(body, "ending")], ["plural", shapeGiven(body, "plural")], ["family", shapeGiven(body, "family")]]));  }
@@ -1043,7 +1043,7 @@ function peg$parse(input, options) {
   function peg$f419() {    return "a";  }
   function peg$f420() {    return "o";  }
   function peg$f421() {    return "e";  }
-  function peg$f422(chars) {    return shapeFields([["code", shapeCode(chars)]]);  }
+  function peg$f422(chars) {    return shapeFields([["code", shapeText(chars)]]);  }
   function peg$f423() {    return "th";  }
   function peg$f424() {    return "b";  }
   function peg$f425() {    return "d";  }
@@ -1061,28 +1061,28 @@ function peg$parse(input, options) {
   function peg$f437() {    return "a";  }
   function peg$f438() {    return "o";  }
   function peg$f439() {    return "e";  }
-  function peg$f440(chars) {    return shapeFields([["code", shapeCode(chars)]]);  }
+  function peg$f440(chars) {    return shapeFields([["code", shapeText(chars)]]);  }
   function peg$f441(digitless) {    return shapeFields([["groups", []], ["digitlessExp", digitless]]);  }
   function peg$f442(groups, digitless) {    return shapeFields([["groups", groups], ["digitlessExp", digitless]]);  }
   function peg$f443(mantissa, exp, percent) {    return shapeFields([["mantissa", shapeGiven(mantissa, "digits")], ["decimal", shapeGiven(mantissa, "decimal")], ["exponentSign", shapeGiven(exp, "sign")], ["exponentDigits", shapeGiven(exp, "digits")], ["percent", percent]]);  }
   function peg$f444(exp, percent) {    return shapeFields([["exponentSign", shapeGiven(exp, "sign")], ["exponentDigits", shapeGiven(exp, "digits")], ["percent", percent]]);  }
   function peg$f445(percent) {    return shapeFields([["percent", percent]]);  }
   function peg$f446() {    return "e-";  }
-  function peg$f447(sign, digits) {    return shapeFields([["sign", ({"e-":"wu"})[sign]], ["digits", shapeCode(digits)]]);  }
+  function peg$f447(sign, digits) {    return shapeFields([["sign", ({"e-":"wu"})[sign]], ["digits", shapeText(digits)]]);  }
   function peg$f448() {    return "e";  }
-  function peg$f449(sign, digits) {    return shapeFields([["sign", ({"e":"wa"})[sign]], ["digits", shapeCode(digits)]]);  }
-  function peg$f450(digits) {    return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]);  }
-  function peg$f451(digits) {    return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]);  }
-  function peg$f452(digits) {    return shapeFields([["digits", shapeCode(digits)], ["decimal", true]]);  }
-  function peg$f453(digits) {    return shapeFields([["digits", shapeCode(digits)]]);  }
+  function peg$f449(sign, digits) {    return shapeFields([["sign", ({"e":"wa"})[sign]], ["digits", shapeText(digits)]]);  }
+  function peg$f450(digits) {    return shapeFields([["digits", shapeText(digits)], ["decimal", true]]);  }
+  function peg$f451(digits) {    return shapeFields([["digits", shapeText(digits)], ["decimal", true]]);  }
+  function peg$f452(digits) {    return shapeFields([["digits", shapeText(digits)], ["decimal", true]]);  }
+  function peg$f453(digits) {    return shapeFields([["digits", shapeText(digits)]]);  }
   function peg$f454(percent) {    return ({"%*":"yu","%":"yo"})[percent];  }
   function peg$f455(exp) {    return exp;  }
   function peg$f456() {    return "e-";  }
-  function peg$f457(sign, digits) {    return shapeConcat([sign, shapeCode(digits)]);  }
+  function peg$f457(sign, digits) {    return shapeConcat([sign, shapeText(digits)]);  }
   function peg$f458() {    return "e-";  }
   function peg$f459(sign) {    return sign;  }
   function peg$f460() {    return "e";  }
-  function peg$f461(sign, digits) {    return shapeConcat([sign, shapeCode(digits)]);  }
+  function peg$f461(sign, digits) {    return shapeConcat([sign, shapeText(digits)]);  }
   function peg$f462() {    return "e";  }
   function peg$f463(sign) {    return sign;  }
   function peg$f464(digit) {    return digit;  }
@@ -1124,8 +1124,8 @@ function peg$parse(input, options) {
   function peg$f500(_g1) {    return (_g1?.fields ?? []);  }
   function peg$f501(m) {    return shapeFields([["mantissa", shapeGiven(m, "digits")], ["decimal", shapeGiven(m, "decimal")]]);  }
   function peg$f502(int) {    return "ye";  }
-  function peg$f503(int, frac) {    return shapeFields([["code", shapeConcat([int, ".", shapeCode(frac)])]]);  }
-  function peg$f504(chars) {    return shapeFields([["code", shapeCode(chars)]]);  }
+  function peg$f503(int, frac) {    return shapeFields([["code", shapeConcat([int, ".", shapeText(frac)])]]);  }
+  function peg$f504(chars) {    return shapeFields([["code", shapeText(chars)]]);  }
   function peg$f505() {    return "tho";  }
   function peg$f506() {    return "bu";  }
   function peg$f507() {    return "de";  }
@@ -1164,7 +1164,7 @@ function peg$parse(input, options) {
   function peg$f540() {    return "ye";  }
   function peg$f541(frac) {    return shapeFields([["digits", shapeConcat([".", frac])], ["decimal", true]]);  }
   function peg$f542(digits) {    return shapeFields([["digits", digits]]);  }
-  function peg$f543(digits) {    return shapeCode(digits);  }
+  function peg$f543(digits) {    return shapeText(digits);  }
   function peg$f544() {    return "mo";  }
   function peg$f545() {    return "ba";  }
   function peg$f546() {    return "do";  }
@@ -1255,8 +1255,8 @@ function peg$parse(input, options) {
   function peg$f631() {    return "e";  }
   function peg$f632() {    return "o";  }
   function peg$f633() {    return "u";  }
-  function peg$f634(root) {    return clusterRootOk(shapeCode(root));  }
-  function peg$f635(root) {    return shapeCode(root);  }
+  function peg$f634(root) {    return clusterRootOk(shapeText(root));  }
+  function peg$f635(root) {    return shapeText(root);  }
   function peg$f636() {    return "h";  }
   function peg$f637() {    return "w";  }
   function peg$f638() {    return "d";  }
@@ -1273,7 +1273,7 @@ function peg$parse(input, options) {
   function peg$f649() {    return "e";  }
   function peg$f650() {    return "o";  }
   function peg$f651() {    return "u";  }
-  function peg$f652(tail) {    return shapeCode(tail);  }
+  function peg$f652(tail) {    return shapeText(tail);  }
   function peg$f653(word) {    return word;  }
   function peg$f654(word) {    return word;  }
   function peg$f655(word) {    return word;  }

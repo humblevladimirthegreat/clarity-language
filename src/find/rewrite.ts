@@ -20,9 +20,8 @@ import {
   stanceValue,
 } from "./query.js";
 import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
-import { endingCode } from "../parse/ending-jobs.js";
-import { roleCode } from "../parse/role-jobs.js";
-import { extraNounCode, hookCode } from "../parse/hook-members.js";
+import { firstMemberText, memberText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
 export type MapField = (typeof MAP_FIELDS)[number];
@@ -90,7 +89,7 @@ function mapped(maps: FieldMaps, field: MapField, value: string | undefined): st
 
 /** How many characters a role word's part takes: its spelling's. */
 function partLength(part: RolePart | undefined): number {
-  return part ? roleCode(part).length : 0;
+  return part ? memberText("form.roleLetter", part).length : 0;
 }
 
 function readSurfaceMarker(raw: string, at: number, calendar: boolean | undefined): string | undefined {
@@ -168,7 +167,7 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
     let at = prefix.length;
     const series = seriesLetters(family.series);
     if (family.hook) {
-      const hook = hookCode(family.hook);
+      const hook = firstMemberText(HOOK_MEMBER_SETS, family.hook);
       const written = writtenHookForm(hook);
       if (raw.slice(at, at + written.length) !== written || raw[at + written.length] !== "x") {
         if (mapped(maps, "series", series) && mapped(maps, "series", series) !== series) {
@@ -190,14 +189,14 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
   }
 
   if (family.kind === "hook") {
-    const form = hookCode(family.members);
+    const form = firstMemberText(HOOK_MEMBER_SETS, family.members);
     const at = raw.indexOf(form);
     need("form", form, at, form);
   }
 
   if (family.kind === "hookCompound") {
-    const at = prefix.length + family.leftRoot.length + endingCode(family.leftEnding).length;
-    const hook = extraNounCode(family.hook);
+    const at = prefix.length + family.leftRoot.length + memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding).length;
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
     if (raw.slice(at, at + hook.length) === hook) {
       need("form", hook, at, hook);
     } else if (mapped(maps, "form", hook) && mapped(maps, "form", hook) !== hook) {
@@ -206,7 +205,7 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
   }
 
   if (family.kind === "x" && family.hook) {
-    const hook = extraNounCode(family.hook);
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
     const written = writtenHookForm(hook);
     const at = prefix.length;
     if (raw.slice(at, at + written.length) === written) {
@@ -217,7 +216,7 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
   }
 
   if (word.hookCompound && family.kind !== "hookCompound") {
-    const hook = extraNounCode(word.hookCompound.hook);
+    const hook = memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook);
     const at = raw.lastIndexOf(hook);
     if (at >= 0) need("form", hook, at, hook);
   }

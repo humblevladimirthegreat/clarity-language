@@ -20,7 +20,7 @@
  *
  * It reads readings only (frames, values, party, hosted, order); never the parse tree.
  */
-import { SERIES } from "../parse/series-jobs.js";
+import { SERIES } from "../grammar/jobs.generated.js";
 import { turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { match, type MatchOptions, type TermSite } from "./match.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";

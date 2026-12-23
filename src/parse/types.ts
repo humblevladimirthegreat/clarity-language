@@ -3,16 +3,14 @@
  * the sentence tree (stage 3), and the discourse layer that resolve adds (stage 4), with the parse options and result.
  */
 
-import type { Spelling } from "../forms/spelling.js";
+import type { WrittenLetters } from "../forms/spelling.js";
 import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
-import type { ParserWordEndingConstructionsJob } from "../grammar/sets.generated.js";
-import type { Series } from "./series-jobs.js";
-import type { JobSet, MemberJob } from "./set-jobs.js";
-import type { HookMembers } from "./hook-members.js";
-import type { RoleJob } from "./role-jobs.js";
+import type { SetJobs } from "../grammar/jobs.generated.js";
+import type { JobSet, MemberJob } from "../forms/set-jobs.js";
+import type { HookMembers } from "../forms/hook-members.js";
 
 /** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
 export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
@@ -23,7 +21,7 @@ export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
  * state, `stance`, `nextDescriber` extent, `act` speech move, `joiner` outcome, `verb` the event itself;
  * role-parts.md#content-of-the-event). Compare with `ROLE.subject`, never with letters.
  */
-export type RolePart = RoleJob;
+export type RolePart = Pos;
 
 /** Role pointer vowel: `e` same, `a` other, `o` self, `u` unsaid (pronouns.md#role-pointers). */
 export type PointerVowel = "a" | "e" | "o" | "u";
@@ -31,11 +29,14 @@ export type PointerVowel = "a" | "e" | "o" | "u";
 /** Label-reach seam: simplex or the six stacks (label-seams.md#reach-vowels). */
 export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue" | "uo";
 
-/** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from `roleCode`, `src/parse/role-jobs.ts`). */
-export type Pos = RoleJob;
+/** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from the lookups of `src/forms/set-jobs.ts`). */
+export type Pos = SetJobs["form.roleLetter"];
 
 /** Word endings, plus the name instance `-ln` and the stand-in clusters: the members of `parser.WORD_ENDING_CONSTRUCTIONS`. */
-export type Ending = ParserWordEndingConstructionsJob;
+export type Ending = SetJobs["parser.WORD_ENDING_CONSTRUCTIONS"];
+
+/** A join word's series, as `family.series` holds it: its job. */
+export type Series = SetJobs["parser.JOIN_SERIES_CONSTRUCTIONS"];
 
 /** The two sense endings, concrete and abstract (a left word's own ending, a resume pinned to one sense). */
 export type SenseEnding = Extract<Ending, "concrete" | "abstract">;
@@ -128,8 +129,8 @@ export type MorphWordFamily =
       hook?: ExtraNounMember;
       /** Hook prefix on a hook-compound citation (`guexowurelul`): the stem root's own ending and its fused hook, by job. */
       stemHook?: { leftEnding: SenseEnding; hook: ExtraNounMember };
-      /** Holder seam: the host's own grade letter before the holder (holder.md#naming-a-holder). */
-      grade?: "l" | "m" | "r";
+      /** Holder seam: the host's own ending before the holder, its grade (holder.md#naming-a-holder). */
+      grade?: Extract<Ending, "concrete" | "abstract" | "resume">;
     }
   /**
    * Hook word, by its member in each hook set its spelling is in, by job (`{ discourseHook: "add", extraNoun: "in" }` for
@@ -171,7 +172,7 @@ export type MorphWordFamily =
   | { kind: "say"; reach: ReachVowel; part: SayPart; answer: SayAnswer };
 
 /** Whose say a say word gives, by its role's job (permission-consent.md#say-words). */
-export type SayPart = Extract<RoleJob, "subject" | "object" | "extraNoun" | "verb">;
+export type SayPart = Extract<Pos, "subject" | "object" | "extraNoun" | "verb">;
 /** What they said: `a` allow, `u` forbid, `o` require, `e` their call (permission-consent.md#say-words). */
 export type SayAnswer = "a" | "e" | "o" | "u";
 
@@ -184,7 +185,7 @@ export type TagVowel = "a" | "e" | "o" | "u";
  */
 export type MorphWord = {
   /** The word as written. */
-  raw: Spelling;
+  raw: WrittenLetters["raw"];
   pos?: Pos;
   /** Left-bound `/ɡ/` only (`gl-`). */
   gl?: boolean;
@@ -239,7 +240,7 @@ export type LexOverlay = {
   /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<role>`) name. */
   job: OverlayJob;
   /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
-  senseForm: Spelling;
+  senseForm: WrittenLetters["senseForm"];
   /** The row's `pos` letters as the CSV writes them (`th`, `cite`): for showing, never for a test or a key. */
   pos: string;
   /** The role the row's `pos` spells, by job (`stance`), or its `pos` when it names none (`cite`): what ids and keys name. */
@@ -431,7 +432,7 @@ export type NpItem =
   | { kind: "bar"; bar: HUnit; holder?: HUnit };
 
 /** A noun list's slot, by its role's job: the subject, object or extra-noun fence. */
-export type NpLevel = Extract<RoleJob, "subject" | "object" | "extraNoun">;
+export type NpLevel = Extract<Pos, "subject" | "object" | "extraNoun">;
 
 /** A noun list in one slot, in parts that each end at a join word; a lone phrase is one part with no join. */
 export type NpCoord = {
@@ -497,7 +498,7 @@ export type Unit =
   | { kind: "np"; coord: NpCoord }
   | { kind: "vp"; coord: VpCoord }
   | { kind: "predicate"; adj: GPackage }
-  | { kind: Extract<RoleJob, "adverb">; unit: HUnit }
+  | { kind: Extract<Pos, "adverb">; unit: HUnit }
   | { kind: "linker"; word: LexWord }
   | {
       kind: "hook";

@@ -4,7 +4,8 @@
  * sits on, details and nested readings are children, a list term is a bracket over its members, and a label is the
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
-import { asSeries, seriesCode } from "../parse/series-jobs.js";
+import { isMemberIn, memberJob, memberText } from "../forms/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
@@ -15,9 +16,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { UnknownWordError, type MorphGlossContext } from "../parse/morph-gloss-tables.js";
-import { rankSeries } from "../parse/series.js";
-import { defaultFormInventory, type FormInventory, codesOf } from "../forms/inventory.js";
-import type { LexWord } from "../parse/types.js";
+import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
+import type { LexWord, Pos } from "../parse/types.js";
 import type { Badge, Bracket, BuiltMap, MapNode, MapStretch, Source } from "./types.js";
 import {
   claimHolds,
@@ -33,9 +33,6 @@ import {
   type ListTerm,
   type Part,
 } from "../interpret/list-walk.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
-import type { Code } from "../forms/spelling.js";
 
 /** Nodes at this depth and deeper start folded: the default view shows two layers below the root. */
 const DEFAULT_DEPTH = 2;
@@ -91,13 +88,11 @@ function frameBadge(frame: Frame, inventory: FormInventory): Badge {
   return { family: frame.family, text: frameLabel(frame, inventory), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
 }
 
-/** A meaning value's series as its code letters; throws on a value that is no series. */
-const viewSeries = (series: string): Code => seriesCode(asSeries(series));
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
   if (!series) return [];
-  return [codesOf(rankSeries).has(viewSeries(series)) ? "rank" : "set"];
+  return [isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series)) ? "rank" : "set"];
 }
 
 /**
@@ -126,14 +121,14 @@ class Builder {
     private readonly contexts: MorphGlossContext[] = [],
   ) {}
 
-  node(kind: MapNode["kind"], label: string, gloss: string, role?: RoleJob, words: number[] = []): MapNode {
+  node(kind: MapNode["kind"], label: string, gloss: string, role?: Pos, words: number[] = []): MapNode {
     const node: MapNode = {
       id: `n${this.next++}`,
       kind,
       label,
       gloss,
       words,
-      ...(role ? { role: roleCode(role) } : {}),
+      ...(role ? { role: memberText("form.roleLetter", role) } : {}),
       badges: [],
       unordered: [],
       children: [],
@@ -172,7 +167,7 @@ class Builder {
   }
 
   /** A reading into the sink: its clause node, or for a clause join its members under a bracket. Returns the nodes drawn. */
-  reading(sink: Sink, reading: Reading, at: number, role?: RoleJob): MapNode[] {
+  reading(sink: Sink, reading: Reading, at: number, role?: Pos): MapNode[] {
     if (this.readingNode.has(reading)) return [];
     // What a short reply carries is drawn under the sentence that said it, once (fill-ask-jobs.md#short-replies).
     for (const part of carriedOf(reading)?.parts ?? []) {
@@ -310,7 +305,7 @@ class Builder {
   }
 
   /** A term as a role node (a list: its members under a bracket; a clause: its reading). Returns the nodes drawn. */
-  term(sink: Sink, term: Term, role: RoleJob | undefined): MapNode[] {
+  term(sink: Sink, term: Term, role: Pos | undefined): MapNode[] {
     if (this.drawnTerms.has(term)) return [];
     if (term.kind === "list" && term.members.length) {
       this.drawnTerms.add(term);
@@ -337,7 +332,7 @@ class Builder {
   }
 
   /** A list's members as siblings in the sink, under one bracket with the join word and its badges. */
-  private list(sink: Sink, list: ListTerm, role: RoleJob | undefined, frames: Frame[]): MapNode[] {
+  private list(sink: Sink, list: ListTerm, role: Pos | undefined, frames: Frame[]): MapNode[] {
     const members = list.members.flatMap((m) => this.term(sink, m, role));
     // fallback: a map given no tables reads the default spellings, as the engines do
     const inventory = this.tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's

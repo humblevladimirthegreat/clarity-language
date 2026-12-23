@@ -16,7 +16,7 @@ import { fillSelf } from "../learner-name.js";
 import { stripFormTags } from "../forms/form-tag.js";
 import { posEnglishLemmaList, type PublishedRow } from "../lexicon-search.js";
 import { type EntryKind } from "./entry-kinds.js";
-import { leafLabel } from "../parse/leaf-front.js";
+import { leafLabel } from "../forms/leaf-front.js";
 
 export { type EntryKind };
 

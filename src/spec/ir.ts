@@ -14,7 +14,7 @@ import type { Ending } from "../parse/types.js";
 import { project } from "../realize/meaning.js";
 import { NO_KEY, tripEntry, type Trip } from "../round-trip/round-trip.js";
 import type { SpecFile, SpecRecord, SpecSentence, SpecTopic } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 const firstLine = (error: unknown): string => (error instanceof Error ? error.message : String(error)).split("\n")[0]!;
 

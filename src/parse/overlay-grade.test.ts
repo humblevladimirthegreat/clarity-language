@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 import { classify } from "./classify.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 
 const tables = loadDefaultTables();
 

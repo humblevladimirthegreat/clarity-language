@@ -1,17 +1,14 @@
 /**
  * The closed set of `/x/` sentence linkers ([dependents.md § Sentence linkers](../../docs/grammar/intermediate/sentence-linkers.md#sentence-linkers)).
- * Keyed by root + ending: **-m** is the default link (the root's abstract sense), **-l** a firm link
+ * Each is a root and an ending, read by its job in `parser.LINKER_ENGLISH`: **-m** is the default link (the root's abstract sense), **-l** a firm link
  * where one is taught. Every other `/x/` content word sets the topic (topic.md#topic): **-l** / **-m** / **-n**
  * introduce it and **-r** returns to it, so none of those is listed.
  */
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { rootEndingJob } from "../forms/word-reads.js";
 import { labelOf } from "./morph-gloss-tables.js";
-import { formSet } from "./series.js";
 import type { LexWord } from "./types.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
-import { heldSpelling } from "../forms/spelling.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {
@@ -26,12 +23,8 @@ const LINKER_TAG: Record<string, string> = {
   byTheWay: "by-the-way",
 };
 
-/** The published sentence linkers in the given inventory, root + ending to their English tag (sentence-linkers.md#sentence-linkers). */
-export const linkerEnglishOf = perInventory((inventory): Readonly<Record<string, string>> =>
-  Object.fromEntries(
-    Object.entries(membersByJob(inventory, "parser.LINKER_ENGLISH")).map(([job, form]) => [form, labelOf(LINKER_TAG, job, "linker")]),
-  ),
-);
+/** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
+const CLEARING_LINKERS = "parser.CLEARING_LINKERS";
 
 /** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
@@ -42,12 +35,9 @@ export function isTopicCompound(word: LexWord): boolean {
 
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */
 export function linkerEnglish(word: LexWord, inventory: FormInventory): string | undefined {
-  if (word.pos !== ROLE.joiner || word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return linkerEnglishOf(inventory)[word.family.roots[0]! + (word.ending === undefined ? "" : endingCode(word.ending))];
+  const job = word.pos === ROLE.joiner ? rootEndingJob("parser.LINKER_ENGLISH", word, inventory) : undefined;
+  return job === undefined ? undefined : labelOf(LINKER_TAG, job, "linker");
 }
-
-/** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
-export const clearingLinkers = formSet("parser.CLEARING_LINKERS");
 
 /** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
 export function isSequenceLinker(word: LexWord): boolean {
@@ -76,8 +66,7 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   // A sentence-initial `xan` or `xun` reads as *next* (`xevewom`), so it clears the topic too (sentence-linkers.md#continue-x).
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
-  const root = word.family.roots.length === 1 ? word.family.roots[0]! : undefined;
-  if (root !== undefined && word.ending !== undefined && clearingLinkers(inventory).has(heldSpelling(root, endingCode(word.ending)))) return "clear";
+  if (rootEndingJob(CLEARING_LINKERS, word, inventory) !== undefined) return "clear";
   if (linkerEnglish(word, inventory)) return "none";
   return word.ending === ENDING.resume ? "return" : "introduce";
 }

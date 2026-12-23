@@ -20,7 +20,7 @@ import { collectFileSpans } from "../find/walk.js";
 import type { ClassifyTables } from "./classify.js";
 import { enforceTones } from "./enforce-word.js";
 import { CONTEXT_PASSES } from "./mark-context.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 import { isParseRejection } from "./try-parse.js";
 
 /** What settles a decision: the word before it (`itself`), the next word by design (`word`), or a join later on (`join`). */

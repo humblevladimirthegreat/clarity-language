@@ -4,14 +4,15 @@ import { describe, it } from "node:test";
 import { chunkDigits, emptyCells, isDigitInput, pegBank, rootPayload, suggestPegs, wordDigits, type WordDigits } from "./digit-pegs.ts";
 import { parsePublishedCsv } from "./lexicon-search.ts";
 import { classifyAll } from "./parse/classify.js";
-import { parseWords } from "./parse/word.js";
+import { defaultFormInventory } from "./forms/inventory.js";
+import { DEFAULT_WORD_PARSER, parseWords } from "./forms/word.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { readData } from "./repo-paths.ts";
 
 const bank = pegBank(parsePublishedCsv(readData("lexicon-published.csv")));
 
 function digitsOf(text: string): WordDigits[] {
-  return classifyAll(parseWords(text), loadDefaultTables()).map(wordDigits);
+  return classifyAll(parseWords(text, DEFAULT_WORD_PARSER, defaultFormInventory()), loadDefaultTables()).map(wordDigits);
 }
 
 describe("digit pegs", () => {

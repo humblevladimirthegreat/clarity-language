@@ -55,7 +55,7 @@ describe("spanRefs", () => {
     assert.deepEqual([refs[2]!.first, refs[2]!.name], ["ViewOptions", "actions"]);
   });
   it("takes no one-word call, no capital word without an underscore, no method call, and no path", () => {
-    for (const span of ["parse(x)", "NOTIONAL", "Reader()", "x.stageOf(w)", "src/parse/word.ts", "--dry-run", "see-also.x-y"]) {
+    for (const span of ["parse(x)", "NOTIONAL", "Reader()", "x.stageOf(w)", "src/forms/word.ts", "--dry-run", "see-also.x-y"]) {
       assert.deepEqual(
         spanRefs(span, 1).filter((r) => r.shape !== "dotted" || r.skip !== "file").map((r) => r.token),
         span === "x.stageOf(w)" ? ["x.stageOf"] : [],
@@ -100,6 +100,9 @@ describe("identifierFindings", () => {
     ]);
     const [first] = identifierFindings([page("`goneFn()`")], declared);
     assert.deepEqual(first, { file: "docs/meta/x.md", line: 1, rule: "identifiers", span: "goneFn(", note: "no declaration of goneFn" });
+  });
+  it("reads a parser set's name as one id, not its last part as a constant", () => {
+    assert.deepEqual(identifierRefs(page("`parser.GONE_SERIES`")).map((r) => [r.shape, r.token]), [["dotted", "parser.GONE_SERIES"]]);
   });
   it("passes what is declared: a function, a constant, an env read, a member of a name or of `this`, a dotted id", () => {
     assert.deepEqual(
@@ -241,7 +244,7 @@ describe("loadDeclared", () => {
   // Reading every source of the tree is lint:meta-docs's own run; the test below reads a tree of its own.
   it("lists the tree's sources, its grammar files included", () => {
     const files = listSources(REPO_ROOT);
-    assert.ok(files.includes("scripts/lib/meta-docs-identifiers.ts") && files.includes("src/parse/word.peggy"));
+    assert.ok(files.includes("scripts/lib/meta-docs-identifiers.ts") && files.includes("src/forms/word.peggy"));
   });
 
   it("keeps each source's sets in a cache file and returns the same sets cold, warm, and after a source changes", () => {

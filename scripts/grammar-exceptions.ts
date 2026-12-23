@@ -10,8 +10,7 @@ import { pathToFileURL } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory } from "../src/forms/inventory.js";
-import { endingSpelling } from "../src/parse/ending-jobs.js";
-import { isSeries, seriesSpelling } from "../src/parse/series-jobs.js";
+import { isMemberJob, memberSpelling } from "../src/forms/set-jobs.js";
 import { splitAnchor } from "../src/grammar/check.js";
 import { rowSite, sideString } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
@@ -52,7 +51,7 @@ export type Kind = keyof typeof KINDS;
 export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string };
 
 /** A series root as the page shows it: spelled as the tree spells its job (`standIn root a`), as a learner reads it. */
-const rootShown = (root: string): string => (isSeries(root) ? seriesSpelling(root, defaultFormInventory()) : root);
+const rootShown = (root: string): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", root) ? memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", root, defaultFormInventory()) : root);
 
 /** A slot as the page shows it, its series roots spelled (`rootShown`). */
 const shownSlot = (slot: Slot): string =>
@@ -123,7 +122,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;
-    const what = `\`${seriesSpelling(c.series, defaultFormInventory())}\` + \`-${endingSpelling(c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
+    const what = `\`${memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", c.series, defaultFormInventory())}\` + \`-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory())}\`, ${ITEMS_BEFORE[c.items]}: ${c.use}, ${c.english}`;
     out.push({ kind: "idiom", row: "join arity", what, site: undefined, file: "src/grammar/joins/arity.ts" });
   }
   return out;

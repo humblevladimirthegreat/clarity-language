@@ -5,15 +5,13 @@ import { describe, it } from "node:test";
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { verblessClaim } from "../parse/verbless.js";
-import { endingCode } from "../parse/ending-jobs.js";
-import { asSeries, seriesCode } from "../parse/series-jobs.js";
+import { memberJob, memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import type { Detail, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
 
 const tables = loadDefaultTables();
 
@@ -120,7 +118,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   function shape(reading: Reading): string {
     const word = (term: Term | undefined): string => (!term ? "-" : term.kind === "thing" ? term.head.raw : "word" in term ? term.word.raw : term.kind);
     const { claim } = reading;
-    const roles = CLAIM_ROLES.filter((r) => claim.roles[r]).map((r) => `${roleCode(r)}:${word(claim.roles[r])}`);
+    const roles = CLAIM_ROLES.filter((r) => claim.roles[r]).map((r) => `${memberText("form.roleLetter", r)}:${word(claim.roles[r])}`);
     const pred = claim.predicate.map((t) => `g:${word(t)}`);
     const details = claim.details.map((d) => `h:${d.words[0]?.raw}`);
     const frames = reading.frames.map((f) => `[${f.words[0]?.raw}]`);
@@ -311,7 +309,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const shown = (term: Term): string => {
       if (term.kind !== "list") return word(term);
       let tree = "";
-      for (const part of term.parts) tree = `${seriesCode(asSeries(part.values!["series"]!))}${endingCode(part.values!["ending"] as Ending)}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
+      for (const part of term.parts) tree = `${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", part.values!["series"]!))}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", part.values!["ending"] as Ending)}(${[...(tree ? [tree] : []), ...part.members.map(word)].join(",")})`;
       return tree;
     };
     /** A reading's predicates and place landmarks, and the `/ɡ/` words its subject list's members share. */

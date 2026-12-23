@@ -7,7 +7,7 @@
  * An earlier stance join right before a later one is that fence, closed whole by the later join, as nested fences are.
  */
 import type { HUnit, LexWord, Unit } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** A `/th/` join word: closes a stance list, or stands alone. */
 export function isStanceJoin(word: LexWord): boolean {

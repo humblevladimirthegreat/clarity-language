@@ -3,13 +3,12 @@
  * parts' letters joined give the word back exactly. The respeller (respell.ts) spells a word from these parts.
  */
 import { assertNever } from "../assert.js";
-import { endingCode, writtenEndingOf } from "../parse/ending-jobs.js";
-import { seriesCode } from "../parse/series-jobs.js";
+import { writtenEndingOf } from "./word-reads.js";
+import { firstMemberText, memberText } from "./set-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
-import { extraNounCode, hookCode } from "../parse/hook-members.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { HOOK_MEMBER_SETS } from "./hook-members.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.
@@ -87,7 +86,7 @@ export class UnspelledWord extends Error {
 /** A word's ending as its code letters, or none. */
 function writtenEnding(word: MorphWord): string {
   const ending = writtenEndingOf(word);
-  return ending === undefined ? "" : endingCode(ending);
+  return ending === undefined ? "" : memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
 }
 
 class Layout {
@@ -140,8 +139,8 @@ class Layout {
 /** The role letter, and the `l` of a `gl-` / `bl-` word. */
 function prefix(layout: Layout, word: MorphWord): void {
   if (!word.pos) return;
-  layout.take("pos", roleCode(word.pos));
-  if (posPrefix(word).length > roleCode(word.pos).length) layout.take("bound", "l");
+  layout.take("pos", memberText("form.roleLetter", word.pos));
+  if (posPrefix(word).length > memberText("form.roleLetter", word.pos).length) layout.take("bound", "l");
 }
 
 const WRITING_MARKERS = ["_-", "+-", "#-", "_#", "#", "+", "-", "_"] as const;
@@ -170,7 +169,7 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
   const bodyEnd = layout.raw.length - plural;
   // A writing number may leave its **-l** unwritten, and a mark stands for the ending: then the body runs to the end.
   const endingWritten = !mark && endingIsWritten(layout.raw, word, stem, isWritingMarker(marker));
-  const ending = endingWritten && word.ending ? endingCode(word.ending) : "";
+  const ending = endingWritten && word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
   if (bodyEnd - ending.length > layout.at) layout.takeTo("digits", bodyEnd - ending.length);
   if (ending) layout.take("ending", ending);
   if (word.plural) layout.take("plural", "x");
@@ -182,7 +181,7 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
  */
 function endingIsWritten(raw: string, word: MorphWord, stem: NumberStem, writing: boolean): boolean {
   if (!writing) return true;
-  const ending = word.ending ? endingCode(word.ending) : "";
+  const ending = word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
   const body = word.plural ? raw.slice(0, -1) : raw;
   if (!ending || !body.endsWith(ending)) return false;
   return stemDiffers(body.slice(0, -ending.length), stem) === false;
@@ -224,22 +223,22 @@ export function wordParts(word: MorphWord): WordPart[] {
       numberParts(layout, word, family.stem, family.writingEndingMark);
       break;
     case "hook":
-      layout.take("hook", hookCode(family.members));
+      layout.take("hook", firstMemberText(HOOK_MEMBER_SETS, family.members));
       break;
     case "hookCompound":
       prefix(layout, word);
       layout.take("root", family.leftRoot);
-      layout.take("leftEnding", endingCode(family.leftEnding));
-      layout.take("hook", extraNounCode(family.hook));
+      layout.take("leftEnding", memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.leftEnding));
+      layout.take("hook", memberText("parser.HOOK_EXTRA_NOUN", family.hook));
       if (word.plural) layout.take("plural", "x");
       break;
     case "joinMarker":
       prefix(layout, word);
       if (family.hook) {
-        layout.take("hook", writtenHookForm(hookCode(family.hook)), hookCode(family.hook));
+        layout.take("hook", writtenHookForm(firstMemberText(HOOK_MEMBER_SETS, family.hook)), firstMemberText(HOOK_MEMBER_SETS, family.hook));
         layout.take("seam", "x");
       }
-      layout.take("series", seriesCode(family.series));
+      layout.take("series", memberText("parser.JOIN_SERIES_CONSTRUCTIONS", family.series));
       layout.tail(word);
       break;
     case "tag":
@@ -252,7 +251,7 @@ export function wordParts(word: MorphWord): WordPart[] {
       prefix(layout, word);
       layout.take("seam", "w");
       layout.take("reach", family.reach);
-      layout.take("part", roleCode(family.part));
+      layout.take("part", memberText("form.roleLetter", family.part));
       layout.take("answer", family.answer);
       layout.tail(word);
       break;
@@ -275,7 +274,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "role":
       layout.take("seam", "w");
       layout.take("reach", family.reachVowel ?? layout.fail("no reach vowel"));
-      layout.take("part", roleCode(family.part ?? layout.fail("no part consonant")));
+      layout.take("part", memberText("form.roleLetter", family.part ?? layout.fail("no part consonant")));
       if (family.xFamily === "pointer") layout.take("pointer", family.pointerVowel ?? layout.fail("no pointer vowel"));
       else {
         layout.roots(right);
@@ -286,7 +285,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       }
       break;
     case "hookPrefix": {
-      const hook = extraNounCode(family.hook ?? layout.fail("no hook"));
+      const hook = memberText("parser.HOOK_EXTRA_NOUN", family.hook ?? layout.fail("no hook"));
       layout.take("hook", writtenHookForm(hook), hook);
       layout.take("seam", "x");
       layout.roots(right);
@@ -300,7 +299,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       layout.roots(family.leftRoots);
       layout.take("seam", "th");
       layout.take("stance", family.stanceVowel ?? layout.fail("no stance vowel"));
-      if (family.horizon) layout.take("horizon", endingCode(family.horizon));
+      if (family.horizon) layout.take("horizon", memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.horizon));
       if (family.locus) layout.take("locus", family.locus);
       break;
     case "lateral":

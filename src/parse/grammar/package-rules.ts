@@ -21,7 +21,7 @@ import {
 } from "../tokens.js";
 import { NP_HEAD, wOf, wTargetOfHead, type ParserRule } from "../sentence-shapes.js";
 import type { NpLevel } from "../types.js";
-import { ROLE } from "../role-jobs.js";
+import { ROLE } from "../../grammar/jobs.generated.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs } from "./modifier-rules.js";
 

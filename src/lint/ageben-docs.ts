@@ -9,21 +9,21 @@ import {
   classify,
   type ClassifyTables,
 } from "../parse/classify.js";
-import { toneRunLength } from "../parse/span-scan.js";
+import { toneRunLength } from "../forms/span-scan.js";
 import { wordConstructions } from "../parse/construction-trace.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { visitResult } from "../parse/ast-walk.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { classifyTokenBranch } from "../parse/tokens.js";
-import { parseWord } from "../parse/word.js";
-import { actWordJob } from "../parse/word-codes.js";
+import { parseWord } from "../forms/word.js";
+import { actWordJob } from "../forms/word-codes.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { traceFragment, traceTemplate, TraceError } from "./template-trace.js";
 import { fixPromptRanges } from "./practice-items.js";
 import { forEachMarkdownCodeSpan, type MarkdownCodeSpan } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeEntities, HTML_CODE_RE } from "./ageben-words.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { asSpelling } from "../forms/spelling.js";
 
@@ -263,7 +263,7 @@ export function wordSpanConstructions(text: string, tables: ClassifyTables): str
   // A word that does not parse exercises nothing here: the per-word lint reports it.
   const word = unlessRejected(() => classify(parseWord(core, tables.wordParser), tables));
   if (!word) return [];
-  return [`token.${classifyTokenBranch(word, tables.inventory).branch}`, ...wordConstructions(word)];
+  return [`token.${classifyTokenBranch(word).branch}`, ...wordConstructions(word)];
 }
 
 function addWordSpanConstructions(text: string, index: number, tables: ClassifyTables, used: ConstructionSink): void {

@@ -6,13 +6,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { endingOfCode } from "../parse/ending-jobs.js";
+import { memberOfText } from "../forms/set-jobs.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
-import { asCode } from "../forms/spelling.js";
-
 const clause = (id: string): MeaningTerm => ({
   kind: "clause",
   reading: { id, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] } as MeaningReading,
@@ -22,7 +20,7 @@ const join = (members: MeaningTerm[], series: string, ending: string): MeaningTe
   members,
   parts: members.map((member) => ({ members: [member] })),
   shared: [],
-  values: { series, ending: endingOfCode(asCode(ending)) },
+  values: { series, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending) },
 });
 const write = (reading: MeaningReading): string => `z-${reading.id} | v-walk`;
 const tables = loadDefaultTables();

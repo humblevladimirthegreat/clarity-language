@@ -13,7 +13,7 @@ import type { ListStyle } from "./lists.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningLink, MeaningTerm } from "./meaning.js";
 import type { assignedTags } from "./tags.js";
-import type { LeafFront } from "../parse/leaf-front.js";
+import type { LeafFront } from "../forms/leaf-front.js";
 
 /** Each body position, with the page that places it. */
 export const BODY_POSITIONS = {

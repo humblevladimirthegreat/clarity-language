@@ -1,5 +1,6 @@
+import { defaultFormInventory } from "../forms/inventory.js";
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
-import { segmentUtterance, type TokenizeSegment } from "../parse/tokenize.js";
+import { segmentUtterance, type TokenizeSegment } from "../forms/tokenize.js";
 import type { MorphWord, PunctKind } from "../parse/types.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import {
@@ -11,9 +12,8 @@ import {
 import { numberWordToSpeechStressed } from "./numbers.js";
 import { expandWritingSpan } from "./spans.js";
 import { assertNever } from "../assert.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { POLAR_GROUP } from "../parse/construction-sets.js";
-import { ROLE } from "../parse/role-jobs.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 
@@ -108,7 +108,8 @@ export function expandWordToTokens(word: MorphWord): SpeechToken[] {
 
 /** Batch whitespace-split chunks and parse with Peggy `words` (same as sentence tokenize). */
 function speechSegmentsFromText(text: string): SpeechSegment[] {
-  const raw = segmentUtterance(text);
+  // default inventory: the text spoken is the tree's
+  const raw = segmentUtterance(text, defaultFormInventory());
   const out: SpeechSegment[] = [];
   let wordBatch: string[] = [];
 

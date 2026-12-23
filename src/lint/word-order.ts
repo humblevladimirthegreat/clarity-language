@@ -33,8 +33,8 @@ import { ERROR_MARKER, practiceItems } from "./practice-items.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Pos, Unit, Utterance } from "../parse/types.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 
 export type ActKind = "statement" | "question" | "command" | "prohibition";
 
@@ -49,7 +49,7 @@ export type OrderFinding = {
 
 /** Every act word by its vowel: firm `-l`, soft `-m`, and for-now `-r` all take the order of the vowel's act (firm-soft.md). */
 const ACTS: Record<string, ActKind> = Object.fromEntries(
-  [ENDING.concrete, ENDING.abstract, ENDING.resume].map(endingCode).flatMap((ending) => [
+  [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)).flatMap((ending) => [
     [`ya${ending}`, "statement"],
     [`ye${ending}`, "question"],
     [`yo${ending}`, "command"],
@@ -202,7 +202,7 @@ export function orderFindings(result: ParseResult): OrderFinding[] {
     for (const body of utterance.bodies) {
       sentence += 1;
       for (const clause of bodyClauses(body)) {
-        const order = orderSlots(clause).map((s) => roleCode(s.role)).join(" ");
+        const order = orderSlots(clause).map((s) => memberText("form.roleLetter", s.role)).join(" ");
         for (const rule of clauseFindings(clause, act, blanks)) out.push({ act, order, rule, sentence });
       }
     }

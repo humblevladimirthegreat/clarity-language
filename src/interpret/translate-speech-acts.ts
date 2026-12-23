@@ -27,7 +27,8 @@
  * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
  * than its verb's denial and the join between its clauses.
  */
-import { isSeries, SERIES } from "../parse/series-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";
 import { claimTerms, isEmptyClaim, termFrames } from "./translate-helpers.js";
@@ -35,7 +36,6 @@ import { joinedSentence, sentenceGroup, verbDenial } from "./translate-links.js"
 import type { Ctx, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
 
 /**
  * A sentence with no row, met where no caller can leave its reading (inside a term): `Translator.reading` catches it
@@ -48,7 +48,7 @@ export class NoRow extends Error {
 }
 
 /** R1-9: a standalone stance join (`thul` with no stance word before it), which leaves the claim untouched. */
-export const standaloneJoin = (f: Frame): boolean => isSeries(/^joinSeries:(\w+):standalone$/.exec(f.key)?.[1]);
+export const standaloneJoin = (f: Frame): boolean => isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", /^joinSeries:(\w+):standalone$/.exec(f.key)?.[1]);
 
 /**
  * A sentence's own term: `text` without its denial, `sign` below 0 when the sentence is denied, and `claim` the

@@ -11,8 +11,8 @@ import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js
 import { coversLater, type EarlyFrame } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

@@ -29,30 +29,28 @@
  * | ordinary lexicon (`vejel`, `vajul`, …) | packed `english_by_pos` when present for this role + sense, else literal / metaphor | [glosses.md](../../docs/meta/glosses.md#role-english) |
  */
 
+import { writtenInLetters } from "../forms/word-reads.js";
 import { isKindReference, isScaleShared, visitResult } from "./ast-walk.js";
-import { codeSets, spellCode } from "./word-codes.js";
 import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
 import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
-import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
+import { scanChunks, spanInside, toneMarkLength } from "../forms/span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { ConstructionError } from "./enforce.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { gradesRestrictor } from "./mark-context.js";
-import { parseWords } from "./word.js";
+import { parseWords } from "../forms/word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
 import { nameLabel } from "../forms/name-labels.js";
 import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
-import { senseLabel, WRITTEN_SPAN, hookLabel, spanHookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
-import { ENDING } from "./ending-jobs.js";
-import { hookCode, hookParts } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
-import { frontLeaf, frontOf } from "./leaf-front.js";
+import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { frontLeaf, frontOf } from "../forms/leaf-front.js";
 import type { Pos } from "./types.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
@@ -571,12 +569,10 @@ export function sensePieces(
   }
   switch (family.kind) {
     case "hook":
-      // A range reads its member's column and ending (hook-members.ts `hookParts`), as the range is found
-      // (`isSpanHook`); any other job reads the word as written in the tables' inventory.
-      return [ctx.hookJob === "span" ? spanHookLabel(hookParts(family.members)) : hookLabel(word.raw, ctx, tables.inventory)];
+      return [hookLabel(family.members, ctx)];
     case "joinMarker": {
-      const label = joinMarkerLabel(word, ctx, tables.inventory);
-      return [family.hook ? `${hookedJoinHookLabel(spellCode(codeSets("hook"), hookCode(family.hook), tables.inventory), word.pos, tables.inventory)}-x-${label}` : label];
+      const label = joinMarkerLabel(word, ctx);
+      return [family.hook ? `${hookedJoinHookLabel(family.hook.extraNoun, word.pos)}-x-${label}` : label];
     }
     case "number":
       if (isDigitlessNumberBlank(word)) {
@@ -584,7 +580,7 @@ export function sensePieces(
         if (blank) return [blank];
       }
       return [
-        `${numberLabel(family.stem, word.pos, tables.inventory)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
+        `${numberLabel(family.stem, word.pos)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(writtenInLetters(word), family.stem, ctx)}`,
       ];
     case "x":
       return xPieces(word, tables, ctx.antecedent);

@@ -1,17 +1,20 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
-import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltWord } from "../forms/built.js";
-import { type GlossIndex, glossEndings, stemOn } from "./gloss-inverse.js";
+import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, codePart, endingPart } from "../forms/built.js";
+import { type GlossIndex, stemOn } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, partCode } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
-import { spokenNumber, spokenNumberStems } from "./gloss-leaf-number-label.js";
+import { spokenNumberStems } from "./gloss-leaf-number-label.js";
+import { spokenPart } from "../forms/spoken-number.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
-import { hookExtraNoun } from "./morph-gloss-tables.js";
-import { perInventory, type FormInventory, codesOf } from "../forms/inventory.js";
-import { leafPattern } from "./leaf-front.js";
+import { type FormInventory } from "../forms/inventory.js";
+import { leafPattern } from "../forms/leaf-front.js";
+import { HOOK_EXTRA_NOUN_GLOSS } from "./morph-gloss-tables.js";
+import { memberCode, type MemberJob, membersIn } from "../forms/set-jobs.js";
 
-/** Hook prefix label → the codes of the hooks it labels (`against` → `uol`, `contrary-to` → `uom`). */
-const hookByLabel = perInventory((inventory): ReadonlyMap<string, string[]> =>
-  Object.entries(hookExtraNoun(inventory)).reduce((map, [hook, label]) => map.set(label, [...(map.get(label) ?? []), hook]), new Map<string, string[]>()),
+/** Hook prefix label → the hooks it labels, by job (`contrary-to` → `contraryTo`). */
+const HOOKS_BY_LABEL: ReadonlyMap<string, readonly MemberJob<"parser.HOOK_EXTRA_NOUN">[]> = Map.groupBy(
+  Object.keys(HOOK_EXTRA_NOUN_GLOSS) as MemberJob<"parser.HOOK_EXTRA_NOUN">[],
+  (hook) => HOOK_EXTRA_NOUN_GLOSS[hook]!,
 );
 
 /** A numeric prefix's digitless kind label → its written body, marker and digitless exponent (numeric-derivation.md). */
@@ -75,15 +78,15 @@ function withDigits(marker: string, body: (digits: string) => string, count: str
 }
 
 /** A numeric prefix's number as spoken before its seam: `two` → `rado`, `1st` → `roba`, `_1` → `reba`, `quasi` → `ruwu`, `total-null` → `ramowa`. */
-function numericStem(label: string, inventory: FormInventory): string | undefined {
+function numericStem(label: string, inventory: FormInventory): BuiltPart | undefined {
   const kind = NUMERIC_KIND[label];
-  if (kind) return spokenNumber(kind, inventory);
+  if (kind) return spokenPart(kind, inventory);
   const body = numericBodyOfLabel(label);
-  if (body) return spokenNumber(body, inventory);
+  if (body) return spokenPart(body, inventory);
   const source = label.match(/^_(\d+)$/);
   const number = source ? { marker: "_", digits: source[1]! } : numberOfLabel(label);
   if (!number) return spokenNumberStems(label, inventory)[0];
-  return spokenNumber({ marker: number.marker, body: number.digits }, inventory);
+  return spokenPart({ marker: number.marker, body: number.digits }, inventory);
 }
 
 const REACH_LABELS = Object.keys(REACH_BY_LABEL).join("|");
@@ -108,17 +111,17 @@ export function builtStems(body: string, index: GlossIndex): BuiltWord[] {
     const ability = abilityTail(role[3]!.slice(1));
     const tail = ability ? [X_SEAM, part("stance", ability.vowel)] : [];
     return chainStems(ability?.host ?? role[3]!.slice(1), index).map(
-      (stem) => [W_SEAM, part("reach", REACH_BY_LABEL[role[1]!]!), part("part", partCode(role[2]!)), ...stem, ...tail],
+      (stem) => [W_SEAM, part("reach", REACH_BY_LABEL[role[1]!]!), codePart("part", partCode(role[2]!)), ...stem, ...tail],
     );
   }
   const at = body.indexOf("-x-");
   if (at < 0) return [];
   const [front, rest] = [body.slice(0, at), body.slice(at + 3)];
   const stems = chainStems(rest, index);
-  const hooks = (codesOf(hookByLabel).get(front) ?? []).map((hook): BuiltWord => [part("hook", hook), X_SEAM]);
+  const hooks = (HOOKS_BY_LABEL.get(front) ?? []).map((hook): BuiltWord => [codePart("hook", memberCode("parser.HOOK_EXTRA_NOUN", hook)), X_SEAM]);
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
-  const fronts: BuiltWord[] = [...hooks, ...(number ? [[part("digits", number), about ? part("seam", "mx") : X_SEAM]] : [])];
+  const fronts: BuiltWord[] = [...hooks, ...(number ? [[number, about ? part("seam", "mx") : X_SEAM]] : [])];
   return fronts.flatMap((head) => stems.map((stem) => [...head, ...stem]));
 }
 
@@ -127,5 +130,5 @@ export function builtCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])`).exec(core);
   if (!leaf) return [];
   const front = frontPartsOf(leaf[1]);
-  return builtStems(leaf[2]!, index).flatMap((stem) => codesOf(glossEndings).map((ending) => built(front, stemOn(stem, part("ending", ending), index.tables))));
+  return builtStems(leaf[2]!, index).flatMap((stem) => membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").map((ending) => built(front, stemOn(stem, endingPart(ending), index.tables))));
 }

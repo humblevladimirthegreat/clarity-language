@@ -3,26 +3,34 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { overlayKey } from "./classify.js";
-import { endingOfCode } from "./ending-jobs.js";
-import { seriesOfCode } from "./series-jobs.js";
+import { memberOfText, membersOfText } from "../forms/set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 import type { LexWord } from "./types.js";
+import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { hookMembersOfCode } from "./hook-members.js";
-import { ROLE, roleOfCode } from "./role-jobs.js";
-import { asCode } from "../forms/spelling.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
+
+/** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
+const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
+  const set = [...sets, ...OVERLAY_SETS].find((s) => jobOfText(s, form) !== undefined)!;
+  return { senseForm: form, kind: set.slice("overlay.".length), job: jobOfText(set, form) };
+};
+const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("overlay."));
+
 
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its member's column and its ending as its member's", () => {
-    const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode(asCode("aor")) } } as never;
+    const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "aor") } } as never;
     assert.equal(slotMatches({ vowels: ["using"], endings: ["resume"] }, word), true);
     assert.equal(slotMatches({ vowels: ["using"], endings: ["concrete"] }, word), false);
     assert.equal(slotMatches({ vowels: ["toward"] }, word), false);
   });
 
   it("reads the hook kind: any hook form, with its ending", () => {
-    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfCode(asCode(form.at(-1)!)), family: { kind: "hook", members: hookMembersOfCode(asCode(form)) } }) as never;
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", form.at(-1)!), family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, form) } }) as never;
     const content = { raw: "ban", pos: ROLE.extraNoun, ending: "named", family: { kind: "content", roots: ["ba"] } } as never;
     assert.equal(slotMatches({ kind: "hook", endings: ["named"] }, content), false);
     assert.equal(slotMatches({ kind: "hook", endings: ["named"], job: ["discourse"] }, hook("on"), "discourse"), true);
@@ -31,7 +39,7 @@ describe("slot-match: slotMatches", () => {
 
   // A hooked join (`zerxual`): hook `er`, join series `everythingBut` (`ua`) with ending `l`.
   const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
-    ({ raw, pos: pos === undefined ? undefined : roleOfCode(asCode(pos)), ending: endingOfCode(asCode(ending)), bl, family: { kind: "joinMarker", hook: hook === undefined ? undefined : hookMembersOfCode(asCode(hook)), series } }) as never;
+    ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), bl, family: { kind: "joinMarker", hook: hook === undefined ? undefined : membersOfText(HOOK_MEMBER_SETS, hook), series } }) as never;
 
   it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
     assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "everythingBut", "l")), false);
@@ -62,7 +70,7 @@ describe("slot-match: slotMatches", () => {
   });
 
   it("reads an overlay set by the overlay's sense form, and a number body by its marker spelled", () => {
-    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(asCode(pos)), ending: endingOfCode(asCode(senseForm.at(-1)!)), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: overlayOf(senseForm) }) as never;
     const number = (raw: string, marker: string) => ({ raw, pos: ROLE.extraNoun, ending: "concrete", bl: true, family: { kind: "number", stem: { marker, groups: [] } } }) as never;
     assert.equal(slotMatches({ roles: ["stance"], set: "overlay.evidential" }, overlay("thevum", "th", "evum")), true);
     assert.equal(slotMatches({ roles: ["stance"], set: "overlay.evidential" }, overlay("thagom", "th", "agom")), false);
@@ -84,7 +92,7 @@ describe("slot-match: slotMatches", () => {
     const linker = { raw: "xodol", pos: ROLE.joiner, ending: "concrete", family: { kind: "content", roots: ["odo"] } } as never;
     const noun = { raw: "zalazun", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
     const blarl = { raw: "blarl", pos: ROLE.extraNoun, ending: "standInLocked", bl: true, family: { kind: "joinMarker", series: "and" } } as never;
-    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode(asCode("al")) } } as never;
+    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "al") } } as never;
     assert.equal(slotMatches({ kind: "linker" }, linker), true);
     assert.equal(slotMatches({ kind: "linker" }, noun), false);
     const neither = { notKind: ["hook" as const, "linker" as const] };
@@ -97,12 +105,12 @@ describe("slot-match: slotMatches", () => {
 
 describe("slot-match: the x-family parts and the bl- word", () => {
   // Families as the parser gives them (classify): a stacked sake, a feeling with a horizon, a label reach, a holder.
-  const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : roleOfCode(asCode(pos)), ending: endingOfCode(asCode(ending)), family: { kind: "x", ...family } }) as never;
+  const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "x", ...family } }) as never;
   const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "ao" });
   const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a" });
   const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "e", horizon: "abstract", locus: "o" });
   const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "a" });
-  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "m" });
+  const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "abstract" });
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
 
   it("reads the stance vowel as a count of letters or a list of vowels", () => {
@@ -142,11 +150,11 @@ describe("slot-match: a join's series", () => {
     const xon = { raw: "xon", pos: ROLE.joiner, ending: "named", family: { kind: "joinMarker", series: "rankMore" } } as never;
     assert.equal(slotMatches({ roles: ["joiner"], set: "parser.JOIN_SERIES", root: "rankMore", endings: ["named"] }, xon), true);
     assert.equal(slotMatches({ roles: ["joiner"], set: "parser.JOIN_SERIES", root: "everythingBut", endings: ["named"] }, xon), false);
-    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", members: hookMembersOfCode(asCode("an")) } } as never), false);
+    assert.equal(slotMatches({ set: "parser.JOIN_SERIES" }, { raw: "an", pos: undefined, ending: "named", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "an") } } as never), false);
   });
 
-  const series = (raw: string, letter: string) => ({ raw, pos: roleOfCode(asCode(letter)), ending: endingOfCode(asCode(raw.at(-1)!)), family: { kind: "joinMarker", series: seriesOfCode(asCode(raw.slice(1, -1))) } }) as never;
-  const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfCode(asCode("ual")) } } as never;
+  const series = (raw: string, letter: string) => ({ raw, pos: memberOfText("form.roleLetter", letter), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", raw.at(-1)!), family: { kind: "joinMarker", series: memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", raw.slice(1, -1)) } }) as never;
+  const hook = { raw: "ual", pos: undefined, ending: "concrete", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "ual") } } as never;
 
   it("reads a kind join's series as its member of parser.KIND_SERIES", () => {
     assert.equal(slotMatches({ roles: ["subject"], set: "parser.KIND_SERIES" }, series("zual", "z")), true);
@@ -197,7 +205,7 @@ describe("slot-match: a unit's kind and what it hosts", () => {
   const gadamul = { raw: "gadamul", pos: ROLE.adjective, ending: "concrete", family: { kind: "content", roots: ["adamu"] } } as never;
   const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as never;
   const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as never;
-  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfCode(asCode("or")) } }, modifiers: [], job: "resume" } as never;
+  const resume = { kind: "hook", word: { raw: "or", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "or") } }, modifiers: [], job: "resume" } as never;
   const np = { kind: "np", coord: { level: "z", parts: [] } } as never;
 
   it("reads a unit's kind, and the slot's word fields on the unit's own word", () => {

@@ -29,11 +29,10 @@ import { type AskedTurn, type LeftOut, type Translation } from "./translate-type
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -242,10 +241,10 @@ function fillBlanks(claim: Claim): FillBlank[] | { key: string } {
       const family = t.word.family;
       const series = family?.kind === "joinMarker" ? family.series : undefined;
       if (series !== SERIES.and && series !== SERIES.orExactlyOne) return { key: `blank:${t.word.raw}` };
-      out.push({ at: roleCode(r), term: t, existence: series === SERIES.orExactlyOne });
+      out.push({ at: memberText("form.roleLetter", r), term: t, existence: series === SERIES.orExactlyOne });
     } else if (t?.kind === "list" && t.values["ending"] === ENDING.resume) {
       if (t.values["series"] !== SERIES.and || t.members.length < 2 || t.members.some((m) => m.kind === "blank")) return { key: `blank:${t.join?.raw ?? "list"}` };
-      out.push({ at: roleCode(r), term: t, listed: t.members, existence: false });
+      out.push({ at: memberText("form.roleLetter", r), term: t, listed: t.members, existence: false });
     }
   }
   const existence = out.filter((b) => b.existence).length;

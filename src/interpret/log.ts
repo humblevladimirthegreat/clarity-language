@@ -25,7 +25,7 @@ import type { RejectionId } from "../grammar/ids.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
@@ -134,7 +134,7 @@ const closed = (text: string): string => {
 const transcript = (turns: readonly Turn[]): string => turns.map((t) => closed(t.text)).join(" ");
 
 /** How many word segments a turn adds to the transcript: the words `LexWord.at` counts (a writing span is one). */
-const wordCount = (turn: Turn): number => segmentUtterance(closed(turn.text)).filter((s) => s.kind === "word").length;
+const wordCount = (turn: Turn, tables: ClassifyTables): number => segmentUtterance(closed(turn.text), tables.inventory).filter((s) => s.kind === "word").length;
 
 /** The sentence index of each (utterance, body) in a parse: a bodiless utterance is one sentence, as in the reader. */
 function sentenceIndex(parse: ParseResult): Map<string, number> {
@@ -224,7 +224,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
     const count = entry === entries[entries.length - 1] ? lastCount : sentencesOf(entry).count;
     const range = { first, count };
     first += count;
-    const words = { first: firstWord, count: wordCount(entry) };
+    const words = { first: firstWord, count: wordCount(entry, tables) };
     firstWord += words.count;
     return { ...entry, sentences: range, words, readings:readings.filter((r) => at(r) >= range.first && at(r) < range.first + count) };
   });

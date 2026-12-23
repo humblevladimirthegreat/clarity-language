@@ -1,13 +1,13 @@
 // The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 59 rules of
-// src/parse/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
+// src/forms/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
 // Two choices whose order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and
 // `CitedCompound` (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written
-// (src/parse/word-shape-fns.ts): a span's payload, a hook compound, the hooked join's generated hooks, and the frame's
+// (src/forms/word-shape-fns.ts): a span's payload, a hook compound, the hooked join's generated hooks, and the frame's
 // end of input and whitespace. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. The number body's
 // glyphs are the written form tables (`form.writtenMarker`, `form.writingMark`, `form.numberEndingMark`,
 // `form.writtenPercent`, `form.writtenExponent`, `form.codeBreak`), each member with the job of the spoken form it
 // writes, so a row names a twin by job; its folds are the rewrites `foldDigitlessTail` and `foldBareExponent`. Every rule
-// of these rows is generated from them into the grammar (src/parse/word-shape-rules.ts), with the word's `raw` and the
+// of these rows is generated from them into the grammar (src/forms/word-shape-rules.ts), with the word's `raw` and the
 // probes.
 import type { GrammarFile } from "./types.js";
 
@@ -47,7 +47,7 @@ export const grammar = {
       shape: {
         parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }],
         inherit: ["role"],
-        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }], default: { constant: "concrete" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
+        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }], default: { constant: "concrete" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { text: "mark" } },
       },
     },
     {
@@ -55,13 +55,13 @@ export const grammar = {
       shape: {
         parts: [{ name: "role", shape: "RolePrefix" }, { optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "SpeechNumberStem" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
         inherit: ["role"],
-        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }] }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
+        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }] }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { text: "mark" } },
       },
     },
 
     // Hooks: prefix-less, the ending required; -r on a simplex vowel, an extra-noun point-back, or a range hook; no -x.
     { id: "hook.1", shape: { parts: [{ name: "form", shape: "HookForm" }, { notFollowedBy: { rest: true } }], fields: { ending: { fn: "lastLetter", of: ["form"] }, "family.kind": { constant: "hook" }, "family.form": { given: "form" } } } },
-    { id: "HookForm.1", shape: { parts: [{ name: "form", capture: { seq: [{ set: "form.vowelSeries" }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] } }], value: { code: "form" } } },
+    { id: "HookForm.1", shape: { parts: [{ name: "form", capture: { seq: [{ set: "form.vowelSeries" }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] } }], value: { text: "form" } } },
 
     {
       id: "prefixedWord.1",
@@ -117,7 +117,7 @@ export const grammar = {
       id: "sayWord.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] }, { name: "answer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { job: "part" }, "family.answer": { code: "answer" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { job: "part" }, "family.answer": { text: "answer" } },
       },
     },
 
@@ -141,7 +141,7 @@ export const grammar = {
       id: "RolePointer.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner", "verb"] }, { name: "pointer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["resume", "concrete", "abstract"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.pointerVowel": { code: "pointer" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.pointerVowel": { text: "pointer" } },
       },
     },
     // Role compound: `w` + label reach + part consonant + stem + ending (`zwazuduyel`, roles.md#role-compounds). The stem
@@ -153,7 +153,7 @@ export const grammar = {
       id: "RoleCompound.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { code: "stance" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { text: "stance" } },
       },
     },
     // Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).
@@ -165,13 +165,13 @@ export const grammar = {
       id: "HookPrefix.1",
       shape: {
         parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "zone", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract"] } }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["reachSeam"] }, { name: "reach", shape: "SeamVowel" }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "hookPrefix" }, "family.leftRoots": { constant: [] }, "family.hook": { concat: [{ given: "vowels" }, { first: [{ code: "zone" }], default: { constant: "l" } }] }, "family.rightRoots": { list: "roots" }, "family.reachVowel": { given: "reach" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "hookPrefix" }, "family.leftRoots": { constant: [] }, "family.hook": { concat: [{ given: "vowels" }, { first: [{ text: "zone" }], default: { constant: "l" } }] }, "family.rightRoots": { list: "roots" }, "family.reachVowel": { given: "reach" } },
       },
     },
     // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
-    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { code: "vowels" } } },
+    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
     // Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
-    { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { code: "vowels" } } },
+    { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
     // Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion tail = horizon letter + urge hook vowel(s)
     // (field `locus`), then the duration ending (how-you-feel.md#feeling-word). On a non-sake host the tailed shape is a
     // viewpoint lateral (classify.ts).
@@ -179,7 +179,7 @@ export const grammar = {
       id: "ValueCompound.1",
       shape: {
         parts: [{ name: "host", shape: "CompoundHost" }, { set: "form.wordMark", jobs: ["reachSeam"] }, { name: "stance", shape: "SeamVowel" }, { optional: { seq: [{ name: "horizon", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { name: "locus", set: "form.vowelSeries" }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "sake" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { given: "stance" }, "family.horizon": { job: "horizon" }, "family.locus": { code: "locus" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "sake" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { given: "stance" }, "family.horizon": { job: "horizon" }, "family.locus": { text: "locus" } },
       },
     },
     // Viewpoint lateral: direction + `th` + whose facing counts (viewpoint.md#a-side-of-a-facing-person).
@@ -196,7 +196,7 @@ export const grammar = {
       id: "AbilityCompound.1",
       shape: {
         parts: [{ name: "host", shape: "CompoundHost" }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "ability" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { code: "stance" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "ability" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { text: "stance" } },
       },
     },
     { id: "CompoundHost.1", shape: { parts: [{ name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }], value: { list: "roots" } } },
@@ -230,10 +230,10 @@ export const grammar = {
         fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "joinMarker" }, "family.series": { job: "series" }, "family.hook": { given: "hook" } },
       },
     },
-    // A hooked join's hook as its code: a hook the hook sets hold by its written form, any other by its vowels and
+    // A hooked join's hook as its text: a hook the hook sets hold by its written form, any other by its vowels and
     // ending, which classify.ts rejects or reads as written.
     { id: "HookedJoinHook.1", shape: { parts: [{ name: "hook", shape: "GeneratedHookedJoinHook" }, { followedBy: { set: "form.wordMark", jobs: ["compoundSeam"] } }], value: { given: "hook" }, priority: 2 } },
-    { id: "HookedJoinHook.2", shape: { parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "end", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }], value: { concat: [{ given: "vowels" }, { first: [{ code: "end" }], default: { constant: "l" } }] }, priority: 1 } },
+    { id: "HookedJoinHook.2", shape: { parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "end", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }], value: { concat: [{ given: "vowels" }, { first: [{ text: "end" }], default: { constant: "l" } }] }, priority: 1 } },
     {
       id: "joinMarker.1",
       shape: {
@@ -333,7 +333,7 @@ export const grammar = {
       id: "numberCitation.1",
       shape: {
         parts: [{ optional: { name: "mark", set: "form.numberEndingMark" } }, { name: "stem", shape: "WritingNumberStem" }, { check: "citedNumberHasBody", of: ["stem", "mark"] }, { optional: { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] } }, { check: "endingAfterBody", of: ["ending", "stem"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }], default: { constant: "concrete" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { code: "mark" } },
+        fields: { ending: { first: [{ carried: "mark", values: { abstract: "abstract", named: "named", resume: "resume" } }, { job: "ending" }], default: { constant: "concrete" } }, plural: { present: "plural" }, "family.kind": { constant: "number" }, "family.stem": { given: "stem" }, "family.writingEndingMark": { text: "mark" } },
       },
     },
     {
@@ -360,7 +360,7 @@ export const grammar = {
       id: "WritingNumberStem.2",
       shape: {
         parts: [{ name: "label", set: "form.writtenMarker", jobs: ["label"] }, { set: "form.writtenMarker", jobs: ["rank"] }, { optional: { name: "body", shape: "WritingNumberBody" } }],
-        fields: { marker: { code: "label" }, calendarOrdinal: { constant: true }, groups: { first: [{ given: "body", field: "groups" }], default: { constant: [] } }, digitlessExp: { given: "body", field: "digitlessExp" } },
+        fields: { marker: { text: "label" }, calendarOrdinal: { constant: true }, groups: { first: [{ given: "body", field: "groups" }], default: { constant: [] } }, digitlessExp: { given: "body", field: "digitlessExp" } },
         priority: 2,
       },
     },
@@ -368,12 +368,12 @@ export const grammar = {
       id: "WritingNumberStem.3",
       shape: {
         parts: [{ name: "label", set: "form.writtenMarker", jobs: ["label"] }, { optional: { name: "body", shape: "WritingCodeBody" } }],
-        fields: { marker: { code: "label" }, groups: { first: [{ given: "body" }], default: { constant: [] } } },
+        fields: { marker: { text: "label" }, groups: { first: [{ given: "body" }], default: { constant: [] } } },
         priority: 1,
       },
     },
     // Every written marker but the label, which opens a code or a date; the longest first (`#-2`).
-    { id: "WritingMarker.1", shape: { parts: [{ name: "marker", set: "form.writtenMarker", notJobs: ["label"] }], value: { code: "marker" } } },
+    { id: "WritingMarker.1", shape: { parts: [{ name: "marker", set: "form.writtenMarker", notJobs: ["label"] }], value: { text: "marker" } } },
     // A code (`_`, number-markers.md#letter-codes): fields of digits and letters, no exponent or percent. Letters are
     // always characters, so the ending comes from the mark (`z@_nl`), never a trailing letter.
     {
@@ -396,7 +396,7 @@ export const grammar = {
       id: "WritingCodeField.2",
       shape: {
         parts: [{ name: "chars", capture: { seq: [{ repeat: { shape: "Digit" }, min: 0 }, { glyph: ["."] }, { repeat: { choice: [{ set: "form.letter", jobs: ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"] }, { shape: "Digit" }] } }] } }],
-        fields: { code: { code: "chars" } },
+        fields: { code: { text: "chars" } },
         priority: 2,
       },
     },
@@ -404,7 +404,7 @@ export const grammar = {
       id: "WritingCodeField.3",
       shape: {
         parts: [{ name: "chars", capture: { repeat: { choice: [{ set: "form.letter", jobs: ["dentalFricative", "labialStop", "alveolarStop", "velarStop", "glottalFricative", "alveolarFricative", "labiodentalFricative", "approximant", "lateral", "alveolarNasal", "labialNasal", "labialGlide", "palatalGlide", "closeVowel", "openVowel", "backVowel", "frontVowel"] }, { shape: "Digit" }] } } }],
-        fields: { code: { code: "chars" } },
+        fields: { code: { text: "chars" } },
         priority: 1,
       },
     },
@@ -438,30 +438,30 @@ export const grammar = {
       id: "WritingExponent.1",
       shape: {
         parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }],
-        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { code: "digits" } },
+        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { text: "digits" } },
       },
     },
     {
       id: "WritingExponent.2",
       shape: {
         parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }],
-        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { code: "digits" } },
+        fields: { sign: { carried: "sign", from: "form.numberWord" }, digits: { text: "digits" } },
       },
     },
-    { id: "WritingMantissa.1", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } }, priority: 3 } },
-    { id: "WritingMantissa.2", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } }, priority: 2 } },
-    { id: "WritingMantissa.3", shape: { parts: [{ name: "digits", capture: { seq: [{ glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { code: "digits" }, decimal: { constant: true } } } },
-    { id: "WritingMantissa.4", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "Digit" } } }], fields: { digits: { code: "digits" } }, priority: 1 } },
+    { id: "WritingMantissa.1", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { text: "digits" }, decimal: { constant: true } }, priority: 3 } },
+    { id: "WritingMantissa.2", shape: { parts: [{ name: "digits", capture: { seq: [{ repeat: { shape: "Digit" } }, { glyph: ["."] }] } }], fields: { digits: { text: "digits" }, decimal: { constant: true } }, priority: 2 } },
+    { id: "WritingMantissa.3", shape: { parts: [{ name: "digits", capture: { seq: [{ glyph: ["."] }, { repeat: { shape: "Digit" } }] } }], fields: { digits: { text: "digits" }, decimal: { constant: true } } } },
+    { id: "WritingMantissa.4", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "Digit" } } }], fields: { digits: { text: "digits" } }, priority: 1 } },
     // A written percent, the longest first (`+%*`); its value is the spoken percent word of its job.
     { id: "WritingPercent.1", shape: { parts: [{ name: "percent", set: "form.writtenPercent" }], value: { carried: "percent", from: "form.numberWord" } } },
     // A digitless exponent: a `0` or `1` with the exponent (`0e-`), or the exponent with its digits or alone, the
     // longest first (`+e0`).
-    { id: "WritingDigitlessExp.1", shape: { parts: [{ name: "exp", joined: [{ glyph: ["0", "1"] }, { set: "form.writtenExponent" }] }], value: { code: "exp" } } },
-    { id: "WritingDigitlessExp.2", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ code: "sign" }, { code: "digits" }] }, priority: 3 } },
-    { id: "WritingDigitlessExp.3", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }], value: { code: "sign" }, priority: 2 } },
-    { id: "WritingDigitlessExp.4", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ code: "sign" }, { code: "digits" }] }, priority: 2 } },
-    { id: "WritingDigitlessExp.5", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }], value: { code: "sign" }, priority: 1 } },
-    { id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { code: "digit" } } },
+    { id: "WritingDigitlessExp.1", shape: { parts: [{ name: "exp", joined: [{ glyph: ["0", "1"] }, { set: "form.writtenExponent" }] }], value: { text: "exp" } } },
+    { id: "WritingDigitlessExp.2", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ text: "sign" }, { text: "digits" }] }, priority: 3 } },
+    { id: "WritingDigitlessExp.3", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentDown"] }], value: { text: "sign" }, priority: 2 } },
+    { id: "WritingDigitlessExp.4", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }, { name: "digits", capture: { repeat: { shape: "Digit" } } }], value: { concat: [{ text: "sign" }, { text: "digits" }] }, priority: 2 } },
+    { id: "WritingDigitlessExp.5", shape: { parts: [{ name: "sign", set: "form.writtenExponent", jobs: ["exponentUp"] }], value: { text: "sign" }, priority: 1 } },
+    { id: "Digit.1", shape: { parts: [{ name: "digit", letters: "digit" }], value: { text: "digit" } } },
     // A body ends where an ending, a plural at the end, a space or the end of input follows.
     {
       id: "NumberBodyEnd.1",
@@ -520,21 +520,21 @@ export const grammar = {
       id: "SpeechCodeField.2",
       shape: {
         parts: [{ optional: { name: "int", shape: "SpeechDigitSeq" } }, { set: "form.numberWord", jobs: ["decimalPoint"] }, { name: "frac", capture: { repeat: { choice: [{ shape: "SpeechCodeLetter" }, { shape: "SpeechDigitSyllable" }] } } }],
-        fields: { code: { concat: [{ given: "int" }, { constant: "." }, { code: "frac" }] } },
+        fields: { code: { concat: [{ given: "int" }, { constant: "." }, { text: "frac" }] } },
         priority: 2,
       },
     },
-    { id: "SpeechCodeField.3", shape: { parts: [{ name: "chars", capture: { repeat: { choice: [{ shape: "SpeechCodeLetter" }, { shape: "SpeechDigitSyllable" }] } } }], fields: { code: { code: "chars" } }, priority: 1 } },
+    { id: "SpeechCodeField.3", shape: { parts: [{ name: "chars", capture: { repeat: { choice: [{ shape: "SpeechCodeLetter" }, { shape: "SpeechDigitSyllable" }] } } }], fields: { code: { text: "chars" } }, priority: 1 } },
     // A letter of a spoken code: its letter name, or a vowel after a break `'` (letter-names.md#letter-names).
     { id: "SpeechCodeLetter.1", shape: { parts: [{ name: "name", set: "form.letterName" }], value: { carried: "name", from: "form.letter" } } },
-    { id: "SpeechCodeLetter.2", shape: { parts: [{ set: "form.codeBreak" }, { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }], value: { code: "vowel" } } },
+    { id: "SpeechCodeLetter.2", shape: { parts: [{ set: "form.codeBreak" }, { name: "vowel", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }], value: { text: "vowel" } } },
     // A group: an exponent and its digits, then `ya` and the mantissa; an exponent alone; or a mantissa alone; each
     // with an optional percent.
     {
       id: "SpeechDigitGroup.1",
       shape: {
         parts: [{ name: "sign", set: "form.numberWord", jobs: ["exponentUp", "exponentDown"] }, { name: "expDigits", shape: "SpeechDigitSeq" }, { set: "form.numberWord", jobs: ["exponentEnd"] }, { name: "mantissa", shape: "SpeechMantissa" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
-        fields: { exponentSign: { code: "sign" }, exponentDigits: { given: "expDigits" }, mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, hasJa: { constant: true }, percent: { code: "percent" } },
+        fields: { exponentSign: { text: "sign" }, exponentDigits: { given: "expDigits" }, mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, hasJa: { constant: true }, percent: { text: "percent" } },
         priority: 2,
       },
     },
@@ -542,7 +542,7 @@ export const grammar = {
       id: "SpeechDigitGroup.2",
       shape: {
         parts: [{ name: "sign", set: "form.numberWord", jobs: ["exponentUp", "exponentDown"] }, { name: "expDigits", shape: "SpeechDigitSeq" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
-        fields: { exponentSign: { code: "sign" }, exponentDigits: { given: "expDigits" }, percent: { code: "percent" } },
+        fields: { exponentSign: { text: "sign" }, exponentDigits: { given: "expDigits" }, percent: { text: "percent" } },
         priority: 1,
       },
     },
@@ -550,7 +550,7 @@ export const grammar = {
       id: "SpeechDigitGroup.3",
       shape: {
         parts: [{ name: "mantissa", shape: "SpeechMantissa" }, { optional: { name: "percent", set: "form.numberWord", jobs: ["percentagePoints", "percent"] } }],
-        fields: { mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, percent: { code: "percent" } },
+        fields: { mantissa: { given: "mantissa", field: "digits" }, decimal: { given: "mantissa", field: "decimal" }, percent: { text: "percent" } },
       },
     },
     {
@@ -570,7 +570,7 @@ export const grammar = {
     },
     { id: "SpeechMantissa.3", shape: { parts: [{ name: "digits", shape: "SpeechDigitSeq" }], fields: { digits: { given: "digits" } }, priority: 1 } },
     // The digits of a run of digit syllables.
-    { id: "SpeechDigitSeq.1", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "SpeechDigitSyllable" } } }], value: { code: "digits" } } },
+    { id: "SpeechDigitSeq.1", shape: { parts: [{ name: "digits", capture: { repeat: { shape: "SpeechDigitSyllable" } } }], value: { text: "digits" } } },
     { id: "SpeechDigitSyllable.1", shape: { parts: [{ name: "digit", set: "form.digit" }], value: { carried: "digit", values: { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9" } } } },
     // After the marker: an exponent sign alone, or the digit 0 or 1 and a sign (zero×exp / hyperbole), as the written
     // digitless exponent.
@@ -610,7 +610,7 @@ export const grammar = {
     { id: "NounEnding.1", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["nameInstance"] }], value: { job: "ending" }, priority: 2 } },
     { id: "NounEnding.2", shape: { parts: [{ name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }], value: { job: "ending" }, priority: 1 } },
     { id: "PluralSuffix.1", shape: { parts: [{ set: "form.pluralMark" }], value: { constant: true } } },
-    { id: "ContentRoot.1", shape: { parts: [{ name: "first", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "rest", shape: "RootTail" }], value: { concat: [{ code: "first" }, { given: "rest" }] } } },
+    { id: "ContentRoot.1", shape: { parts: [{ name: "first", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "rest", shape: "RootTail" }], value: { concat: [{ text: "first" }, { given: "rest" }] } } },
     // A place-name root with a consonant cluster (phonology.md#place-name-roots): a vowel first and last, no vowel run,
     // and no **-l** / **-m** + `r` (the closed root-first numeric shape). Only a plain content word or a citation takes
     // one; compounds and seams take ordinary roots.
@@ -618,14 +618,14 @@ export const grammar = {
       id: "ClusterRoot.1",
       shape: {
         parts: [{ name: "root", capture: { seq: [{ set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { repeat: { seq: [{ repeat: { set: "form.letter", jobs: ["glottalFricative", "labialGlide", "alveolarStop", "palatalGlide", "labialStop", "velarStop", "alveolarFricative", "labialNasal", "alveolarNasal", "labiodentalFricative", "lateral", "approximant"] } }, { set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }] } }, { check: "clusterRootOk", of: ["root"] }],
-        value: { code: "root" },
+        value: { text: "root" },
       },
     },
     {
       id: "RootTail.1",
       shape: {
         parts: [{ name: "tail", capture: { repeat: { seq: [{ set: "form.letter", jobs: ["glottalFricative", "labialGlide", "alveolarStop", "palatalGlide", "labialStop", "velarStop", "alveolarFricative", "labialNasal", "alveolarNasal", "labiodentalFricative", "lateral", "approximant"] }, { set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } } }],
-        value: { code: "tail" },
+        value: { text: "tail" },
       },
     },
   ],

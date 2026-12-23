@@ -30,10 +30,10 @@
 import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
-import { ENDING_SET, endingSpelling, isEnding } from "../parse/ending-jobs.js";
-import { isSeries, seriesCode } from "../parse/series-jobs.js";
-import { ROLE, type RoleJob, roleSpelling } from "../parse/role-jobs.js";
-import { atomSpellings } from "../parse/word-shape.js";
+import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ROLE } from "./jobs.generated.js";
+import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
@@ -92,16 +92,16 @@ export function blockSite(anchor: string): { page: string; id: string } {
 /** A row's endings as the default inventory spells them, for a reader; throws on a value that is no ending. */
 export const endingSpellings = (endings: readonly Ending[]): string[] =>
   endings.map((e) => {
-    invariant(isEnding(e), `${e} is no ending of ${ENDING_SET}`);
+    invariant(isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", e), `${e} is no ending of ${"parser.WORD_ENDING_CONSTRUCTIONS"}`);
     // default inventory: the tree's spelling, as the row's text shows it
-    return endingSpelling(e, defaultFormInventory());
+    return memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", e, defaultFormInventory());
   });
 
 /** A row's roles as the default inventory spells them, for a reader (`th|w`); throws on a value that is no role. */
-export const roleSpellings = (roles: readonly RoleJob[]): string[] => roles.map((role) => roleSpelling(role, defaultFormInventory())); // default inventory: the tree's spelling, as the row's text shows it
+export const roleSpellings = (roles: readonly Pos[]): string[] => roles.map((role) => memberSpelling("form.roleLetter", role, defaultFormInventory())); // default inventory: the tree's spelling, as the row's text shows it
 
 /** A row's unit kinds, the `adverb` unit spelled as its role is (`unit h|hook`). */
-const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? roleSpelling(kind, defaultFormInventory()) : kind)); // default inventory: the tree's spelling, as the row's text shows it
+const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? memberSpelling("form.roleLetter", kind, defaultFormInventory()) : kind)); // default inventory: the tree's spelling, as the row's text shows it
 
 /** A slot as one string: a unit's kind, roles, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
@@ -342,7 +342,7 @@ function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEng
     return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) {
-    const form = isSeries(slot.root) ? seriesCode(slot.root) : slot.root;
+    const form = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", slot.root) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", slot.root) : slot.root;
     return [{ set: "", entries: [{ member: form, form, english: "" }] }];
   }
   return [];

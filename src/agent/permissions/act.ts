@@ -7,8 +7,9 @@ import { readText } from "../../interpret/read.js";
 import { spell } from "../../interpret/reply.js";
 import type { Claim, Reading, Term } from "../../interpret/types.js";
 import type { ClassifyTables } from "../../parse/classify.js";
-import { ENDING } from "../../parse/ending-jobs.js";
-import { ROLE, roleCode, type RoleJob } from "../../parse/role-jobs.js";
+import type { Pos } from "../../parse/types.js";
+import { ENDING, ROLE } from "../../grammar/jobs.generated.js";
+import { memberText } from "../../forms/set-jobs.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, nameLeaf, rootOf } from "../../realize/words.js";
 
@@ -38,17 +39,17 @@ export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file
 export type ToolCall = { action: ActionClass; payload: string; agent: string; kind?: ResourceKind; folders?: readonly string[] };
 
 /** The leaf gloss on `-l` under `role` of the published root with `sense`, the sense of `what`. */
-export function senseLeaf(role: RoleJob, sense: string | undefined, what: string, tables: ClassifyTables): string {
+export function senseLeaf(role: Pos, sense: string | undefined, what: string, tables: ClassifyTables): string {
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
   invariant(root !== undefined, () => `no published root has the sense ${sense}`);
   const word = leaf(role, root, ENDING.concrete, tables);
-  invariant(word !== undefined, () => `the root ${root} has no ${roleCode(role)}- form`);
+  invariant(word !== undefined, () => `the root ${root} has no ${memberText("form.roleLetter", role)}- form`);
   return word;
 }
 
 /** An opaque span under `role`, as its leaf gloss. */
-export const span = (role: RoleJob, payload: string): string => payloadGloss(role, { bracket: "<", payload });
+export const span = (role: Pos, payload: string): string => payloadGloss(role, { bracket: "<", payload });
 
 /** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
 function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {

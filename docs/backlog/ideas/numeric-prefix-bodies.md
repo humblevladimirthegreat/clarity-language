@@ -1,7 +1,7 @@
 # Numeric prefix bodies: what is left
 
 **Status:** IDEA, 2026-12-04. What shipped: the plan `numeric-prefix-bodies.md` (phases 1 and 2, 2026-12-04) carried out the user's rulings of 2026-12-04 on a numeric prefix's body. The bodies and their teaching are owned by [numeric-derivation.md](../../grammar/advanced/numeric-derivation.md), `more-numeric-prefixes.md` (merged into numeric-derivation), [digitless-exponents.md](../../grammar/intermediate/digitless-exponents.md#exponents) (a code with a decimal point, `g_101.9vm`) and the rows of `src/grammar/numeric-prefixes.ts`; the rejected bodies by [unassigned-reserved.md](../../meta/unassigned-reserved.md).
-**Related:** `src/parse/morph-gloss-labels.ts`, `src/parse/gloss-leaf-number-label.ts`, `src/parse/enforce-word.ts`, `src/parse/word.peggy`, `src/grammar/types.ts`, [special-values.md](../../grammar/advanced/special-values.md#hyperbole).
+**Related:** `src/parse/morph-gloss-labels.ts`, `src/parse/gloss-leaf-number-label.ts`, `src/parse/enforce-word.ts`, `src/forms/word.peggy`, `src/grammar/types.ts`, [special-values.md](../../grammar/advanced/special-values.md#hyperbole).
 
 ## Problem
 

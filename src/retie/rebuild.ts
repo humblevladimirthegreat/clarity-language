@@ -5,11 +5,12 @@
  */
 
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { hookCompoundFromMorph, parseHookCompoundCite } from "../parse/hook-compounds.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { hookCompoundFromMorph, parseHookCompoundCite } from "../forms/hook-compounds.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { writingSpanEnd } from "../parse/span-scan.js";
+import { writingSpanEnd } from "../forms/span-scan.js";
 import type { MorphWord, MorphWordFamily, WritingBracket } from "../parse/types.js";
 import { posPrefix } from "../parse/written-forms.js";
 import { isAgebenRootShape } from "../root-shape.js";
@@ -89,7 +90,7 @@ export function rewriteParsedWord(
   if (family.xFamily === "hookPrefix" && family.rightRoots?.length === 1 && !map.has(family.rightRoots[0]!)) {
     const stem = family.rightRoots[0]!;
     // default inventory: a citation of the tree, spelled as the tree spells it
-    const parts = parseHookCompoundCite(`${stem}${word.ending ? endingCode(word.ending) : ""}`, defaultFormInventory());
+    const parts = parseHookCompoundCite(`${stem}${word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : ""}`, defaultFormInventory());
     const next = parts && map.get(parts.leftRoot);
     if (next) return spliceRoots(word, [stem], [`${next}${stem.slice(parts.leftRoot.length)}`]);
   }
@@ -140,7 +141,7 @@ function rewriteHookCompound(word: MorphWord, map: ReadonlyMap<string, string>):
 function hookResumeStem(word: MorphWord, stem: string, map: ReadonlyMap<string, string>): string | undefined {
   if (word.ending !== ENDING.resume) return undefined;
   // default inventory: a citation of the tree, spelled as the tree spells it
-  const parts = parseHookCompoundCite(`${stem}${endingCode(ENDING.concrete)}`, defaultFormInventory());
+  const parts = parseHookCompoundCite(`${stem}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}`, defaultFormInventory());
   const next = parts && map.get(parts.leftRoot);
   return next ? `${next}${stem.slice(parts.leftRoot.length)}` : undefined;
 }
@@ -175,7 +176,8 @@ function rewriteSpanPayload(
       i += 1;
       continue;
     }
-    const spanEnd = writingSpanEnd(payload, i);
+    // default inventory: a retie reads text the tree spells
+    const spanEnd = writingSpanEnd(payload, i, defaultFormInventory());
     let end = spanEnd ?? i;
     if (spanEnd === undefined) {
       while (end < payload.length && !/\s/.test(payload[end]!)) {

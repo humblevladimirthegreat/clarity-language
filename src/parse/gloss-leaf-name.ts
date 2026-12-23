@@ -1,10 +1,10 @@
 /** Leaf family: names ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { leafPattern, NAME_FRONTS } from "./leaf-front.js";
+import { leafPattern, NAME_FRONTS } from "../forms/leaf-front.js";
 
 /** A name on **-n**; `Azawan.instance` is **-ln**, one thing the name applies to (proper-names.md#name-instance--ln). */
 export function nameLeaf({ core, suffix }: Leaf): LeafForms {

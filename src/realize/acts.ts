@@ -3,12 +3,11 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { part } from "../forms/built.js";
-import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
+import { actPartsCode, actPartsJob } from "../forms/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingCode, isEnding } from "../parse/ending-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
-import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { leafOf, marked, ownFrames, plainWord, roleTerm, thingLeaf, toneOf, unit, withPlural } from "./terms.js";
@@ -19,14 +18,14 @@ import { pronounWordLeaf } from "./terms-special.js";
 import { payloadGloss } from "./terms-literal.js";
 import { preferOf } from "./rows.js";
 import { reactionNumberLeaf } from "./numbers.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
+import { codePart } from "../forms/built.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /** The act or polar word whose series and ending (series-parts.ts) are the view's, by set and job; undefined for parts none has. */
 function actOfParts(series: string | undefined, ending: string | undefined): { set: string; job: string } | undefined {
-  return isSeries(series) && isEnding(ending) ? actPartsJob(series, ending) : undefined;
+  return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsJob(series, ending) : undefined;
 }
 
 /**
@@ -34,12 +33,12 @@ function actOfParts(series: string | undefined, ending: string | undefined): { s
  * code (`yel`), a word spelled whole, from the gloss index's closed forms; undefined for parts none has.
  */
 function actLeaf(series: string | undefined, ending: string | undefined, tables: ClassifyTables): string | undefined {
-  const code = isSeries(series) && isEnding(ending) ? actPartsCode(series, ending) : undefined;
-  return code && closedGloss([part("root", code)], tables);
+  const code = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsCode(series, ending) : undefined;
+  return code && closedGloss([codePart("root", code)], tables);
 }
 
 /** A view's series as a gap's detail shows it: its code letters, or the value as it is when it is no series. */
-const seriesShown = (series: string | undefined): string => (isSeries(series) ? seriesCode(series) : (series ?? "?"));
+const seriesShown = (series: string | undefined): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series) : (series ?? "?"));
 
 /**
  * An act word (speech-moves.md#speech-act-beginner, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now): `y`,
@@ -126,7 +125,7 @@ function described(rule: "turnWord" | "reaction", head: string, details: readonl
     } else if (detail.key === "slot:adj" && detail.values["ending"] === ENDING.named && detail.values["root"] && !detail.details?.length) {
       // A name after a name (`yalon golowon`, a family name): its gloss is the name itself (glosses.md#word-shape).
       const root = detail.values["root"];
-      side(`sentence.${rule}.gPackage`).push(leaf(ROLE.adjective, root, ENDING.named, tables) ?? frontLeaf(ROLE.adjective, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingCode(ENDING.named)}`));
+      side(`sentence.${rule}.gPackage`).push(leaf(ROLE.adjective, root, ENDING.named, tables) ?? frontLeaf(ROLE.adjective, `${root.charAt(0).toUpperCase()}${root.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`));
     } else if (detail.key === "slot:adj") side(`sentence.${rule}.gPackage`).push(plainWord(detail, ROLE.adjective, detail.values["root"], tables));
     else throw noRule(`${detail.key} on a /y/ word`);
   }

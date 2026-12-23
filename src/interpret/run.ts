@@ -16,7 +16,8 @@
  * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all.
  */
 import { invariant } from "../assert.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -63,7 +64,6 @@ import {
 } from "./reply.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 export type Outcome = "parse" | "beyond" | "refused" | "ok";
 
@@ -244,7 +244,7 @@ export function commandBeyond<E>(reading: Reading, force: Force, host: Host<E>, 
   if (root === undefined) out.push({ kind: "verb", reading: reading.id, name: verb?.kind ?? "none" });
   else if (!host.handler?.(root)) out.push({ kind: "handler", reading: reading.id, name: root });
   if (verb?.kind === "thing" && verb.values?.["plural"] === "x") {
-    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : roleCode(each.role)}` });
+    for (const each of eachRoles(reading, sentence).filter((e) => !e.every)) out.push({ kind: "verb", reading: reading.id, name: `${verb.head.raw}: -x with the and-list in ${each.place ? "place" : memberText("form.roleLetter", each.role)}` });
   }
   if (!host.refer && CLAIM_ROLES.some((role) => reading.claim.roles[role])) out.push({ kind: "refer", reading: reading.id, name: "refer" });
   return out;
@@ -486,7 +486,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
   }
   if (verdict.kind === "yes") push(firstReply("yes", [yesDraft()], tables));
   else if (verdict.kind === "no") push(firstReply("no", [noDraft()], tables));
-  else if (verdict.kind === "unknown") push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
+  else if (verdict.kind === "unknown") push(firstReply("cannotSay", [cannotSayDraft()], tables));
   else if (verdict.kind === "fill") {
     // A where blank (a detail's, from blankSites) answers with the question's hook, and is found in its line by its at.
     const sites = blankSites(reading.claim);
@@ -505,7 +505,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
       const clause = fillClauseDraft(text, unique[0]!.at, unique[0]!, tables, unique[0]!.place);
       if (clause) push(firstReply("fillClause", [clause], tables));
     }
-    if (!replies.length) push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
+    if (!replies.length) push(firstReply("cannotSay", [cannotSayDraft()], tables));
   }
   if (verdict.because.length) replies.push(whyReply(verdict.because));
   return { ...base, outcome: "ok", replies };

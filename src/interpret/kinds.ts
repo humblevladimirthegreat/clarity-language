@@ -4,7 +4,9 @@
  * (interpreter.md#reader-rules). Browser-safe: no Node APIs.
  */
 import { isActFrameKey } from "../parse/scope.js";
-import { asSeries, SERIES, type Series } from "../parse/series-jobs.js";
+import type { Series } from "../parse/types.js";
+import { memberJob } from "../forms/set-jobs.js";
+import { SERIES } from "../grammar/jobs.generated.js";
 import type { Frame, Reading } from "./types.js";
 
 /** The kinds `statementKind` gives, `other` when no row fits. */
@@ -32,7 +34,7 @@ const REHEARSE = "NOTIONAL-rehearse";
 /** The first act word's series (`a` statement, `e` question, `o` command, `u` prohibition): the act you really make. */
 const firstAct = (input: KindInput): Series | undefined => {
   const series = input.forces[0]?.values["series"];
-  return series === undefined ? undefined : asSeries(series);
+  return series === undefined ? undefined : memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series);
 };
 const has = (input: KindInput, key: string): boolean => input.frames.some((frame) => frame.key === key);
 /** A command (`o`) or a prohibition (`u`) as the act you really make. */

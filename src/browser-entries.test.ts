@@ -22,7 +22,7 @@ const aliases = [...config.matchAll(/'(@[\w-]+)':\s*`\$\{srcDir\}\/([\w./-]+\.ts
 );
 
 /** What no entry may reach: the word grammar built by `peggy` in memory, for tools and tests only, and the MCP adapter, for Node only. */
-const NOT_IN_BROWSER = ["src/parse/word-grammar.ts", "src/generic-ui/mcp.ts"];
+const NOT_IN_BROWSER = ["src/forms/word-grammar.ts", "src/generic-ui/mcp.ts"];
 
 const where = (m: Message) => (m.location ? `${m.location.file}:${m.location.line}` : "?");
 

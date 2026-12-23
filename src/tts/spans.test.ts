@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { expandWritingSpan } from "./spans.js";
 import { expandWordToTokens } from "./plan.js";
 

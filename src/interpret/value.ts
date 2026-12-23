@@ -19,9 +19,8 @@ import { numberMarkerIdentity } from "../parse/resolve.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { memberCode, type MemberJob } from "../parse/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
@@ -308,6 +307,6 @@ const RANGE_POINT_BACK: readonly [MemberJob<"parser.RANGE_MEMBER_CONSTRUCTIONS">
   ["outOfThere", "outside"],
 ];
 const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map([
-  ...RANGE_EXTRA_NOUN.map(([job, keeps]) => [memberCode("parser.HOOK_EXTRA_NOUN", job), keeps] as const),
-  ...RANGE_POINT_BACK.map(([job, keeps]) => [memberCode("parser.RANGE_MEMBER_CONSTRUCTIONS", job), keeps] as const),
+  ...RANGE_EXTRA_NOUN.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const),
+  ...RANGE_POINT_BACK.map(([job, keeps]) => [memberText("parser.RANGE_MEMBER_CONSTRUCTIONS", job), keeps] as const),
 ]);

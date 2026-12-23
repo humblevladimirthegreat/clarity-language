@@ -1,6 +1,7 @@
 /** Peels the punctuation, quotes, tone marks and emphasis that wrap a written word, for the doc lint and retie. */
 
-import { toneMarkLength, writingSpanEnd } from "./span-scan.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { toneMarkLength, writingSpanEnd } from "../forms/span-scan.js";
 
 /** A chunk split three ways: what wraps the word before it, the word itself, and what wraps it after. */
 export type PeeledChunk = { prefix: string; core: string; suffix: string };
@@ -15,7 +16,8 @@ const LEADING_QUOTE = new Set(['"', "'", "`"]);
  * leading quotes, a tone mark (`!`, `?!`, `&`, …), `( … )` and `*` / `**` emphasis peel off.
  */
 export function peelWordChunk(chunk: string): PeeledChunk {
-  const spanEnd = writingSpanEnd(chunk, 0);
+  // default inventory: a chunk of a doc example, which the tree spells
+  const spanEnd = writingSpanEnd(chunk, 0, defaultFormInventory());
   if (spanEnd !== undefined && spanEnd > 0) {
     return { prefix: "", core: chunk.slice(0, spanEnd), suffix: chunk.slice(spanEnd) };
   }

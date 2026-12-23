@@ -17,7 +17,7 @@ import { errorShape } from "./inspect.js";
 import { unknownWords } from "./lexicon-check.js";
 import { loadPromptContext } from "./llm-examples.js";
 import { promptForPassage } from "./llm-passage.js";
-import { withShape } from "./word-shape-rows.js";
+import { withShape } from "../forms/word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 
 const { checkAmbiguity, constructions, checkLexicon, llmPrompt, loose, examples, json, rejections, at, args } = parseArgsOrExit(process.argv.slice(2));

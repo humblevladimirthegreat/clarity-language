@@ -1,5 +1,5 @@
 /**
- * The role letters written through the code table (`roleLetter`, src/parse/code-table.ts): under an inventory that
+ * The role letters written through the code table (`roleLetter`, src/forms/code-table.ts): under an inventory that
  * trades two role letters, the realizer and the glosser write each word with the letter the inventory gives its job
  * (each built in codes and spelled once, `spellBuilt`, src/forms/code-respell.ts), and the gloss, which names the role
  * by its code, is the default's.
@@ -10,7 +10,7 @@ import { before, describe, it } from "node:test";
 import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { type ClassifyTables, createClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { wordParserFor } from "../parse/word-grammar.js";
+import { wordParserFor } from "../forms/word-grammar.js";
 import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";

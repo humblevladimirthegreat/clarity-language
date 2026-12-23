@@ -9,7 +9,7 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
 import { unit, withPlural, adjectives, cited } from "./terms.js";
 import { wordLeaf, type Ending } from "./words.js";
-import { frontText, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { codeOfJob } from "../forms/inventory.js";
 

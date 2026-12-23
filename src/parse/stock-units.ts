@@ -1,6 +1,6 @@
 /** The stock units of a measure phrase: their roots and the test for a unit word, shared by the parser and the reader. */
 import type { LexWord } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /**
  * The stock units' roots (measures-and-percent.md#stock-units): on **-m** each names a unit; quantity words (`arolem`)

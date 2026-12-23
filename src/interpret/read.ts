@@ -19,21 +19,8 @@ import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
-import type {
-  BodyCarry,
-  CarryKind,
-  Clause,
-  GPackage,
-  HUnit,
-  LeftEdge,
-  LexWord,
-  NpCoord,
-  NpLevel,
-  ParseResult,
-  Pos,
-  TurnWordMods,
-  Unit,
-} from "../parse/types.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { BodyCarry, CarryKind, Clause, GPackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { assertNever, invariant } from "../assert.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
@@ -49,10 +36,7 @@ import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { clauseGroups, clauseListValues, denyThenNot, isThenNot } from "./read-clauses.js";
 import { modifier, gradesRestrictorHere, asideDetail, hostedTerm, pronoun, discourseTo, pointsBack, headTerm, buildHeadTerm, adjDetail, resumedSnapshot, addDetails, npTerm, vpTerm, gTerm, prevTo, spanTerm, readCovarying, shareEvents } from "./read-terms.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { hostKey } from "../parse/word-codes.js";
+import { hostKey } from "../forms/word-codes.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -305,7 +289,7 @@ export function holderFrame(word: LexWord, here: Here): Frame {
   if (family.kind !== "x" || !tables) return holder;
   // Only the channels and MAY take a holder (holder.md#naming-a-holder), so the host is always an overlay row.
   const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
-  invariant(row, () => `holder word on \`${family.leftRoots[0]}${family.grade ?? ""}\` has no host overlay row`);
+  invariant(row, () => `holder word \`${word.raw}\` has no host overlay row`);
   const host = frameOf(`overlay:${row.kind}:${ROLE.stance}`, word, here);
   host.values = { ...holderHostValues(word, tables), ...host.values };
   const member = row.kind === "evidential" ? "channel" : row.kind === "may" ? "may" : undefined;
@@ -676,7 +660,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
       // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
       readings.forEach((r, i) => {
-        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0], here.ctx.options.tables)) l.to = readings[i - 1]!.id;
+        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
       });
       // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);

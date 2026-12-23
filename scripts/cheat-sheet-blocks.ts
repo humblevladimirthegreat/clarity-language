@@ -44,8 +44,8 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
-import { ENDING, endingSpelling } from "../src/parse/ending-jobs.js";
-import { seriesCode, seriesSpelling } from "../src/parse/series-jobs.js";
+import { memberSpelling, memberText } from "../src/forms/set-jobs.js";
+import { ENDING } from "../src/grammar/jobs.generated.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
@@ -56,6 +56,7 @@ import { HOLDER, PROFILES, TEXT_ORDER, type FamilyProfile, type MemberProfile } 
 import type { FrameFamily, FrameMember } from "../src/parse/scope.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import type { ArityCell } from "../src/grammar/types.js";
+import type { Ending } from "../src/parse/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { generatedTable } from "../src/page-contracts.js";
 import { cell, keepHandColumns, parseTable, pickColumns, renderTable } from "./lib/generated-tables.js";
@@ -365,7 +366,7 @@ function boundaryRows(): string {
 }
 
 /** An ending as the learner reads it, `-r`. */
-const ending = (job: Parameters<typeof endingSpelling>[0]): string => `-${endingSpelling(job, defaultFormInventory())}`;
+const ending = (job: Ending): string => `-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", job, defaultFormInventory())}`;
 
 /** Learner names of the slots and of what reads each. */
 const slotNames = (): Record<SlotId, { what: string; readBy: string }> => ({
@@ -431,12 +432,12 @@ function arityRows(params: Params): string {
   const items = params["items"]?.map(Number);
   const stage = params["stage"]?.[0];
   const cells = JOIN_ARITY.filter(
-    (c) => (!series || series.includes(seriesCode(c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
+    (c) => (!series || series.includes(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", c.series))) && (!items || items.includes(c.items)) && (!stage || c.stage === stage),
   );
   if (!cells.length) throw new Error("no arity cell matches the block's parameters");
   const english = (c: ArityCell, grid = false) =>
     cell(c.english + (c.shared && stage !== "B" ? `; + SHARED ${c.shared}` : "") + (grid && c.idiom ? " (idiom)" : ""));
-  const word = (c: ArityCell) => seriesSpelling(c.series, defaultFormInventory()) + endingSpelling(c.ending, defaultFormInventory());
+  const word = (c: ArityCell) => memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", c.series, defaultFormInventory()) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory());
   if (params["layout"]?.[0] === "grid") {
     const rows = new Map<string, [ArityCell | undefined, ArityCell | undefined]>();
     for (const c of cells) {

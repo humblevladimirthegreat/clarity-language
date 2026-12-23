@@ -33,7 +33,7 @@ import { cascadeStopReply, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading } from "./types.js";
 import { type ClaimRole } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** What an order waits for: its listed occasions or exceptions, or the clause of its hinge or time hinge. */
 export type Trigger =
@@ -170,7 +170,7 @@ function referentsOf<E>(node: PlanNode<E>, ids: Map<unknown, number>): string {
     else {
       for (const [role, r] of Object.entries(n.roles)) {
         const to = r.kind === "one" ? `${id(r.entity)}` : r.kind === "several" ? r.entities.map(id).join("+") : "none";
-        parts.push(`${n.path}:${roleCode(role as ClaimRole)}=${to}`);
+        parts.push(`${n.path}:${memberText("form.roleLetter", role as ClaimRole)}=${to}`);
       }
     }
   }

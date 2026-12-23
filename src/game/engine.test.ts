@@ -6,7 +6,7 @@ import { REJECTIONS } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { type WordShapeRow, withWordShapeRowsAsync } from "../parse/word-shape-rows.js";
+import { type WordShapeRow, withWordShapeRowsAsync } from "../forms/word-shape-rows.js";
 import { buildGameData } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
 import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts, whichDrafts } from "./generate.js";

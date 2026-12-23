@@ -1,4 +1,5 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
+import { writtenBeside } from "../forms/word-reads.js";
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
@@ -7,23 +8,22 @@ import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, 
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
-import type { FormInventory } from "../forms/inventory.js";
-import { bodySign } from "./number-body.js";
+import { codeOfJob, codesIn } from "../forms/inventory.js";
+import { bodySign } from "../forms/number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { formSet, joinHook, rankSeries, respectivelyEndings, actWord } from "./series.js";
+import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, Pos, TurnWordMods } from "./types.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { SERIES, seriesCode, type Series } from "./series-jobs.js";
-import { jobOfParts } from "./series-parts.js";
-import { memberSpelling } from "./set-jobs.js";
-import { HOSTED, frontSpelling } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
-import { codesOf } from "../forms/inventory.js";
+import { jobOfParts } from "../forms/series-parts.js";
+import { actJobOf } from "../forms/word-codes.js";
+import { isMemberIn, memberSpelling } from "../forms/set-jobs.js";
+import { HOSTED, frontSpelling } from "../forms/leaf-front.js";
+import { hookParts } from "../forms/hook-members.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -31,7 +31,7 @@ import { codesOf } from "../forms/inventory.js";
  */
 function enforceHookedJoinLandmark(join: LexWord, landmark: LexWord | undefined): void {
   const hook = joinHook(join);
-  if (hook && !hook.endsWith(endingCode(ENDING.resume)) && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
+  if (hook && hookParts(hook).ending !== ENDING.resume && !landmark) throw new ConstructionError("hookedJoinLandmark", join.raw);
 }
 
 /**
@@ -64,19 +64,19 @@ function isRespectively(word: LexWord): boolean {
 }
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
-export function enforceRespectively(units: Unit[], inventory: FormInventory): void {
+export function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string | undefined; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
     const joinModifiers = part.joinModifiers.filter((w) => w.overlay?.kind !== "unpicked" || !isUnpickedJoinHost(part.join));
     for (const w of joinModifiers) {
-      if (!isRespectively(w)) throw new ConstructionError("joinDetail", `${w.raw} ${part.join?.raw ?? ""}`.trim());
+      if (!isRespectively(w)) throw new ConstructionError("joinDetail", writtenBeside(w, part.join));
     }
     if (series(part.join) !== SERIES.and || part.items < 2) {
-      if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
+      if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", writtenBeside(joinModifiers[0]!, part.join));
       continue;
     }
-    if (joinModifiers.length > 0 && !(part.join!.ending && codesOf(respectivelyEndings).has(endingCode(part.join!.ending)))) {
+    if (joinModifiers.length > 0 && !(part.join!.ending && isMemberIn("parser.RESPECTIVELY_ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS", part.join!.ending))) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -104,7 +104,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (codesOf(rankSeries).has(seriesCode(s)) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
@@ -200,13 +200,6 @@ function isPlan(word: LexWord): boolean {
   return word.pos === ROLE.stance && word.overlay?.kind === "plan";
 }
 
-/** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
-export const memoryChannels = formSet("parser.MEMORY_CHANNELS");
-/** The `overlay.evidential` forms of the live channel (see {@link memoryChannels}). */
-export const liveChannels = formSet("parser.LIVE_CHANNELS");
-/** The `overlay.evidential` forms of the reported channel (see {@link memoryChannels}). */
-export const reportedChannels = formSet("parser.REPORTED_CHANNELS");
-
 /** A word and what it hosts, as a partner row reads them: the `/b/` after it and the amount after that. */
 function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
   return { word, after: hosted?.bound, amount: hosted?.amount };
@@ -272,7 +265,7 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     // A holder word right before a PLAN or WANT bar is that bar's holder, built onto it, and no bar of its own.
     const words = part.items.flatMap((item) => (item.kind === "bar" ? [...(item.holder ? [item.holder.word.raw] : []), item.bar.word.raw] : []));
     for (const bar of bars) {
-      if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
+      if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", writtenBeside(bar.word, part.join));
       enforceChannelSign(bar.word, bar.hosted, tables);
       enforceOffsetHost(bar.word, bar.hosted, tables);
       enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
@@ -282,7 +275,7 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
       }
     }
     if (bars.length > 1 || part.items.length - bars.length > 1) {
-      throw new ConstructionError("barCount", `${words.join(" ")} ${part.join?.raw ?? ""}`.trim());
+      throw new ConstructionError("barCount", [...words, ...(part.join ? [part.join.raw] : [])].join(" "));
     }
   }
 }
@@ -303,7 +296,7 @@ export function enforceSayHost(unit: HUnit): void {
  */
 export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): void {
   for (const utterance of result.utterances) {
-    if (isAskingAct(actWord(utterance.left), tables.inventory)) continue;
+    if (isAskingAct(actWord(utterance.left))) continue;
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
@@ -546,7 +539,7 @@ export function citesOneWord(result: ParseResult): boolean {
 export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === ROLE.object ? "two objects for one verb" : "two recipients for one verb");
-  enforceRespectively(units, tables.inventory);
+  enforceRespectively(units);
   let hAsOf = 0;
   let thAsOf = 0;
   units.forEach((unit, i) => {
@@ -801,17 +794,20 @@ function enforceTagCount(tag: LexWord, at: string): void {
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
-export const directiveActs = formSet("parser.DIRECTIVE_ACTS");
+export function isDirectiveAct(act: LexWord): boolean {
+  const found = actJobOf(act);
+  return found !== undefined && codesIn("parser.DIRECTIVE_ACTS").has(codeOfJob(found.set, found.job));
+}
 
 /**
  * A command, request or prohibition is not a claim or news, so on its own clause MIRATIVE (mirative.md#mirative), MAY
  * (knowing.md#may) and every channel but REPORTED, a relayed order (evidentiality.md#carry-forward), have no reading.
  */
-export function enforceDirectiveRemarks(result: ParseResult, inventory: FormInventory): void {
+export function enforceDirectiveRemarks(result: ParseResult): void {
   for (const scope of result.resolve?.scope ?? []) {
     const utterance = result.utterances[scope.utteranceIndex];
     const act = utterance && actWord(utterance.left);
-    if (!utterance || !act || !directiveActs(inventory).has(act.raw)) continue;
+    if (!utterance || !act || !isDirectiveAct(act)) continue;
     if (!utterance.bodies.some((body) => body.clause === scope.clause)) continue;
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {
@@ -947,8 +943,8 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
-      if (isUserReply(body.clause, tables.inventory)) {
-        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
+      if (isUserReply(body.clause)) {
+        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
         // The genitive hook and the hosted front as this inventory spells them (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
         const pair = `${memberSpelling("closed.discourseHook", "rewordOpen", tables.inventory)} + ${frontSpelling(HOSTED, tables.inventory)}-`;
         const found = users.length === 0 ? `no ${pair}` : `${users.length} ${pair} pairs`;
@@ -1028,10 +1024,10 @@ function userHooks(clause: Clause): Set<LexWord> {
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its hook has no noun to follow, so `hookJob` gives it the job
  * `extraNoun`.
  */
-function isUserReply(clause: Clause, inventory: FormInventory): boolean {
+function isUserReply(clause: Clause): boolean {
   const [hook, user, ...rest] = clause.units;
   if (rest.length || clause.dependent || hook?.kind !== "hook" || user?.kind !== "np") return false;
-  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word, inventory);
+  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word);
 }
 
 /**
@@ -1060,7 +1056,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
  * chain starts at, less each one on a noun a later reply replaced, plus those a later reply brought. A reply of `om` +
  * `bl-` alone in the chain took the place of the one pair before it, so the count stands.
  */
-function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt, inventory: FormInventory): LexWord[] {
+function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt): LexWord[] {
   const chain = replyChain(result, context, before);
   const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
   const usersOf = (clause: Clause, tag: string): Map<string, LexWord[]> => {
@@ -1070,7 +1066,7 @@ function rebuiltUsers(result: ParseResult, context: VerblessContext, before: Bod
   const parts = usersOf(clauseAt(chain[0]!), "0");
   chain.slice(1).forEach((at, i) => {
     const clause = clauseAt(at);
-    if (isUserReply(clause, inventory)) return;
+    if (isUserReply(clause)) return;
     replacedParts(clause).forEach((key) => parts.delete(key));
     for (const [key, words] of usersOf(clause, `${i + 1}`)) parts.set(key, words);
   });

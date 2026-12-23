@@ -19,7 +19,7 @@ import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 export type ActionPart = "call" | "needs" | "gives" | "yields";
 
@@ -147,7 +147,7 @@ function places(reading: Reading): { place: RolePlace; term: Term }[] {
 const isTag = (value: string | undefined): value is ActionTag => value === "a" || value === "o" || value === "e";
 
 const placeKey = (place: RolePlace): string =>
-  "role" in place ? roleCode(place.role) : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
+  "role" in place ? memberText("form.roleLetter", place.role) : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
 
 /** The terms anywhere on the claim a blank can stand in: roles, predicate, and details' hosted words. */
 function blanksOf(reading: Reading): Term[] {

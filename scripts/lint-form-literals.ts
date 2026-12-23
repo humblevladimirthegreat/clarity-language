@@ -5,7 +5,7 @@
 // so it is left to the drill (`npm run forms -- --drill`). Read: the TypeScript and JavaScript files under the engine
 // folders, outside the inventories, generated files and tests. A literal whose line carries `// form: <reason>` (an IPA
 // table, a message that quotes a form) is not a finding; a `// form:` marker with no reason is one.
-// The word grammar (`src/parse/word.peggy`, docs/meta/grammar-tables.md#word-grammar) is read as a grammar: a literal or
+// The word grammar (`src/forms/word.peggy`, docs/meta/grammar-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
 // `// form: <reason>`, and so is a generated block that differs from what `npm run grammar-sets -- --write` writes.
 import { readdirSync, readFileSync } from "node:fs";
@@ -16,10 +16,10 @@ import ts from "typescript";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory, type FormInventory } from "../src/forms/inventory.ts";
-import { blockSpans, fillWordGrammar } from "../src/parse/word-blocks.ts";
+import { blockSpans, fillWordGrammar } from "../src/forms/word-blocks.ts";
 
-/** The folders of engine code: the parser, the reader and solver, the realizer and the round trip. */
-export const ENGINE_DIRS = ["src/parse", "src/interpret", "src/realize", "src/round-trip"];
+/** The folders of engine code: the spelling boundary, the parser, the reader and solver, the realizer and the round trip. */
+export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/realize", "src/round-trip"];
 /**
  * The shortest member length checked, set from the false matches (a literal that equals a member but names no form: an
  * English word, a job name, an ordinal suffix). Measured 2026-12-17 over the engine folders: length 3, 49 matches, none
@@ -30,7 +30,7 @@ export const ENGINE_DIRS = ["src/parse", "src/interpret", "src/realize", "src/ro
 export const MIN_LENGTH = 3;
 const MARKER = /\/\/\s*form:(.*)$/;
 /** The word grammar, which the lint reads as a grammar rather than as code. */
-export const WORD_GRAMMAR = "src/parse/word.peggy";
+export const WORD_GRAMMAR = "src/forms/word.peggy";
 
 const cli = defineCli({
   summary:
@@ -180,7 +180,7 @@ export function report(findings: readonly Finding[]): string[] {
     f.marker === "bare"
       ? `${f.file}:${f.line}: form-literal: a \`// form:\` marker with no reason; say why the line spells a form`
       : f.marker === "letter"
-      ? `${f.file}:${f.line}: form-literal: a letter written outside a generated block (\`${f.value}\`); name the generated rule of its form table (src/parse/word-blocks.ts), or mark the line \`// form: <reason>\``
+      ? `${f.file}:${f.line}: form-literal: a letter written outside a generated block (\`${f.value}\`); name the generated rule of its form table (src/forms/word-blocks.ts), or mark the line \`// form: <reason>\``
       : f.marker === "stale"
       ? `${f.file}:${f.line}: form-literal: the generated block ${f.value} is stale; Fix: npm run grammar-sets -- --write`
       : `${f.file}:${f.line}: form-literal: "${f.value}" spells ${f.sets.slice(0, 3).join(", ")}${f.sets.length > 3 ? ` and ${f.sets.length - 3} more` : ""}; name it by its set and job (src/forms/inventory.ts)`,

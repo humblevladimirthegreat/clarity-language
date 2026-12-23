@@ -5,13 +5,13 @@
  */
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { detailsAt, extraNoun, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import { hookValueLabel } from "./words.js";
+import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -50,7 +50,7 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
  * reply's one piece, where an extra-noun hook goes.
  */
 function replyGenitive(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  const label = hookValueLabel(hookCodeKeyed(extraNoun(context.inventory), context.inventory), detail.values["series"], detail.values["ending"]);
+  const label = hookValueLabel(extraNounHookLabel, detail.values["series"], detail.values["ending"]);
   if (!label) throw noRule(`${detail.key} with no hook label`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   detailsAt(out, "sentence.hookUnit.ExtraNoun").push(unit([label, context.landmark(hostedOf(detail))]));

@@ -9,10 +9,11 @@
  * - `overlay.<kind>`: each kind of `data/lexicon-overlays.csv` (`parseOverlayCsv`), the kind in camelCase
  *   (`join_relation` → `overlay.joinRelation`). Members are the sense forms (a form on two letters counts once);
  *   jobs are the `job` column.
- * - `parser.<EXPORT_NAME>`: each exported parser inventory the sets probe lists (`parserInventories` below), named
- *   by its export as written. A set of spellings has a form table of that name under `src/grammar/forms/`
- *   (`FORM_TABLES`, src/forms/tables.ts): its members are the table's spellings and its jobs the table's, and the
- *   export must give the same members in the same order. Any other set's members are a set's or an array's values (an
+ * - `parser.<EXPORT_NAME>`: each set of spellings has a form table of that name under `src/grammar/forms/`
+ *   (`FORM_TABLES`, src/forms/tables.ts): its members are the table's spellings and its jobs the table's. A parser
+ *   export of the name that the sets probe lists (`parserInventories` below) must give the same members in the same
+ *   order; the engines read most tables by job alone, so most have none. Any other set is an exported parser inventory
+ *   of the probe, named by its export as written: its members are a set's or an array's values (an
  *   object element gives its `name`), or a record's keys; jobs are the records' `job` fields, where they have one.
  * A table named `form.<part>` is a part other tables name; it is checked like the rest and is no set.
  * Every member of a spelling set (`closed.*`, `overlay.*`, a form table) has one job, unique in its set, none of whose
@@ -21,14 +22,18 @@
  * `ClosedDiscourseHookMember`, `ClosedDiscourseHookJob`). Sets, members and jobs are sorted by code point, so the
  * output depends only on the inventories.
  *
+ * It writes `src/grammar/jobs.generated.ts` with them: `SetJobs`, each set's job union by set name, the `form.*` tables
+ * included, which types the lookups by set and job (`memberCode`, src/forms/set-jobs.ts), and the job constants of
+ * `JOB_CONSTANTS` (`ROLE.subject`). It holds no spelling, so an engine module may import it.
+ *
  * It writes `src/grammar/data-forms.generated.ts` first: each data set's spellings by job, which a form table's `same`
  * reads, so the parser modules are imported only after it.
  * It also writes `src/grammar/ids.generated.ts`: the union `RejectionId` and the list `REJECTION_IDS` of the rejection
  * ids the row registry gives (`REJECTIONS`, src/grammar/registry.ts: one per row with a `message`), sorted by code
  * point.
- * And it writes the generated blocks of the word grammar, `src/parse/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
+ * And it writes the generated blocks of the word grammar, `src/forms/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
  * each rule or preamble table that lists spellings, written from the default inventory's form tables
- * (`fillWordGrammar`, src/parse/word-blocks.ts); the text outside the blocks is kept as it is.
+ * (`fillWordGrammar`, src/forms/word-blocks.ts); the text outside the blocks is kept as it is.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -46,16 +51,24 @@ import { readData } from "../src/repo-paths.js";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The generated file, relative to the repo root. */
 export const OUTPUT = "src/grammar/sets.generated.ts";
+/** The generated jobs, relative to the repo root: each set's job union by set name, and the job constants. */
+export const JOBS_OUTPUT = "src/grammar/jobs.generated.ts";
+/** The sets whose jobs have a constant (`ENDING.concrete`), by its name: those engine code compares a word's part with. */
+export const JOB_CONSTANTS: Readonly<Record<string, string>> = {
+  ROLE: "form.roleLetter",
+  ENDING: "parser.WORD_ENDING_CONSTRUCTIONS",
+  SERIES: "parser.JOIN_SERIES_CONSTRUCTIONS",
+};
 /** The generated rejection ids, relative to the repo root. */
 export const IDS_OUTPUT = "src/grammar/ids.generated.ts";
 /** The generated data spellings by job, relative to the repo root: what a form table's `same` reads for a data set. */
 export const DATA_FORMS_OUTPUT = "src/grammar/data-forms.generated.ts";
 /** The word grammar, relative to the repo root: its generated blocks are written from the form tables. */
-export const WORD_GRAMMAR = "src/parse/word.peggy";
+export const WORD_GRAMMAR = "src/forms/word.peggy";
 
 /** The word grammar's text with its generated blocks written from the default inventory. */
 export async function renderWordGrammar(root: string = ROOT): Promise<string> {
-  const [{ fillWordGrammar }, { defaultFormInventory }] = await Promise.all([import("../src/parse/word-blocks.js"), import("../src/forms/inventory.js")]);
+  const [{ fillWordGrammar }, { defaultFormInventory }] = await Promise.all([import("../src/forms/word-blocks.js"), import("../src/forms/inventory.js")]);
   return fillWordGrammar(readFileSync(resolve(root, WORD_GRAMMAR), "utf8"), defaultFormInventory());
 }
 
@@ -65,84 +78,37 @@ export async function renderWordGrammar(root: string = ROOT): Promise<string> {
  * table resolves its members as it loads.
  */
 export async function parserInventories(): Promise<Record<string, unknown>> {
-  const [closedRoots, boundaries, classify, constructions, glossInverse, hookCompounds, hookJobs, linkers, morphGloss, enforce, enforceStructure, resolvePointers, scope, readTerms, tokens, overlayGrade, series, markContext, formInventory, roleJobs] =
-    await Promise.all([
-      import("../src/closed-roots.js"),
-      import("../src/parse/boundaries.js"),
-      import("../src/parse/classify.js"),
-      import("../src/parse/construction-sets.js"),
-      import("../src/parse/gloss-inverse.js"),
-      import("../src/parse/hook-compounds.js"),
-      import("../src/parse/hook-jobs.js"),
-      import("../src/parse/linkers.js"),
-      import("../src/parse/morph-gloss-tables.js"),
-      import("../src/parse/enforce.js"),
-      import("../src/parse/enforce-structure.js"),
-      import("../src/parse/resolve-pointers.js"),
-      import("../src/parse/scope.js"),
-      import("../src/interpret/read-terms.js"),
-      import("../src/parse/tokens.js"),
-      import("../src/parse/overlay-grade.js"),
-      import("../src/parse/series.js"),
-      import("../src/parse/mark-context.js"),
-      import("../src/forms/inventory.js"),
-      import("../src/parse/role-jobs.js"),
-    ]);
-  // An export read through an inventory (`perInventory`) gives the default spellings here, as the tables do.
-  const inv = formInventory.defaultFormInventory();
+  const [closedRoots, boundaries, classify, constructions, hookJobs, enforce, enforceStructure, resolvePointers, scope, readTerms, overlayGrade] = await Promise.all([
+    import("../src/closed-roots.js"),
+    import("../src/parse/boundaries.js"),
+    import("../src/parse/classify.js"),
+    import("../src/parse/construction-sets.js"),
+    import("../src/parse/hook-jobs.js"),
+    import("../src/parse/enforce.js"),
+    import("../src/parse/enforce-structure.js"),
+    import("../src/parse/resolve-pointers.js"),
+    import("../src/parse/scope.js"),
+    import("../src/interpret/read-terms.js"),
+    import("../src/parse/overlay-grade.js"),
+  ]);
   return {
-    BAR_SERIES: series.barSeries(inv),
-    BINDER_SERIES: series.binderSeries(inv),
-    CLEARING_LINKERS: linkers.clearingLinkers(inv),
     CLOSED_ENTRIES: closedRoots.CLOSED_ENTRIES,
-    DEGREE_WORDS: markContext.degreeWords(inv),
-    DIRECTIVE_ACTS: enforceStructure.directiveActs(inv),
-    ENDINGS: glossInverse.glossEndings(inv),
     ENFORCE_TIME_HINGES: enforceStructure.ENFORCE_TIME_HINGES,
-    EXTRA_NOUN_HOOKS: [...hookCompounds.extraNounHooks(inv)],
     FORCE_CONSTRUCTIONS: constructions.FORCE_CONSTRUCTIONS,
     GRADED_STANCE_KINDS: overlayGrade.GRADED_STANCE_KINDS,
     HOLDER_HOST_KINDS: classify.HOLDER_HOST_KINDS,
-    HOOK_EXTRA_NOUN: morphGloss.hookExtraNoun(inv),
-    HOOK_FORM_CONSTRUCTIONS: constructions.HOOK_FORM_CONSTRUCTIONS,
-    HOOK_IN_CLAUSE: morphGloss.hookInClause(inv),
     HOOK_JOBS: hookJobs.HOOK_JOBS,
-    // Keyed by role; the set lists each role as the inventory spells it.
-    JOIN_BY_POS: Object.fromEntries(Object.entries(tokens.joinByPos(inv)).map(([pos, token]) => [roleJobs.roleSpelling(pos as keyof typeof roleJobs.ROLE, inv), token])),
-    JOIN_JOB_STANDALONE: morphGloss.joinJobStandalone(inv),
     JOIN_PLURAL_CONSTRUCTIONS: constructions.JOIN_PLURAL_CONSTRUCTIONS,
-    JOIN_SERIES: series.joinSeriesOf(inv),
-    JOIN_SERIES_CONSTRUCTIONS: constructions.JOIN_SERIES_CONSTRUCTIONS,
-    KIND_SERIES: series.kindSeries(inv),
-    LINKER_ENGLISH: linkers.linkerEnglishOf(inv),
-    LIVE_CHANNELS: enforceStructure.liveChannels(inv),
-    MEMORY_CHANNELS: enforceStructure.memoryChannels(inv),
     NESTED_KINDS: boundaries.NESTED_KINDS,
     NUMBER_FEATURE_CONSTRUCTIONS: constructions.NUMBER_FEATURE_CONSTRUCTIONS,
     PAIRING_JOINS: enforce.PAIRING_JOINS,
-    POINT_BACK_HOOKS: series.pointBackHooks(inv),
     POLAR_CONSTRUCTIONS: constructions.POLAR_CONSTRUCTIONS,
-    RANGE_MEMBER_CONSTRUCTIONS: constructions.RANGE_MEMBER_CONSTRUCTIONS,
-    RANK_SERIES: series.rankSeries(inv),
     READ_TIME_HINGES: readTerms.READ_TIME_HINGES,
-    REPORTED_CHANNELS: enforceStructure.reportedChannels(inv),
     RESOLVE_TIME_HINGES: resolvePointers.RESOLVE_TIME_HINGES,
-    RESPECTIVELY_ENDINGS: series.respectivelyEndings(inv),
     RESTRICTOR_CONSTRUCTIONS: constructions.RESTRICTOR_CONSTRUCTIONS,
     SAKE_FEATURE_CONSTRUCTIONS: constructions.SAKE_FEATURE_CONSTRUCTIONS,
-    SCALE_SERIES: series.scaleSeries(inv),
     SCOPE_TIME_HINGES: scope.SCOPE_TIME_HINGES,
-    SEQUENCE_SERIES: series.sequenceSeries(inv),
-    SPAN_ENDPOINT_KIND: hookJobs.spanEndpointKinds(inv),
-    SPAN_VOWELS: hookJobs.spanVowels(inv),
-    STACKED_JOIN_R_POS: series.stackedJoinRPos(inv),
-    STACKED_R_EXEMPT_VOWELS: series.stackedRExemptVowels(inv),
-    STAND_IN_CONSTRUCTIONS: constructions.STAND_IN_CONSTRUCTIONS,
-    TIME_HOOKS: series.timeHooks(inv),
-    TIME_JOINS: series.timeJoins(inv),
-    WORD_ENDING_CONSTRUCTIONS: constructions.WORD_ENDING_CONSTRUCTIONS,
     WORD_FAMILY_CONSTRUCTIONS: constructions.WORD_FAMILY_CONSTRUCTIONS,
-    WORD_PLURAL_CONSTRUCTIONS: constructions.WORD_PLURAL_CONSTRUCTIONS,
     WORD_READING_CONSTRUCTIONS: constructions.WORD_READING_CONSTRUCTIONS,
     WORD_XFAMILY_CONSTRUCTIONS: constructions.WORD_XFAMILY_CONSTRUCTIONS,
   };
@@ -263,19 +229,15 @@ export function dataRows(): { set: string; member: string; job?: string | undefi
 
 /**
  * A form table's set, and what is wrong with it: its jobs ({@link jobErrors}), and for a `parser.*` table, any
- * difference from the parser export of that name, member for member in order (`value`, undefined when there is none).
+ * difference from the parser export of that name, member for member in order (`value`, undefined when none is probed).
  */
 export function tableSet(table: FormTable, data: DataForms, value: unknown): { set: GrammarSet; errors: string[] } {
   const forms = formsOf(table, data);
   const errors = jobErrors(table.name, table.members.map((m, i) => ({ member: forms[i]!, job: m.job })));
   const set = { name: table.name, members: sortedUnique(forms), jobs: sortedUnique(table.members.map((m) => m.job)) };
-  if (table.name.startsWith("parser.")) {
-    const exportName = table.name.slice("parser.".length);
-    if (value === undefined) errors.push(`${table.name}: no parser export ${exportName} in the sets probe`);
-    else {
-      const exported = inventoryMembers(exportName, value).members;
-      if (exported.join(" ") !== forms.join(" ")) errors.push(`${table.name}: the table gives ${forms.join(" ")}, the parser export ${exported.join(" ")}`);
-    }
+  if (table.name.startsWith("parser.") && value !== undefined) {
+    const exported = inventoryMembers(table.name.slice("parser.".length), value).members;
+    if (exported.join(" ") !== forms.join(" ")) errors.push(`${table.name}: the table gives ${forms.join(" ")}, the parser export ${exported.join(" ")}`);
   }
   return { set, errors };
 }
@@ -300,7 +262,8 @@ export async function collectSets(data: DataForms = dataForms(dataRows())): Prom
   const sets = [
     ...kindSets("closed", rows.filter((r) => r.set.startsWith("closed.")).map((r) => ({ kind: r.set.slice("closed.".length), member: r.member, job: r.job }))),
     ...kindSets("overlay", rows.filter((r) => r.set.startsWith("overlay.")).map((r) => ({ kind: r.set.slice("overlay.".length), member: r.member, job: r.job }))),
-    ...Object.entries(inventories).map(([name, value]) => tables.get(`parser.${name}`) ?? inventorySet(name, value)),
+    ...tables.values(),
+    ...Object.entries(inventories).flatMap(([name, value]) => (tables.has(`parser.${name}`) ? [] : [inventorySet(name, value)])),
   ].sort((a, b) => byCodePoint(a.name, b.name));
   return { sets, errors };
 }
@@ -386,6 +349,35 @@ export function renderSets(sets: readonly GrammarSet[]): string {
   return `${out.join("\n")}\n`;
 }
 
+/**
+ * The text of the generated jobs file: `SetJobs` over the sets an inventory holds (the data sets and the form tables),
+ * and each constant of `constants`, its keys in its table's order.
+ */
+export function renderJobs(sets: readonly GrammarSet[], tables: readonly FormTable[] = FORM_TABLES, constants: Readonly<Record<string, string>> = JOB_CONSTANTS): string {
+  const jobsOf = new Map(tables.map((table): [string, string[]] => [table.name, table.members.map((m) => m.job)]));
+  const named = sets.filter((set) => set.jobs.length > 0 && (!set.name.startsWith("parser.") || jobsOf.has(set.name))).map((set) => set.name);
+  const parts = [...jobsOf.keys()].filter((name) => !named.includes(name)).sort(byCodePoint);
+  const types = named.map((name) => `${typeBase(name)}Job`).sort(byCodePoint);
+  const out = [
+    "// Generated by `npm run grammar-sets -- --write` (scripts/grammar-sets.ts); do not edit.",
+    "// Each spelling set's jobs by set name, and the job constants; it holds no spelling.",
+    "",
+    `import type {\n${types.map((type) => `  ${type},`).join("\n")}\n} from "./sets.generated.js";`,
+    "",
+    "/** Each spelling set and its members' jobs. */",
+    "export type SetJobs = {",
+    ...[...named, ...parts].sort(byCodePoint).map((name) => `  ${JSON.stringify(name)}: ${jobsOf.has(name) && !named.includes(name) ? sortedUnique(jobsOf.get(name)!).map((job) => JSON.stringify(job)).join(" | ") : `${typeBase(name)}Job`};`),
+    "};",
+  ];
+  for (const [constant, set] of Object.entries(constants)) {
+    const jobs = jobsOf.get(set);
+    if (!jobs) throw new Error(`grammar-sets: ${constant} names ${set}, which is no form table`);
+    out.push("", `/** Each member of \`${set}\`, by its job: compare a word's part with \`${constant}.${jobs[0]}\`, never with letters. */`);
+    out.push(`export const ${constant} = {`, ...jobs.map((job) => `  ${job}: ${JSON.stringify(job)},`), `} as const satisfies { readonly [J in SetJobs[${JSON.stringify(set)}]]: J };`);
+  }
+  return `${out.join("\n")}\n`;
+}
+
 /** The text of the generated rejection-id file for these ids: the union and the list, sorted by code point. */
 export function renderIds(ids: Iterable<string>): string {
   const sorted = sortedUnique(ids);
@@ -425,8 +417,9 @@ export function syncSets(root: string, text: string, write: boolean, output: str
 const cli = defineCli({
   summary:
     "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set),\n" +
-    "src/grammar/ids.generated.ts (the rejection ids the row registry gives) and the generated blocks of\n" +
-    "src/parse/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
+    "src/grammar/jobs.generated.ts (each set's jobs, and the job constants), src/grammar/ids.generated.ts (the\n" +
+    "rejection ids the row registry gives) and the generated blocks of\n" +
+    "src/forms/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
     "fails when a file on disk differs from what it would write.",
   flags: { write: { type: "boolean", help: "write each file that is stale" } },
   exits: { 0: "every file current, or written", 1: "a file is stale (no --write)" },
@@ -453,6 +446,7 @@ async function main(argv: string[]): Promise<number> {
   }
   for (const [output, text, count] of [
     [OUTPUT, renderSets(sets), `${sets.length} sets`],
+    [JOBS_OUTPUT, renderJobs(sets), "each set's jobs"],
     [IDS_OUTPUT, renderIds(ids), `${ids.length} rejection ids`],
     [WORD_GRAMMAR, await renderWordGrammar(), "its generated blocks"],
   ] as const) {

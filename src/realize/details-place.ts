@@ -3,15 +3,15 @@
  * word before the verb (details-relation.ts), and an extra-noun hook (extra-noun-hooks.md), its hook and a `bl-`
  * landmark, an extra noun after the verb. The entry is keyed by kind, so it branches on the detail's key.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
 import { Unrealized } from "./gaps.js";
-import { extraNoun, hookWord, hostedOf, landmark, titledHookWord, unit, type DetailContext, type PlacedDetails } from "./details.js";
+import { hookWord, hostedOf, landmark, titledHookWord, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
 import { afterPhrase, liftRanges } from "./terms-range.js";
-import type { RoleJob } from "../parse/role-jobs.js";
+import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -51,16 +51,16 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   // a hook bracketed with its degree words keeps its `.named` (`NAME[v-sleep | [w-never | using.named] | bl-house]`).
   // With nothing before it, it titles nothing and is written as the glosser writes it, its own label (`[using.named |
   // bl-house]`), as any extra noun: first in the body, since after a unit it would title that unit (placement.ts).
-  const left = detail.values["titleLeft"] as RoleJob | undefined;
+  const left = detail.values["titleLeft"] as Pos | undefined;
   if (detail.values["ending"] === ENDING.named && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
-    const pieces = [titledHookWord(detail, hookCodeKeyed(extraNoun(context.inventory), context.inventory), context), landmarkWord(context, hostedOf(detail))];
+    const pieces = [titledHookWord(detail, extraNounHookLabel, context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);
     out.named.add(left);
     return true;
   }
   // A range on the landmark's count follows the hook's bracket (terms-range.ts: `[in | [bl-room | g-_3]] | through | g-_5`).
-  const ranges = liftRanges(hostedOf(detail), context, context.inventory);
-  const pieces = [hookWord(detail, hookCodeKeyed(extraNoun(context.inventory), context.inventory), context), landmarkWord(context, hostedOf(detail))];
+  const ranges = liftRanges(hostedOf(detail), context);
+  const pieces = [hookWord(detail, extraNounHookLabel, context), landmarkWord(context, hostedOf(detail))];
   // A hook right after a landmark describes that landmark (extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m);
   // the reader keeps it on the claim when that landmark's term holds no details (a number), so it goes on the last extra
   // noun's landmark, as the glosser nests it (`[on | [bl-_9 | [toward | bl-_17]]]`).

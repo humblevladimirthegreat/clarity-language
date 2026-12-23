@@ -2,17 +2,17 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { parseHookCompoundCite } from "../parse/hook-compounds.js";
+import { memberText } from "./set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { parseHookCompoundCite } from "./hook-compounds.js";
 import { writtenHookForm } from "../parse/written-forms.js";
-import { lowerNative, spanFrontAt, writingSpanEnd } from "../parse/span-scan.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { lowerNative, spanFrontAt, writingSpanEnd } from "./span-scan.js";
+import { segmentUtterance } from "./tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
-import { actWordJob } from "../parse/word-codes.js";
+import { parseWord } from "./word.js";
+import { actWordJob } from "./word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
 import { defaultFormInventory } from "./inventory.js";
@@ -25,7 +25,7 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
  * An inventory: how it spells each member. `words` is the whole-word rule, checked first: a whole word (`uwen`, `yal`)
  * to the spelling this inventory gives it. `senses` is the sense rule, checked next: a word's role letter and sense
  * form, less a `gl-` / `bl-` word's `l` (`habal`), to the sense form this inventory gives it (`abam`), the role letter
- * kept. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
+ * kept; a same-role word has no role letter, so its key is its sense form alone. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
  * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
  * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
@@ -94,7 +94,7 @@ export function respellerParts(word: MorphWord, isRoot?: (root: string) => boole
   const hooked = parseHookCompoundCite(cite, defaultFormInventory());
   if (!hooked) return parts;
   if (isRoot && (!isRoot(hooked.leftRoot) || isRoot(parts[at]!.letters))) return parts;
-  const left = endingCode(hooked.leftEnding);
+  const left = memberText("parser.WORD_ENDING_CONSTRUCTIONS", hooked.leftEnding);
   const hook = cite.slice(hooked.leftRoot.length + left.length);
   const split: WordPart[] = [
     { slot: "root", letters: hooked.leftRoot, value: hooked.leftRoot },
@@ -124,7 +124,7 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
  * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
  */
 function prefixZone(letters: string, to: Inventory): string {
-  const abstract = endingCode(ENDING.abstract);
+  const abstract = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
   const zone = letters.endsWith(abstract) ? to.slots.ending?.get(abstract) : undefined;
   return zone === undefined ? letters : letters.slice(0, -abstract.length) + zone;
 }
@@ -151,7 +151,8 @@ function spelledPieces(parts: readonly WordPart[], to: Inventory): [front: strin
   const found = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot));
   const at = found < 0 ? parts.length : found;
   const front = parts.slice(0, at).map((part) => spellPart(part, to, { seamHook: false, joinHook })).join("");
-  if (at > 0 && at < parts.length) {
+  if (at < parts.length) {
+    // A same-role word has no role letter (`abam`), so its key is its sense form alone.
     const sense = to.senses.get(roleLetters(parts) + lettersOf(parts.slice(at)));
     if (sense !== undefined) return [front, sense];
   }
@@ -187,7 +188,7 @@ export function spellSequence(word: BuiltWord, to: Inventory): string {
   const at = anchorAt(parts);
   if (at === undefined) return spellParts(parts, to);
   const [host, anchor] = [parts.slice(0, at), parts.slice(at)];
-  const noun: WordPart = { slot: "pos", letters: roleCode(ROLE.subject), value: roleCode(ROLE.subject) };
+  const noun: WordPart = { slot: "pos", letters: memberText("form.roleLetter", ROLE.subject), value: memberText("form.roleLetter", ROLE.subject) };
   const [, spelled] = spelledPieces([noun, ...anchor], to);
   if (host.at(-1)!.slot === "seam") return spellParts(host, to) + spelled;
   const sense = lettersOf(host.slice(1));
@@ -212,7 +213,7 @@ function anchorAt(parts: readonly WordPart[]): number | undefined {
 export function sequenceOf(word: BuiltWord): BuiltWord | undefined {
   if (word[0]?.slot !== "written") return word;
   const parsed = tryParseWord(builtText(word));
-  return parsed && respellerParts(parsed).map((part) => ({ slot: part.slot, code: part.value }));
+  return parsed && respellerParts(parsed).map((part) => ({ slot: part.slot, text: part.value }));
 }
 
 /** A hooked join's series and ending as the sense rule spells the join word on its role letter, or undefined. */
@@ -268,7 +269,8 @@ export type TextWord = { word: string; start: number; inSpan?: true };
  */
 function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
   return textWords(text, fronts).flatMap(({ word, start }) => {
-    const front = spanFrontAt(word, 0);
+    // default inventory: the text respelled is the tree's
+    const front = spanFrontAt(word, 0, defaultFormInventory());
     const open = (front === undefined ? 0 : front.length) + (/^[@~]*\(/.exec(word.slice(front?.length ?? 0))?.[0].length ?? 0);
     const unclosed = open > 0 && word[open - 1] === "(";
     if (unclosed && front !== undefined) fronts?.push({ word: front, start, inSpan: true });
@@ -286,10 +288,12 @@ function spanWords(text: string, fronts?: TextWord[]): TextWord[] {
 export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
   const lowered = lowerNative(text);
   const words: TextWord[] = [];
-  for (const segment of segmentUtterance(text)) {
+  // default inventory: the text respelled is the tree's
+  for (const segment of segmentUtterance(text, defaultFormInventory())) {
     if (segment.kind !== "word") continue;
     const { text: word, start } = segment;
-    const spanEnd = writingSpanEnd(lowered, start);
+    // default inventory: the text respelled is the tree's
+    const spanEnd = writingSpanEnd(lowered, start, defaultFormInventory());
     if (spanEnd === undefined) {
       words.push({ word, start });
       continue;
@@ -298,7 +302,8 @@ export function textWords(text: string, fronts?: TextWord[]): TextWord[] {
     const open = start + word.search(/[[(<]/);
     if (lowered[open] === "<") words.push({ word, start });
     else {
-      const front = spanFrontAt(lowered, start);
+      // default inventory: the text respelled is the tree's
+      const front = spanFrontAt(lowered, start, defaultFormInventory());
       if (front !== undefined) fronts?.push({ word: front, start });
       const inner: TextWord[] = [];
       for (const inWord of spanWords(lowered.slice(open + 1, spanEnd - 1), inner)) words.push({ ...inWord, start: open + 1 + inWord.start });
@@ -336,9 +341,9 @@ export function stemOf(raw: string): string | undefined {
 export function resumeOnStem(word: BuiltWord, moved: ReadonlyMap<string, string>): BuiltWord | undefined {
   const parts = sequenceOf(word) ?? [];
   const at = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot as PartSlot));
-  if (parts[at]?.slot !== "root" || parts[at + 1]?.slot !== "ending" || parts[at + 1]!.code !== endingCode(ENDING.resume)) return undefined;
-  const to = moved.get(parts[at]!.code);
-  return to === undefined ? undefined : [...parts.slice(0, at), { slot: "root", code: to }, ...parts.slice(at + 1)];
+  if (parts[at]?.slot !== "root" || parts[at + 1]?.slot !== "ending" || parts[at + 1]!.text !== memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume)) return undefined;
+  const to = moved.get(parts[at]!.text);
+  return to === undefined ? undefined : [...parts.slice(0, at), { slot: "root", text: to }, ...parts.slice(at + 1)];
 }
 
 /**
@@ -426,7 +431,7 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
   const content = parsed.family.kind === "content";
   let next = spellAlone(parsed, to);
   const kind = `${resumeKind(parsed.pos)} ${stem}`;
-  if (next === parsed.raw && ending === endingCode(ENDING.resume) && stem && content) {
+  if (next === parsed.raw && ending === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume) && stem && content) {
     const resumed = latest.get(kind) ?? latest.get(stem);
     if (resumed !== undefined) next = prefix + resumed + tail;
   }
@@ -443,7 +448,7 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
  * `/b/` one kind, every other role letter its own (`bindContent`, src/parse/resolve-anaphor.ts).
  */
 function resumeKind(pos: Pos | undefined): string {
-  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos === undefined ? "" : roleCode(pos);
+  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos === undefined ? "" : memberText("form.roleLetter", pos);
 }
 
 /**

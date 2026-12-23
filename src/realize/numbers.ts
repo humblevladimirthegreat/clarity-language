@@ -6,13 +6,14 @@
  * (`.spelled`, `.short`): it names the preferred writing, which `spell` writes. What this file decides is where a
  * number stands, never what it is called.
  */
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE, isRole, type RoleJob } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../forms/set-jobs.js";
+import type { Pos } from "../parse/types.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
 import { Unrealized } from "./gaps.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -97,7 +98,7 @@ function leafOf(stem: NumberStem, pos: LeafFront, ending: string | undefined, as
     const blank = numberBlankLabel(stem.marker, asked);
     if (blank) return frontLeaf(pos, blank);
   }
-  return frontLeaf(pos, `${numberLabel(stem, isRole(pos) ? pos : undefined)}${numberEndingSuffix(ending)}`);
+  return frontLeaf(pos, `${numberLabel(stem, isMemberJob("form.roleLetter", pos) ? pos : undefined)}${numberEndingSuffix(ending)}`);
 }
 
 /**
@@ -263,7 +264,7 @@ export function fractionLeaf(detail: MeaningDetail): string | undefined {
 }
 
 /** The role of each scale a digitless shared number ranks on (comparative-arity.md#amount-scale, #frequency-scale, #time-scale). */
-const SCALE_ROLE: Partial<Record<string, RoleJob>> = { amount: ROLE.adjective, frequency: ROLE.adverb, time: ROLE.extraNoun };
+const SCALE_ROLE: Partial<Record<string, Pos>> = { amount: ROLE.adjective, frequency: ROLE.adverb, time: ROLE.extraNoun };
 
 /**
  * The other scales a digitless `/ɡ/` number names by its own kind (comparative-arity.md#amount-scale: `grol` by placing,

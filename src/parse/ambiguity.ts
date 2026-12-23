@@ -5,9 +5,9 @@
  */
 
 import { classifyHits, type ClassifyHit, type ClassifyTables } from "./classify.js";
-import { segmentUtterance } from "./tokenize.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import type { AmbiguityConflict } from "./types.js";
-import { DEFAULT_WORD_PARSER, parseWord, probeMorphWord, WordParseError, type WordParser } from "./word.js";
+import { DEFAULT_WORD_PARSER, parseWord, probeMorphWord, WordParseError, type WordParser } from "../forms/word.js";
 
 function morphSignature(word: { family: unknown; pos?: string; ending?: string; gl?: boolean; bl?: boolean; plural?: boolean }): string {
   return JSON.stringify({

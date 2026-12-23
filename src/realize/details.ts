@@ -6,12 +6,10 @@
  * before the verb. A hook's label is written from the reader's `values.series` and `values.ending`; a relation's from
  * its `values.gloss`.
  */
-import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
-import type { FormInventory } from "../forms/inventory.js";
-import { namedInPackage, spanHookGloss } from "../parse/morph-gloss-labels.js";
-import { extraNoun, hookInClause } from "../parse/morph-gloss-tables.js";
+import { namedInPackage, extraNounHookLabel, spanHookLabel } from "../parse/morph-gloss-labels.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
@@ -22,22 +20,16 @@ import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
+import type { HookLabels } from "../forms/hook-members.js";
+import { spanJobOfColumn } from "../forms/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
- * Each range hook's label by its spelling (vowels and ending) in an inventory, for `hookWord`: the glosser's own table
- * (`spanHookGloss`), so the realizer writes what the glosser writes (-m `.approx`, -n `.named`, -r `some.`).
+ * Each range hook's label by its column and ending, for `hookWord`: the glosser's own (`spanHookLabel`), so the realizer writes what the glosser writes (-m `.approx`, -n `.named`, -r `some.`).
  */
-export const spanLabels = spanHookGloss;
-
-/** Each in-clause hook's label by its spelling in an inventory (`parser.HOOK_IN_CLAUSE`), for `hookWord`: the glosser's `hookInClause`. */
-export const inClauseLabels = hookInClause;
-
-/** Each extra-noun hook's label by its spelling in a given inventory, the parser's table; `built.ts` reuses it for hook prefixes. */
-export { extraNoun };
+export const spanLabels: HookLabels = (found) => (spanJobOfColumn(found.column) === undefined ? undefined : spanHookLabel(found));
 
 /** What writes a detail's parts: a hosted phrase under its role letter, a hook's degree word, a landmark's ending. */
 export type DetailWriters = {
@@ -70,8 +62,6 @@ export type DetailContext = DetailWriters & {
   landmark: (term: MeaningTerm) => string;
   adverb: (detail: MeaningDetail) => string;
   extraNouns: string[][];
-  /** The tables' inventory, which labels a range or in-clause hook by its spelling (`spanLabels`, `inClauseLabels`). */
-  inventory: FormInventory;
 };
 
 /**
@@ -117,16 +107,16 @@ const SAME_ROLE_SUFFIX: Readonly<Partial<Record<WordEnding, string>>> = { [ENDIN
 
 /** A same-role word's label: its own sense with its ending's suffix; an ending with no suffix throws. */
 function sameRoleLabel(gloss: string, ending: string | undefined): string {
-  const suffix = isEnding(ending) ? SAME_ROLE_SUFFIX[ending] : undefined;
+  const suffix = isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? SAME_ROLE_SUFFIX[ending] : undefined;
   if (suffix === undefined) throw noRule(`a same-role word ${gloss} on -${ending ?? "(no ending)"}`);
   return `${gloss}${suffix}`;
 }
 
 /**
  * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
- * `series` and `ending` off its code (`readHookMembers`, src/parse/word.ts), so `table` is keyed by code (`hookCodeKeyed`).
+ * `series` and `ending` off its members, so `table` is read by the hook's column and ending (`HookLabels`, src/forms/hook-members.ts).
  */
-export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
+export function hookWord(detail: MeaningDetail, table: HookLabels, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;
   // A same-role word (same-role-words.md) glosses by its own sense, closed on -l and open on -m.
   const label = gloss ? sameRoleLabel(gloss, ending) : hookValueLabel(table, series, ending);
@@ -149,7 +139,7 @@ export function hookWord(detail: MeaningDetail, table: Readonly<Record<string, s
  * z-Ahelan]`): its `hookWord`, the package carrying a lone label's `.named` (`namedInPackage`), as the glosser writes
  * it; a hook bracketed with its degree words or restrictor keeps its own (`[w-never | taking-turns.named]`).
  */
-export function titledHookWord(detail: MeaningDetail, table: Readonly<Record<string, string>>, writers: DetailWriters): string {
+export function titledHookWord(detail: MeaningDetail, table: HookLabels, writers: DetailWriters): string {
   const word = hookWord(detail, table, writers);
   return word.startsWith("[") ? word : namedInPackage(word);
 }
@@ -187,10 +177,10 @@ export function landmark(term: MeaningTerm, writers: DetailWriters): string {
  * before the verb (details-relation.ts), an extra-noun hook after it (details-place.ts), and a range or in-clause hook
  * right after the part whose letter its hosted phrase shares (details-range.ts).
  */
-export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters, inventory: FormInventory): PlacedDetails {
+export function placeDetails(details: readonly MeaningDetail[], adverb: (detail: MeaningDetail) => string, writers: DetailWriters): PlacedDetails {
   const out: PlacedDetails = { lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() };
   const extraNouns: string[][] = [];
-  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns, inventory };
+  const context: DetailContext = { ...writers, landmark: (term) => landmark(term, writers), adverb, extraNouns };
   // Each detail goes to its kind's entry (details-*.ts); a kind with no entry, or an entry with no rule for its key, is a gap.
   const place = (detail: MeaningDetail): void => {
     const realizer = detailRealizers()[detail.kind];
@@ -212,7 +202,7 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
-  const label = hookValueLabel(hookCodeKeyed(extraNoun(tables.inventory), tables.inventory), frame.values["series"], frame.values["ending"]);
+  const label = hookValueLabel(extraNounHookLabel, frame.values["series"], frame.values["ending"]);
   const inner = frame.inner ?? [];
   if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
   const [only] = inner;

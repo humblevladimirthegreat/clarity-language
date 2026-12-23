@@ -5,14 +5,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CODE_TABLE, type CodePart } from "../parse/code-table.js";
+import { CODE_TABLE, type CodePart } from "./code-table.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { built, endingPart, frontParts, part } from "./built.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { HOSTED } from "../parse/leaf-front.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { HOSTED } from "./leaf-front.js";
 import { stemOn } from "../parse/gloss-inverse.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { defaultFormInventory, movedFormInventory, type FormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
 import { spellingMoves, asSpelling } from "./spelling.js";
@@ -79,7 +78,7 @@ describe("code respell", () => {
     const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "ul", "em") };
     const [stem, ending] = [part("root", "owurolu"), endingPart(ENDING.concrete)];
     const leave = stemOn([stem], ending, tables);
-    assert.deepEqual(leave.map(({ slot, code }) => `${slot}:${code}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
+    assert.deepEqual(leave.map(({ slot, text }) => `${slot}:${text}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
     assert.deepEqual(stemOn([stem], endingPart(ENDING.resume), tables).map(({ slot }) => slot), ["root", "ending"]);
     assert.equal(spellBuilt(built(frontParts(ROLE.verb), leave), moved), "vowuromem");
     assert.equal(spellBuilt(built(frontParts(ROLE.verb), stem, ending), moved), "vowurolum");

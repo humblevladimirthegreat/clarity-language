@@ -5,17 +5,17 @@
  * the clauses in the order they happened (`x-and-then`). The act words at the start of the turn are about every clause,
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
+import type { Pos } from "../parse/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { hookCodeKeyed } from "../parse/word-codes.js";
-import { SERIES } from "../parse/series-jobs.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
-import { hookWord, hostedOf, inClauseLabels, type DetailWriters } from "./details.js";
+import { hookWord, hostedOf, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
+import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -79,7 +79,7 @@ function standInHook(claim: MeaningClaim): MeaningDetail | undefined {
 function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading: MeaningReading) => string, tables: ClassifyTables): string[] {
   const { clauses: _, ...claim } = view.claim;
   const job = hook.values["part"];
-  if (job !== ROLE.subject && job !== ROLE.object && job !== ROLE.extraNoun) throw noRule(`a hook after a clause of its own, on the part ${job === undefined ? "?" : roleCode(job as RoleJob)}`);
+  if (job !== ROLE.subject && job !== ROLE.object && job !== ROLE.extraNoun) throw noRule(`a hook after a clause of its own, on the part ${job === undefined ? "?" : memberText("form.roleLetter", job as Pos)}`);
   if (Object.keys(claim.roles).length) throw noRule("a hook after a clause of its own, with a role before its hosted phrase");
   const writers: DetailWriters = {
     phrase: () => {
@@ -90,7 +90,7 @@ function hookedClause(view: MeaningReading, hook: MeaningDetail, write: (reading
     },
     endingOf: () => undefined,
   };
-  const word = hookWord(hook, hookCodeKeyed(inClauseLabels(tables.inventory), tables.inventory), writers);
+  const word = hookWord(hook, inClauseHookLabel, writers);
   const details = claim.details.filter((detail) => detail !== hook);
   return [word, write({ ...view, frames: [], links: [], claim: { ...claim, roles: { [job]: hostedOf(hook) }, details } })];
 }

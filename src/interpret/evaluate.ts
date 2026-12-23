@@ -42,7 +42,9 @@ import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichOneDraft, 
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
+import type { Ending, LexWord, Series } from "../parse/types.js";
 
 /**
  * How the walk runs a clause join: each member in turn (`sequence`), each in turn with the later members denied
@@ -50,8 +52,21 @@ import { ROLE, roleCode } from "../parse/role-jobs.js";
  */
 export type JoinRun = "sequence" | "thenNot" | "backup";
 
-/** The clause joins the walk runs, by join word. Any other join keeps a command beyond. */
-export const CLAUSE_JOINS: Readonly<Record<string, JoinRun>> = { xan: "sequence", xam: "sequence", xun: "thenNot", xen: "backup", xel: "backup" };
+/**
+ * The clause joins the walk runs, by the join word's series and ending: `xan`, `xam`, `xun`, `xen` and `xel`. Any other
+ * join keeps a command beyond.
+ */
+export const CLAUSE_JOINS: Readonly<Partial<Record<Series, Readonly<Partial<Record<Ending, JoinRun>>>>>> = {
+  [SERIES.and]: { [ENDING.named]: "sequence", [ENDING.abstract]: "sequence" },
+  [SERIES.not]: { [ENDING.named]: "thenNot" },
+  [SERIES.orExactlyOne]: { [ENDING.named]: "backup", [ENDING.concrete]: "backup" },
+};
+
+/** How the walk runs the clauses a join word joins ({@link CLAUSE_JOINS}); undefined for a join it does not run. */
+function joinRun({ pos, family, ending, plural }: LexWord): JoinRun | undefined {
+  if (pos !== ROLE.joiner || family.kind !== "joinMarker" || family.hook || plural || ending === undefined) return undefined;
+  return CLAUSE_JOINS[family.series]?.[ending];
+}
 
 /**
  * A clause join as the walk runs it: its members in text order, each a clause's reading or an earlier group the reader
@@ -62,17 +77,17 @@ export type JoinGroup = { join: string; run: JoinRun; members: (Reading | JoinGr
 /** A clause join, when the walk runs it: every member a clause or a group it runs, every part closed by the same join word. */
 export function joinMembers(clauses: Term): JoinGroup | undefined {
   if (clauses.kind !== "list") return undefined;
-  const join = clauses.join?.raw;
-  const run = join !== undefined ? CLAUSE_JOINS[join] : undefined;
-  if (!join || !run) return undefined;
-  if (clauses.parts.some((p) => p.join && p.join.raw !== join)) return undefined;
+  const { join } = clauses;
+  const run = join && joinRun(join);
+  if (!run) return undefined;
+  if (clauses.parts.some((p) => p.join && p.join.raw !== join.raw)) return undefined;
   const members: (Reading | JoinGroup)[] = [];
   for (const m of clauses.members) {
     const member = m.kind === "clause" ? m.reading : joinMembers(m);
     if (!member) return undefined;
     members.push(member);
   }
-  return { join, run, members };
+  return { join: join.raw, run, members };
 }
 
 /** Every clause reading of a join group, in text order. */
@@ -375,7 +390,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
   const askPerson = (question: Question<E>, site: Site, own = false): Promise<Answer<E> | undefined> => new Promise((reply) => signal({ question, site, reply, own }));
 
   /** *Which one?* for a role (or the place) that refers to several: the entity the person picks, or undefined when dropped. */
-  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, name: string = roleCode(role)): Promise<E | undefined> => {
+  const whichOne = async (role: ClaimRole, candidates: E[], site: Site, name: string = memberText("form.roleLetter", role)): Promise<E | undefined> => {
     const draft = whichOneDraft(role);
     const answer = await askPerson({ kind: "which", about: `${name}: several referents`, candidates, role, ...draft }, site, true);
     return answer?.kind === "which" ? answer.entity : undefined;
@@ -452,7 +467,7 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
       if (verdict.kind === "refused") return { outcome: "refused", refused: verdict.reason };
       if (verdict.kind === "yes") return walk(s.yes, under(path, "if"));
       if (verdict.kind === "no") return { outcome: "ok" };
-      push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
+      push(firstReply("cannotSay", [cannotSayDraft()], tables));
       return { outcome: "cannotSay" };
     }
     if (s.kind === "each") {

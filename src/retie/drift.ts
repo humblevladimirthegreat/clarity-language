@@ -13,7 +13,7 @@ import { formatNumberSpeechFinding, lintNumberSpeechMarkdown, NUMBER_SPEECH_FILE
 import { lintRetieFormat } from "../lint/retie-format.js";
 import { formatWordBankFinding, lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { hasClosedOverlay, type ClassifyTables } from "../parse/classify.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import { retieCore } from "./rebuild.js";

@@ -27,7 +27,7 @@ import type { Log, LogEntry } from "./log.js";
 import { framePath, readingTree } from "./match.js";
 import { commitment, plain, standingOf } from "./standing.js";
 import type { Reading, Term } from "./types.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /**
  * One reading a party has by what the text states. `from` is who they have it from: the teller for `told`, the party

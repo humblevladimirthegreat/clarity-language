@@ -21,10 +21,11 @@ export {
 } from "./classify.js";
 export { parseSentenceTokens } from "./sentence-parser.js";
 export { SentenceParseError } from "./sentence-shapes.js";
-export { numberMarkerIdentity, resolve, wholeStem } from "./resolve.js";
+export { numberMarkerIdentity, resolve } from "./resolve.js";
+export { wholeStem } from "../forms/word-reads.js";
 export { classifyToTokenType } from "./tokens.js";
-export { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
-export { parseWord, parseWords, parseWordStream, probeMorphWord, WordParseError } from "./word.js";
+export { segmentUtterance, tokenizeUtterance } from "../forms/tokenize.js";
+export { parseWord, parseWords, parseWordStream, probeMorphWord, WordParseError } from "../forms/word.js";
 export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
 export { collectAmbiguity } from "./ambiguity.js";
 export { parseWithTables } from "./parse-core.js";

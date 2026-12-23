@@ -7,10 +7,10 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningFrame } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import type { RoleJob } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
 
 /** Whether a frame is the hostless ability word on `pos` with only its letter, ability vowel and ending. */
-export function isHostlessAbility(frame: MeaningFrame, pos: RoleJob): boolean {
+export function isHostlessAbility(frame: MeaningFrame, pos: Pos): boolean {
   if (frame.family !== "ability" || frame.values["pos"] !== pos) return false;
   if (frame.hosted || frame.holderHost || frame.party || frame.content || frame.inner?.length || frame.details?.length) return false;
   return Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
@@ -19,7 +19,7 @@ export function isHostlessAbility(frame: MeaningFrame, pos: RoleJob): boolean {
 /** The word's gloss, read off the gloss index by its parts: the hostless ability root, `x`, the ability vowel and the ending. */
 export function hostlessAbilityGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const { pos, stanceVowel, ending } = frame.values;
-  const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(abilityWordOf(pos as RoleJob, tables.hostlessAbilityRoot, stanceVowel, ending), tables) : undefined;
+  const able = tables.hostlessAbilityRoot && pos && stanceVowel && ending ? seamGloss(abilityWordOf(pos as Pos, tables.hostlessAbilityRoot, stanceVowel, ending), tables) : undefined;
   if (!able) throw new Unrealized("missingValue", "an ability word with no letter, ability vowel or ending in the view");
   return able;
 }

@@ -14,9 +14,9 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
-import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
+import { memberSpelling, memberText } from "../forms/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 type Side = "concrete" | "abstract";
 
@@ -69,7 +69,7 @@ const OWN_STANCE_KINDS = new Set(["want", "plan", "decision"]);
 function ownStanceRoots(data: HelperData): Set<string> {
   const out = new Set<string>();
   for (const list of data.lexicon.values()) {
-    for (const s of list) if (s.tier === "overlay" && s.pos === roleCode(ROLE.stance) && s.overlayKind && OWN_STANCE_KINDS.has(s.overlayKind)) out.add(s.form.slice(0, -1));
+    for (const s of list) if (s.tier === "overlay" && s.pos === memberText("form.roleLetter", ROLE.stance) && s.overlayKind && OWN_STANCE_KINDS.has(s.overlayKind)) out.add(s.form.slice(0, -1));
   }
   return out;
 }
@@ -97,7 +97,7 @@ function missingHolders(tree: unknown, data: HelperData, analysis: Analysis): st
   return bodies.flatMap((body) => {
     const words = wordNodes(body);
     if (words.some((w) => w.family.kind === "x" && w.family.xFamily === "holder")) return [];
-    const bare = words.find((w) => (w.family.kind === "content" && w.raw.startsWith(roleCode(ROLE.stance)) && w.family.roots?.length === 1 && stances.has(w.family.roots[0]!)) || (w.family.kind === "x" && w.family.xFamily === "sake"));
+    const bare = words.find((w) => (w.family.kind === "content" && w.raw.startsWith(memberText("form.roleLetter", ROLE.stance)) && w.family.roots?.length === 1 && stances.has(w.family.roots[0]!)) || (w.family.kind === "x" && w.family.xFamily === "sake"));
     return bare ? [bare.raw] : [];
   });
 }
@@ -225,7 +225,7 @@ export function readsOrNoParse(draft: string, tables: ClassifyTables, context: P
 }
 
 /** A side's ending as a learner reads it: `-l` on the concrete sense, `-m` on the abstract one. */
-const sideEnding = (side: Side): string => `-${endingSpelling(side === "concrete" ? ENDING.concrete : ENDING.abstract, defaultFormInventory())}`; // default inventory: the tree's spelling, as a learner reads it
+const sideEnding = (side: Side): string => `-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", side === "concrete" ? ENDING.concrete : ENDING.abstract, defaultFormInventory())}`; // default inventory: the tree's spelling, as a learner reads it
 
 /** An alias draft: `-l` on the concrete sense ← *lucky*: a search word for this root; check the sense */
 function wordLine(w: WordSense, width: number): string {

@@ -5,7 +5,7 @@
 // by its job (`concrete`), which the sheet heads with the tree's spelling (`-l`).
 import { stripFormTags } from "../forms/form-tag.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { endingSpelling, isEnding } from "../parse/ending-jobs.js";
+import { isMemberJob, memberSpelling } from "../forms/set-jobs.js";
 import { cells, spans, tables } from "../lint/cheat-sheet-tables.js";
 
 /** A place on the sheet. String fields may hold `{question}`, filled from the writer's answers. */
@@ -75,7 +75,7 @@ function headerEnglish(header: string): string {
 /** A filled ref value as the sheet writes it: an ending's job (`concrete`) as its tag, the tree's spelling (`-l`); any other value as it is. */
 function sheetText(value: string): string {
   // default inventory: the tree's spelling, as the cheat sheet shows it
-  return isEnding(value) ? `-${endingSpelling(value, defaultFormInventory())}` : value;
+  return isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", value) ? `-${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", value, defaultFormInventory())}` : value;
 }
 
 function fill(value: string, answers: Readonly<Record<string, string>>): string {

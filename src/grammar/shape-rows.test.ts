@@ -1,5 +1,5 @@
 // The shape rows' checks (grammar-tables.md#shape-rows): the rows check (check-shape-rows.ts) on fixtures and on the
-// rows, and the rows laid over the grammar of src/parse/word.peggy generated from them: the strings drawn from the rows
+// rows, and the rows laid over the grammar of src/forms/word.peggy generated from them: the strings drawn from the rows
 // (src/parse/shape-draw.ts) reach every row, and each string drawn from a row that the rows lay in their priorities'
 // order parses with the row's rule as the start rule. A rule of the rows that the grammar writes inline (`PlainRoot`,
 // `CitedCompound`) is checked through its parents, which name it, and by the rule its row names.
@@ -11,8 +11,8 @@ import peggy from "peggy";
 
 import { defaultFormInventory } from "../forms/inventory.js";
 import { drawShapeRows, unreachedRows } from "../parse/shape-draw.js";
-import { wordGrammarFor } from "../parse/word-grammar.js";
-import { matchWordShape, ruleOf } from "../parse/word-shape.js";
+import { wordGrammarFor } from "../forms/word-grammar.js";
+import { matchWordShape, ruleOf } from "../forms/word-shape.js";
 import { checkShapeRows } from "./check-shape-rows.js";
 import { grammar } from "./shape-rows.js";
 import type { ShapePart, ShapeRow, WordShape } from "./types.js";
@@ -43,7 +43,7 @@ describe("the shape rows check", () => {
   });
 
   it("fails an id that is no <rule>.<n>, a rule's rows apart or out of number, and priorities against the rows' order", () => {
-    assert.deepEqual(findings([glyphs("R", [["a"]])]), ["R: a shape row's id is <rule>.<n>: the rule of src/parse/word.peggy, then the row's place among its rows from 1"]);
+    assert.deepEqual(findings([glyphs("R", [["a"]])]), ["R: a shape row's id is <rule>.<n>: the rule of src/forms/word.peggy, then the row's place among its rows from 1"]);
     assert.deepEqual(findings([glyphs("R.1", [["a"]]), glyphs("S.1", [["b"]]), glyphs("R.2", [["c"]])]), ["R.2: the rows of R stand apart: a rule's rows stand together, in its order"]);
     assert.deepEqual(findings([glyphs("R.2", [["a"]])]), ["R.2: row 1 of R is R.1: a rule's rows are numbered from 1 in their order"]);
     assert.deepEqual(findings([glyphs("R.1", [["a"]], 1), glyphs("R.2", [["b"]]), glyphs("R.3", [["c"]], 2)]), ["R.3: priority 2 comes after R.1's 1: a rule's rows stand in their priorities' order, the higher first"]);

@@ -7,9 +7,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { isTopicCompound, isTopicSpan, linkerEnglish } from "./linkers.js";
 import { actWord } from "./series.js";
 import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWord, LeftEdge } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
 function hasVerb(units: Unit[]): boolean {

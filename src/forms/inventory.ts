@@ -8,7 +8,7 @@
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
-import { asSetForms, asSpelling, coded, type Code, type Coded, type SetCodes, type SetForms, type Spelling } from "./spelling.js";
+import { asCodeText, asSetForms, asSpelling, codeNamed, namedBy, type Code, type CodeText, type SetCodes, type SetForms, type Spelling } from "./spelling.js";
 import { FORM_TABLES, formsByJob } from "./tables.js";
 
 export type { SetForms } from "./spelling.js";
@@ -91,38 +91,84 @@ export function perInventory<T>(build: (inventory: FormInventory) => T): (invent
   };
 }
 
-/** The inventory a code is read against: the default one, which spells every job as its code, its members typed as codes. */
-type CodeInventory = Coded<FormInventory>;
-
-const codeInventory = (): CodeInventory => coded(defaultFormInventory());
-
-/** Whether the code inventory holds a set. */
+/** Whether a set has codes: the default inventory holds it. */
 export function holdsCodes(set: string): boolean {
-  return Object.hasOwn(codeInventory().sets, set);
+  return Object.hasOwn(defaultFormInventory().sets, set);
 }
 
-/** A set's codes by job, in the set's order; throws on a set the code inventory does not hold. */
+const CODES_BY_JOB = new Map<string, SetCodes>();
+
+/**
+ * A set's codes by job, in the set's order; throws on a set the default inventory does not hold. A member that names
+ * another set's (`same`) has that member's code, so a series is one code whichever series set gives it; one that cuts
+ * letters off it has a code of its own.
+ */
 export function codesByJob(set: string): SetCodes {
-  return coded(membersByJob(defaultFormInventory(), set));
+  let codes = CODES_BY_JOB.get(set);
+  if (!codes) {
+    const inventory = defaultFormInventory();
+    codes = Object.fromEntries(
+      Object.keys(membersByJob(inventory, set)).map((job) => {
+        const root = spellingRoot(inventory, set, job);
+        return [job, root.start || root.end ? codeNamed(set, job) : codeNamed(root.set, root.job)];
+      }),
+    );
+    CODES_BY_JOB.set(set, codes);
+  }
+  return codes;
+}
+
+const CODES_IN = new Map<string, ReadonlySet<Code>>();
+
+/** A set's codes, in the set's order (`codesIn("parser.RANK_SERIES").has(memberCode(set, job))`); throws on an unknown set. */
+export function codesIn(set: string): ReadonlySet<Code> {
+  let codes = CODES_IN.get(set);
+  if (!codes) CODES_IN.set(set, (codes = new Set(Object.values(codesByJob(set)))));
+  return codes;
 }
 
 /** The code of a set's job; throws on an unknown set or job. */
 export function codeOfJob(set: string, job: string): Code {
-  return coded(formOfJob(defaultFormInventory(), set, job));
+  const codes = codesByJob(set);
+  if (!Object.hasOwn(codes, job)) throw new Error(`${set} has no job ${job}`);
+  return codes[job]!;
 }
+
+const JOBS_BY_CODE = new Map<string, ReadonlyMap<Code, string>>();
 
 /** The job a set's code names, or undefined when the set has no such code; throws on an unknown set. */
 export function jobOfCodeIn(set: string, code: Code): string | undefined {
-  const jobs: ReadonlyMap<Code, string> = coded(jobsByForm(defaultFormInventory(), set));
+  let jobs = JOBS_BY_CODE.get(set);
+  if (!jobs) JOBS_BY_CODE.set(set, (jobs = new Map(Object.entries(codesByJob(set)).map(([job, its]) => [its, job]))));
   return jobs.get(code);
 }
 
+/** The default inventory's spelling of a code: for tables built on that inventory. */
+export function defaultSpelling(code: Code): Spelling {
+  const { set, job } = namedBy(code);
+  return formOfJob(defaultFormInventory(), set, job);
+}
+
+/** A code's letters as the tree spells them, as text to print or key by ({@link CodeText}); the inventory in use moves none. */
+export function codeText(code: Code): CodeText {
+  return asCodeText(defaultSpelling(code));
+}
+
 /**
- * A table built from an inventory ({@link perInventory}), built from the code inventory, its spellings typed as codes:
- * what a reader that holds a code asks (`codesOf(rankSeries).has(seriesCode(series))`).
+ * The job of the member of `set` that the tree spells `text`, or undefined when it has none; throws on an unknown set.
+ * For letters the tree's own data or a reading holds (a CSV's role letter, a row's literal, a `codeText`), never for a
+ * word's, which its inventory spells (`jobOfFormIn`).
  */
-export function codesOf<T>(table: (inventory: FormInventory) => T): Coded<T> {
-  return coded(table(defaultFormInventory()));
+export function jobOfText(set: string, text: string): string | undefined {
+  return jobOfFormIn(defaultFormInventory(), set, asSpelling(text));
+}
+
+/**
+ * A `sense` or `rootEnding` member as its set holds it, to be looked up in an inventory: its stem as written, its ending
+ * as the tree spells it (no such set's spelling moves with an ending), and any plural `-x`.
+ */
+export function heldSpelling(stem: string, ending: Code | undefined, plural = false): Spelling {
+  return asSpelling(`${stem}${ending === undefined ? "" : codeText(ending)}${plural ? "x" : ""}`);
 }
 
 const TABLE_BY_NAME: ReadonlyMap<string, FormTable> = new Map(FORM_TABLES.map((table) => [table.name, table]));

@@ -13,7 +13,7 @@ import {
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import type { NpLevel } from "../types.js";
-import { ROLE } from "../role-jobs.js";
+import { ROLE } from "../../grammar/jobs.generated.js";
 
 /**
  * Defines the verb-phrase rules on the sentence parser: verb lists and their parts, items and join closes.

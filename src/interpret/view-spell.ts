@@ -19,7 +19,7 @@ import { evidenceOf } from "./evidence.js";
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { PartyEvidence, ViewMatch } from "./view.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** The speaker's channel frame's key and member, and the `th#N` hand number's key, as `project` gives them. */
 const CHANNEL = "overlay:evidential:stance";

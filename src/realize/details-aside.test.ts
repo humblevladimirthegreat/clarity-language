@@ -1,7 +1,6 @@
 /** Asides (details-aside.ts): `POS-ASIDE[…]`, after the verb on `/th/` and on `/h/`, as their row places them. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { defaultFormInventory } from "../forms/inventory.js";
 
 import type { MeaningDetail, MeaningReading } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
@@ -17,7 +16,6 @@ const context = (clause = true): DetailContext => ({
   landmark: () => "bl-x",
   adverb: () => "h-x",
   extraNouns: [],
-  inventory: defaultFormInventory(),
   ...(clause ? { clause: (reading: MeaningReading) => `said:${reading.id}` } : {}),
 });
 const SENTENCE: MeaningReading = { id: "t/a2", frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] };

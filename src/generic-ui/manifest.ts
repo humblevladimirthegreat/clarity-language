@@ -6,7 +6,7 @@
 import { KIND_SENSES, type ResourceKind } from "../agent/permissions/act.js";
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { WrittenAs } from "./adapter.js";
 import { isNameWord } from "./values.js";
@@ -45,7 +45,7 @@ export class ManifestError extends Error {
   }
 }
 
-export const slotOf = (role: ActionRole): Slot => ("role" in role.place ? (roleCode(role.place.role) as Slot) : "place");
+export const slotOf = (role: ActionRole): Slot => ("role" in role.place ? (memberText("form.roleLetter", role.place.role) as Slot) : "place");
 
 const SLOTS = new Set<unknown>(["z", "d", "b", "place"]);
 const WRITTEN = new Set<unknown>(["handle", "string", "number"]);
@@ -73,7 +73,7 @@ function functionProblems(record: ActionRecord, binding: FunctionBinding, query:
   const slots = new Set(record.roles.map(slotOf));
   const taken = new Set(Object.values(binding.params).map((p) => p.from));
   // What a query is asked for comes back from the tool, so no parameter has to take it.
-  const asked = new Set(query ? record.yields.flatMap(({ question, blanks }) => CLAIM_ROLES.filter((r) => blanks.length === 1 && question.claim.roles[r] === blanks[0]).map((r) => roleCode(r) as Slot)) : []);
+  const asked = new Set(query ? record.yields.flatMap(({ question, blanks }) => CLAIM_ROLES.filter((r) => blanks.length === 1 && question.claim.roles[r] === blanks[0]).map((r) => memberText("form.roleLetter", r) as Slot)) : []);
   const letter = (slot: Slot): string => (slot === "place" ? "the place" : `/${slot}/`);
   for (const [param, p] of Object.entries(binding.params)) if (!slots.has(p.from)) out.push(`${name}: the parameter ${param} takes ${letter(p.from)}, which no call gives`);
   for (const slot of slots) if (slot !== "z" && !taken.has(slot) && !asked.has(slot)) out.push(`${name}: no parameter takes the call's ${letter(slot)}`);

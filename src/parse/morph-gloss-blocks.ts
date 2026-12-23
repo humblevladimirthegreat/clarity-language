@@ -1,11 +1,11 @@
 /** Markdown block extraction and comparison of morph lines ([glosses.md](../../docs/meta/glosses.md)). */
 
 import { type ClassifyTables } from "./classify.js";
-import { WordParseError } from "./word.js";
+import { WordParseError } from "../forms/word.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { type CompareMorphGlossResult, type ExampleBlockPair, type TeachBlock } from "./morph-gloss-tables.js";
 import { isParseRejection } from "./try-parse.js";
-import { frontPattern, leafLabel } from "./leaf-front.js";
+import { frontPattern, leafLabel } from "../forms/leaf-front.js";
 
 /** A value built on first use: a pattern that names the fronts' codes reads the inventory, never at import. */
 function once<T>(build: () => T): () => T {

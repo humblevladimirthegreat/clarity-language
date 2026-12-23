@@ -15,14 +15,14 @@
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
-import type { Ending, LexWord } from "../parse/types.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
+import type { LexWord, Series } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
 export { throughAntecedent };
 
@@ -151,7 +151,7 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
 function pointerFits(pointer: Detail, plain: Detail): boolean {
   const root = pointer.values["root"];
   if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== ENDING.concrete || !root || plain.values["root"] !== root) return false;
-  return plainWords(pointer).slice(0, -1) === plainWords(plain).slice(0, -1);
+  return sameButEnding(plainWords(pointer), plainWords(plain));
 }
 
 /**
@@ -161,13 +161,9 @@ function pointerFits(pointer: Detail, plain: Detail): boolean {
  * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word.
  */
 export function plainWords(d: Detail): string {
-  const raw = raws(d.words);
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
-  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
-  const value = d.values["ending"];
-  const ending = value === undefined ? "" : endingCode(value as Ending);
-  const built = `x${f.values["stanceVowel"] ?? ""}${ending}`;
-  return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
+  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raws(d.words);
+  return withoutBuiltVowel(d.words, f.values["stanceVowel"] ?? "");
 }
 
 /** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */
@@ -567,7 +563,7 @@ function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: str
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
-      if (other ? !termMatch(term, other, state, `${prefix}${roleCode(letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
+      if (other ? !termMatch(term, other, state, `${prefix}${memberText("form.roleLetter", letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
     }
     const predicateOk = query.predicate.every((term, i) =>
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
@@ -592,7 +588,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
       const other = island.claim.roles[letter];
       if (!other) continue;
       const ok = tryIn(state, () => {
-        if (!termMatch(query, other, state, `${prefix}${roleCode(letter)}`)) return false;
+        if (!termMatch(query, other, state, `${prefix}${memberText("form.roleLetter", letter)}`)) return false;
         state.islands.push(island);
         state.undo.push(() => state.islands.pop());
         return true;
@@ -761,7 +757,7 @@ export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   for (const list of reading.stanceLists ?? []) {
     const value = list.values["series"];
     invariant(value !== undefined, () => `stance list \`${list.key}\` has no join series`);
-    invariant(isSeries(value), () => `stance list with unknown join series \`${value}\``);
+    invariant(isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", value), () => `stance list with unknown join series \`${value}\``);
     const series = value;
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";

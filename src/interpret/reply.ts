@@ -13,11 +13,12 @@ import { namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { heldCorpusParse } from "../parse/corpus-parse.js";
-import { GlossSpellError } from "../parse/gloss-assemble.js";
+import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { memberSpelling } from "../parse/set-jobs.js";
+import { specialPronoun } from "../parse/morph-gloss-tables.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
@@ -25,8 +26,9 @@ import type { ParseResult } from "../parse/types.js";
 import type { BlankSite } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
-import { ROLE, roleCode, roleSpelling } from "../parse/role-jobs.js";
-import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../parse/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
+import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../forms/leaf-front.js";
 
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };
@@ -125,8 +127,8 @@ export const yesDraft = (): Draft => ({ gloss: frontLeaf(ROLE.act, "yes"), engli
 export const noDraft = (): Draft => ({ gloss: frontLeaf(ROLE.act, "no"), english: "No." });
 
 /** *I don't know* (evidentiality.md#source): the speaker pronoun, knowledge, denied. */
-export function cannotSayDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${speakerLeaf(tables)} | [${frontLeaf(ROLE.verb, "knowledge")} | ${deniedVerb()}]`, english: "I can't say." };
+export function cannotSayDraft(): Draft {
+  return { gloss: `${speakerLeaf()} | [${frontLeaf(ROLE.verb, "knowledge")} | ${deniedVerb()}]`, english: "I can't say." };
 }
 
 /**
@@ -141,7 +143,7 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
   const leaves = roles.flatMap((role) => {
     if (role === ROLE.subject) return [];
     const term = step.claim.roles[role];
-    const leaf = term ? answerLeaf(term, roleCode(role), tables) : undefined;
+    const leaf = term ? answerLeaf(term, memberText("form.roleLetter", role), tables) : undefined;
     if (!leaf) return [];
     // A common noun takes *the* (*I didn't open the box*); a pronoun or a named thing stays bare.
     const end = throughAntecedent(term!);
@@ -149,7 +151,7 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
   });
   const english = [leafLabel(verbLeaf), ...leaves.map((l) => l.english)].join(" ");
   return {
-    gloss: [speakerLeaf(tables), `[${verbLeaf} | ${deniedVerb()}]`, ...leaves.map((l) => l.leaf)].join(" | "),
+    gloss: [speakerLeaf(), `[${verbLeaf} | ${deniedVerb()}]`, ...leaves.map((l) => l.leaf)].join(" | "),
     english: `I didn't ${english}.`,
   };
 }
@@ -159,18 +161,18 @@ export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tab
  * with *stop*. *I stop the loop*: an order was about to fire again on the same referents in one turn; the reply names
  * the orders in the cycle by key, in `because`.
  */
-export function standingLoopDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${speakerLeaf(tables)} | ${frontLeaf(ROLE.object, "recurrence")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop the loop." };
+export function standingLoopDraft(): Draft {
+  return { gloss: `${speakerLeaf()} | ${frontLeaf(ROLE.object, "recurrence")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop the loop." };
 }
 
 /** *I stop at the limit*: the turn's standing orders fired as often as one turn allows (`MAX_FIRINGS`), a cutoff, not a loop. */
-export function firingCapDraft(tables: ClassifyTables): Draft {
-  return { gloss: `${speakerLeaf(tables)} | ${frontLeaf(ROLE.extraNoun, "boundary")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop at the limit." };
+export function firingCapDraft(): Draft {
+  return { gloss: `${speakerLeaf()} | ${frontLeaf(ROLE.extraNoun, "boundary")} | ${frontLeaf(ROLE.verb, "stop")}`, english: "I stop at the limit." };
 }
 
 /** A cascade's stop as a reply, naming `orders` by key; when its draft does not spell, the English alone, with no line. */
 export function cascadeStopReply(shape: "standingLoop" | "firingCap", orders: readonly string[], tables: ClassifyTables): Reply {
-  const draft = shape === "standingLoop" ? standingLoopDraft(tables) : firingCapDraft(tables);
+  const draft = shape === "standingLoop" ? standingLoopDraft() : firingCapDraft();
   return { ...(firstReply(shape, [draft], tables) ?? { shape, english: draft.english }), because: [...orders] };
 }
 
@@ -217,9 +219,8 @@ export function giveUpReply(readings: readonly string[]): Reply {
   return { shape: "giveUp", english, because: [...readings] };
 }
 
-/** The speaker pronoun as the subject (`zuwen`, as the tables spell it), glossed, for a reply's own *I*. */
-const speakerLeaf = (tables: ClassifyTables): string =>
-  leafOf(`${roleSpelling(ROLE.subject, tables.inventory)}${memberSpelling("closed.pronoun", "speaker", tables.inventory)}`, tables);
+/** The speaker pronoun as the subject (`zuwen`), glossed, for a reply's own *I*. */
+const speakerLeaf = (): string => frontLeaf(ROLE.subject, specialPronoun()[pronounRoot("speaker")]!);
 
 /** The verb denial of a reply (`v-not`). */
 const deniedVerb = (): string => frontLeaf(ROLE.verb, "not");
@@ -275,7 +276,7 @@ export function answerLeaf(term: Term, at: string, tables: ClassifyTables, place
   const t = end.kind === "pronoun" && end.sort === "generic" ? thing(end.word) : end;
   if (t.kind !== "thing" && t.kind !== "speaker" && t.kind !== "listener" && t.kind !== "we") return undefined;
   const word = t.kind === "thing" ? t.head : t.word;
-  const leaf = atRole(morphGlossFor(word, tables), place ? roleCode(ROLE.extraNoun) : at);
+  const leaf = atRole(morphGlossFor(word, tables), place ? memberText("form.roleLetter", ROLE.extraNoun) : at);
   const english = t.kind === "speaker" ? "me" : t.kind === "listener" ? "you" : t.kind === "we" ? "us" : t.kind === "thing" && t.named ? namedEnglish(t.root) : leafLabel(leaf).replace(/^←/, "");
   return place ? placeLeaf({ leaf, english }, place) : { leaf, english };
 }
@@ -299,7 +300,7 @@ export function fillFragmentDrafts(answers: readonly { leaf: string; english: st
 export function fillAnswerReply(answer: { verdict: string; fillers: readonly { at: readonly string[]; term: readonly string[] }[] }, tables: ClassifyTables): Reply | undefined {
   if (answer.verdict === "yes") return firstReply("yes", [yesDraft()], tables);
   if (answer.verdict === "no") return firstReply("no", [noDraft()], tables);
-  if (answer.verdict === "unknown") return firstReply("cannotSay", [cannotSayDraft(tables)], tables);
+  if (answer.verdict === "unknown") return firstReply("cannotSay", [cannotSayDraft()], tables);
   if (answer.verdict !== "filled") return undefined;
   const leaves: { leaf: string; english: string }[] = [];
   for (const f of answer.fillers) {

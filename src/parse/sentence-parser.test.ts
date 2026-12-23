@@ -3,11 +3,11 @@ import { describe, it } from "node:test";
 
 import { parseSentenceTokens } from "./sentence-parser.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { tokenizeUtterance, tokensFromLexWords, punctToken } from "./tokenize.js";
+import { tokenizeUtterance, tokensFromLexWords, punctToken } from "../forms/tokenize.js";
 import { classify } from "./classify.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 
@@ -18,7 +18,7 @@ function tokens(text: string) {
 describe("sentence-parser synthetic", () => {
   it("parses a lone subject-verb from classified words plus period", () => {
     const words = ["zazozon", "vuwalal"].map((w) => classify(parseWord(w), tables));
-    const stream = [...tokensFromLexWords(words, tables.inventory), punctToken("period")];
+    const stream = [...tokensFromLexWords(words), punctToken("period")];
     const result = parseSentenceTokens(stream, tables);
     assert.equal(result.utterances[0]!.bodies[0]!.clause.units.length, 2);
   });

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 // The entry file loads first, before its consumer, so a load-time read across the cycle fails here.
 import { pronounWordLeaf, SPECIAL_TERMS } from "./terms-special.js";
-import { built, frontParts, memberParts } from "../forms/built.js";
+import { built, frontParts, textParts } from "../forms/built.js";
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -16,7 +16,7 @@ import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
 import { wordLeaf } from "./words.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();
@@ -63,6 +63,6 @@ describe("realizer: the discourse special term entry", () => {
     const [speaker, listener] = [formOfJob(tables.inventory, "closed.pronoun", "speaker"), formOfJob(tables.inventory, "closed.pronoun", "listener")];
     const traded: ClassifyTables = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.pronoun", spellingMoves([[speaker, listener], [listener, speaker]]), "speaker and listener traded") };
     assert.equal(pronounWordLeaf(ROLE.subject, "speaker", traded), "z-speaker");
-    assert.equal(wordLeaf(built(frontParts(ROLE.subject), memberParts(speaker)), traded), "z-speaker");
+    assert.equal(wordLeaf(built(frontParts(ROLE.subject), textParts(speaker)), traded), "z-speaker");
   });
 });

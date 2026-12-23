@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { memberCode } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { OverlayPhasalJob } from "./sets.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, badPlaceholders, checkGrammarFiles, checkTableRows, checkTraitRows, coverage, missesLexicon, normalizeQuote, rejectionStatuses, sectionQuoteText, wordFailure, type CoverageRegistries } from "./check.js";
@@ -263,7 +263,7 @@ describe("grammar row statuses", () => {
         { name: "ROOT", root: true },
         { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
       ],
-      fields: { pos: { code: "PoS" }, ending: { job: "ending" }, kind: { constant: "number" } },
+      fields: { pos: { text: "PoS" }, ending: { job: "ending" }, kind: { constant: "number" } },
       priority: 1,
     };
     const bad: WordShape = {
@@ -279,7 +279,7 @@ describe("grammar row statuses", () => {
         { check: "numericBodyOk", of: ["other", "later"] },
         { name: "later", glyph: ["x"] },
       ],
-      fields: { pos: { code: "PoS" }, lost: { present: "none" }, computed: { fn: "noFn", of: ["PoS"] }, twin: { carried: "PoS", from: "form.none" } },
+      fields: { pos: { text: "PoS" }, lost: { present: "none" }, computed: { fn: "noFn", of: ["PoS"] }, twin: { carried: "PoS", from: "form.none" } },
       inherit: ["missing"],
     };
     // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.
@@ -513,7 +513,7 @@ describe("grammar row shared-table traits", () => {
     ...base,
     id: `overlay.${member}.adverb`,
     slots: [{ roles: ["adverb"], set: "overlay.phasal", root: member }],
-    accept: [`h${memberCode("overlay.phasal", member)} zazozon.`],
+    accept: [`h${memberText("overlay.phasal", member)} zazozon.`],
     ...extra,
   });
 

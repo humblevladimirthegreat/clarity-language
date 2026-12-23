@@ -12,8 +12,7 @@ import { thing, type Here } from "./read-context.js";
 import { firstResumed } from "./read-resumed-frame.js";
 import type { Reading, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 
 const NOUN_LETTERS: ReadonlySet<Pos | undefined> = new Set<Pos | undefined>([ROLE.subject, ROLE.object, ROLE.extraNoun]);

@@ -130,7 +130,7 @@ export const WARNINGS = [
   },
   {
     id: "parser-with-grammar",
-    applies: (path) => path.startsWith("src/parse/"),
+    applies: (path) => path.startsWith("src/parse/") || path.startsWith("src/forms/word"),
     text:
       "parser-with-grammar: a parser change lands with the grammar-doc edit that teaches it, plus `docs/meta/unassigned-reserved.md` for a newly " +
       "rejected spelling and `docs/meta/design-decisions.md` when it has a reason beyond *no reading yet*. A new construction's grammar row states " +
@@ -138,7 +138,7 @@ export const WARNINGS = [
   },
   {
     id: "browser-entries",
-    applies: (path) => path.startsWith("src/parse/") || path.startsWith("src/interpret/"),
+    applies: (path) => path.startsWith("src/parse/") || path.startsWith("src/forms/") || path.startsWith("src/interpret/"),
     text:
       "browser-entries: the site bundles `src/parse/browser.ts`, `src/interpret/browser.ts` and the other browser entries: nothing they reach may " +
       "import `node:*` or `src/repo-paths.ts`, so data comes in through the tables, never a `load*()` helper (`docs/meta/code-layout.md#browser-entries`).",

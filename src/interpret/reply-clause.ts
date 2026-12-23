@@ -36,9 +36,7 @@ import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
 import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
 export type Carried = { from: ReadingId; parts: ReadonlySet<object> };
@@ -382,7 +380,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       // A claim with no verb: the reply denies its predicate, with a join word the reply never said (the splice).
       if (verb?.kind !== "vp" || !vul.join) return undefined;
       build.puts.set(verb, { ...verb, coord: denied(build, verb.coord, vul.join) });
-    } else if (kind === "shortReply" && userReply(reply, ctx.options.tables)) {
+    } else if (kind === "shortReply" && userReply(reply)) {
       const [hook, noun, ...more] = units;
       const slots = nodesWhere(src, (node): node is { units: Unit[] } => Array.isArray((node as { units?: unknown }).units)).flatMap((list) =>
         list.units.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list.units[i + 1]?.kind === "np" ? [{ hook: unit, noun: list.units[i + 1]! }] : [])),

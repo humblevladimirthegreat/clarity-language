@@ -10,7 +10,7 @@ The realizer's import allowlist (`REALIZE_IMPORTS` in `src/realize/meaning.test.
 
 - `src/parse/ending-jobs.ts` (`22bbb1f94`, `forms-fixed-codes`);
 - `src/parse/series-jobs.ts` (`ce191116c`, `forms-job-series`);
-- `src/parse/set-jobs.ts` (`0a7d4c1c2`, `forms-job-closed-sets`);
+- `src/forms/set-jobs.ts` (`0a7d4c1c2`, `forms-job-closed-sets`);
 - `src/parse/role-jobs.ts` (`forms-job-role-letters-words` C3: `ROLE`, `roleCode`, `roleOfCodeIn`).
 
 Each entry also lists the exported names one by one, so a lookup the realizer starts to use fails the test until the entry grows.

@@ -5,7 +5,7 @@ import type { WordShape } from "../grammar/types.js";
 import { describeError, reportInput } from "./cli-report.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { describeShape, type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
+import { describeShape, type WordShapeRow, withWordShapeRows } from "../forms/word-shape-rows.js";
 
 const plain = { checkAmbiguity: false, constructions: false, checkLexicon: false };
 /** An error line up to its message, which the word grammar or the rejection's row words. */

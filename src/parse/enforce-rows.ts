@@ -3,6 +3,7 @@
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
+import { writtenBeside } from "../forms/word-reads.js";
 import { expandFiles } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -15,10 +16,10 @@ import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
 import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
-import { likelihoodOutOfRange } from "./number-body.js";
-import { ENDING } from "./ending-jobs.js";
+import { likelihoodOutOfRange } from "../forms/number-body.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ROLE, roleSpelling } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -310,7 +311,7 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
   if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables, pair.amountOn))) return;
-  if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
+  if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? writtenBeside(placed.word, placed.after));
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
@@ -576,7 +577,7 @@ export function unitRole(unit: Unit): Pos | undefined {
 }
 
 /** The roles a count's error names, as the page spells them (`z + d`). */
-const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => roleSpelling(role, defaultFormInventory())).join(" + "); // default inventory: the tree's spelling, as the error shows it
+const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => memberSpelling("form.roleLetter", role, defaultFormInventory())).join(" + "); // default inventory: the tree's spelling, as the error shows it
 
 /**
  * What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more
@@ -731,7 +732,7 @@ export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; aft
 const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord, tables: ClassifyTables) => boolean }> = {
   letter: { has: (word) => !!word.pos, same: (a, b) => a.pos === b.pos },
   // A non-number end pairs with any number (parser.SPAN_ENDPOINT_KIND).
-  endpointKind: { has: () => true, same: (a, b, tables) => !mixedSpanEnds(a, b, tables.inventory) },
+  endpointKind: { has: () => true, same: (a, b) => !mixedSpanEnds(a, b) },
 };
 
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */

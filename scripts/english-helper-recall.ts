@@ -87,7 +87,7 @@ import { practiceItems } from "../src/lint/practice-items.js";
 import { docExamples, examplePair, loadPromptContext, tableExamples } from "../src/parse/llm-examples.js";
 import { constructionRegistry } from "../src/grammar/registry.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
-import { ENDING } from "../src/parse/ending-jobs.js";
+import { ENDING } from "../src/grammar/jobs.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/build-output.ts";
 import { holdRecallLock } from "./lib/heavy-lock.mjs";

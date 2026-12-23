@@ -162,7 +162,7 @@ if (stray.length) {
   console.log(line);
 }
 
-const grammar = join(root, "src", "parse", "word.peggy");
+const grammar = join(root, "src", "forms", "word.peggy");
 const generated = join(root, "src", "generated", "word-parser.js");
 if (mtime(generated) < mtime(grammar)) {
   await step("generate:word", "npm", ["run", "-s", "generate:word"]);

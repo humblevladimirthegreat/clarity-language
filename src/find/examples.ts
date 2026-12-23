@@ -8,7 +8,7 @@ import { wordConstructions } from "../parse/construction-trace.js";
 import { corpusParse } from "../parse/corpus-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { fillSelf, hasSelfSlot } from "../learner-name.js";
 import { classifyAgebenSpan, walkAgebenSpans } from "../lint/ageben-docs.js";
 import { isAgebenLintCandidate, peelLintChunk } from "../lint/ageben-words.js";

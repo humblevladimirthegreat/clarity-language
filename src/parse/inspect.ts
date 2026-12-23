@@ -12,34 +12,23 @@ import type { WordBrackets } from "./gloss-structure.js";
 import { visitResult, type Visitor } from "./ast-walk.js";
 import { parseWithTables } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import type {
-  AnaphorBind,
-  Ending,
-  LexWord,
-  MorphWordFamily,
-  ParseResult,
-  Pos,
-  PunctKind,
-  SharedRecord,
-  SharedRole,
-} from "./types.js";
-import { scanChunks } from "./span-scan.js";
-import { parseWord, WordParseError } from "./word.js";
-import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
+import { firstMemberText, memberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import type { AnaphorBind, Ending, LexWord, MorphWordFamily, ParseResult, Pos, PunctKind, Series, SharedRecord, SharedRole } from "./types.js";
+import { scanChunks } from "../forms/span-scan.js";
+import { parseWord, WordParseError } from "../forms/word.js";
+import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "../forms/word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 import { shownExpected } from "./expected-list.js";
-import { ENDING, endingJob, endingSpelling, type EndingJob } from "./ending-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { seriesSpelling, type Series } from "./series-jobs.js";
-import { extraNounCode, hookCode } from "./hook-members.js";
-import { roleSpelling } from "./role-jobs.js";
-import { frontOf, frontSpelling } from "./leaf-front.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
+import { frontOf, frontSpelling } from "../forms/leaf-front.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
-const spellSeries = (series: Series): string => seriesSpelling(series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+const spellSeries = (series: Series): string => memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
 /** A role and an ending as a word card shows them. */
-const shownRole = (role: Pos): string => roleSpelling(role, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
-const shownEnding = (ending: Ending): string => endingSpelling(ending, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+const shownRole = (role: Pos): string => memberSpelling("form.roleLetter", role, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
+const shownEnding = (ending: Ending): string => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it
 
 /** Why a word failed to parse: the message, with the word-shape row when one matches. */
 export type InspectError = {
@@ -144,7 +133,7 @@ const PUNCT: Record<string, PunctKind> = {
   "!": "bang",
 };
 
-const ENDING_SENSE: Record<EndingJob, string> = {
+const ENDING_SENSE: Record<Ending, string> = {
   concrete: "exact",
   abstract: "abstract",
   named: "named",
@@ -156,7 +145,7 @@ const ENDING_SENSE: Record<EndingJob, string> = {
   standInBack: "stand-in backward",
 };
 
-const JOIN_ENDING_SENSE: Record<EndingJob, string> = {
+const JOIN_ENDING_SENSE: Record<Ending, string> = {
   concrete: "closed",
   abstract: "open",
   named: "named",
@@ -187,9 +176,9 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
     if (ending === ENDING.standInOpen) return "stand-in open";
     return shownEnding(ending);
   }
-  if (word?.reading === "join") return JOIN_ENDING_SENSE[endingJob(ending)];
+  if (word?.reading === "join") return JOIN_ENDING_SENSE[memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending)];
   if (word?.reading === "number") {
-    const number: Record<EndingJob, string> = {
+    const number: Record<Ending, string> = {
       concrete: "exact",
       abstract: "fuzzy",
       named: "named",
@@ -200,10 +189,10 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
       standInNamed: "stand-in lexicalized",
       standInBack: "stand-in backward",
     };
-    return number[endingJob(ending)];
+    return number[memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending)];
   }
   if (word?.reading === "ordinary" || word?.reading === "unknown") {
-    const content: Record<EndingJob, string> = {
+    const content: Record<Ending, string> = {
       concrete: "concrete",
       abstract: "abstract",
       named: "named",
@@ -214,9 +203,9 @@ export function endingSense(ending: Ending | undefined, word?: LexWord): string 
       standInNamed: "stand-in lexicalized",
       standInBack: "stand-in backward",
     };
-    return content[endingJob(ending)];
+    return content[memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending)];
   }
-  return ENDING_SENSE[endingJob(ending)];
+  return ENDING_SENSE[memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending)];
 }
 
 /**
@@ -302,17 +291,17 @@ function familyChips(family: MorphWordFamily): string[] {
       if (family.rightRoots?.length) chips.push(`right ${family.rightRoots.join("+")}`);
       if (family.reachVowel) chips.push(`reach ${family.reachVowel}`);
       if (family.part) chips.push(`part ${shownRole(family.part)}`);
-      if (family.hook) chips.push(`hook ${extraNounCode(family.hook)}`);
+      if (family.hook) chips.push(`hook ${memberText("parser.HOOK_EXTRA_NOUN", family.hook)}`);
       if (family.stanceVowel) chips.push(`stance ${family.stanceVowel}`);
       if (family.numberStem) chips.push(`num ${family.numberStem.marker}${family.approx ? " mx" : ""}`);
       return chips;
     }
     case "hook":
-      return [`hook ${hookCode(family.members)}`];
+      return [`hook ${firstMemberText(HOOK_MEMBER_SETS, family.members)}`];
     case "hookCompound":
-      return [`hook-compound ${extraNounCode(family.hook)}`, `stem ${family.leftRoot}`];
+      return [`hook-compound ${memberText("parser.HOOK_EXTRA_NOUN", family.hook)}`, `stem ${family.leftRoot}`];
     case "joinMarker":
-      return family.hook ? [`hook ${hookCode(family.hook)}`, `join ${spellSeries(family.series)}`] : [`join ${spellSeries(family.series)}`];
+      return family.hook ? [`hook ${firstMemberText(HOOK_MEMBER_SETS, family.hook)}`, `join ${spellSeries(family.series)}`] : [`join ${spellSeries(family.series)}`];
     case "writingSpan": {
       const marks = family.marks.length ? family.marks.join("") : "";
       return [`writing ${family.bracket}${marks}`];
@@ -348,7 +337,7 @@ export function chipsFor(word: LexWord): string[] {
   } else {
     chips.push(...familyChips(word.family));
   }
-  if (word.hookCompound) chips.push(`hook ${extraNounCode(word.hookCompound.hook)}`);
+  if (word.hookCompound) chips.push(`hook ${memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook)}`);
   if (word.potentialCompounds?.length) chips.push("potential compound");
   chips.push(word.reading);
   return chips;
@@ -377,7 +366,7 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
   }
   if (word.hookCompound) {
     rows.push({ label: "hook compound", value: word.hookCompound.stem });
-    rows.push({ label: "fused hook", value: extraNounCode(word.hookCompound.hook) });
+    rows.push({ label: "fused hook", value: memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook) });
   }
   for (const candidate of word.potentialCompounds ?? []) {
     rows.push({
@@ -393,18 +382,18 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     }
     if (family.reachVowel) rows.push({ label: "reach", value: family.reachVowel });
     if (family.part) rows.push({ label: "part", value: shownRole(family.part) });
-    if (family.hook) rows.push({ label: "hook", value: extraNounCode(family.hook) });
+    if (family.hook) rows.push({ label: "hook", value: memberText("parser.HOOK_EXTRA_NOUN", family.hook) });
     if (family.stanceVowel) rows.push({ label: "stance", value: family.stanceVowel });
   } else if (family.kind === "number") {
     rows.push({ label: "marker", value: String(family.stem.marker) });
     if (family.stem.digitlessExp) rows.push({ label: "exponent", value: family.stem.digitlessExp });
   } else if (family.kind === "hook") {
-    rows.push({ label: "form", value: hookCode(family.members) });
+    rows.push({ label: "form", value: firstMemberText(HOOK_MEMBER_SETS, family.members) });
   } else if (family.kind === "hookCompound") {
     rows.push({ label: "left", value: family.leftRoot + family.leftEnding });
-    rows.push({ label: "fused hook", value: extraNounCode(family.hook) });
+    rows.push({ label: "fused hook", value: memberText("parser.HOOK_EXTRA_NOUN", family.hook) });
   } else if (family.kind === "joinMarker") {
-    if (family.hook) rows.push({ label: "hook", value: hookCode(family.hook) });
+    if (family.hook) rows.push({ label: "hook", value: firstMemberText(HOOK_MEMBER_SETS, family.hook) });
     rows.push({
       label: word.reading === "standIn" || word.reading === "standInNamed" ? "stand-in" : "series",
       value: spellSeries(family.series),
@@ -437,7 +426,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
   const family = word.family;
 
   if (family.kind === "joinMarker" && family.hook) {
-    return { line: `hooked join ${hookCode(family.hook)} + ${spellSeries(family.series)}`, href: "hooked-joins.html#hooked-joins" };
+    return { line: `hooked join ${firstMemberText(HOOK_MEMBER_SETS, family.hook)} + ${spellSeries(family.series)}`, href: "hooked-joins.html#hooked-joins" };
   }
   if (family.kind === "x" && family.xFamily === "sake") {
     return { line: "sakes (sake + th)", href: "sakes.html" };
@@ -464,7 +453,7 @@ export function whyFor(word: LexWord, sharedRole?: SharedRole): InspectWhy {
     return { line: "role pointer", href: "pronouns.html#role-pointers" };
   }
   if (family.kind === "x" && family.xFamily === "hookPrefix") {
-    return { line: `hook prefix ${family.hook ? extraNounCode(family.hook) : ""}`.trim(), href: "hook-compounds.html#hook-prefixes" };
+    return { line: `hook prefix ${family.hook ? memberText("parser.HOOK_EXTRA_NOUN", family.hook) : ""}`.trim(), href: "hook-compounds.html#hook-prefixes" };
   }
   if (family.kind === "writingSpan") {
     return { line: "span fence", href: "spans.html" };
@@ -574,7 +563,7 @@ function pushIndex(into: number[], index: number | undefined) {
   if (index !== undefined) into.push(index);
 }
 
-function joinLabel(joins: LexWord[], shared: Map<string, SharedRole>): string {
+function joinLabel(joins: LexWord[], shared: Map<LexWord["raw"], SharedRole>): string {
   const first = joins[0];
   const series = first?.family.kind === "joinMarker" ? spellSeries(first.family.series) : "join";
   const role = first ? shared.get(first.raw) : undefined;
@@ -590,7 +579,7 @@ type ConstructionFrame = { indices: number[]; triggers: number[]; joins: LexWord
 function constructionVisitor(
   cursor: Cursor,
   constructions: InspectConstruction[],
-  sharedRoles: Map<string, SharedRole>,
+  sharedRoles: Map<LexWord["raw"], SharedRole>,
 ): Visitor {
   const newFrame = (): ConstructionFrame => ({ indices: [], triggers: [], joins: [] });
   const stack: ConstructionFrame[] = [newFrame()];
@@ -703,7 +692,7 @@ function attachRelated(
 }
 
 function attachWhy(tokens: InspectToken[], sharedRecords: SharedRecord[]) {
-  const roleByRaw = new Map<string, SharedRole>();
+  const roleByRaw = new Map<LexWord["raw"], SharedRole>();
   for (const rec of sharedRecords) roleByRaw.set(rec.join.raw, rec.role);
 
   for (const token of tokens) {
@@ -719,7 +708,7 @@ function constructionsFromParse(
   parsed: ParseResult,
 ): InspectConstruction[] {
   const constructions: InspectConstruction[] = [];
-  const sharedRoles = new Map<string, SharedRole>();
+  const sharedRoles = new Map<LexWord["raw"], SharedRole>();
   for (const rec of parsed.resolve?.shared ?? []) sharedRoles.set(rec.join.raw, rec.role);
   visitResult(parsed, constructionVisitor(makeCursor(tokens), constructions, sharedRoles));
   return constructions;
@@ -731,7 +720,7 @@ export function inspectText(text: string, tables: ClassifyTables): InspectResult
   let allWordsOk = true;
   let wordCount = 0;
 
-  for (const { text: chunk, start: chunkStart } of scanChunks(text)) {
+  for (const { text: chunk, start: chunkStart } of scanChunks(text, tables.inventory)) {
 
     if (chunk === "{" || chunk === "}") {
       tokens.push({ kind: "island", raw: chunk, start: chunkStart, end: chunkStart + 1 });

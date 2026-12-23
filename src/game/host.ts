@@ -15,10 +15,9 @@ import { greetingDrafts, placeHook, whichDrafts } from "./generate.js";
 import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */
 export const UNMADE = "";
@@ -469,7 +468,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
         answers[site.at] = { leaf: c.gen.mention(world, where.landmark, ROLE.extraNoun, view), english: nameOf(c, where.landmark, view) };
         learn(world, world.player, id);
         noteTold(world, `told-place:${id}`);
-      } else if (site.at === roleCode(ROLE.subject) && claim.verb?.kind === "thing") {
+      } else if (site.at === memberText("form.roleLetter", ROLE.subject) && claim.verb?.kind === "thing") {
         // Who? (`zar`)
         const verb = claim.verb.root;
         const doerState = DOER_STATES[c.lex.concrete(verb)];
@@ -477,7 +476,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
           ? Object.values(world.entities).filter((e) => e.state.includes(doerState) && !e.state.includes("gone")).map((e) => e.id)
           : [...new Set(world.events.filter((e) => e.verb === verb && e.agent).map((e) => e.agent!))].reverse();
         if (doers[0]) answers[site.at] = { leaf: c.gen.mention(world, doers[0], ROLE.subject, view), english: nameOf(c, doers[0], view) };
-      } else if (site.at === roleCode(ROLE.object) && id && claim.verb?.kind === "thing") {
+      } else if (site.at === memberText("form.roleLetter", ROLE.object) && id && claim.verb?.kind === "thing") {
         // What? (`dar`)
         const verb = claim.verb.root;
         const concrete = c.lex.concrete(verb);

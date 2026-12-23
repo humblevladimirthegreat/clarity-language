@@ -1,7 +1,7 @@
 /** Resume words in a retie: how the old spellings read a word, and the stem roots a later **-r** respells with. */
 
 import { type ClassifyTables, classifiedShape } from "../parse/classify.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending, MorphWord, MorphWordFamily } from "../parse/types.js";
 import { retieCore } from "./rebuild.js";
 import type { CoreRewrite } from "./tokens.js";

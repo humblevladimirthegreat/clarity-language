@@ -1,11 +1,11 @@
 /** Leaf family: names with a greeting suffix ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part, X_SEAM, type BuiltWord } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { leafPattern, NAME_FRONTS } from "./leaf-front.js";
+import { leafPattern, NAME_FRONTS } from "../forms/leaf-front.js";
 
 /** Greeting stance label → its vowel (`minutes` → `o`), the glosser's table read backward. */
 const VOWEL_BY_STANCE = new Map(Object.entries(GREETING_STANCE).map(([vowel, label]) => [label, vowel]));

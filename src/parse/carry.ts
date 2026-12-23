@@ -35,9 +35,8 @@ import { linkerEnglish } from "./linkers.js";
 import type { ClauseScope, FrameFamily, ScopeFrame } from "./scope.js";
 import { membersWhere, type MemberProfile } from "./scope-profiles.js";
 import { actWord } from "./series.js";
-import { SERIES } from "./series-jobs.js";
+import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { BodyCarry, BodyClause, CarriedFrame, CarryKind, Clause, HUnit, LexWord, Utterance } from "./types.js";
-import { ROLE } from "./role-jobs.js";
 
 /** The scope-frame keys that start a carry, and the kind each starts. */
 const CARRY_KEYS: Readonly<Record<string, CarryKind>> = {

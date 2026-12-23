@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
-import { camelKind, collectRejectionIds, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, kindSets, OUTPUT, renderDataForms, renderIds, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
+import type { FormTable } from "../src/grammar/types.ts";
+import { camelKind, collectRejectionIds, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
 
 describe("grammar-sets", () => {
   it("names sets by source and camelCased kind, and type bases in PascalCase", () => {
@@ -83,6 +84,25 @@ describe("grammar-sets", () => {
     ]);
   });
 
+  it("renders each set's job union by name, a form.* part's written out, and a constant in its table's order", () => {
+    const tables: FormTable[] = [
+      { name: "form.side", members: [{ job: "left", form: "q" }, { job: "back", form: "w" }] },
+      { name: "parser.PLACES", members: [{ job: "near", form: "k" }] },
+    ];
+    const text = renderJobs(
+      [
+        { name: "closed.turn", members: ["yo"], jobs: ["ask"] },
+        { name: "parser.PLACES", members: ["k"], jobs: ["near"] },
+        { name: "parser.KINDS", members: ["a"], jobs: ["noTable"] },
+      ],
+      tables,
+      { SIDE: "form.side" },
+    );
+    assert.ok(text.includes('export type SetJobs = {\n  "closed.turn": ClosedTurnJob;\n  "form.side": "back" | "left";\n  "parser.PLACES": ParserPlacesJob;\n};'), text);
+    assert.ok(text.includes('export const SIDE = {\n  left: "left",\n  back: "back",\n} as const satisfies { readonly [J in SetJobs["form.side"]]: J };'), text);
+    assert.throws(() => renderJobs([], tables, { SIDE: "form.gone" }), /SIDE names form\.gone, which is no form table/);
+  });
+
   it("writes only with write, and reports staleness", () => {
     const root = mkdtempSync(join(tmpdir(), "grammar-sets-"));
     try {
@@ -104,6 +124,7 @@ describe("grammar-sets", () => {
     const { sets, errors } = await collectSets(data);
     assert.deepEqual(errors, []);
     assert.equal(readFileSync(join(import.meta.dirname, "..", OUTPUT), "utf8"), renderSets(sets));
+    assert.equal(readFileSync(join(import.meta.dirname, "..", JOBS_OUTPUT), "utf8"), renderJobs(sets));
   });
 
   it("fails a member with no job or two, a job on two members, and a job that contains its spelling", () => {
@@ -122,7 +143,7 @@ describe("grammar-sets", () => {
     const ok = tableSet({ ...table, members: [...table.members] }, data, ["yol", "z"]);
     assert.deepEqual(ok, { set: { name: "parser.T", members: ["yol", "z"], jobs: ["command", "subject"] }, errors: [] });
     assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", "yol"])).errors, ["parser.T: the table gives yol z, the parser export z yol"]);
-    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, ["parser.T: no parser export T in the sets probe"]);
+    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, []);
   });
 
   it("renders the rejection ids as a sorted union and list, and never with none", () => {

@@ -13,7 +13,7 @@ import { beforeBody, denialOf, isStatement, questionOf } from "../interpret/self
 import { rejectionOf } from "../parse/cli-report.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { corpusParse } from "../parse/corpus-parse.js";
-import { GlossSpellError } from "../parse/gloss-assemble.js";
+import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { glossFamily, type SpellMiss } from "../parse/gloss-doc-misses.js";
 import { buildGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
@@ -27,8 +27,8 @@ import { project } from "../realize/meaning.js";
 import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, type CorpusEntry } from "./corpus.js";
 import { tripEntry, type Trip } from "./round-trip.js";
 import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
 export const VARIANT_CAP = 6;
@@ -188,7 +188,7 @@ export function listMoveOf(text: string): Candidate | undefined {
 export function contextCandidates(entry: CorpusEntry, tables: ClassifyTables): Candidate[] {
   const [reading, ...more] = entry.readings;
   if (isPhrase(entry.ageben) || !reading || more.length || !isStatement(reading)) return [];
-  const denial = denialOf(entry.ageben, reading);
+  const denial = denialOf(entry.ageben, reading, tables);
   const moved = listMoveOf(entry.ageben);
   return [
     { text: questionOf(entry.ageben, reading, tables), change: "question" },

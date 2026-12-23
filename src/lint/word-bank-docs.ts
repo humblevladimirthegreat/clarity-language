@@ -6,17 +6,18 @@
  */
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import { classify, lexiconContentRoots, type ClassifyTables } from "../parse/classify.js";
-import { derivedHookGloss, hookCompoundCode, readHookCompound } from "../parse/hook-compounds.js";
+import { derivedHookGloss, hookCompoundCode, readHookCompound } from "../forms/hook-compounds.js";
 import { senseFormEnding, senseFormRoot, type OverlayKind } from "../lexicon-search.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
-import { parseWord, WordParseError } from "../parse/word.js";
+import { parseWord, WordParseError } from "../forms/word.js";
 import { lineNumberAt } from "../retie/tokens.js";
 import { fillSelf, hasSelfSlot } from "../learner-name.js";
 import { collectExamples } from "../find/examples.js";
 import { practiceRanges } from "./practice-sections.js";
 import { normalizeEnglish } from "../lexicon-published-lint.js";
 import { bankRows, practiceBank, findRootsTable, decodeEntities, isForeignPayload, foreignPayload, drillStartOf, vocabUses, bankRoots } from "./word-bank-tables.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 
 export type WordBankFinding = {
   line: number;
@@ -174,9 +175,9 @@ function allowedSenses(
 
   const senseForm =
     morph.family.kind === "content" && morph.family.roots.length === 1 && ending
-      ? morph.family.roots[0]! + endingCode(ending)
+      ? morph.family.roots[0]! + memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)
       : morph.family.kind === "joinMarker" && ending
-        ? morph.family.series + endingCode(ending)
+        ? morph.family.series + memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)
         : null;
 
   for (const row of tables.overlays.values()) {

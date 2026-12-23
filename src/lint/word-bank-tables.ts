@@ -4,7 +4,7 @@
  */
 import { type ClassifyTables, classify, lexiconContentRoots } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
-import { parseWord, WordParseError } from "../parse/word.js";
+import { parseWord, WordParseError } from "../forms/word.js";
 import type { PracticeRange } from "./practice-sections.js";
 
 const ROOTS_CAPTION_RE = /^\*\*Roots used here/;

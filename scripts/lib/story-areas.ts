@@ -45,6 +45,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
     "data/closed-words.csv",
     "data/sound-names.csv",
     "src/grammar/",
+    "src/forms/",
     "src/parse/",
     "src/grammar-check/",
     "src/retie/",

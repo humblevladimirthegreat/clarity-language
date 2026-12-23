@@ -83,7 +83,7 @@ function stageCopy(launcher: Launcher): string {
   for (const path of importClosure(`src/${launcher.name}/cli-args.ts`)) put(path);
   // A bundle that would exit 9 if it ran, older than every source; a Peggy parser older than its grammar.
   put(`dist/${launcher.name}/cli.bundle.mjs`, "process.exit(9);\n");
-  put("src/parse/word.peggy", "start = 'x'\n");
+  put("src/forms/word.peggy", "start = 'x'\n");
   put("src/generated/word-parser.js", "export {};\n");
   utimesSync(join(root, "dist", launcher.name, "cli.bundle.mjs"), OLD, OLD);
   utimesSync(join(root, "src", "generated", "word-parser.js"), OLD, OLD);

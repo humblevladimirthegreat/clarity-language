@@ -2,26 +2,15 @@
  * Leaf family: number words by the structure of their label ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)),
  * the labels `numberLabel` and `stanceNumberLabel` (morph-gloss-labels.ts) build beyond a plain count or rank.
  */
-import { built, endingPart, frontPartsOf, part, type BuiltWord } from "../forms/built.js";
-import { digitSyllables, NUMBER_ENDING } from "./gloss-numbers.js";
+import { built, endingPart, frontPartsOf, part, type BuiltPart, type BuiltWord } from "../forms/built.js";
+import { NUMBER_ENDING } from "./gloss-numbers.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { codeOfJob, formOfJob, membersByJob, perInventory, type FormInventory } from "../forms/inventory.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { plainSpokenPart, spokenPart, type WrittenNumber } from "../forms/spoken-number.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { spokenOfWritten } from "./number-marker.js";
-import { frontOfText, leafPattern, type LeafFront } from "./leaf-front.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
-
-/**
- * A code letter → its letter name in the inventory (letter-names.md#letter-names): the letter's job in `form.letter`,
- * as `form.letterName` spells it.
- */
-const letterNames = perInventory((inventory) => {
-  const out = new Map<string, string>();
-  for (const [job, name] of Object.entries(membersByJob(inventory, "form.letterName"))) out.set(codeOfJob("form.letter", job), name);
-  return out;
-});
+import { frontOfText, leafPattern, type LeafFront } from "../forms/leaf-front.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** A stance `/th/` number's label → its written number (numbers.md § Number as stance). */
 const STANCE_NUMBER: Record<string, string> = {
@@ -54,8 +43,6 @@ const NAMED_NUMBER: Record<string, string> = {
   finally: "#e",
 };
 
-type Written = { marker: string; body: string };
-
 /** A cardinal word back to its digits (`three` → `3`), zero to twelve as `cardinalEnglish` spells them. */
 const CARDINAL_DIGITS = new Map(Array.from({ length: 13 }, (_, n) => [cardinalEnglish(n), String(n)]));
 
@@ -63,7 +50,7 @@ const CARDINAL_DIGITS = new Map(Array.from({ length: 13 }, (_, n) => [cardinalEn
  * A free hyperbole's label (special-values.md#hyperbole) → its written number: the count, then the comic unit
  * (`three-gazillion` → `+3e`, `minus-three-gazillionth` → `-3e-`, `three-umpteenth-first` → `#3e-`, `1.1-gazillion` → `+1.1e`).
  */
-function hyperboleNumber(label: string): Written | undefined {
+function hyperboleNumber(label: string): WrittenNumber | undefined {
   const parts = label.match(/^(minus-)?(.+?)-(gazillion|gazillionth|umpteenth|umpteenth-first)$/);
   if (!parts) return undefined;
   const [, minus, count, unit] = parts as [string, string | undefined, string, string];
@@ -77,13 +64,13 @@ function hyperboleNumber(label: string): Written | undefined {
 /** A label body back to its written digits: the glosser's `yo` / `yu` closers are `%` / `%*`. */
 const bodyOf = (label: string): string => label.replace(/yo$/, "%").replace(/yu$/, "%*");
 
-const markerOf = (text: string): Written => {
+const markerOf = (text: string): WrittenNumber => {
   const marker = ["#-", "_-", "+-", "_#", "+", "-", "#", "_"].find((m) => text.startsWith(m))!;
   return { marker, body: text.slice(marker.length) };
 };
 
 /** The written numbers a label can name, marker and body apart. */
-function writtenNumbers(label: string, front: LeafFront | undefined): Written[] {
+function writtenNumbers(label: string, front: LeafFront | undefined): WrittenNumber[] {
   if (front === ROLE.stance) {
     const stance = STANCE_NUMBER[label];
     if (stance) return [markerOf(stance)];
@@ -124,59 +111,16 @@ function writtenNumbers(label: string, front: LeafFront | undefined): Written[] 
   return [];
 }
 
-/** A syllable of `form.numberWord` in the inventory (`decimalPoint` → `ye`). */
-const numberWord = (job: string, inventory: FormInventory): string => formOfJob(inventory, "form.numberWord", job);
-
-const spokenDigits = (digits: string, inventory: FormInventory): string =>
-  [...digits].map((digit) => (digit === "." ? numberWord("decimalPoint", inventory) : digitSyllables(inventory)[Number(digit)])).join("");
-
-/** One group spoken: a digitless exponent after its mantissa (`1e` → `bawa`), exponent digits before it (`2e1` → `wabayado`). */
-function spokenGroup(group: string, inventory: FormInventory): string | undefined {
-  const parts = group.match(/^(\d*(?:\.\d+)?)(?:e(-?)(\d*))?(%\*|%)?$/);
-  if (!parts) return undefined;
-  const [, mantissa = "", minus, exponent, percent] = parts;
-  const sign = numberWord(minus ? "exponentDown" : "exponentUp", inventory);
-  let text = spokenDigits(mantissa, inventory);
-  if (exponent) text = sign + spokenDigits(exponent, inventory) + (mantissa ? numberWord("exponentEnd", inventory) + text : "");
-  else if (minus !== undefined) text += sign;
-  return text + (percent === "%*" ? numberWord("percentagePoints", inventory) : percent ? numberWord("percent", inventory) : "");
-}
-
-/** One code field spoken: digits, the point `ye`, letter names, and `'` before a vowel (number-markers.md#letter-codes). */
-function spokenCode(field: string, inventory: FormInventory): string | undefined {
-  let text = "";
-  for (let i = 0; i < field.length; i++) {
-    const ch = field.startsWith("th", i) ? "th" : field[i]!;
-    i += ch.length - 1;
-    const syllable =
-      ch === "." ? numberWord("decimalPoint", inventory)
-      : /\d/.test(ch) ? digitSyllables(inventory)[Number(ch)]
-      : (letterNames(inventory).get(ch) ?? (/^[uaoe]$/.test(ch) ? `'${ch}` : undefined));
-    if (syllable === undefined) return undefined;
-    text += syllable;
-  }
-  return text;
-}
-
-/** A written number as spoken, without role letter or ending; groups take the spoken comma `the` (digitless-exponents.md#group-separator). */
-export function spokenNumber({ marker, body }: Written, inventory: FormInventory): string | undefined {
-  const code = marker === "_" || marker === "_#";
-  const groups = body === "" ? [] : body.split(",").map((field) => (code ? spokenCode : spokenGroup)(field, inventory));
-  if (groups.some((group) => group === undefined)) return undefined;
-  return spokenOfWritten(marker, inventory) + groups.join(numberWord("groupSeparator", inventory));
-}
-
-/** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`). */
-export function spokenNumberStems(label: string, inventory: FormInventory, front?: LeafFront): string[] {
-  return writtenNumbers(label, front).flatMap((written) => spokenNumber(written, inventory) ?? []);
+/** The spoken stems (marker and digits, no role letter or ending) a number label names (`+-0e` → `ramowa`), one part each. */
+export function spokenNumberStems(label: string, inventory: FormInventory, front?: LeafFront): BuiltPart[] {
+  return writtenNumbers(label, front).flatMap((written) => spokenPart(written, inventory) ?? []);
 }
 
 /**
  * A number word whose label is not a plain count or rank: a digitless exponent (`g-plus-infinity` → `grawal`, `g+e`), a
  * marker and body (`g-#e0` → `growamol`, `g-2nd-from-end` → `gruodol`), a code (`z-_gg.named` → `z@_gg`), or a stance
  * number (`th-2nd-hand` → `throdol`). Both writings are candidates; the re-gloss check keeps the one the suffix names.
- * Its marker, digits and number words are no code table row's (code-table.ts), so they are parts the word step
- * (`spellBuilt`) keeps as written: they are spelled here by the index's inventory.
+ * Its marker, digits and number words are no code table row's, so `spoken-number.ts` spells them by the index's inventory.
  */
 export function numberLabelCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const blank = blankCandidates(core, index.inventory);
@@ -185,11 +129,11 @@ export function numberLabelCandidates(core: string, index: GlossIndex): BuiltWor
   if (!leaf || (leaf[2] && leaf[4])) return [];
   const front = frontPartsOf(leaf[1]);
   const { ending, mark } = leaf[2] ? NUMBER_ENDING[".again"]! : NUMBER_ENDING[leaf[4] ?? ""]!;
-  const digits = (written: Written): boolean =>
+  const digits = (written: WrittenNumber): boolean =>
     written.marker === "_#" ? /^[\d,]*$/.test(written.body) : written.marker === "_" ? /^[\da-z.,]*$/.test(written.body) : /^[\d.,e%*-]*$/.test(written.body);
   return writtenNumbers(leaf[3]!, leaf[1] === undefined ? undefined : frontOfText(leaf[1])).filter(digits).flatMap((written) => {
-    const spoken = spokenNumber(written, index.inventory);
-    return [...(spoken ? [built(front, part("digits", spoken), endingPart(ending))] : []), built(front, part("endingMark", mark), part("marker", written.marker), part("digits", written.body))];
+    const spoken = spokenPart(written, index.inventory);
+    return [...(spoken ? [built(front, spoken, endingPart(ending))] : []), built(front, part("endingMark", mark), part("marker", written.marker), part("digits", written.body))];
   });
 }
 
@@ -209,7 +153,7 @@ function blankCandidates(core: string, inventory: FormInventory): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z-]+)`).exec(core);
   const marker = leaf && BLANK_MARKER.get(leaf[2]!);
   if (!marker) return [];
-  return [built(frontPartsOf(leaf[1]), part("marker", spokenOfWritten(marker, inventory)), endingPart(ENDING.resume))];
+  return [built(frontPartsOf(leaf[1]), plainSpokenPart(marker, "", inventory), endingPart(ENDING.resume))];
 }
 
 /** The family's leaf entry: tried at order 50 among the leaf families (gloss-leaf.ts). */

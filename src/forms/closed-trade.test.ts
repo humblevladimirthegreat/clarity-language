@@ -55,7 +55,7 @@ for (const { table, pair, before } of TABLE_TRADES) {
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
-const { builtWordParser } = await import("../parse/word-grammar.js");
+const { builtWordParser } = await import("./word-grammar.js");
 const { parseWithTables } = await import("../parse/parse-core.js");
 const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { readText } = await import("../interpret/read.js");

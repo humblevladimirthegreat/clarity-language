@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import type { Series } from "../parse/series-jobs.js";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -8,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { morphGlossLine } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import type { LexWord } from "../parse/types.js";
+import type { LexWord, Series } from "../parse/types.js";
 import { CURRENT_PARSER, type FindParse } from "./examples.js";
 import { parseFindArgs, runPass, scanFile } from "./pass.js";
 import type { ScopeParser } from "./scope-diff.js";

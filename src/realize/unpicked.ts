@@ -9,8 +9,8 @@
  */
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 const isMarker = (detail: MeaningDetail): boolean => detail.kind === "unpicked";
 

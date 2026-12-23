@@ -4,12 +4,12 @@ import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { type ClassifyTables, knownLexiconRoots, classifiedShape, unknownLexiconContentRoots, missingAbstractSense, classify, lexiconContentRoots } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
-import { wholeStem } from "../parse/resolve.js";
+import { wholeStem } from "../forms/word-reads.js";
 import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
-import { parseWord, WordParseError } from "../parse/word.js";
+import { parseWord, WordParseError } from "../forms/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 export type AgebenLintKind = "parse" | "unknown-root";
 

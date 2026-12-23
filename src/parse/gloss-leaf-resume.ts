@@ -1,12 +1,12 @@
 /** Leaf family: resumes, `←…` ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, endingPart, frontPartsOf, part, W_SEAM, type BuiltWord } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { built, endingPart, frontPartsOf, part, W_SEAM, type BuiltWord, codePart } from "../forms/built.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { builtStems } from "./gloss-built.js";
 import { nameRoot, partCode, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { leafPattern } from "./leaf-front.js";
+import { leafPattern } from "../forms/leaf-front.js";
 
 /** A resume's built words: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
@@ -21,14 +21,14 @@ export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {
   if (front && pointer && POINTER_BY_LABEL[pointer[1]!] !== undefined) {
     const ending = endingPart(pointer[2] === "new" ? ENDING.concrete : pointer[2] === "part" ? ENDING.abstract : ENDING.resume);
     forms.push(
-      built(pos, W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), part("part", partCode(front[2]!)), part("pointer", POINTER_BY_LABEL[pointer[1]!]!), ending, suffix),
+      built(pos, W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), codePart("part", partCode(front[2]!)), part("pointer", POINTER_BY_LABEL[pointer[1]!]!), ending, suffix),
     );
     return { forms, last: true };
   }
   // Role-compound resume: `←episode-agent-write` → `w` + `a` + `z` + resumed stem + **-r**.
   let roleFront: BuiltWord = [];
   if (front?.[3]!.startsWith("-")) {
-    roleFront = [W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), part("part", partCode(front[2]!))];
+    roleFront = [W_SEAM, part("reach", REACH_BY_LABEL[front[1]!]!), codePart("part", partCode(front[2]!))];
     body = front[3]!.slice(1);
   }
   // A resume pinned to one sense (resume-sense.md#resume-sense) marks its pin (`d-←dog.pinned`): **-rl** or **-rm**

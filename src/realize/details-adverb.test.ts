@@ -1,7 +1,6 @@
 /** The plain-adverb detail entry (details-adverb.ts): an `/h/` word or an adverb number, before the verb. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { defaultFormInventory } from "../forms/inventory.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 
@@ -14,7 +13,6 @@ const context = (): DetailContext => ({
   landmark: () => "bl-x",
   adverb: (detail) => `h-${detail.values["gloss"] ?? "?"}`,
   extraNouns: [],
-  inventory: defaultFormInventory(),
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { adverbDetail } from "./details-adverb.js";

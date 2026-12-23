@@ -13,12 +13,11 @@ import type { Log } from "./log.js";
 import type { MatchOptions, Switch, TermSite } from "./match.js";
 import type { Match } from "./ask.js";
 import type { Claim, ClaimRole, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
-import type { Ending } from "../parse/types.js";
+import type { Ending, Series } from "../parse/types.js";
 import type { Pending } from "./run.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
@@ -76,7 +75,7 @@ export function blankSites(claim: Claim): BlankSite[] {
     if ("details" in t && t.details) details(t.details, at);
   };
   if (claim.verb) term(claim.verb, "verb");
-  for (const [role, t] of Object.entries(claim.roles) as [ClaimRole, Term][]) term(t, roleCode(role));
+  for (const [role, t] of Object.entries(claim.roles) as [ClaimRole, Term][]) term(t, memberText("form.roleLetter", role));
   claim.predicate.forEach((t, i) => term(t, `predicate.${i}`));
   details(claim.details, "claim");
   return out;

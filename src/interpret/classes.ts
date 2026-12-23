@@ -13,7 +13,7 @@ import { FRAME_KEYS, type FrameFamily, type FrameReach } from "../parse/scope.js
 import { fillFromRows, FROM_ROWS, type FromRows } from "../parse/scope-rows.js";
 import { rowClasses, rowIdKeys } from "./read-rows.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** `frame:<family>`, `detail:<kind>`, `label`, `link`, or `structure`. */
 export type ClassName = `frame:${FrameFamily}` | `detail:${string}` | "label" | "link" | "structure";

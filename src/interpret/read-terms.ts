@@ -3,13 +3,12 @@
 import { invariant } from "../assert.js";
 import type { IToken } from "chevrotain";
 import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
-import { jobOfFormIn } from "../forms/inventory.js";
 import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
-import { scanChunks, spanInside } from "../parse/span-scan.js";
+import { scanChunks, spanInside } from "../forms/span-scan.js";
 import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
-import { tokenizeUtterance } from "../parse/tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedJoin, hostedShared } from "../parse/scope.js";
@@ -24,9 +23,8 @@ import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 
 /**
@@ -367,23 +365,17 @@ export function prevTo(here: Here): Partial<Link> {
  * (an earlier stretch): *instead* and *never mind* (this claim replaces the last one) and *except* (an exception to
  * what was just said), hooks.md#discourse-hooks.
  */
-const PRIOR_CLAIM_HOOK_JOBS = new Set(["replace", "replaceOpen", "except", "exceptOpen"]);
+const PRIOR_CLAIM_HOOK_JOBS: ReadonlySet<ClosedDiscourseHookJob> = new Set(["replace", "replaceOpen", "except", "exceptOpen"]);
 
-/**
- * Whether a discourse hook points to the claim before it ({@link PRIOR_CLAIM_HOOK_JOBS}, or any `-r` hook). Its job
- * comes from the inventory of `tables`; with no tables, only an `-r` hook does.
- */
-export function pointsBack(word: LexWord | undefined, tables: ClassifyTables | undefined): boolean {
+/** Whether a discourse hook points to the claim before it ({@link PRIOR_CLAIM_HOOK_JOBS}, or any `-r` hook). */
+export function pointsBack(word: LexWord | undefined): boolean {
   if (word?.ending === ENDING.resume) return true;
-  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name a hook's job by
-  if (word?.family.kind !== "hook" || !tables) return false;
-  // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
-  const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
+  const job = word?.family.kind === "hook" ? word.family.members.discourseHook : undefined;
   return job !== undefined && PRIOR_CLAIM_HOOK_JOBS.has(job);
 }
 
 export function discourseTo(word: LexWord, here: Here): Partial<Link> {
-  return pointsBack(word, here.ctx.options.tables) ? prevTo(here) : {};
+  return pointsBack(word) ? prevTo(here) : {};
 }
 
 export function addDetails(term: Term, details: Detail[]): void {

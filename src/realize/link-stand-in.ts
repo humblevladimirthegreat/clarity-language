@@ -5,7 +5,7 @@
  * role term; reading it ties it to the earlier clause again.
  */
 import { linkEntry } from "./entries.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** A stand-in link to a clause, with its gloss: written by the hook that hosts the clause. */
 export const STAND_IN_LINKS = linkEntry(["standIn"], (link) => !!link.values?.["gloss"]);

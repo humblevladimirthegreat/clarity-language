@@ -5,7 +5,7 @@
  */
 import type { Reading, Term } from "../interpret/types.js";
 import type { Check, Finding, SpecFile, SpecSentence } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** Keys a reading walk never follows: the parse tree, a pronoun's antecedent and a resumed hook (another sentence's terms), and a short reply's people. */
 const SKIP = new Set(["source", "antecedent", "resumed", "people", "head", "word", "words", "join"]);

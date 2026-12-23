@@ -26,7 +26,7 @@ const result = computed<Result | null>(() => {
   if (isDigitInput(text)) return { kind: 'digits', chunks: suggestPegs(text, bank) }
   if (!tables.value) return null
   try {
-    return { kind: 'words', words: classifyAll(parseWords(text), tables.value).map(wordDigits) }
+    return { kind: 'words', words: classifyAll(parseWords(text, tables.value.wordParser, tables.value.inventory), tables.value).map(wordDigits) }
   } catch (err) {
     return { kind: 'error', message: err instanceof Error ? err.message : String(err) }
   }

@@ -49,7 +49,7 @@ export const grammar = {
         { anchor: "word-endings.md#named-n-beginner", quote: "Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*." },
         { anchor: "word-endings.md#named-n-beginner", quote: "Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l` concrete, `-m` published abstract, `-n` a name)." },
         { anchor: "knowing.md#ending-traits", quote: "Not a trait: on an ordinary content word, `-l` / `-m` / `-n` pick the lexicon reading (the content scale, word-endings#named-n-beginner)." },
-        // `lowerNative` (src/parse/span-scan.ts) reads a capital outside a payload as its lowercase letter, as phonology.md teaches.
+        // `lowerNative` (src/forms/span-scan.ts) reads a capital outside a payload as its lowercase letter, as phonology.md teaches.
         { anchor: "phonotactics.md#phonotactics", quote: "content word = one lowercase word (a capital reads as its lowercase letter, phonology#phonology)" },
         { anchor: "phonotactics.md#phonotactics", quote: "ending `-l` / `-m` / `-n` / `-r`" },
         { anchor: "phonotactics.md#phonotactics", quote: "word-final `-l` / `-m` / `-n` / `-r`" },

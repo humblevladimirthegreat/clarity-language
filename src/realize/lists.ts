@@ -5,10 +5,9 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { isSeries, SERIES } from "../parse/series-jobs.js";
-import { fenceJoinLabel, hookedJoinCodeLabel, namedInPackage } from "../parse/morph-gloss-labels.js";
-import { ROLE, isRole } from "../parse/role-jobs.js";
+import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { fenceJoinLabel, namedInPackage, hookedJoinHookLabel } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { numberDetailLeaf } from "./numbers.js";
@@ -16,9 +15,8 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
 import { type Ending, hostedUnit } from "./words.js";
 import { preferOf } from "./rows.js";
-import { frontText, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
-import { jobOfCodeIn } from "../forms/inventory.js";
-import { asCode } from "../forms/spelling.js";
+import { frontText, frontLeaf, type LeafFront } from "../forms/leaf-front.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -75,8 +73,8 @@ export type ListStyle = {
 function joinLabel(values: Record<string, string>, pos: LeafFront, ctx: MorphGlossContext, tables: ClassifyTables): string {
   const { series, ending } = values;
   // A series (its code, as the reader gives it) that no join has is a gap; for any other, the glosser has a label.
-  if (!isSeries(series)) throw noRule(`a join of series ${series ?? "?"}`);
-  return fenceJoinLabel(series, ending as GlossEnding, isRole(pos) ? pos : undefined, ctx, tables.inventory);
+  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series)) throw noRule(`a join of series ${series ?? "?"}`);
+  return fenceJoinLabel(series, ending as GlossEnding, isMemberJob("form.roleLetter", pos) ? pos : undefined, ctx);
 }
 
 /**
@@ -114,15 +112,15 @@ function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables:
 
 /**
  * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by
- * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`readHookMembers`, src/parse/word.ts),
+ * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`readHookMembers`, src/forms/word.ts),
  * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
 export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {
   if (hook === undefined) return frontText(pos);
   // A hook the extra-noun grid has no job for is a gap; for any other, the glosser has a label.
-  const code = asCode(hook);
-  if (jobOfCodeIn("parser.HOOK_EXTRA_NOUN", code) === undefined) throw noRule(`a hooked join on the hook ${hook}`);
-  return frontLeaf(pos, `${hookedJoinCodeLabel(code, isRole(pos) ? pos : undefined)}-x`);
+  const job = membersOfText(HOOK_MEMBER_SETS, hook).extraNoun;
+  if (job === undefined) throw noRule(`a hooked join on the hook ${hook}`);
+  return frontLeaf(pos, `${hookedJoinHookLabel(job, isMemberJob("form.roleLetter", pos) ? pos : undefined)}-x`);
 }
 
 /** A list-reach frame the join word itself brings: keyed by the join's series, with the join's values and nothing else. */

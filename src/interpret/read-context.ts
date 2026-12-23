@@ -22,15 +22,14 @@ import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { degreeJob } from "../parse/mark-context.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
-import { defaultFormInventory, jobOfFormIn } from "../forms/inventory.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
-import { ENDING, endingCode } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { extraNounCode, hookCode } from "../parse/hook-members.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontText, LEFT_BOUND } from "../parse/leaf-front.js";
-import { hostKey } from "../parse/word-codes.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { firstMemberText, memberText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
+import { frontText, LEFT_BOUND } from "../forms/leaf-front.js";
+import { hostKey } from "../forms/word-codes.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {
@@ -134,9 +133,6 @@ export const SAY_VALUES = (word: LexWord): Record<string, string> => {
   return { reach: family.reach, part: family.part, answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
 };
 
-/** The shorthand symbol of each speech marker (number-markers.md#writing-preferred-shorthand). */
-const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
-
 /**
  * A number stem as its shorthand body, with no role letter or ending mark (`+3`, `#2`, `+5e3,860`): the marker symbol,
  * then the digit groups, a digitless exponent after them (`+3e`, hyperbole three-gazillion, special-values.md#hyperbole), or
@@ -144,7 +140,7 @@ const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "
  * (number-markers.md#writing-preferred-shorthand: "Both writings name the same word").
  */
 export function numberBody(stem: NumberStem): string {
-  const marker = stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker);
+  const marker = stem.calendarOrdinal ? "_#" : stem.marker;
   const groups = stem.groups.map(formatNumberGroup).join(",");
   return `${marker}${groups}${stem.digitlessExp ?? ""}`;
 }
@@ -158,7 +154,7 @@ function numberValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "number") return {};
   const stem = family.stem;
-  return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker) };
+  return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : stem.marker };
 }
 
 /**
@@ -191,7 +187,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (family.kind === "joinMarker") {
     values["series"] = family.series;
     // A hooked join's or restrictor's hook: which relation to the landmark bounds it (hooked-joins.md#hooked-joins).
-    if (family.hook) values["hook"] = hookCode(family.hook);
+    if (family.hook) values["hook"] = firstMemberText(HOOK_MEMBER_SETS, family.hook);
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
@@ -203,7 +199,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
   if (family.kind === "tag") values["tag"] = family.vowels.join("");
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges), from its code (hook-members.ts); its ending is `ending`.
-  if (family.kind === "hook" && word.ending) values["series"] = hookCode(family.members).slice(0, -endingCode(word.ending).length);
+  if (family.kind === "hook" && word.ending) values["series"] = hookVowelsText(hookParts(family.members).column);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
   // A join-relation is its row's job, on `/ɡ/` and `/h/` alike (join-relations.md#join-relations); any other overlay its gloss.
   if (word.overlay?.kind === "join_relation") values["job"] = word.overlay.job;
@@ -481,15 +477,15 @@ const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "
  */
 export function builtValues(word: LexWord): Record<string, string> {
   const fused = word.hookCompound ?? (word.family.kind === "hookCompound" ? word.family : undefined);
-  if (fused) return { built: "hookCompound", hook: extraNounCode(fused.hook) };
+  if (fused) return { built: "hookCompound", hook: memberText("parser.HOOK_EXTRA_NOUN", fused.hook) };
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
   if (family.part) values["part"] = family.part;
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
-  if (family.hook) values["hook"] = extraNounCode(family.hook);
-  if (family.stemHook) values["stemHook"] = `${endingCode(family.stemHook.leftEnding)}${extraNounCode(family.stemHook.hook)}`;
+  if (family.hook) values["hook"] = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
+  if (family.stemHook) values["stemHook"] = `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.stemHook.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", family.stemHook.hook)}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");
@@ -527,11 +523,8 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   // A discourse hook is its row's job alone (hooks.md#discourse-hooks); its word stays on the link. Every discourse
   // hook that parses has a row, so one without is a parser and table mismatch, not a word to gloss.
   if (kind === "discourse" && word.family.kind === "hook") {
-    // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
-    if (!tables) return {};
-    // A hook's form is its code (`readHookMembers`, src/parse/word.ts): its job is the word as written in the inventory.
-    const job = jobOfFormIn(tables.inventory, "closed.discourseHook", word.raw);
-    if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in inventory ${tables.inventory.name}`);
+    const job = word.family.members.discourseHook;
+    if (!job) throw new Error(`discourse hook \`${word.raw}\` has no row in closed.discourseHook`);
     return { job };
   }
   const values = wordValues(word);
@@ -540,8 +533,8 @@ function linkValues(word: LexWord, kind: ValuedLinkKind, tables: ClassifyTables 
   const inventory = tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
   let gloss: string | undefined;
   // A hook's `series` comes with its word's values; a point-back hook glosses by its landmark job (*there*).
-  if (family.kind === "hook") gloss = hookLabel(word.raw, { hookJob: kind === "hookResume" ? "resume" : "discourse" }, inventory);
-  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {}, inventory);
+  if (family.kind === "hook") gloss = hookLabel(family.members, { hookJob: kind === "hookResume" ? "resume" : "discourse" });
+  else if (family.kind === "joinMarker") gloss = joinMarkerLabel(word, {});
   else gloss = linkerEnglish(word, inventory);
   if (gloss && !values["gloss"]) values["gloss"] = gloss;
   // A topic word (an `/x/` word that is not a sentence linker, topic.md#topic) is its noun, which keeps its ending: the

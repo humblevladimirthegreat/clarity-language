@@ -27,8 +27,8 @@ describe("changedScope", () => {
   });
 
   it("a src/ edit with a sibling test selects that test", () => {
-    const exists = tree("src/parse/word.ts", "src/parse/word.test.ts");
-    assert.deepEqual(core(changedScope(["src/parse/word.ts"], exists)), { pages: [], tests: ["src/parse/word.test.ts"], corpus: false });
+    const exists = tree("src/forms/word.ts", "src/forms/word.test.ts");
+    assert.deepEqual(core(changedScope(["src/forms/word.ts"], exists)), { pages: [], tests: ["src/forms/word.test.ts"], corpus: false });
   });
 
   it("a src/ code edit also selects the browser-entries test; a scripts/ edit does not", () => {
@@ -50,7 +50,7 @@ describe("changedScope", () => {
   });
 
   it("a src/ edit without a sibling test selects nothing", () => {
-    assert.deepEqual(core(changedScope(["src/parse/word.ts"], tree("src/parse/word.ts"))), { pages: [], tests: [], corpus: false });
+    assert.deepEqual(core(changedScope(["src/forms/word.ts"], tree("src/forms/word.ts"))), { pages: [], tests: [], corpus: false });
   });
 
   it("a changed test file runs once, even beside its changed source", () => {
@@ -173,7 +173,7 @@ describe("regeneratedBlockKeys", () => {
   });
 
   it("does not explain a block whose inputs the change leaves alone", () => {
-    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/lexicon-overlays.csv", "src/parse/word.ts"]).size, 0);
+    assert.equal(regeneratedBlockKeys([head, closed, foot], ["data/lexicon-overlays.csv", "src/forms/word.ts"]).size, 0);
   });
 
   it("does not explain a stale block on a sheet the change edited", () => {
@@ -218,7 +218,7 @@ describe("regeneratedBlockKeys: grammar-rows blocks", () => {
 
   it("does not explain a block on a page the change edited, nor one with no row or inventory change, only the frame", () => {
     assert.deepEqual([...regeneratedBlockKeys([head, holder, foot], ["src/grammar/knowing/holder.ts", "docs/grammar/intermediate/holder.md"])].sort(), [foot, head].sort());
-    assert.deepEqual([...regeneratedBlockKeys([head, holder, foot], ["src/parse/word.ts"])].sort(), [foot, head].sort());
+    assert.deepEqual([...regeneratedBlockKeys([head, holder, foot], ["src/forms/word.ts"])].sort(), [foot, head].sort());
   });
 
   it("keeps a check finding when the blocks are explained", () => {

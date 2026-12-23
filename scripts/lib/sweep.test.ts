@@ -83,13 +83,13 @@ describe("self-answer counts", () => {
   it("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", () => {
     assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading, tables), "yel zazozon vowurol.");
     assert.equal(questionOf("yalazun zazozon veruvol.", example("yalazun zazozon veruvol.").reading, tables), "yalazun yel zazozon veruvol.");
-    assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading), "zazozon vowurol vul.");
+    assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading, tables), "zazozon vowurol vul.");
   });
 
   it("tries no denial under a frame a denial does not deny the question under, though the round trip keeps it", () => {
     for (const text of ["zazozon thomam vowurol.", "zazozon vowurol thohem blerulal.", "zual gogozel vehohel.", "zalazun vowurol th+70."]) {
-      assert.equal(checkedDenialOf(text, example(text).reading), undefined, text);
-      assert.ok(denialOf(text, example(text).reading), text);
+      assert.equal(checkedDenialOf(text, example(text).reading, tables), undefined, text);
+      assert.ok(denialOf(text, example(text).reading, tables), text);
     }
   });
 

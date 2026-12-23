@@ -33,5 +33,5 @@ src/lexicon-published-lint.test.ts	4
 src/parse/allstar/fast-first.test.ts	3
 src/parse/gloss-inverse.test.ts	2
 src/parse/lookahead-cache.test.ts	20
-src/parse/word-diff.test.ts	18
+src/forms/word-diff.test.ts	18
 src/round-trip/round-trip-ratchet.test.ts	5

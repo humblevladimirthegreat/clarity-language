@@ -4,12 +4,11 @@ import type { FormInventory } from "../forms/inventory.js";
 import { isSharedHUnit, isSharedGPackage, isScaleShared } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { linkerEnglish } from "./linkers.js";
-import { type Filler, type Anchor, type Ctx, wholeStem, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
+import { type Filler, type Anchor, type Ctx, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
+import { wholeStem } from "../forms/word-reads.js";
 import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 

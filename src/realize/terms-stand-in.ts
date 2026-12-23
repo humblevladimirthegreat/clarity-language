@@ -4,13 +4,13 @@
  * its stand-in word (`bl-that-clause`); reading the turn ties it to its clause again (the `grounds` link).
  */
 import { built, frontParts } from "../forms/built.js";
-import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
 import { viewEnding, viewSeries, type WordEnding } from "./words.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { splitLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 /** The endings of a stand-in pronoun that stands for a clause: locked, open and named. */
 const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed];
@@ -18,7 +18,7 @@ const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.st
 /** A stand-in pronoun with no term it stands for in its sentence, under `pos`, by its series and ending (`blarl` → `bl-that-clause`); else undefined. */
 export function standInLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, tables: ClassifyTables): string | undefined {
   const { series, ending } = values;
-  if (!series || !ending || !(isEnding(ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
+  if (!series || !ending || !(isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) && STAND_IN_ENDINGS.includes(ending)) || Object.keys(values).some((key) => key !== "series" && key !== "ending")) return undefined;
   const gloss = closedGloss(built(frontParts(pos), viewSeries(series), viewEnding(ending)), tables);
   return gloss && splitLeaf(gloss).front === pos ? gloss : undefined;
 }

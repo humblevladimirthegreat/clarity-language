@@ -7,7 +7,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
 import { ACTION_PARTS, readActions, type ActionRecord, type ActionRole } from "./actions.js";
 import type { Reading } from "./types.js";
-import { roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 const tables = loadDefaultTables();
 const wizard = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
@@ -18,7 +18,7 @@ const root = (reading: Reading | undefined): string | undefined =>
   reading?.claim.verb?.kind === "thing" ? reading.claim.verb.root : undefined;
 /** A role as `<place>[=<tag>][:<kind>]`: `z=a:anoza`, `hookJob:extraNoun/oe=e:uraha`. */
 const roleText = (role: ActionRole): string =>
-  `${"role" in role.place ? roleCode(role.place.role) : `${role.place.detail}/${role.place.values["series"]}`}${role.tag ? `=${role.tag}` : ""}${role.kind ? `:${role.kind}` : ""}`;
+  `${"role" in role.place ? memberText("form.roleLetter", role.place.role) : `${role.place.detail}/${role.place.values["series"]}`}${role.tag ? `=${role.tag}` : ""}${role.kind ? `:${role.kind}` : ""}`;
 
 describe("readActions on the wizard pilot", () => {
   // P1's table: the verb root, the role each call gives, and the labels of its needs, gives and yields.

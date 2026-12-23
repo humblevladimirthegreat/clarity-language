@@ -20,10 +20,10 @@ import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { isAgebenRootShape, isPlaceRootShape } from "../root-shape.js";
-import { spanInside } from "./span-scan.js";
-import { segmentUtterance } from "./tokenize.js";
+import { spanInside } from "../forms/span-scan.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import { unlessRejected } from "./try-parse.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import {
   B,
   Bang,
@@ -71,7 +71,7 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
-import { SERIES } from "./series-jobs.js";
+import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
@@ -79,8 +79,7 @@ import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sid
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
-import { directiveActs, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
-import { ROLE } from "./role-jobs.js";
+import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose
@@ -166,7 +165,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
       const prev = tokens[i - 1]!;
       const prevWord = prev.payload as TokenPayload | undefined;
       // A linker opens a body: after a sentence end, or right after the turn cluster.
-      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord, tables.inventory).branch : undefined;
+      const branch = prevWord && isLexWordPayload(prevWord) ? classifyTokenBranch(prevWord).branch : undefined;
       const opensBody =
         prev.image === "." ||
         branch === "force" ||
@@ -266,7 +265,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
   for (const { left, bodies } of result.utterances) {
     // A command, request or prohibition may name a time without a channel (dated-channel.md#counting-from-now).
     const act = actWord(left);
-  const directive = act !== undefined && directiveActs(tables.inventory).has(act.raw);
+    const directive = act !== undefined && isDirectiveAct(act);
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
       if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
@@ -317,7 +316,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     },
   });
   enforceSaySpeaker(result, tables);
-  enforceDirectiveRemarks(result, tables.inventory);
+  enforceDirectiveRemarks(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
   enforceBindings(result.resolve?.anaphors ?? [], tables, cite);

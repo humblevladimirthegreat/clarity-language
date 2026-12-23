@@ -5,15 +5,12 @@
  */
 
 import { createToken, type IToken, Lexer, type TokenType } from "chevrotain";
-import { invariant } from "../assert.js";
-import { type FormInventory, membersByJob, perInventory } from "../forms/inventory.js";
+import { writtenLength } from "../forms/word-reads.js";
 
 import type { LexWord, Pos, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn, STAND_IN_SERIES } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
-import { codeSets, readCode } from "./word-codes.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE, roleOfCode } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =
@@ -445,8 +442,8 @@ export const allTokens = [
   WritingSpanB,
 ];
 
-/** The join token of each role letter's job (`form.roleLetter`). */
-const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
+/** The join token of each role that has one (`token.join`), by its job: the roles of `parser.JOIN_BY_POS`. */
+export const JOIN_BY_POS: Readonly<Partial<Record<Pos, TokenType>>> = {
   subject: JoinZ,
   object: JoinD,
   extraNoun: JoinB,
@@ -457,22 +454,6 @@ const JOIN_TOKEN_BY_JOB: Readonly<Record<string, TokenType>> = {
   verb: JoinV,
   joiner: JoinX,
 };
-
-/**
- * The join token of each role letter that has one in the given inventory (`token.join`), keyed by the letter's code
- * (`readCode` on the `roleLetter` part), since the word parser gives `word.pos` as its code under any inventory.
- */
-export const joinByPos = perInventory((inventory): Readonly<Partial<Record<Pos, TokenType>>> =>
-  Object.fromEntries(
-    Object.entries(membersByJob(inventory, "parser.JOIN_BY_POS")).map(([job, form]) => {
-      const token = JOIN_TOKEN_BY_JOB[job];
-      invariant(token, `JOIN_BY_POS: no join token for job ${job}`);
-      const code = readCode(codeSets("roleLetter"), form, inventory);
-      invariant(code, `JOIN_BY_POS: ${form} is no role letter of inventory ${inventory.name}`);
-      return [roleOfCode(code), token];
-    }),
-  ),
-);
 
 const CONTENT_BY_POS = {
   [ROLE.subject]: Z,
@@ -536,7 +517,7 @@ export type TokenBranch =
  * The token type a word takes on its own, before `markContext` looks at its neighbors, and the rule that chose it.
  * A word no rule takes (no role letter) is a {@link Citation}.
  */
-export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { type: AgebenTokenType; branch: TokenBranch } {
+export function classifyTokenBranch(word: LexWord): { type: AgebenTokenType; branch: TokenBranch } {
   const { family, pos, reading } = word;
 
   if (family.kind === "hook") return { type: HookPlain, branch: "hook" };
@@ -559,7 +540,7 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
 
   if (isStandIn(word)) return { type: (pos && ODO_BY_POS[pos]) || OdoOther, branch: "standIn" };
 
-  const joinToken = family.kind === "joinMarker" && reading === "join" && pos ? joinByPos(inventory)[pos] : undefined;
+  const joinToken = family.kind === "joinMarker" && reading === "join" && pos ? JOIN_BY_POS[pos] : undefined;
   if (joinToken) {
     return { type: joinToken, branch: "join" };
   }
@@ -602,8 +583,8 @@ export function classifyTokenBranch(word: LexWord, inventory: FormInventory): { 
 }
 
 /** The token type a word takes on its own (see {@link classifyTokenBranch}). */
-export function classifyToTokenType(word: LexWord, inventory: FormInventory): AgebenTokenType {
-  return classifyTokenBranch(word, inventory).type;
+export function classifyToTokenType(word: LexWord): AgebenTokenType {
+  return classifyTokenBranch(word).type;
 }
 
 /** The token for a scope-island edge, tone mark or end mark at word position `index`. */
@@ -656,16 +637,16 @@ export function surfaceAtomToToken(atom: SurfaceAtom, index: number): IToken {
 }
 
 /** The token for a classified word at word position `index`, carrying the word as its payload. */
-export function lexWordToToken(word: LexWord, index: number, inventory: FormInventory): IToken {
-  const tokenType = classifyToTokenType(word, inventory);
+export function lexWordToToken(word: LexWord, index: number): IToken {
+  const tokenType = classifyToTokenType(word);
   return {
     image: word.raw,
     startOffset: index,
-    endOffset: index + word.raw.length,
+    endOffset: index + writtenLength(word),
     startLine: 1,
     endLine: 1,
     startColumn: index + 1,
-    endColumn: index + word.raw.length + 1,
+    endColumn: index + writtenLength(word) + 1,
     tokenType,
     tokenTypeIdx: tokenType.tokenTypeIdx!,
     payload: word,

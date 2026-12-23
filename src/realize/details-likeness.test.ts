@@ -1,12 +1,11 @@
 /** The likeness detail entry and relation words (details-likeness.ts): `h-like` and its landmark, before the verb. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { defaultFormInventory } from "../forms/inventory.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { likenessDetail, relationWord } from "./details-likeness.js";
-import { ROLE } from "../parse/role-jobs.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });
@@ -17,7 +16,6 @@ const context = (): DetailContext => ({
   landmark: () => "bl-x",
   adverb: () => "h-x",
   extraNouns: [],
-  inventory: defaultFormInventory(),
 });
 const detail = (key: string, values: Record<string, string>, hosted?: MeaningTerm, details?: MeaningDetail[]): MeaningDetail => ({ kind: "likeness", key, values, hosted, details });
 

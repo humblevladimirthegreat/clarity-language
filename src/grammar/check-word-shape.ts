@@ -10,8 +10,8 @@
  * the `noWord` rows whose failing reject words no row's shape covers.
  */
 import { peelWordChunk } from "../parse/peel.js";
-import { ATOM_KINDS, GLYPH_CLASSES, hasSet, matchWordShape, setForms, wordShapeMatches } from "../parse/word-shape.js";
-import { WORD_SHAPE_FNS } from "../parse/word-shape-fns.js";
+import { ATOM_KINDS, GLYPH_CLASSES, hasSet, matchWordShape, setForms, wordShapeMatches } from "../forms/word-shape.js";
+import { WORD_SHAPE_FNS } from "../forms/word-shape-fns.js";
 import type { NumberBody, Reject, ShapeAtom, ShapePart, ShapeValue, WordShape } from "./types.js";
 
 type Bound = { min?: number; max?: number };

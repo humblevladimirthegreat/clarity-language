@@ -8,7 +8,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { parseCompoundCsv, parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { classifyAll, type ClassifyTables } from "../parse/classify.js";
 import { unlessRejected } from "../parse/try-parse.js";
-import { parseWords } from "../parse/word.js";
+import { parseWords } from "../forms/word.js";
 import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
 import type { GrammarJob } from "./cues.js";
 import { buildLexiconIndex } from "./lexicon.js";

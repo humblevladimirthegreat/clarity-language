@@ -67,7 +67,7 @@ import { loadDefaultTables } from "../src/parse/default-tables.js";
 import type { ClassifyTables } from "../src/parse/classify.js";
 import type { MorphWord } from "../src/parse/types.js";
 import { isParseRejection } from "../src/parse/try-parse.js";
-import { parseWord } from "../src/parse/word.js";
+import { parseWord } from "../src/forms/word.js";
 import type { MeaningReading } from "../src/realize/meaning.js";
 import { corpus, isPhrase } from "../src/round-trip/corpus.js";
 import { variantCorpus } from "../src/round-trip/variants.js";

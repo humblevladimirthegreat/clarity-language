@@ -10,11 +10,10 @@ import { readingTree } from "../interpret/match.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { Frame, Reading, StanceList, Term } from "../interpret/types.js";
 import { linkLayer, type Source } from "../mind-map/links.js";
-import type { LexWord } from "../parse/types.js";
+import { memberJob, memberSpelling } from "../forms/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import type { LexWord, Pos } from "../parse/types.js";
 import type { TextRange } from "./ranges.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { asSeries, seriesSpelling } from "../parse/series-jobs.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 
 /** A run of words, first to last by word index, and its character range. */
 export type Stretch = { words: [number, number]; range: TextRange };
@@ -106,7 +105,7 @@ class Annotator {
   /** A join's series as the inventory spells it (`a` in `zal`), which sets the hue; none on a list with no series. */
   series(values: Readonly<Record<string, string | undefined>>): string {
     const series = values["series"];
-    return series === undefined ? "" : seriesSpelling(asSeries(series), this.inventory);
+    return series === undefined ? "" : memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series), this.inventory);
   }
 
   stretch(first: number, last: number): Stretch {
@@ -140,7 +139,7 @@ function clauseLists(tops: Reading[]): Set<Term> {
  * no role or verb fence for a list whose first member is not among `own`, the words the reading holds past the earlier
  * readings' (a reply's join word stands for the earlier sentence's list, and no fence crosses a period).
  */
-function listFence(a: Annotator, list: ListTerm, role: RoleJob | undefined, clauses: Set<Term>, own: Set<number>): void {
+function listFence(a: Annotator, list: ListTerm, role: Pos | undefined, clauses: Set<Term>, own: Set<number>): void {
   const join = list.join?.at;
   if (join === undefined || !list.members.length) return;
   const series = a.series(list.values);

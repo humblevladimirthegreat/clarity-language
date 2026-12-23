@@ -3,6 +3,7 @@
  * gate data from the learning order and the construction registry, error-table rows from the grammar
  * pages' **Fix it** drills, and the fixed lines spelled from their glosses with the bare gloss index.
  */
+import { defaultFormInventory } from "../forms/inventory.js";
 import { join } from "node:path";
 
 import { isLevelReview, pageRelPath, pathPages } from "../../docs/grammar/.vitepress/lib/reading-order.js";
@@ -20,13 +21,14 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
 import { unknownWords } from "../parse/lexicon-check.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { parseWords, WordParseError } from "../parse/word.js";
+import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "../forms/word.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import type { EngineData } from "./engine.js";
 import { FIXED } from "./generate.js";
 import type { GateData } from "./gating.js";
 import type { RecastRule } from "./recast.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");
 
@@ -85,7 +87,8 @@ function stripEnd(text: string): string[] {
 
 /** The prefix, root and ending of a one-root content word, or undefined. */
 function wordParts(word: string): { prefix: string; root: string; ending: string } | undefined {
-  const words = unlessRejected(() => parseWords(word));
+  // default inventory: the game's content is written as the tree spells it
+  const words = unlessRejected(() => parseWords(word, DEFAULT_WORD_PARSER, defaultFormInventory()));
   const only = words?.[0];
   if (words?.length !== 1 || only?.family.kind !== "content" || only.family.roots.length !== 1) return undefined;
   const root = only.family.roots[0]!;
@@ -113,7 +116,7 @@ export function ruleFromFix(wrong: string, right: string, why: string, source: s
     if (diff.length === 1) return { kind: "word", from: w[diff[0]!]!, to: r[diff[0]!]!, ...base };
     const sorted = (xs: string[]) => [...xs].sort().join(" ");
     const first = r[0]!;
-    if (sorted(w) === sorted(r) && w[0] !== first && first.startsWith(roleCode(ROLE.act))) return { kind: "front", from: roleCode(ROLE.act), to: "", ...base };
+    if (sorted(w) === sorted(r) && w[0] !== first && first.startsWith(memberText("form.roleLetter", ROLE.act))) return { kind: "front", from: memberText("form.roleLetter", ROLE.act), to: "", ...base };
   }
   return undefined;
 }

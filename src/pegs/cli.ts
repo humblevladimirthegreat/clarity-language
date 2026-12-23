@@ -1,4 +1,6 @@
 /** Digit pegs both ways (src/digit-pegs.ts; docs/grammar/pegs.md): digits to roots, or words to digits. */
+import { DEFAULT_WORD_PARSER } from "../forms/word.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { readFileSync } from "node:fs";
 
 import { emptyCells, isDigitInput, pegBank, suggestPegs, wordDigits } from "../digit-pegs.js";
@@ -26,7 +28,8 @@ if (check) {
 const results = inputs.map((input) => {
   if (isDigitInput(input)) return { input, chunks: suggestPegs(input, bank).map(({ chunk, pegs }) => ({ chunk, pegs: pegs.slice(0, limit), more: Math.max(0, pegs.length - limit) })) };
   try {
-    return { input, words: classifyAll(parseWords(input), loadDefaultTables()).map(wordDigits) };
+    // default inventory: the words typed are the tree's
+    return { input, words: classifyAll(parseWords(input, DEFAULT_WORD_PARSER, defaultFormInventory()), loadDefaultTables()).map(wordDigits) };
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { input, error: error.message };

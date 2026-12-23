@@ -227,7 +227,7 @@ function words(ageben: string): WordInfo[] {
       out = morphGlossWords(ageben, t).map(({ raw, gloss }) => {
         let row
         try {
-          const word = parseWords(raw)[0]
+          const word = parseWords(raw, t.wordParser, t.inventory)[0]
           const root = word?.family.kind === 'content' ? word.family.roots[0] : undefined
           row = root ? t.published.get(root) : undefined
         } catch {

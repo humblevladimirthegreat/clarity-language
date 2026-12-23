@@ -1,12 +1,12 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, frontPartsOf, part, TH_SEAM, type BuiltWord } from "../forms/built.js";
-import { glossEndings, type GlossIndex } from "./gloss-inverse.js";
+import { built, frontPartsOf, part, TH_SEAM, type BuiltWord, endingPart } from "../forms/built.js";
+import { type GlossIndex } from "./gloss-inverse.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { onRole } from "./gloss-leaf-holder.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
-import { codesOf } from "../forms/inventory.js";
+import { frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "../forms/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { membersIn } from "../forms/set-jobs.js";
 
 /** The fronts a lateral takes (viewpoint.md#a-side-of-a-facing-person): every role but a stance, a joiner and an act, and the bound two. */
 const LATERAL_FRONTS: readonly LeafFront[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.nextDescriber, ROLE.adverb, LEFT_BOUND, HOSTED];
@@ -23,7 +23,7 @@ export function lateralCandidates(core: string, index: GlossIndex): BuiltWord[] 
   const front = frontPartsOf(leaf[1]);
   const anchors =
     leaf[3] === "landmark"
-      ? codesOf(glossEndings).map((ending): BuiltWord => [part("root", "e"), part("ending", ending)])
+      ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").map((ending): BuiltWord => [part("root", "e"), endingPart(ending)])
       : onRole(codeCandidates(frontLeaf(ROLE.subject, leaf[3]!), index, false), ROLE.subject).map((form) => form.slice(1));
   return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => built(front, part("root", root), TH_SEAM, anchor)));
 }

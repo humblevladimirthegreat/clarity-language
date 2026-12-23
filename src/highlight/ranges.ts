@@ -4,8 +4,8 @@
  */
 import type { FormInventory } from "../forms/inventory.js";
 import { DEFAULT_SELF_ROOT, fillSelf } from "../learner-name.js";
-import { lowerNative } from "../parse/span-scan.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { lowerNative } from "../forms/span-scan.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 
 /** A character range of the source text: `start` inclusive, `end` exclusive. */
 export type TextRange = { start: number; end: number };

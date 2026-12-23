@@ -7,9 +7,7 @@
 import type { ClassifyTables } from "../../parse/classify.js";
 import type { MeaningReading } from "../../realize/meaning.js";
 import { realize, type Realized } from "../../realize/realize.js";
-import { ENDING } from "../../parse/ending-jobs.js";
-import { ROLE } from "../../parse/role-jobs.js";
-import { SERIES } from "../../parse/series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../../grammar/jobs.generated.js";
 
 /** The question, written: its morph gloss and its Ageben, or the realizer's gap. */
 export type Question = Realized;

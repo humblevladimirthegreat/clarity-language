@@ -11,10 +11,10 @@ import { listGroup, whatIsItLikeDraft, type Draft as ReplyDraft } from "../inter
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
-import { memberCode, type MemberJob } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
-import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */
 export const NOUN_ENGLISH: Record<string, string> = {
@@ -30,7 +30,7 @@ export const NOUN_ENGLISH: Record<string, string> = {
 const MASS_NOUNS = new Set(["wood", "water", "money"]);
 
 /** The code of a place hook the game writes or reads, by its member of the extra-noun hooks (hooks.md#extra-noun). */
-export const placeHook = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberCode("parser.HOOK_EXTRA_NOUN", member);
+export const placeHook = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberText("parser.HOOK_EXTRA_NOUN", member);
 
 /** Hooks the generator writes, by English (hooks.md#extra-noun). */
 const HOOK_MEMBER_ENGLISH: Partial<Record<MemberJob<"parser.HOOK_EXTRA_NOUN">, string>> = { at: "at", in: "in", from: "from", for: "for" };

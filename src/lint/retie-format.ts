@@ -8,7 +8,7 @@ import { respellLetterNames } from "../retie/letter-names.js";
 import { contentStemRoots } from "../retie/resume.js";
 import { hasClosedOverlay, type ClassifyTables } from "../parse/classify.js";
 import { unlessRejected } from "../parse/try-parse.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 
 export type RetieFormatFinding = {
   index: number;

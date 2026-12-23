@@ -5,7 +5,7 @@
 import { throughAntecedent } from "../interpret/match.js";
 import { commitment, type Mode, type Step } from "../interpret/standing.js";
 import type { Term } from "../interpret/types.js";
-import { endingCode } from "../parse/ending-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /** The modes in the order of `Mode` in standing.ts: the order of the mode headings. */
@@ -30,7 +30,7 @@ export type Heading = {
 export function termText(term: Term | undefined): string {
   if (!term) return "someone"; // fallback: an owner step may name no party (a quote with no speaker named)
   const t = throughAntecedent(term);
-  if (t.kind === "thing") return `${t.root}${t.values?.["ending"] === undefined ? "" : endingCode(t.values["ending"] as Ending)}`; // fallback: a thing with no ending (a bare compound part) shows its root
+  if (t.kind === "thing") return `${t.root}${t.values?.["ending"] === undefined ? "" : memberText("parser.WORD_ENDING_CONSTRUCTIONS", t.values["ending"] as Ending)}`; // fallback: a thing with no ending (a bare compound part) shows its root
   if (t.kind === "list") return t.members.map(termText).join(", ");
   return "word" in t ? t.word.raw : t.kind;
 }

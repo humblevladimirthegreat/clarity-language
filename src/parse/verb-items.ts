@@ -16,14 +16,14 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
 import type { Clause, IslandUnit, LexWord, NpLevel, Unit, VpCoord } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 function isNp(unit: Unit | undefined, level: NpLevel): boolean {
   return unit?.kind === "np" && unit.coord.level === level;
 }
 
 function isGenitiveHook(unit: Unit | undefined, tables: ClassifyTables): boolean {
-  return unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
+  return unit?.kind === "hook" && isGenitiveHookWord(unit.word);
 }
 
 function verbCount(coord: VpCoord): number {
@@ -126,7 +126,7 @@ function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] 
 function joinAdverb(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   const vp = units[at];
   const next = units[at + 1];
-  if (vp?.kind !== "vp" || next?.kind !== ROLE.adverb || classifyToTokenType(next.unit.word, tables.inventory) !== HPlain) return units;
+  if (vp?.kind !== "vp" || next?.kind !== ROLE.adverb || classifyToTokenType(next.unit.word) !== HPlain) return units;
   const last = vp.coord.parts.at(-1)!;
   if (!last.join) return units;
   last.shared = [...last.shared, next.unit];

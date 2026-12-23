@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { scanChunks } from "./span-scan.js";
-import { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
+import { scanChunks } from "../forms/span-scan.js";
+import { segmentUtterance, tokenizeUtterance } from "../forms/tokenize.js";
 import { classifyToTokenType, Force, HPlain, JoinV, OdoD, Polar, VPlain } from "./tokens.js";
 import { classify } from "./classify.js";
-import { parseWord } from "./word.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { parseWord } from "../forms/word.js";
 import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();
@@ -16,7 +17,7 @@ function lex(text: string) {
 
 describe("segmentUtterance", () => {
   it("peels trailing period from a word", () => {
-    assert.deepEqual(segmentUtterance("gululul."), [
+    assert.deepEqual(segmentUtterance("gululul.", defaultFormInventory()), [
       { kind: "word", text: "gululul", start: 0 },
       { kind: "punct", punct: "period" },
     ]);
@@ -24,7 +25,7 @@ describe("segmentUtterance", () => {
 
   it("gives each word its start in the text as given, past the leading whitespace", () => {
     assert.deepEqual(
-      segmentUtterance("  zazozon  veyol.").flatMap((segment) => (segment.kind === "word" ? [[segment.text, segment.start]] : [])),
+      segmentUtterance("  zazozon  veyol.", defaultFormInventory()).flatMap((segment) => (segment.kind === "word" ? [[segment.text, segment.start]] : [])),
       [
         ["zazozon", 2],
         ["veyol", 11],
@@ -46,7 +47,7 @@ describe("classifyToTokenType", () => {
       ["darl", OdoD.name],
     ];
     assert.deepEqual(
-      cases.map(([word]) => [word, classifyToTokenType(lex(word), tables.inventory).name]),
+      cases.map(([word]) => [word, classifyToTokenType(lex(word)).name]),
       cases,
     );
   });
@@ -63,7 +64,7 @@ describe("tokenizeUtterance", () => {
 
 describe("tone marks", () => {
   it("emits attached and free-standing marks as tone segments", () => {
-    assert.deepEqual(segmentUtterance("?! zazozon !!veyol ?{ hal }."), [
+    assert.deepEqual(segmentUtterance("?! zazozon !!veyol ?{ hal }.", defaultFormInventory()), [
       { kind: "tone", mark: "?!", attached: false },
       { kind: "word", text: "zazozon", start: 3 },
       { kind: "tone", mark: "!!", attached: true },
@@ -84,7 +85,7 @@ describe("scanChunks", () => {
       ["zazozon { hogugem zodozel } vayebel", ["zazozon", "{", "hogugem", "zodozel", "}", "vayebel"]],
     ];
     assert.deepEqual(
-      cases.map(([text]) => [text, scanChunks(text).map((chunk) => chunk.text)]),
+      cases.map(([text]) => [text, scanChunks(text, defaultFormInventory()).map((chunk) => chunk.text)]),
       cases,
     );
   });

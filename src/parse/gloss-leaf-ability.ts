@@ -1,12 +1,11 @@
 /** Leaf family: ability words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, frontPartsOf, part, X_SEAM, type BuiltWord } from "../forms/built.js";
+import { built, frontPartsOf, part, X_SEAM, type BuiltWord, endingPart } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { glossEndings } from "./gloss-inverse.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { leafPattern } from "./leaf-front.js";
-import { codesOf } from "../forms/inventory.js";
+import { membersIn } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { leafPattern } from "../forms/leaf-front.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
 const ABILITY_VOWEL = new Map(Object.entries(ABILITY_STANCE).map(([vowel, label]) => [label, vowel]));
@@ -33,9 +32,9 @@ export function abilityCandidates(core: string, index: GlossIndex): BuiltWord[] 
   if (!tail || (abstract && (tail.host !== "ABIL" || leaf[2]))) return [];
   const front = frontPartsOf(leaf[1]);
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
-  const plain = tail.host === "ABIL" ? codesOf(glossEndings).filter((ending) => ending !== endingCode(ENDING.abstract)) : codesOf(glossEndings);
-  const endings = leaf[2] ? [endingCode(ENDING.resume)] : abstract ? [endingCode(ENDING.abstract)] : plain;
-  return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, part("stance", tail.vowel), part("ending", ending))));
+  const plain = tail.host === "ABIL" ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").filter((ending) => ending !== ENDING.abstract) : membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS");
+  const endings = leaf[2] ? [ENDING.resume] : abstract ? [ENDING.abstract] : plain;
+  return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, part("stance", tail.vowel), endingPart(ending))));
 }
 
 /** The family's leaf entry: tried at order 130 among the leaf families (gloss-leaf.ts). */

@@ -1,5 +1,5 @@
 /** Reads a morph gloss line into a syntax tree, the first step of turning a gloss back into Ageben (`gloss-inverse.ts`). */
-import { frontPattern } from "./leaf-front.js";
+import { frontPattern } from "../forms/leaf-front.js";
 
 /** The morph gloss syntax tree ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): leaves, labeled brackets, sentence marks and tones, read by `GlossReader`. */
 export type Node =
