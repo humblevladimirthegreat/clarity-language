@@ -5012,7 +5012,7 @@
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "3d747c25ef15",
+    "hash": "4fce49fb9b8f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5040,7 +5040,7 @@
     "tracked": true
   },
   "src/forms/hook-compound-trade.test.ts": {
-    "hash": "7cfb4dd55a88",
+    "hash": "74b44e5dace4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5079,7 +5079,7 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "17279700aaa5",
+    "hash": "2c5d10e13b1a",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5180,7 +5180,7 @@
     "tracked": true
   },
   "src/forms/tables.test.ts": {
-    "hash": "7381ab4d32c8",
+    "hash": "5be278f1c2a9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
