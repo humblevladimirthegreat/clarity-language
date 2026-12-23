@@ -186,6 +186,15 @@ export const WARNINGS = [
       "prompt asks for it.",
   },
   {
+    id: "page-readers",
+    runs: (name) => name === "page-readers",
+    text:
+      "page-readers: `--write` exits 1 on a problem it cannot write, such as a new file that names a grammar path and is not on `WHOLE_SITE` in " +
+      "`scripts/page-readers.ts`, and `verify` then fails on it too. Before a scoped verify, chain the quick checks with `&&` and no pipe, since a " +
+      "pipe or a `;` hides the exit code: `npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> " +
+      "&& npm run -s verify -- --changed` (in a unit worktree leave `page-readers -- --write` to the merge).",
+  },
+  {
     id: "round-trip",
     runs: (name) => name === "round-trip",
     text: "round-trip: `npm run round-trip` names its saved log on its last line: grep that log, and never rerun it with no edit to see another part of its output.",
