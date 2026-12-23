@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "59b0a97f306739de",
+  "sceneHash": "2767c529b4e2785d",
   "scenes": {
     "backups": {
       "tree": {
@@ -46,8 +46,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
-          "tree": "5de676a12de5a1e9"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
+          "tree": "2144e6c89857cc58"
         },
         {
           "runner": "gitInput",
@@ -92,9 +92,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -102,12 +102,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "85c181a67786aa2680b14ff81199b8f260b64f3b",
+            "6106fe62659fadc187906c63cb14c62ef4f5d3e4",
             "-m",
             "backlog snapshot: stories 3, epics 1, events 9"
           ],
           "ok": true,
-          "out": "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -116,7 +116,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -141,7 +141,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": false,
           "out": "fatal: update_ref failed for ref 'refs/backlog/origin': cannot lock ref 'refs/backlog/origin': Unable to create '<root>/.git/refs/backlog/origin.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
@@ -158,7 +158,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -169,7 +169,7 @@
             "-r",
             "-z",
             "--full-tree",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "--",
             "events/"
           ],
@@ -198,7 +198,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -207,10 +207,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4^{tree}"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed^{tree}"
           ],
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -224,8 +224,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
-          "tree": "5de676a12de5a1e9"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
+          "tree": "2144e6c89857cc58"
         },
         {
           "runner": "gitInput",
@@ -270,9 +270,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -293,7 +293,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
           "out": "",
@@ -307,7 +307,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+          "out": "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -320,7 +320,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\nrefs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/origin d5d43533cc79acaa5b8e47da184183d79d6c87ed\nrefs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -357,7 +357,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -366,10 +366,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4^{tree}"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed^{tree}"
           ],
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -383,8 +383,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n9af496ab60d749239a4c147b82d5f36d3b36f2ad\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\nbf7d5ea1f7cc9c16813790e85f1ba0ea3016803e\n",
-          "tree": "fdd61fedf3f2e999"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n9af496ab60d749239a4c147b82d5f36d3b36f2ad\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\nbf7d5ea1f7cc9c16813790e85f1ba0ea3016803e\n",
+          "tree": "9930eaed6ddbb3a7"
         },
         {
           "runner": "gitInput",
@@ -429,9 +429,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree fce1192b3446b4e74e92e26a9758e093f06948a4\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree 81f8f29567b52eff0ea2c8c319c01781a61fde96\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree fce1192b3446b4e74e92e26a9758e093f06948a4\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree 81f8f29567b52eff0ea2c8c319c01781a61fde96\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "fcf782b3824df2acd4982dd5687db7335b0ba9a8\n",
+          "out": "d19a3a460fcbd57657c0ed1f95bbe95040f4cfb6\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -439,14 +439,14 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "fcf782b3824df2acd4982dd5687db7335b0ba9a8",
+            "d19a3a460fcbd57657c0ed1f95bbe95040f4cfb6",
             "-p",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "-m",
             "backlog snapshot: stories 3, epics 1, events 10"
           ],
           "ok": true,
-          "out": "311c893c8eda06a86dddc9abaf7911fc2f579f03\n",
+          "out": "aa8aa3869e1dd835426f47dde5ede963c5d9bbb5\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -455,8 +455,8 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "311c893c8eda06a86dddc9abaf7911fc2f579f03",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "aa8aa3869e1dd835426f47dde5ede963c5d9bbb5",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
           "out": "",
@@ -485,7 +485,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\nrefs/backlog/state 311c893c8eda06a86dddc9abaf7911fc2f579f03\n",
+          "out": "refs/backlog/origin d5d43533cc79acaa5b8e47da184183d79d6c87ed\nrefs/backlog/state aa8aa3869e1dd835426f47dde5ede963c5d9bbb5\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -496,7 +496,7 @@
             "-r",
             "-z",
             "--full-tree",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "--",
             "events/"
           ],
@@ -524,7 +524,7 @@
             "-r",
             "-z",
             "--full-tree",
-            "311c893c8eda06a86dddc9abaf7911fc2f579f03",
+            "aa8aa3869e1dd835426f47dde5ede963c5d9bbb5",
             "--",
             "events/"
           ],
@@ -604,8 +604,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n494a2caf89c60ca7661905ba786ab47c254a4351\n67ab61742a7664bab807ac73260712264faec709\n",
-          "tree": "293075f279a481b3"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n494a2caf89c60ca7661905ba786ab47c254a4351\n67ab61742a7664bab807ac73260712264faec709\n",
+          "tree": "be7d7d23256b0720"
         },
         {
           "runner": "gitInput",
@@ -638,9 +638,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 1c2dc7ae49caf44a307a5f2d7364c2c17ce9fad8\tstories\u0000040000 tree cf2d7340dcd5089bbe2e06250ae68a0a2a1d5dd7\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000",
+          "input": "040000 tree 1c2dc7ae49caf44a307a5f2d7364c2c17ce9fad8\tstories\u0000040000 tree cf2d7340dcd5089bbe2e06250ae68a0a2a1d5dd7\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000",
           "ok": true,
-          "out": "1b942e937f477ffca68c83cdb6812a6c6fe027ee\n",
+          "out": "7065317313156ac830c40ad92e3c4cb3567333e8\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -648,12 +648,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "1b942e937f477ffca68c83cdb6812a6c6fe027ee",
+            "7065317313156ac830c40ad92e3c4cb3567333e8",
             "-m",
             "backlog snapshot: stories 1, epics 0, events 1"
           ],
           "ok": true,
-          "out": "e9558be368bf2e8ef2aaaabfd982fedb2154cb47\n",
+          "out": "3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -662,7 +662,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "e9558be368bf2e8ef2aaaabfd982fedb2154cb47",
+            "3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -717,7 +717,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 5f7e9c7d903f580a6f934d2d169b0c5f18963fd2\nrefs/backlog/state e9558be368bf2e8ef2aaaabfd982fedb2154cb47\n",
+          "out": "refs/backlog/origin 5f7e9c7d903f580a6f934d2d169b0c5f18963fd2\nrefs/backlog/state 3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -746,7 +746,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state e9558be368bf2e8ef2aaaabfd982fedb2154cb47\n",
+          "out": "refs/backlog/state 3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -755,10 +755,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "e9558be368bf2e8ef2aaaabfd982fedb2154cb47^{tree}"
+            "3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60^{tree}"
           ],
           "ok": true,
-          "out": "1b942e937f477ffca68c83cdb6812a6c6fe027ee\n",
+          "out": "7065317313156ac830c40ad92e3c4cb3567333e8\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -772,8 +772,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n9af496ab60d749239a4c147b82d5f36d3b36f2ad\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\nbf7d5ea1f7cc9c16813790e85f1ba0ea3016803e\n",
-          "tree": "fdd61fedf3f2e999"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n9af496ab60d749239a4c147b82d5f36d3b36f2ad\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\nbf7d5ea1f7cc9c16813790e85f1ba0ea3016803e\n",
+          "tree": "9930eaed6ddbb3a7"
         },
         {
           "runner": "gitInput",
@@ -818,9 +818,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree fce1192b3446b4e74e92e26a9758e093f06948a4\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree 81f8f29567b52eff0ea2c8c319c01781a61fde96\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree fce1192b3446b4e74e92e26a9758e093f06948a4\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree 81f8f29567b52eff0ea2c8c319c01781a61fde96\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "fcf782b3824df2acd4982dd5687db7335b0ba9a8\n",
+          "out": "d19a3a460fcbd57657c0ed1f95bbe95040f4cfb6\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -828,14 +828,14 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "fcf782b3824df2acd4982dd5687db7335b0ba9a8",
+            "d19a3a460fcbd57657c0ed1f95bbe95040f4cfb6",
             "-p",
-            "e9558be368bf2e8ef2aaaabfd982fedb2154cb47",
+            "3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60",
             "-m",
             "backlog snapshot: stories 3, epics 1, events 10"
           ],
           "ok": true,
-          "out": "9ffd603cc42f2af62046d9cbaf8088182b415c76\n",
+          "out": "e44295a5a8815ec6386353280e86e05e4b99b6cd\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -844,8 +844,8 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "9ffd603cc42f2af62046d9cbaf8088182b415c76",
-            "e9558be368bf2e8ef2aaaabfd982fedb2154cb47"
+            "e44295a5a8815ec6386353280e86e05e4b99b6cd",
+            "3b53b3adf35399d69fa0c2dc873c6dda0bfd0d60"
           ],
           "ok": false,
           "out": "fatal: update_ref failed for ref 'refs/backlog/state': cannot lock ref 'refs/backlog/state': Unable to create '<root>/.git/refs/backlog/state.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
@@ -885,8 +885,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
-          "tree": "5de676a12de5a1e9"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
+          "tree": "2144e6c89857cc58"
         },
         {
           "runner": "gitInput",
@@ -931,9 +931,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -941,12 +941,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "85c181a67786aa2680b14ff81199b8f260b64f3b",
+            "6106fe62659fadc187906c63cb14c62ef4f5d3e4",
             "-m",
             "backlog snapshot: stories 3, epics 1, events 9"
           ],
           "ok": true,
-          "out": "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -955,7 +955,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -980,7 +980,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
           "out": "",
@@ -995,7 +995,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1006,10 +1006,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
-          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000",
+          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1019,9 +1019,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\naabb893fcacf1638fb477937e27688ad393dba75\n",
+          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n61a2092b1b7fa0678466557b6fad95d67b50a112\n",
           "ok": true,
-          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\naabb893fcacf1638fb477937e27688ad393dba75 blob 20\n{\n  \"version\": 17\n}\n\n",
+          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n61a2092b1b7fa0678466557b6fad95d67b50a112 blob 19\n{\n  \"version\": 1\n}\n\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1083,7 +1083,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1092,7 +1092,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": false,
           "out": "fatal: update_ref failed for ref 'refs/backlog/origin': cannot lock ref 'refs/backlog/origin': Unable to create '<root>/.git/refs/backlog/origin.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
@@ -1146,7 +1146,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1155,7 +1155,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
           "out": "",
@@ -1170,7 +1170,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1181,10 +1181,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
-          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000",
+          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1194,9 +1194,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\naabb893fcacf1638fb477937e27688ad393dba75\n",
+          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n61a2092b1b7fa0678466557b6fad95d67b50a112\n",
           "ok": true,
-          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\naabb893fcacf1638fb477937e27688ad393dba75 blob 20\n{\n  \"version\": 17\n}\n\n",
+          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n61a2092b1b7fa0678466557b6fad95d67b50a112 blob 19\n{\n  \"version\": 1\n}\n\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1209,7 +1209,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\nrefs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/origin d5d43533cc79acaa5b8e47da184183d79d6c87ed\nrefs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1221,7 +1221,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 3c63a89e485c5a735198eb8bcbfac2f55f2d1db4\n",
+          "out": "refs/backlog/state d5d43533cc79acaa5b8e47da184183d79d6c87ed\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1230,10 +1230,10 @@
           "args": [
             "rev-parse",
             "--verify",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4^{tree}"
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed^{tree}"
           ],
           "ok": true,
-          "out": "85c181a67786aa2680b14ff81199b8f260b64f3b\n",
+          "out": "6106fe62659fadc187906c63cb14c62ef4f5d3e4\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1247,8 +1247,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n<root>/.snapshot-blobs/1\n<root>/.snapshot-blobs/2\n<root>/.snapshot-blobs/3\n<root>/.snapshot-blobs/4\n<root>/.snapshot-blobs/5\n<root>/.snapshot-blobs/6\n<root>/.snapshot-blobs/7\n",
           "ok": true,
-          "out": "636a04fdc225a890629b3a12db51ba0cb31c6374\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
-          "tree": "ea623fc87f3a3ae0"
+          "out": "85deee8e24190cf03ff339b4273b2a3295847073\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n9de8e71fbadf8001e9fd226f920f8c24fa5991ea\ne888e3081a57228dda556f72d3b91d4c728680d9\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\n",
+          "tree": "011691f0ef18198d"
         },
         {
           "runner": "gitInput",
@@ -1293,9 +1293,9 @@
             "mktree",
             "-z"
           ],
-          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob 636a04fdc225a890629b3a12db51ba0cb31c6374\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
+          "input": "040000 tree 632777c30027bf02dd4628a9240fa810e83d69f2\tstories\u0000040000 tree 192440c113b400103f21f57103c2bebc0df5f746\tepics\u0000040000 tree a79e1902a11c66bb823fefed7618c75056818a5d\tevents\u0000100644 blob 85deee8e24190cf03ff339b4273b2a3295847073\tversion.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000",
           "ok": true,
-          "out": "c7d82edb7634525b0011de201d72744b91c5b329\n",
+          "out": "4f428ebbc3f79919dd5b179280951d79da6edcfc\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1303,14 +1303,14 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "c7d82edb7634525b0011de201d72744b91c5b329",
+            "4f428ebbc3f79919dd5b179280951d79da6edcfc",
             "-p",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed",
             "-m",
             "backlog snapshot: stories 3, epics 1, events 9"
           ],
           "ok": true,
-          "out": "4e9b1d8c5258d14852c72d152b8afa198268fd4a\n",
+          "out": "38943bf19bb9bb438d61820baa300aa6545174ae\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1319,8 +1319,8 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "4e9b1d8c5258d14852c72d152b8afa198268fd4a",
-            "3c63a89e485c5a735198eb8bcbfac2f55f2d1db4"
+            "38943bf19bb9bb438d61820baa300aa6545174ae",
+            "d5d43533cc79acaa5b8e47da184183d79d6c87ed"
           ],
           "ok": true,
           "out": "",
@@ -1344,7 +1344,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "4e9b1d8c5258d14852c72d152b8afa198268fd4a"
+            "38943bf19bb9bb438d61820baa300aa6545174ae"
           ],
           "ok": true,
           "out": "",
@@ -1359,7 +1359,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "refs/backlog/state 4e9b1d8c5258d14852c72d152b8afa198268fd4a\n",
+          "out": "refs/backlog/state 38943bf19bb9bb438d61820baa300aa6545174ae\n",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1370,10 +1370,10 @@
             "-r",
             "-z",
             "--full-tree",
-            "4e9b1d8c5258d14852c72d152b8afa198268fd4a"
+            "38943bf19bb9bb438d61820baa300aa6545174ae"
           ],
           "ok": true,
-          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob 636a04fdc225a890629b3a12db51ba0cb31c6374\tversion.json\u0000",
+          "out": "100644 blob 9de8e71fbadf8001e9fd226f920f8c24fa5991ea\tepics/big.md.json\u0000100644 blob 57d025115e5f8e1c7011bc66be1a045613938aeb\tevents/2026-11.json\u0000100644 blob 178c9f30e2fb9d06b90db60f2fb370d8f4502d47\tevents/2026-12.json\u0000100644 blob e888e3081a57228dda556f72d3b91d4c728680d9\tsettings.json\u0000100644 blob 43871bcb524d174aaa2903eccefb07cd4bbb2856\tstories/held-up.json\u0000100644 blob 901644d88b7277f1870e1a207a85a9d39095a389\tstories/tidy-up.json\u0000100644 blob 2d7736549e7807c0996238edcb652319984f17fc\tstories/walk.json\u0000100644 blob 85deee8e24190cf03ff339b4273b2a3295847073\tversion.json\u0000",
           "tree": "908e8ea19b2b6b83"
         },
         {
@@ -1383,9 +1383,9 @@
             "cat-file",
             "--batch"
           ],
-          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n636a04fdc225a890629b3a12db51ba0cb31c6374\n",
+          "input": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea\n57d025115e5f8e1c7011bc66be1a045613938aeb\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47\ne888e3081a57228dda556f72d3b91d4c728680d9\n43871bcb524d174aaa2903eccefb07cd4bbb2856\n901644d88b7277f1870e1a207a85a9d39095a389\n2d7736549e7807c0996238edcb652319984f17fc\n85deee8e24190cf03ff339b4273b2a3295847073\n",
           "ok": true,
-          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n636a04fdc225a890629b3a12db51ba0cb31c6374 blob 20\n{\n  \"version\": 18\n}\n\n",
+          "out": "9de8e71fbadf8001e9fd226f920f8c24fa5991ea blob 136\n{\n  \"created\": \"2026-11-28T09:00:00.000Z\",\n  \"priority\": {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"value\": 1.5\n  }\n}\n\n57d025115e5f8e1c7011bc66be1a045613938aeb blob 1087\n[\n  {\n    \"at\": \"2026-11-27T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"carryover\": \"walk-rest\",\n      \"id\": \"walk\",\n      \"kind\": \"planned\",\n      \"phases\": [\n        \"1\",\n        \"2\"\n      ],\n      \"small\": false\n    },\n    \"seq\": 1,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-28T09:00:00.000Z\",\n    \"by\": \"ui\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"big.md\",\n        \"kind\": \"epic\"\n      },\n      \"value\": 1.5\n    },\n    \"seq\": 2,\n    \"subject\": {\n      \"id\": \"big.md\",\n      \"kind\": \"epic\"\n    }\n  },\n  {\n    \"at\": \"2026-11-29T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"at\": \"2026-11-28T09:00:00.000Z\",\n      \"id\": \"walk\",\n      \"kind\": \"taken-up\"\n    },\n    \"seq\": 3,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-11-30T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"run-started\"\n    },\n    \"seq\": 4,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  }\n]\n\n178c9f30e2fb9d06b90db60f2fb370d8f4502d47 blob 1496\n[\n  {\n    \"at\": \"2026-12-01T09:00:00.000Z\",\n    \"by\": \"runner\",\n    \"command\": {\n      \"id\": \"walk\",\n      \"kind\": \"phase-started\",\n      \"session\": \"sess-1\"\n    },\n    \"seq\": 5,\n    \"subject\": {\n      \"id\": \"walk\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"command\": {\n      \"kind\": \"priority-set\",\n      \"subject\": {\n        \"id\": \"tidy-up\",\n        \"kind\": \"story\"\n      },\n      \"value\": 2\n    },\n    \"seq\": 6,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-03T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"skip-retro-set\",\n      \"on\": true\n    },\n    \"seq\": 7,\n    \"subject\": {\n      \"id\": \"tidy-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-04T09:00:00.000Z\",\n    \"by\": \"watcher\",\n    \"command\": {\n      \"id\": \"held-up\",\n      \"kind\": \"stopped\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"seq\": 8,\n    \"subject\": {\n      \"id\": \"held-up\",\n      \"kind\": \"story\"\n    }\n  },\n  {\n    \"at\": \"2026-12-05T09:00:00.000Z\",\n    \"by\": \"user\",\n    \"command\": {\n      \"flags\": {\n        \"ceiling\": 90,\n        \"parallel\": 2\n      },\n      \"kind\": \"settings-launch\",\n      \"now\": \"2026-12-01T09:00:00.000Z\",\n      \"reloaded\": false,\n      \"resumed\": false,\n      \"runCeiling\": null,\n      \"standings\": {},\n      \"stopAt\": null\n    },\n    \"seq\": 9,\n    \"subject\": {\n      \"id\": \"runner\",\n      \"kind\": \"settings\"\n    }\n  }\n]\n\ne888e3081a57228dda556f72d3b91d4c728680d9 blob 388\n{\n  \"autoReload\": null,\n  \"ceiling\": 90,\n  \"cloudCap\": null,\n  \"contextThreshold\": null,\n  \"focusEpic\": null,\n  \"forceNext\": null,\n  \"haltOnPark\": null,\n  \"modelOverrides\": null,\n  \"parallel\": 2,\n  \"parallelNow\": false,\n  \"phaseCap\": null,\n  \"prioritize\": null,\n  \"reload\": false,\n  \"skipRetro\": false,\n  \"stopAfter\": null,\n  \"stopAt\": null,\n  \"stories\": null,\n  \"transport\": \"session\"\n}\n\n43871bcb524d174aaa2903eccefb07cd4bbb2856 blob 265\n{\n  \"created\": \"2026-12-04T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\",\n    \"stop\": {\n      \"at\": \"2026-12-04T09:00:00.000Z\",\n      \"reason\": \"naïve — a decision is open\"\n    },\n    \"stops\": 1\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n901644d88b7277f1870e1a207a85a9d39095a389 blob 212\n{\n  \"created\": \"2026-12-02T09:00:00.000Z\",\n  \"life\": {\n    \"status\": \"todo\"\n  },\n  \"priority\": {\n    \"at\": \"2026-12-02T09:00:00.000Z\",\n    \"by\": \"agent\",\n    \"value\": 2\n  },\n  \"skipRetro\": true,\n  \"staged\": {}\n}\n\n2d7736549e7807c0996238edcb652319984f17fc blob 356\n{\n  \"created\": \"2026-11-27T09:00:00.000Z\",\n  \"life\": {\n    \"carryover\": \"walk-rest\",\n    \"finished\": [],\n    \"phase\": \"1\",\n    \"phases\": [\n      \"1\",\n      \"2\"\n    ],\n    \"rest\": true,\n    \"sessions\": [\n      \"sess-1\"\n    ],\n    \"status\": \"running\",\n    \"takenUp\": \"2026-11-28T09:00:00.000Z\"\n  },\n  \"priority\": null,\n  \"skipRetro\": false,\n  \"staged\": {}\n}\n\n85deee8e24190cf03ff339b4273b2a3295847073 blob 19\n{\n  \"version\": 2\n}\n\n",
           "tree": "908e8ea19b2b6b83"
         }
       ]
