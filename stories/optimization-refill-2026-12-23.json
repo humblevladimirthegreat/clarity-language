@@ -1,24 +1,94 @@
 {
   "created": "2026-12-23T12:37:07.331Z",
   "life": {
+    "changes": {
+      "commits": 10,
+      "files_changed": 21,
+      "lines": {
+        "backlog": {
+          "added": 649,
+          "moved": 0,
+          "removed": 190
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 649,
+      "lines_modified": 5,
+      "lines_removed": 190
+    },
     "finished": [],
-    "phase": "1",
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "3eaad15b-c178-43ad-8555-89198cadca06"
     ],
-    "status": "running",
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 14
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 13
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 15.4751256
+      }
+    ],
+    "status": "done",
     "takenUp": "2026-12-23T12:37:07.331Z"
   },
   "priority": null,
   "sessionBuild": {
     "claimed": "2026-12-23T12:37:07.331Z",
+    "landingBegun": {
+      "at": "2026-12-23T13:55:43.583Z",
+      "main": "03752194fe31a36df0e908395f25944278693ccb",
+      "step": "merged",
+      "tip": "065234642f46faf3420ace894332ef338fd89d4c"
+    },
     "reading": {
       "resets_at": "2026-12-29T03:00:00.000Z",
-      "used": 13
+      "used": 14
     },
     "sessions": [
       "3eaad15b-c178-43ad-8555-89198cadca06"
@@ -36,6 +106,6 @@
       "to": 1
     }
   ],
-  "skipRetro": false,
+  "skipRetro": true,
   "staged": {}
 }

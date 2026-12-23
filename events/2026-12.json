@@ -150132,5 +150132,486 @@
       "id": "follow-ups-refill-2026-12-23",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T13:43:19.902Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-split-cli-tests",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 7735,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:43:21.706Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-trim-queues-engine-pages",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 7736,
+    "subject": {
+      "id": "hygiene-trim-queues-engine-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:43:23.708Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-meta-doc-models-search",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 7737,
+    "subject": {
+      "id": "hygiene-meta-doc-models-search",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:43:25.707Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-small-smells-2",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 7738,
+    "subject": {
+      "id": "hygiene-small-smells-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:43:27.466Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-untangle-translate",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 7739,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:44:04.982Z",
+    "by": "agent",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "skip-retro-set",
+      "on": true
+    },
+    "seq": 7740,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:36.979Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 7741,
+    "subject": {
+      "id": "runner-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:38.105Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "permissions-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 7742,
+    "subject": {
+      "id": "permissions-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:39.058Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "engine-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 7743,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:40.061Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "conversation-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 7744,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:41.108Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 7745,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:45:42.059Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-follow-ups-2026-12-23",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 7746,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:52:17.938Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "follow-ups.md",
+        "kind": "epic"
+      },
+      "value": 4
+    },
+    "seq": 7747,
+    "subject": {
+      "id": "follow-ups.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-23T13:52:48.654Z",
+    "by": "auditor",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "priority-staged",
+      "story": "tsx-cache-per-checkout",
+      "value": 24
+    },
+    "seq": 7748,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:52:53.151Z",
+    "by": "auditor",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "priority-staged",
+      "story": "unused-results-signature-first",
+      "value": 25
+    },
+    "seq": 7749,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:52:54.278Z",
+    "by": "auditor",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "priority-staged",
+      "story": "letter-sheet-forms-memo",
+      "value": 26
+    },
+    "seq": 7750,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:52:55.130Z",
+    "by": "auditor",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "priority-staged",
+      "story": "lint-scan-indexes",
+      "value": 27
+    },
+    "seq": 7751,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.443Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 14
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 13
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 15.4751256
+      }
+    },
+    "seq": 7752,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.529Z",
+    "by": "session",
+    "command": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "finishing"
+    },
+    "seq": 7753,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.565Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:43.547Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "03752194fe31a36df0e908395f25944278693ccb",
+      "step": "rebase",
+      "tip": "065234642f46faf3420ace894332ef338fd89d4c"
+    },
+    "seq": 7754,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.602Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:43.583Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "session-landing-begun",
+      "main": "03752194fe31a36df0e908395f25944278693ccb",
+      "step": "merged",
+      "tip": "065234642f46faf3420ace894332ef338fd89d4c"
+    },
+    "seq": 7755,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.635Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:43.621Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "03752194fe31a36df0e908395f25944278693ccb",
+      "step": "rebase",
+      "tip": "065234642f46faf3420ace894332ef338fd89d4c"
+    },
+    "seq": 7756,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.739Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:43.721Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "03752194fe31a36df0e908395f25944278693ccb",
+      "step": "merge",
+      "tip": "ae626580e3bd5cc1cfb5dc4566ae94b14f277302"
+    },
+    "seq": 7757,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:43.908Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:43.892Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "1e1313d97aed3c1af3b28d71f2aced4187c63cf7",
+      "step": "fold",
+      "tip": "ae626580e3bd5cc1cfb5dc4566ae94b14f277302"
+    },
+    "seq": 7758,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:44.305Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T13:55:44.291Z",
+      "id": "optimization-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "1e1313d97aed3c1af3b28d71f2aced4187c63cf7",
+      "step": "cleanup",
+      "tip": "ae626580e3bd5cc1cfb5dc4566ae94b14f277302"
+    },
+    "seq": 7759,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T13:55:44.761Z",
+    "by": "session",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 21,
+        "lines": {
+          "backlog": {
+            "added": 649,
+            "moved": 0,
+            "removed": 190
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 649,
+        "lines_modified": 5,
+        "lines_removed": 190
+      },
+      "id": "optimization-refill-2026-12-23",
+      "kind": "done"
+    },
+    "seq": 7760,
+    "subject": {
+      "id": "optimization-refill-2026-12-23",
+      "kind": "story"
+    }
   }
 ]
