@@ -142432,5 +142432,447 @@
       "id": "design-search-whole-inventory",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T06:22:56.120Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7374,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:22:58.260Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:22:58.243Z",
+      "id": "forms-composed-members",
+      "kind": "taken-up"
+    },
+    "seq": 7375,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:22:59.636Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7376,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:22:59.666Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "run-started"
+    },
+    "seq": 7377,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:26:58.714Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-whole-inventory",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7378,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:27:00.318Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:27:00.307Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "taken-up"
+    },
+    "seq": 7379,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:27:00.976Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7380,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:27:01.002Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "run-started"
+    },
+    "seq": 7381,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:29:31.250Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "phase-started",
+      "session": "97f4350d-954c-4177-82dd-2f3bfcd7f0ac"
+    },
+    "seq": 7382,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:29:33.056Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.1
+      },
+      "finished": "1",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 4.1
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.1
+      }
+    },
+    "seq": 7383,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:29:33.243Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "finishing"
+    },
+    "seq": 7384,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:29:33.297Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:29:33.280Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "96de259b3b03424004001d21d3bdfbaab64f99ac",
+      "step": "retro",
+      "tip": "a0a0d273ad3b99ee8501d2e34fd3562111b028f9"
+    },
+    "seq": 7385,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:32:16.219Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 1.3
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.3
+      }
+    },
+    "seq": 7386,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:32:16.284Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:32:16.266Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "96de259b3b03424004001d21d3bdfbaab64f99ac",
+      "step": "rebase",
+      "tip": "388615bbd545b7553c03076e53976efcfa0b886d"
+    },
+    "seq": 7387,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:32:16.443Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:32:16.425Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "96de259b3b03424004001d21d3bdfbaab64f99ac",
+      "step": "rebase",
+      "tip": "831e985d012271adb13478b4273086dc31f7b690"
+    },
+    "seq": 7388,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:32:18.509Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:32:18.487Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "96de259b3b03424004001d21d3bdfbaab64f99ac",
+      "step": "verify",
+      "tip": "93adc340671b71b7beb5642152c820d5b623be20"
+    },
+    "seq": 7389,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:35:00.848Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7390,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:35:00.924Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:35:00.910Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "96de259b3b03424004001d21d3bdfbaab64f99ac",
+      "step": "merge",
+      "tip": "93adc340671b71b7beb5642152c820d5b623be20"
+    },
+    "seq": 7391,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:35:01.374Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:35:01.359Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "a32bc728f0ac7941b0418f9cfbfaaa47d9234e96",
+      "step": "fold",
+      "tip": "93adc340671b71b7beb5642152c820d5b623be20"
+    },
+    "seq": 7392,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:35:01.971Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:35:01.956Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "step-begun",
+      "main": "a32bc728f0ac7941b0418f9cfbfaaa47d9234e96",
+      "step": "cleanup",
+      "tip": "93adc340671b71b7beb5642152c820d5b623be20"
+    },
+    "seq": 7393,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:35:02.531Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 101,
+        "lines": {
+          "backlog": {
+            "added": 112,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 144,
+            "moved": 0,
+            "removed": 16
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 160,
+            "moved": 1,
+            "removed": 160
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 112,
+            "moved": 0,
+            "removed": 112
+          }
+        },
+        "lines_added": 528,
+        "lines_modified": 288,
+        "lines_removed": 288
+      },
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "done"
+    },
+    "seq": 7394,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
   }
 ]
