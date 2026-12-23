@@ -33,7 +33,8 @@ import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
-import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, sideString, solvesOf, witnessText } from "./expand.js";
+import { pairName, renderedPages, summaryTextProblems } from "./summary-text.js";
+import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
@@ -62,7 +63,6 @@ import {
   type FamilyRow,
   type FrameFamily,
   type GrammarFile,
-  type PairException,
   type Partner,
   type Preference,
   type Reject,
@@ -83,10 +83,7 @@ import type { AnaphorKind, ParseResult } from "../parse/types.js";
 /** The file of the numeric prefix rows, where a word row's `prefixTwin` is (slotRuleProblems). */
 const PREFIX_FILE = "src/grammar/numeric-prefixes.ts";
 
-export type FindingKind = "accept" | "teach" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
-
-/** A pair exception's row name: `pair OVER/UNDER`. */
-const pairName = (r: PairException) => `pair ${sideString(r.over)}/${sideString(r.under)}`;
+export type FindingKind = "summary" | "accept" | "teach" | "reject" | "same" | "differ" | "cite" | "placeholder" | "status" | "boundary" | "member" | "field" | "registry";
 
 /** One thing a row claims that does not hold today. */
 export type Finding = { file: string; row: string; kind: FindingKind; message: string };
@@ -96,7 +93,8 @@ export type CheckResult = { rows: number; findings: Finding[] };
 /** What the check reads: the parser tables, and a grammar page's Markdown by file name (undefined: no such page). */
 /** `teachingPage`: whether the teaching-witness gate holds a cited page (a grammar page, not an editor note); none when left out, as in a fixture that tests another rule. */
 /** `families`: every family row of the grammar, for the checks that read other files' families (`checkTraitCites`); the checked files' own when left out. */
-export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined; teachingPage?: (page: string) => boolean; families?: readonly FamilyRow[] };
+/** `sources`: every grammar file as written, for the owned summary text (summary-text.ts), whose order lists name other files' rows; the checked files when left out. */
+export type CheckDeps = { tables: ClassifyTables; readPage: (page: string) => string | undefined; teachingPage?: (page: string) => boolean; families?: readonly FamilyRow[]; sources?: readonly GrammarFile[] };
 
 /** Check every row of the given grammar files. */
 export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps): CheckResult {
@@ -112,6 +110,8 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const findings: Finding[] = [];
   const accepted = acceptedWith(deps.tables);
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
+  const sources = deps.sources ?? files.map((file) => SOURCES.get(file.file) ?? file);
+  const rendered = renderedPages(sources);
   const families = deps.families ?? files.flatMap((file) => file.families ?? []);
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
   const shapeNames = new Set(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).flatMap((r) => (r.wordShape ? [r.id] : [])));
@@ -180,15 +180,19 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
-        const message = citeProblem(cite, sectionsOf);
+        const message = citeProblem(cite, sectionsOf, rendered);
         if (message) add(row, "cite", message);
       }
     }
+    for (const r of [...(file.wordRules ?? []), ...constructions])
+      for (const c of citesOf(r.cite)) if (c.quote === undefined && c.noQuote === undefined) add(r.id, "cite", `${c.anchor}: the cite has no quote and no reason: quote what the section shows a learner, or say in \`noQuote\` why nothing there can be quoted`);
   }
   // The slot rules that need no parse (check-slots.ts): a number body states its family, a prefixTwin has the same bodies.
   const slotted = files.flatMap((file, i) => expanded[i]!.map((row) => ({ file: file.file, row })));
   const fileOfRow = new Map(slotted.map(({ file, row }) => [row.id, file]));
   for (const { row, message } of slotRuleProblems(slotted, PREFIX_FILE)) findings.push({ file: fileOfRow.get(row)!, row, kind: "field", message });
+  const checked = new Set(files.map((file) => file.file));
+  for (const p of summaryTextProblems(sources)) if (checked.has(p.file)) findings.push({ file: p.file, row: p.entry, kind: "summary", message: p.message });
   findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
   findings.push(...checkClassFields(files, sectionsOf));
@@ -344,7 +348,7 @@ export function checkTraitRows(files: readonly GrammarFile[]): Finding[] {
 }
 
 /** The fields a folded group's member states of its own (`MemberFields`), which its rows may differ in. */
-const MEMBER_FIELDS = ["summary", "reader", "taughtAt", "cite", "noTeaching", "accept", "reject", "same", "differ"] as const satisfies readonly (keyof MemberFields)[];
+const MEMBER_FIELDS = ["summary", "reader", "taughtAt", "cite", "agentText", "noTeaching", "accept", "reject", "same", "differ"] as const satisfies readonly (keyof MemberFields)[];
 
 /** Whether an object has exactly these keys, each set. */
 const keysAre = (value: object, keys: readonly string[]): boolean => {
@@ -900,14 +904,14 @@ function checkPair(row: string, kind: "same" | "differ", a: string, b: string, t
 
 // ---------------------------------------------------------------- cites
 
-type Cite = { anchor: string; quote?: string };
+type Cite = { anchor: string; quote?: string; noQuote?: string };
 
-/** Every cite in a row: any object with a string `anchor` (and a `quote` when the row quotes the page). */
+/** Every cite in a row: any object with a string `anchor` (and a `quote` when the row quotes the page). A row's owned summary text is one with no quote, so its anchor is checked as a cite's is. */
 export function citesIn(value: unknown): Cite[] {
   if (Array.isArray(value)) return value.flatMap(citesIn);
   if (!value || typeof value !== "object") return [];
   const obj = value as Record<string, unknown>;
-  const own: Cite[] = typeof obj["anchor"] === "string" ? [{ anchor: obj["anchor"], ...(typeof obj["quote"] === "string" ? { quote: obj["quote"] } : {}) }] : [];
+  const own: Cite[] = typeof obj["anchor"] === "string" ? [{ anchor: obj["anchor"], ...(typeof obj["quote"] === "string" ? { quote: obj["quote"] } : {}), ...(typeof obj["noQuote"] === "string" ? { noQuote: obj["noQuote"] } : {}) }] : [];
   return [...own, ...Object.entries(obj).flatMap(([k, v]) => (k === "anchor" || k === "quote" ? [] : citesIn(v)))];
 }
 
@@ -938,20 +942,28 @@ export function sectionQuoteText(sections: { markdown: string }, section: Sectio
   return text;
 }
 
+/** A section's text with its agent summary lines left out, as the cite check compares it: what a learner reads there. */
+export const learnerText = (sections: { markdown: string }, section: Section): string =>
+  normalizeQuote(sections.markdown.slice(section.offset, section.end).split("\n").filter((l) => !l.startsWith("<!-- Agent summary:")).join("\n"));
+
 /**
  * What is wrong with a cite: its anchor names no section, or the section no longer holds its quote. A section runs
  * from its heading, so its agent summary is part of it: a quote may lie in a summary sentence, which it then backs
- * (src/lint/summary-verdicts.ts).
+ * (src/lint/summary-verdicts.ts), except on a page whose summaries are rendered from the rows (`rendered`).
  */
-function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
+function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined, rendered?: ReadonlyMap<string, unknown>): string | undefined {
   const { page, id } = splitAnchor(cite.anchor);
   if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;
   const sections = sectionsOf(page);
   if (!sections) return `${cite.anchor}: no page ${page}`;
   const section = sections.anchors.get(id);
   if (!section) return `${cite.anchor}: no such anchor on ${page}`;
+  if (cite.noQuote !== undefined && cite.quote !== undefined) return `${cite.anchor}: a cite with a quote gives a \`noQuote\` reason too: drop one`;
+  if (cite.noQuote !== undefined && !cite.noQuote.trim()) return `${cite.anchor}: the \`noQuote\` reason is empty`;
   if (cite.quote === undefined) return undefined;
   if (!sectionQuoteText(sections, section).includes(normalizeQuote(cite.quote))) return `${cite.anchor}: the section no longer holds "${cite.quote}"`;
+  if (rendered?.has(page) && !learnerText(sections, section).includes(normalizeQuote(cite.quote)))
+    return `${cite.anchor}: only the agent summary holds "${cite.quote}", which is rendered from the rows: quote the prose, an example or a table row, or give a \`noQuote\` reason`;
   return undefined;
 }
 

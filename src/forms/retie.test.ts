@@ -101,6 +101,15 @@ describe("respellSourceForms", () => {
     assert.equal(respellSourceForms(source, "x.ts", CTX).text, 'const a = "vawalal";\nconst b = "zazawan vawalam.";\n');
     assert.equal(respellSourceForms(source, "x.test.ts", CTX).text, 'const a = "vawalam";\nconst b = "zazawan vawalam.";\n');
   });
+
+  it("respells a summary sentence a grammar file owns, tagged fragments included, as the page's summary line", () => {
+    const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
+    const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;
+    const text = 'Ends in `-l`{data-form=parser.ENDINGS.concrete}, never `-m`{data-form=parser.ENDINGS.abstract}: `zazawan vawalal.` = "a claim".';
+    const expected = 'Ends in `-m`{data-form=parser.ENDINGS.concrete}, never `-l`{data-form=parser.ENDINGS.abstract}: `zazawan vawalam.` = "a claim".';
+    assert.equal(respellSourceForms(says(text), "src/grammar/x.ts", CTX).text, says(expected));
+    assert.equal(respellMarkdownForms(line(text), CTX).text, line(expected));
+  });
 });
 
 describe("respellWords", () => {

@@ -335,7 +335,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "a1b86af7ae0e",
+    "hash": "23f5106faaaa",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -5091,8 +5091,11 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "b74baf477bf2",
+    "hash": "7b90bc5ecc00",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],
@@ -6115,6 +6118,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/own-summaries.test.ts": {
+    "hash": "880718d05ad7",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/registry.test.ts": {
     "hash": "271e7464cbeb",
     "reads": [
@@ -6179,6 +6189,24 @@
   "src/grammar/stamp.test.ts": {
     "hash": "c07b7177a0a5",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/summary-only.test.ts": {
+    "hash": "5dcf794176e6",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/summary-text.test.ts": {
+    "hash": "d08784df0853",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -8758,7 +8786,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "714295fff79d",
+    "hash": "559d942ff63e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

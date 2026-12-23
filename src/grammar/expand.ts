@@ -68,6 +68,8 @@ function memberRow(row: ConstructionRow, at: number, member: string, key: string
   };
   delete out.eachMember;
   delete out.memberId;
+  // The set row owns its summary text once (summary-text.ts), not once per member.
+  delete out.agentText;
   if (row.idKey) out.idKey = row.idKey.split(MEMBER).join(key);
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.reads?.toByMember) {
@@ -135,6 +137,7 @@ function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: s
     if (row.same || own.same) out.same = [...pairs(row.same), ...(own.same ?? [])];
     if (row.differ || own.differ) out.differ = [...pairs(row.differ), ...(own.differ ?? [])];
     if (row.cite !== undefined && own.cite !== undefined) out.cite = [...citeList(row.cite), ...citeList(own.cite)] as Cites;
+    if (row.agentText && own.agentText) out.agentText = [...row.agentText, ...own.agentText];
     if (row.noTeaching && own.noTeaching) out.noTeaching = { ...row.noTeaching, ...own.noTeaching };
     return out;
   });

@@ -18,9 +18,11 @@ import { BLOCK_START, blockSite, headingLines, NO_CITE, pageBlocks, placeBlocks,
 import { BADGE_START, pageBadges, placeBadges, type Badge } from "../src/grammar/trait-badge.js";
 import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, staleStamps, stampWriter, type StampContext } from "../src/grammar/stamp.js";
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
-import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, splitTagged, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
+import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { summaryVerdicts } from "../src/lint/summary-verdicts.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
+import { pageSentences, renderedPages, renderedSummaries, textRef } from "../src/grammar/summary-text.js";
 import { parseWithTables } from "../src/parse/parse-core.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { adoptTeaching, markTeaching, type Adoption } from "../src/grammar/mark-teaching.js";
@@ -42,6 +44,8 @@ import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { ownSummaries, reportSummaryOnly } from "./lib/grammar-rows-own-text.ts";
+import { revRefusal } from "./lib/grammar-git.ts";
 import { grammarRefs } from "./page-refs.ts";
 
 const MAX_PRINTED = 30;
@@ -123,7 +127,7 @@ const cli = defineCli({
       help:
         "a report, never a failure: the prose sentences that hold a backticked form or letter and one of before, after,\n" +
         "must, cannot, instead, default, and have no verdict (src/lint/grammar-absolutes.ts `formTriggers`); with no name,\n" +
-        "those of the pages whose summaries a file judges, and a count per band of the other stage pages; a band name\n" +
+        "those of the pages whose summaries a file judges or renders, and a count per band of the other stage pages; a band name\n" +
         "names its stage pages. The list goes to tmp/logs/grammar-rows-form-triggers.txt",
     },
     teaching: {
@@ -162,6 +166,32 @@ const cli = defineCli({
         "adds the page to `summaries.judged` of FILE, else of the file whose `prose.judged` lists it; `noise<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`\n" +
         "and `pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY` append a summary entry to the file that judges the anchor's page; renders no page",
     },
+    "own-summaries": {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "the coverage report of the agent summaries (src/grammar/own-summaries.ts), never a failure: each summary sentence at\n" +
+        "the base commit (--base) beside the one the render gives, and each with no counterpart, by section; on a page no file\n" +
+        "lists in `summaries.rendered`, beside the one the move would write, with what the move drops. Names as --summaries\n" +
+        "takes them, and with none every stage page. With --write, moves the summaries of the pages not listed yet into the\n" +
+        "grammar files: the owned text, the order lists, the owner of each shared sentence, the page from `summaries.judged`\n" +
+        "to `summaries.rendered`, and out goes each summary quote of a row that quotes the section's prose too; refused, with\n" +
+        "nothing written, while a sentence has no owner. Renders no page: run --render --write after it. The report goes to\n" +
+        "tmp/out/summary-coverage.md",
+    },
+    base: { type: "string", value: "REF", help: "with --own-summaries: the commit whose summaries the report compares with (default: the fork from `main`)" },
+    "summary-only": {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "a report, never a failure: each row and section where every quote of the row lies in the section's agent summary\n" +
+        "(src/grammar/summary-only.ts), with what the section offers to cite in its place: the prose sentences and the table\n" +
+        "rows that hold one of the row's forms, and the examples that are its witnesses; counted per page and per band, by\n" +
+        "the first of prose, example, table row or nothing it offers. Names as --summaries takes them, and with none every\n" +
+        "stage page. The list goes to tmp/out/summary-only.md",
+    },
     from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
       type: "string",
@@ -173,7 +203,9 @@ const cli = defineCli({
         "fails when a page's blocks or badges are stale. A grammar file (as --check names one, `hooks/joined.ts`) prints its\n" +
         "rows' blocks instead, every anchor's, a meta page's too, then its word rules (which no page block shows); never written.\n" +
         "Also fails a block whose stamp no longer matches its rows (src/grammar/stamp.ts), with or without --write, and prints\n" +
-        "the comparison --confirm prints",
+        "the comparison --confirm prints. On a page a file lists in `summaries.rendered`, each heading's agent summary line is\n" +
+        "written from the sentences the grammar files own (src/grammar/summary-text.ts), and one that differs fails with the\n" +
+        "sentences that differ",
     },
     confirm: {
       type: "string",
@@ -189,7 +221,7 @@ const cli = defineCli({
       type: "boolean",
       help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
-    write: { type: "boolean", help: "with --render: write the stale blocks and badges of the pages (never a grammar file)" },
+    write: { type: "boolean", help: "with --render: write the stale blocks, badges and rendered summary lines of the pages (never a grammar file); with --own-summaries: write the grammar files (never a page)" },
     trait: {
       type: "string",
       value: "KEY=VALUE",
@@ -242,6 +274,9 @@ export type Args = {
   markTeaching?: string[];
   adoptExamples?: string[];
   addVerdicts?: string[];
+  ownSummaries?: string[];
+  base?: string;
+  summaryOnly?: string[];
   from?: string;
   rulings?: true;
   confirm?: string[];
@@ -261,6 +296,10 @@ export function parseArgs(argv: string[]): Args {
   if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
   if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
+  if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
+  if (flags["summary-only"]) args.summaryOnly = flags["summary-only"];
+  if (flags.base !== undefined) args.base = flags.base;
+  if (args.base && !args.ownSummaries) throw new ArgError("--base goes with --own-summaries");
   if (flags.from !== undefined) args.from = flags.from;
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
@@ -272,8 +311,10 @@ export function parseArgs(argv: string[]): Args {
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
-  if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  if (args.write && !args.render && !args.ownSummaries) throw new ArgError("--write goes with --render or --own-summaries");
+  // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
+  if (args.write && args.render && args.ownSummaries) throw new ArgError("--own-summaries --write and --render --write are two runs: the render reads what the first one writes");
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.summaryOnly, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -332,7 +373,7 @@ function runCheck(names: string[]): boolean {
   };
   // Every family of the grammar, so a scoped run derives the cases a member's traits cite from another file's family.
   const families = GRAMMAR_FILES.flatMap((file) => file.families ?? []);
-  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)), families });
+  const { rows, findings } = checkGrammarFiles(files, { tables, readPage, teachingPage: (page) => existsSync(grammarFile(page)), families, sources: GRAMMAR_SOURCES });
   const byKind = new Map<string, number>();
   for (const f of findings) byKind.set(f.kind, (byKind.get(f.kind) ?? 0) + 1);
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");
@@ -462,6 +503,7 @@ const tallyLine = (t: Tally) => `${t.sentences} summary sentence(s); ${t.backed}
  */
 function runSummaries(names: string[], gate = false): boolean {
   const judged = judgedPages(GRAMMAR_FILES, "summaries");
+  const rendered = renderedPages(GRAMMAR_SOURCES);
   const verdicts = proseVerdicts(GRAMMAR_FILES, "summaries");
   if (gate && judged.size === 0 && verdicts.length === 0) return true;
   const flag = gate ? "--prose summaries" : "--summaries";
@@ -476,6 +518,17 @@ function runSummaries(names: string[], gate = false): boolean {
   const kind = (k: "noise" | "pending") => verdicts.filter((v) => v.kind === k).length;
   console.log(`grammar-rows ${flag}: ${pages.length} page(s), ${judged.size} judged; entries: ${kind("noise")} noise, ${kind("pending")} pending`);
   for (const page of pages) {
+    const isRendered = rendered.has(page);
+    // A rendered page's sentences come from their owners, which back them; no verdict is read there.
+    if (isRendered) {
+      const own = [...pageSentences(page, GRAMMAR_SOURCES)].flatMap(([id, sentences]) => sentences.map((s) => ({ id, s })));
+      const from = (k: "row" | "noise" | "pending") => own.filter(({ s }) => s.kind === k).length;
+      pageLines.push(`grammar-rows ${flag} ${page} (rendered): ${own.length} summary sentence(s), each backed by its owner: ${from("row")} on a row, ${from("noise")} on a noise entry, ${from("pending")} on a pending entry`);
+      const band = bands.get(bandOf(page)) ?? { pages: 0, sentences: 0, backed: 0, noise: 0, pending: 0, none: 0 };
+      bands.set(bandOf(page), { ...band, pages: band.pages + 1, sentences: band.sentences + own.length, backed: band.backed + own.length });
+      for (const { id, s } of own) lines.push(`${page} #${id} [owned by ${textRef(s, "")}]\n    ${s.says}`);
+      continue;
+    }
     const isJudged = judged.has(page);
     const found = summaryVerdicts(page, readFileSync(grammarPath(page)!, "utf8"), cites, options);
     const count = (v: AbsoluteFinding["verdict"]) => found.filter((f) => f.verdict === v).length;
@@ -507,7 +560,7 @@ function runSummaries(names: string[], gate = false): boolean {
  */
 function runFormTriggers(names: string[]): boolean {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
-  const listed = new Set(names.length ? pages : judgedPages(GRAMMAR_FILES, "summaries").keys());
+  const listed = new Set(names.length ? pages : [...judgedPages(GRAMMAR_FILES, "summaries").keys(), ...renderedPages(GRAMMAR_SOURCES).keys()]);
   const options = { verdicts: proseVerdicts(GRAMMAR_FILES), accepted: acceptedWith(loadDefaultTables()) };
   const cites = rowCites(expandFiles(GRAMMAR_FILES));
   const lines: string[] = [];
@@ -525,7 +578,7 @@ function runFormTriggers(names: string[]): boolean {
     }
     bands.set(bandOf(page), band);
   }
-  const which = names.length ? "the pages named" : "the pages whose summaries a file judges";
+  const which = names.length ? "the pages named" : "the pages whose summaries a file judges or renders";
   console.log(`grammar-rows --form-triggers: sentences with a backticked form and a word of order or requirement, and no verdict, on ${which} (a report, never a failure)`);
   for (const [band, t] of bands)
     console.log(`grammar-rows --form-triggers ${band}: ${t.listed} on ${t.listedPages} listed page(s)${t.otherPages ? `; ${t.other} on ${t.otherPages} other stage page(s)` : ""}`);
@@ -806,6 +859,26 @@ export function driftLines(page: string, drift: Pick<BadgeDrift, "missing" | "st
 }
 
 /**
+ * What differs between the agent summaries a page has and those its render gives, per heading: the sentences only the
+ * page has (`-`) and only the render has (`+`), tags kept, or that only their order or spacing differs.
+ */
+export function summaryDrift(page: string, markdown: string, render: string): string[] {
+  const lineOf = (text: string) => {
+    const lines = text.split("\n");
+    return new Map(headingSummaries(text).map((h) => [h.heading.id, h.line === undefined ? "" : lines[h.line]!]));
+  };
+  const now = lineOf(markdown);
+  const sentences = (line: string) => splitTagged(line.replace(/^<!-- Agent summary: ?/, "").replace(/\s*-->\s*$/, "")).map((s) => s.text);
+  return [...lineOf(render)].flatMap(([id, line]) => {
+    const old = now.get(id)!;
+    if (old === line) return [];
+    const [a, b] = [sentences(old), sentences(line)];
+    const diff = [...a.filter((s) => !b.includes(s)).map((s) => `      - ${s}`), ...b.filter((s) => !a.includes(s)).map((s) => `      + ${s}`)];
+    return [`    ${page}#${id}: the agent summary differs from its render (- the page, + the render); edit its owner in src/grammar/, never the page`, ...(diff.length ? diff : ["      only the order, the spacing or the repeats differ"])];
+  });
+}
+
+/**
  * The anchors of the blocks the render cannot show: one under no heading of its grammar page (`unplaced`), and one on
  * no grammar page (`off`) whose page is no meta page either, a cite to a page that is gone. A block with no cite
  * ({@link NO_CITE}) or on a meta page is shown on no page by design, and is no loss.
@@ -839,7 +912,7 @@ function runRender(args: string[], write: boolean): boolean {
       return text.includes(BLOCK_START) || text.includes(BADGE_START);
     })
     .map((f) => basename(f));
-  const targets = names.length ? names : [...new Set([...byPage.keys(), ...badgesByPage.keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
+  const targets = names.length ? names : [...new Set([...byPage.keys(), ...badgesByPage.keys(), ...renderedPages(GRAMMAR_SOURCES).keys(), ...holding])].filter((p) => p && grammarPath(p)).sort();
   const off = [...byPage].filter(([p]) => !names.length && !(p && grammarPath(p))).flatMap(([, bs]) => bs);
   const problems: string[] = [];
   const unplaced: string[] = [];
@@ -855,14 +928,16 @@ function runRender(args: string[], write: boolean): boolean {
     const markdown = readFileSync(path, "utf8");
     const rel = relative(REPO_ROOT, path);
     stampProblems.push(...stampFindings(rel, markdown, byPage.get(page) ?? []));
-    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx));
-    blocks += (byPage.get(page)?.length ?? 0) - placed.unplaced.length;
+    const summaries = renderedSummaries(page, GRAMMAR_SOURCES);
+    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx), summaries);
+    blocks += (byPage.get(page) ?? []).filter((b) => !placed.unplaced.includes(b.anchor)).length;
     unplaced.push(...placed.unplaced);
     const drift = badgeDrift(markdown, placed.markdown, badgesByPage.get(page) ?? []);
     badges += (badgesByPage.get(page)?.length ?? 0) - drift.unplaced.length;
     lostBadges.push(...drift.unplaced);
     missing += drift.missing.length;
     problems.push(...driftLines(rel, drift));
+    if (summaries) problems.push(...summaryDrift(rel, markdown, placed.markdown));
     if (drift.markdown === markdown) continue;
     written++;
     if (write) writeFileSync(path, drift.markdown);
@@ -972,7 +1047,7 @@ function runConfirm(targets: string[]): boolean {
       lines.push(`${rel}#${blockSite(b.anchor).id} (${b.file}): the rows are as stamped`);
     }
     lines.push(...stampFindings(rel, markdown, blocks).filter((l) => !l.startsWith("  confirm: ")));
-    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx, inSection));
+    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx, inSection), renderedSummaries(page, GRAMMAR_SOURCES));
     const badged = placeBadges(placed.markdown, badgesByPage.get(page) ?? []);
     writeFileSync(path, badged.markdown);
     const now = pageBlocksOf(badged.markdown).filter((b) => b.stamp && blocks.some((x) => blockSite(x.anchor).id === b.stamp!.id && x.file === b.file));
@@ -1090,6 +1165,11 @@ export function run(argv: string[]): void {
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
+  const notCommit = args.base === undefined ? null : revRefusal(args.base);
+  if (notCommit) throw new ArgError(`--base: ${notCommit}`);
+  const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
+  if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf });
+  if (args.ownSummaries) ok = ownSummaries(named(args.ownSummaries), { base: args.base, write: args.write === true, sectionsOf: sectionsReader() }) && ok;
   if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;
 }

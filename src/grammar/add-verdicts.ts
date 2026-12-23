@@ -25,7 +25,27 @@ export type Verdicts = {
 /** The new source, how many cites and summary lines (pages and entries) it writes, and each row id the source holds no row for. */
 export type VerdictsResult = { source: string; cites: number; entries: number; unfound: string[] };
 
-type Edit = { start: number; end: number; text: string };
+/** One replacement in a source, by its offsets. */
+export type Edit = { start: number; end: number; text: string };
+
+/** A source with its edits made; they may not overlap. */
+export function applyEdits(text: string, edits: readonly Edit[]): string {
+  let out = text;
+  for (const e of [...edits].sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
+  return out;
+}
+
+/** Append element literals to an array literal: each on a line of its own when the last element has one, else after `, `; an empty array gets them on lines under `indent` when given. */
+export function appendElements(text: string, source: ts.SourceFile, array: ts.ArrayLiteralExpression, literals: readonly string[], indent?: string): Edit[] {
+  if (!literals.length) return [];
+  const last = array.elements.at(-1);
+  if (last) {
+    const own = lineIndent(text, last, source);
+    return [{ start: last.getEnd(), end: last.getEnd(), text: literals.map((l) => `,${own === undefined ? " " : `\n${own}`}${l}`).join("") }];
+  }
+  const body = indent === undefined ? literals.join(", ") : `\n${literals.map((l) => `${indent}  ${l},`).join("\n")}\n${indent}`;
+  return [{ start: array.getStart(source) + 1, end: array.getEnd() - 1, text: body }];
+}
 
 const textOf = (node: ts.Expression | undefined): string | undefined => (node && isText(node) ? node.text : undefined);
 const keyOf = (anchor: string | undefined, quote: string | undefined): string => `${anchor}\u0000${quote}`;
@@ -46,17 +66,8 @@ export function addVerdicts(file: string, text: string, verdicts: Verdicts): Ver
   let entries = 0;
   let summariesSeen = false;
 
-  /** Append element literals to an array literal: each on a line of its own when the last element has one, else after `, `; an empty array gets them on lines under `indent` when given. */
   const append = (array: ts.ArrayLiteralExpression, literals: readonly string[], indent?: string): void => {
-    if (!literals.length) return;
-    const last = array.elements.at(-1);
-    if (last) {
-      const own = lineIndent(text, last, source);
-      edits.push({ start: last.getEnd(), end: last.getEnd(), text: literals.map((l) => `,${own === undefined ? " " : `\n${own}`}${l}`).join("") });
-      return;
-    }
-    const body = indent === undefined ? literals.join(", ") : `\n${literals.map((l) => `${indent}  ${l},`).join("\n")}\n${indent}`;
-    edits.push({ start: array.getStart(source) + 1, end: array.getEnd() - 1, text: body });
+    edits.push(...appendElements(text, source, array, literals, indent));
   };
 
   const summaryLines = (prose: ts.PropertyAssignment, owner: ts.ObjectLiteralExpression): void => {
@@ -133,7 +144,5 @@ export function addVerdicts(file: string, text: string, verdicts: Verdicts): Ver
   };
   visit(source);
   if (wantsSummaries && !summariesSeen) throw new Error(`${file}: no \`prose\` object with \`judged\` to write \`summaries\` beside`);
-  let out = text;
-  for (const e of edits.sort((a, b) => b.start - a.start)) out = out.slice(0, e.start) + e.text + out.slice(e.end);
-  return { source: out, cites, entries, unfound: [...verdicts.cites.keys()].filter((id) => !found.has(id)) };
+  return { source: applyEdits(text, edits), cites, entries, unfound: [...verdicts.cites.keys()].filter((id) => !found.has(id)) };
 }

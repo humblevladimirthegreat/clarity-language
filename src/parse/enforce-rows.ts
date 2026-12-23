@@ -315,7 +315,7 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
-const HOLDS_FIELDS = new Set(["id", "shape", "slots", "partner", "status", "cite", "accept", "reject", "same", "differ", "memberId"]);
+const HOLDS_FIELDS = new Set(["id", "shape", "slots", "partner", "status", "cite", "agentText", "accept", "reject", "same", "differ", "memberId"]);
 
 const heldRows = new Map<string, ConstructionRow>();
 

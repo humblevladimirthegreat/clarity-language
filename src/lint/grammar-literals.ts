@@ -10,7 +10,8 @@
 // registry.ts, render.ts, render-reserved.ts, rulings.ts (the agent-rulings ledger's reader), traits.ts (the trait values and `effectiveTraits`),
 // trait-badge.ts (the plain-words badge under a heading), stamp.ts (the section stamp in a heading's block),
 // teaching.ts and mark-teaching.ts (teaching witnesses: where one stands, and the bulk mark), add-verdicts.ts (the bulk
-// writer of verdicts), taught-rejections.ts
+// writer of verdicts), summary-text.ts (the agent summary sentences the files own), summary-only.ts (the quotes only a
+// summary holds), own-summaries.ts and write-own-text.ts (the bulk move of a page's summaries), taught-rejections.ts
 // (where each rejection is taught, for the Fix it rule; each directly under src/grammar/), *.generated.ts and tests.
 // A family folder (`src/grammar/hooks/`) is in scope, every file in it.
 import { existsSync, statSync } from "node:fs";
@@ -23,7 +24,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files directly under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "taught-rejections.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "summary-text.ts", "summary-only.ts", "own-summaries.ts", "write-own-text.ts", "taught-rejections.ts"]);
 
 const TABLES = "src/grammar";
 const TABLES_DIR = join(REPO_ROOT, TABLES);

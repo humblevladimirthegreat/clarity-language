@@ -1,6 +1,6 @@
 // The row types of the grammar tables (executable-grammar-tables pilot; a draft that the pilot's rows settle).
 //
-// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, traits.ts, trait-badge.ts and the generated files holds
+// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, summary-text.ts, traits.ts, trait-badge.ts and the generated files holds
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
@@ -28,11 +28,25 @@ export type Ending = ParserWordEndingConstructionsJob;
 
 /** A page sentence a row rests on. `quote` is compared with whitespace and Markdown emphasis removed. */
 export type Cite = { anchor: string; quote: string };
+/**
+ * A cite of a section that teaches the row in no prose sentence, example or table row, with the reason (`noQuote`).
+ * The row check fails a row's cite that has neither a quote nor a reason, and one that has both.
+ */
+export type BareCite = { anchor: string; noQuote: string };
 /** A cite where the page states no single sentence to quote (a family's sub-cite). */
-export type AnchorCite = { anchor: string; quote?: string };
+export type AnchorCite = { anchor: string; quote?: string; noQuote?: string };
 /** A row's cite or cites: one, or a list where the row rests on more than one sentence. The first is where the row sits. */
-export type Cites = Cite | Cite[];
+export type Cites = Cite | BareCite | (Cite | BareCite)[];
 export type AnchorCites = AnchorCite | AnchorCite[];
+
+/**
+ * One sentence of a section's agent summary that a row owns (grammar-tables.md#owned-text): `says`, the sentence as the
+ * page prints it, its `{data-form=…}` tags included. `name` tells it from the owner's other sentences in the section.
+ */
+export type OwnedText = { anchor: string; says: string; name?: string };
+/** A summary sentence that states this row's rule too and that another row owns, named as an order list names it ({@link SummaryOrder}). */
+export type SharedText = { anchor: string; saidBy: string };
+export type AgentText = OwnedText | SharedText;
 
 /**
  * What a row says of its rule today. A row for something accepted: `allowed` (it has a real reading) or `unruled`
@@ -276,7 +290,7 @@ export type AnaphorSide = "bound" | "unbound";
 export type AnaphorEntry = { dependsOn?: DependsOn; unbound?: "open" | "rejected" };
 
 /** The fields a folded overlay group states per member (`ConstructionRow.members`); every other field is the row's. */
-export type MemberFields = Partial<Pick<ConstructionRow, "summary" | "reader" | "taughtAt" | "cite" | "noTeaching" | "accept" | "reject" | "same" | "differ">>;
+export type MemberFields = Partial<Pick<ConstructionRow, "summary" | "reader" | "taughtAt" | "cite" | "agentText" | "noTeaching" | "accept" | "reject" | "same" | "differ">>;
 
 /** The shared item after a list join (`ConstructionRow.sharedAfter`): the series the list's join word comes from, and its one member where the row names one. */
 export type SharedAfter = { series: SetName; root?: string };
@@ -351,6 +365,7 @@ export type RuleException =
 /** One row per feature: the roles and endings it goes on (the parser reads a rule's roles through `wordRuleAllows`). */
 export type WordRule = {
   id: string;
+  agentText?: AgentText[];
   /** The feature in words, as the row's block prints it (`plural -x after the ending`). */
   feature: string;
   /** The rejection id it raises; a rule that gives no word has `noWord` instead. */
@@ -924,6 +939,8 @@ export type ConstructionRow = {
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
   cite?: Cites;
+  /** The agent summary sentences the row owns, or shares with their owner, on pages whose summaries are rendered (grammar-tables.md#owned-text). */
+  agentText?: AgentText[];
   /**
    * Why an `allowed` row shows no teaching witness in a section it quotes, keyed by that quoted cite's anchor
    * (`page.md#id`): the row states a rule with no sentence of its own to show, or the section comes before the forms a
@@ -1076,6 +1093,7 @@ export type PairException = {
   /** The `design-decisions.md` entry that keeps a `rightBefore` pair, written as a rejection row's `decision` is. */
   decision?: string;
   cite: AnchorCites;
+  agentText?: AgentText[];
 };
 
 /**
@@ -1153,6 +1171,7 @@ export type FamilyRow = {
   family: FrameFamily;
   /** The page section the family row sits in (its block and its trait badge go there), `page.md#id`. */
   anchor: string;
+  agentText?: AgentText[];
   /** The cite of the order `traits.order` gives, where it is not `text` (`covers`, `free`); a text order may cite its page too. */
   orderCite?: AnchorCite;
   /**
@@ -1264,8 +1283,8 @@ export type GrammarFile = {
   memberEnglish?: MemberEnglish[];
   /** The verdicts on the absolutes of the pages this file judges: a sentence a row's cite quotes is backed; the rest are noise or pending. */
   prose?: JudgedVerdicts;
-  /** The verdicts on the agent summary sentences of the pages this file judges, the same way: each entry's quote lies in its section's summary. */
-  summaries?: JudgedVerdicts;
+  /** The verdicts on the agent summary sentences of the pages this file judges, the same way: each entry's quote lies in its section's summary; and the pages whose summaries are rendered ({@link SummaryTexts}). */
+  summaries?: SummaryTexts;
   /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
   unruledMessages?: UnruledMessage[];
   /** The word grammar's shape rows ({@link ShapeRow}), each rule's rows together, in its order. */
@@ -1284,6 +1303,29 @@ export type ProseVerdict = { anchor: string; quote: string; why: string };
 
 /** The pages a file judges (`page.md`), and its noise and pending entries on them. */
 export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
+
+/** A summary sentence no row states, owned by its entry on a page whose summaries are rendered: its text, and why no row states it. */
+export type OwnedVerdict = OwnedText & { why: string };
+
+/**
+ * The order of a section's summary sentences, each named `OWNER`, with `#NAME` where the sentence has a `name` and
+ * ` (FILE)` where another file holds it. OWNER is a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`. One
+ * list names every sentence of the section, whichever files own them.
+ */
+export type SummaryOrder = { anchor: string; order: string[] };
+
+/**
+ * What a file says of agent summaries. `judged`, `noise` and `pending` are the verdicts on hand-written summaries
+ * ({@link JudgedVerdicts}). `rendered` lists the pages whose summary lines are written from the rows' `agentText` and
+ * the entries with `says`, and `order` holds the order list of each section of those pages.
+ */
+export type SummaryTexts = {
+  judged: string[];
+  noise: (ProseVerdict | OwnedVerdict)[];
+  pending: (ProseVerdict | OwnedVerdict)[];
+  rendered?: string[];
+  order?: SummaryOrder[];
+};
 
 /** One cell of the arity grid (`joins/arity.ts`): a phrase join word's reading with one item before it, or none. */
 export type ArityCell = {

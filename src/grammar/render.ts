@@ -2,7 +2,7 @@
 // heading's anchor is the first cite of, the forms with their English and jobs, each slot template as one string, the
 // partner, the reach, what the family covers, the preferred form, one accepted witness, the teaching ones, and one rejected witness. One line
 // per fact, for agents. A block is one HTML comment, so the site does not show it; it sits beside the heading's
-// hand-written summary, after it (placeBlocks), on the page the cite names.
+// agent summary, after it (placeBlocks), on the page the cite names.
 //
 // Pure: the inventory comes in as an argument (scripts/grammar-rows.ts loads it from closed-words.csv and
 // lexicon-overlays.csv); parser sets are read from GRAMMAR_SETS.
@@ -29,15 +29,17 @@
 // decision's anchor, or in a block of its own (`(no cite)`) when it has only a note.
 import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
+import { headingSummaries } from "../lint/agent-summaries.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import { ROLE } from "./jobs.generated.js";
 import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
-import { GRAMMAR_FILES } from "./index.js";
+import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
 import { deriveFamilyRow } from "./traits.js";
+import { pairName, renderedPages, stampedTexts } from "./summary-text.js";
 import { membersOf } from "./sets.generated.js";
 import type {
   ActCondition,
@@ -77,9 +79,10 @@ export type Inventory = Record<string, InventoryEntry[]>;
 
 /**
  * One heading's block from one file: the anchor it sits under (`page.md#id`), its lines with the markers, and the rows
- * it shows (the section stamp hashes them, src/grammar/stamp.ts).
+ * it shows (the section stamp hashes them, src/grammar/stamp.ts). `texts`, on a page whose summaries are rendered
+ * only: the summary sentences those rows own, as owner, anchor and text.
  */
-export type Block = { anchor: string; file: string; rows: number; lines: string[]; content: { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[] } };
+export type Block = { anchor: string; file: string; rows: number; lines: string[]; content: { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[]; texts?: [string, string, string][] } };
 
 /** The page and id of a block's anchor; the page is empty when the anchor names none (a bare cite, or {@link NO_CITE}). */
 export function blockSite(anchor: string): { page: string; id: string } {
@@ -329,7 +332,7 @@ function memberEntry(member: string, given: MemberEnglish | undefined): Inventor
  * job); a root with no set is shown as itself, a join series' job as its code. A parser set has no inventory row, so its
  * members take their form and English from the file's `memberEnglish`.
  */
-function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEnglish[]): { set: string; entries: InventoryEntry[] }[] {
+export function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEnglish[]): { set: string; entries: InventoryEntry[] }[] {
   if (slot.set) {
     const set = slot.set;
     const named = (member: string): boolean => !slot.root || memberKey(set, member) === slot.root;
@@ -503,8 +506,11 @@ function pairLine(p: PairException): string {
 /** The block of the rows with no cite and no decision (an open rejection row with only a note). */
 export const NO_CITE = "(no cite)";
 
-/** The blocks of one grammar file, one per anchor its rows rest on (each row's first cite), in first-row order. */
-export function renderBlocks(file: GrammarFile, inventory: Inventory): Block[] {
+/** The pages whose agent summaries are rendered, over every grammar file. */
+const listedPages = (): ReadonlyMap<string, unknown> => renderedPages(GRAMMAR_SOURCES);
+
+/** The blocks of one grammar file, one per anchor its rows rest on (each row's first cite), in first-row order; `listed`: the pages whose summaries are rendered. */
+export function renderBlocks(file: GrammarFile, inventory: Inventory, listed: ReadonlyMap<string, unknown> = listedPages()): Block[] {
   type Group = { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[] };
   const groups = new Map<string, Group>();
   const group = (anchor: string | undefined): Group => {
@@ -529,15 +535,21 @@ export function renderBlocks(file: GrammarFile, inventory: Inventory): Block[] {
     const bad = lines.slice(1).find((l) => l.includes("-->") || l.includes("<!--"));
     if (bad) throw new Error(`${file.file}: a block line would end or open the HTML comment: ${bad}`);
     lines.push(BLOCK_END);
-    return { anchor, file: file.file, rows: n, lines, content: g };
+    if (!listed.has(blockSite(anchor).page)) return { anchor, file: file.file, rows: n, lines, content: g };
+    const texts = [
+      ...g.rows.flatMap((r) => stampedTexts(`row ${r.id}`, r.agentText, listed)),
+      ...g.families.flatMap((r) => stampedTexts(`family ${r.family}`, r.agentText, listed)),
+      ...g.pairs.flatMap((r) => stampedTexts(pairName(r), r.agentText, listed)),
+    ];
+    return { anchor, file: file.file, rows: n, lines, content: { ...g, texts } };
   });
 }
 
 /** Every file's blocks by the page their anchor names; a block whose anchor names no page is under `""`. */
-export function pageBlocks(files: readonly GrammarFile[], inventory: Inventory): Map<string, Block[]> {
+export function pageBlocks(files: readonly GrammarFile[], inventory: Inventory, listed: ReadonlyMap<string, unknown> = listedPages()): Map<string, Block[]> {
   const out = new Map<string, Block[]>();
   for (const file of files)
-    for (const b of renderBlocks(file, inventory)) {
+    for (const b of renderBlocks(file, inventory, listed)) {
       const { page } = blockSite(b.anchor);
       out.set(page, [...(out.get(page) ?? []), b]);
     }
@@ -575,13 +587,30 @@ export function headingLines(text: string): Map<string, number> {
 /**
  * A page's Markdown with its blocks in place: the old blocks taken out, then each block under the heading of the
  * section its anchor lands in, after the heading's `<a id>` lines and its agent summary; blocks at one place keep the
- * order of `blocks`. `unplaced`: the anchors no heading holds.
+ * order of `blocks`. `unplaced`: the anchors no heading holds. `summaries`, on a page whose summaries are rendered
+ * (renderedSummaries, summary-text.ts): the summary line of each anchor id, written where a heading's line sits in
+ * place of every summary line under a heading, so a heading with none in the map loses its line.
  */
-export function placeBlocks(markdown: string, blocks: readonly Block[]): { markdown: string; unplaced: string[] } {
-  const lines = stripBlocks(markdown).split("\n");
+export function placeBlocks(markdown: string, blocks: readonly Block[], summaries?: ReadonlyMap<string, string>): { markdown: string; unplaced: string[] } {
+  const bare = stripBlocks(markdown);
+  const old = new Set(summaries ? headingSummaries(bare).flatMap((h) => (h.line === undefined ? [] : [h.line])) : []);
+  const lines = bare.split("\n").filter((_, i) => !old.has(i));
   const headingLine = headingLines(lines.join("\n"));
   const at = new Map<number, string[]>();
   const unplaced: string[] = [];
+  const written = new Set<number>();
+  for (const [id, summary] of summaries ?? []) {
+    const line = headingLine.get(id);
+    if (line === undefined) {
+      unplaced.push(id);
+      continue;
+    }
+    if (written.has(line)) throw new Error(`#${id}: a second summary under one heading`);
+    written.add(line);
+    let i = line + 1;
+    while (i < lines.length && ANCHOR_LINE.test(lines[i]!)) i++;
+    at.set(i, [summary]);
+  }
   for (const b of blocks) {
     const line = headingLine.get(blockSite(b.anchor).id);
     if (line === undefined) {
