@@ -8724,3 +8724,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /tool-results\/.*\| *head -/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-170 A later check waits for the earlier one to pass
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `cdf06cf13`, `tips-from_forms-no-copied-tables.md` #2
+- **Cause:** in `forms-no-copied-tables` P1 the owner sent the cluster's tests and its scoped `verify` as two calls of one message, so the `verify` ran 4.1 min on code whose tests had just failed (calls 37 and 38), and ran `verify -- --since main --reuse` after a failed full `verify`, which had nothing to reuse and ran the scoped check for 159 s (call 51)
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: `npm test -- FILE` and `verify -- --changed` go in one call joined by `&&` with no pipe between them, and `verify -- --since … --reuse` runs only once the full `verify` has passed)
+- **Expected:** about 6.8 critical-path minutes per run that starts a check after a failed one
+- **Watch:** phase owners that run a cluster's tests and `verify -- --changed`: whether they send them as one call joined by `&&`, and whether any runs `verify -- --since … --reuse` after a full `verify` that failed
+- **Harm:** a joined call that outlasts its Bash timeout, or a full `verify` rerun only to make `--reuse` pass
+- **Probe:** `phase-owner: bash /verify -- --since \S+ --reuse/` or `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
