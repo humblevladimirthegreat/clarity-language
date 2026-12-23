@@ -4255,7 +4255,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "e9bb22072afc",
+    "hash": "f635a3cb3787",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -7881,6 +7881,19 @@
       "data/lexicon-published.csv",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/admission.test.ts": {
+    "hash": "46f3a19e78a8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/core/",
+      "data/packs/wizard/",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
