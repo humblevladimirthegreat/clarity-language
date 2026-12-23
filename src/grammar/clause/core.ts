@@ -119,6 +119,7 @@ export const grammar = {
         { anchor: "speech-moves.md#act-word-order", quote: "the body can come in any order with the same meaning" },
         { anchor: "tone-marks.md#emphasis-and-clefts", quote: "word order carries no emphasis: the speech act sets the default order, and any other order means the same." },
         { anchor: "speech-moves.md#act-word-order", quote: "The first letter of each word already says its role, so the body can come in any order and who did what stays the same." },
+        { anchor: "tone-marks.md#emphasis-and-clefts", quote: "The [speech act](/speech-moves#act-word-order) sets a default order, and a sentence in any other order means the same, so word order carries no emphasis." },
       ],
       accept: [
         { text: "zodozel dogozel vayebel.", teach: true },
@@ -191,6 +192,7 @@ export const grammar = {
         { anchor: "no-subject.md#no-subject", quote: "the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid)." },
         { anchor: "proper-names.md#multipart-names", quote: "A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`)" },
         { anchor: "no-subject.md#no-subject", quote: "A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way." },
+        { anchor: "proper-names.md#multipart-names", quote: "The person who receives is a plain `/b/` word, so it may stand right after the family name and still belongs to the verb" },
       ],
       accept: [
         { text: "zazozon daral varal balazun.", teach: true },
@@ -253,6 +255,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#span-noun", quote: "As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list" },
         { anchor: "generations.md#kin-generations", quote: "Whose family → that person in a `bl-` word right after the number" },
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`." },
+        { anchor: "phonotactics.md#syllabic-l", quote: "A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`." },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",

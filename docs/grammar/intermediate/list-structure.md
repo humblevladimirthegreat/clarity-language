@@ -30,9 +30,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 33 grammar row cites (src/grammar/)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 36 grammar row cites (src/grammar/)
 - #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 22 grammar row cites (src/grammar/)
-- #fence-nesting: 8 grammar row cites (src/grammar/)
+- #fence-nesting: 11 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 1 grammar row cite (src/grammar/)
@@ -83,7 +83,7 @@ row shared.scale | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.ranked | heads most(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
-  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, comparatives.md#superlatives-zol-one-name
+  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins
   accept: zol gamahum.
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum.
 row shared.equative | partner | allowed
@@ -92,7 +92,7 @@ row shared.equative | partner | allowed
   at: afterListJoin
   reads: link | key shared:equative
   predicate: classifySharedRole (kept as code)
-  also cites: rank-joins.md#rank-joins
+  also cites: rank-joins.md#rank-joins, rank-joins.md#rank-joins
   accept: zodozel zogozel zoel garolem.
   teach: zodozel zogozel zoel garolem. ; zazozon zalazun zoel gamahum.
 row shared.ordinary | partner | allowed

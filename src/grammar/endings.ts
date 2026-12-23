@@ -61,6 +61,9 @@ export const grammar = {
         { anchor: "knowing.md#ending-traits", quote: "On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives" },
         { anchor: "phonology.md#word-edges", quote: "ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable." },
         { anchor: "word-endings.md#named-n-beginner", quote: "On a content word the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, and `-n` a name." },
+        { anchor: "phonotactics.md#phonotactics", quote: "Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`" },
+        { anchor: "proper-names.md#countries-traditions", quote: "So `-l` gives the symbol and `-m` belonging to its people, and `-n` and `-ln` stay the usual name endings:" },
+        { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag*" },
       ],
       accept: [
         { text: "azozol", teach: true },
@@ -145,6 +148,7 @@ export const grammar = {
         { anchor: "proper-names.md#countries-traditions", quote: "`-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian)" },
         { anchor: "proper-names.md#countries-traditions", quote: "a person, quality or thing from that people → `-m` (`zazozon gazabanam.`)" },
         { anchor: "predication.md#property-is-adj", quote: "To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending." },
+        { anchor: "proper-names.md#countries-traditions", quote: "A person, a quality, or a thing from that people (*Japanese food*) takes `-m`:" },
       ],
       accept: [{ text: "azozom", teach: true }, { text: "anam", teach: true }, "zalazun danam vayebel.", { text: "zazozon gazabanam.", teach: true }],
       reject: ["ovemem"],
@@ -169,6 +173,8 @@ export const grammar = {
         { anchor: "proper-names.md#titled-phrases", quote: "A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`." },
         { anchor: "proper-names.md#multipart-names", quote: "full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`)" },
         { anchor: "pronouns.md#special-pronouns", quote: "They take the ordinary role letter for their role in the clause, and in this use they end in `-n`, like a name." },
+        { anchor: "proper-names.md#multipart-names", quote: "The given name is the noun, with `-n`, and the family name follows it as a `/ɡ/` word with `-n`: like a brand, a family is a named group the person falls under." },
+        { anchor: "proper-names.md#proper-name--n", quote: "The first letter still says the word’s role in the clause; `-n` says you mean the thing that bears that name, not the kind the root describes." },
       ],
       noTeaching: {
         "proper-names.md#titled-phrases": "The section states in prose that a one-word, a hyphenated and a full name keep `-n`; its examples are titled phrases, and proper-names.md#multipart-names shows those names.",
@@ -418,6 +424,7 @@ export const grammar = {
         { anchor: "proper-names.md#name-instance--ln", quote: "`zazozoln vuzuvem.` = there is an Azozon" },
         { anchor: "proper-names.md#name-instance--ln", quote: "`/x/` + `-ln` = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`)." },
         { anchor: "proper-names.md#name-instance--ln", quote: "`/y/` + `-ln` calls one bearer (`yazozoln.`)" },
+        { anchor: "proper-names.md#proper-name--n", quote: "A brand, a product line, a work, or a yearly event counts as one named thing, even though it has many units, copies, or runnings. To mean one of those, use `-ln`." },
       ],
       noTeaching: {
         "proper-names.md#proper-name--n": "The section only points ahead to `-ln` for one of a named thing; its examples are `-n` words, and proper-names.md#name-instance--ln shows `-ln`.",

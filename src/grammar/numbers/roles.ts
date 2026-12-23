@@ -151,6 +151,7 @@ export const grammar = {
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "rank number with marker `uo`, written `#-`, spelled and spoken `ruo` before the digit syllables and ending" },
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank." },
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "To count from the end, write `#-` before the digits; it is spelled and spoken `ruo`." },
       ],
       noTeaching: {
         "phonotactics.md#number-word-exception": "The section names the from-the-end marker by its spelling (`#-`, `ruo`) only; its one example is a count.",

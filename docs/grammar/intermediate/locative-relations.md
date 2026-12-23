@@ -36,7 +36,7 @@ row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
-  also cites: join-relations.md#join-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations
+  also cites: join-relations.md#join-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, join-relations.md#join-relations
   accept: zazozon han blalazun blahelan bal vowurol.
   teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)

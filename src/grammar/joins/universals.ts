@@ -36,6 +36,9 @@ export const grammar = {
         { anchor: "universals-domains.md#kind-domains", quote: "*Everyone we know* = `zual gwedanam blayan`: the undergoer role compound of *know* with pair reach, the other party in a `bl-` word (`gwedanam blayan` = known to the two of us; `blayan` = the two of you together)." },
         { anchor: "universals-domains.md#kind-domains", quote: "Change the `bl-` word to change the set: `zual gwedanam bluwen` = everyone I know." },
         { anchor: "rank-joins.md#invert-u-stacks", quote: "What *everything* / *anything* ranges over = context, or a SHARED `/ɡ/` that names the kind" },
+        { anchor: "rank-joins.md#invert-u-stacks", quote: "Which things *everything* or *anything* covers comes from context, or from a [SHARED](list-structure.md#a-word-for-the-whole-list) `/ɡ/` that names the kind." },
+        { anchor: "universals-domains.md#not-every", quote: "For English *whoever* / *whatever*, put a bare [role compound](/roles#role-compounds) after `zual` as the kind." },
+        { anchor: "universals-domains.md#kind-domains", quote: "To name the set a claim covers, put a SHARED word after the join that bounds it." },
       ],
       accept: [
         "zual gogozel vezuvel.",
@@ -92,7 +95,7 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" }, { anchor: "universals-domains.md#universals-domains-generics", quote: "*No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`)." }, { anchor: "universals-domains.md#not-every", quote: "Where the denial goes: `zul gogozel vezuvel.` = none sleeps; `zual gogozel vezuvel vul.` = each one does not; `zual gogozel zul vezuvel.` = not all; `zogozel vezuvel vul.` = some cat doesn't (one case of *not every*)." }, { anchor: "universals-domains.md#not-every", quote: "`zul` + kind + `/ɡ/`: *no K is ADJ* = *there is no ADJ K* (`zul godozel gubulel.`)." }],
+      cite: [{ anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" }, { anchor: "universals-domains.md#universals-domains-generics", quote: "*No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`)." }, { anchor: "universals-domains.md#not-every", quote: "Where the denial goes: `zul gogozel vezuvel.` = none sleeps; `zual gogozel vezuvel vul.` = each one does not; `zual gogozel zul vezuvel.` = not all; `zogozel vezuvel vul.` = some cat doesn't (one case of *not every*)." }, { anchor: "universals-domains.md#not-every", quote: "`zul` + kind + `/ɡ/`: *no K is ADJ* = *there is no ADJ K* (`zul godozel gubulel.`)." }, { anchor: "universals-domains.md#not-every", quote: "With `zul`, the property reading and the *there is* reading say the same thing: `zul godozel gubulel.` is both *no dog is black* and *there is no black dog*." }],
       accept: [
         { text: "zul gogozel vehohel.", teach: true },
         { text: "zul godozel vuzuvem.", teach: true },

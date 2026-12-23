@@ -275,7 +275,7 @@ family sake | seat body | order text | forms lexReading:sake/clause, lexReading:
   boundary: outerFrames
 row sakeSlot | word | allowed | rejects sakeSlot
   slot: g|th|w
-  also cites: sakes.md#personal-possession, sakes.md#word-shape, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
+  also cites: sakes.md#personal-possession, sakes.md#word-shape, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
   accept: zewal gawethal.
   teach: zewal gawethal. ; zazozon vezuyol thuwatham. ; zanal wuwatham goyom.
   reject: zuwatham vezuyol.
@@ -303,7 +303,7 @@ row word.reading.sake | word | allowed
   reads: frame:sake | family sake | reach clause | key lexReading:sake
   prefer: slot late
   solve: fn motiveRow
-  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake, sakes.md#met, social-ties.md#genitive
+  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake, sakes.md#met, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar. ; zanal guwatham. ; zohahal guwatham. ; zuwen vezuyol thuwathal thawethom. ; yel zazozon vowurol thobatham.
 row overlay.sake.stance | word | allowed | each member of overlay.sake
@@ -398,7 +398,7 @@ form goyom = stimulus | job stimulus | set overlay.stimulus
 row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
   reads: frame:sake | family sake | reach adjective | key overlay:sake:nextDescriber
-  also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
+  also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
   accept: zobeval wuwatham goyom.
   teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom. ; zedudal wodetham gohamul.
 row overlay.stimulus.adjective | word | allowed

@@ -188,6 +188,7 @@ export const grammar = {
         { anchor: "spans.md#exact-approximate-proper", quote: "One-word name → usually an ordinary `-n` word (`donuren`); `d@[onuren]` is also correct, only less usual, and needed when a role letter or an ending is part of the title." },
         { anchor: "proper-names.md#titled-phrases", quote: "Span: the fence, `@`, written only (`zahelan d@[onuren alazun] vozuyel.`)." },
         { anchor: "spans-as-words.md#mention", quote: "`d@[onuren alazun]` = the work, a span for a title of several words" },
+        { anchor: "proper-names.md#titled-phrases", quote: "A span is named at its fence, the `@` mark; a span exists only in writing, and aloud you say its marks as words." },
       ],
       noTeaching: {
         "spans.md#writing": "Its spans.md#writing cite is the sentence that introduces the bare cite; the marks are taught in the next section, spans.md#exact-approximate-proper, where the witnesses stand, so #writing can show none.",

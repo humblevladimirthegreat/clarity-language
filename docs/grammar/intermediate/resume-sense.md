@@ -32,7 +32,7 @@ Page shape read by code:
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
 - #how-english-approximates-r: 10 grammar row cites (src/grammar/)
-- #resume-sense: 1 rejection, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #resume-sense: 1 rejection, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
 - #resuming-in-a-different-role: 1 rejection, 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
 -->

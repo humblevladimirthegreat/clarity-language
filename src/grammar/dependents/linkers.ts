@@ -29,6 +29,8 @@ export const grammar = {
         { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside." },
         { anchor: "topic.md#topic-dependents", quote: "a topic word cannot sit inside a dependent (the sentence after a stand-in `darl`, `derl`, `dorl`, `durl`, `barl`): a topic change is your own act on the conversation, dependent content is not asserted by you." },
         { anchor: "topic.md#topic-dependents", quote: "Clause join ≠ dependent, but no topic word after one either → change the topic after a period." },
+        { anchor: "more-hinges.md#result-hinge", quote: "`xahom` starts a new sentence after a finished one, so with it the same two events take two sentences:" },
+        { anchor: "topic.md#topic-dependents", quote: "A topic word can't sit inside one: a topic change is something you yourself do to the conversation, but the content of a dependent is not something you assert yourself." },
       ],
       accept: [
         "zalazun veruvol. xezem zazozon vowurol.",
@@ -166,6 +168,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "an `e` join can't start a sentence, so a set join reaches the main sentence by going first (`zahelan veruvol xel zazozon vayebel derl zalazun vowurol.`)." },
         { anchor: "list-verbs.md#list-verbs", quote: "`xaen` can't start a sentence, and neither can an `e` clause join such as `xen`" },
         { anchor: "scope-islands.md#clause-groups", quote: "that route is closed to an `e` join" },
+        { anchor: "stand-in-vowels.md#stand-in", quote: "An `e` join such as `xel` can't start a sentence, though." },
       ],
       accept: [{ text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel. xan zazozor vowurol.", teach: true }, "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
       reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],

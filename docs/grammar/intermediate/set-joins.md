@@ -43,9 +43,9 @@ Page shape read by code:
 - generated tables (2): each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source (scripts/cheat-sheet-blocks.ts)
 - movedFrom entries (11): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #and-or-and-denying-a-whole-list: 1 construction home, 7 grammar row cites (src/grammar/)
-- #set-joins-with-one-item-or-none: 1 interpreter class, 15 grammar row cites (src/grammar/)
-- #named-phrase-n: 1 interpreter class, 5 grammar row cites (src/grammar/)
+- #and-or-and-denying-a-whole-list: 1 construction home, 9 grammar row cites (src/grammar/)
+- #set-joins-with-one-item-or-none: 1 interpreter class, 16 grammar row cites (src/grammar/)
+- #named-phrase-n: 1 interpreter class, 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- set-joins.md
 -->
 
@@ -274,7 +274,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row reading.namedList | word | allowed
   slot: z|d|b {parser.JOIN_SERIES} -n
   reads: structure | key reading:namedList
-  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases
+  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases, proper-names.md#titled-phrases, set-joins.md#named-phrase-n
   accept: zobodel zubudal zan
   teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
 -->

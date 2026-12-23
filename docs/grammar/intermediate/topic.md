@@ -21,11 +21,11 @@ Page shape read by code:
 Sections named by data:
 - #topic: 1 rejection, 7 discourse slot cells, 25 grammar row cites (src/grammar/)
 - #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
-- #topic-resets: 3 grammar row cites (src/grammar/)
+- #topic-resets: 4 grammar row cites (src/grammar/)
 - #topic-return: 9 grammar row cites (src/grammar/)
-- #topic-groups: 1 construction home, 3 grammar row cites (src/grammar/)
-- #topic-dependents: 1 overlay row, 1 discourse slot cell, 9 grammar row cites (src/grammar/)
-- #topic-question: 5 grammar row cites (src/grammar/)
+- #topic-groups: 1 construction home, 4 grammar row cites (src/grammar/)
+- #topic-dependents: 1 overlay row, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
+- #topic-question: 6 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- topic.md
 -->
@@ -130,12 +130,12 @@ row resolve.topic.bound | binding | allowed
   slot: z|d|b root ale -n
   depends on: antecedent
   reads: link | key anaphor:topic
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-groups, topic.md#topic-dependents, topic.md#topic-question, universals-domains.md#generic-neighbors, topic.md#topic, topic.md#topic-pronoun
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-groups, topic.md#topic-dependents, topic.md#topic-question, universals-domains.md#generic-neighbors, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-dependents, topic.md#topic-groups, universals-domains.md#generic-neighbors
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
   teach: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol. ; xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel. ; xazozon zalen vowurol. zalazun veruvol. zalen vehohel. ; xazozon zalen dalen vayebel. ; xazozon zodozel om blalen vowurol. ; xazozon zalenx vowurol. ; zazozon dodozel vayebel. xodozer zalen veruvol. ; xalazun zazozon vezuyol darl zalen vowurol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
   bind: topic unbound
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-dependents, topic.md#topic-question, sentence-linkers.md#sentence-linkers
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-dependents, topic.md#topic-question, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, topic.md#topic-dependents, topic.md#topic-question
   accept: xazozon zalen vowurol.
   teach: xazozon zalen vowurol. ; zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
   reject: hehugom blazozon zalazun vowurol. zalen veruvol. (topicUnbound)
@@ -143,7 +143,7 @@ row topicOfTopic | word | open | rejects topicOfTopic
   slot: z|d|b|x root ale -r ; x root ale -n
   note: The topic pronoun is the topic itself, so there is nothing to set or return to.
   advice: To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, tag-pronouns.md#naming-with-a-tag
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
   accept: zalel vowurol.
   reject: xalen. (topicOfTopic)
 -->

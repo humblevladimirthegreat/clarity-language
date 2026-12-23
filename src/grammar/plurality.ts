@@ -45,6 +45,8 @@ export const grammar = {
         { anchor: "collectives.md#adjectives-g", quote: "Who is in the set = `-x` on the noun." },
         { anchor: "collectives.md#where-x-sits", quote: "`-x` and a count can combine (`zogozelx gragel`)." },
         { anchor: "plurality.md#person-role-x", quote: "In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set" },
+        { anchor: "collectives.md#associate-set-resolution", quote: "Ageben [`-x`](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say." },
+        { anchor: "collectives.md#adjectives-g", quote: "For *red books*, put `-x` on the noun and leave the color word plain, since each book is red on its own:" },
       ],
       accept: [
         { text: "zazozonx vowurol.", teach: true },
@@ -136,6 +138,7 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "Set subject + counted object, same rule: no verb `-x` → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x` → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`)." },
         { anchor: "collectives.md#verbs-v", quote: "A resume drops the marking after the stem, so a plain `-r` after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx` on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act)." },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x` on the verb (`zual gogozel vehohelx.`)." },
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "When they all act together, put [collective `-x`](/plurality) on the verb, the ending that marks one shared act: `zual gogozel vehohelx.` is *all the cats sit together*." },
       ],
       noTeaching: {
         "plurality.md#associative": "plurality.md#associative states the base rule every -x row shares (no -x means one); -x on a verb is taught later at collectives.md#verbs-v, which shows its witnesses.",

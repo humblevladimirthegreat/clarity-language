@@ -28,10 +28,10 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
-- #associate-set-resolution: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #associate-set-resolution: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #verbs-v: 1 construction home, 15 grammar row cites (src/grammar/)
-- #reciprocal: 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
+- #reciprocal: 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 15 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 6 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 8 grammar row cites (src/grammar/)
 - #where-x-sits: 8 grammar row cites (src/grammar/)

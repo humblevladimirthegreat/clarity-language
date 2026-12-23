@@ -26,10 +26,10 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #rank-joins: 1 interpreter class, 8 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 18 grammar row cites (src/grammar/)
+- #rank-joins: 1 interpreter class, 10 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 20 grammar row cites (src/grammar/)
 - #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #rank-single-standalone: 15 grammar row cites (src/grammar/)
+- #rank-single-standalone: 19 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- rank-joins.md
 -->
@@ -97,7 +97,7 @@ form uo / ue | set parser.JOIN_SERIES
 row joinSeries.rankLess | word | allowed
   slot: root rankLess {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:rankLess
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, rank-joins.md#rank-single-standalone
   accept: zazozon zalazun zahelan zuol
   teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum. ; zazozon zuol gamahum. ; zazozon zuom
 row joinSeries.anythingBut | word | allowed

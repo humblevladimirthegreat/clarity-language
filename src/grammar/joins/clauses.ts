@@ -42,6 +42,7 @@ export const grammar = {
         { anchor: "word-reach.md#reach-sizes", quote: "**onward**: from its place to the period, into later join clauses and the sentence a stand-in there points to: an *every* phrase, a newly mentioned noun, a bound tag, a free-standing tone mark" },
         { anchor: "word-reach.md#earlier-covers-later", quote: "an *every* phrase and a first-mention noun take part (`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat for all)" },
         { anchor: "clause.md#which-covers-which", quote: "A noun that brings someone or something new into the talk, such as *a dog* the first time you mention it, takes part in this order too." },
+        { anchor: "feelings.md#speaker-attitude", quote: "Next to a noun that brings in something new, such as *a jar*, a stance word follows the usual [order](/clause#which-covers-which): whichever comes first covers the other, which means it is about the other and the claim together." },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
@@ -129,6 +130,8 @@ export const grammar = {
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel first, before the fence or restrictor → how you know the whole generalization" },
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel after the fence or restrictor → how you know each case" },
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel naming a holder → how you know the holder's view; the fence and the claim are the holder's wherever it sits" },
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out." },
+        { anchor: "universals-domains.md#not-every", quote: "Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open." },
       ],
       accept: [
         { text: "zual", teach: true },
@@ -323,6 +326,11 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
         { anchor: "try.md#fallback", quote: "*try A; failing that, B* = clause join `xen` between the attempt and the backup" },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause." },
+        { anchor: "list-structure.md#fence-nesting", quote: "Only the join word's place differs: between its clauses, not after them ([clause joins](/joins#clause-joins))." },
+        { anchor: "set-joins.md#named-phrase-n", quote: "Clause `xan` is *and then*, not a named list: `zazozon vowurol xan zalazun veruvol.` is *Azozon walks, and then Alazun runs.*" },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "What the clauses do share is one speech act. Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A join word that starts with `v` goes after the verbs it joins, and one that starts with `x` goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins)." },
+        { anchor: "try.md#fallback", quote: "For *try A; failing that, B*, put the clause join `xen` ([clause sequence](/clause-sequence#clause-sequence)) between the attempt and the backup." },
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
@@ -398,6 +406,8 @@ export const grammar = {
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "clause `/x/` joins have standalone and stand-in readings but no single-item one" },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "one for whole clauses starts `x` and goes between the clauses" },
         { anchor: "joins.md#right-close", quote: "Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them." },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Clause `/x/` joins have standalone and stand-in readings but no single-item one ([clause joins](/joins#clause-joins))." },
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "A join word that starts with `v` goes after the verbs it joins, and one that starts with `x` goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins)." },
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],
@@ -467,6 +477,7 @@ export const grammar = {
         { anchor: "clause-sequence.md#clause-sequence", quote: "Other clause joins have no sequence `-n`: `xon` and `xuan` can't go between clauses, so for *and then* write `xan`." },
         { anchor: "clause-sequence.md#clause-sequence", quote: "Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`; `xon` / `xuan` between clauses have no reading (`sequenceSeries`)." },
         { anchor: "list-verbs.md#list-verbs", quote: "Clause sequence exists for `xan`, `xen`, `xun`, `xaen`, `xuon` only." },
+        { anchor: "list-verbs.md#list-verbs", quote: "Not every list verb has a clause sequence to match: prioritizing (`von`) has none, and of the two-vowel forms only `xaen` and `xuon` have one." },
       ],
       accept: [{ text: "zazozon vehohel xan zazozor vowurol.", teach: true }, { text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel xun zazozor vowurol.", teach: true }],
       reject: [

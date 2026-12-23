@@ -26,12 +26,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #emotion-compose: 14 grammar row cites (src/grammar/)
-- #feeling-duration: 3 grammar row cites (src/grammar/)
+- #emotion-compose: 16 grammar row cites (src/grammar/)
+- #feeling-duration: 4 grammar row cites (src/grammar/)
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 7 grammar row cites (src/grammar/)
-- #feeling-strength: 5 grammar row cites (src/grammar/)
-- #feeling-suggests: 9 grammar row cites (src/grammar/)
-- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 16 grammar row cites (src/grammar/)
+- #feeling-strength: 6 grammar row cites (src/grammar/)
+- #feeling-suggests: 10 grammar row cites (src/grammar/)
+- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- feelings.md
 -->
 
@@ -196,7 +196,7 @@ row reading.feelingLandmark | predicate | allowed
   predicate: addFeelingHost (kept as code)
   solve: takes slot:stance | no rule of its own
   solve: takes slot:stance, xFamily:holder | no rule of its own
-  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#feeling-about-a-thing
+  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose
   accept: thunathulem blazozon.
   teach: thunathulem blazozon. ; thewathumum blalazun. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
   reject: zonal wawethumem blalazun goyom. (blNoHost)

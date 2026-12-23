@@ -57,7 +57,7 @@ export const grammar = {
       note: "Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second, and a hinge right before CAUSE: no page says what such a stack means yet.",
       advice: "Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*), and put CAUSE before the hinge, `thewom` + hinge (`thewom thahum`).",
       message: "hinge stacks are `thebem thahum` (only because) and `thezem thohem` (even if); CAUSE goes before the hinge, `thewom` + hinge",
-      cite: [{ anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum`" }, { anchor: "cause.md#mechanism", quote: "`thewom` right before a hinge" }],
+      cite: [{ anchor: "because-and-iff.md#choosing-a-hinge", quote: "Ageben uses two hinges in a row for it, `thebem` and then `thahum` with the condition:" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem thahum` *only because* = needed and claimed: two hinges, `thebem` first, the condition after `thahum`" }, { anchor: "cause.md#mechanism", quote: "`thewom` right before a hinge" }, { anchor: "cause.md#mechanism", quote: "To say the condition is also the mechanism, add the stance word **`thewom`** (CAUSE, root **`ewo`**) right before the hinge." }],
       accept: [
         "zazozon vowurol thebem thahum blarl zalazun vezuvel.",
         "zazozon vowurol thebem thahul blarl zalazun vezuvel.",
@@ -102,6 +102,7 @@ export const grammar = {
         { anchor: "because-and-iff.md#closed-hinges", quote: "A closed hinge keeps its own reading and adds *and B is the only one*" },
         { anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` = B is enough and the only route = *if and only if* (`zazozon vowurol thohel blarl zalazun vezuvel.`; `thohem` leaves other routes open)." },
         { anchor: "because-and-iff.md#closed-hinges", quote: "Closing *if* → *if and only if*; for *only if* keep `thebem`." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "*if and only if* has two more forms: close the *if* or the *only if* hinge with `-l`, as *Closed hinges* shows." },
       ],
       noTeaching: {
         "because-and-iff.md#choosing-a-hinge": "the section names the closed *if* hinge only to point ahead to #closed-hinges, which shows `thohel`",

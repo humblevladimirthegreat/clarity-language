@@ -37,9 +37,9 @@ Page shape read by code:
 - movedFrom entries (9): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
-- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 53 grammar row cites (src/grammar/)
-- #emphasis-and-clefts: 5 grammar row cites (src/grammar/)
-- #speech-manner: 5 grammar row cites (src/grammar/)
+- #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 55 grammar row cites (src/grammar/)
+- #emphasis-and-clefts: 7 grammar row cites (src/grammar/)
+- #speech-manner: 7 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
@@ -80,7 +80,7 @@ row tone.mark.joking2 | word | allowed
   teach: %% zazozon vowurol.
 row tone.mark.contrast | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#emphasis-and-clefts
+  also cites: tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#showing-your-tone, tone-marks.md#emphasis-and-clefts, tone-marks.md#emphasis-and-clefts
   accept: zazozon &dodozel vayebel.
   teach: zazozon &dodozel vayebel. ; &zazozon dogozel vayebel. ; zazozon &dogozel vayebel. ; zazozon dogozel &vayebel.
 row tone.mark.contrast2 | word | allowed
@@ -110,7 +110,7 @@ row tone.scope.span | word | allowed
   teach: zazozon ?d[azozon] vezuyol.
 row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   predicate: enforceTokens (kept as code)
-  also cites: questions.md#question, questions.md#question-tone, dependents.md#dependent-clauses, tone-marks.md#showing-your-tone, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, dependents.md#dependent-clauses, questions.md#question, questions.md#question-tone
+  also cites: questions.md#question, questions.md#question-tone, dependents.md#dependent-clauses, tone-marks.md#showing-your-tone, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, dependents.md#dependent-clauses, questions.md#question, questions.md#question-tone, sentence-linkers.md#past-a-period
   accept: zazozon vowurol.
   teach: zazozon vowurol. ; ! zazozon vowurol. ; zazozon vayebel derl zalazun vowurol. ; yel zodozel vowurol. zogozel veruvol.
   reject: zazozon vowurol!

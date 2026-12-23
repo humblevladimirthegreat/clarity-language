@@ -27,12 +27,12 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
-- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 18 grammar row cites (src/grammar/)
-- #not-every: 26 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 22 grammar row cites (src/grammar/)
+- #not-every: 33 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #generic-neighbors: 7 grammar row cites (src/grammar/)
-- #kind-domains: 8 grammar row cites (src/grammar/)
-- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 30 grammar row cites (src/grammar/)
+- #generic-neighbors: 8 grammar row cites (src/grammar/)
+- #kind-domains: 10 grammar row cites (src/grammar/)
+- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 31 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -59,7 +59,7 @@ row shared.kind | partner | allowed
   at: afterListJoin
   reads: link | key shared:kind
   solve: fn Translator.body | holds(T[X]) :- holds(C[X]), on(Id).
-  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#kind-domains, universals-domains.md#kind-domains, rank-joins.md#invert-u-stacks
+  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#kind-domains, universals-domains.md#kind-domains, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
   accept: zual gogozel vezuvel.
   teach: yol duel gogozel vohurol. ; zual gogozel vehohel. ; zual gwuzowurol vozuyel. ; zual gwedanam blayan vezuvel. ; zual gwedanam bluwen vezuvel. ; zual gogozel
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
@@ -75,7 +75,7 @@ row scope.joinSeries.not.kind | partner | allowed
   partner: after g [required, adjacent]
   reads: frame:binder | family binder | reach clause | key joinSeries:not:kind
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
-  also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every
+  also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, universals-domains.md#not-every
   accept: zul gogozel vehohel.
   teach: zul gogozel vehohel. ; zul godozel vuzuvem. ; zul gogozel vezuvel. ; zul godozel gubulel.
 -->

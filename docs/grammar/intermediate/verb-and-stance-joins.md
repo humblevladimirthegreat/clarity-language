@@ -34,8 +34,8 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 34 grammar row cites (src/grammar/)
-- #stance-joins: 3 construction homes, 20 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 37 grammar row cites (src/grammar/)
+- #stance-joins: 3 construction homes, 23 grammar row cites (src/grammar/)
 - #stance-join-before-barl: 1 construction home, 3 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 31 grammar row cites (src/grammar/)
 - #stance-join-reach: 8 pair-table rules, 2 grammar row cites (src/grammar/)
@@ -378,7 +378,7 @@ rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.hCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:adverb
-  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
   teach: zazozon vowurol thahum thul blarl zalazun veruvol.
   reject: zazozon vowurol thahum blerulal thul blarl zalazun veruvol.
@@ -556,7 +556,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   at: listLast
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
-  also cites: verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thomam thul.
 -->

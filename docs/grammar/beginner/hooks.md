@@ -427,7 +427,7 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   reads: structure | key hookJob:plainLandmark
   decision: D-22
   advice: Spell the landmark with `bl-` (`al blohahal`).
-  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining, hooks.md#extra-noun
+  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining, hooks.md#extra-noun, longer-chains.md#complex-chaining
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})

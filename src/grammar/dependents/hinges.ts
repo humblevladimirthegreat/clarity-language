@@ -93,6 +93,7 @@ export const grammar = {
         { anchor: "contrary-to.md#contrary-to-holder", quote: "Earlier in the sentence, MAY hedges everything together: the walk, the rain, and the expectation." },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.`" },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`)." },
+        { anchor: "because-and-iff.md#unless-and-even-if", quote: "On its own, `thezem blarl` is *although*, and it takes the obstacle as a fact:" },
       ],
       accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul.", { text: "zazozon vowurol thezem blarl zalazun vezuvel.", teach: true }, "zazozon vowurol thezem thohem blarl zalazun vezuvel.", { text: "zazozon vowurol thomam thezem blerulal.", teach: true }, { text: "thomam zazozon vowurol thezem blerulal.", teach: true }],
       reject: [],

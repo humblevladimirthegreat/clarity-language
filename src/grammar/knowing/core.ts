@@ -266,6 +266,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "No bare *ago* word → a dated claim always says how you know it." },
         { anchor: "dated-channel.md#counting-from-now", quote: "Offset from now only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant (WANT's bar and a price keep theirs, by their own pages)" },
         { anchor: "dated-channel.md#now", quote: "*now* / *today* = a channel with an offset of zero (`gramol`); no short *now* word, so *now* still says how you know it." },
+        { anchor: "feelings.md#speaker-attitude", quote: "A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there." },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },

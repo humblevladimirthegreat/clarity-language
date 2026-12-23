@@ -136,6 +136,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#one-of-a-title", quote: "Two-row table: `-n` (`dazozon`) ↔ `@`, `-ln` (`dazozoln`) ↔ `^@`." },
         { anchor: "spans-as-words.md#one-of-a-title", quote: "`d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that." },
         { anchor: "spans-as-words.md#one-of-a-title", quote: "Same marks on an opaque span: the iPhone → an iPhone." },
+        { anchor: "proper-names.md#name-instance--ln", quote: "A foreign name in a span uses the fence mark `^@` for the same job ([spans](/spans#when-required))." },
       ],
       noTeaching: {
         "proper-names.md#name-instance--ln": "The section names the span mark `^@` in prose only, pointing to spans; its examples are `-ln` words.",

@@ -47,6 +47,9 @@ export const grammar = {
         { anchor: "universals-domains.md#generic-neighbors", quote: "`xeyen` as a topic makes the topic pronoun mean *one*." },
         { anchor: "topic.md#topic", quote: "Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set." },
         { anchor: "topic.md#topic-pronoun", quote: "After `xawan`, both speakers say `zalen` for the same person." },
+        { anchor: "topic.md#topic-dependents", quote: "You can still refer to the topic from inside a dependent: `zalen` inside the content is your current topic." },
+        { anchor: "topic.md#topic-groups", quote: "`-x` on the pronoun (`zalenx`) makes that one word a group, and the topic stays as it was." },
+        { anchor: "universals-domains.md#generic-neighbors", quote: "As a topic, `xeyen` (*now, about people in general*) makes the [topic pronoun](topic.md#topic-pronoun) mean *one*." },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic and #topic-question state what sets the topic; the topic pronoun this row binds is taught in #topic-pronoun, whose examples are the row's witnesses, and #topic comes before it.",
@@ -115,6 +118,9 @@ export const grammar = {
         { anchor: "topic.md#topic-dependents", quote: "A quote keeps its own topic, which does not carry into yours." },
         { anchor: "topic.md#topic-question", quote: "the discourse topic → `/x/` (only `/x/` sets the topic)" },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "`xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared)." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Two of the linkers also clear the topic: after one of them the talk has no topic until a topic word introduces one or returns to one." },
+        { anchor: "topic.md#topic-dependents", quote: "A quote is someone else's talk, so it keeps its own topic, which does not carry over into yours." },
+        { anchor: "topic.md#topic-question", quote: "Only `/x/` sets the topic:" },
       ],
       noTeaching: {
         "topic.md#topic": "topic.md#topic states when no topic is set, before the topic pronoun is taught (#topic-pronoun), so no sentence there can show the pronoun this row checks; its witnesses stand in #topic-pronoun and #topic-return.",
@@ -164,7 +170,7 @@ export const grammar = {
       note: "The topic pronoun is the topic itself, so there is nothing to set or return to.",
       advice: "To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.",
       message: "the topic pronoun is the topic itself: it is never its own topic word or a resume (`zalen`, never `xalen` or `zaler`)",
-      cite: [{ anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." }, { anchor: "topic.md#topic-pronoun", quote: "Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`." }, { anchor: "topic.md#topic-pronoun", quote: "`-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "takes `-x` (`zalenx`), no `-r`" }],
+      cite: [{ anchor: "topic.md#topic-pronoun", quote: "The topic pronoun means the topic itself, so it is never a topic word or a resume: `xalen`, `xaler` and `zaler` are not sentences." }, { anchor: "topic.md#topic-pronoun", quote: "Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`." }, { anchor: "topic.md#topic-pronoun", quote: "`-l` / `-m` keep the ordinary senses: `zalel` a star, `zalem` visibility." }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "takes `-x` (`zalenx`), no `-r`" }, { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "It names a participant, takes `-x` (`zalenx`), and takes neither `-r` nor a tag." }],
       accept: ["zalel vowurol.", "xazozon zalem gugowul.", "xalel zazozon dalen vayebel.", "xalem zazozon vowurol.", "xazozon zalenx vowurol."],
       reject: [
         { text: "xalen.", rejection: "topicOfTopic" },

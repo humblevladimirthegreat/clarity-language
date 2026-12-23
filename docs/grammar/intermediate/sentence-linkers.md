@@ -26,9 +26,9 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #continue-x-overview: 1 rejection, 8 grammar row cites (src/grammar/)
-- #past-a-period: 1 rejection, 6 discourse slot cells, 28 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 24 grammar row cites (src/grammar/)
+- #continue-x-overview: 1 rejection, 10 grammar row cites (src/grammar/)
+- #past-a-period: 1 rejection, 6 discourse slot cells, 31 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 25 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -49,7 +49,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, sentence-linkers.md#continue-x-overview, stand-in-vowels.md#stand-in, list-verbs.md#list-verbs, scope-islands.md#clause-groups
+  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, sentence-linkers.md#continue-x-overview, stand-in-vowels.md#stand-in, list-verbs.md#list-verbs, scope-islands.md#clause-groups, stand-in-vowels.md#stand-in
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
   reject: zazozon vowurol. xel zalazun veruvol.
@@ -200,7 +200,7 @@ row sentence.bodyClause.Linker | placement | allowed
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
@@ -209,7 +209,7 @@ row token.linker | word | allowed
   reads: link | key unit:linker
   prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
-  also cites: speech-moves.md#continue-x, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, phonotactics.md#phonotactics
+  also cites: speech-moves.md#continue-x, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, phonotactics.md#phonotactics, phonotactics.md#phonotactics, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
@@ -219,7 +219,7 @@ rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents, more-hinges.md#result-hinge, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
   teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.

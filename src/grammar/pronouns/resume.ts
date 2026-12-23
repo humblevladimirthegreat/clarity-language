@@ -23,6 +23,7 @@ export const grammar = {
         { anchor: "pronouns.md#resume-r", quote: "Write the role letter for the role the new word has, then the antecedent's **whole stem** (everything between its role letter and its ending), then `-r`." },
         { anchor: "pronouns.md#resume-r", quote: "resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`" },
         { anchor: "universals-domains.md#not-every", quote: "A resumed noun = one cat already in the conversation (`zogozel vowurol. zogozer guzemel.`)." },
+        { anchor: "universals-domains.md#not-every", quote: "A [resumed noun](/pronouns#resume-r), the noun with `-r` that points back to one already mentioned, is one cat already in the conversation:" },
       ],
       accept: [
         { text: "zazozon vowurol. zazozor vehohel.", teach: true },
@@ -106,6 +107,10 @@ export const grammar = {
         { anchor: "resume-sense.md#resuming-in-a-different-role", quote: "`/d/` resume + property = the same dog, now black." },
         { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name's stem (`zalor` = Alon Olowon)" },
         { anchor: "collectives.md#reciprocal", quote: "No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`)." },
+        { anchor: "proper-names.md#multipart-names", quote: "A resume repeats the given name’s stem, so `zalor` points back to Alon Olowon" },
+        { anchor: "resume-sense.md#resume-sense", quote: "The two words share one whole stem, and you write a resume from the stem, so plain `-r` means the most recent word with that stem, whichever sense it had." },
+        { anchor: "resume-sense.md#resume-sense", quote: "When both senses are in the conversation, you can pin the one you mean: `-rl` resumes the concrete sense and `-rm` the abstract sense." },
+        { anchor: "collectives.md#reciprocal", quote: "`zazozon zalazun zal dazozor vayebel.` is *Azozon and Alazun see Azozon*, because `dazozor` means Azozon again." },
       ],
       noTeaching: {
         "proper-names.md#multipart-names": "The section shows the resume `zalor` in prose and a table only, with no sentence before it to resume.",

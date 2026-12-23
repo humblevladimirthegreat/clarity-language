@@ -27,6 +27,7 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*)" },
         { anchor: "stand-in-vowels.md#stand-in", quote: "*tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl`" },
         { anchor: "cause.md#make", quote: "*Ask* / *tell someone to* ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak)." },
+        { anchor: "cause.md#make", quote: "*Ask* or *tell someone to* is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence." },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
       noTeaching: {

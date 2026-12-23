@@ -20,12 +20,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
-- #proper-name--n: 5 grammar row cites (src/grammar/)
-- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #countries-traditions: 4 grammar row cites (src/grammar/)
+- #proper-name--n: 7 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
+- #countries-traditions: 6 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
-- #titled-phrases: 6 grammar row cites (src/grammar/)
-- #multipart-names: 14 grammar row cites (src/grammar/)
+- #titled-phrases: 9 grammar row cites (src/grammar/)
+- #multipart-names: 19 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
@@ -113,7 +113,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.ending.nameInstance | word | allowed
   slot: z|d|b|x|y -ln
   reads: label | key ending:nameInstance
-  also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln
+  also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#proper-name--n
   accept: zalazun dazozoln vayebel.
   teach: zalazun dazozoln vayebel. ; zalazun dozuyeln vayebel. ; zalazun dazozolnx vayebel. ; xazozoln zalazun dazozor vayebel. ; zazozoln vuzuvem. ; yazozoln.
 row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot

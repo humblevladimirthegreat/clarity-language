@@ -121,6 +121,7 @@ export const grammar = {
         { anchor: "feelings.md#emotion-compose", quote: "`oe` `uo` `ua` `ao` directed, move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`)" },
         { anchor: "feelings.md#feeling-whose-stake", quote: "after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon)." },
         { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "The landmark still comes last, after `goyom`." },
+        { anchor: "feelings.md#emotion-compose", quote: "The four directed urges take a landmark, as `e`, `o`, and `u` do ([who the urge points at](/how-you-feel#urge-landmark)): a `bl-` word right after the feeling word names that someone." },
       ],
       accept: [
         { text: "thunathulem blazozon.", teach: true },

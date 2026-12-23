@@ -189,7 +189,7 @@ export const grammar = {
       advice: "Spell the landmark with `bl-` (`al blohahal`).",
       message: "a hook's landmark is a bl- word (al blohahal); a plain /b/ after a hook is a recipient, which needs a recipient right before the hook",
       messageAt: "hooks.md#extra-noun",
-      cite: [{ anchor: "hooks.md#extra-noun", quote: "a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient." }, { anchor: "hooks.md#extra-noun", quote: "inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence" }, { anchor: "longer-chains.md#complex-chaining", quote: "hook + `bl-` word = a landmark (*in* / *at* / *for* it)" }, { anchor: "hooks.md#extra-noun", quote: "Anywhere else inside a clause, a hook with a plain `/b/` word after it isn't well formed: spell the landmark with `bl-` (`al blohahal` *in a house*)." }],
+      cite: [{ anchor: "hooks.md#extra-noun", quote: "a hook's landmark is always a `bl-` word, hosted by the hook right before it, as a relation word such as *like* hosts one; plain `/b/` is only ever the recipient." }, { anchor: "hooks.md#extra-noun", quote: "inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence" }, { anchor: "longer-chains.md#complex-chaining", quote: "hook + `bl-` word = a landmark (*in* / *at* / *for* it)" }, { anchor: "hooks.md#extra-noun", quote: "Anywhere else inside a clause, a hook with a plain `/b/` word after it isn't well formed: spell the landmark with `bl-` (`al blohahal` *in a house*)." }, { anchor: "longer-chains.md#complex-chaining", quote: "The `bl-` noun after a hook is a landmark (*in* / *at* / *for* it), and the hook has no role letter, so it is not one of the verb's `/h/` units." }],
       accept: [],
       reject: ["zazozon vowurol al bohahal.", "zazozon al bohahal vowurol.", "zazozon vowurol al blohahal em buwen.", "zodozel om blazozon vezuvel ol bohahal."],
     },
@@ -281,6 +281,8 @@ export const grammar = {
         { anchor: "here-there.md#place-indefinites", quote: "For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*." },
         { anchor: "here-there.md#deixis", quote: "In Ageben you point from a person in the conversation instead: put a place hook before the [speaker, listener, or interlocutors](pronouns.md#special-pronouns) in `/b/`." },
         { anchor: "hooks.md#since", quote: "Use `ul` *from* with a time where a place would go: *from the thunderstorm on*." },
+        { anchor: "proper-names.md#titled-phrases", quote: "A two-vowel hook, the kind that brings in a landmark after the verb, names its phrase the same way." },
+        { anchor: "universals-domains.md#universals-domains-generics", quote: "An extra-noun [hook](/hooks#extra-noun) after the kind is a clause extra, as it is after any noun, so it says where the sitting happens and the cats that count stay the same." },
       ],
       accept: [
         { text: "zazozon ul blezahol vowurol oel bledavol.", teach: true },

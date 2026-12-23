@@ -54,6 +54,10 @@ export const grammar = {
         { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "For something of yours, put the feeling word on `/ɡ/` after the noun, where it also says the thing is yours" },
         { anchor: "how-you-feel.md#feeling-no-object", quote: "When the feeling is about something that happens, put the feeling word on the clause that says it." },
         { anchor: "how-you-feel.md#predicted-feeling", quote: "A sake word with nothing beside it reports the cost or payoff as real, so for a prediction put [MAY](knowing.md#may) (`thomam`), the `/th/` word that says something could be so without claiming it is, next to the feeling word." },
+        { anchor: "feelings.md#emotion-compose", quote: "Each is the vowel pair of a two-vowel hook, and it sits in the same place in the word as the four." },
+        { anchor: "feelings.md#feeling-duration", quote: "In Ageben the last ending of a feeling word says how long the feeling itself lasts." },
+        { anchor: "feelings.md#feeling-strength", quote: "In Ageben, put a [degree word](/very-and-slightly#grading-a-quality) on `/w/` right before the feeling word, such as `wamezem` *slightly* or `wohalal` *overwhelmingly*." },
+        { anchor: "feelings.md#feeling-suggests", quote: "The urge `u` is the pull to get away, and having named it, you can follow it or not. The last `-r` says the feeling is a wave, so you can wait it out." },
       ],
       accept: [
         { text: "thudathumum.", teach: true },

@@ -84,6 +84,7 @@ export const grammar = {
         { anchor: "holder.md#what-the-holder-covers", quote: "A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`)." },
         { anchor: "word-reach.md#past-the-period", quote: "the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`)" },
         { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-` word: `yel el blar zahelan vowurol. el blohahal.`" },
+        { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "A *yes/no* question can also check a *named* item: put a single-item join after `yel` instead of a fill-ask blank." },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
