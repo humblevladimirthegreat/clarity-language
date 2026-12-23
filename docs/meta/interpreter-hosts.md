@@ -35,7 +35,7 @@ With no host `verdict`, the loop's `defaultVerdict` counts a match only when it 
 4. **Give `holds`** for live state the log does not hold, or a refusal when it cannot check the question. Key a fill answer by its blank's `at`, from `blankSites`.
 5. **Give a `verdict`** only to count framed matches. It picks no order for an unsettled pair.
 6. **Give `accepts`** to refuse parts the host cannot act on yet; it cannot make a command run that the loop holds `beyond`. It gets the session and the turn, so it can `plan` a command and refuse it before anything runs.
-7. **Set `window`** when the transcript grows long, and `switches` when a match may widen or infer.
+7. **Set `window`** when the transcript grows long: it is read again with each turn, and starts earlier when its first turn needs the one before it (*yes*, a short reply). Set `switches` when a match may widen or infer.
 8. **Walk no parse tree** for meaning: [parse or reading](interpreter.md#parse-or-reading).
 
 The wizard's engine is a host: `createGameHost` in `src/game/host.ts`.
@@ -63,5 +63,7 @@ Access is `said` (the turn's speaker), `addressed` (its addressees), `heard` (a 
 | **seeing verb** | An action record whose *gives* makes the doer have seen the content |
 | **content** | The role that the record's calls fill with a clause; a telling takes a quote there too |
 | **entries** | The receiver's entry is `told`; the teller and a REPORTED source get `said`, and the seer `saw`. Each carries the one content reading |
+
+`recall` asks over a view past the window. It reads each turn alone, so its answer does not change when a turn leaves the window, and a resume stands for what the host's `Turn.referents` says and not for what it bound to. It is for turns a host writes itself, such as a game event.
 
 `spellView` (`src/interpret/view-spell.ts`) spells a view match as an Ageben line under the party's own evidence, or declines with its reason. A channel it adds takes the ending for unsure strength, because the log does not say how strong the party's evidence is. A match whose entry carries a nested content reading declines as `nested`.

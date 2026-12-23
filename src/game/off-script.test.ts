@@ -116,7 +116,7 @@ describe("which one?", () => {
     const chairs = ["z-speaker | [d-chair | g-red] | v-construct", "z-speaker | d-chair | v-construct"];
     const results = await play(engine, ...chairs, "y-{guard}", "y-command | v-go | [at | bl-←chair]", "=behoher gerulol.", "z-speaker | v-go | [at | bl-←chair]", "y-command | v-open | d-box");
     assert.deepEqual(outcomes(results).slice(3), ["refused", "ok", "refused", "ok"]);
-    assert.deepEqual(engine.world.events.filter((e) => e.place).map((e) => [e.agent, e.place!.landmark]), [["guard", "e1"]]);
+    assert.deepEqual(engine.log.entries.flatMap((e) => (e.referents?.roles.place ? [[e.referents.roles.subject, e.referents.roles.place]] : [])), [["guard", "e1"]]);
   });
 });
 

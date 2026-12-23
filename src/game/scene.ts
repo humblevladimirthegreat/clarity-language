@@ -86,5 +86,5 @@ export function buildWorld(scene: SceneSpec, lex: GameLexicon, playerRoot: strin
       ...(spec.joins ? { joins: [...spec.joins] as [EntityId, EntityId] } : {}),
     };
   }
-  return { turn: 0, entities, player: PLAYER, mentioned: [], events: [], facts: [], nextId: 1 };
+  return { turn: 0, entities, player: PLAYER, facts: [], nextId: 1 };
 }

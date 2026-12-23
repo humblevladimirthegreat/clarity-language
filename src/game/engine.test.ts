@@ -48,7 +48,7 @@ describe("walkthroughs", () => {
         const opening = engine.opening();
         const results = await play(engine, ...script);
         for (const result of results) assert.equal(result.outcome, "ok", `${result.input}: ${JSON.stringify(result.lines)}`);
-        assert.ok(quest.goal(engine.world), `#${n + 1}`);
+        assert.ok(quest.goal(engine.world, engine.log), `#${n + 1}`);
         assert.ok(engine.world.facts.includes(`quest:${quest.id}`), `#${n + 1}`);
         if (n > 0) continue;
         for (const ageben of written([...opening, ...results.flatMap((result) => result.lines)])) {
@@ -184,7 +184,7 @@ describe("generator shapes", () => {
     const view = { speaker: "guard", listener: world.player };
     const red = lex.root("red");
     const drafts = [
-      reportDrafts(gen, world, { turn: 1, verb: lex.root("present"), agent: "guard", patient: "book", recipient: world.player }, view, "I give you a book."),
+      reportDrafts(gen, world, { verb: lex.root("present"), agent: "guard", patient: "book", recipient: world.player }, view, "I give you a book."),
       listDrafts(gen, world, "guard", ["dog", "door"], lex.root("eye"), view, "I see a dog and a door."),
       describeDrafts(gen, world, "book", red, view, "A red book."),
       whereDrafts(gen, world, "book", "al", "study", view, "A book in a room."),

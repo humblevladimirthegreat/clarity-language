@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
@@ -90,6 +91,15 @@ describe("log", () => {
     assert.equal(log.entries[0]!.text, TURNS[0]!.text);
   });
 
+  it("a window never starts on a turn that leans on the one before it", () => {
+    const asked = { speaker: "A", text: spell("y-question | z-Azozon | v-walk") };
+    const turns = [asked, { speaker: "B", text: "yaol." }, asked, { speaker: "B", text: "yuol." }, { speaker: "A", text: spell("z-Ahelan | v-sing") }].map((t, at) => ({ ...t, at }));
+    const log = buildLog(turns, tables, { window: 1 });
+    assert.deepEqual([log.rejected, log.entries.map((e) => !!e.leans)], [[], [false, true, false, true, false]]);
+    // The last turn is read after *no*, and so after the question it answers.
+    assert.deepEqual(log.entries.map((e) => e.readings.length), [0, 0, 1, 1, 1]);
+  });
+
   it("a turn that left the window has no sentence range; the parse's speakers and a question skip it", () => {
     const log = buildLog([...TURNS, { speaker: "A", at: 2, text: spell("z-Ahelan | v-sing") }], tables, { window: 1 });
     assert.equal(log.entries[0]!.sentences, undefined);
@@ -98,6 +108,15 @@ describe("log", () => {
       ["B", "A"],
     );
     assert.equal(readQuestion(log, spell("z-←Ahelan | v-run"), tables).length, 1);
+  });
+
+  it("a short reply says who said each person term it carries from another speaker's turn", () => {
+    const log = buildLog([{ speaker: "n", at: 0, text: "zawan dohel vayebel." }, { speaker: "A", at: 1, text: "deboral." }], tables);
+    const reply = log.entries[1]!.readings[0]!;
+    assert.equal(reply.claim.roles[ROLE.subject]?.kind, "listener");
+    assert.equal(reply.saidBy?.get(reply.claim.roles[ROLE.subject]!), "n");
+    const asked = readQuestion(buildLog([log.entries[0]!], tables), "deboral.", tables, { speaker: "A" })[0]!;
+    assert.equal(asked.saidBy?.get(asked.claim.roles[ROLE.subject]!), "n");
   });
 
   // evidentiality.md#carry-forward: the frame is yours; another speaker's reply neither takes nor ends it.

@@ -44,6 +44,8 @@ export type Reading = {
    * them. Absent when the reply holds none.
    */
   people?: Map<Term, ReadingId>;
+  /** The log speaker who said each of those terms (log.ts); a host reads whose *I* or *you* a carried one is. */
+  saidBy?: Map<Term, string>;
 };
 
 /**

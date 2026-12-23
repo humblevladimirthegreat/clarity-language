@@ -11,8 +11,9 @@ import { listGroup, type Draft as ReplyDraft } from "../interpret/reply.js";
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
-import { type MemberJob, memberText } from "../forms/set-jobs.js";
-import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
+import { type MemberJob, memberOfTextIn, memberText } from "../forms/set-jobs.js";
+import { HOOK_EXTRA_NOUN_GLOSS } from "../parse/morph-gloss-tables.js";
+import type { Act, EntityId, Spoken, World } from "./types.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
@@ -32,12 +33,6 @@ const MASS_NOUNS = new Set(["wood", "water", "money"]);
 /** The code of a place hook the game writes or reads, by its member of the extra-noun hooks (hooks.md#extra-noun). */
 export const placeHook = (member: MemberJob<"parser.HOOK_EXTRA_NOUN">): string => memberText("parser.HOOK_EXTRA_NOUN", member);
 
-/** Hooks the generator writes, by English (hooks.md#extra-noun). */
-const HOOK_MEMBER_ENGLISH: Partial<Record<MemberJob<"parser.HOOK_EXTRA_NOUN">, string>> = { at: "at", in: "in", from: "from", for: "for" };
-export const HOOK_ENGLISH: Record<string, string> = Object.fromEntries(
-  Object.entries(HOOK_MEMBER_ENGLISH).map(([member, english]) => [placeHook(member as MemberJob<"parser.HOOK_EXTRA_NOUN">), english]),
-);
-
 /** A one-word fixed line; its front is read when the line is used, as the inventory spells it then. */
 const fixedLine = (front: LeafFront, label: string, english: string): ReplyDraft => ({
   get gloss() {
@@ -55,10 +50,10 @@ export const FIXED = {
   thanks: fixedLine(ROLE.stance, "relatedness-met-for-a-while", "Thank you, that meant a lot to me."),
 } as const;
 
-/** Whose *I* and *you* a line uses. */
-export type View = { speaker?: EntityId; listener?: EntityId };
+/** Whose *I* and *you* a line uses, and the entities named before it, which it resumes with **-r** (`mentioned`, memory.ts). */
+export type View = { speaker?: EntityId; listener?: EntityId; said?: ReadonlySet<EntityId> };
 
-/** A reply draft, with the entities it mentions (they count as known after it is said). */
+/** A reply draft, with the entities it mentions (they count as named once it is said). */
 export type Draft = ReplyDraft & { mentions: EntityId[] };
 
 export type Generator = {
@@ -73,7 +68,8 @@ export type Generator = {
   mention(world: World, id: EntityId, front: LeafFront, view: View, fresh?: boolean): string;
   nounEnglish(root: string): string;
   verbLeaf(root: string): string;
-  hookLeaf(hook: string): string;
+  /** The gloss of a place hook; undefined for a hook that is none of the extra-noun hooks (a compound). */
+  hookLeaf(hook: string): string | undefined;
 };
 
 export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
@@ -98,7 +94,7 @@ export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
       const e = entity(world, id);
       if (e.name) return namedEnglish(e.name);
       const noun = nounEnglish(e.root);
-      if (world.mentioned.includes(id)) return `the ${noun}`;
+      if (view.said?.has(id)) return `the ${noun}`;
       return MASS_NOUNS.has(lex.concrete(e.root)) ? `some ${noun}` : `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
     },
     mention(world, id, front, view, fresh = false) {
@@ -106,24 +102,28 @@ export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
       if (id === view.listener) return voice.leaf(front, CLOSED.headphones, "n");
       const e = entity(world, id);
       if (e.name) return voice.leaf(front, e.name, "n");
-      return voice.leaf(front, e.root, !fresh && world.mentioned.includes(id) ? "r" : "l");
+      return voice.leaf(front, e.root, !fresh && view.said?.has(id) ? "r" : "l");
     },
     nounEnglish,
     verbLeaf: (root) => voice.leaf(ROLE.verb, root, "l"),
-    hookLeaf: (hook) => HOOK_ENGLISH[hook] ?? hook,
+    hookLeaf(hook) {
+      const member = memberOfTextIn("parser.HOOK_EXTRA_NOUN", hook);
+      return member && HOOK_EXTRA_NOUN_GLOSS[member];
+    },
   };
   return gen;
 }
 
 const join = (parts: (string | undefined)[]) => parts.filter(Boolean).join(" | ");
 
-/** Report an action: who did what to whom (statement order: subject, object, verb, recipient, then the place). */
-export function reportDrafts(gen: Generator, world: World, event: WorldEvent, view: View, english: string): Draft[] {
+/** Report an action: who did what to whom (statement order: subject, object, verb, recipient, then the place). A place whose hook no line of the game spells is left out. */
+export function reportDrafts(gen: Generator, world: World, event: Act, view: View, english: string): Draft[] {
   const drafts: Draft[] = [];
   const mentions = [event.agent, event.patient, event.recipient, event.place?.landmark].filter((id): id is EntityId => !!id);
-  for (const fresh of [false, true]) {
+  const hook = event.place && gen.hookLeaf(event.place.hook);
+  for (const [fresh, placed] of [[false, true], [true, true], [false, false], [true, false]] as const) {
     const m = (id: EntityId | undefined, front: LeafFront) => (id ? gen.mention(world, id, front, view, fresh) : undefined);
-    const place = event.place ? `[${gen.hookLeaf(event.place.hook)} | ${m(event.place.landmark, HOSTED)}]` : undefined;
+    const place = hook && placed ? `[${hook} | ${m(event.place!.landmark, HOSTED)}]` : undefined;
     drafts.push({ gloss: join([m(event.agent, ROLE.subject), m(event.patient, ROLE.object), gen.verbLeaf(event.verb), m(event.recipient, ROLE.extraNoun), place]), english, mentions });
   }
   return drafts;

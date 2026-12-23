@@ -9,7 +9,7 @@ import { framePath, readingTree } from "./match.js";
 import { readText } from "./read.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { accessShapes } from "./view-told.js";
-import { askView, nameKey, partyEvidence, view, type Access, type PartyEvidence, type View } from "./view.js";
+import { askView, nameKey, partyEvidence, recall, view, type Access, type PartyEvidence, type View } from "./view.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
@@ -202,5 +202,27 @@ describe("askView: a pronoun bound into a turn the party missed", () => {
       heard.map((m) => [m.turn, m.unseen]),
       [[1, undefined]],
     );
+  });
+});
+
+describe("recall: a view asked past the window", () => {
+  const seen: Turn["witnesses"] = [{ party: "alazun", how: "saw" }];
+  const log = buildLog(
+    [
+      { speaker: "n", at: 0, text: "zazozon dogozol vowurol.", witnesses: seen, referents: { roles: { [ROLE.subject]: "azozo-1" }, named: ["azozo-1"] } },
+      { speaker: "n", at: 1, text: "zahelan vowurol.", witnesses: seen },
+      { speaker: "n", at: 2, text: "zahelan vuzuvem." },
+    ],
+    tables,
+    { window: 1 },
+  );
+  const walked = (text: string) => readQuestion(log, text, tables)[0]!;
+
+  it("matches a turn that left the window, only for a party who has it, and hands the host its referents", () => {
+    const who = walked("yel zar vowurol.");
+    assert.deepEqual(askView(who, view(log, "alazun"), log).map((m) => m.entry?.at), [1]);
+    const got = recall(who, view(log, "alazun"), log, tables);
+    assert.deepEqual(got.map((m) => [m.entry?.at, m.entry?.referents?.roles[ROLE.subject]]), [[0, "azozo-1"], [1, undefined]]);
+    assert.deepEqual(recall(who, view(log, "ohelan"), log, tables), []);
   });
 });

@@ -3,7 +3,7 @@
  * concrete sense. The first set: everyday acts, the spells (grow, burn, make, unmake), and giving.
  * A verb with no handler gets the *beyond your power yet* message, never silence.
  */
-import { capitalize, clause, listEnglish, nameOf, narrate, refuse, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
+import { capitalize, clause, listEnglish, nameOf, narrate, refuse, reportEvent, speak, speakFixed, traitsOf, viewOf, type Ctx } from "./context.js";
 import { describeDrafts, greetingDrafts, listDrafts, placeHook, reportDrafts, whereDrafts } from "./generate.js";
 import { traitsOf as rootTraits } from "./objects.js";
 import {
@@ -14,7 +14,6 @@ import {
   has,
   heldBy,
   isRoom,
-  learn,
   moveTo,
   roomOf,
   sees,
@@ -22,7 +21,8 @@ import {
   visibleTo,
 } from "./world.js";
 import type { Reading } from "../interpret/types.js";
-import type { EntityId, Outcome, Scope, WorldEvent } from "./types.js";
+import type { Act, EntityId, Outcome, Scope } from "./types.js";
+import { knowsPlaceOf, onlookers } from "./memory.js";
 
 export type Doing = {
   ctx: Ctx;
@@ -51,11 +51,8 @@ export type Handler = {
   run(d: Doing): Outcome;
 };
 
-const view = (ctx: Ctx) => ({ listener: ctx.world.player });
-
-function eventOf(d: Doing, extra: Partial<WorldEvent> = {}): WorldEvent {
+function actOf(d: Doing, extra: Partial<Act> = {}): Act {
   return {
-    turn: d.ctx.world.turn,
     verb: d.verb,
     ...(d.actor ? { agent: d.actor } : {}),
     ...(d.patient ? { patient: d.patient } : {}),
@@ -65,11 +62,10 @@ function eventOf(d: Doing, extra: Partial<WorldEvent> = {}): WorldEvent {
   };
 }
 
-/** Record the event and narrate it as *who did what to whom*. */
-function report(d: Doing, english: string, extra: Partial<WorldEvent> = {}): "ok" {
-  const event = eventOf(d, extra);
-  d.ctx.world.events.push(event);
-  narrate(d.ctx, english, reportDrafts(d.ctx.gen, d.ctx.world, event, view(d.ctx), english));
+/** Report the event as *who did what to whom*. `left` are those who had the doer in sight before a move. */
+function report(d: Doing, english: string, { left, ...extra }: Partial<Act> & { left?: readonly EntityId[] } = {}): "ok" {
+  const act = actOf(d, extra);
+  reportEvent(d.ctx, act, english, reportDrafts(d.ctx.gen, d.ctx.world, act, viewOf(d.ctx), english), left);
   return "ok";
 }
 
@@ -84,13 +80,11 @@ export function lookAround(d: Doing, viewer: EntityId): "ok" {
   const room = roomOf(ctx.world, viewer);
   if (room) {
     const english = `${capitalize(who(d))} ${who(d) === "you" ? "are" : "is"} in ${the(d, room)}.`;
-    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, viewer, placeHook("in"), room, view(ctx), english));
+    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, viewer, placeHook("in"), room, viewOf(ctx), english));
   }
   if (!things.length) return report(d, clause(who(d), ["see", "sees"], "nothing else"));
   const english = clause(who(d), ["see", "sees"], listEnglish(things.map((e) => the(d, e.id))));
-  const event = eventOf(d);
-  ctx.world.events.push(event);
-  narrate(ctx, english, listDrafts(ctx.gen, ctx.world, viewer, things.map((e) => e.id), d.verb, view(ctx), english));
+  reportEvent(ctx, actOf(d), english, listDrafts(ctx.gen, ctx.world, viewer, things.map((e) => e.id), d.verb, viewOf(ctx), english));
   return "ok";
 }
 
@@ -99,7 +93,7 @@ function showContents(d: Doing, container: EntityId): void {
   const { ctx } = d;
   for (const inside of contents(ctx.world, container)) {
     const english = `${capitalize(the(d, inside.id))} is ${inside.place.rel === "in" ? "in" : "at"} ${the(d, container)}.`;
-    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, inside.id, placeHook(inside.place.rel === "in" ? "in" : "for"), container, view(ctx), english));
+    narrate(ctx, english, whereDrafts(ctx.gen, ctx.world, inside.id, placeHook(inside.place.rel === "in" ? "in" : "for"), container, viewOf(ctx), english));
   }
 }
 
@@ -108,7 +102,7 @@ function describe(d: Doing, id: EntityId): void {
   const e = entity(ctx.world, id);
   for (const prop of e.props) {
     const english = `${capitalize(the(d, id))} is ${ctx.lex.concrete(prop)}.`;
-    narrate(ctx, english, describeDrafts(ctx.gen, ctx.world, id, prop, view(ctx), english));
+    narrate(ctx, english, describeDrafts(ctx.gen, ctx.world, id, prop, viewOf(ctx), english));
   }
   if (traitsOf(ctx, id).container && has(ctx.world, id, "open")) showContents(d, id);
 }
@@ -127,8 +121,9 @@ function move(d: Doing, verb: [string, string]): Outcome {
   const door = here ? doorBetween(ctx.world, here, target) : undefined;
   if (!door) return refuse(ctx, `There is no way from here to ${the(d, target)}.`);
   if (has(ctx.world, door.id, "closed")) return refuse(ctx, `${capitalize(the(d, door.id))} is closed.`);
+  const left = onlookers(ctx.world, actor);
   moveTo(ctx.world, actor, { rel: "room", room: target });
-  const outcome = report(d, clause(who(d), verb, `into ${the(d, target)}`));
+  const outcome = report(d, clause(who(d), verb, `into ${the(d, target)}`), { left });
   if (actor === ctx.world.player) {
     if (ctx.world.addressee && !sees(ctx.world, actor, ctx.world.addressee)) delete ctx.world.addressee;
     lookAround({ ...d, verb: ctx.lex.root("eye"), patient: undefined, place: undefined }, actor);
@@ -162,13 +157,11 @@ export const HANDLERS: Record<string, Handler> = {
       const actor = d.actor!;
       const patient = d.patient!;
       if (!has(ctx.world, patient, "hidden")) return report(d, clause(who(d), ["find", "finds"], the(d, patient)));
-      const known = (entity(ctx.world, actor).knows ?? []).includes(patient);
-      if (!known) return refuse(ctx, `${capitalize(who(d))} search${who(d) === "you" ? "" : "es"}, but without knowing where to look, nothing turns up. Someone might know.`);
+      if (!knowsPlaceOf(ctx, actor, patient)) return refuse(ctx, `${capitalize(who(d))} search${who(d) === "you" ? "" : "es"}, but without knowing where to look, nothing turns up. Someone might know.`);
       if (traitsOf(ctx, patient).size === "small" && !holdsKind(d, actor, "magnify")) {
         return refuse(ctx, `${capitalize(the(d, patient))} is too small to spot without a magnifier.`);
       }
       setState(ctx.world, patient, "hidden", false);
-      learn(ctx.world, actor, patient);
       return report(d, clause(who(d), ["find", "finds"], the(d, patient)));
     },
   },
@@ -380,9 +373,8 @@ export const HANDLERS: Record<string, Handler> = {
       const props = ref.details.flatMap((detail) => detail.words).flatMap((adj) => (adj.family.kind === "content" && adj.family.roots.length === 1 ? [adj.family.roots[0]!] : []));
       const made = addEntity(ctx.world, ref.root, { rel: "room", room }, { props });
       const english = clause(who(d) || "you", ["make", "makes"], `a ${ctx.gen.nounEnglish(ref.root)}`);
-      const event = eventOf({ ...d, patient: made });
-      ctx.world.events.push(event);
-      narrate(ctx, english, reportDrafts(ctx.gen, ctx.world, event, view(ctx), english));
+      const act = actOf(d, { patient: made });
+      reportEvent(ctx, act, english, reportDrafts(ctx.gen, ctx.world, act, viewOf(ctx), english));
       describe(d, made);
       chase(ctx, made);
       return "ok";

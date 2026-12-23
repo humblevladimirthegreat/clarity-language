@@ -35,15 +35,14 @@ export type Entity = {
   returnsIn?: number;
   /** Rooms a door joins. */
   joins?: [EntityId, EntityId];
-  /** Entities whose place this character knows even while they are hidden. */
+  /** Entities whose place this character knows from the start, even while they are hidden; the rest they learn is in the log (memory.ts). */
   knows?: EntityId[];
   /** Turned into a speaking character: answers questions and takes commands. */
   talks?: boolean;
 };
 
-/** One thing that happened, for narration, role pointers, and yes/no questions about the past. */
-export type WorldEvent = {
-  turn: number;
+/** One act as its report line tells it, logged as a turn (memory.ts). */
+export type Act = {
   /** Verb root. */
   verb: string;
   agent?: EntityId;
@@ -58,16 +57,16 @@ export type World = {
   player: EntityId;
   /** Who the player is talking to: the latest call. */
   addressee?: EntityId;
-  /** Entities named so far in the transcript: later mentions resume them with **-r**. */
-  mentioned: EntityId[];
-  events: WorldEvent[];
-  /** Quest facts reached, by quest id (`asked-color`, `book-delivered`). */
+  /** The quests done, as `quest:<id>`. What happened is in the log (memory.ts). */
   facts: string[];
   nextId: number;
 };
 
-/** How far a noun reaches from a viewer: what it sees, what it knows of, or what a search turns up (hidden things too). */
-export type Scope = "visible" | "known" | "search";
+/**
+ * How far a noun reaches from a viewer: what it sees, what it knows of, what a search turns up (hidden things too), or
+ * whatever a past act it has in the log may be about (gone things too).
+ */
+export type Scope = "visible" | "known" | "search" | "past";
 
 /** How a turn ended. `parse`: did not parse; `beyond`: parsed, but the game cannot do it yet; `refused`: someone could not or would not. */
 export type Outcome = "ok" | "parse" | "beyond" | "refused";
