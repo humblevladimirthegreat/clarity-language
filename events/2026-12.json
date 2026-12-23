@@ -158920,5 +158920,377 @@
       "id": "hygiene-untangle-translate",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T20:44:54.119Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-untangle-translate",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8147,
+    "subject": {
+      "id": "hygiene-untangle-translate",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:55.648Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:44:55.637Z",
+      "id": "store-slice",
+      "kind": "taken-up"
+    },
+    "seq": 8148,
+    "subject": {
+      "id": "store-slice",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:56.412Z",
+    "by": "runner",
+    "command": {
+      "id": "store-slice",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8149,
+    "subject": {
+      "id": "store-slice",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:44:56.441Z",
+    "by": "runner",
+    "command": {
+      "id": "store-slice",
+      "kind": "run-started"
+    },
+    "seq": 8150,
+    "subject": {
+      "id": "store-slice",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:55:22.665Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "phase-started",
+      "session": "8af8e051-5a78-4295-9f9a-3a1f186c0bf7"
+    },
+    "seq": 8151,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:55:24.545Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.33
+      },
+      "finished": "1",
+      "id": "summaries-flip",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 5.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.33
+      }
+    },
+    "seq": 8152,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:55:24.749Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "finishing"
+    },
+    "seq": 8153,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:55:24.787Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:55:24.772Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "c92073f5dac2c195e4ae14b1aebaaff9dc8ee231",
+      "step": "retro",
+      "tip": "bb10e5c2310827babb7e53ecd8d64ac3049f4fcd"
+    },
+    "seq": 8154,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:57:42.417Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 1.21
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.21
+      }
+    },
+    "seq": 8155,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:57:42.446Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:57:42.435Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "c92073f5dac2c195e4ae14b1aebaaff9dc8ee231",
+      "step": "rebase",
+      "tip": "b2006a3d6d7c563e34eeb3a461f791d59a1a3979"
+    },
+    "seq": 8156,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:57:42.537Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:57:42.523Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "c92073f5dac2c195e4ae14b1aebaaff9dc8ee231",
+      "step": "rebase",
+      "tip": "5fe44206b1f108cc45c4894436f0b5cf4b6ede1a"
+    },
+    "seq": 8157,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T20:57:44.287Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T20:57:44.276Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "c92073f5dac2c195e4ae14b1aebaaff9dc8ee231",
+      "step": "verify",
+      "tip": "3f446f80d6600a1089e499ea7ffbef1f02751a95"
+    },
+    "seq": 8158,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:00:41.794Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-flip",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8159,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:00:41.858Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T21:00:41.839Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "c92073f5dac2c195e4ae14b1aebaaff9dc8ee231",
+      "step": "merge",
+      "tip": "3f446f80d6600a1089e499ea7ffbef1f02751a95"
+    },
+    "seq": 8160,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:00:42.436Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T21:00:42.420Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "3b79310602c5db178c9b965130e93f641514abe2",
+      "step": "fold",
+      "tip": "3f446f80d6600a1089e499ea7ffbef1f02751a95"
+    },
+    "seq": 8161,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:00:42.909Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T21:00:42.894Z",
+      "id": "summaries-flip",
+      "kind": "step-begun",
+      "main": "3b79310602c5db178c9b965130e93f641514abe2",
+      "step": "cleanup",
+      "tip": "3f446f80d6600a1089e499ea7ffbef1f02751a95"
+    },
+    "seq": 8162,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:00:43.618Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 220,
+        "lines": {
+          "backlog": {
+            "added": 93,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 5398,
+            "moved": 3,
+            "removed": 3808
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 1193,
+            "moved": 83,
+            "removed": 1351
+          },
+          "meta": {
+            "added": 19,
+            "moved": 0,
+            "removed": 20
+          },
+          "other": {
+            "added": 9,
+            "moved": 0,
+            "removed": 13
+          },
+          "test": {
+            "added": 910,
+            "moved": 0,
+            "removed": 1132
+          }
+        },
+        "lines_added": 7622,
+        "lines_modified": 3968,
+        "lines_removed": 6324
+      },
+      "id": "summaries-flip",
+      "kind": "done"
+    },
+    "seq": 8163,
+    "subject": {
+      "id": "summaries-flip",
+      "kind": "story"
+    }
   }
 ]
