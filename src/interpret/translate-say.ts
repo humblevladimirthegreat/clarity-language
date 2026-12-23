@@ -13,10 +13,9 @@ import { pairException, pairFrame } from "./translate-pairs.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
-import { ENDING, isEnding } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberJob, memberText } from "../parse/set-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
-import { ROLE, isRole, roleText } from "../parse/role-jobs.js";
 import { frontText, HOSTED } from "../parse/leaf-front.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
@@ -232,7 +231,7 @@ function planFacts(tr: Translator, intention: Frame, ctx: Ctx): true | Why | und
 export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
   const { reach = "", part: job = "", answer = "", ending = "" } = say.values;
   // The ending goes into the solver's `say(..)` term as its job, which `entryOf` reads back; the part as its code.
-  const v = { reach, part: isRole(job) ? roleText(job) : "", answer, ending: isEnding(ending) ? ending : "" };
+  const v = { reach, part: isMemberJob("form.roleLetter", job) ? memberText("form.roleLetter", job) : "", answer, ending: isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? ending : "" };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
   if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
   const hosted = say.hosted ? tr.term(say.hosted, frontText(HOSTED), { ...ctx, asserted: false }) : undefined;
@@ -370,14 +369,14 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
   if (party.kind !== "pronoun") for (const l of ctx.reading.links) if (l.kind === "anaphor" && frame.words.some((w) => l.words.includes(w))) tr.use(l);
   const through = throughAntecedent(party);
   if (through.kind === "listener") {
-    const text = tr.term(through, roleText(ROLE.adverb), ctx);
+    const text = tr.term(through, memberText("form.roleLetter", ROLE.adverb), ctx);
     tr.holders.set(text, "your");
     return text;
   }
   let text: string;
   let english: string;
   let plural: boolean | undefined;
-  if (through.kind === "we") [text, english, plural] = [tr.term(through, roleText(ROLE.adverb), ctx), "our", through.word.plural];
+  if (through.kind === "we") [text, english, plural] = [tr.term(through, memberText("form.roleLetter", ROLE.adverb), ctx), "our", through.word.plural];
   else if (through.kind === "pronoun" && through.sort === "generic") [text, english, plural] = ["generic", "the generic", through.word.plural];
   else if (through.kind !== "thing") return undefined;
   else {

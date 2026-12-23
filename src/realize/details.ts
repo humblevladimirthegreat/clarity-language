@@ -6,7 +6,8 @@
  * before the verb. A hook's label is written from the reader's `values.series` and `values.ending`; a relation's from
  * its `values.gloss`.
  */
-import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../parse/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { namedInPackage, extraNounHookLabel, spanHookLabel } from "../parse/morph-gloss-labels.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
@@ -19,7 +20,6 @@ import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import type { HookLabels } from "../parse/hook-members.js";
 import { spanJobOfColumn } from "../parse/hook-members.js";
@@ -107,7 +107,7 @@ const SAME_ROLE_SUFFIX: Readonly<Partial<Record<WordEnding, string>>> = { [ENDIN
 
 /** A same-role word's label: its own sense with its ending's suffix; an ending with no suffix throws. */
 function sameRoleLabel(gloss: string, ending: string | undefined): string {
-  const suffix = isEnding(ending) ? SAME_ROLE_SUFFIX[ending] : undefined;
+  const suffix = isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? SAME_ROLE_SUFFIX[ending] : undefined;
   if (suffix === undefined) throw noRule(`a same-role word ${gloss} on -${ending ?? "(no ending)"}`);
   return `${gloss}${suffix}`;
 }

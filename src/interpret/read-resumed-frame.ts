@@ -6,8 +6,7 @@ import { classOf } from "./classes.js";
 import { frameOf, link, wordKey, type Here } from "./read-context.js";
 import type { Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** The first word of a resume chain: a resume of a resume reads as the word it resumes. */
 export function firstResumed(word: LexWord, here: Here): LexWord | undefined {

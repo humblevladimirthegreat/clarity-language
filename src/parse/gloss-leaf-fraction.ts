@@ -4,8 +4,7 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
 import { leafPattern } from "./leaf-front.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };
 

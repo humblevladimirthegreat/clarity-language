@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { codesByJob, defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
 import { wholeStem } from "../forms/word-reads.js";
 import { spanFrontAt, writingSpanEnd } from "./span-scan.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { JOIN_BY_POS } from "./tokens.js";
 import { segmentUtterance } from "./tokenize.js";
 import { parseWord } from "./word.js";

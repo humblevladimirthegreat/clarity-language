@@ -7,18 +7,16 @@ import { assertNever, invariant } from "../assert.js";
 import { linkerEnglish } from "./linkers.js";
 import { degreeJob } from "./mark-context.js";
 import { stripFlagSuffix } from "../flag-label.js";
-import { type Ending, type LexOverlay, type LexWord, type NumberStem, type Pos } from "./types.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { Ending, LexOverlay, LexWord, NumberStem, Pos, Series } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
 import { jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
 import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { nameLabel, writtenNameRoot } from "../forms/name-labels.js";
 import { writtenMarkerJob } from "./number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, DISCOURSE_HOOK_GLOSS, DISCOURSE_ADD_NAMED, HOOK_IN_CLAUSE_GLOSS, EXTRA_NOUN_LABEL, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish, HOOK_EXTRA_NOUN_GLOSS, standaloneJoinGloss } from "./morph-gloss-tables.js";
-import { ENDING, endingText } from "./ending-jobs.js";
-import { isSeries, SERIES, type Series, seriesText } from "./series-jobs.js";
-import { memberSpelling, type MemberJob } from "./set-jobs.js";
-import { extraNounCode, hookMemberOfParts, hookParts, hookText, spanJobOfColumn, type HookLabels, type HookMembers, type HookParts } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
+import { firstMemberText, isMemberJob, memberCode, type MemberJob, memberSpelling, memberText } from "./set-jobs.js";
+import { HOOK_MEMBER_SETS, type HookLabels, hookMemberOfParts, type HookMembers, hookParts, type HookParts, spanJobOfColumn } from "./hook-members.js";
 import { actPartsJob, hostKey, sensePartsOf } from "./word-codes.js";
 import { joinSeriesNames } from "./series.js";
 
@@ -91,7 +89,7 @@ const HOOK_TABLES = {
   discourse: ({ discourseHook, extraNoun }: HookMembers): string | undefined =>
     discourseHook !== undefined ? DISCOURSE_HOOK_GLOSS[discourseHook] : extraNoun === DISCOURSE_ADD_NAMED.hook ? DISCOURSE_ADD_NAMED.label : undefined,
   inClause: ({ extraNoun }: HookMembers): string | undefined => {
-    const job = extraNoun === undefined ? undefined : jobOfCodeIn("parser.HOOK_IN_CLAUSE", extraNounCode(extraNoun));
+    const job = extraNoun === undefined ? undefined : jobOfCodeIn("parser.HOOK_IN_CLAUSE", memberCode("parser.HOOK_EXTRA_NOUN", extraNoun));
     return job === undefined ? undefined : HOOK_IN_CLAUSE_GLOSS[job as ParserHookInClauseJob];
   },
 };
@@ -99,7 +97,7 @@ const HOOK_TABLES = {
 /** A hook's label in one of {@link HOOK_TABLES}; a hook the table has no row for is a gloss label error. */
 function hookLabelIn(table: keyof typeof HOOK_TABLES, members: HookMembers, what: string): string {
   const label = HOOK_TABLES[table](members);
-  if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(hookText(members))}`);
+  if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(firstMemberText(HOOK_MEMBER_SETS, members))}`);
   return label;
 }
 
@@ -152,7 +150,7 @@ export function hookedJoinHookLabel(hook: MemberJob<"parser.HOOK_EXTRA_NOUN"> | 
 }
 
 /** A series as a message shows it: its letters, or the value itself when it is no series. */
-const seriesShown = (series: Series): string => (isSeries(series) ? seriesText(series) : String(series));
+const seriesShown = (series: Series): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series) : String(series));
 
 /** A list verb's gloss by its join series (list-verbs.md#list-verbs). */
 export function listVerbLabel(series: Series): string {
@@ -244,7 +242,7 @@ const ACT_WORD_TABLES: Readonly<Record<string, { table: Readonly<Record<string, 
  */
 function actWordLabel(word: LexWord): string | undefined {
   const { family } = word;
-  if (family.kind !== "joinMarker" || family.hook || word.plural || !isSeries(family.series) || word.ending === undefined) return undefined;
+  if (family.kind !== "joinMarker" || family.hook || word.plural || !isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", family.series) || word.ending === undefined) return undefined;
   const found = actPartsJob(family.series, word.ending);
   const labels = found && ACT_WORD_TABLES[found.set];
   return labels && labelOf(labels.table, found.job, labels.what);
@@ -269,10 +267,10 @@ export function fenceJoinLabel(
     if (series === SERIES.not) return `lest-clause${open}`;
     if (series === SERIES.and) return `that-clause${open}`;
     // Two vowels are no stand-in vowel (`reserved.standInSeries`), so no such word opens a clause.
-    throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${endingText(ending)}"`);
+    throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)}"`);
   }
   // Nor does one point back on `-rth` (`reserved.standInSeries`); a one-vowel `-rth` stand-in is `standInBack`'s, above.
-  if (ending === ENDING.standInBack && !STAND_IN_SERIES.has(series)) throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${endingText(ending)}"`);
+  if (ending === ENDING.standInBack && !STAND_IN_SERIES.has(series)) throw new GlossLabelError(`no stand-in gloss label for "${seriesShown(series)}-${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)}"`);
 
   if (ending === ENDING.resume) {
     if (ctx.fillAsk) {
@@ -595,7 +593,7 @@ function hookPrefixPieces(word: LexWord, family: XFamily, tables: ClassifyTables
   const roots = family.rightRoots ?? [];
   const stem = family.stemHook
     ? hookCompoundGloss(
-        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook, stem: `${roots[0]}${endingText(family.stemHook.leftEnding)}${memberSpelling("parser.HOOK_EXTRA_NOUN", family.stemHook.hook, tables.inventory)}` },
+        { leftRoot: roots[0]!, leftEnding: family.stemHook.leftEnding, hook: family.stemHook.hook, stem: `${roots[0]}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.stemHook.leftEnding)}${memberSpelling("parser.HOOK_EXTRA_NOUN", family.stemHook.hook, tables.inventory)}` },
         word.pos,
         tables,
       ).concrete

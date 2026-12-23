@@ -1,6 +1,6 @@
 /** Leaf family: names ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { nameRoots } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { leafEntry } from "./gloss-leaf-entry.js";

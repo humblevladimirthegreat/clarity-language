@@ -5,8 +5,7 @@
  */
 import type { OverlayKind } from "../lexicon-search.js";
 
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Ending } from "./types.js";
 import { overlaySetOf, senseParts } from "./word-codes.js";
 

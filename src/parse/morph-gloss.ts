@@ -48,8 +48,7 @@ import { nameLabel } from "../forms/name-labels.js";
 import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, frontOf } from "./leaf-front.js";
 import type { Pos } from "./types.js";
 

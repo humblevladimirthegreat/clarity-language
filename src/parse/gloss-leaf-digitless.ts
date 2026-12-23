@@ -4,8 +4,7 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { HOSTED, leafPattern } from "./leaf-front.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /**
  * A number with no digits, as the glosser labels it (morph-gloss-labels.ts `numberLabel`): an unmeasured offset on

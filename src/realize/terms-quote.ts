@@ -12,7 +12,7 @@ import { Unrealized } from "./gaps.js";
 import type { Ending } from "./words.js";
 import { claimGloss } from "./claim.js";
 import { nameLabel, spanLabel, spellsAs } from "./terms-literal.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 

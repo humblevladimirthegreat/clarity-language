@@ -15,7 +15,7 @@ import { spell } from "../../interpret/reply.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { project } from "../../realize/meaning.js";
 import { questionFor, type Question } from "./question.js";
-import { ENDING } from "../../parse/ending-jobs.js";
+import { ENDING } from "../../grammar/jobs.generated.js";
 import { callAct, literal, type Fact, type ToolCall } from "./act.js";
 import { commandAct, type CommandCall } from "./command.js";
 

@@ -8,7 +8,8 @@ import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
 import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { nameLeaf } from "../realize/words.js";
 import type { About, Args, CallResult, RawValue, WrittenAs } from "./adapter.js";
 import type { LinesBinding } from "./manifest.js";
@@ -55,7 +56,7 @@ export function roleValue(v: Value, resource: ResourceKind | undefined = v.resou
 }
 
 /** A value as an answer's leaf under `role`: its name word, or its text as an opaque span. */
-export function answerLeaf(v: Value, role: RoleJob, tables: ClassifyTables): { leaf: string; english: string } {
+export function answerLeaf(v: Value, role: Pos, tables: ClassifyTables): { leaf: string; english: string } {
   const named = v.name === undefined ? undefined : nameLeaf(role, v.name, tables);
   return { leaf: named ?? span(role, show(v)), english: show(v) };
 }

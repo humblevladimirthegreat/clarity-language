@@ -12,10 +12,9 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { roleText } from "../parse/role-jobs.js";
 import { writtenAs } from "../forms/word-reads.js";
 
 /**
@@ -125,7 +124,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     // compound's is `set(P, C)` (its part and its event without the member), and the leftovers are inside it,
     // `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const own = domain ? `set(${roleText(domain.part)},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
+    const own = domain ? `set(${memberText("form.roleLetter", domain.part)},${domainClaim(tr, domain, undefined, ctx)})` : instance ? k : "all";
     const set = [own, ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
     const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
     tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);

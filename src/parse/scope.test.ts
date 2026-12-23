@@ -12,7 +12,7 @@ import { addReadingConstructions } from "./construction-trace.js";
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
 import { wordParserFor } from "./word-grammar.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const tables = loadDefaultTables();

@@ -4,12 +4,11 @@
  * (`[z-dog | g-three] | through | g-five`). The phrase that writes the noun lifts its count's ranges out with
  * `liftRanges` before writing it, and the count is then written without them (`withoutLifted`).
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
 import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { refront } from "../parse/leaf-front.js";
 
 /** The ranges lifted out of a count, which the count's own leaf leaves out. */

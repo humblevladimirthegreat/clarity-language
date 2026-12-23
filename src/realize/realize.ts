@@ -11,7 +11,7 @@ import type { MeaningReading } from "./meaning.js";
 import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type FoundGap } from "./gaps.js";
 import { saidPart } from "./replies.js";
 import { bracketInside } from "./brackets.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontText } from "../parse/leaf-front.js";
 
 /**

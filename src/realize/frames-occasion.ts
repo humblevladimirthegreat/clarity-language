@@ -5,7 +5,8 @@
  * `hual zazozon vowurol thomam`) or when it is asked. An asked `har` (fill-ask-jobs.md#when: `yel har zahelan vowurol`)
  * is no restrictor but a blank in the occasion place (claim.ts).
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { membersOfText } from "../parse/set-jobs.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { hostedLandmark, type FrameSlots } from "./frames.js";
 import { adverb, degreeLeaf, landmarkOf, unit } from "./terms.js";
@@ -14,9 +15,8 @@ import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf } from "../parse/leaf-front.js";
-import { hookMembersOfText, hookParts } from "../parse/hook-members.js";
+import { HOOK_MEMBER_SETS, hookParts } from "../parse/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -63,7 +63,7 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
   if (Object.keys(rest).length || frame.party || frame.content || frame.inner?.length) throw noRule("a restrictor with its own parts");
   // Its degree words (`restrictor.degree`: `welazem hual`, `wruwul hual`) right before it, bracketed with it.
   const degrees = (frame.details ?? []).map((d) => degreeLeaf(d, frame.key, slots.tables));
-  const onResume = hook !== undefined && hookParts(hookMembersOfText(hook)).ending === ENDING.resume;
+  const onResume = hook !== undefined && hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).ending === ENDING.resume;
   const pointsBack = onResume && frame.hosted?.kind === "pronoun" && frame.hosted.bind === "landmark";
   const landmark = pointsBack ? undefined : frame.hosted;
   if ((hook === undefined || onResume) !== !landmark) throw noRule("a restrictor whose hook and landmark do not match");

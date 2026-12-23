@@ -10,7 +10,7 @@ import type { ReadOptions } from "./read-context.js";
 import { movedFormInventory } from "../forms/inventory.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { read, families, frame, orders, asList, tables, index, one, stanceList } from "./read-test-helpers.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { claimRoleOfCode } from "./claim-roles.js";
 import { spellingMoves } from "../forms/spelling.js";
 

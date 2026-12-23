@@ -4,10 +4,9 @@
  * code-respell.ts). A builder never joins codes into text, so no step has to parse them apart again. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
-import { endingCode, endingOfText } from "../parse/ending-jobs.js";
-import { SERIES_SET } from "../parse/series-jobs.js";
+import { memberCode, memberOfText } from "../parse/set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
-import { ROLE, roleCode } from "../parse/role-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { codeOfText } from "../parse/word-codes.js";
@@ -53,15 +52,15 @@ export const PLURAL = part("plural", "x");
 
 /** An ending, by its job. */
 export function endingPart(ending: Ending): BuiltPart {
-  return codePart("ending", endingCode(ending));
+  return codePart("ending", memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending));
 }
 
 /** A word's front: its role letter, and the `l` of a bound one; nothing for a word with none. */
 export function frontParts(front: LeafFront | undefined): BuiltWord {
   if (front === undefined) return [];
-  if (front === LEFT_BOUND) return [codePart("pos", roleCode(ROLE.adjective)), part("bound", "l")];
-  if (front === HOSTED) return [codePart("pos", roleCode(ROLE.extraNoun)), part("bound", "l")];
-  return [codePart("pos", roleCode(front))];
+  if (front === LEFT_BOUND) return [codePart("pos", memberCode("form.roleLetter", ROLE.adjective)), part("bound", "l")];
+  if (front === HOSTED) return [codePart("pos", memberCode("form.roleLetter", ROLE.extraNoun)), part("bound", "l")];
+  return [codePart("pos", memberCode("form.roleLetter", front))];
 }
 
 /** The front a gloss leaf's text names (`gl`), as parts; nothing for a leaf with none. */
@@ -78,8 +77,8 @@ export function memberParts(code: Code): BuiltWord {
 export function textParts(text: string): BuiltWord {
   const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(text);
   if (!split) return [part("root", text)];
-  const [stem, ending] = [split[1]!, endingPart(endingOfText(split[2]!))];
-  const series = /^[aeiou]+$/.test(stem) ? codeOfText(SERIES_SET, stem) : undefined;
+  const [stem, ending] = [split[1]!, endingPart(memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!))];
+  const series = /^[aeiou]+$/.test(stem) ? codeOfText("parser.JOIN_SERIES_CONSTRUCTIONS", stem) : undefined;
   const front = series ? codePart("series", series) : part(/^[aeiou]+$/.test(stem) ? "series" : "root", stem);
   return built(front, ending, part("plural", split[3]!));
 }

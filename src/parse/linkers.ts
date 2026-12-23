@@ -8,9 +8,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { rootEndingJob } from "../forms/word-reads.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
 const LINKER_TAG: Record<string, string> = {

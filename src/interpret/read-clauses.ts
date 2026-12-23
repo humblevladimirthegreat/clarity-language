@@ -3,9 +3,8 @@
 import type { LexWord } from "../parse/types.js";
 import { frameOf, wordValues, type Here } from "./read-context.js";
 import type { Reading, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /** `xun` (*and then not*, clause-sequence.md#clause-sequence): a clause join on the `u` series with the `n` ending. */
 export function isThenNot(join: LexWord | undefined): join is LexWord {
@@ -47,7 +46,7 @@ export function impliedDenial(list: Extract<Term, { kind: "list" }>): string | u
   if (list.join || list.parts.some((p) => p.join) || values["series"] !== SERIES.not || values["ending"] !== ENDING.concrete) return undefined;
   if (!list.frames?.some((f) => f.key === "joinSeries:not" && f.words.length === 0)) return undefined;
   const first = list.members[0];
-  return `${first?.kind === "thing" && first.head.pos === ROLE.adjective ? roleText(ROLE.adjective) : roleText(ROLE.verb)}ul`;
+  return `${first?.kind === "thing" && first.head.pos === ROLE.adjective ? memberText("form.roleLetter", ROLE.adjective) : memberText("form.roleLetter", ROLE.verb)}ul`;
 }
 
 /**

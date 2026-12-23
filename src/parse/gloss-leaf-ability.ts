@@ -3,7 +3,8 @@ import { built, frontPartsOf, part, X_SEAM, type BuiltWord, endingPart } from ".
 import type { GlossIndex } from "./gloss-inverse.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { ENDING, endingsIn } from "./ending-jobs.js";
+import { membersIn } from "./set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { leafPattern } from "./leaf-front.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
@@ -31,7 +32,7 @@ export function abilityCandidates(core: string, index: GlossIndex): BuiltWord[] 
   if (!tail || (abstract && (tail.host !== "ABIL" || leaf[2]))) return [];
   const front = frontPartsOf(leaf[1]);
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
-  const plain = tail.host === "ABIL" ? endingsIn("parser.ENDINGS").filter((ending) => ending !== ENDING.abstract) : endingsIn("parser.ENDINGS");
+  const plain = tail.host === "ABIL" ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").filter((ending) => ending !== ENDING.abstract) : membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS");
   const endings = leaf[2] ? [ENDING.resume] : abstract ? [ENDING.abstract] : plain;
   return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, part("stance", tail.vowel), endingPart(ending))));
 }

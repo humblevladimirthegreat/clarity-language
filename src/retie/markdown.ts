@@ -30,7 +30,8 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { morphPairsMatching, reglossMarkdown, type ReglossEdit } from "../regloss.js";
 import { followPairs, followProse, mergeFollowPairs, type FollowPairs } from "./follow.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { retieCore } from "./rebuild.js";
 import { asRetieTables, type RetieTables } from "./tables.js";
 import { isSolverEncoding, rewriteEncodingAtoms, unreadableHits, unreadableReason } from "./unreadable.js";
@@ -122,7 +123,7 @@ export function rewriteMarkdown(
             const direct = base(core, at);
             const cut = /^([a-z]+)(…?)$/.exec(core);
             if (direct != null || !cut) return direct;
-            const filler = endingText(ENDING.concrete);
+            const filler = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete);
             const filled = base(`${cut[1]}${filler}`, at);
             return filled?.endsWith(filler) ? `${filled.slice(0, -filler.length)}${cut[2]}` : null;
           }

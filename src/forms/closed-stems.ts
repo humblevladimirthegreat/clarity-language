@@ -3,7 +3,8 @@
  * so whether it begins or ends like a closed form is read here, inside the boundary (grammar-tables.md#code-table), and
  * the index gets an answer, never a form. Uses no Node API, since the site bundles the glosser.
  */
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 import type { SenseEnding } from "../parse/types.js";
 import { codesByJob, codeText, defaultFormInventory, type FormInventory, formOfJob } from "./inventory.js";
 
@@ -48,5 +49,5 @@ export function pronounStem(job: string, inventory: FormInventory): string {
 
 /** A dictionary text on an ending as the tree writes it (`owurolu` on **-l**): what a listed hook compound's row holds. */
 export function onEnding(stem: string, ending: SenseEnding | typeof ENDING.named): string {
-  return `${stem}${endingText(ending)}`;
+  return `${stem}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)}`;
 }

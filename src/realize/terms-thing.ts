@@ -1,8 +1,7 @@
 /**
  * Things as role terms (clause.md): the `TERM_REALIZERS` entry for the `thing` kind.
  */
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";

@@ -3,8 +3,8 @@
  * a dated or sourced channel with its `bl-` word right after it, each placed by which framed nouns cover it.
  */
 
-import { ENDING } from "../parse/ending-jobs.js";
-import { isSeries } from "../parse/series-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../parse/set-jobs.js";
 import { isPlainEnding, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
@@ -25,7 +25,6 @@ import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 import { degreeSpan } from "./details-g-span.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, HOSTED, splitLeaf } from "../parse/leaf-front.js";
 
 /**
@@ -310,7 +309,7 @@ export function stanceListGloss(view: MeaningReading, list: MeaningStanceList, t
  */
 export function isStandaloneJoin(frame: MeaningFrame): boolean {
   if (frame.family === "polarity") return frame.key === "joinSeries:not:standalone";
-  return frame.family === "stance" && isSeries(/^joinSeries:(\w+):standalone$/.exec(frame.key)?.[1]);
+  return frame.family === "stance" && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", /^joinSeries:(\w+):standalone$/.exec(frame.key)?.[1]);
 }
 
 /**

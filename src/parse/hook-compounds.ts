@@ -7,10 +7,10 @@ import { type FormInventory, jobOfFormIn, membersByJob } from "../forms/inventor
 import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
-import { ENDING, endingSpelling, endingText } from "./ending-jobs.js";
-import { hookPartsIn, extraNounText } from "./hook-members.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { hookPartsIn } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
-import { isMemberJob, memberSpelling } from "./set-jobs.js";
+import { isMemberJob, memberSpelling, memberText } from "./set-jobs.js";
 import { invariant } from "../assert.js";
 import type { Spelling } from "../forms/spelling.js";
 
@@ -56,7 +56,7 @@ export type HookCompoundParts = {
  * was written in. The compound tables are keyed by it, so a word written under a trade of the endings finds its row.
  */
 export function hookCompoundCode(parts: HookCompoundParts): string {
-  return `${parts.leftRoot}${endingText(parts.leftEnding)}${extraNounText(parts.hook)}`;
+  return `${parts.leftRoot}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", parts.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", parts.hook)}`;
 }
 
 /** Whether a spelling is one of the extra-noun hooks of the given inventory. */
@@ -96,9 +96,9 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
   for (const [job, hook] of Object.entries(membersByJob(inventory, "parser.EXTRA_NOUN_HOOKS"))) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
-    const leftEnding = lefts.find((ending) => leftCite.endsWith(endingSpelling(ending, inventory)));
+    const leftEnding = lefts.find((ending) => leftCite.endsWith(memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)));
     if (leftEnding === undefined) continue;
-    const left = endingSpelling(leftEnding, inventory);
+    const left = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", leftEnding, inventory);
     const leftRoot = leftCite.slice(0, -left.length);
     if (!isAgebenRootShape(leftRoot) || leftRoot.length !== 5) continue;
     return { leftRoot, leftEnding, hook: job as ParserExtraNounHooksJob, stem: `${leftRoot}${left}${hook}` };
@@ -121,11 +121,11 @@ export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory)
       leftRoot: word.family.leftRoot,
       leftEnding: word.family.leftEnding,
       hook,
-      stem: `${word.family.leftRoot}${endingSpelling(word.family.leftEnding, inventory)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
+      stem: `${word.family.leftRoot}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.family.leftEnding, inventory)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
     };
   }
   if (word.family.kind !== "content" || word.family.roots.length !== 1 || word.ending === undefined) return null;
-  return parseHookCompoundCite(word.family.roots[0]! + endingSpelling(word.ending, inventory), inventory);
+  return parseHookCompoundCite(word.family.roots[0]! + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.ending, inventory), inventory);
 }
 
 /**

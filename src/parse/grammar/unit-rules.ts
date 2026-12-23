@@ -9,7 +9,7 @@ import {
   type UnitEnd,
 } from "../sentence-shapes.js";
 import type { NpLevel } from "../types.js";
-import { ROLE } from "../role-jobs.js";
+import { ROLE } from "../../grammar/jobs.generated.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npSet } from "./np-rules.js";
 import { npPackageBody } from "./package-rules.js";

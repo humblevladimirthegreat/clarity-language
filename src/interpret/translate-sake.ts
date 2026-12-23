@@ -21,10 +21,9 @@ import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Detail, Frame, Link, Reading, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
 
@@ -55,8 +54,8 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
   for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
   const { root, stanceVowel, ending } = s.frame.values;
-  const thing = tr.term(s.thing, roleText(ROLE.subject), ctx);
-  const who = s.frame.party ? tr.term(s.frame.party, roleText(ROLE.extraNoun), ctx) : tr.speaker(reading);
+  const thing = tr.term(s.thing, memberText("form.roleLetter", ROLE.subject), ctx);
+  const who = s.frame.party ? tr.term(s.frame.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
   const text = `sake(${thing},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
   tr.rule(ctx, text, []);
   pool(tr, reading, text, reading.claim, 1);
@@ -94,7 +93,7 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): voi
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const { root, stanceVowel, ending } = f.values;
-  const who = f.party ? tr.term(f.party, roleText(ROLE.extraNoun), ctx) : tr.speaker(reading);
+  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
   const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
   tr.rule(ctx, text, []);
@@ -141,7 +140,7 @@ export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void
   if (s.link.to && !act) return tr.leave(reading, { construction: s.frame.construction, key: s.frame.key, reason: "noRow" });
   const { root, stanceVowel, ending } = s.frame.values;
   // The party is read either way, so the links that say who it is are used.
-  const who = s.frame.party ? tr.term(s.frame.party, roleText(ROLE.extraNoun), ctx) : tr.speaker(reading);
+  const who = s.frame.party ? tr.term(s.frame.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
   if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`, []);
   else tr.notes.push({ reading: reading.id, frame: s.frame });
   tr.use(s.link, ...reading.frames);
@@ -204,7 +203,7 @@ export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
  */
 export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, usual?: Frame): void {
   const { root, stanceVowel, ending } = f.values;
-  const who = f.party ? tr.term(f.party, roleText(ROLE.extraNoun), ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
+  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
   const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`);
   tr.rule(ctx, sake, []);
   tr.use(f);

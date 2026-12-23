@@ -13,17 +13,15 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, Pos, TurnWordMods } from "./types.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
-import { ENDING, endingIn } from "./ending-jobs.js";
-import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
 import { actJobOf } from "./word-codes.js";
-import { memberSpelling } from "./set-jobs.js";
+import { isMemberIn, memberSpelling } from "./set-jobs.js";
 import { HOSTED, frontSpelling } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
 import { hookParts } from "./hook-members.js";
 
 /**
@@ -77,7 +75,7 @@ export function enforceRespectively(units: Unit[]): void {
       if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
       continue;
     }
-    if (joinModifiers.length > 0 && !(part.join!.ending && endingIn("parser.RESPECTIVELY_ENDINGS", part.join!.ending))) {
+    if (joinModifiers.length > 0 && !(part.join!.ending && isMemberIn("parser.RESPECTIVELY_ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS", part.join!.ending))) {
       throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join!.raw}`);
     }
     lists.push({ length: part.items, marker: joinModifiers[0]?.raw, raw: part.join!.raw });
@@ -105,7 +103,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   if (!s) return;
   for (const item of shared) {
     enforceAt("afterListJoin", { word: item.word, before: join, detail: `${join!.raw} ${item.word.raw}` }, tables);
-    if (seriesIn("parser.RANK_SERIES", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
+    if (isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
     const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;

@@ -4,9 +4,9 @@
  */
 import { jobOfCodeIn } from "../forms/inventory.js";
 import type { ParserJoinSeriesJob } from "../grammar/sets.generated.js";
-import type { LexWord, NumberStem } from "./types.js";
+import { isMemberJob, memberCode } from "./set-jobs.js";
+import type { LexWord, NumberStem, Series } from "./types.js";
 import type { HookMembers } from "./hook-members.js";
-import { isSeries, type Series, seriesCode } from "./series-jobs.js";
 
 /** Each join series job's name in word cards. */
 const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {
@@ -24,7 +24,7 @@ const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {
 
 /** A join series' names ([joins.md](../../docs/grammar/joins.md)): `english` in word cards, `job` in morph glosses; undefined for a value that is no series. */
 export function joinSeriesNames(series: Series): { english: string; job: string } | undefined {
-  const job = isSeries(series) ? jobOfCodeIn("parser.JOIN_SERIES", seriesCode(series)) : undefined;
+  const job = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? jobOfCodeIn("parser.JOIN_SERIES", memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", series)) : undefined;
   return job === undefined ? undefined : { english: JOIN_SERIES_ENGLISH[job as ParserJoinSeriesJob], job };
 }
 

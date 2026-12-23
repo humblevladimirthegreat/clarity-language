@@ -18,7 +18,7 @@ import {
 import type { NpLevel } from "../types.js";
 import type { GrammarParser } from "../sentence-grammar.js";
 import { npPackageRule } from "./package-rules.js";
-import { ROLE } from "../role-jobs.js";
+import { ROLE } from "../../grammar/jobs.generated.js";
 
 /**
  * Defines the noun-phrase rules on the sentence parser, one set per slot (`/z/`, `/d/`, `/b/`), into `p.npSets`.

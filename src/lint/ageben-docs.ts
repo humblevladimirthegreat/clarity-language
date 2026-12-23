@@ -23,7 +23,7 @@ import { fixPromptRanges } from "./practice-items.js";
 import { forEachMarkdownCodeSpan, type MarkdownCodeSpan } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeEntities, HTML_CODE_RE } from "./ageben-words.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { asSpelling } from "../forms/spelling.js";
 

@@ -7,11 +7,11 @@ import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generat
 
 import { lowerNative, scanWordTokens } from "./span-scan.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { hookMembersOfSpelling, hookMembersOfText, hookParts, hookSetsText } from "./hook-members.js";
-import { memberOfText } from "./set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { HOOK_MEMBER_SETS, hookParts, hookSetsText } from "./hook-members.js";
+import { memberOfText, membersOfSpelling, membersOfText } from "./set-jobs.js";
 import type { MorphWord, NumberStem } from "./types.js";
 import { type WordShapeHit, wordShapeHit } from "./word-shape-rows.js";
-import { ENDING } from "./ending-jobs.js";
 
 /** Thrown when a word does not parse under the word grammar; carries the Peggy error and the word. */
 export class WordParseError extends Error {
@@ -124,7 +124,7 @@ function readResumeSense(word: MorphWord): MorphWord {
 function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
   const family = word.family;
   if (family.kind === "hook") {
-    const members = hookMembersOfSpelling(word.raw, inventory);
+    const members = membersOfSpelling(HOOK_MEMBER_SETS, word.raw, inventory);
     const known = Object.keys(members).length > 0;
     // The ending is the member's, not the letters': a trade within a set may move it.
     return { ...word, family: { kind: "hook", members }, ...(known ? { ending: hookParts(members).ending } : {}) };
@@ -132,7 +132,7 @@ function readHookMembers(word: MorphWord, inventory: FormInventory): MorphWord {
   // A hooked join's hook, a hook prefix's and a hook compound's, as the word grammar gives them: as the tree spells them.
   const text = (family as { hook?: unknown }).hook;
   if (typeof text !== "string") return word;
-  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: hookMembersOfText(text) } };
+  if (family.kind === "joinMarker") return { ...word, family: { ...family, hook: membersOfText(HOOK_MEMBER_SETS, text) } };
   if (family.kind === "x" || family.kind === "hookCompound") return { ...word, family: { ...family, hook: memberOfText("parser.HOOK_EXTRA_NOUN", text) } };
   throw new Error(`a hook on a ${family.kind} word: ${word.raw}`);
 }

@@ -10,7 +10,8 @@ import {
   type OverlayRow,
   type PublishedRow,
 } from "../../src/lexicon-search.js";
-import { ROLE, isRole, roleText } from "../../src/parse/role-jobs.js";
+import { ROLE } from "../../src/grammar/jobs.generated.js";
+import { isMemberJob, memberText } from "../../src/parse/set-jobs.js";
 import type { Pos } from "../../src/parse/types.js";
 import { invariant } from "../../src/assert.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";
@@ -121,8 +122,8 @@ export function roleSubjects(data: LexiconData): Subject[] {
         if (!lemma) continue;
         out.push({
           kind: "role",
-          key: `${row.emoji}#${sense}.${roleText(pos)}`,
-          label: `${row.root}#${sense}.${roleText(pos)}`,
+          key: `${row.emoji}#${sense}.${memberText("form.roleLetter", pos)}`,
+          label: `${row.root}#${sense}.${memberText("form.roleLetter", pos)}`,
           protected: isProtectedRow(row, hosts),
           data: {
             sense: sense === "concrete" ? row.concrete : row.abstract,
@@ -137,7 +138,7 @@ export function roleSubjects(data: LexiconData): Subject[] {
 }
 
 function roleEnglish(pos: Pos): string {
-  invariant(isRole(pos), () => `english_by_pos has the role ${pos}, which ROLE_ENGLISH does not name`);
+  invariant(isMemberJob("form.roleLetter", pos), () => `english_by_pos has the role ${pos}, which ROLE_ENGLISH does not name`);
   return ROLE_ENGLISH[pos];
 }
 

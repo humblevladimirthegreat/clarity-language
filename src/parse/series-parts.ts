@@ -6,6 +6,7 @@
  * never cut into parts by its letters: its job, found by its spelling, names its parts here, and a trade of the set
  * itself moves which spelling carries them. Uses no Node API, since the site bundles the parser.
  */
+import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";
 import type {
   ClosedPolarJob,
   ClosedStanceJob,
@@ -14,9 +15,10 @@ import type {
   OverlayListVerbJob,
   ParserTimeJoinsJob,
 } from "../grammar/sets.generated.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES, type Series } from "./series-jobs.js";
-import type { Ending } from "./types.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { memberJob } from "./set-jobs.js";
+import type { FormTable } from "../grammar/types.js";
+import type { Ending, Series } from "./types.js";
 
 /** A whole-spelled word's series and ending, by job. */
 export type SeriesParts = { readonly series: Series; readonly ending: Ending };
@@ -122,4 +124,20 @@ export function jobOfParts(sets: readonly PartsSet[], series: Series, ending: En
     }
   }
   return undefined;
+}
+
+const SERIES_OF_SAME: ReadonlyMap<string, Series> = new Map(JOIN_SERIES_CONSTRUCTIONS_FORMS.members.map(({ same, job }) => [same, memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", job)]));
+
+/**
+ * A series set's jobs by series (`parser.STAND_IN_CONSTRUCTIONS`: `and` → `that`): each member names its series by
+ * `same`; throws on a member that names none.
+ */
+export function jobsBySeries(table: FormTable): ReadonlyMap<Series, string> {
+  return new Map(
+    table.members.map((member) => {
+      const series = "same" in member && typeof member.same === "string" ? SERIES_OF_SAME.get(member.same) : undefined;
+      if (series === undefined) throw new Error(`${table.name}.${member.job} names no series by same`);
+      return [series, member.job];
+    }),
+  );
 }

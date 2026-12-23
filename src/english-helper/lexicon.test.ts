@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { parseCompoundCsv } from "../lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { buildLexiconIndex, lookupLexicon, rootsByForm, splitSenses } from "./lexicon.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const published = parsePublishedCsv(
   "emoji,concrete,root,kind,shape,size,onset,abstract,mnemonic,english_by_pos,english_aliases,core\n" +

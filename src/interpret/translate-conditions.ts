@@ -10,8 +10,7 @@ import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { frontText, HOSTED } from "../parse/leaf-front.js";
 
 /**

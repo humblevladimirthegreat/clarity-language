@@ -7,7 +7,7 @@ import { tokenizeUtterance, tokensFromLexWords, punctToken } from "./tokenize.js
 import { classify } from "./classify.js";
 import { parseWord } from "./word.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 

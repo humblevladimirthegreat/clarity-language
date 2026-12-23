@@ -6,7 +6,7 @@ import type { Turn } from "../../interpret/log.js";
 import type { SayStanding } from "../../interpret/solve-say.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
-import { endingText } from "../../parse/ending-jobs.js";
+import { memberText } from "../../parse/set-jobs.js";
 import { checkPermission, verdictFor, type CheckOptions } from "./check.js";
 import { type ActionClass, type ToolCall } from "./act.js";
 
@@ -24,7 +24,7 @@ const turns = (...lines: [string, string][]): Turn[] => lines.map(([speaker, tex
 /** The check's verdict, basis, test, and each record as `speaker:answer+ending` (a withdrawing record as `speaker:withdrew`). */
 async function verdict(log: Turn[], options: Partial<CheckOptions> = {}, call = write) {
   const r = await checkPermission(log, call, { tables, ...options });
-  return { verdict: r.verdict, basis: r.basis, test: r.test, records: r.records.map((d) => `${d.speaker}:${d.say ? d.say.answer + endingText(d.say.ending) : "withdrew"}`), unread: r.unread.map((u) => `${u.at}:${u.outcome}`) };
+  return { verdict: r.verdict, basis: r.basis, test: r.test, records: r.records.map((d) => `${d.speaker}:${d.say ? d.say.answer + memberText("parser.WORD_ENDING_CONSTRUCTIONS", d.say.ending) : "withdrew"}`), unread: r.unread.map((u) => `${u.at}:${u.outcome}`) };
 }
 
 describe("checkPermission: the verdict table", () => {

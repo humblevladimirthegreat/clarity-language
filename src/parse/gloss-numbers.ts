@@ -4,7 +4,7 @@ import { plainSpokenPart } from "../forms/spoken-number.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 import { cardinalEnglish } from "./morph-gloss-tables.js";
 import type { Ending } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { leafPattern, ROLE_FRONTS } from "./leaf-front.js";
 
 /** Number form suffix → the ending it marks, spoken and as its written mark (glosses.md *Form suffixes*). */

@@ -8,8 +8,8 @@ import { ABILITY_STANCE, SAKE_STANCE, SAY_ANSWER, standaloneJoinGloss } from "..
 import type { FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { isSeries } from "../parse/series-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../parse/set-jobs.js";
 
 /** Lowercase, with a gloss's `-` and `.` joins as spaces: `only-if` → *only if*. */
 const words = (s: string): string => s.toLowerCase().replace(/[-.]+/g, " ").trim();
@@ -79,7 +79,7 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
-      return isSeries(v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
+      return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
     case "ability":
       return v["stanceVowel"] ? ABILITY_STANCE[v["stanceVowel"]]?.split("-")[0] : undefined;
     case "sake":

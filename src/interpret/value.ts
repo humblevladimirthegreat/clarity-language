@@ -19,8 +19,7 @@ import { numberMarkerIdentity } from "../parse/resolve.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../parse/set-jobs.js";
 
 export type NumberValue =

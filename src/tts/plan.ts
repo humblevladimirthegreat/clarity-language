@@ -12,9 +12,8 @@ import {
 import { numberWordToSpeechStressed } from "./numbers.js";
 import { expandWritingSpan } from "./spans.js";
 import { assertNever } from "../assert.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { POLAR_GROUP } from "../parse/construction-sets.js";
-import { ROLE } from "../parse/role-jobs.js";
 
 export type SkipReason = "foreign" | "writing" | "punct" | "error" | "shorthand";
 

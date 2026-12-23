@@ -9,8 +9,7 @@ import { statementKind } from "../interpret/kinds.js";
 import { framePath, readingTree, type FramePath } from "../interpret/match.js";
 import type { Frame, Reading } from "../interpret/types.js";
 import type { Check, Finding, SpecFile, SpecSentence } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 
 /** The MAY stance (knowing.md#follow-up-endings-may): its `-l` form, `thomal`, asks whether it is so. */
 const MAY = "overlay:may:stance";

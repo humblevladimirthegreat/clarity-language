@@ -14,7 +14,7 @@ import { entity } from "./world.js";
 import { type MemberJob, memberText } from "../parse/set-jobs.js";
 import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */
 export const NOUN_ENGLISH: Record<string, string> = {

@@ -12,11 +12,10 @@
  */
 import type { Detail, Frame, Link, Reading, StanceList, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { endingText } from "../parse/ending-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
 import type { LexWord } from "../parse/types.js";
 import { formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
 import { Projector } from "../realize/meaning.js";
-import { extraNounText } from "../parse/hook-members.js";
 
 /**
  * One (part key, field) row: uncarried count, carried count, how many uncarried values the key holds (`inKey`), how many
@@ -88,7 +87,7 @@ export function wordFields(word: LexWord, onTerm = false): Record<string, string
     landmark: x?.landmark ? "x" : undefined,
     approx: x?.approx ? "x" : undefined,
     grade: x?.grade,
-    stemHook: x?.stemHook ? `${endingText(x.stemHook.leftEnding)}${extraNounText(x.stemHook.hook)}` : undefined,
+    stemHook: x?.stemHook ? `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", x.stemHook.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", x.stemHook.hook)}` : undefined,
     leftEnding: family.kind === "hookCompound" ? family.leftEnding : undefined,
     tag: family.kind === "tag" ? family.vowels.join("") : undefined,
     writingEndingMark: family.kind === "number" ? family.writingEndingMark : undefined,

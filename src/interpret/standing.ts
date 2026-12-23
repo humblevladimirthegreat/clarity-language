@@ -15,9 +15,8 @@ import { nestedKinds } from "./read-context.js";
 import { universalInstance } from "./steps.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { marginOf } from "./value.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES, type Series } from "../parse/series-jobs.js";
-import type { Ending } from "../parse/types.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import type { Ending, Series } from "../parse/types.js";
 
 /**
  * What a frame does to the claim it governs: the claim is not the speaker's plain statement (`denied` flips it).

@@ -25,10 +25,9 @@ import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { hookText, extraNounText, hookParts, hookVowelsText } from "../parse/hook-members.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { firstMemberText, memberText } from "../parse/set-jobs.js";
+import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../parse/hook-members.js";
 import { frontText, LEFT_BOUND } from "../parse/leaf-front.js";
 import { hostKey } from "../parse/word-codes.js";
 
@@ -188,7 +187,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (family.kind === "joinMarker") {
     values["series"] = family.series;
     // A hooked join's or restrictor's hook: which relation to the landmark bounds it (hooked-joins.md#hooked-joins).
-    if (family.hook) values["hook"] = hookText(family.hook);
+    if (family.hook) values["hook"] = firstMemberText(HOOK_MEMBER_SETS, family.hook);
   }
   // An ability word's vowel: can, or which kind of can't (can-and-cant.md#ability); a sake's or scope's vowel likewise.
   if (family.kind === "x" && family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
@@ -478,15 +477,15 @@ const BUILT_X: ReadonlySet<string> = new Set(["role", "hookPrefix", "numeric", "
  */
 export function builtValues(word: LexWord): Record<string, string> {
   const fused = word.hookCompound ?? (word.family.kind === "hookCompound" ? word.family : undefined);
-  if (fused) return { built: "hookCompound", hook: extraNounText(fused.hook) };
+  if (fused) return { built: "hookCompound", hook: memberText("parser.HOOK_EXTRA_NOUN", fused.hook) };
   const family = word.family;
   if (family.kind !== "x" || !BUILT_X.has(family.xFamily)) return {};
   const values: Record<string, string> = { built: family.xFamily };
   if (family.part) values["part"] = family.part;
   if (family.reachVowel) values["reach"] = family.reachVowel;
   if (family.stanceVowel) values["stanceVowel"] = family.stanceVowel;
-  if (family.hook) values["hook"] = extraNounText(family.hook);
-  if (family.stemHook) values["stemHook"] = `${endingText(family.stemHook.leftEnding)}${extraNounText(family.stemHook.hook)}`;
+  if (family.hook) values["hook"] = memberText("parser.HOOK_EXTRA_NOUN", family.hook);
+  if (family.stemHook) values["stemHook"] = `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.stemHook.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", family.stemHook.hook)}`;
   if (family.numberStem) values["number"] = numberBody(family.numberStem);
   if (family.approx) values["approx"] = "mx";
   if (family.xFamily === "lateral" && family.rightRoots?.length) values["anchor"] = family.rightRoots.join("");

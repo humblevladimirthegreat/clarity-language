@@ -11,7 +11,8 @@ import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
-import { ENDING, isEnding } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../parse/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /**
@@ -61,7 +62,7 @@ const ENDINGS: readonly string[] = [ENDING.concrete, ENDING.abstract, ENDING.res
 /** A `sayAt(s(I, Say), W, k(P, R[, X]), A, E, T)` atom as an entry; the rules write every one, so a malformed atom throws. */
 export function entryOf(atom: string): SayEntry {
   const [at, who, key, answer, ending, act] = splitAtom(atom).args;
-  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.includes(ending!) && isEnding(ending), () => `malformed sayAt atom: ${atom}`);
+  invariant(at !== undefined && who !== undefined && key !== undefined && act !== undefined && ANSWERS.has(answer!) && ENDINGS.includes(ending!) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending), () => `malformed sayAt atom: ${atom}`);
   const [id, say] = splitAtom(at).args;
   invariant(id !== undefined && say !== undefined, () => `malformed say id in ${atom}`);
   const [part, reach, to] = splitAtom(key).args;

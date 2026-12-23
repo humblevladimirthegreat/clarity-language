@@ -18,7 +18,9 @@
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
 import { invariant } from "../assert.js";
-import type { LexWord } from "../parse/types.js";
+import { memberJob, memberText } from "../parse/set-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { LexWord, Pos, Series } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
@@ -59,10 +61,7 @@ import {
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { asSeries, SERIES, type Series, seriesText } from "../parse/series-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
-import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -246,7 +245,7 @@ export class Translator {
     const teller = telling?.claim.roles.subject;
     // A teller the telling reading leaves unsaid (`d[zuwen vowurol] vezuyol.`) has no row yet.
     if (!telling || !teller || teller.kind === "quote") throw new NoRow({ construction: "slot:speaker", key: "slot:speaker", reason: "noRow" });
-    return this.term(teller, roleText(ROLE.subject), { ...ctx, reading: telling, asserted: false });
+    return this.term(teller, memberText("form.roleLetter", ROLE.subject), { ...ctx, reading: telling, asserted: false });
   }
 
   /** R4a-8 (D16): the one addressed in a reading's turn (`turnPersons`). */
@@ -337,7 +336,7 @@ export class Translator {
         // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
         // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
         // said of the person. With no event in the log it is the pronoun's own constant, below.
-        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${roleText(t.values["part"] as RoleJob)})`;
+        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${memberText("form.roleLetter", t.values["part"] as Pos)})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
         // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
@@ -368,7 +367,7 @@ export class Translator {
         const content = `cl(${saidTerm(sentenceTerm(this, t.reading, ctx))})`;
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,
         // `duorn` a denial: stand-in-roles.md#speech-act-verbs): the clause term in `sa(V, …)`, `V` its series' code (`a`, `ao`).
-        return t.named ? `sa(${seriesText(asSeries(t.named))},${content})` : content;
+        return t.named ? `sa(${memberText("parser.JOIN_SERIES_CONSTRUCTIONS", memberJob("parser.JOIN_SERIES_CONSTRUCTIONS", t.named))},${content})` : content;
       }
       case "quote":
         return `quote(${ctx.id},${str(t.word.raw)})`;
@@ -501,29 +500,29 @@ export class Translator {
     // stand-in's dependent is; with a `/d/` of its own the clause has no row (`unrowed`).
     const content = verbContent(claim);
     const role = (r: ClaimRole): Term | undefined => claim.roles[r] ?? (r === ROLE.object && content ? { kind: "clause", reading: content.content![0]! } : undefined);
-    const roles = CLAIM_ROLES.filter((r) => role(r)).map((r) => `${roleText(r)}(${this.term(role(r)!, roleText(r), ctx)})`);
+    const roles = CLAIM_ROLES.filter((r) => role(r)).map((r) => `${memberText("form.roleLetter", r)}(${this.term(role(r)!, memberText("form.roleLetter", r), ctx)})`);
     const kinds = claim.predicate.map((p, i) => this.kind(p, predicatePlace(claim, i), ctx));
     const all = [...claim.details, ...resumedDetails(this, claim, ctx.reading)];
     const details = all.length ? [`w(${all.map((d) => this.detail(d, ctx)).join(",")})`] : [];
     // Row 61: a verbless ability claim is about an activity it does not name, unless the ability is its predicate's own
     // (`zalazun gwuzaruyoxam.`): then *can* covers the classification, `able(V, isa(X, K))`. A resumed `oda` word
     // (`hodaxor`) names its antecedent's activity again.
-    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.wrap.activity ?? ctx.id, [...roles, ...kinds.map((k) => `${roleText(ROLE.adjective)}(${k})`), ...details]);
+    if (!claim.verb && ctx.wrap?.kind === "ability" && claim === ctx.reading.claim && !predicateAbility(claim)) return unnamedAct(ctx.wrap.activity ?? ctx.id, [...roles, ...kinds.map((k) => `${memberText("form.roleLetter", ROLE.adjective)}(${k})`), ...details]);
     if (!claim.verb && kinds.length === 1 && roles.length === 1 && claim.roles.subject && !details.length) {
-      return `isa(${this.term(claim.roles.subject, roleText(ROLE.subject), ctx)},${kinds[0]})`;
+      return `isa(${this.term(claim.roles.subject, memberText("form.roleLetter", ROLE.subject), ctx)},${kinds[0]})`;
     }
     // An existence claim on a new noun (`existenceClaim`) is its witness, `isa(nm(Id, z), K)`.
     const lone = claim.roles.subject && throughAntecedent(claim.roles.subject);
     if (!claim.verb && !kinds.length && roles.length === 1 && lone?.kind === "thing" && !lone.named && !details.length) {
-      return `isa(${this.term(claim.roles.subject!, roleText(ROLE.subject), ctx)},${thingKind(this, lone)})`;
+      return `isa(${this.term(claim.roles.subject!, memberText("form.roleLetter", ROLE.subject), ctx)},${thingKind(this, lone)})`;
     }
-    const args = [...roles, ...kinds.map((k) => `${roleText(ROLE.adjective)}(${k})`), ...details];
+    const args = [...roles, ...kinds.map((k) => `${memberText("form.roleLetter", ROLE.adjective)}(${k})`), ...details];
     let functor = "be";
     if (claim.verb) {
       const verb = ctx.subst.get(claim.verb)?.text ?? (throughAntecedent(claim.verb).kind === "thing" ? thingKind(this, throughAntecedent(claim.verb) as Extract<Term, { kind: "thing" }>) : undefined);
       // Row 60: a prefixed verb is `act(px(B, K), ..)`, its kind no functor.
       if (verb && /^[a-z][a-z0-9_]*$/.test(verb)) functor = verb;
-      else args.unshift(verb ?? this.term(claim.verb, roleText(ROLE.verb), { ...ctx, asserted: false }));
+      else args.unshift(verb ?? this.term(claim.verb, memberText("form.roleLetter", ROLE.verb), { ...ctx, asserted: false }));
       if (functor === "be") functor = "act";
     }
     return args.length ? `${functor}(${args.join(",")})` : functor;
@@ -1047,7 +1046,7 @@ export class Translator {
     const ending = z.values["ending"] ?? z.values["unpicked"];
     const n = z.members.length;
     const named: string[] = [];
-    const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `${roleText(ROLE.subject)}${i + 1}`, ctx));
+    const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `${memberText("form.roleLetter", ROLE.subject)}${i + 1}`, ctx));
     if (!claim.verb && series === SERIES.rankMore && n === 2 && scale.values["role"] === "scale") {
       this.use(z, scale);
       // Row 69: FORMER as the bar ranks the one name against how it used to be.
@@ -1139,7 +1138,7 @@ export class Translator {
       const enc = list === claim.verb && item.kind === "thing"
         ? thingKind(this, item)
         : claim.predicate.includes(list)
-        ? this.kind(item, roleText(ROLE.adjective), ctx)
+        ? this.kind(item, memberText("form.roleLetter", ROLE.adjective), ctx)
         : place
         ? this.term(item, place.kind, { ...ctx, asserted: false })
         : this.term(item, placeOf(claim, list), ctx);
@@ -1190,7 +1189,7 @@ export class Translator {
           const t = f.hosted!;
           this.newMembers.add(t);
           const role = CLAIM_ROLES.find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
-          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${roleText(role)}${k + 1}`, ctx);
+          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${memberText("form.roleLetter", role)}${k + 1}`, ctx);
         }
         this.use(...r.frames);
         if (!this.visited.includes(r)) this.visited.push(r);
@@ -1247,7 +1246,7 @@ export class Translator {
     const heads: { text: string; claim: Claim }[] = [];
     if (d.values["role"] === "collective" && d.key === "slot:adj") {
       const one: Claim = { ...claim, predicate: [kindOf(d)] };
-      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, roleText(ROLE.subject), ctx), K: this.kind(one.predicate[0]!, roleText(ROLE.adjective), ctx) } })[0]!.term, claim: one });
+      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, memberText("form.roleLetter", ROLE.subject), ctx), K: this.kind(one.predicate[0]!, memberText("form.roleLetter", ROLE.adjective), ctx) } })[0]!.term, claim: one });
     } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:adjective" && z.members.every((m) => m.kind === "thing" && m.named)) {
       // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.
       for (const pair of likenessPairs(z, d)) heads.push({ text: this.claim(pair, ctx), claim: pair });
@@ -1297,7 +1296,7 @@ export class Translator {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
     const groups = new Map<object | Term, ListTerm[]>();
-  const places: readonly string[] = [...CLAIM_ROLES, ROLE.adjective].map(roleText);
+  const places: readonly string[] = [...CLAIM_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role));
     const order = (l: Term): number => places.indexOf(placeOf(claim, l).replace(/\d+$/, ""));
     for (const [l, g] of [...lists].sort((a, b) => order(a[0]) - order(b[0]))) {
       const key = g ?? l;

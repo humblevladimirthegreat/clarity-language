@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { formatReadings } from "../interpret/cli.js";
 import { readText } from "../interpret/read.js";
 import { parseOverlayCsv } from "../lexicon-search.js";
-import { endingOfText } from "../parse/ending-jobs.js";
+import { memberOfText } from "../parse/set-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -37,7 +37,7 @@ describe("forms drill sets", () => {
     const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
     assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
-    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${endingOfText(h.member)}`)));
+    assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", h.member)}`)));
     assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
   });
 

@@ -4,12 +4,12 @@
  * phrase shares (`values.part`). Its label is written from the reader's `values.series` and `values.ending`. A
  * same-role word (same-role-words.md#same-role-words) stands in the same place, labelled by its own sense.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import type { Pos } from "../parse/types.js";
 import type { MeaningDetail } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { detailsAt, hookWord, hostedOf, spanLabels, titledHookWord, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
-import type { RoleJob } from "../parse/role-jobs.js";
 import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
 
 /**
@@ -36,7 +36,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
       const left = detail.values["titleLeft"];
       if (!left) throw new Unrealized("noRule", "a span hook on -n that names a whole clause with no titled part before it");
       if (out.clauseName !== undefined) throw new Unrealized("noRule", "two span hooks on -n that each name the whole clause");
-      out.clauseName = left as RoleJob;
+      out.clauseName = left as Pos;
     }
     out.before.push((titled ? titledHookWord : hookWord)(detail, spanLabels, context));
     return true;
@@ -44,7 +44,7 @@ export function rangeDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   const job = detail.values["part"];
   const hosted = hostedOf(detail);
   if (!job) throw new Unrealized("missingValue", `${detail.key} with no part in the view`);
-  const part = job as RoleJob;
+  const part = job as Pos;
   // Right after the first phrase (`afterFirstPhrase`), as the row of its job places it.
   const pieces = detailsAt(out, detail.key === "hookJob:span" ? "hookJob.span" : "hookJob.clause", part);
   // A same-role hook on -n makes the whole `A HOOK B` phrase a name (in-clause-hooks.md#in-clause), which carries the -n;

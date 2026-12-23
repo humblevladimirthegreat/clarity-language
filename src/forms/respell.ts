@@ -2,7 +2,8 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { parseHookCompoundCite } from "../parse/hook-compounds.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { lowerNative, spanFrontAt, writingSpanEnd } from "../parse/span-scan.js";
@@ -12,7 +13,6 @@ import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "../parse/word.js";
 import { actWordJob } from "../parse/word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
 import { defaultFormInventory } from "./inventory.js";
@@ -94,7 +94,7 @@ export function respellerParts(word: MorphWord, isRoot?: (root: string) => boole
   const hooked = parseHookCompoundCite(cite, defaultFormInventory());
   if (!hooked) return parts;
   if (isRoot && (!isRoot(hooked.leftRoot) || isRoot(parts[at]!.letters))) return parts;
-  const left = endingText(hooked.leftEnding);
+  const left = memberText("parser.WORD_ENDING_CONSTRUCTIONS", hooked.leftEnding);
   const hook = cite.slice(hooked.leftRoot.length + left.length);
   const split: WordPart[] = [
     { slot: "root", letters: hooked.leftRoot, value: hooked.leftRoot },
@@ -124,7 +124,7 @@ function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seam
  * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
  */
 function prefixZone(letters: string, to: Inventory): string {
-  const abstract = endingText(ENDING.abstract);
+  const abstract = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
   const zone = letters.endsWith(abstract) ? to.slots.ending?.get(abstract) : undefined;
   return zone === undefined ? letters : letters.slice(0, -abstract.length) + zone;
 }
@@ -187,7 +187,7 @@ export function spellSequence(word: BuiltWord, to: Inventory): string {
   const at = anchorAt(parts);
   if (at === undefined) return spellParts(parts, to);
   const [host, anchor] = [parts.slice(0, at), parts.slice(at)];
-  const noun: WordPart = { slot: "pos", letters: roleText(ROLE.subject), value: roleText(ROLE.subject) };
+  const noun: WordPart = { slot: "pos", letters: memberText("form.roleLetter", ROLE.subject), value: memberText("form.roleLetter", ROLE.subject) };
   const [, spelled] = spelledPieces([noun, ...anchor], to);
   if (host.at(-1)!.slot === "seam") return spellParts(host, to) + spelled;
   const sense = lettersOf(host.slice(1));
@@ -340,7 +340,7 @@ export function stemOf(raw: string): string | undefined {
 export function resumeOnStem(word: BuiltWord, moved: ReadonlyMap<string, string>): BuiltWord | undefined {
   const parts = sequenceOf(word) ?? [];
   const at = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot as PartSlot));
-  if (parts[at]?.slot !== "root" || parts[at + 1]?.slot !== "ending" || parts[at + 1]!.text !== endingText(ENDING.resume)) return undefined;
+  if (parts[at]?.slot !== "root" || parts[at + 1]?.slot !== "ending" || parts[at + 1]!.text !== memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume)) return undefined;
   const to = moved.get(parts[at]!.text);
   return to === undefined ? undefined : [...parts.slice(0, at), { slot: "root", text: to }, ...parts.slice(at + 1)];
 }
@@ -430,7 +430,7 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
   const content = parsed.family.kind === "content";
   let next = spellAlone(parsed, to);
   const kind = `${resumeKind(parsed.pos)} ${stem}`;
-  if (next === parsed.raw && ending === endingText(ENDING.resume) && stem && content) {
+  if (next === parsed.raw && ending === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume) && stem && content) {
     const resumed = latest.get(kind) ?? latest.get(stem);
     if (resumed !== undefined) next = prefix + resumed + tail;
   }
@@ -447,7 +447,7 @@ export function respellTextWord(parsed: MorphWord, to: Inventory, latest: Map<st
  * `/b/` one kind, every other role letter its own (`bindContent`, src/parse/resolve-anaphor.ts).
  */
 function resumeKind(pos: Pos | undefined): string {
-  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos === undefined ? "" : roleText(pos);
+  return pos === ROLE.subject || pos === ROLE.object || pos === ROLE.extraNoun ? "noun" : pos === undefined ? "" : memberText("form.roleLetter", pos);
 }
 
 /**

@@ -120,7 +120,7 @@ export function codesByJob(set: string): SetCodes {
 
 const CODES_IN = new Map<string, ReadonlySet<Code>>();
 
-/** A set's codes, in the set's order (`codesIn("parser.RANK_SERIES").has(seriesCode(series))`); throws on an unknown set. */
+/** A set's codes, in the set's order (`codesIn("parser.RANK_SERIES").has(memberCode(set, job))`); throws on an unknown set. */
 export function codesIn(set: string): ReadonlySet<Code> {
   let codes = CODES_IN.get(set);
   if (!codes) CODES_IN.set(set, (codes = new Set(Object.values(codesByJob(set)))));

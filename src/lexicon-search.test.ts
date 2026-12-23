@@ -18,7 +18,7 @@ import {
   createOverlayIndex,
   searchLexicon,
 } from "./lexicon-index.js";
-import { ROLE } from "./parse/role-jobs.js";
+import { ROLE } from "./grammar/jobs.generated.js";
 import { asSpelling } from "./forms/spelling.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");

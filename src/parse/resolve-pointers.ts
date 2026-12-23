@@ -8,9 +8,7 @@ import { type Filler, type Anchor, type Ctx, type OpenClause, isNounSlot, nameKe
 import { wholeStem } from "../forms/word-reads.js";
 import { hingeSense } from "./scope.js";
 import type { NpCoord, Hosted, RolePart, LexWord, HUnit, Unit, Clause, AnaphorBind, PointerVowel } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 

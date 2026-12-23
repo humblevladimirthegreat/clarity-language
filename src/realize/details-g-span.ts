@@ -10,7 +10,7 @@ import { claimGloss } from "./claim.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningDetail } from "./meaning.js";
 import { payloadGloss } from "./terms-literal.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
 
 /** The after-noun `/ɡ/` span `detail` stands for, or `undefined` when it is not one. */

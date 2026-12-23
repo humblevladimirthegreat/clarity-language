@@ -40,7 +40,7 @@ import {
 } from "./tokens.js";
 import type { WordShapeHit } from "./word-shape-rows.js";
 import type { NpLevel } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** The error a sentence that does not parse throws, with the parser's own errors in `parserErrors`. */
 export class SentenceParseError extends Error {

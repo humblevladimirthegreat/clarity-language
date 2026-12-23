@@ -4,7 +4,7 @@ import { CLOSED } from "../closed-roots.js";
 import type { LexWord } from "../parse/types.js";
 import { termValues, type Ctx, type Here } from "./read-context.js";
 import type { Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /**
  * A person topic word (`xuwen`, `xawan`, `xayan`) fixes the topic to that person, or the address set, when it is set

@@ -10,18 +10,17 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../grammar/types.js";
 import { classify } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { endingOfText } from "./ending-jobs.js";
+import { isMemberJob, memberOfText, membersOfText, memberText } from "./set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { enforceAfterRow, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
-import { isSeries, seriesText } from "./series-jobs.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
 import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
 import type { IslandUnit, LexWord, Unit } from "./types.js";
-import { ROLE, roleText, roleOfText } from "./role-jobs.js";
-import { hookMembersOfText } from "./hook-members.js";
+import { HOOK_MEMBER_SETS } from "./hook-members.js";
 const tables = loadDefaultTables();
 
 /** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
@@ -89,7 +88,7 @@ describe("enforce-rows: the rows' witnesses", () => {
 });
 
 describe("enforce-rows: which way a word row's slots read", () => {
-  const word = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(ending), family }) as never;
+  const word = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family }) as never;
   const rejection = (run: () => void) => {
     try {
       run();
@@ -137,7 +136,7 @@ function raised(run: () => void): string | undefined {
 }
 
 describe("enforce-rows: the dispatcher", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfText(form.at(-1)!), family: { kind: "hook", members: hookMembersOfText(form) } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", form.at(-1)!), family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, form) } }) as never;
 
   it("every parser row that is no word row says where it runs, at a position or over a scope the parser has a site for", () => {
     const unsited = PARSER_ROWS.map((id) => rows.find((r) => r.id === id)!).filter(
@@ -241,7 +240,7 @@ describe("enforce-rows: the dispatcher", () => {
 });
 
 describe("enforce-rows: the unit positions", () => {
-  const word = (raw: string, pos: string | undefined, kind = "content") => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(raw.at(-1)!), family: kind === "hook" ? { kind, form: raw } : { kind, roots: [raw.slice(1, -1)] } }) as never;
+  const word = (raw: string, pos: string | undefined, kind = "content") => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", raw.at(-1)!), family: kind === "hook" ? { kind, form: raw } : { kind, roots: [raw.slice(1, -1)] } }) as never;
   const gadamul = word("gadamul", "g");
   const plain = { kind: "predicate", adj: { word: gadamul, modifiers: [] } } as Unit;
   const hosting = { kind: "predicate", adj: { word: gadamul, modifiers: [], hosted: {} } } as unknown as Unit;
@@ -360,7 +359,7 @@ describe("enforce-rows: the unit positions", () => {
         .filter((r) => r.at!.includes(position))
         .flatMap((row) =>
           (row.slots ?? []).flatMap((slot) => {
-            const picked = { word: word("zuzon", roleText(slot.roles?.[0] ?? ROLE.subject)), before: word("zual", "z", "joinMarker"), later: [] };
+            const picked = { word: word("zuzon", memberText("form.roleLetter", slot.roles?.[0] ?? ROLE.subject)), before: word("zual", "z", "joinMarker"), later: [] };
             const verdict = raised(() => enforceAt(position, picked, tables));
             return verdict === undefined ? [] : [`${row.id} at ${position}: ${verdict}`];
           }),
@@ -398,8 +397,8 @@ describe("enforce-rows: the opening of a later clause", () => {
 });
 
 describe("enforce-rows: the both-sides rows", () => {
-  const word = (raw: string, pos: string | undefined) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
-  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: hookMembersOfText("oer") } } as never;
+  const word = (raw: string, pos: string | undefined) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
+  const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "oer") } } as never;
 
   // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
   it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
@@ -449,7 +448,7 @@ describe("enforce-rows: the both-sides rows", () => {
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
-    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: hookMembersOfText("al") } } as never;
+    const al = { raw: "al", pos: undefined, ending: "concrete", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "al") } } as never;
     const sides = { before: [word("za", "z")], after: [word("ga", "g")] };
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, sides, tables)), "hookSameRole");
     assert.equal(raised(() => enforceSidesRow("hookSameRole", { word: al, job: "clause" }, { ...sides, afterClauseJoin: true }, tables)), undefined);
@@ -459,7 +458,7 @@ describe("enforce-rows: the both-sides rows", () => {
 });
 
 describe("enforce-rows: the unit-list hook rows", () => {
-  const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfText(form.at(-1)!), family: { kind: "hook", members: hookMembersOfText(form) } }) as never;
+  const hook = (form: string) => ({ raw: form, pos: undefined, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", form.at(-1)!), family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, form) } }) as never;
 
   it("rejects a clause-job ae hook, and a resume hook with a noun phrase right after it", () => {
     assert.equal(raised(() => enforceUnitListHook({ word: hook("ael"), job: "clause" })), "hookSameRoleStack");
@@ -477,8 +476,8 @@ describe("enforce-rows: the unit-list hook rows", () => {
 });
 
 describe("enforce-rows: the rows on the word after", () => {
-  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: overlayOf(senseForm) }) as never;
-  const word = (raw: string, pos: string, ending: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(ending), family: { kind: "content", roots: [raw] } }) as never;
+  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: overlayOf(senseForm) }) as never;
+  const word = (raw: string, pos: string, ending: string) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "content", roots: [raw] } }) as never;
 
   it("rejects a forbidden partner right after the word its slots pick out, and reads no other word", () => {
     const wohevem = overlay("wohevem", "w", "ohevem");
@@ -489,7 +488,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("holds no rule for a host and partner pair its except names", () => {
-    const hook = (form: string) => ({ raw: form, pos: undefined, ending: endingOfText(form.at(-1)!), family: { kind: "hook", members: hookMembersOfText(form) } }) as never;
+    const hook = (form: string) => ({ raw: form, pos: undefined, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", form.at(-1)!), family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, form) } }) as never;
     const standIn = (raw: string, series: string) => ({ raw, pos: ROLE.extraNoun, ending: "standInLocked", bl: true, family: { kind: "joinMarker", series } }) as never;
     const row = {
       id: "hookStandIn",
@@ -511,7 +510,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("reads a partner slot that names a bl- word", () => {
-    const noun = (raw: string, pos: string, bl: boolean) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: "named", bl, family: { kind: "content", roots: [raw.slice(bl ? 2 : 1, -1)] } }) as never;
+    const noun = (raw: string, pos: string, bl: boolean) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: "named", bl, family: { kind: "content", roots: [raw.slice(bl ? 2 : 1, -1)] } }) as never;
     const row = {
       id: "blAfterTest",
       shape: "partner",
@@ -535,7 +534,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const slotRow = (slot: Slot, partner: Partial<Partner> = {}): ConstructionRow =>
     ({ id: "test.slot", shape: "partner", rejection: "asOfIntroduceBound", slots: [slot], partner: { side: "after", need: "required", adjacent: true, slot: {}, ...partner }, status: "open", note: "a test row", accept: [], reject: [] }) satisfies ConstructionRow;
   const picks = (slot: Slot, picked: unknown): boolean => raised(() => readAfterRow(slotRow(slot), { word: picked as never }, tables)) === "asOfIntroduceBound";
-  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: overlayOf(senseForm) }) as never;
+  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: overlayOf(senseForm) }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
     const asOf = { roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
@@ -548,7 +547,7 @@ describe("enforce-rows: the rows on the word after", () => {
   });
 
   it("reads a lateral with a landmark (Slot.landmark)", () => {
-    const lateral = (raw: string, landmark?: true) => ({ raw, pos: raw[0], ending: endingOfText(raw.at(-1)!), family: { kind: "x", xFamily: "lateral", ...(landmark ? { landmark } : {}) } }) as never;
+    const lateral = (raw: string, landmark?: true) => ({ raw, pos: raw[0], ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", raw.at(-1)!), family: { kind: "x", xFamily: "lateral", ...(landmark ? { landmark } : {}) } }) as never;
     assert.equal(picks({ landmark: true }, lateral("gewuhothel", true)), true);
     assert.equal(picks({ landmark: true }, lateral("hewezathuzozer")), false);
     assert.equal(picks({ landmark: true }, hinge("henam", "h", "ena", "enam")), false);
@@ -714,7 +713,7 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
 
     it("premise: every joinMarker series is a member of parser.JOIN_SERIES, and a z d b joinMarker with ending r always reads join", () => {
       assert.deepEqual(
-        joins.filter((join) => !(join.family.kind === "joinMarker" && isSeries(join.family.series) && series.includes(seriesText(join.family.series)))).map((join) => join.raw),
+        joins.filter((join) => !(join.family.kind === "joinMarker" && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", join.family.series) && series.includes(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", join.family.series)))).map((join) => join.raw),
         [],
       );
       assert.deepEqual(

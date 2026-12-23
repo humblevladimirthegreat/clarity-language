@@ -13,7 +13,8 @@ import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
-import { type RoleJob, roleText } from "../parse/role-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /** The say words' grammar row: its `implied` is the party a say word leaves unwritten. */
 const SAY_ROW = "word.family.say";
@@ -30,8 +31,8 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
   void source;
   if (Object.keys(rest).length || frame.content || frame.details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
   if (!reach || !job || !answer || !ending) throw new Unrealized("missingValue", "a say word with no reach, part, answer or ending in the view");
-  const gloss = seamGloss(sayWordOf(reach, job as RoleJob, answer, ending), tables);
-  if (!gloss) throw new Unrealized("noSpell", `a say word ${reach}-${roleText(job as RoleJob)}-${answer} on -${ending}`);
+  const gloss = seamGloss(sayWordOf(reach, job as Pos, answer, ending), tables);
+  if (!gloss) throw new Unrealized("noSpell", `a say word ${reach}-${memberText("form.roleLetter", job as Pos)}-${answer} on -${ending}`);
   return gloss;
 }
 

@@ -4,7 +4,7 @@
  */
 import { built, endingPart, part, X_SEAM, type BuiltWord } from "../forms/built.js";
 import { GREETING_STANCE, specialPronoun } from "./morph-gloss-tables.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import type { GlossIndex } from "./gloss-inverse.js";
 

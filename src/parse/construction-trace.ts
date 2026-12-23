@@ -18,12 +18,11 @@ import { numberMarkerIdentity } from "./resolve.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
-import { ENDING } from "./ending-jobs.js";
-import { jobsBySeries, SERIES } from "./series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { jobsBySeries } from "./series-parts.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
 import { extraNounMembers, hookMemberName, type HookMembers } from "./hook-members.js";
 import { invariant } from "../assert.js";
-import { ROLE } from "./role-jobs.js";
 import type { Pos } from "./types.js";
 
 /** `overlay.<job>.<role>` for one lexicon-overlays.csv row: its job and its role's, so a trade of the forms moves no id. */

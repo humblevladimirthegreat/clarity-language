@@ -4,29 +4,9 @@
  * tie replies to the asks they answer, read shared `/ɡ/` words, and order whole-clause frames by scope.
  */
 
-import type {
-  AnaphorBind,
-  AnswerRecord,
-  AskKind,
-  AskRecord,
-  BodyClause,
-  CoordShared,
-  LexWord,
-  NpCoord,
-  NumberMarker,
-  NumberStem,
-  PairingRecord,
-  ParseResult,
-  PointBack,
-  ResolveInfo,
-  ToneRecord,
-  RolePart,
-  SharedRecord,
-  SharedRole,
-  TagVowel,
-  Unit,
-  Utterance,
-} from "./types.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberIn, memberSpelling } from "./set-jobs.js";
+import type { AnaphorBind, AnswerRecord, AskKind, AskRecord, BodyClause, CoordShared, LexWord, NpCoord, NumberMarker, NumberStem, PairingRecord, ParseResult, PointBack, ResolveInfo, RolePart, Series, SharedRecord, SharedRole, TagVowel, ToneRecord, Unit, Utterance } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { wholeStem } from "../forms/word-reads.js";
 import { frontSpelling, HOSTED } from "./leaf-front.js";
@@ -45,10 +25,7 @@ import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { STACKED_COLUMNS, hookParts, isTimeHook, type HookColumn } from "./hook-members.js";
-import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -268,9 +245,9 @@ function isJoinGap(word: LexWord): boolean {
 export function classifySharedRole(join: LexWord, shared: CoordShared, inventory: FormInventory): SharedRole {
   const series = join.family.kind === "joinMarker" ? join.family.series : undefined;
   if (series === undefined) return "ordinary";
-  if (seriesIn("parser.SCALE_SERIES", series)) return "scale";
+  if (isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series)) return "scale";
   if (series === SERIES.equalRank) return "equative";
-  if (seriesIn("parser.KIND_SERIES", series)) return "kind";
+  if (isMemberIn("parser.KIND_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series)) return "kind";
   if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
@@ -1177,7 +1154,7 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : letterWord(roleSpelling(letter, inventory)))).join(" and ");
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : letterWord(memberSpelling("form.roleLetter", letter, inventory)))).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));

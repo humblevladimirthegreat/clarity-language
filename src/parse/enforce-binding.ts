@@ -6,7 +6,7 @@ import { enforceWordRow } from "./enforce-rows.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
 import { enforceRecastPlace } from "./enforce-recast.js";
 import type { AnaphorBind, LexWord } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /**
  * What resolve bound each pronoun, tag and pointer to: an unbound or misbound one has no reading. In a cite (`cite`), an

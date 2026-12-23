@@ -3,14 +3,14 @@
  * word before the verb (details-relation.ts), and an extra-noun hook (extra-noun-hooks.md), its hook and a `bl-`
  * landmark, an extra noun after the verb. The entry is keyed by kind, so it branches on the detail's key.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 import { hookWord, hostedOf, landmark, titledHookWord, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { relationDetail } from "./details-relation.js";
 import { detailEntry } from "./entries.js";
 import { afterPhrase, liftRanges } from "./terms-range.js";
-import type { RoleJob } from "../parse/role-jobs.js";
 import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
@@ -51,7 +51,7 @@ export function extraNounDetail(detail: MeaningDetail, out: PlacedDetails, conte
   // a hook bracketed with its degree words keeps its `.named` (`NAME[v-sleep | [w-never | using.named] | bl-house]`).
   // With nothing before it, it titles nothing and is written as the glosser writes it, its own label (`[using.named |
   // bl-house]`), as any extra noun: first in the body, since after a unit it would title that unit (placement.ts).
-  const left = detail.values["titleLeft"] as RoleJob | undefined;
+  const left = detail.values["titleLeft"] as Pos | undefined;
   if (detail.values["ending"] === ENDING.named && !detail.values["gloss"] && !detail.values["fromTo"] && left) {
     const pieces = [titledHookWord(detail, extraNounHookLabel, context), landmarkWord(context, hostedOf(detail))];
     out.attached.set(left, [...(out.attached.get(left) ?? []), ...pieces]);

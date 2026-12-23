@@ -9,9 +9,7 @@ import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { type FormInventory } from "../forms/inventory.js";
 import { leafPattern } from "./leaf-front.js";
 import { HOOK_EXTRA_NOUN_GLOSS } from "./morph-gloss-tables.js";
-import type { MemberJob } from "./set-jobs.js";
-import { endingsIn } from "./ending-jobs.js";
-import { extraNounCode } from "./hook-members.js";
+import { memberCode, type MemberJob, membersIn } from "./set-jobs.js";
 
 /** Hook prefix label → the hooks it labels, by job (`contrary-to` → `contraryTo`). */
 const HOOKS_BY_LABEL: ReadonlyMap<string, readonly MemberJob<"parser.HOOK_EXTRA_NOUN">[]> = Map.groupBy(
@@ -120,7 +118,7 @@ export function builtStems(body: string, index: GlossIndex): BuiltWord[] {
   if (at < 0) return [];
   const [front, rest] = [body.slice(0, at), body.slice(at + 3)];
   const stems = chainStems(rest, index);
-  const hooks = (HOOKS_BY_LABEL.get(front) ?? []).map((hook): BuiltWord => [codePart("hook", extraNounCode(hook)), X_SEAM]);
+  const hooks = (HOOKS_BY_LABEL.get(front) ?? []).map((hook): BuiltWord => [codePart("hook", memberCode("parser.HOOK_EXTRA_NOUN", hook)), X_SEAM]);
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
   const fronts: BuiltWord[] = [...hooks, ...(number ? [[number, about ? part("seam", "mx") : X_SEAM]] : [])];
@@ -132,5 +130,5 @@ export function builtCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const leaf = leafPattern(String.raw`([a-z0-9_#+][a-z0-9_.,#+-]*[a-z])`).exec(core);
   if (!leaf) return [];
   const front = frontPartsOf(leaf[1]);
-  return builtStems(leaf[2]!, index).flatMap((stem) => endingsIn("parser.ENDINGS").map((ending) => built(front, stemOn(stem, endingPart(ending), index.tables))));
+  return builtStems(leaf[2]!, index).flatMap((stem) => membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").map((ending) => built(front, stemOn(stem, endingPart(ending), index.tables))));
 }

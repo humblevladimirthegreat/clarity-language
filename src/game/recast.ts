@@ -8,7 +8,8 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import { DEFAULT_WORD_PARSER, parseWords } from "../parse/word.js";
 import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /**
  * One row of the error table. `prefix` swaps a word's role letter, `ending` its ending, `word` one whole
@@ -181,7 +182,7 @@ export function nearMisses(input: string, errorKind: string, options: RecastOpti
     toks.forEach((tok, i) => {
       if (!VOWELS.test(tok.word)) return;
       for (const role of LOST_ROLES) {
-        add(replace(i, roleText(role) + tok.word), "missing role letter", 2, { why: "In a sentence, every word starts with its role letter.", source: "clause.md#role-letters" });
+        add(replace(i, memberText("form.roleLetter", role) + tok.word), "missing role letter", 2, { why: "In a sentence, every word starts with its role letter.", source: "clause.md#role-letters" });
       }
     });
   }

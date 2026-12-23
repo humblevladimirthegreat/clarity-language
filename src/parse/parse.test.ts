@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { isGreeting } from "./ast-walk.js";
 import { parse, SentenceParseError } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 

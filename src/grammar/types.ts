@@ -7,12 +7,10 @@ import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundarie
 import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
 import type { HookColumn } from "../parse/hook-members.js";
-import type { Series } from "../parse/series-jobs.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
-import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, ReachVowel, SayAnswer, Unit, WritingBracket } from "../parse/types.js";
+import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, Pos, ReachVowel, SayAnswer, Series, Unit, WritingBracket } from "../parse/types.js";
 import type { OverlayKind } from "../lexicon-search.js";
-import type { RoleJob } from "../parse/role-jobs.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import type { Traits } from "./traits.js";
@@ -155,7 +153,7 @@ export type UnitKind = (typeof UNIT_KINDS)[number];
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
   /** The word's role, by its job, is one of these. */
-  roles?: RoleJob[];
+  roles?: Pos[];
   /** The word's ending is one of these. */
   endings?: Ending[];
   /** The word's ending is none of these (`endings`' twin). */
@@ -221,7 +219,7 @@ export type Slot = {
    * The part consonant is one of these: a role pointer's (the binding's, where the site passes one), a role compound's
    * (`adverb` in `hwuhowurol`), or a say word's (`object` in `hwudum`), by its job. A word with no part never matches.
    */
-  part?: RoleJob[];
+  part?: Pos[];
   /** A tag pronoun with this many tag vowels (`1`: `zwal`; `2`, a pair: `zwaol`). A word that is no tag never matches. */
   tagVowels?: number;
   /**
@@ -358,7 +356,7 @@ export type WordRule = {
   /** The rejection id it raises; a rule that gives no word has `noWord` instead. */
   rejection?: RejectionId;
   /** The roles, by job, the feature goes on. */
-  roles?: RoleJob[];
+  roles?: Pos[];
   /** The endings the feature goes on. */
   endings?: Ending[];
   /** Exceptions to the rule, each a slot with its own status ({@link RuleException}). */
@@ -392,7 +390,7 @@ export type Partner = {
   /** What the rule reads to find the partner, when it is not adjacent ({@link SCOPES}). */
   scope?: Scope;
   /** Words of these roles between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
-  skip?: RoleJob[];
+  skip?: Pos[];
   /** With `side: "both"` and `skip`: the roles are passed over on this side only (on the other, the partner is the next word). */
   skipSide?: "before" | "after";
   /**
@@ -841,7 +839,7 @@ export type ConstructionRow = {
    * `expandRows` writes `slots: [{ roles: seats }]` and `slotsList: "allowed"`. The roles left over are its reserved
    * twins' (`complementOf`).
    */
-  seats?: RoleJob[];
+  seats?: Pos[];
   /** The endings a closed word kind takes, on a `word` row that states no `slots`: `expandRows` writes `slots: [{ endings }]` and `slotsList: "allowed"`. */
   endings?: Ending[];
   /**
@@ -1282,7 +1280,7 @@ export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending:
 
 /** One cell of the arity grid (`joins/arity.ts`): a phrase join word's reading with one item before it, or none. */
 export type ArityCell = {
-  /** The join series, by its job (`and`, `everythingBut`, …; src/parse/series-jobs.ts). */
+  /** The join series, by its job (`and`, `everythingBut`, …; `SERIES`). */
   series: Series;
   ending: Extract<Ending, "concrete" | "abstract" | "named" | "resume">;
   /** How many items come before the join. */

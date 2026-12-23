@@ -5,8 +5,9 @@ import { placedAfter } from "../forms/drill-sets.js";
 import { codeOfJob, defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
 import { codeMember, codeSets, readCode, spellCode } from "./word-codes.js";
-import { hookMembersOfCode, hookMembersOfSpelling } from "./hook-members.js";
-import { ROLE, roleOfText } from "./role-jobs.js";
+import { memberOfText, membersOfCode, membersOfSpelling } from "./set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { HOOK_MEMBER_SETS } from "./hook-members.js";
 import { asSetForms, asSpelling } from "../forms/spelling.js";
 
 /** The default inventory with `set`'s members moved: each job of `moves` takes its value. */
@@ -24,7 +25,7 @@ describe("the code table", () => {
   it("places a set after the role letters its grammar rows place it after", () => {
     for (const row of CODE_TABLE) {
       if (!row.set.startsWith("parser.") || row.same !== undefined) continue;
-      assert.deepEqual(placedAfter(row.set)?.map((code) => roleOfText(code)), row.after, row.set);
+      assert.deepEqual(placedAfter(row.set)?.map((code) => memberOfText("form.roleLetter", code)), row.after, row.set);
     }
   });
 
@@ -56,7 +57,7 @@ describe("the code table", () => {
   it("finds a hook in every set that spells it, by its code in any of them", () => {
     const base = defaultFormInventory();
     for (const set of codeSets("hook")) {
-      for (const [job, form] of Object.entries(base.sets[set]!)) assert.deepEqual(hookMembersOfCode(codeOfJob(set, job)), hookMembersOfSpelling(form, base), `${set} ${job}`);
+      for (const [job, form] of Object.entries(base.sets[set]!)) assert.deepEqual(membersOfCode(HOOK_MEMBER_SETS, codeOfJob(set, job)), membersOfSpelling(HOOK_MEMBER_SETS, form, base), `${set} ${job}`);
     }
   });
 

@@ -5,7 +5,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { visitResult } from "./ast-walk.js";
 import type { AnaphorBind, LexWord } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 

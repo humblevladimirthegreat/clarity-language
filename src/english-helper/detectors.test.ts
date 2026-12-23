@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { detectorLinks, hookedJoinSpelling } from "./detectors.js";
 import { loadSections } from "./load.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 describe("detector table", () => {
   it("links only sections that exist", () => {

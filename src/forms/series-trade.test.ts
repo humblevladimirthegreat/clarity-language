@@ -32,7 +32,8 @@ trade(TIME_JOINS_FORMS.members, [["never", "always"]], ["al", "ual"]);
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
 const { builtWordParser } = await import("../parse/word-grammar.js");
-const { SERIES, seriesText, seriesOfText } = await import("../parse/series-jobs.js");
+const { SERIES } = await import("../grammar/jobs.generated.js");
+const { memberOfText, memberText } = await import("../parse/set-jobs.js");
 const { parseWithTables } = await import("../parse/parse-core.js");
 const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { readText } = await import("../interpret/read.js");
@@ -198,8 +199,8 @@ const CASES = [
 
 describe("a trade of three join series pairs and of never and always committed to the tree", () => {
   it("spells each traded series and reads each spelling back as its job", () => {
-    assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map(seriesText), ["e", "a", "uo", "o", "ue", "ua"]);
-    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => seriesOfText(code)), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
+    assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map((series) => memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series)), ["e", "a", "uo", "o", "ue", "ua"]);
+    assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", code)), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);
   });
 
   for (const { text, ...expected } of CASES) {

@@ -26,7 +26,8 @@ import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole } from "./claim-roles.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);
@@ -75,7 +76,7 @@ function sameRoleClaims(claim: Claim, members: Detail[]): MemberClaim[] | undefi
     // A same-role word's `values.part` names a role, or `verb` for two verbs.
     const role = isClaimRole(part) ? part : undefined;
     if (!role || !claim.roles[role]) return undefined;
-    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: roleText(role) } });
+    out.push({ claim: { ...claim, roles: { ...claim.roles, [role]: b }, details }, member: { term: b, part: memberText("form.roleLetter", role) } });
   }
   return out;
 }
@@ -111,7 +112,7 @@ export function memberClaimsOf(claim: Claim): MemberClaims | undefined {
 }
 
 /** A same-role word's B in its role: a new noun as a first mention at the i-th place after A's, any other phrase as a detail's. */
-function memberText(tr: Translator, member: { term: Term; part: string }, i: number, ctx: Ctx): string {
+function memberTermText(tr: Translator, member: { term: Term; part: string }, i: number, ctx: Ctx): string {
   const b = member.term;
   if (b.kind === "thing" && !b.named && ctx.asserted === true && tr.newMembers.has(b)) return tr.firstMention(b, `${member.part}${i + 2}`, ctx);
   return tr.term(b, member.part, { ...ctx, asserted: false });
@@ -130,7 +131,7 @@ export function memberClaimRows(tr: Translator, reading: Reading, found: MemberC
   const view = ctx.wrap?.kind === "view" ? ctx.wrap : undefined;
   const held = (t: string): string => (view?.may ? `may(${t})` : t);
   for (const [i, { claim, member }] of found.claims.entries()) {
-    const subst = member ? new Map(ctx.subst).set(member.term, { text: memberText(tr, member, i, ctx) }) : ctx.subst;
+    const subst = member ? new Map(ctx.subst).set(member.term, { text: memberTermText(tr, member, i, ctx) }) : ctx.subst;
     const text = tr.claim(claim, { ...ctx, subst });
     if (text === source) continue;
     tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source } });

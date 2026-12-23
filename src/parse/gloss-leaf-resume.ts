@@ -1,6 +1,6 @@
 /** Leaf family: resumes, `←…` ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part, W_SEAM, type BuiltWord, codePart } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { builtStems } from "./gloss-built.js";
 import { nameRoot, partCode, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from "./gloss-labels.js";
 import type { Leaf, LeafForms } from "./gloss-leaf.js";

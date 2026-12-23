@@ -36,9 +36,7 @@ import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
 import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
 import type { Reading, ReadingId, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
 export type Carried = { from: ReadingId; parts: ReadonlySet<object> };

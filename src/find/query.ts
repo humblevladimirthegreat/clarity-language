@@ -7,11 +7,9 @@ import { wordConstructions } from "../parse/construction-trace.js";
 import type { LexWord, NumberMarker, NumberStem } from "../parse/types.js";
 import { wordFrames, type FrameEntry } from "./frames.js";
 import { TERM_KEYS, type TermKey } from "./term-keys.js";
-import { endingSpelling } from "../parse/ending-jobs.js";
-import { isSeries, seriesSpelling } from "../parse/series-jobs.js";
+import { firstMemberText, isMemberJob, memberSpelling, memberText } from "../parse/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { hookText, extraNounText } from "../parse/hook-members.js";
-import { roleText } from "../parse/role-jobs.js";
+import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {
@@ -193,11 +191,11 @@ function markerValues(stem: NumberStem | undefined): string[] {
 export function formValues(word: LexWord): string[] {
   const { family } = word;
   const forms: string[] = [];
-  if (family.kind === "hook") forms.push(hookText(family.members));
-  if (family.kind === "hookCompound") forms.push(extraNounText(family.hook));
-  if (family.kind === "joinMarker" && family.hook) forms.push(hookText(family.hook));
-  if (family.kind === "x" && family.hook) forms.push(extraNounText(family.hook));
-  if (word.hookCompound) forms.push(extraNounText(word.hookCompound.hook));
+  if (family.kind === "hook") forms.push(firstMemberText(HOOK_MEMBER_SETS, family.members));
+  if (family.kind === "hookCompound") forms.push(memberText("parser.HOOK_EXTRA_NOUN", family.hook));
+  if (family.kind === "joinMarker" && family.hook) forms.push(firstMemberText(HOOK_MEMBER_SETS, family.hook));
+  if (family.kind === "x" && family.hook) forms.push(memberText("parser.HOOK_EXTRA_NOUN", family.hook));
+  if (word.hookCompound) forms.push(memberText("parser.HOOK_EXTRA_NOUN", word.hookCompound.hook));
   return forms;
 }
 
@@ -237,7 +235,7 @@ export function seriesValue(word: LexWord): string | undefined {
  */
 export function seriesLetters(series: string): string {
   // fallback: a parser from before the series were read by job (`find --from`) holds the series' letters
-  return isSeries(series) ? seriesSpelling(series, defaultFormInventory()) : series; // default inventory: a query names a series by the tree's letters
+  return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, defaultFormInventory()) : series; // default inventory: a query names a series by the tree's letters
 }
 
 export function pointerValue(word: LexWord): string | undefined {
@@ -260,7 +258,7 @@ export function hitWord(item: FoundWord): HitWord {
   const stem = numberStem(word);
   return {
     raw: word.raw,
-    role: word.pos === undefined ? null : roleText(word.pos),
+    role: word.pos === undefined ? null : memberText("form.roleLetter", word.pos),
     family: family.kind,
     series: seriesValue(word) ?? null,
     form: first(formValues(word)),
@@ -286,10 +284,10 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
   const { family } = word;
   switch (key) {
     case "role":
-      return [word.pos === undefined ? "" : roleText(word.pos)];
+      return [word.pos === undefined ? "" : memberText("form.roleLetter", word.pos)];
     case "ending":
       // default inventory: a query names an ending by the tree's letters
-      return [word.ending === undefined ? "" : endingSpelling(word.ending, defaultFormInventory())];
+      return [word.ending === undefined ? "" : memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.ending, defaultFormInventory())];
     case "root":
       if (family.kind === "content") return family.roots;
       if (family.kind === "x") return [...family.leftRoots, ...(family.rightRoots ?? [])];

@@ -4,9 +4,9 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { splitLeaf } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberCode } from "./set-jobs.js";
 import type { Ending } from "./types.js";
-import { endingCode } from "./ending-jobs.js";
 
 /** Label → its letters, from a letters → label table. */
 function byLabel(table: Record<string, string>): Map<string, string> {
@@ -49,7 +49,7 @@ export function sakeCandidates(core: string, index: GlossIndex): BuiltWord[] {
       if (tail.length !== 2) continue;
       const urge = URGE.get(tail[0]!);
       const duration = DURATION.get(tail[1]!);
-      if (urge && duration) out.push([...stem, codePart("horizon", endingCode(grainEnding)), part("locus", urge), endingPart(duration)]);
+      if (urge && duration) out.push([...stem, codePart("horizon", memberCode("parser.WORD_ENDING_CONSTRUCTIONS", grainEnding)), part("locus", urge), endingPart(duration)]);
     }
   }
   return out;

@@ -13,8 +13,8 @@ import { commitment, standingOf } from "../interpret/standing.js";
 import { throughAntecedent } from "../interpret/steps.js";
 import type { Claim, ClaimRole, Detail, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, HOSTED } from "../parse/leaf-front.js";
 import { nameLeaf, rootOf } from "../realize/words.js";
 import type { UiFunction } from "./manifest.js";
@@ -23,7 +23,7 @@ import { tagOf } from "./query.js";
 /** The applications' name words, and the tables to read a name by. */
 export type Names = { applications: ReadonlySet<string>; tables: ClassifyTables };
 
-const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && !t.details.length ? `${t.root}${endingText(ENDING.named)}` : undefined);
+const nameOf = (t: Term | undefined): string | undefined => (t?.kind === "thing" && t.named && !t.details.length ? `${t.root}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}` : undefined);
 
 /** The application a detail names as what holds the thing (*that Obohan holds*), as a grant names a folder (agent-permissions.md#sets). */
 export function holderIn(d: Detail, { applications, tables }: Names): string | undefined {

@@ -10,9 +10,7 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
-import { isEnding, endingText } from "../parse/ending-jobs.js";
-import { roleText } from "../parse/role-jobs.js";
-import { memberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberJob, memberText } from "../parse/set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
@@ -93,7 +91,7 @@ export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR
   if (Object.keys(membersByJob(inventory, set)).some((job) => spellingRoot(inventory, set, job).set !== set)) return undefined;
   const slots = files.flatMap((file) => (file.constructions ?? []).flatMap((row) => row.slots ?? [])).filter((slot) => slot.set === set);
   if (slots.length === 0 || !slots.every((slot) => slot.roles?.length && !slot.endings && !slot.root)) return undefined;
-  return [...new Set(slots.flatMap((slot) => slot.roles!.map(roleText)))];
+  return [...new Set(slots.flatMap((slot) => slot.roles!.map((role) => memberText("form.roleLetter", role))))];
 }
 
 /**
@@ -216,8 +214,8 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
   const inventory = defaultFormInventory();
   // A slot's ending as the default inventory spells it, the spelling the set's members are compared in.
   const codeOf = (ending: string): string => {
-    invariant(isEnding(ending), () => `a row slot names ${ending}, no ending of the word ending set`);
-    return endingText(ending);
+    invariant(isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending), () => `a row slot names ${ending}, no ending of the word ending set`);
+    return memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
   };
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
   const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => (slot.endings ?? []).map(codeOf))));

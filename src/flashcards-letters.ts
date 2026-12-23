@@ -5,7 +5,7 @@
  * only keeps it apart from its neighbors, and a letter that breaks the rule it should follow (an onset or
  * size vowel given up in a full cell) is not explained wrongly: each such letter gets a filler line.
  */
-import { seriesText } from "./parse/series-jobs.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -18,12 +18,10 @@ import { parseWord } from "./parse/index.js";
 import { onlyPage, roleLetterTable, rootTailTables } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
-import { ENDING, endingSpelling, endingText } from "./parse/ending-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
-import { type JobSet, type MemberJob, memberText } from "./parse/set-jobs.js";
+import { firstMemberText, type JobSet, type MemberJob, memberSpelling, memberText } from "./parse/set-jobs.js";
 import type { Ending } from "./parse/types.js";
-import { hookText } from "./parse/hook-members.js";
-import { roleText } from "./parse/role-jobs.js";
+import { HOOK_MEMBER_SETS } from "./parse/hook-members.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
 export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };
@@ -134,8 +132,8 @@ export function compoundLetters(row: Pick<CompoundRow, "left" | "join" | "right"
   const left = published.get(row.left);
   if (!left) return undefined;
   const lines: LetterLine[] = [{ letters: row.left, text: `left piece: *${left.concrete}*` }];
-  if (row.join === endingText(ENDING.concrete)) lines.push({ letters: shown(ENDING.concrete), text: "join: the left piece in its everyday sense" });
-  else if (row.join === endingText(ENDING.abstract)) lines.push({ letters: shown(ENDING.abstract), text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
+  if (row.join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)) lines.push({ letters: shown(ENDING.concrete), text: "join: the left piece in its everyday sense" });
+  else if (row.join === memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract)) lines.push({ letters: shown(ENDING.abstract), text: left.abstract ? `join: the left piece in its abstract sense, *${left.abstract}*` : "join: the left piece in its abstract sense" });
   else if (row.join) return undefined;
   const right = published.get(row.right);
   if (right) return [...lines, { letters: row.right, text: `kind of thing: *${right.concrete}*` }];
@@ -161,7 +159,7 @@ const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "
 /** A hook member's vowels: its code without the ending it is spelled with. */
 function hookVowels<S extends JobSet>(set: S, member: MemberJob<S>, ending: Ending): string {
   const code = memberText(set, member);
-  const end = endingText(ending);
+  const end = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
   invariant(code.endsWith(end), `${set} ${member} does not end in ${end}`);
   return code.slice(0, -end.length);
 }
@@ -194,7 +192,7 @@ function onScale(kind: string): boolean {
 export type WordContext = { overlayKind?: string; pointBack?: true };
 
 /** An ending as a learner sees it. */
-const shown = (ending: Ending): string => endingSpelling(ending, defaultFormInventory()); // default inventory: the tree's spelling, as the card shows it
+const shown = (ending: Ending): string => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, defaultFormInventory()); // default inventory: the tree's spelling, as the card shows it
 
 /** The ending's line, or none when no rule covers it. */
 function endingLine(ending: Ending, pos: string | undefined, host: Pick<PublishedRow, "abstract"> | undefined, context: WordContext): LetterLine | undefined {
@@ -240,7 +238,7 @@ function seriesLines(series: string, pos: string | undefined): LetterLine[] {
  */
 export function wordLetters(word: string, published: ReadonlyMap<string, PublishedRow>, tables: LetterTables, context: WordContext = {}): LetterLine[] {
   const parsed = parseWord(word);
-  const pos = parsed.pos === undefined ? undefined : roleText(parsed.pos);
+  const pos = parsed.pos === undefined ? undefined : memberText("form.roleLetter", parsed.pos);
   const lines: LetterLine[] = [];
   if (pos && parsed.gl) lines.push({ letters: "gl", text: "role: adjective before the noun" });
   else if (pos) {
@@ -255,9 +253,9 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   const { family } = parsed;
   let stanceEnding = false;
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
-  else if (family.kind === "joinMarker") lines.push(...seriesLines(seriesText(family.series), pos));
+  else if (family.kind === "joinMarker") lines.push(...seriesLines(memberText("parser.JOIN_SERIES_CONSTRUCTIONS", family.series), pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
-    const vowels = hookText(family.members).slice(0, -endingText(parsed.ending).length);
+    const vowels = firstMemberText(HOOK_MEMBER_SETS, family.members).slice(0, -memberText("parser.WORD_ENDING_CONSTRUCTIONS", parsed.ending).length);
     if (context.pointBack && parsed.ending === ENDING.resume) {
       lines.push({ letters: vowels, text: `hook: ${vowelGloss(POINT_BACK_VOWELS, vowels, "point-back hook")}` }, { letters: shown(ENDING.resume), text: "points back to the landmark already named" });
       return lines;

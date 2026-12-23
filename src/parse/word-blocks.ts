@@ -10,9 +10,7 @@
  * bundles the parser, so this module uses no Node API.
  */
 import { defaultFormInventory, formOfJob, type FormInventory } from "../forms/inventory.js";
-import { ENDING_SET } from "./ending-jobs.js";
 import { codeSets } from "./word-codes.js";
-import { ROLE_SET } from "./role-jobs.js";
 import { longestFirst, returned } from "./word-members.js";
 import { renderShapeRules } from "./word-shape-rules.js";
 
@@ -86,8 +84,8 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
     // (grammar-tables.md#code-table).
     name: "ENDING_JOBS",
     render: (inventory) => {
-      const members = longestFirst(inventory, ENDING_SET);
-      const byText = members.map(({ job }) => `${JSON.stringify(returned(ENDING_SET, job, "text"))}: ${JSON.stringify(job)}`);
+      const members = longestFirst(inventory, "parser.WORD_ENDING_CONSTRUCTIONS");
+      const byText = members.map(({ job }) => `${JSON.stringify(returned("parser.WORD_ENDING_CONSTRUCTIONS", job, "text"))}: ${JSON.stringify(job)}`);
       const bySpelling = members.map(({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(job)}`);
       return `  const ENDING_JOBS = { ${byText.join(", ")} };\n  const ENDING_JOBS_SPELLED = { ${bySpelling.join(", ")} };\n`;
     },
@@ -97,7 +95,7 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
     // its job (grammar-tables.md#code-table).
     name: "ROLE_JOBS",
     render: (inventory) => {
-      const byText = longestFirst(inventory, ROLE_SET).map(({ job }) => `${JSON.stringify(returned(ROLE_SET, job, "text"))}: ${JSON.stringify(job)}`);
+      const byText = longestFirst(inventory, "form.roleLetter").map(({ job }) => `${JSON.stringify(returned("form.roleLetter", job, "text"))}: ${JSON.stringify(job)}`);
       return `  const ROLE_JOBS = { ${byText.join(", ")} };\n`;
     },
   },

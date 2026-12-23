@@ -10,7 +10,7 @@ import { readingTree } from "../interpret/match.js";
 import type { Link, LinkKind, Reading, Term } from "../interpret/types.js";
 import type { Source } from "./types.js";
 import { isClaimRole } from "../interpret/claim-roles.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** What a link names: a reading id, a term or a word (`LexWord`). */
 export type { Source } from "./types.js";

@@ -13,9 +13,7 @@
 import { invariant } from "../assert.js";
 import { carriedOf, setCarried } from "./reply-clause.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { senseParts } from "../parse/word-codes.js";
 

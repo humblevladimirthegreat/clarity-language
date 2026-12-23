@@ -12,7 +12,8 @@ import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import type { Pos } from "../parse/types.js";
 import { frontText, frontLeaf } from "../parse/leaf-front.js";
 
 /** The values a sake frame carries (read-context.ts `sakeValues`): which sake, its letter, stance, grain and feeling tail. */
@@ -91,7 +92,7 @@ function sakeDegrees(frame: MeaningFrame, tables: ClassifyTables): string[] {
 export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): string {
   const { root, pos: job, stanceVowel, ending, horizon, locus } = frame.values;
   if (!root || !job || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
-  const pos = job as RoleJob;
+  const pos = job as Pos;
   const gloss = sakeGloss(sakeWordOf(pos, root, stanceVowel, ending, horizon, locus), tables);
   if (!gloss) throw new Unrealized("noSpell", `a sake word ${[frontText(pos), root, stanceVowel, horizon, locus, ending].filter(Boolean).join("-")}`);
   return gloss;

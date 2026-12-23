@@ -24,8 +24,9 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "./hook-compounds.js";
-import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos } from "./types.js";
-import { memberJob } from "./set-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos, Series } from "./types.js";
+import { isMemberJob, memberJob, memberOfText, memberOfTextIn } from "./set-jobs.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
@@ -35,10 +36,7 @@ import { stanceGrade } from "./overlay-grade.js";
 import { type HostGrade, hostKey, hostSplits, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, senseParts, tailRoot } from "./word-codes.js";
 import { spellsWordsAsDefault } from "./word-blocks.js";
 import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
-import { ENDING, endingJob } from "./ending-jobs.js";
-import { isSeries, SERIES, type Series, seriesOfText } from "./series-jobs.js";
 import { isPartsSet, partsOf } from "./series-parts.js";
-import { ROLE, roleOfTextIn } from "./role-jobs.js";
 import { joinSeriesNames } from "./series.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
@@ -112,7 +110,7 @@ const NON_ROLE_POS: ReadonlySet<string> = new Set<NonRolePos>(["cite", "gl", "bl
  */
 export function overlayTableRow(row: OverlayRow): OverlayTableRow {
   if (NON_ROLE_POS.has(row.pos)) return { ...row, role: row.pos as NonRolePos };
-  const role = roleOfTextIn(row.pos);
+  const role = memberOfTextIn("form.roleLetter", row.pos);
   invariant(role !== undefined, () => `overlay row ${row.pos}${row.senseForm}: ${row.pos} spells no role`);
   return { ...row, role };
 }
@@ -152,7 +150,7 @@ function overlayCodeShape(word: MorphWord, row: OverlayTableRow): MorphWord {
   if (family.kind === "content") return family.roots[0] === stem && word.ending === ending ? word : { ...word, family: { ...family, roots: [stem] }, ending };
   invariant(family.kind === "joinMarker", () => `an overlay word is a content or join word: ${word.raw}`);
   // An overlay kind with no parts by job (series-parts.ts) on a join stem: its series read off its default letters.
-  return withSeries(word, family, seriesOfText(stem), ending);
+  return withSeries(word, family, memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", stem), ending);
 }
 
 /** A join word on another series and ending, or itself when it has both. */
@@ -184,8 +182,8 @@ function isRestrictor(word: MorphWord): boolean {
   const { family, pos, ending } = word;
   if (family.kind !== "joinMarker" || !pos || !ending) return false;
   if (pos !== ROLE.adverb && pos !== ROLE.nextDescriber) return false;
-  if (!isSeries(family.series)) return false;
-  const close = endingJob(ending);
+  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", family.series)) return false;
+  const close = memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending);
   return close === "concrete" || close === "abstract" || (close === "resume" && RESUME_RESTRICTOR_SERIES.has(family.series));
 }
 

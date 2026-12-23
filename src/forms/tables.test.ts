@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.ts";
 import { DIGIT_FORMS } from "../grammar/forms/digit.ts";
 import { loadDefaultTables } from "../parse/default-tables.ts";
-import { ROLE } from "../parse/role-jobs.ts";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.ts";
 import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm } from "./tables.ts";
 

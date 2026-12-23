@@ -10,7 +10,7 @@ import type { ClassifyTables } from "../../parse/classify.js";
 import { project, type MeaningReading } from "../../realize/meaning.js";
 import { realize } from "../../realize/realize.js";
 import { readTurns } from "./check.js";
-import { ENDING } from "../../parse/ending-jobs.js";
+import { ENDING } from "../../grammar/jobs.generated.js";
 
 /** The say word's endings in the text's order: the rules, a person, nobody. */
 const ENDING_ORDER: string[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];

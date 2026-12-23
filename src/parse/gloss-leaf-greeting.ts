@@ -1,6 +1,6 @@
 /** Leaf family: names with a greeting suffix ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
 import { built, endingPart, frontPartsOf, part, X_SEAM, type BuiltWord } from "../forms/built.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { nameRoot } from "./gloss-labels.js";
 import { GREETING_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";

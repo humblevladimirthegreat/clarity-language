@@ -29,8 +29,7 @@ import type {
   Utterance,
   BoundJoin,
 } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** One node of a line's phrase-bracket tree: a word (`i` is its index in the line), a `[ … ]` group, or sentence punctuation. */
 export type GlossNode =

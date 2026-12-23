@@ -9,7 +9,7 @@ import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
 import { parseWord, WordParseError } from "../parse/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 export type AgebenLintKind = "parse" | "unknown-root";
 

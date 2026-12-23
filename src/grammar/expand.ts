@@ -7,9 +7,9 @@ import type { RejectionId } from "./ids.generated.js";
 import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../parse/code-table.js";
-import { seriesOfText } from "../parse/series-jobs.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
-import { JOB_SETS, type JobSet, memberJob, memberText, memberOfText } from "../parse/set-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ROLE } from "./jobs.generated.js";
+import { type JobSet, memberJob, memberText, memberOfText } from "../parse/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 
@@ -25,22 +25,22 @@ export const OTHER = "{other}";
 const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "series").map((row) => row.set));
 
 /**
- * The closed sets a row names by job: every set of the job lookups (`JOB_SETS`, `src/parse/set-jobs.ts`), so a set
- * that gains a lookup is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
+ * The closed sets a row names by job: those of the code table whose members are whole words, senses, pronouns or
+ * hooks (grammar-tables.md#code-table), so a set that gains such a row is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
  * `root` hold the member's job (`question`), never its letters.
  */
-const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set<JobSet>(JOB_SETS);
+const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set(CODE_TABLE.filter((row) => row.part === "word" || row.part === "sense" || row.part === "rootEnding" || row.part === "hook").map((row) => row.set as JobSet));
 
 /** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
 export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);
 
 /**
  * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
- * (`rankMore`, `src/parse/series-jobs.ts`), a member of a set keyed by job by its job (`memberOfCode`), any other member
+ * (`rankMore`, `SERIES`), a member of a set keyed by job by its job (`memberOfCode`), any other member
  * by its spelling. A witness spells it.
  */
 export const memberKey = (set: string, member: string): string =>
-  SERIES_SETS.has(set) ? seriesOfText(member) : isKeyedByJob(set) ? memberOfText(set, member) : member;
+  SERIES_SETS.has(set) ? memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", member) : isKeyedByJob(set) ? memberOfText(set, member) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);
@@ -84,7 +84,7 @@ function memberRow(row: ConstructionRow, at: number, member: string, key: string
 const RETIRED: Readonly<Record<string, RetiredRoot | undefined>> = RETIRED_ROOTS;
 
 /** The ten roles, in the order a complement's roles are written. */
-const ROLES: readonly RoleJob[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance, ROLE.joiner, ROLE.act];
+const ROLES: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance, ROLE.joiner, ROLE.act];
 
 /** Whether a row's partner, or one of its `except` entries, is an offset (`Partner.offset`). */
 const hasOffset = (partner: Partner | undefined): boolean => partner !== undefined && (partner.offset !== undefined || (partner.except ?? []).some((pair) => pair.offset !== undefined));
@@ -199,7 +199,7 @@ function writeShared(row: ConstructionRow, fail: (row: ConstructionRow, what: st
 }
 
 /** The roles a row's slots name, each slot's roles. */
-const slotRoles = (row: ConstructionRow): RoleJob[] => (row.slots ?? []).flatMap((slot) => slot.roles ?? []);
+const slotRoles = (row: ConstructionRow): Pos[] => (row.slots ?? []).flatMap((slot) => slot.roles ?? []);
 
 /**
  * The rows with the word-kind traits written out (grammar-tables.md#rows), each in its row's place: `seats`

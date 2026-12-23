@@ -6,7 +6,7 @@
  */
 import { linkEntry } from "./entries.js";
 import { linkWordsAt } from "./link-linker.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, LEFT_BOUND, splitLeaf } from "../parse/leaf-front.js";
 
 /**

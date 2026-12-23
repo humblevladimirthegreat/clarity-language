@@ -28,9 +28,7 @@ import type {
   Utterance,
   VpCoord,
 } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** What a visitor's `enter` returns to leave the node's children unvisited (its `exit` is not called either). */
 export const SKIP = "skip";

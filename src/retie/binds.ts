@@ -3,7 +3,7 @@
  * same antecedent (respelled).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { tryParse } from "../parse/index.js";
 
 import { contentStemRoots } from "./resume.js";

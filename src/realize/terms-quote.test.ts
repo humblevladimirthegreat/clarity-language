@@ -9,7 +9,7 @@ import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { citeGloss } from "./terms-quote.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const reading = (id: string): MeaningReading => ({ id, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] }) as MeaningReading;
 const write = (r: MeaningReading): string => `z-${r.id} | v-sleep`;

@@ -24,7 +24,8 @@ assert.deepEqual([subject.form, object.form], ["z", "d"], "the test trades the t
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
 const { builtWordParser } = await import("../parse/word-grammar.js");
-const { ROLE, roleText, roleOfText } = await import("../parse/role-jobs.js");
+const { ROLE } = await import("../grammar/jobs.generated.js");
+const { memberOfText, memberText } = await import("../parse/set-jobs.js");
 const { parseWithTables } = await import("../parse/parse-core.js");
 const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { readText } = await import("../interpret/read.js");
@@ -307,8 +308,8 @@ const ROUND_TRIPS = [
 
 describe("a trade of z and d committed to the tree", () => {
   it("spells subject as d and object as z, and reads each spelling back as its job", () => {
-    assert.deepEqual([roleText(ROLE.subject), roleText(ROLE.object)], ["d", "z"]);
-    assert.deepEqual([roleOfText("d"), roleOfText("z")], [ROLE.subject, ROLE.object]);
+    assert.deepEqual([memberText("form.roleLetter", ROLE.subject), memberText("form.roleLetter", ROLE.object)], ["d", "z"]);
+    assert.deepEqual([memberOfText("form.roleLetter", "d"), memberOfText("form.roleLetter", "z")], [ROLE.subject, ROLE.object]);
   });
 
   for (const { text, ...expected } of CASES) {

@@ -11,11 +11,11 @@
  */
 import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, isEnding, endingCode } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { isMemberJob, memberCode } from "../parse/set-jobs.js";
+import type { Pos } from "../parse/types.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
-import { isSeries, seriesCode } from "../parse/series-jobs.js";
 import type { MeaningRoot } from "./meaning.js";
-import { ROLE, roleCode, type RoleJob } from "../parse/role-jobs.js";
 import { HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
 import type { Code } from "../forms/spelling.js";
 import type { HookLabels } from "../parse/hook-members.js";
@@ -25,7 +25,7 @@ import { hookColumnOfText } from "../parse/hook-members.js";
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
 
-/** A word's ending of any job (`ENDING`, src/parse/ending-jobs.ts), as the reader records it. */
+/** A word's ending of any job (`ENDING`), as the reader records it. */
 export type WordEnding = (typeof ENDING)[keyof typeof ENDING];
 
 /** Whether a view value is a plain content word's ending, and one of `among` when given (`isPlainEnding(ending, [ENDING.concrete])`). */
@@ -35,8 +35,8 @@ export function isPlainEnding(value: string | undefined, among?: readonly WordEn
 
 /** A view value that holds an ending (`values.ending`), as its code; throws on a value that is no ending. */
 export function viewEndingCode(value: string): Code {
-  if (!isEnding(value)) throw new Error(`no ending ${value} in the view`);
-  return endingCode(value);
+  if (!isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", value)) throw new Error(`no ending ${value} in the view`);
+  return memberCode("parser.WORD_ENDING_CONSTRUCTIONS", value);
 }
 
 /**
@@ -45,15 +45,15 @@ export function viewEndingCode(value: string): Code {
  */
 export function hookValueLabel(labels: HookLabels, series: string | undefined, ending: string | undefined): string | undefined {
   if (series === undefined || ending === undefined) return undefined;
-  if (!isEnding(ending)) throw new Error(`no ending ${ending} in the view`);
+  if (!isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending)) throw new Error(`no ending ${ending} in the view`);
   const column = hookColumnOfText(series);
   return column && labels({ column, ending });
 }
 
 /** A view's series value (`values.series`) as its code; throws on a value that is no series. */
 export function viewSeriesCode(value: string): Code {
-  if (!isSeries(value)) throw new Error(`no series ${value} in the view`);
-  return seriesCode(value);
+  if (!isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", value)) throw new Error(`no series ${value} in the view`);
+  return memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", value);
 }
 
 /** A view's hook value (`values.hook`) as its code; throws on a value that is no hook. */
@@ -140,8 +140,8 @@ export function nameLeaf(pos: LeafFront, name: string, tables: ClassifyTables): 
 }
 
 /** A say word (permission-consent.md#say-words): `h`, `w`, its reach, whose say, its answer and its ending, if the view has one. */
-export function sayWordOf(reach: string, whose: RoleJob, answer: string, ending: string | undefined): BuiltWord {
-  return built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", roleCode(whose)), part("answer", answer), ending === undefined ? [] : viewEnding(ending));
+export function sayWordOf(reach: string, whose: Pos, answer: string, ending: string | undefined): BuiltWord {
+  return built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", memberCode("form.roleLetter", whose)), part("answer", answer), ending === undefined ? [] : viewEnding(ending));
 }
 
 /** An ability word (can-and-cant.md#ability): its letter, its root, `x`, the ability vowel and its ending. */

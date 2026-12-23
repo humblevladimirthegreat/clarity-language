@@ -173,16 +173,14 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
   "src/grammar/index.ts": { names: ["GRAMMAR_FILES"] },
   "src/grammar/expand.ts": { names: ["expandFiles"] },
   "src/grammar/types.ts": { typeOnly: true },
-  // A word ending named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
-  "src/parse/ending-jobs.ts": { names: ["ENDING", "endingCode", "endingText", "isEnding"] },
-  // A join series named by its job, and its code letters for a word built in codes (grammar-tables.md#code-table).
-  "src/parse/series-jobs.ts": { names: ["SERIES", "seriesCode", "seriesText", "isSeries"], typeNames: ["Series"] },
-  // A closed word, overlay sense, pronoun or hook named by its set's job, and its code letters (grammar-tables.md#code-table).
-  "src/parse/set-jobs.ts": { names: ["isMemberJob", "memberText", "memberOfCode"], typeNames: ["MemberJob"] },
+  // A role, an ending and a join series named by its job (grammar-tables.md#code-table).
+  "src/grammar/jobs.generated.ts": { names: ["ROLE", "ENDING", "SERIES"] },
+  // The job types of a role, an ending and a series, and no parse-tree type.
+  "src/parse/types.ts": { names: [], typeNames: ["Ending", "Pos", "Series"] },
+  // Any set's member by its job: its code for a word built in codes, and its letters as text (grammar-tables.md#code-table).
+  "src/parse/set-jobs.ts": { names: ["firstMemberText", "isMemberJob", "memberCode", "memberJob", "memberOfCode", "memberText", "membersOfText"], typeNames: ["MemberJob"] },
   // A hook named by its column and ending, and a hook table read by them, never by a hook's letters (grammar-tables.md#code-table).
-  "src/parse/hook-members.ts": { names: ["hookColumnOfText", "hookMembersOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
-  // A word's role named by its job, and its code letters for a gloss leaf built in codes (grammar-tables.md#code-table).
-  "src/parse/role-jobs.ts": { names: ["ROLE", "roleCode", "roleText", "isRole"], typeNames: ["RoleJob"] },
+  "src/parse/hook-members.ts": { names: ["HOOK_MEMBER_SETS", "hookColumnOfText", "hookParts", "spanJobOfColumn"], typeNames: ["HookLabels"] },
   // A gloss leaf's front named by its job, written and read by these lookups, never by letters (grammar-tables.md#code-table).
   "src/parse/leaf-front.ts": {
     names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],

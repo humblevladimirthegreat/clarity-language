@@ -8,7 +8,7 @@ import { before, describe, it } from "node:test";
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { endingOfText } from "../parse/ending-jobs.js";
+import { memberOfText } from "../parse/set-jobs.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";
@@ -63,7 +63,7 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
     return (swapped = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded") });
   };
   /** The act frame the reader records for an act word: its code, as its series' job and its ending. */
-  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: endingOfText(ending) } });
+  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending) } });
   /** Each reading of a text, read and realized under `under`. */
   const realizedUnder = (text: string, under: ClassifyTables): string[] =>
     realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));

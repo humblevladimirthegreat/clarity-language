@@ -5,14 +5,13 @@
  */
 import { built, frontParts } from "../forms/built.js";
 import { Unrealized, skip } from "./gaps.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
 import { viewEnding, viewSeries, hostedUnit } from "./words.js";
 import { adjectives } from "./terms.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 
 /**

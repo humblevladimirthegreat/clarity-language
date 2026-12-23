@@ -7,9 +7,9 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { built, frontParts, part } from "../forms/built.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
-import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
-import { isSeries } from "../parse/series-jobs.js";
+import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import type { Pos } from "../parse/types.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
 import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
@@ -107,7 +107,7 @@ export const cited = (gloss: string, values: Record<string, string> | undefined)
 /** The leaf for a root, or a `noSpell` part when the gloss index has no such form. */
 export function leafOf(pos: LeafFront, root: string, ending: WordEnding, tables: ClassifyTables): string {
   const out = leaf(pos, root, ending, tables);
-  if (!out) throw new Unrealized("noSpell", `no ${frontText(pos)} form of ${root} on -${endingText(ending)}`);
+  if (!out) throw new Unrealized("noSpell", `no ${frontText(pos)} form of ${root} on -${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending)}`);
   return out;
 }
 
@@ -147,12 +147,12 @@ export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: Le
       if (term.stem.some((part) => part.length !== 1)) throw noRule("a name part of several roots");
       const roots = term.stem.map((part) => rootOf(part[0]!, tables));
       if (roots.some((root) => !root)) throw noRule("a name part with no root");
-      const named = frontLeaf(pos, `${(roots as string[]).map((root) => `${root.charAt(0).toUpperCase()}${root.slice(1)}`).join("-x-")}${endingText(ENDING.named)}`);
+      const named = frontLeaf(pos, `${(roots as string[]).map((root) => `${root.charAt(0).toUpperCase()}${root.slice(1)}`).join("-x-")}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`);
       return own === ENDING.nameInstance ? `${named}.instance` : named;
     }
     if (!term.name || term.stem.length !== 1) throw noRule("a name of several parts");
     // fallback: optional data, a name with no lexicon row glosses as the name itself (glosses.md#word-shape).
-    const named = leaf(pos, term.name, ENDING.named, tables) ?? frontLeaf(pos, `${term.name.charAt(0).toUpperCase()}${term.name.slice(1)}${endingText(ENDING.named)}`);
+    const named = leaf(pos, term.name, ENDING.named, tables) ?? frontLeaf(pos, `${term.name.charAt(0).toUpperCase()}${term.name.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`);
     return own === ENDING.nameInstance ? `${named}.instance` : named;
   }
   // A standalone join as a term (`blual`, hooked-joins.md#hooked-joins-endings) is the widest bound its series names.
@@ -247,7 +247,7 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   if (root && ending === ENDING.resume && bare) return frontLeaf(pos, `←${leafLabel(leafOf(pos, root, ENDING.concrete, tables))}`);
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
   // fallback: optional data, a name with no lexicon row glosses as the name itself (glosses.md#word-shape).
-  if (root && ending === ENDING.named && bare) return leaf(pos, root, ENDING.named, tables) ?? frontLeaf(pos, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingText(ENDING.named)}`);
+  if (root && ending === ENDING.named && bare) return leaf(pos, root, ENDING.named, tables) ?? frontLeaf(pos, `${root.charAt(0).toUpperCase()}${root.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`);
   if (root && detail.values["built"] === "lateral") return lateralWord(detail, pos, root, tables);
   // A role word on -r (roles.md#this-instance-r: `gwuzuvuvur`, *the one fighting*) is `←` and its built label, its stem
   // the event on -l, as a role compound resumed in a role is (terms-pronoun.ts).
@@ -404,7 +404,7 @@ export function adverb(detail: MeaningDetail, tables: ClassifyTables): string {
   // role, series and ending, by their fill-ask gloss.
   if (detail.values["ask"] === "fillAsk") {
     const { pos, series, ending } = detail.values;
-    const gloss = pos && isSeries(series) && ending ? fillAskGloss(built(frontParts(pos as RoleJob), viewSeries(series), viewEnding(ending)), tables) : undefined;
+    const gloss = pos && isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && ending ? fillAskGloss(built(frontParts(pos as Pos), viewSeries(series), viewEnding(ending)), tables) : undefined;
     if (gloss) return gloss;
     throw noRule(`an asked adverb ${detail.key}`);
   }
@@ -504,7 +504,7 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
   // A holder-seam bar (bars.md#bars: `thabemalazun`, `th-INTUITION-Alazun`) is its channel's word with the holder on its
   // seam, from the frame's gloss and party: the bar thing's own stem names both roots.
   const { built, gloss } = frame.values;
-  const pos = frame.values["pos"] as RoleJob | undefined;
+  const pos = frame.values["pos"] as Pos | undefined;
   if (built === "holder" && gloss && frame.party && !frame.hosted && !frame.content && !frame.inner?.length && !frame.details?.length && !term.details.length) {
     return frontLeaf(pos ?? ROLE.stance, `${gloss}-${holderLabel(frame, tables)}`);
   }
@@ -531,12 +531,12 @@ export function barLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, tables: C
  */
 function barWord(frame: MeaningFrame, term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
   const { gloss, ending, reach, answer, stanceVowel, built: how } = frame.values;
-  const pos = frame.values["pos"] as RoleJob | undefined;
-  const whose = frame.values["part"] as RoleJob | undefined;
+  const pos = frame.values["pos"] as Pos | undefined;
+  const whose = frame.values["part"] as Pos | undefined;
   if (frame.values["root"] && pos && stanceVowel) return sakeWordAlone(frame, tables);
   if (reach && whose && answer) {
     const say = seamGloss(sayWordOf(reach, whose, answer, ending), tables);
-    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${roleText(whose)}-${answer} on -${ending ?? "?"}`);
+    if (!say) throw new Unrealized("noSpell", `a say adverb bar ${reach}-${memberText("form.roleLetter", whose)}-${answer} on -${ending ?? "?"}`);
     return say;
   }
   if (!isPlainEnding(ending)) {

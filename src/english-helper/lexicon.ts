@@ -9,7 +9,7 @@
  */
 import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending, Pos } from "../parse/types.js";
 
 export const LEXICON_TIERS = ["root", "alias", "compound", "overlay"] as const;

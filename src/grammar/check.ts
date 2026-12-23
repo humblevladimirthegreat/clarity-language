@@ -19,7 +19,8 @@
 import { type ClassifyTables, classify } from "../parse/classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { parseWord } from "../parse/word.js";
-import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
+import { ENDING } from "./jobs.generated.js";
+import { memberSpelling } from "../parse/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";
@@ -569,7 +570,7 @@ function checkFields(row: ConstructionRow, add: Add): void {
   if (row.reads?.named === false && !(row.slots ?? []).some((s) => !s.endings || s.endings.some((e) => e === ENDING.named || e === ENDING.nameInstance))) {
     // default inventory: the tree's spelling, as the message shows it
     const inventory = defaultFormInventory();
-    field(`reads named false goes on a row with a slot that may end in -${endingSpelling(ENDING.named, inventory)} or -${endingSpelling(ENDING.nameInstance, inventory)}`);
+    field(`reads named false goes on a row with a slot that may end in -${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory)} or -${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.nameInstance, inventory)}`);
   }
 }
 

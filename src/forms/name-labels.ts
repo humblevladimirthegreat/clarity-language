@@ -5,19 +5,20 @@
  * gloss, a morph line or a recorded value as the traded inventory labels its names. Uses no Node API, since the site
  * bundles the parser, which reads this.
  */
-import { ENDING, endingSpelling, endingText } from "../parse/ending-jobs.js";
+import { memberSpelling, memberText } from "../parse/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS } from "../root-shape.js";
 import type { FormInventory } from "./inventory.js";
 
 /** A name's label: its root capitalized, with the inventory's `named` ending (`azozo` → `Azozon`). */
 export function nameLabel(root: string, inventory: FormInventory): string {
-  const name = `${root}${endingSpelling(ENDING.named, inventory)}`;
+  const name = `${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory)}`;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 /** The root of a name as a text writes it (`azozon` → `azozo`): the text less the inventory's `named` ending, or undefined when it does not end so. */
 export function writtenNameRoot(text: string, inventory: FormInventory): string | undefined {
-  const named = endingSpelling(ENDING.named, inventory);
+  const named = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory);
   return text.endsWith(named) ? text.slice(0, -named.length) : undefined;
 }
 
@@ -58,10 +59,10 @@ export function respellNameLabels(text: string, from: string, to: string): strin
  * a gloss written under `inventory` is read against it so.
  */
 export function codeNameLabels(text: string, inventory: FormInventory): string {
-  return respellNameLabels(text, endingSpelling(ENDING.named, inventory), endingText(ENDING.named));
+  return respellNameLabels(text, memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named));
 }
 
 /** `text`'s name labels as `inventory` writes them: from the code's spelling of `named` to `inventory`'s; the inverse of {@link codeNameLabels}. */
 export function spelledNameLabels(text: string, inventory: FormInventory): string {
-  return respellNameLabels(text, endingText(ENDING.named), endingSpelling(ENDING.named, inventory));
+  return respellNameLabels(text, memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named), memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory));
 }

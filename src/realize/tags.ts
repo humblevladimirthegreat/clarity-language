@@ -2,7 +2,7 @@
  * Tags for the realizer (tag-pronouns.md#naming-with-a-tag): a tag pronoun from the tag vowels and the ending the reader
  * records, and an assigning tag written right after the term its link names.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { MeaningLink, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 

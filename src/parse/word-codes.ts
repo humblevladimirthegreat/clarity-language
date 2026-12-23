@@ -7,12 +7,12 @@
 import { invariant } from "../assert.js";
 import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "../forms/inventory.js";
 import { asSpelling, type Code, type Spelling } from "../forms/spelling.js";
-import { ENDING, ENDING_SET, endingCode, endingOfText } from "./ending-jobs.js";
+import { memberCode, memberOfText } from "./set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
-import type { Series } from "./series-jobs.js";
 import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
-import type { Ending, LexWord, Pos } from "./types.js";
+import type { Ending, LexWord, Pos, Series } from "./types.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -108,8 +108,8 @@ export function spellCode(sets: CodeSets, code: Code, inventory: FormInventory, 
 function endingWritten(form: Spelling, inventory: FormInventory): Spelling {
   const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
   invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
-  const ending = endingCode(endingOfText(split[2]!));
-  return asSpelling(`${split[1]!}${spellCode(ENDING_SET, ending, inventory)}${split[3]!}`);
+  const ending = memberCode("parser.WORD_ENDING_CONSTRUCTIONS", memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!));
+  return asSpelling(`${split[1]!}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}${split[3]!}`);
 }
 
 /** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
@@ -183,7 +183,7 @@ export function overlayKey(pos: OverlayRole, senseForm: Spelling): string {
  * ending, which a holder's host keeps as its grade (`hostSplits`).
  */
 export function hostKey(stem: string, grade: Ending | undefined): string {
-  return overlayKey("stance", heldSpelling(stem, grade && endingCode(grade)));
+  return overlayKey("stance", heldSpelling(stem, grade && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", grade)));
 }
 
 /** A `/th/` host's own ending before its holder (`m` in `theyomazozor`), by job. */
@@ -193,7 +193,7 @@ const HOST_GRADES: readonly HostGrade[] = [ENDING.concrete, ENDING.abstract, END
 
 /** The host grade a letter inside a root spells, as the tree spells it (`HostGrade`); undefined for any other letter. */
 export function hostGradeOf(letter: string): HostGrade | undefined {
-  const job = jobOfText(ENDING_SET, letter);
+  const job = jobOfText("parser.WORD_ENDING_CONSTRUCTIONS", letter);
   return HOST_GRADES.find((grade) => grade === job);
 }
 
@@ -209,7 +209,7 @@ export function hostSplits(root: string): { host: string; grade: HostGrade; hold
 
 /** The root a stance tail's letters spell when its host is no sake (`tailLateral`, classify.ts): the stance vowel, the horizon's letter and the locus. */
 export function tailRoot(stance: string, horizon: Ending, locus: string): string {
-  return `${stance}${codeText(endingCode(horizon))}${locus}`;
+  return `${stance}${codeText(memberCode("parser.WORD_ENDING_CONSTRUCTIONS", horizon))}${locus}`;
 }
 
 /**
@@ -243,7 +243,7 @@ export function codeOfText(sets: CodeSets, text: string): Code | undefined {
 export function senseParts(set: CodeSetName, job: string): { stem: string; ending: Ending } {
   const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(codeOfJob(set, job)));
   invariant(split, () => `an overlay's sense form is a stem and a one-letter ending: ${set} ${job}`);
-  return { stem: split[1]!, ending: endingOfText(split[2]!) };
+  return { stem: split[1]!, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!) };
 }
 
 /** An overlay row's sense form as its stem and ending ({@link senseParts}), by its job in its kind's set. */

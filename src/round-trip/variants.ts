@@ -28,7 +28,7 @@ import { corpus, isPhrase, lazyEntry, readTurn, readTurnParsed, TurnRejected, ty
 import { tripEntry, type Trip } from "./round-trip.js";
 import { memoByCache, type KeptRejection, type TripCache } from "./trip-cache.js";
 import { frontText, HOSTED } from "../parse/leaf-front.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 /** The most variants kept per doc example, so the variant run stays a few minutes long. */
 export const VARIANT_CAP = 6;

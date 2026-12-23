@@ -17,9 +17,7 @@ import { only } from "./translate-holder.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 export type ClimateWrap = Extract<Wrap, { kind: "climate" }>;
 

@@ -24,9 +24,8 @@ import { type NumberMarkerJob, writtenMarkerJob } from "./number-marker.js";
 import type { MemberJob } from "./set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;

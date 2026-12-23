@@ -5,8 +5,9 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { hookMembersOfText } from "./hook-members.js";
-import { ROLE } from "./role-jobs.js";
+import { membersOfText } from "./set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { HOOK_MEMBER_SETS } from "./hook-members.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;
@@ -23,13 +24,13 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   });
 
   it("a hook with no row for its job throws", () => {
-    assert.throws(() => hookLabel(hookMembersOfText("al"), { hookJob: "span" }), /no range hook gloss label for "al"/);
-    assert.throws(() => hookLabel(hookMembersOfText("oel"), { hookJob: "bogus" as never }), /hook job/);
+    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, "al"), { hookJob: "span" }), /no range hook gloss label for "al"/);
+    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, "oel"), { hookJob: "bogus" as never }), /hook job/);
     assert.throws(() => hookedJoinHookLabel(undefined, ROLE.subject), /hooked-join hook/);
   });
 
   it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {
-    assert.equal(hookLabel(hookMembersOfText("aor"), {}), "with.it");
+    assert.equal(hookLabel(membersOfText(HOOK_MEMBER_SETS, "aor"), {}), "with.it");
   });
 
   it("a role front with an unknown reach or part throws", () => {
@@ -60,7 +61,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => xPieces(x({ xFamily: "sake", leftRoots: [] }, { reading: "sake" }), tables), /no host root/);
     assert.throws(() => xPieces(x({ xFamily: "numeric" }), tables), /no number stem/);
     assert.throws(() => xPieces(x({ xFamily: "holder", leftRoots: ["qqqq"], rightRoots: [ROOT] }), tables), /no holder overlay row/);
-    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: hookMembersOfText("oel") } }), tables), /xPieces on a hook word/);
+    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "oel") } }), tables), /xPieces on a hook word/);
   });
 
   it("a root with no lexicon row is an unknown word, and a row with no English throws", () => {

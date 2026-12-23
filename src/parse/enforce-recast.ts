@@ -2,7 +2,7 @@
 import type { ClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import type { AnaphorBind } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "./types.js";
 
 const NOUN_LETTERS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun]);

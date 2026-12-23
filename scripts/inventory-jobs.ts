@@ -14,9 +14,9 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords, type ClosedWordRow } from "../src/closed-words.ts";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.ts";
-import { hookMembersOfText } from "../src/parse/hook-members.js";
+import { memberOfText, membersOfText } from "../src/parse/set-jobs.js";
+import { HOOK_MEMBER_SETS } from "../src/parse/hook-members.js";
 import { hookLabel } from "../src/parse/morph-gloss-labels.js";
-import { roleOfText } from "../src/parse/role-jobs.js";
 import { readData } from "../src/repo-paths.ts";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The generated file, from the repo root. */
@@ -52,7 +52,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
     claim(joinJob, row.senseForm, row.job, "join-relation sense form");
     claim(joinSense, row.job, row.senseForm, "join-relation job");
     const glosses = joinGloss.get(row.job) ?? new Map<string, string>();
-    claim(glosses, roleOfText(row.pos), row.gloss, `join-relation ${row.job} on`);
+    claim(glosses, memberOfText("form.roleLetter", row.pos), row.gloss, `join-relation ${row.job} on`);
     joinGloss.set(row.job, glosses);
   }
   const str = (v: string): string => JSON.stringify(v);
@@ -67,7 +67,7 @@ export function renderInventoryJobs(closed: readonly ClosedWordRow[], overlays: 
     `export const HOOK_JOB_FORMS = ${objectLiteral([...hookForm], str)} as const;`,
     "",
     "/** A discourse hook job's gloss line: its form, glossed as a discourse hook (`add` → `additionally`). What the realizer writes for the job. */",
-    `export const HOOK_JOB_GLOSSES = ${objectLiteral([...hookForm].map(([job, form]) => [job, hookLabel(hookMembersOfText(form), { hookJob: "discourse" })] as [string, string]), str)} as const;`,
+    `export const HOOK_JOB_GLOSSES = ${objectLiteral([...hookForm].map(([job, form]) => [job, hookLabel(membersOfText(HOOK_MEMBER_SETS, form), { hookJob: "discourse" })] as [string, string]), str)} as const;`,
     "",
     "/** A join-relation's job by its sense form (lexicon-overlays.csv, kind `join_relation`; one job for `/ɡ/` and `/h/`). */",
     `export const JOIN_RELATION_JOBS = ${objectLiteral([...joinJob], str)} as const;`,

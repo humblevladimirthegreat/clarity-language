@@ -36,9 +36,8 @@ import type {
 } from "./types.js";
 import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
-import { ENDING } from "./ending-jobs.js";
-import { SERIES, seriesIn } from "./series-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberIn } from "./set-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -433,7 +432,7 @@ function buildNpPackage(cst: CstNode): NpPackage {
 function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
   const { family } = item.word;
-  return series !== undefined && seriesIn("parser.RANK_SERIES", series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
+  return series !== undefined && isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
 }
 
 function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables: ClassifyTables): CoordShared[] {

@@ -16,8 +16,7 @@
  * On an adjective of a role's noun (`zodozel wruwul gonumul vowurol.`) the word stays in the adjective's detail and
  * denies nothing of anyone else; `match()` keeps it from answering a question about the plain adjective.
  */
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { plainView } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";

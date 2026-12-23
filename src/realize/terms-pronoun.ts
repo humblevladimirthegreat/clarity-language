@@ -2,7 +2,7 @@
  * Pronouns as role terms (pronouns.md): the `TERM_REALIZERS` entry for the `pronoun` kind, with its head word's
  * helpers: the generic and topic pronouns, tag pronouns, resumes, role pointers and role compounds.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { builtLeaf, ROLE_PART, ROLE_REACH } from "./built.js";
@@ -16,7 +16,6 @@ import { unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } fr
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, leafLabel, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 

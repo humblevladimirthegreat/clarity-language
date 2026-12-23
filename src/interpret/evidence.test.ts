@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
-import { endingText } from "../parse/ending-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { evidenceOf, type Evidence } from "./evidence.js";
 import { framePath, readingTree } from "./match.js";
@@ -30,7 +30,7 @@ function evidence(text: string, index = 0): Evidence[] {
 
 /** One evidence entry in short: channel, strength, source, numbers, whose, holder, seam and carried marks. */
 function brief(e: Evidence): string {
-  const parts = [e.channel ?? "-", e.strength ? endingText(e.strength as Ending) : "-"];
+  const parts = [e.channel ?? "-", e.strength ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", e.strength as Ending) : "-"];
   if (e.source) parts.push(`source=${nameOf(e.source)}`);
   if (e.hand) parts.push(`hand=${e.hand}`);
   if (e.sourceNumber) parts.push(`sourceNumber=${e.sourceNumber}`);

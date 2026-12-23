@@ -5,9 +5,9 @@ import { describe, it } from "node:test";
 import type { BindCondition, ConstructionRow, Slot } from "../grammar/types.js";
 import { ConstructionError } from "./enforce.js";
 import { enforceBindRow, readBindRow } from "./enforce-bind-rows.js";
-import { endingOfText } from "./ending-jobs.js";
+import { memberOfText } from "./set-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import type { AnaphorBind, AnaphorKind } from "./types.js";
-import { ROLE } from "./role-jobs.js";
 const raised = (run: () => void): string | undefined => {
   try {
     run();
@@ -19,7 +19,7 @@ const raised = (run: () => void): string | undefined => {
 };
 
 /** A word as resolve hands it over: a tag, a pointer, a resume. */
-const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: endingOfText(ending), family: { kind: "tag", vowels } }) as never;
+const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "tag", vowels } }) as never;
 const zwal = tag("zwal", "l", ["a"]);
 const zwar = tag("zwar", "r", ["a"]);
 const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "o" } } as never;

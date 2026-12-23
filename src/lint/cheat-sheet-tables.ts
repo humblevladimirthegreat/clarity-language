@@ -1,6 +1,7 @@
 // Pipe-table parsing shared by the cheat sheet lint (scripts/lint-cheat-sheets.ts) and the
 // Claritish editor data (src/claritish-editor/data.ts), which reads its forms from the sheet.
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /** Code spans in `text`, without the backticks. */
 export function spans(text: string): string[] {
@@ -68,6 +69,6 @@ export function cells(line: string): string[] {
 
 /** A span with its `-l` / `-m` / `-r` ending swapped for each of the three; other spans as they are. */
 export const swapEnding = (span: string): string[] => {
-  const swaps = [ENDING.concrete, ENDING.abstract, ENDING.resume].map(endingText);
+  const swaps = [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending));
   return swaps.some((e) => span.endsWith(e)) ? swaps.map((e) => span.slice(0, -1) + e) : [span];
 };

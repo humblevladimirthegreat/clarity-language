@@ -25,8 +25,7 @@ import {
   type WordReplacement,
 } from "./rewrite.js";
 import { posPrefix } from "../parse/written-forms.js";
-import { endingText } from "../parse/ending-jobs.js";
-import { roleText } from "../parse/role-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
 
 /** One `--insert-before` / `--insert-after` flag: `text` goes next to the hit's term `index` (1-based). */
 export type IndexedText = { index: number; text: string };
@@ -106,13 +105,13 @@ function templateValue(name: string, item: FoundWord, raw: string, maps: FieldMa
       return roots.length === 0 ? lacks : { problem: `--replace: the word has ${roots.length} roots, {root} names one` };
     }
     case "pos":
-      return word.pos ? { value: roleText(word.pos) } : lacks;
+      return word.pos ? { value: memberText("form.roleLetter", word.pos) } : lacks;
     case "stem": {
       const prefix = posPrefix(word);
       return prefix && raw.startsWith(prefix) ? { value: raw.slice(prefix.length) } : lacks;
     }
     case "ending":
-      return word.ending ? { value: endingText(word.ending) } : lacks;
+      return word.ending ? { value: memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) } : lacks;
   }
   if (!MAP_FIELD_SET.has(name)) return { problem: `--replace: unknown name {${name}}` };
   const field = name as MapField;

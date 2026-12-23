@@ -16,7 +16,7 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
 import type { Clause, IslandUnit, LexWord, NpLevel, Unit, VpCoord } from "./types.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 function isNp(unit: Unit | undefined, level: NpLevel): boolean {
   return unit?.kind === "np" && unit.coord.level === level;

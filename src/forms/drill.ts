@@ -13,7 +13,8 @@ import { parseOverlayCsv, parsePublishedCsv, type OverlayRow } from "../lexicon-
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { memberText } from "../parse/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { scanWordTokens } from "../parse/span-scan.js";
@@ -42,7 +43,6 @@ import {
 import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
 import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
-import { roleText } from "../parse/role-jobs.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -166,7 +166,7 @@ export function forward(value: string, text: string, trade: ReadonlyMap<string, 
   const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
   const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
   const runs = new RegExp([...escaped, letters].join("|"), "g");
-  const named = endingText(ENDING.named);
+  const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
   const tradedNamed = to.slots.ending?.get(named) ?? named;
   const respell = (part: string) => respellNameLabels(part.replace(runs, (run) => words.get(run) ?? run), named, tradedNamed);
   return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
@@ -301,7 +301,7 @@ function contentWordSet(set: string): boolean {
       jobs.every((job) => spellingRoot(inventory, set, job).set === set) &&
       Object.values(byJob).every((form) => {
         const word = tryParseWord(form);
-        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(roleText(word.pos));
+        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(memberText("form.roleLetter", word.pos));
       });
     contentWordSets.set(set, known);
   }

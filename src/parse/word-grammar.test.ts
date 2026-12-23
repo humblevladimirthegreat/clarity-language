@@ -10,7 +10,7 @@ import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js"
 import { createClassifyTablesFromRows } from "./classify.js";
 import { wordParserFor } from "./word-grammar.js";
 import { DEFAULT_WORD_PARSER, parseWord } from "./word.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const base = defaultFormInventory();

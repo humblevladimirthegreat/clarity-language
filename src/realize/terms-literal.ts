@@ -3,7 +3,8 @@
  * role (`d@[onuren alazun]`, `d<kimchi>`), and the span label every span word's gloss starts with, from the marks the
  * reader copies into its `values` (`bracket`, `marks`, `close`, `payload`).
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import type { Pos } from "../parse/types.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { glossToAgeben, seriesGlossIndex, writtenGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
@@ -13,7 +14,6 @@ import { isSpellMiss } from "./gaps.js";
 import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames } from "./terms.js";
 import type { Ending } from "./words.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
@@ -90,7 +90,7 @@ export function literalRoleWord(term: Extract<MeaningTerm, { kind: "literal" }>,
   const [mention, ...more] = details;
   if (more.length || (mention && !isMention(mention))) throw noRule("a literal with a word on it");
   const values: Record<string, string> = { ...(term.values ?? {}), payload: term.payload };
-  const under = values["pos"] as RoleJob | undefined;
+  const under = values["pos"] as Pos | undefined;
   if (under !== undefined && under !== pos) throw noRule(`a literal under /${frontText(under)}/ in a /${frontText(pos)}/ role`);
   const span = term.content?.length ? citeGloss(pos, term.content, (reading) => claimGloss(reading, tables), values) : payloadGloss(pos, values, tables);
   return mention ? `[${frontLeaf(LEFT_BOUND, mention.values["gloss"]!)} | ${span}]` : span;

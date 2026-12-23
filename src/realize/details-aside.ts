@@ -8,7 +8,9 @@ import { bracketInside } from "./brackets.js";
 import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE, type RoleJob, roleText } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
+import type { Pos } from "../parse/types.js";
 import { frontLeaf } from "../parse/leaf-front.js";
 
 /** Where an aside on `pos` goes among the placed details: on `/th/` or `/h/`, where its row (`spanSlot.aside`) places it. */
@@ -34,8 +36,8 @@ export function asideDetail(detail: MeaningDetail, out: PlacedDetails, context: 
   const place = placeOf(pos, out);
   if (!place) return false;
   const [content, ...rest] = detail.content ?? [];
-  if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${roleText(pos as RoleJob)}/ with no one sentence`);
-  place.push(frontLeaf(pos as RoleJob, `ASIDE[${labeled(context.clause(content))}]`));
+  if (!content || rest.length || !context.clause) throw new Unrealized("noRule", `an aside on /${memberText("form.roleLetter", pos as Pos)}/ with no one sentence`);
+  place.push(frontLeaf(pos as Pos, `ASIDE[${labeled(context.clause(content))}]`));
   return true;
 }
 

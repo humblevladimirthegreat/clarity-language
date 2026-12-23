@@ -7,11 +7,12 @@
  * bundles the glosser.
  */
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { ROLE, roleSpelling, type RoleJob } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import { memberSpelling } from "./set-jobs.js";
 import type { Pos } from "./types.js";
 
 /** A leaf's front, by its job: a role, a left-bound adjective (left-bound-adjectives.md), or a hosted extra noun (clause.md#extra-nouns). */
-export type LeafFront = RoleJob | "leftBound" | "hosted";
+export type LeafFront = Pos | "leftBound" | "hosted";
 
 /** The front of a left-bound adjective (`gl-`). */
 export const LEFT_BOUND = "leftBound";
@@ -19,7 +20,7 @@ export const LEFT_BOUND = "leftBound";
 export const HOSTED = "hosted";
 
 /** The roles alone, no bound front. */
-export const ROLE_FRONTS: readonly RoleJob[] = Object.values(ROLE);
+export const ROLE_FRONTS: readonly Pos[] = Object.values(ROLE);
 /** The fronts a name takes: every one but a hosted `bl` (proper-names.md). */
 export const NAME_FRONTS: readonly Exclude<LeafFront, "hosted">[] = [...ROLE_FRONTS, LEFT_BOUND];
 /** Every front, the two-letter bound ones among them. */
@@ -27,9 +28,9 @@ export const LEAF_FRONTS: readonly LeafFront[] = [...NAME_FRONTS, HOSTED];
 
 /** A word's front as `inventory` writes it: its role letter, then `l` when it is bound. */
 export function frontSpelling(front: LeafFront, inventory: FormInventory): string {
-  if (front === LEFT_BOUND) return `${roleSpelling(ROLE.adjective, inventory)}l`;
-  if (front === HOSTED) return `${roleSpelling(ROLE.extraNoun, inventory)}l`;
-  return roleSpelling(front, inventory);
+  if (front === LEFT_BOUND) return `${memberSpelling("form.roleLetter", ROLE.adjective, inventory)}l`;
+  if (front === HOSTED) return `${memberSpelling("form.roleLetter", ROLE.extraNoun, inventory)}l`;
+  return memberSpelling("form.roleLetter", front, inventory);
 }
 
 let texts: ReadonlyMap<LeafFront, string> | undefined;

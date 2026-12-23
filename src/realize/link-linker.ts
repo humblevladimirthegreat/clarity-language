@@ -8,7 +8,8 @@
  */
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
@@ -16,7 +17,6 @@ import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
 import { payloadGloss } from "./terms-literal.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontLeaf, leafLabel } from "../parse/leaf-front.js";
 
 /**
@@ -28,7 +28,7 @@ import { frontLeaf, leafLabel } from "../parse/leaf-front.js";
 export function topicLeaf(values: Record<string, string>, tables: ClassifyTables): string {
   const { root, ending, built } = values;
   if (!root || !ending) throw noRule("a topic word with no root or ending");
-  const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${endingText(ENDING.named)}`);
+  const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`);
   let head: string;
   if (ending === ENDING.resume) {
     if (built) throw noRule("a built topic word on -r");

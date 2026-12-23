@@ -7,7 +7,7 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { HOSTED } from "../parse/leaf-front.js";
 
 const inner = { id: "r2" } as unknown as MeaningReading;

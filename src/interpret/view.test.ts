@@ -7,7 +7,7 @@ import { ask } from "./ask.js";
 import { buildLog, readQuestion, type Turn } from "./log.js";
 import { framePath, readingTree } from "./match.js";
 import { readText } from "./read.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { accessShapes } from "./view-told.js";
 import { askView, nameKey, partyEvidence, view, type Access, type PartyEvidence, type View } from "./view.js";
 import { loadDefaultTables } from "../parse/default-tables.js";

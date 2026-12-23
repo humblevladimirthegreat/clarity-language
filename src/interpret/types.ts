@@ -7,7 +7,7 @@ import type { AnaphorBind, AnswerRecord, Clause, LexWord, NumberStem, SharedReco
 
 export type { FrameFamily, PairKind };
 
-/** A role a claim holds a term in: the noun roles' jobs in `form.roleLetter` (`src/parse/role-jobs.ts`). */
+/** A role a claim holds a term in: the noun roles' jobs in `form.roleLetter` (`ROLE`). */
 export type ClaimRole = Extract<Pos, "subject" | "object" | "extraNoun">;
 
 /** `<text>:<utterance>.<body>` plus a clause path: `/m<i>` a clause-join member, `/d` a dependent, `/i<at>` an island, `/q<at>.<i>` a quote's reading. */

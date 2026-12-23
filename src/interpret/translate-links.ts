@@ -20,9 +20,9 @@ import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody,
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
-import { extraNounMembers, extraNounText, hookMemberOfParts, hookParts } from "../parse/hook-members.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
+import { extraNounMembers, hookMemberOfParts, hookParts } from "../parse/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
 
@@ -118,7 +118,7 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     const ending = resumed === own ? ENDING.concrete : hookParts(resumed.family.members).ending;
     const job = hookMemberOfParts("extraNoun", { column: hookParts(own.family.members).column, ending });
     invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
-    return [{ ...l.resumed, words: [{ ...writtenAs(resumed, extraNounText(job)), family: { kind: "hook", members: extraNounMembers(job) } }], details: undefined, frames: undefined }];
+    return [{ ...l.resumed, words: [{ ...writtenAs(resumed, memberText("parser.HOOK_EXTRA_NOUN", job)), family: { kind: "hook", members: extraNounMembers(job) } }], details: undefined, frames: undefined }];
   });
 }
 

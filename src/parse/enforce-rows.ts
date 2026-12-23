@@ -16,9 +16,9 @@ import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
 import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
 import { likelihoodOutOfRange } from "./number-body.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { memberSpelling } from "./set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ROLE, roleSpelling } from "./role-jobs.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
 type WordPredicate = (word: LexWord, tables: ClassifyTables) => boolean;
@@ -576,7 +576,7 @@ export function unitRole(unit: Unit): Pos | undefined {
 }
 
 /** The roles a count's error names, as the page spells them (`z + d`). */
-const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => roleSpelling(role, defaultFormInventory())).join(" + "); // default inventory: the tree's spelling, as the error shows it
+const spellRoles = (roles: readonly Pos[]): string => roles.map((role) => memberSpelling("form.roleLetter", role, defaultFormInventory())).join(" + "); // default inventory: the tree's spelling, as the error shows it
 
 /**
  * What a counted scope's error names: the island's edges, and the roles it holds when a distinctRoles count finds more

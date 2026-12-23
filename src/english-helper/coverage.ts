@@ -15,7 +15,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
 import type { MorphWordFamily, ParseResult } from "../parse/types.js";
 import type { Analysis, Suggestion } from "./analyze.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 export type Coverage = "word" | "pattern" | "missing";
 

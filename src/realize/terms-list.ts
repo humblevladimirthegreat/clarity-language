@@ -2,7 +2,7 @@
  * Lists as role terms (joins.md#and-lists-a): the `TERM_REALIZERS` entry for the `list` kind, and the writers a
  * list's members and shared words are written with (lists.ts).
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
 import { termEntry } from "./entries.js";
@@ -18,7 +18,6 @@ import type { Ending } from "./words.js";
 import { isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import type { HostedWriters } from "./frames.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";

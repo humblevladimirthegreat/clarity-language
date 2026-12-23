@@ -16,7 +16,7 @@ const context = (): DetailContext => ({
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { rangeDetail } from "./details-range.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf } from "../parse/leaf-front.js";
 
 describe("rangeDetail", () => {

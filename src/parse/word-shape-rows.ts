@@ -6,7 +6,7 @@ import { citesOf, decisionAnchor, expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, RowStatus, WordShape } from "../grammar/types.js";
 import { wordShapeMatches } from "./word-shape.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** The reservation row a failed word's shape matches: what a reader is told in place of *not a word*. */
 export type WordShapeHit = {

@@ -2,7 +2,8 @@
 // the practice check) and words that look like a drop-in but are not one (near misses). Matching
 // is against the forms the editor's flows produce, never against the parser. Pure and browser-safe.
 import { defaultFormInventory } from "../forms/inventory.js";
-import { ENDING, endingSpelling } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import { memberSpelling } from "../parse/set-jobs.js";
 import type { Span } from "./match.js";
 
 export type FoundDropIn = Span & {
@@ -144,7 +145,7 @@ function closest(word: string, forms: FormIndex): string[] {
 /** The endings a suffix is mistakenly given (`sing-xol`), as the tree spells them: concrete, abstract, resume. */
 function suffixEndings(): string[] {
   // default inventory: the tree's spelling, as the writer types it
-  return [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => endingSpelling(ending, defaultFormInventory()));
+  return [ENDING.concrete, ENDING.abstract, ENDING.resume].map((ending) => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, defaultFormInventory()));
 }
 
 /**

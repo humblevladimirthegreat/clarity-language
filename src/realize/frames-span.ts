@@ -11,7 +11,7 @@ import { markCite } from "./terms-quote.js";
 import { payloadGloss } from "./terms-literal.js";
 import { wordsAt } from "./frames-occasion.js";
 import { preferOf } from "./rows.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const missing = (detail: string): Unrealized => new Unrealized("missingValue", detail);
 

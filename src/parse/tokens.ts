@@ -10,8 +10,7 @@ import { writtenLength } from "../forms/word-reads.js";
 import type { LexWord, Pos, PunctKind } from "./types.js";
 import { isAsOfOverlay, isClauseAdverb, isStandIn, STAND_IN_SERIES } from "./classify.js";
 import { isTopicCompound } from "./linkers.js";
-import { ENDING } from "./ending-jobs.js";
-import { ROLE } from "./role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** Non-word surface atoms peeled before Peggy. */
 export type SurfaceAtom =

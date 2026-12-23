@@ -4,12 +4,10 @@ import { type HookJob } from "./hook-jobs.js";
 import { jobOfCodeIn } from "../forms/inventory.js";
 import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
-import { type Ending, type LexWord, type NumberGroup, type Pos, type RolePart, type SayPart } from "./types.js";
-import { ENDING, isEnding } from "./ending-jobs.js";
-import { SERIES, type Series, isSeries, seriesCode } from "./series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import type { Ending, LexWord, NumberGroup, Pos, RolePart, SayPart, Series } from "./types.js";
 import { frontLeaf } from "./leaf-front.js";
-import { ROLE } from "./role-jobs.js";
-import type { MemberJob } from "./set-jobs.js";
+import { isMemberJob, memberCode, type MemberJob } from "./set-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {
@@ -52,7 +50,7 @@ export const NUMBER_BLANK: Record<string, { ask: string; some: string }> = {
  */
 export function numberEndingSuffix(ending: string): string {
   if (ending === ENDING.concrete) return "";
-  return labelOf(NUMBER_MARK_SUFFIX, isEnding(ending) ? SPELLED_ENDING_MARK[ending] : undefined, "number ending");
+  return labelOf(NUMBER_MARK_SUFFIX, isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? SPELLED_ENDING_MARK[ending] : undefined, "number ending");
 }
 
 /**
@@ -100,7 +98,7 @@ export const JOIN_JOB_STANDALONE_GLOSS: Readonly<Record<string, string>> = {
 
 /** A series' standalone reading, or undefined for a series with none. */
 export function standaloneJoinGloss(series: Series): string | undefined {
-  const job = isSeries(series) ? jobOfCodeIn("parser.JOIN_JOB_STANDALONE", seriesCode(series)) : undefined;
+  const job = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) ? jobOfCodeIn("parser.JOIN_JOB_STANDALONE", memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", series)) : undefined;
   return job === undefined ? undefined : JOIN_JOB_STANDALONE_GLOSS[job];
 }
 

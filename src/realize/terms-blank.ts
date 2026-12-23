@@ -3,7 +3,7 @@
  * words under any letter.
  */
 import { built, frontParts } from "../forms/built.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { fillAskGloss } from "../parse/gloss-inverse.js";
 import { type ListStyle, hookFront } from "./lists.js";

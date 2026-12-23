@@ -71,7 +71,7 @@ import {
 } from "./tokens.js";
 import { visitResult, visitUnit } from "./ast-walk.js";
 import { actWord } from "./series.js";
-import { SERIES } from "./series-jobs.js";
+import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
@@ -80,7 +80,6 @@ import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
-import { ROLE } from "./role-jobs.js";
 
 /**
  * A sentence error that names the grammar rule it breaks: a rejection id with a row in the grammar registry, whose

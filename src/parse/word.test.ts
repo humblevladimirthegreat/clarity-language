@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { parseNumberStem, parseWord, WordParseError } from "./word.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 // Each row: a spelling and the word it parses to, less its `raw`, as the parser builds it (a stand-in's `plural` is
 // present and undefined). One row a shape the grammar tells apart.

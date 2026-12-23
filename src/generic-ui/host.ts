@@ -15,9 +15,8 @@ import { whichOneDraft } from "../interpret/reply.js";
 import { commandBeyond, commandFrames, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { invariant } from "../assert.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE, roleText } from "../parse/role-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../parse/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";
@@ -124,7 +123,7 @@ const firstMention = (t: Term | undefined): boolean => t?.kind === "thing" && !t
 /** The host's own call of a query, as the permissions check reads it: the query's call with its inputs, and the host as its doer. */
 function queryCall(fn: UiFunction, slots: Slots): Claim {
   const { verb, roles } = fn.record.calls[0]!.reading.claim;
-  return { ...(verb ? { verb } : {}), roles: Object.fromEntries(Object.entries(roles).filter(([r]) => r !== ROLE.subject && slots[roleText(r as ClaimRole) as Slot])), predicate: [], details: [] };
+  return { ...(verb ? { verb } : {}), roles: Object.fromEntries(Object.entries(roles).filter(([r]) => r !== ROLE.subject && slots[memberText("form.roleLetter", r as ClaimRole) as Slot])), predicate: [], details: [] };
 }
 
 /** The generic host over some applications, for one conversation; throws on a name that is no name word, two applications of one name, or a protocol with no adapter. */
@@ -176,7 +175,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const said = answered.get(sentence);
     const answer = said === undefined ? [] : among(new Set([said]));
     if (answer.length) return answer;
-    const given = (slot: Slot): Term | undefined => (slot === "place" ? firstPlace(claim)?.hosted : CLAIM_ROLES.flatMap((r) => (roleText(r) === slot ? (claim.roles[r] ?? []) : []))[0]);
+    const given = (slot: Slot): Term | undefined => (slot === "place" ? firstPlace(claim)?.hosted : CLAIM_ROLES.flatMap((r) => (memberText("form.roleLetter", r) === slot ? (claim.roles[r] ?? []) : []))[0]);
     let left = telling(all, (fn) => partsBeyond(fn, clause).length === 0 && requiredSlots(fn).every(given));
     left = telling(left, (fn) => fn.record.roles.every((role) => slotOf(role) === "z" || kindFits(role, given(slotOf(role)), tables)));
     left = telling(left, (fn) => (Object.entries(slots) as [Slot, readonly Entity[]][]).every(([slot, vs]) => !vs.length || vs.some((v) => takes(fn, slot, v))));
@@ -255,12 +254,12 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const { claim } = d.reading;
     const fits = functions.flatMap((fn) => queryFit(fn, claim, d.role, tables) ?? []);
     const fit = fits[0];
-    if (!fit) return no(`nothing yields ${slotName(roleText(d.role) as Slot)} of «${text}»`);
+    if (!fit) return no(`nothing yields ${slotName(memberText("form.roleLetter", d.role) as Slot)} of «${text}»`);
     for (const role of fit.inputs.values()) {
       const input = claim.roles[role]!;
       const sought = soughtBy(input, names);
       const why = describes(input, session) ? "is described too, and would need a query of its own" : "unread" in sought ? `is ${sought.unread}` : undefined;
-      if (why) return no(`${slotName(roleText(role) as Slot)} of «${text}» ${why}`);
+      if (why) return no(`${slotName(memberText("form.roleLetter", role) as Slot)} of «${text}» ${why}`);
     }
     return { type: "described", text, reading: d.reading, fits, named: new Set([...namesIn(claim, names), ...namesOn(term, names)]) };
   }
@@ -275,7 +274,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const tied = actsFor(ctx.reading, { [slotAt(ctx)]: r.entities }, ctx.session, ctx.sentence).length > 1;
     return tied ? { kind: "one", entity: { type: "open", term, values: r.entities } } : r;
   }
-  const slotAt = (ctx: ReferCtx<Entity>): Slot => (ctx.role ? (roleText(ctx.role) as Slot) : "place");
+  const slotAt = (ctx: ReferCtx<Entity>): Slot => (ctx.role ? (memberText("form.roleLetter", ctx.role) as Slot) : "place");
 
   /** What a term refers to by itself, with no query. */
   async function lookedUp(term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Value>> {
@@ -369,7 +368,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     // After a clause join, the reply reads as the last clause alone with its word put in.
     const said = clausesOf(reply);
     const clause = said[clausesOf(sentence).indexOf(reading)] ?? said.at(-1);
-    const term = clause && (slot === "place" ? firstPlace(clause.claim)?.hosted : CLAIM_ROLES.flatMap((r) => (roleText(r) === slot ? (clause.claim.roles[r] ?? []) : []))[0]);
+    const term = clause && (slot === "place" ? firstPlace(clause.claim)?.hosted : CLAIM_ROLES.flatMap((r) => (memberText("form.roleLetter", r) === slot ? (clause.claim.roles[r] ?? []) : []))[0]);
     if (!term || rootOf(clause) !== rootOf(reading) || describes(term, session)) return undefined;
     const sought = soughtBy(term, names);
     const text = "kind" in sought && sought.kind === "value" ? String(sought.value) : undefined;
@@ -395,7 +394,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const fit = queries[0]!;
     const { fn } = fit;
     const bound = await inputsBound(d.reading, fit, session);
-    for (const role of fit.inputs.values()) if (bound[role]!.kind !== "one") return { ok: false, reason: `${slotName(roleText(role) as Slot)} of «${text}»: ${bound[role]!.kind === "none" ? "no referent" : "several referents"}` };
+    for (const role of fit.inputs.values()) if (bound[role]!.kind !== "one") return { ok: false, reason: `${slotName(memberText("form.roleLetter", role) as Slot)} of «${text}»: ${bound[role]!.kind === "none" ? "no referent" : "several referents"}` };
     const slots = firstOf(inputsOf(fit, bound));
     const done = await callTool(fn, queryCall(fn, slots), slots, session, asked === "may" ? "agreed" : "host");
     if ("ok" in done) {
@@ -416,7 +415,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   }
 
   function askWhichOne(about: string, candidates: Value[], slot: Slot, action: Action<Entity>): Asking<Entity> {
-    const role = CLAIM_ROLES.find((r) => roleText(r) === (slot === "place" ? roleText(ROLE.extraNoun) : slot))!;
+    const role = CLAIM_ROLES.find((r) => memberText("form.roleLetter", r) === (slot === "place" ? memberText("form.roleLetter", ROLE.extraNoun) : slot))!;
     return { ok: false, ask: { kind: "which", about, candidates, role, pick: (reply, s) => pickFrom(candidates, slot, action, reply, s), ...whichOneDraft(role) } };
   }
 
@@ -451,7 +450,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     if (asked === "application" && picked && isValue(picked)) answered.set(sentence, picked.name!);
     if (asked === "place" && picked) step.landmark = picked;
     const found: Partial<Record<Slot, Entity>> = {};
-    for (const role of CLAIM_ROLES) if (role !== ROLE.subject && action.roles[role]) found[roleText(role) as Slot] = action.roles[role]!;
+    for (const role of CLAIM_ROLES) if (role !== ROLE.subject && action.roles[role]) found[memberText("form.roleLetter", role) as Slot] = action.roles[role]!;
     const landmark = firstPlace(reading.claim)?.hosted;
     if (landmark) {
       const before = step.landmark ?? action.place;
@@ -516,7 +515,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     for (const role of CLAIM_ROLES) {
       const term = claim.roles[role];
       if (!term || role === ROLE.subject) continue;
-      const slot = roleText(role) as Slot;
+      const slot = memberText("form.roleLetter", role) as Slot;
       const unread = slots.has(slot) ? unreadIn(term, names) : `${fn.name} takes none`;
       if (unread) out.push(`${slotName(slot)}: ${unread}`);
     }
@@ -543,7 +542,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     for (const step of stepsOf(await plan(command, session, { turn }))) {
       if (step.prohibition) continue;
       const slots: Partial<Record<Slot, readonly Entity[]>> = {};
-      for (const [role, r] of Object.entries(step.roles) as [ClaimRole, Referent<Entity>][]) if (role !== ROLE.subject) slots[roleText(role) as Slot] = entities(r);
+      for (const [role, r] of Object.entries(step.roles) as [ClaimRole, Referent<Entity>][]) if (role !== ROLE.subject) slots[memberText("form.roleLetter", role) as Slot] = entities(r);
       const landmark = firstPlace(step.reading.claim)?.hosted;
       if (landmark) slots.place = entities(step.place ?? (await refer(landmark, { reading: step.reading, sentence: command, session })));
       const acts = actsFor(step.reading, slots, session, command);
@@ -622,7 +621,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     if ("ok" in done) return done;
     const source = `${done.made.application} ${done.made.tool}`;
     if (!blank) return [{ holds: entities(bound[role]).some((v) => isValue(v) && done.values.includes(v)), source }];
-    const letter = roleText(role);
+    const letter = memberText("form.roleLetter", role);
     return done.values.map((v) => ({ holds: true, source, answers: { [letter]: answerLeaf(v, role, tables) } }));
   }
 
@@ -657,7 +656,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
         const landmark = firstPlace(act.claim)?.hosted;
         const at = place ?? (landmark ? await refer(landmark, { reading: act, session }) : undefined);
         const slots: Filled = { ...(at ? { place: entities(at) } : {}) };
-        for (const [role, r] of Object.entries(roles) as [ClaimRole, Referent<Entity>][]) if (role !== ROLE.subject) slots[roleText(role) as Slot] = entities(r);
+        for (const [role, r] of Object.entries(roles) as [ClaimRole, Referent<Entity>][]) if (role !== ROLE.subject) slots[memberText("form.roleLetter", role) as Slot] = entities(r);
         const acts = actsFor(act, slots, session, scene);
         for (const e of Object.values(slots).flat()) {
           if (e.type !== "described" || "why" in e || looked.has(e)) continue;

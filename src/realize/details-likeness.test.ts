@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { likenessDetail, relationWord } from "./details-likeness.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf } from "../parse/leaf-front.js";
 
 const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;

@@ -4,10 +4,8 @@
  */
 
 export { classifyAll, createClassifyTables } from "./classify.js";
-// A word's ending is its job; the site shows it as the tree spells it (the default inventory's spelling, its code).
-export { endingText } from "./ending-jobs.js";
-// So is a word's role (`roleText`, its letter as the tree spells it).
-export { roleText } from "./role-jobs.js";
+// A word's ending and its role are jobs; the site shows each as the tree spells it (the default inventory's spelling).
+export { memberText } from "./set-jobs.js";
 export { parseWords } from "./word.js";
 export { parseWithTables as parse, tryParseWithTables as tryParse } from "./parse-core.js";
 export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";

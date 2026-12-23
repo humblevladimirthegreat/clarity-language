@@ -8,7 +8,7 @@ import { parseWord } from "../parse/word.js";
 import { formsCorpus, formsSource } from "./corpus.js";
 import { UnspelledWord, wordParts } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { asSpelling } from "./spelling.js";
 
 /** A word's parts as `slot:letters`, a hook written short with its value in brackets. */

@@ -2,9 +2,8 @@
  * The bare clause: roles, verb, predicate and plain adverbs in the default
  * order of clause.md, the statement act left out, and a first-mention noun's new-member frame written by its noun.
  */
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { SERIES } from "../parse/series-jobs.js";
 import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { adverb, landmarkOf, marked, ownFrames, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
@@ -30,7 +29,6 @@ import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 import { movedBodies, type FilledPosition } from "./placement.js";
-import { ROLE } from "../parse/role-jobs.js";
 import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 

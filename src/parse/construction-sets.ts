@@ -4,7 +4,7 @@
  * force vowels) lists the table's spellings, and its row ids take each member's job (`join.rankMore`, `standIn.that`).
  */
 import { formsOf } from "../forms/tables.js";
-import type { Series } from "./series-jobs.js";
+import type { Series } from "./types.js";
 import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { JOIN_SERIES_CONSTRUCTIONS_FORMS } from "../grammar/forms/join-series-constructions.js";

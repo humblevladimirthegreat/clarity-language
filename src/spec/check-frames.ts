@@ -11,8 +11,7 @@
  */
 import type { MeaningFrame } from "../realize/meaning.js";
 import type { Check, CheckName, Finding, SpecRecord } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** Every frame of the record's readings, those inside a frame's `inner` frames or `content` readings included. */
 function* framesOf(record: SpecRecord): Generator<MeaningFrame> {

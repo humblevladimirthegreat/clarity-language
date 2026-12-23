@@ -16,7 +16,7 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import type { Ctx } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { ENDING } from "../parse/ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** The claims row 78 derives from a claim with a `reciprocal` detail, or undefined when it derives none. */
 export function reciprocalOf(claim: Claim): Claim[] | undefined {

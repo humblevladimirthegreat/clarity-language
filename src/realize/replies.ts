@@ -5,7 +5,7 @@
  */
 import { carriedParts, claimTerms, type MeaningDetail, type MeaningFrame, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { preferOf } from "./rows.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { SERIES } from "../grammar/jobs.generated.js";
 
 /** Whether a reply leaves out the parts it carries from the sentence before: its row's `implied` is `carried`. */
 function carriedImplied(): boolean {

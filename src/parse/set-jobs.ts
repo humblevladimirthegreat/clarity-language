@@ -1,149 +1,20 @@
 /**
- * The closed-word, overlay-sense, pronoun and hook sets by job (grammar-tables.md#code-table): a member of one is named
- * by its job (`closed.turn` `question`, `overlay.evidential` `clues`) through these lookups, never by the letters an
- * inventory spells it with, so a trade of the set's form table moves spellings and no reading. One lookup serves every
- * set of `MemberJobs`, typed by the set's job union, so a test against letters does not compile. The ending set
- * (ending-jobs.ts) and the join series (series-jobs.ts) have lookups of their own. Uses no Node API, since the site
- * bundles the parser.
+ * Every spelling set by job (grammar-tables.md#code-table): a member of one is named by its set and job (`closed.turn`
+ * `question`, `form.roleLetter` `subject`) through these lookups, never by the letters an inventory spells it with, so
+ * a trade of the set's form table moves spellings and no reading. One family serves every set, typed by the set's job
+ * union (`SetJobs`), so a test against letters does not compile, and a new set adds no lookup of its own. A lookup ending in `In` gives
+ * undefined on a miss where its plain one throws. `membersOf…` and `firstMember…` do the same for a word that can be a
+ * member of several sets at once (a hook word, hook-members.ts). Uses no Node API, since the site bundles the parser.
  */
-import { codeOfJob, codesByJob, codeText, formOfJob, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "../forms/inventory.js";
+import { codeOfJob, codesByJob, codesIn, codeText, formOfJob, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "../forms/inventory.js";
 import type { Code, CodeText, Spelling } from "../forms/spelling.js";
-import type {
-  ClosedDiscourseHookJob,
-  ClosedPointBackHookJob,
-  ClosedPolarJob,
-  ClosedPronounJob,
-  ClosedStanceJob,
-  ClosedTurnJob,
-  OverlayAbilityJob,
-  OverlayAttemptJob,
-  OverlayCauseJob,
-  OverlayClauseHingeJob,
-  OverlayDecisionJob,
-  OverlayEvidentialJob,
-  OverlayExchangeJob,
-  OverlayFormerClimateJob,
-  OverlayIdentityJob,
-  OverlayJoinRelationJob,
-  OverlayLikenessJob,
-  OverlayListVerbJob,
-  OverlayLocativeJob,
-  OverlayMayJob,
-  OverlayMentionJob,
-  OverlayMirativeJob,
-  OverlayNotionalJob,
-  OverlayOfRelationJob,
-  OverlayPairingJob,
-  OverlayPhasalJob,
-  OverlayPlanJob,
-  OverlayProxyJob,
-  OverlayResidueJob,
-  OverlaySakeJob,
-  OverlayStimulusJob,
-  OverlayUnpickedJob,
-  OverlayWantJob,
-  ParserExtraNounHooksJob,
-  ParserHookExtraNounJob,
-  ParserLiveChannelsJob,
-  ParserMemoryChannelsJob,
-  ParserPointBackHooksJob,
-  ParserRangeMemberConstructionsJob,
-  ParserTimeHooksJob,
-} from "../grammar/sets.generated.js";
+import type { SetJobs } from "../grammar/jobs.generated.js";
 
-/** Each set read by job through these lookups, and its members' jobs. */
-export type MemberJobs = {
-  "closed.turn": ClosedTurnJob;
-  "closed.stance": ClosedStanceJob;
-  "closed.polar": ClosedPolarJob;
-  "overlay.ability": OverlayAbilityJob;
-  "overlay.attempt": OverlayAttemptJob;
-  "overlay.cause": OverlayCauseJob;
-  "overlay.clauseHinge": OverlayClauseHingeJob;
-  "overlay.decision": OverlayDecisionJob;
-  "overlay.evidential": OverlayEvidentialJob;
-  "overlay.exchange": OverlayExchangeJob;
-  "overlay.formerClimate": OverlayFormerClimateJob;
-  "overlay.identity": OverlayIdentityJob;
-  "overlay.joinRelation": OverlayJoinRelationJob;
-  "overlay.likeness": OverlayLikenessJob;
-  "overlay.listVerb": OverlayListVerbJob;
-  "overlay.locative": OverlayLocativeJob;
-  "overlay.may": OverlayMayJob;
-  "overlay.mention": OverlayMentionJob;
-  "overlay.mirative": OverlayMirativeJob;
-  "overlay.notional": OverlayNotionalJob;
-  "overlay.ofRelation": OverlayOfRelationJob;
-  "overlay.pairing": OverlayPairingJob;
-  "overlay.phasal": OverlayPhasalJob;
-  "overlay.plan": OverlayPlanJob;
-  "overlay.proxy": OverlayProxyJob;
-  "overlay.residue": OverlayResidueJob;
-  "overlay.sake": OverlaySakeJob;
-  "overlay.stimulus": OverlayStimulusJob;
-  "overlay.unpicked": OverlayUnpickedJob;
-  "overlay.want": OverlayWantJob;
-  "parser.LIVE_CHANNELS": ParserLiveChannelsJob;
-  "parser.MEMORY_CHANNELS": ParserMemoryChannelsJob;
-  "closed.pronoun": ClosedPronounJob;
-  "closed.discourseHook": ClosedDiscourseHookJob;
-  "closed.pointBackHook": ClosedPointBackHookJob;
-  "parser.HOOK_EXTRA_NOUN": ParserHookExtraNounJob;
-  "parser.RANGE_MEMBER_CONSTRUCTIONS": ParserRangeMemberConstructionsJob;
-  "parser.POINT_BACK_HOOKS": ParserPointBackHooksJob;
-  "parser.TIME_HOOKS": ParserTimeHooksJob;
-  "parser.EXTRA_NOUN_HOOKS": ParserExtraNounHooksJob;
-};
-
-/** A set read by job through these lookups. */
-export type JobSet = keyof MemberJobs;
+/** A spelling set, read by job through these lookups. */
+export type JobSet = keyof SetJobs;
 
 /** A member of `S`, by its job. */
-export type MemberJob<S extends JobSet> = MemberJobs[S];
-
-/** Every set of `MemberJobs`, at run time (the test holds it to the code table's rows of these parts). */
-export const JOB_SETS: readonly JobSet[] = Object.keys({
-  "closed.turn": true,
-  "closed.stance": true,
-  "closed.polar": true,
-  "overlay.ability": true,
-  "overlay.attempt": true,
-  "overlay.cause": true,
-  "overlay.clauseHinge": true,
-  "overlay.decision": true,
-  "overlay.evidential": true,
-  "overlay.exchange": true,
-  "overlay.formerClimate": true,
-  "overlay.identity": true,
-  "overlay.joinRelation": true,
-  "overlay.likeness": true,
-  "overlay.listVerb": true,
-  "overlay.locative": true,
-  "overlay.may": true,
-  "overlay.mention": true,
-  "overlay.mirative": true,
-  "overlay.notional": true,
-  "overlay.ofRelation": true,
-  "overlay.pairing": true,
-  "overlay.phasal": true,
-  "overlay.plan": true,
-  "overlay.proxy": true,
-  "overlay.residue": true,
-  "overlay.sake": true,
-  "overlay.stimulus": true,
-  "overlay.unpicked": true,
-  "overlay.want": true,
-  "parser.LIVE_CHANNELS": true,
-  "parser.MEMORY_CHANNELS": true,
-  "closed.pronoun": true,
-  "closed.discourseHook": true,
-  "closed.pointBackHook": true,
-  "parser.HOOK_EXTRA_NOUN": true,
-  "parser.RANGE_MEMBER_CONSTRUCTIONS": true,
-  "parser.POINT_BACK_HOOKS": true,
-  "parser.TIME_HOOKS": true,
-  "parser.EXTRA_NOUN_HOOKS": true,
-} satisfies Record<JobSet, true>) as JobSet[];
+export type MemberJob<S extends JobSet> = SetJobs[S];
 
 /** A set's members' jobs, in the set's order. */
 export function memberJobs<S extends JobSet>(set: S): readonly MemberJob<S>[] {
@@ -166,16 +37,21 @@ export function memberCode<S extends JobSet>(set: S, job: MemberJob<S>): Code {
   return codeOfJob(set, job);
 }
 
-/** A member's letters as text (`codeText`), for a key, a cite or a message. */
+/** A member's letters as text (`codeText`), for a key, an atom, a cite or a message. */
 export function memberText<S extends JobSet>(set: S, job: MemberJob<S>): CodeText {
   return codeText(memberCode(set, job));
 }
 
-/** The member the tree's own data writes as `text`; throws on text `set` has no member for. */
+/** The member the tree's own data or a reading writes as `text` (`memberText`), or undefined when `set` has none. */
+export function memberOfTextIn<S extends JobSet>(set: S, text: string): MemberJob<S> | undefined {
+  return jobOfText(set, text) as MemberJob<S> | undefined;
+}
+
+/** The member the tree's own data or a reading writes as `text`; throws on text `set` has no member for. */
 export function memberOfText<S extends JobSet>(set: S, text: string): MemberJob<S> {
-  const job = jobOfText(set, text);
+  const job = memberOfTextIn(set, text);
   if (job === undefined) throw new Error(`${text} spells no member of ${set}`);
-  return job as MemberJob<S>;
+  return job;
 }
 
 /** The member whose code is `code`, or undefined when `set` has none. */
@@ -198,4 +74,69 @@ export function memberOfSpelling<S extends JobSet>(set: S, form: Spelling, inven
 /** What a learner sees for a member (a message, a gloss label, a cue): the inventory's spelling of its job. */
 export function memberSpelling<S extends JobSet>(set: S, job: MemberJob<S>, inventory: FormInventory): Spelling {
   return formOfJob(inventory, set, job);
+}
+
+/** Whether the member `job` of `set` is in `subset` too, whose members name `set`'s by `same` (`parser.RANK_SERIES`). */
+export function isMemberIn<S extends JobSet>(subset: JobSet, set: S, job: MemberJob<S>): boolean {
+  return codesIn(subset).has(memberCode(set, job));
+}
+
+/** The members of `set` that `subset` names by `same`, in `subset`'s order; throws on one that is no member of `set`. */
+export function membersIn<S extends JobSet>(subset: JobSet, set: S): MemberJob<S>[] {
+  return [...codesIn(subset)].map((code) => memberOfCode(set, code));
+}
+
+/** Several sets one word may be a member of at once, each under a key of its own (`HOOK_MEMBER_SETS`, hook-members.ts). */
+export type SetGroup = Readonly<Record<string, JobSet>>;
+
+/** A word's member in each set of a group its spelling is in, by job; a set it is not in has no key. */
+export type GroupMembers<G extends SetGroup> = { readonly [K in keyof G]?: MemberJob<G[K]> };
+
+function membersBy<G extends SetGroup>(group: G, find: (set: JobSet) => string | undefined): GroupMembers<G> {
+  const out: Record<string, string> = {};
+  for (const [key, set] of Object.entries(group)) {
+    const job = find(set);
+    if (job !== undefined) out[key] = job;
+  }
+  return out as GroupMembers<G>;
+}
+
+/** The members a word spelled `form` in `inventory` is, one per set of `group` holding it. */
+export function membersOfSpelling<G extends SetGroup>(group: G, form: Spelling, inventory: FormInventory): GroupMembers<G> {
+  return membersBy(group, (set) => memberOfSpelling(set, form, inventory));
+}
+
+/** The members a word the tree's own data or a reading writes as `text` (`firstMemberText`) is, one per set of `group` holding it. */
+export function membersOfText<G extends SetGroup>(group: G, text: string): GroupMembers<G> {
+  return membersBy(group, (set) => memberOfTextIn(set, text));
+}
+
+/** The members a word whose code is `code` is, one per set of `group` that the tree spells a member of alike: two such sets may share no member's code. */
+export function membersOfCode<G extends SetGroup>(group: G, code: Code): GroupMembers<G> {
+  return membersOfText(group, codeText(code));
+}
+
+/** The code of a word's member in the set `key` names, or undefined when it has none there. */
+export function memberCodeAt<G extends SetGroup>(group: G, members: GroupMembers<G>, key: keyof G & string): Code | undefined {
+  const job = members[key];
+  return job === undefined ? undefined : codeOfJob(group[key]!, job);
+}
+
+/** The key of the first set of `group` a word is a member of; throws on a word in none. */
+export function firstMemberKey<G extends SetGroup>(group: G, members: GroupMembers<G>): keyof G & string {
+  for (const key of Object.keys(group)) if (members[key] !== undefined) return key;
+  throw new Error(`a word in no set of ${Object.values(group).join(", ")}: ${JSON.stringify(members)}`);
+}
+
+/**
+ * The code of a word's member in the first set of `group` holding it, for a word built from its parts, whatever set it
+ * sits in; a reader of one set's member asks `memberCodeAt` or reads its key.
+ */
+export function firstMemberCode<G extends SetGroup>(group: G, members: GroupMembers<G>): Code {
+  return memberCodeAt(group, members, firstMemberKey(group, members))!;
+}
+
+/** The letters of that member as text (`al` for the hook `{ discourseHook: "add", extraNoun: "in" }`), for a reading's value, a key or a message. */
+export function firstMemberText<G extends SetGroup>(group: G, members: GroupMembers<G>): CodeText {
+  return codeText(firstMemberCode(group, members));
 }

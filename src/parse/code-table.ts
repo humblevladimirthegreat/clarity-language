@@ -2,10 +2,11 @@
  * The sets whose members a word spells (grammar-tables.md#code-table): one row each, saying which part of a word its
  * members spell. Every set is read by job, the role letters included: a word holds its member's job, never letters, and
  * rows, ids and keys name jobs, so a trade committed to a set's form table moves only spellings. Their lookups are
- * set-jobs.ts (one for every such set, typed by its `…Job` union), pronoun-parts.ts (a pronoun's root, ending and
- * plural by job), hook-members.ts (a hook word's member in each hook set, `HookMembers`, and its extra-noun column and
- * ending, `hookParts`), ending-jobs.ts, series-jobs.ts, series-parts.ts (the parts of a word spelled whole, by job),
- * role-jobs.ts (a word's role) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
+ * the one family of set-jobs.ts, by set and job (`memberCode("form.roleLetter", role)`), with the job constants generated
+ * from the form tables (`ROLE`, `ENDING`, `SERIES`, src/grammar/jobs.generated.ts). What a member is made of is in
+ * pronoun-parts.ts (a pronoun's root, ending and plural by job), hook-members.ts (a hook word's member in each hook set,
+ * `HookMembers`, and its extra-noun column and ending, `hookParts`), series-parts.ts (the parts of a word spelled whole,
+ * by job) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
  * hosted `bl`). A member's code, its set and job, is what `readCode` reads from a word part and what a built word's part
  * holds (`codePart`); its letters as the tree spells them (`codeText`) are what a value, an atom or a message shows, so
  * after a committed trade they are the traded ones. The classify shapes, the slot readers of `SET_PARTS`
@@ -15,7 +16,7 @@
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "./types.js";
 
 /** A set the code table may hold: a set of the grammar sets, or a form table read by code (the role letters). */
@@ -29,11 +30,11 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  * - `rootEnding`: a one-root content word less its role letter, the root and the ending, held as the tree spells it, and a
  *   plural `-x` where the row says `plural` (`uwenx`);
  * - `series`: a join word's series (`oe` in `zoel`), as written;
- * - `ending`: a word's ending (`m`), as written, read as its job (`abstract`, ending-jobs.ts);
+ * - `ending`: a word's ending (`m`), as written, read as its job (`abstract`);
  * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, read by the job its series and ending
  *   name (series-parts.ts);
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
- * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job (role-jobs.ts), so a
+ * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job, so a
  *   word built from its front's job (`frontParts`, src/forms/built.ts) starts with the letter the inventory writes for it.
  */
 export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter";

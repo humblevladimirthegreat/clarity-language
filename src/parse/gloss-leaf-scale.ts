@@ -5,8 +5,8 @@ import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
 import { splitLeaf } from "./leaf-front.js";
 import { SCALE_GLOSS } from "./morph-gloss-tables.js";
-import { ENDING } from "./ending-jobs.js";
-import { isRole } from "./role-jobs.js";
+import { isMemberJob } from "./set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /**
  * A digitless `+` shared after a rank or tie join names its scale (comparative-arity.md#amount-scale): `g-amount` →
@@ -17,7 +17,7 @@ import { isRole } from "./role-jobs.js";
 export function scaleCandidates(core: string, index: GlossIndex): BuiltWord[] {
   const { front, label } = splitLeaf(core);
   const [, scale, about] = /^(.*?)(\.about)?$/.exec(label)!;
-  if (!isRole(front) || SCALE_GLOSS[front] !== scale) return [];
+  if (!isMemberJob("form.roleLetter", front) || SCALE_GLOSS[front] !== scale) return [];
   return [built(frontParts(front), plainSpokenPart("+", "", index.inventory), endingPart(about ? ENDING.abstract : ENDING.concrete))];
 }
 

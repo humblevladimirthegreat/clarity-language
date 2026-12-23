@@ -5,9 +5,9 @@
  * taught here once. Browser-safe: no Node APIs and no tables (docs/meta/code-layout.md#browser-entries).
  */
 import { assertNever } from "../assert.js";
-import type { LexWord } from "../parse/types.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import type { LexWord, Pos } from "../parse/types.js";
 import type { ClaimRole, Term, Frame, Detail, Reading, StanceList } from "./types.js";
-import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
@@ -18,13 +18,13 @@ export type ListTerm = Extract<Term, { kind: "list" }>;
  */
 export type Part =
   | { kind: "reading"; reading: Reading }
-  | { kind: "term"; term: Term; role: RoleJob | undefined }
+  | { kind: "term"; term: Term; role: Pos | undefined }
   | { kind: "detail"; detail: Detail; shared?: true }
   | { kind: "frame"; frame: Frame }
   | { kind: "stance"; list: StanceList };
 
 export const readingPart = (reading: Reading): Part => ({ kind: "reading", reading });
-export const termPart = (term: Term, role: RoleJob | undefined): Part => ({ kind: "term", term, role });
+export const termPart = (term: Term, role: Pos | undefined): Part => ({ kind: "term", term, role });
 const detailPart = (detail: Detail): Part => ({ kind: "detail", detail });
 const framePart = (frame: Frame): Part => ({ kind: "frame", frame });
 
@@ -91,7 +91,7 @@ export function termReadings(term: Term): Reading[] {
  * What a term holds: a list its members (with `role`) and `listHolds`; a clause the details on its stand-in word and its
  * reading; else frames, details, readings.
  */
-export function termHolds(term: Term, role: RoleJob | undefined): Part[] {
+export function termHolds(term: Term, role: Pos | undefined): Part[] {
   if (term.kind === "list") return [...term.members.map((m) => termPart(m, role)), ...listHolds(term)];
   if (term.kind === "clause") return [...(term.details ?? []).map(detailPart), readingPart(term.reading)];
   const details = "details" in term ? (term.details ?? []) : [];

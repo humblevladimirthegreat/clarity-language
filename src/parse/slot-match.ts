@@ -8,17 +8,15 @@ import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn } from "./classify.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
 import { actJobOf, codeRow, codeSets, hostKey, overlayCode } from "./word-codes.js";
-import { ENDING, endingCode } from "./ending-jobs.js";
-import { seriesCode } from "./series-jobs.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { isPartsSet, jobOfParts } from "./series-parts.js";
-import { memberCode } from "./set-jobs.js";
+import { memberCode, memberCodeAt } from "./set-jobs.js";
 import { isKeyedByJob } from "../grammar/expand.js";
 import type { HookJob } from "./hook-jobs.js";
 import { BODY_FIELDS, bodyMatches } from "./number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, Ending, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
-import { hookCodeIn, hookMemberKey, hookParts, type HookMembers, type HookParts } from "./hook-members.js";
-import { ROLE, roleCode } from "./role-jobs.js";
+import { HOOK_MEMBER_SETS, hookMemberKey, type HookMembers, hookParts, type HookParts } from "./hook-members.js";
 import { type Code } from "../forms/spelling.js";
 
 /**
@@ -83,9 +81,9 @@ function codePartReader(row: CodeSetRow): (word: LexWord) => Code | undefined {
     case "rootEnding":
       return (word) => (word.pronoun === undefined ? undefined : memberCode("closed.pronoun", word.pronoun));
     case "series":
-      return (word) => (word.family.kind === "joinMarker" ? seriesCode(word.family.series) : undefined);
+      return (word) => (word.family.kind === "joinMarker" ? memberCode("parser.JOIN_SERIES_CONSTRUCTIONS", word.family.series) : undefined);
     case "ending":
-      return (word) => (word.ending === undefined ? undefined : endingCode(word.ending));
+      return (word) => (word.ending === undefined ? undefined : memberCode("parser.WORD_ENDING_CONSTRUCTIONS", word.ending));
     // A join's series and ending (`restrictorShape`, classify.ts): the member whose job names them (series-parts.ts).
     case "seriesEnding":
       return (word) => {
@@ -100,11 +98,11 @@ function codePartReader(row: CodeSetRow): (word: LexWord) => Code | undefined {
       invariant(key !== undefined, `${row.set} is no hook set`);
       return (word) => {
         const members = hookMembersOf(word);
-        return members && hookCodeIn(members, key);
+        return members && memberCodeAt(HOOK_MEMBER_SETS, members, key);
       };
     }
     case "roleLetter":
-      return (word) => (word.pos === undefined ? undefined : roleCode(word.pos));
+      return (word) => (word.pos === undefined ? undefined : memberCode("form.roleLetter", word.pos));
     default:
       return assertNever(row.part);
   }

@@ -7,7 +7,7 @@
  */
 import { CLOSED, type ClosedName } from "../closed-roots.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
-import { ENDING } from "./ending-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending } from "./types.js";
 
 /** A pronoun's parts: its root's closed name, its ending and whether it is plural. */

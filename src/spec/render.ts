@@ -5,7 +5,7 @@
  * sentence the log rejected) are listed after the groups. Every text is escaped.
  */
 import type { Finding, SpecRecord, SpecTopic } from "./types.js";
-import { endingSpelling, isEnding } from "../parse/ending-jobs.js";
+import { isMemberJob, memberSpelling } from "../parse/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 
 const LEVELS: Finding["level"][] = ["fail", "warn", "note"];
@@ -79,7 +79,7 @@ export function renderSpec(records: SpecRecord[], findings: Finding[], title = "
   const body = groups(records).map((g) => {
     const heading = g.topic
       // default inventory: the tree's spelling, as the report shows it
-      ? `<h2>Topic <code lang="x-ageben">${escapeHtml(g.topic.root)}</code> (${escapeHtml(g.topic.gloss)}), ending <code>${escapeHtml(isEnding(g.topic.ending) ? endingSpelling(g.topic.ending, defaultFormInventory()) : g.topic.ending)}</code></h2>`
+      ? `<h2>Topic <code lang="x-ageben">${escapeHtml(g.topic.root)}</code> (${escapeHtml(g.topic.gloss)}), ending <code>${escapeHtml(isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", g.topic.ending) ? memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", g.topic.ending, defaultFormInventory()) : g.topic.ending)}</code></h2>`
       : `<h2>No topic</h2>`;
     return `<section class="topic">\n${heading}\n${g.records.map((r) => sentence(r, about(r.id))).join("\n")}\n</section>`;
   });

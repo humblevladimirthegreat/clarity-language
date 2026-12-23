@@ -18,8 +18,7 @@ import { isNumericPrefix } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { SERIES } from "../parse/series-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { isClaimRole } from "./claim-roles.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";

@@ -10,7 +10,7 @@ import { ConstructionError } from "./enforce.js";
 import { slotMatches } from "./slot-match.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 

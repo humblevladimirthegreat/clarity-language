@@ -15,15 +15,14 @@
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
-import type { LexWord } from "../parse/types.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import type { LexWord, Series } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
-import { ENDING } from "../parse/ending-jobs.js";
-import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
-import { roleText } from "../parse/role-jobs.js";
 
 export { throughAntecedent };
 
@@ -564,7 +563,7 @@ function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: str
     if (query.verb && !(target.verb && termMatch(query.verb, target.verb, state, `${prefix}verb`))) return false;
     for (const [letter, term] of Object.entries(query.roles) as [keyof Claim["roles"], Term][]) {
       const other = target.roles[letter];
-      if (other ? !termMatch(term, other, state, `${prefix}${roleText(letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
+      if (other ? !termMatch(term, other, state, `${prefix}${memberText("form.roleLetter", letter)}`) : !islandRole(letter, term, target, state, prefix)) return false;
     }
     const predicateOk = query.predicate.every((term, i) =>
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
@@ -589,7 +588,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
       const other = island.claim.roles[letter];
       if (!other) continue;
       const ok = tryIn(state, () => {
-        if (!termMatch(query, other, state, `${prefix}${roleText(letter)}`)) return false;
+        if (!termMatch(query, other, state, `${prefix}${memberText("form.roleLetter", letter)}`)) return false;
         state.islands.push(island);
         state.undo.push(() => state.islands.pop());
         return true;
@@ -758,7 +757,7 @@ export function listStandings(reading: Reading): Map<Frame, ListStanding[]> {
   for (const list of reading.stanceLists ?? []) {
     const value = list.values["series"];
     invariant(value !== undefined, () => `stance list \`${list.key}\` has no join series`);
-    invariant(isSeries(value), () => `stance list with unknown join series \`${value}\``);
+    invariant(isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", value), () => `stance list with unknown join series \`${value}\``);
     const series = value;
     list.members.forEach((member, index) => {
       const nested = "kind" in member && member.kind === "stanceList";

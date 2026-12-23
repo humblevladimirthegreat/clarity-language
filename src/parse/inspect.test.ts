@@ -6,7 +6,7 @@ import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { ROLE } from "./role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 
 const tables = loadDefaultTables();
 
