@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader and the root index  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the taxonomy and the root index  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -59,6 +59,19 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
+
+## Taxonomy
+<a id="taxonomy"></a>
+
+The `taxonomy` pack, `data/packs/taxonomy/`, says which published root is a kind of which other one, as one [classification](/predication#classification) fact for a root: `z-penguin | g-bird`. `taxonomy` (`src/knowledge/taxonomy.ts`) finds the kinds in WordNet, and `npm run taxonomy-pack -- --write` writes the files. Never edit them by hand.
+
+- **A root's senses** are the ones the English helper's index gives its sense word (`broaderSenses` in `src/english-helper/wordnet-index.ts`). The taxonomy has no mapping of its own.
+- **The root above** is the nearest hypernym that is the first sense of another root's word.
+- **A root gets a sentence only when every sense reaches the same root above.** *Dog* gets none, since it is also a word for a person. A sense that reaches no root counts as a different answer.
+- **Both roots must have the same `kind` in the lexicon.** Otherwise WordNet means another sense of one of the words: its *factory* is a *plant*, but the root *plant* grows.
+- **The report**, `tmp/logs/taxonomy-pack.log`, lists each root with no sentence, by reason.
+- **The rule can still miss.** WordNet reads *police* and *deaf* only as groups of people, so the pack does too.
+- **After a change to a root's concrete sense or `kind`**, or a new root, write the pack again. `npm test` fails until then, and needs no WordNet to tell.
 
 ## Index
 <a id="index"></a>

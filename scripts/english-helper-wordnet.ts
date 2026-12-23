@@ -9,7 +9,7 @@
  *
  * - synonym: shares a synset with a sense, both within their first SYNONYM_RANK senses; or an
  *   adjective WordNet lists as similar to one; or a word derived from one (*hasty* ← *haste*).
- * - broader: a hyponym one or two levels under one of a sense's first BROADER_RANK senses.
+ * - broader: a hyponym one or two levels under one of a sense's `broaderSenses`.
  * - routes: hyponyms of *relative* (kin), and animals whose gloss opens *young* / *female* /
  *   *male*, with the nearest lexicon sense above them.
  * Words the lexicon already has are left out (the ladder never falls through to them).
@@ -20,14 +20,13 @@ import { gzipSync } from "node:zlib";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildLexiconIndex } from "../src/english-helper/lexicon.js";
-import { WORDNET_INDEX_VERSION, wordnetInputs, type RouteClass, type WordnetEntry, type WordnetIndex, type WordnetRoute } from "../src/english-helper/wordnet-index.js";
+import { broaderSenses, graftedHyponyms, WORDNET_INDEX_VERSION, wordnetForm, wordnetInputs, type RouteClass, type WordnetEntry, type WordnetIndex, type WordnetRoute } from "../src/english-helper/wordnet-index.js";
 import { parseCompoundCsv, parseOverlayCsv, parsePublishedCsv } from "../src/lexicon-search.js";
 import { dataPath, REPO_ROOT } from "../src/repo-paths.js";
 import { ensureWordnet, Wordnet, WORDNET_POS, type Synset } from "../src/wordnet.js";
 
 const OUT = `${REPO_ROOT}/src/generated/english-wordnet.json`;
 const SYNONYM_RANK = 3;
-const BROADER_RANK = 4;
 /** A lemma counts as a member of a synset only when the synset is among its first senses. */
 const MEMBER_RANK = 3;
 /** Entries kept per word and part of speech. */
@@ -47,8 +46,6 @@ const overlays = parseOverlayCsv(readFileSync(dataPath("lexicon-overlays.csv"), 
 const lexicon = buildLexiconIndex(published, compounds, overlays);
 const wn = new Wordnet(await ensureWordnet());
 
-/** A lexicon key as WordNet spells it (`living-room` is in WordNet both ways). */
-const wnForm = (key: string) => (wn.offsets(key, "n").length || wn.offsets(key, "v").length ? key : key.replace(/-/g, " "));
 const direct = new Set([...lexicon.keys()].flatMap((k) => [k, k.replace(/-/g, " ")]));
 
 function rank(lemma: string, synset: Synset): number {
@@ -68,17 +65,14 @@ function add(lemma: string, entry: WordnetEntry, score: number): void {
   found.set(lemma, list);
 }
 
-/**
- * Extra children for the broader tier. OEWN files role nouns (*architect*, *banker*) under
- * *doer*, a causal agent, not under *person* as WordNet 3.1 did.
- */
-const grafts = new Map([[wn.lookup("person.n.01")[0]!.offset, wn.hyponyms(wn.lookup("doer.n.01")[0]!)]]);
+/** Extra children for the broader tier. */
+const grafts = graftedHyponyms(wn);
 
 /**
  * Senses with a root, compound or overlay row. A root takes its part of speech at use time, so
  * each is read in every WordNet part of speech (*walk* the noun and the verb).
  */
-const targets = [...lexicon].filter(([, list]) => list.some((s) => s.tier !== "alias")).map(([key]) => ({ sense: key, form: wnForm(key) }));
+const targets = [...lexicon].filter(([, list]) => list.some((s) => s.tier !== "alias")).map(([key]) => ({ sense: key, form: wordnetForm(wn, key) }));
 
 for (const { sense, form } of targets) {
   for (const p of WORDNET_POS) {
@@ -93,7 +87,7 @@ for (const { sense, form } of targets) {
       for (const d of wn.derived(synset, form)) if (p === "a" || d.pos === "a") add(d.word, { sense, tier: "synonym", pos: d.pos, via: "derived" }, 20);
     });
     if (p !== "n" && p !== "v") continue;
-    synsets.slice(0, BROADER_RANK).forEach((synset, r) => {
+    broaderSenses(wn, sense, p).forEach((synset, r) => {
       // fallback: optional data: only the grafted synsets have extra children
       for (const child of [...wn.hyponyms(synset), ...(grafts.get(synset.offset) ?? [])]) {
         for (const word of child.words) if (rank(word, child) < MEMBER_RANK) add(word, { sense, tier: "broader", pos: p }, 30 + r + rank(word, child));

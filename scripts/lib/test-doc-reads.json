@@ -4138,7 +4138,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "a4c474670510",
+    "hash": "02f919452b2d",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -7848,6 +7848,18 @@
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/taxonomy.test.ts": {
+    "hash": "28f64e36d90d",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/taxonomy/",
       "package.json",
       "tsconfig.json"
     ],

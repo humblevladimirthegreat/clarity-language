@@ -12,6 +12,7 @@
  * leaves out on purpose: kin terms, and young or sexed animals.
  */
 import { memberText } from "../forms/set-jobs.js";
+import type { Synset, Wordnet } from "../wordnet.js";
 import { lookupLexicon, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
 
 export const WORDNET_INDEX_VERSION = 1;
@@ -43,6 +44,27 @@ export type WordnetIndex = {
   entries: Record<string, WordnetEntry[]>;
   routes: Record<string, WordnetRoute>;
 };
+
+/**
+ * The link from a lexicon sense word to WordNet, which the index's builder and the knowledge store's taxonomy
+ * (src/knowledge/taxonomy.ts) both use, so a root has the same senses in each.
+ */
+export type WordnetLookup = Pick<Wordnet, "lookup" | "offsets" | "hyponyms" | "synset">;
+
+/** How many of a sense word's first senses count as the lexicon's when WordNet words are placed under it. */
+const BROADER_RANK = 4;
+
+/** A lexicon key as WordNet spells it (`living-room` is in WordNet both ways). */
+export const wordnetForm = (wn: WordnetLookup, key: string): string => (wn.offsets(key, "n").length || wn.offsets(key, "v").length ? key : key.replace(/-/g, " "));
+
+/** The synsets a sense word stands for when something is placed under it, most frequent first. */
+export const broaderSenses = (wn: WordnetLookup, key: string, pos: WordnetPos): Synset[] => wn.lookup(wordnetForm(wn, key), pos).slice(0, BROADER_RANK);
+
+/**
+ * Children WordNet does not list, by their parent's offset: OEWN files role nouns (*architect*, *banker*) under
+ * *doer*, a causal agent, not under *person* as WordNet 3.1 did.
+ */
+export const graftedHyponyms = (wn: WordnetLookup): Map<number, Synset[]> => new Map([[wn.lookup("person.n.01")[0]!.offset, wn.hyponyms(wn.lookup("doer.n.01")[0]!)]]);
 
 /** Lexicon tiers a WordNet lead can resolve to. Aliases are search cues, not senses. */
 const SENSE_TIERS = new Set<LexiconSuggestion["tier"]>(["root", "compound", "overlay"]);

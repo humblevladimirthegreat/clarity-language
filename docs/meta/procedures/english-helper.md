@@ -25,7 +25,7 @@ When changing the helper:
 
 - `npm run english-helper-recall` scores it on doc pairs, English → Ageben checkpoint items, and the held-out wild set (`src/english-helper/wild.tsv`; never copy its sentences into cue rows or examples), including whether each reference word is in the prompt (free; `--help` names what it writes). Its `-- --check` is deferred until the epic `recall-check-in-runs.md` lands: it fails at once and scores nothing, so skip it, even before committing a change to `src/english-helper/` or a recipe table. While it is deferred, `-- --write-baseline` refuses at once too: to keep improved numbers after a measured helper change, write with `-- --write-baseline --unchecked`. Once it is restored, run it before such a commit, and `-- --write-baseline` to keep improved numbers; when the check fails, it lists the sentences that moved each metric: read those before anything else.
 - Pin each fixed behavior with a line in `src/english-helper/cases.tsv`.
-- After a lexicon CSV change, run `npm run english-helper-wordnet` to regenerate its WordNet index (`npm test` fails when it is stale).
+- After a lexicon CSV change, run `npm run english-helper-wordnet` to regenerate its WordNet index (`npm test` fails when it is stale). The [taxonomy pack](../knowledge-store.md#taxonomy) uses the same link to WordNet, so a change to that link also needs `npm run taxonomy-pack -- --write`.
 
 ## Goal
 

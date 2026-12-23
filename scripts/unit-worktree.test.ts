@@ -107,7 +107,7 @@ describe("unit-worktree merge --generate", () => {
       return { ...step, sha: "<sha>" };
     });
 
-  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word and english-helper-wordnet", () => {
+  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word and the two that read WordNet", () => {
     const { first } = replay(SCENES, "generate").result;
     const trailer = "Co-Authored-By: A <a@example.com>";
     assert.deepEqual(shaless(first.steps), [
@@ -120,6 +120,7 @@ describe("unit-worktree merge --generate", () => {
       { script: "cheat-sheet-blocks", result: "nothing" },
       { script: "realizer-tables", result: "nothing" },
       { script: "english-helper-wordnet", result: "skipped" },
+      { script: "taxonomy-pack", result: "skipped" },
     ]);
     assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
     assert.deepEqual(first.ran, [
