@@ -8,12 +8,12 @@
 
 Each hook that judges a Bash command splits it into commands and words by its own code, so each finds the same shell cases (a heredoc's body, a quoted separator, a substitution, `bash -c`) one bug at a time.
 
-`segments` and `maskCommand` in `deny-run-queue.mjs` are the nearest to a shared reader. Three other hooks use `segments` (`deny-pattern-kill`, `deny-release`, `inject-run-story-session`) and two use `maskCommand` (`deny-stdin-read`, `procedure-at-edit`). Beside them stand:
+`segments` and `maskCommand` in `deny-run-queue.mjs` are the nearest to a shared reader. Four other hooks use `segments` (`deny-pattern-kill`, `deny-release`, `inject-run-story-session`, `context-threshold`) and two use `maskCommand` (`deny-stdin-read`, `procedure-at-edit`). Beside them stand:
 
-- `deny-stdin-read.mjs`: `blankSingleQuoted` and `liftSubstitutions`, a second quote reader and the only substitution reader;
+- `deny-stdin-read.mjs`: `blankSingleQuoted` and `liftSubstitutions`, a second quote reader and the only substitution reader, and `knownVariables`, a walk over the statements that follows `&&` chains, subshells, loops and comments to tell which assignments surely ran;
 - `procedure-at-edit.mjs`: `runNames` and `commandDir`, each a regex over the raw text, and `writeTargets`, which splits the masked text again;
 - `guard-long-output.mjs`: `stripHeredocs` and `tokens`; `nudge-read-before-edit.mjs`: two splits; `deny-prettier.mjs` and `guard-worktree-cd.mjs`: one split each, on raw text;
-- `count-calls.mjs` (`BASH_WRITES`), `context-threshold.mjs` (`isCommit`) and `guard-wait-loop.mjs`: regexes over the raw text;
+- `count-calls.mjs` (`BASH_WRITES`), `context-threshold.mjs` (`isCommit`, beside `isClosing`, which finds the git subcommand and the `npm run` script itself) and `guard-wait-loop.mjs`: regexes over the raw text;
 - `ledger-probe.ts`: `bashSimpleCommands` and `oneLine`, the token report's reader.
 
 The items this explains, each run on 2026-12-23:
