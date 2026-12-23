@@ -33,7 +33,7 @@ The school's vocabulary is read from the `core` column, and its first words alre
 
 **Commands come before *I* and *you*,** as on the path. A yes / no question in the first wing asks about an act and not a property, since *the book* resumes with **-r**, a [pronoun](/pronouns#resume-r).
 
-**The cookie.** Several characters were in the room, and each knows only what they saw. The player asks *who ate the cookie?*; the cook did not see it, the parrot did, and a claim is worth something only from one who saw. Every word and form of its questions is taught by the Questions checkpoint (checked 2026-12-22 for *who ate the cookie?*, *did you eat the cookie?* and *did the guard eat the cookie?*). The engine answers the last one wrongly today, which `wizard-log` fixes.
+**The cookie.** Several characters were in the room, and each knows only what they saw. The player asks *who ate the cookie?*; the cook did not see it, the parrot did, and a claim is worth something only from one who saw. Every word and form of its questions is taught by the Questions checkpoint (checked 2026-12-22 for *who ate the cookie?*, *did you eat the cookie?* and *did the guard eat the cookie?*).
 
 **What moves later.** The sandbox's `ask-color` and `deliver-book` stay as engine tests and are no school quests: *where?* is taught in [Fill-ask jobs](/fill-ask-jobs#where), places in [hooks](/hooks), *red* and *room* are Intermediate words, and *teacher* comes late in Beginner. A book to find and return is a good quest for the area after the school.
 
