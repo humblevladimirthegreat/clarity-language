@@ -1263,8 +1263,9 @@
     "tracked": true
   },
   "scripts/lib/cluster-size.test.ts": {
-    "hash": "764247a173ed",
+    "hash": "7b735e3057b9",
     "reads": [
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

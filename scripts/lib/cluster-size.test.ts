@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterText, parseClusterPath } from "./cluster-size.ts";
+import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterText, followUpLines, parseClusterPath } from "./cluster-size.ts";
 
 describe("cluster size", () => {
   it("reads PATH and PATH:START-END, and refuses a range out of order", () => {
@@ -30,5 +30,31 @@ describe("cluster size", () => {
     const over = Math.ceil(SPLIT_TOKENS / CLUSTER_FACTOR) + 1000;
     assert.match(clusterLines([{ label: "big.ts", tokens: over }]).at(-1)!, /^over ~100k: split it/);
     assert.ok(!clusterLines([{ label: "small.ts", tokens: 1000 }]).some((l) => l.startsWith("over")));
+  });
+
+  it("names the open follow-ups on the cluster's files, by whole path and only under Items", () => {
+    const page = [
+      "# Follow-ups",
+      "- an intro bullet on `src/a.ts`",
+      "## Items",
+      "",
+      "- one: `f` in `src/a.ts:12`",
+      "- two: `src/a.tsx`, `src/a.ts.md` and `x/src/a.ts`",
+      `- three: \`src/b.ts\` ${"x".repeat(300)}`,
+      "## Other",
+      "- four: `src/a.ts`",
+    ].join("\n");
+    assert.deepEqual(followUpLines(page, ["src/a.ts"]), ["open follow-up, docs/backlog/follow-ups.md:5: one: `f` in `src/a.ts:12`"]);
+    const long = followUpLines(page, ["src/b.ts"]);
+    assert.equal(long.length, 1);
+    assert.ok(long[0]!.endsWith("x…") && long[0]!.length < 260);
+    assert.deepEqual(followUpLines(page, ["src/c.ts"]), []);
+  });
+
+  it("prints at most five follow-ups, then a count of the rest", () => {
+    const items = Array.from({ length: 7 }, (_, i) => `- ${i}: \`src/a.ts\``);
+    const lines = followUpLines(["## Items", ...items].join("\n"), ["src/a.ts"]);
+    assert.equal(lines.length, 6);
+    assert.equal(lines.at(-1), "and 2 more in docs/backlog/follow-ups.md");
   });
 });

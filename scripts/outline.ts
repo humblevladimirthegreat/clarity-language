@@ -89,7 +89,7 @@ export const cli = defineCli({
     },
     cluster: {
       type: "boolean",
-      help: "a phase owner's cluster size: the tokens of each FILE or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split",
+      help: "a phase owner's cluster size: the tokens of each FILE or PATH:START-END range, their total, and the total × CLUSTER_FACTOR (scripts/lib/cluster-size.ts), the size to add to the context before starting the cluster; past SPLIT_TOKENS it says to split; then the open items of docs/backlog/follow-ups.md that name one of the files",
     },
   },
   args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH or PATH:START-END" }],

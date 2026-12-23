@@ -5,6 +5,9 @@
  * and `token-report`'s *Cluster growth* section measures the factor against runs (`token-report-clusters.ts`).
  */
 import { readFileSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+import { REPO_ROOT } from "../../src/repo-paths.ts";
 
 /**
  * What a cluster's work adds to the tokens of the files it reads. The rulings stories from 2026-12-15 to
@@ -48,9 +51,41 @@ export function clusterLines(entries: { label: string; tokens: number }[]): stri
   return out;
 }
 
-/** `--cluster`: reads each argument's file and prints `clusterLines`; exits 1 on a bad range, a missing file or a directory. */
+/** The open follow-ups, relative to the repo root. */
+const FOLLOW_UPS = "docs/backlog/follow-ups.md";
+
+/** The most follow-ups `followUpLines` prints before it counts the rest, and the characters of each. */
+const FOLLOW_UPS_SHOWN = 5;
+const FOLLOW_UP_CHARS = 200;
+
+/** Whether `text` names the repo-relative `path` whole, not as part of a longer path. */
+function namesPath(text: string, path: string): boolean {
+  const escaped = path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w./-])${escaped}(?![\\w/-]|\\.\\w)`).test(text);
+}
+
+/**
+ * One line for each bullet under `## Items` of the follow-ups page `text` that names one of the repo-relative `paths`:
+ * its line number and its start; past `FOLLOW_UPS_SHOWN`, a count of the rest. Empty when none does.
+ */
+export function followUpLines(text: string, paths: readonly string[]): string[] {
+  const found: string[] = [];
+  let inItems = false;
+  text.split("\n").forEach((line, i) => {
+    if (line.startsWith("## ")) inItems = line.trim() === "## Items";
+    else if (inItems && line.startsWith("- ") && paths.some((p) => namesPath(line, p))) {
+      const item = line.slice(2);
+      found.push(`open follow-up, ${FOLLOW_UPS}:${i + 1}: ${item.length > FOLLOW_UP_CHARS ? `${item.slice(0, FOLLOW_UP_CHARS)}…` : item}`);
+    }
+  });
+  const rest = found.length - FOLLOW_UPS_SHOWN;
+  return rest > 0 ? [...found.slice(0, FOLLOW_UPS_SHOWN), `and ${rest} more in ${FOLLOW_UPS}`] : found;
+}
+
+/** `--cluster`: reads each argument's file and prints `clusterLines`, then `followUpLines`; exits 1 on a bad range, a missing file or a directory. */
 export function clusterMain(args: string[], tokensOf: (s: string) => number): void {
   const entries: { label: string; tokens: number }[] = [];
+  const paths: string[] = [];
   for (const arg of args) {
     const p = parseClusterPath(arg);
     const isFile = p !== null && statSync(p.path, { throwIfNoEntry: false })?.isFile() === true;
@@ -59,6 +94,8 @@ export function clusterMain(args: string[], tokensOf: (s: string) => number): vo
       process.exit(1);
     }
     entries.push({ label: arg, tokens: tokensOf(clusterText(p, readFileSync(p.path, "utf8"))) });
+    paths.push(relative(REPO_ROOT, p.path).split(sep).join("/"));
   }
   for (const line of clusterLines(entries)) console.log(line);
+  for (const line of followUpLines(readFileSync(join(REPO_ROOT, FOLLOW_UPS), "utf8"), paths)) console.log(line);
 }
