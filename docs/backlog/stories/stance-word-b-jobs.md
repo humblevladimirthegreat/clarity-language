@@ -75,6 +75,8 @@ No page says that a plain noun or a name is refused after a word with no job for
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). A learner told *`thomam` takes a date here, and nothing else* can fix any wrong `/b/` from one message; today the message depends on which kind they tried.
 
+   **User decision (2026-12-23):** (a). A learner told *`thomam` takes a date here, and nothing else* can fix any wrong `/b/` from one message; today the message depends on which kind they tried.
+
 2. **A plain noun or a name after a word with no job for it.** `zahelan thomam blalazun vezuvel.` parses today, and `holder.md`'s *Pick one* offers it as the wrong choice: it hangs *Alazun* on *maybe* and means nothing a page teaches.
    - (a) Refuse it, with a sentence on each word's page. *Pick one* 1 on `holder.md` (line 563) becomes a *Fix it*, the only exercise that changes.
    - (b) Leave it parsing with no reading, as now, and list it in `unassigned-reserved.md` as open.
@@ -82,12 +84,16 @@ No page says that a plain noun or a name is refused after a word with no job for
    **Class:** review later, New learning.
    **Recommendation (medium):** (a). A learner who writes it means `thomamalazun` (*maybe, Alazun thinks*), and a silent parse lets the mistake stand. A counted noun there is refused already, so (b) keeps a rule that turns on whether you counted. The cost is one more thing that fails, and the message says why.
 
+   **User decision (2026-12-23):** (a). A learner who writes it means `thomamalazun` (*maybe, Alazun thinks*), and a silent parse lets the mistake stand. A counted noun there is refused already, so (b) keeps a rule that turns on whether you counted. The cost is one more thing that fails, and the message says why.
+
 3. **A digit label after WANT and PLAN.** `thalom bl_5` parses because the row lets any number word through.
    - (a) Refuse it, as a noun and a name are refused there.
    - (b) Leave it.
 
    **Class:** review later, New learning.
    **Recommendation (medium):** (a). A label names a thing, and `stance-bars.md` says that WANT's `/b/` says *when, not whose*.
+
+   **User decision (2026-12-23):** (a). A label names a thing, and `stance-bars.md` says that WANT's `/b/` says *when, not whose*.
 
 ## The change
 
