@@ -47,7 +47,7 @@ row word.reading.standInNamed | word | allowed
   reads: link | key lexReading:standInNamed
   prefer: slot standInClause | realizer speechActGloss
   solve: fn Translator.term
-  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth. ; zazozon vayebel daorn zahelan vehohel. ; gagugom zarn zalazun vehohel.
 row word.ending.standInNamed | word | allowed

@@ -167,7 +167,7 @@ row numeric.body.void | word | allowed
 row numeric.body.quasi | word | allowed
   slot: family x body(markers ru, digits 0, tails wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwuxahuyayel vayebel.
   teach: zruwuxahuyayel ; zahelan gruwuxahuyayel.
 row numeric.body.origin | word | allowed
@@ -253,7 +253,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
+  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwudoxewum vayebel.
   teach: zazozon druwudoxabewom vayebel.
 -->
@@ -264,6 +264,7 @@ row numeric.reserved.quasiZero | word | open
   slot: family x body(markers ru, tails wu)
   shape: [word] PoS:z|d|b|v|g|w|h|th|x|y NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   note: Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)
+  also cites: numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zrumoxaram vayebel.
   reject: zruwumoxaram vayebel.
 -->
@@ -605,7 +606,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
   slot: family x body(markers ra|ru, !plain, digit ..0)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zazozon vramowaxodoram.
   teach: zazozon dramowaxaram vayebel.
   reject: zrumowadoxaram vayebel.
@@ -680,7 +681,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
   slot: family x body(markers ro, tails mowa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zromowaxamahum vayebel.
   teach: zromowaxamahum
 -->

@@ -204,7 +204,7 @@ row number.writingMark.= | word | allowed
   teach: zazozon d_7 vayebel. zalazun d=_7 vayebel. ; g=+
 row numberResumeUnbound | predicate | allowed | rejects numberResumeUnbound
   bind: number unbound
-  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, digitless-exponents.md#a-number-with-no-digits, special-values.md#special-values, digitless-exponents.md#a-number-with-no-digits
+  also cites: number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#number-endings, digitless-exponents.md#a-number-with-no-digits, special-values.md#special-values, digitless-exponents.md#a-number-with-no-digits, special-values.md#special-values
   accept: zalazun dragel vayebel. zazozon drager vayebel.
   teach: zalazun dragel vayebel. zazozon drager vayebel. ; zazozon d_7 vayebel. zalazun d=_7 vayebel. ; yrawal. yrawar.
   reject: zalazun d=_7 vayebel.

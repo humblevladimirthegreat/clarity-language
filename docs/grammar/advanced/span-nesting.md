@@ -34,7 +34,7 @@ stamp: #close-forms-complete-editorial-close-all | rows 4d2fddcf2610 | prose 7a3
 rows: 4 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
-  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting
+  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting
   accept: zazozon d[azozon th(hugowul |] vezuyol.
   teach: zazozon d[abezum#|] vezuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[ th(hugowul) azozon ] vezuyol. ; zazozon d[ azozon th(hugowul |] vezuyol.
   reject: zazozon d[azozon th(hugowul |]) vezuyol.

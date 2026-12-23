@@ -35,6 +35,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMarker
   slot: family x body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
   note: The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zruobaxezuyol vayebel.
   reject: zruowaxobewom vayebel.
 -->

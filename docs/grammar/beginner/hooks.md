@@ -56,7 +56,7 @@ rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
-  also cites: hooks.md#hooks, hooks.md#including-am-al, join-limits.md#constraints
+  also cites: hooks.md#hooks, hooks.md#including-am-al, join-limits.md#constraints, join-limits.md#constraints
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol. ; zuvayal ul zazozon
 row token.hook | word | allowed

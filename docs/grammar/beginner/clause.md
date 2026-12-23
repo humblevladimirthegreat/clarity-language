@@ -188,7 +188,7 @@ row sentence.hUnitRule.gPackage | placement | allowed
   template: [list] host:h|th landmark:b adjectives:g+
   at: hosted
   reads: detail:adjective | key slot:adj
-  also cites: longer-chains.md#complex-chaining, longer-chains.md#complex-chaining, stance-bars.md#who-sets-the-bar
+  also cites: longer-chains.md#complex-chaining, longer-chains.md#complex-chaining, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar
   accept: zazozon vezuvel hewem blodozel gadamul.
   teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem. ; zazozon vowurol herom blovuvam g_1962. ; zazozon vowurol herom blamalom grogel. ; zazozon thubom blwozeluyolx guzemel zol gozuyel.
 -->
@@ -461,7 +461,7 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations, fill-ask-jobs.md#how, phonotactics.md#syllabic-l
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations, fill-ask-jobs.md#how, phonotactics.md#syllabic-l, generations.md#kin-generations
   accept: zodozel vezuvel hewem blazozon.
   teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol. ; zalazun growamol blazozon vowurol.
 row overlay.like.adverb | word | allowed

@@ -522,7 +522,7 @@ row stance.channel.grounds | predicate | allowed
 row groundsChannel | predicate | allowed | rejects groundsChannel
   slot: th {overlay.evidential} ; b standIn
   predicate: enforceHostedStandIn (kept as code)
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, stance-bars.md#ranking-a-kind
+  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, stance-bars.md#ranking-a-kind, stance-bars.md#ranking-a-kind
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul. ; zanal theyom blarl zol garolem zanal gamezem.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.

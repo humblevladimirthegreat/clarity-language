@@ -55,13 +55,13 @@ row sentence.npJoinClose.joinLandmark | partner | allowed
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
   solve: fn Translator.body | holds(T[X]) :- holds(B[X]), on(Id).
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.
 row hookedJoinSlot | word | open | rejects hookedJoinSlot
   slot: z|d|b|h !bl
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
-  also cites: hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
@@ -221,7 +221,7 @@ rows: 5 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-point-back
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.

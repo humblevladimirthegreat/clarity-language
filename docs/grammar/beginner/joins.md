@@ -91,7 +91,7 @@ row joinSeries.and | word | allowed
 row sentence.subjectCoord.subjectCoordPart | placement | allowed
   template: [list] items:z* join:(z {parser.JOIN_SERIES})
   reads: structure | key unit:np
-  also cites: joins.md#and-lists-a, list-structure.md#fence-nesting, list-structure.md#fence-nesting, rank-joins.md#rank-single-standalone, join-limits.md#rare-arities-and-edge-readings, join-limits.md#rare-arities-and-edge-readings, list-structure.md#fence-nesting, rank-joins.md#rank-single-standalone
+  also cites: joins.md#and-lists-a, list-structure.md#fence-nesting, list-structure.md#fence-nesting, rank-joins.md#rank-single-standalone, join-limits.md#rare-arities-and-edge-readings, join-limits.md#rare-arities-and-edge-readings, list-structure.md#fence-nesting, rank-joins.md#rank-single-standalone, join-limits.md#rare-arities-and-edge-readings
   accept: zodozel zogozel zal vowurol.
   teach: zodozel zogozel zal ; zedudal zogudal zel zowulal zal ; zedudal zogudal zal zowulal zel ; zazozon zol ; zol
 row sentence.subjectCoordPart.npConjunct | placement | allowed
@@ -282,7 +282,7 @@ row sentence.gCoordPart.gPackage | placement | allowed
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
-  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying, in-clause-hooks.md#hook-resume, singability.md#speech-edges, join-limits.md#constraints, comparatives.md#comparatives, intention.md#plan, joins.md#and-lists-a, list-structure.md#a-word-for-the-whole-list, try.md#trying
+  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying, in-clause-hooks.md#hook-resume, singability.md#speech-edges, join-limits.md#constraints, comparatives.md#comparatives, intention.md#plan, joins.md#and-lists-a, list-structure.md#a-word-for-the-whole-list, try.md#trying, singability.md#speech-edges
   accept: zazozon zalazun zal vowurol.
   teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol. ; zazozon vowurol veruvol val er. ; zazozon vezuyol balazun darl zodozel veruvol. ; zazozon daral varal balazun. ; zagayul gorel blebayol. ; zuwen thagom vowurol. ; zazozon zalazun zol gamahum. ; zodozel zogozel zebezel zal gamahum. ; zazozon howam varuyol. ; zedudal zogudal zul
   reject: zazozon zalazun vowurol. (joinlessRun)
@@ -294,7 +294,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.family.joinMarker | word | allowed
   slot: {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
-  also cites: speech-moves.md#speech-act-statement-question-command, join-limits.md#allowed-joins-by-pos
+  also cites: speech-moves.md#speech-act-statement-question-command, join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
   accept: zazozon zalazun zal vowurol.
   teach: zazozon zalazun zal vowurol. ; yol vowurol. ; dogudal dedudal dal
   reject: zazozon zalazun zuaol vowurol.
@@ -608,7 +608,7 @@ row joinSeries.everythingBut | word | allowed
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | holds(T[X]) :- holds(isa(X, K)), on(Id).
   solve: fn Translator.body | { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id).
-  also cites: joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, join-relations.md#join-relations, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, universals-domains.md#universals-domains-generics, universals-domains.md#not-every
+  also cites: joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, join-relations.md#join-relations, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, usually-vs-must.md#general-claims, usually-vs-must.md#general-claims
   accept: zual
   teach: zual ; zazozon zual ; zual godozel dogozel vayebel. ; zuam gogozel guzemel. ; zazozon vowurol hewem blual godozel. ; zazozon han blalazun blual vowurol
 -->
@@ -800,7 +800,7 @@ row stackedJoinResume | word | open | rejects stackedJoinResume
   slot: z|d|b|v|x|g|h|w root inOrder {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root everythingBut {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root rankLess {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root andOr {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root equalRank {parser.JOIN_SERIES} -r ; z|d|b|v|x|g|h|w root anythingBut {parser.JOIN_SERIES} -r
   note: No statement wants a stacked blank, and no question has asked for one on these joins; on `/th/` the stacked `-r` words are fill-asks only.
   advice: For a blank, use a one-vowel `-r` join (`var`, `zur`); a two-vowel `-r` stance join is a question word (`yel thaer zazozon vowurol.`).
-  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r, joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#standalone-stance-joins, more-occasions.md#unspecified-member-r, joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints, rank-joins.md#rank-single-standalone, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos, join-limits.md#constraints
   accept: yel thaer zazozon vowurol.
   reject: zazozon vowurol thaer.
 -->

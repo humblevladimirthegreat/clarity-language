@@ -307,7 +307,7 @@ rows: 1 (src/grammar/numbers/exponents.ts)
 form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
   slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, generations.md#generation-counting
+  also cites: digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, digitless-exponents.md#bare-oom, generations.md#generation-counting, generations.md#generation-counting
   accept: zogozelx grawagel vuzuvem.
   teach: zogozelx grawagel vuzuvem. ; zazozon drawagel vayebel. ; growamol
   reject: zazozon grawageyal vayebel.

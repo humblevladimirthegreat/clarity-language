@@ -38,7 +38,7 @@ row word.family.hookCompound | word | allowed
   template: [word] ROOT:root ending:l|m HOOK:{parser.HOOK_EXTRA_NOUN}
   reads: label | key wordFamily:hookCompound
   prefer: realizer stemLabel
-  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-prefixes
+  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-prefixes, hook-compounds.md#hook-prefixes
   accept: zazozon dezahol vowurolul.
   teach: zazozon dezahol vowurolul. ; zazozon dezahol vowurolum. ; zalazun guoxowurolul. ; zazozon dabowum vowuroluel.
 -->

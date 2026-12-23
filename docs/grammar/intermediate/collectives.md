@@ -125,7 +125,7 @@ rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.verb | word | allowed
   slot: v {parser.JOIN_SERIES}
-  also cites: collectives.md#verbs-v, join-limits.md#allowed-joins-by-pos
+  also cites: collectives.md#verbs-v, join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
   accept: zayan varx.
   teach: zayan varx. ; zayan valx.
 -->

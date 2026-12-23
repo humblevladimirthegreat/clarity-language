@@ -71,7 +71,7 @@ rows: 5 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#hyperbole
+  also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#hyperbole, special-values.md#hyperbole
   accept: zogozelx grawal vuzuvem.
   teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar. ; growal
   reject: zazozon grawayol vayebel.
@@ -79,7 +79,7 @@ row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
   slot: family number body(markers ruo, digits 0, special)
   note: Counting from the end flips which landmark the form points at, so no reading is guessable.
   advice: Count from the end with digits (`g#-3e3`), or use the special value on `ra`, `ru` or `ro` (`growal`).
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zazozon g#-3e3 vayebel.
   reject: zazozon gruowal vayebel.
 row number.reserved.dateSpecial | word | open | rejects specialValueMarker
@@ -142,7 +142,7 @@ form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   solve: fn marginRows | [almost] holds(neg(M)) :- holds(T), on(Id). [barely] holds(M) :- holds(T), on(Id). [almostMark] holds(almost(E, M)) :- on(Id). [barelyMark] holds(barely(E, M)) :- on(Id). [notAlways] clash(always(T)) :- always(T), on(Id). [notAlwaysFits] clash(always(P)) :- always(P), fits(T, P), on(Id). [notNever] clash(never(T)) :- never(T), on(Id). [notNeverFits] clash(never(P)) :- never(P), fits(P, T), on(Id).
-  also cites: special-values.md#special-values, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values
+  also cites: special-values.md#special-values, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values
   accept: zazozon gruwul vayebel.
   teach: zazozon thevum blruwul vowurol. ; zazozon thruwul vehohel. ; zazozon hruwul vehohel. ; zazozon vowurol wruwul hual.
 -->
@@ -407,14 +407,14 @@ row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x family number body(markers ruo, digits 0, special)
   note: Counting from the end has no far landmark of its own: the two ends are `#e` and `#e-`.
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, or count from the end with digits (`xruobal`).
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: xrowal zazozon vayebel.
   reject: xruowal zazozon vayebel.
 row number.reserved.discourseAmountLandmark | word | closed | rejects discourseAmountLandmark
   slot: x family number body(markers ra, digits 0, tails wa|wu) ; x family number body(markers ru, digits 0, tails wa)
   decision: D-97
   advice: Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`).
-  also cites: special-values.md#special-values
+  also cites: special-values.md#special-values, special-values.md#special-values
   accept: xruwul zodozel vowurol.
   teach: xruwul zodozel vowurol.
   reject: xrawal zazozon vayebel.
@@ -564,7 +564,7 @@ row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroA
   slot: x family number body(markers ra|ru, tails mowa|mowu)
   decision: D-96
   advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
-  also cites: special-values.md#zero-exponent
+  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent
   accept: xromowal zazozon vayebel.
   teach: xromowal zazozon vayebel.
   reject: xramowal zazozon vayebel.
